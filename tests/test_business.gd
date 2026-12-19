@@ -51,5 +51,13 @@ func _ready() -> void:
 		if not Game.facts.has("wait_to"):
 			break
 	check(absf(Game.hour() - 5.5) < 0.01, "wait for dawn runs the clock (%.2f)" % Game.hour())
+	var panel := BusinessPanel.new()
+	add_child(panel)
+	panel.open()
+	for t in ["sell", "buy", "home"]:
+		panel.tab = t
+		panel._build()
+		await get_tree().process_frame
+	check(panel.visible and panel.get_child_count() > 0, "business panel builds every tab")
 	print("BUSINESS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()

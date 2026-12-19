@@ -33,7 +33,7 @@ const ROOMS := {
 			[Rect2i(1, 4, 2, 2), "booth"], [Rect2i(1, 7, 2, 1), "booth"],
 			[Rect2i(5, 5, 2, 1), "table"], [Rect2i(9, 5, 2, 1), "table"], [Rect2i(13, 5, 2, 2), "booth"]],
 		"decor": [[Rect2i(11, 3, 4, 1), "dance"]],
-		"people": {"dooho": Vector2i(4, 3), "han": Vector2i(8, 3)},
+		"people": {"dooho": Vector2i(4, 3), "han": Vector2i(8, 3), "minjun": Vector2i(11, 5), "sujin": Vector2i(2, 6), "danny": Vector2i(6, 6)},
 		"extras": [[Vector2i(12, 2), "e76f51", "eccaa4"], [Vector2i(5, 2), "f1ede4", "c8946a"], [Vector2i(10, 6), "264653", "e0b090"]],
 	},
 	"nightclub": {
@@ -132,7 +132,7 @@ const ROOMS := {
 		"lights": [[Vector2i(5, 3), 4, "ffd070"], [Vector2i(13, 3), 4, "ffd070"]],
 		"furniture": [[Rect2i(1, 1, 4, 2), "truck"], [Rect2i(7, 1, 4, 2), "truck"], [Rect2i(13, 1, 4, 1), "crates"],
 			[Rect2i(1, 5, 2, 2), "crates"], [Rect2i(14, 5, 2, 2), "crates"], [Rect2i(5, 3, 1, 1), "lamppost"], [Rect2i(13, 3, 1, 1), "lamppost"]],
-		"people": {}, "extras": [[Vector2i(8, 5), "e9e2cf", "c8946a"], [Vector2i(11, 6), "7a3a22", "a8714a"]],
+		"people": {"hector": Vector2i(9, 3), "lalo": Vector2i(15, 4), "carmen": Vector2i(3, 8)}, "extras": [[Vector2i(8, 5), "e9e2cf", "c8946a"], [Vector2i(11, 6), "7a3a22", "a8714a"]],
 	},
 	## Heist locations (Chapter 4). Opened by the heist code via Game.location. Each has a "heist" block with
 	## suggested spawn tiles; cover props are the kinds listed in Interiors.COVER.

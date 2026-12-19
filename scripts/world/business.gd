@@ -175,10 +175,18 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	b.event = {"good": e[0], "mult": e[1], "district": d}
 	b.news = "%s: %s (%s %s)" % [MARKET_NAMES[d], e[2], GOODS[e[0]].name, "UP" if float(e[1]) > 1.0 else "DOWN"]
 	var msg: String = b.news
+	var extra := BizOptions.end_day(b, game, rng) # stashes, runners (scripts/world/biz_options.gd)
+	if extra != "":
+		msg += "\n" + extra
 	b.week_day = int(b.week_day) + 1
 	if int(b.week_day) >= 7:
 		b.week_day = 0
 		msg += "\n" + week(b, game, rng)
+		var settled := BizOptions.settle_week(b, game, rng)
+		if settled != "":
+			msg += "\n" + settled
+	if BizOptions.raid_warning(b):
+		msg += "\nWord from a friendly cop: a raid is coming. Move the stock, pay the captain, or let it ride."
 	return msg
 
 

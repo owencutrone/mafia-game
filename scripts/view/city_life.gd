@@ -1,0 +1,220 @@
+class_name CityLife
+extends RefCounted
+## Life on the city map: pixel pedestrians on the sidewalks, parked cars, street props and car art.
+## Everything is culled to the camera and people are skipped when zoomed far out, to stay light.
+
+const TS := 48.0
+const PED_SCALE := 0.36
+const KINDS := ["sedan", "sedan", "hatch", "van", "pickup", "taxi"]
+const CAR_COLORS := ["e76f51", "2a9d8f", "f4a261", "264653", "c9b79c", "a8432a", "5a7a3a", "3a3a46", "d8cfae", "8a5a8a"]
+const NEON := {"karaoke": "ff5aa8", "starbar": "5ad8ff", "club": "c070ff", "diner": "ff7a5a", "taqueria": "5aff8a", "pizzeria": "ff4a4a", "grocery": "ffe85a", "barbershop": "5ad8ff"}
+
+var peds: Array = []     # {block, s, dir, speed, pause, look, facing, phase}
+var parked: Array = []   # {pos, vertical, kind, color, dir}
+var props: Array = []    # {pos, kind, seed}
+var city: City
+
+
+func setup(c: City) -> void:
+	city = c
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	peds.clear(); parked.clear(); props.clear()
+	var suits := ["3b2f2a", "264653", "6b5a45", "8a4f3a", "2a9d8f", "e9c46a", "b0303a", "5a6e8a", "f1ede4", "4a5a3a", "a07a3a"]
+	var skins := ["e8c4a0", "d9a77e", "c8946a", "a8714a", "f0c8a8", "eccaa4"]
+	for by in City.BH:
+		for bx in City.BW:
+			var b := Vector2i(bx, by)
+			var dist: Dictionary = City.DISTRICTS[c.district_key(b)]
+			if dist.style == "trailer":
+				continue
+			var busy := {"tower": 3, "shop": 2, "brick": 2, "warehouse": 1, "house": 1, "rough": 1}.get(dist.style, 1) as int
+			for g in busy:
+				var group := 1 + (rng.randi() % 3 if rng.randf() < 0.45 else 0)
+				var s0 := rng.randf() * 16.0 * TS
+				var dir := 1.0 if rng.randf() < 0.5 else -1.0
+				var spd := rng.randf_range(14.0, 26.0)
+				var stand := rng.randf() < 0.3
+				for k in group:
+					var hair := ["1c1410", "3a2418", "6a4a2a", "8a8a8a", "a0642a"][rng.randi() % 5] as String
+					peds.append({"block": b, "s": s0 + k * 22.0, "dir": dir, "speed": 0.0 if stand else spd, "pause": rng.randf_range(0.0, 6.0),
+						"look": {"suit": Color(suits[rng.randi() % suits.size()]), "skin": Color(skins[rng.randi() % skins.size()]), "hat": rng.randf() < 0.18,
+							"hair": Color(hair), "long": rng.randf() < 0.3, "tie": Pal.RED}, "facing": rng.randi() % 4, "phase": rng.randf() * 6.0})
+			# street props on the corners and mid-sides of the sidewalk loop
+			var o := Vector2(bx * City.BLOCK + 1, by * City.BLOCK + 1) * TS
+			var kinds := ["hydrant", "mailbox", "trash", "bench", "tree", "tree"]
+			if dist.style == "house":
+				kinds = ["tree", "tree", "tree", "mailbox", "hydrant", "tree"]
+			for i in 6:
+				var sd := (float(i) + rng.randf_range(0.2, 0.8)) / 6.0 * 16.0 * TS
+				props.append({"pos": _perimeter(o, sd, 3.0), "kind": kinds[i], "seed": rng.randi()})
+	# parked cars along the curbs, mid-block only, on the paved part
+	var paved_w := (City.BW - 2) * City.BLOCK
+	for line in range(0, City.BH * City.BLOCK + 1, City.BLOCK):   # horizontal streets
+		for blk in range(0, 7):
+			for side in [-1.0, 1.0]:
+				if rng.randf() < 0.45:
+					var x := (blk * City.BLOCK + rng.randf_range(1.8, 3.8)) * TS
+					if x < paved_w * TS and line < City.BH * City.BLOCK:
+						parked.append(_parked_car(Vector2(x, line * TS + TS / 2 + side * 17.0), false, rng))
+	for line in range(0, paved_w + 1, City.BLOCK):   # vertical streets
+		for blk in range(0, City.BH):
+			for side in [-1.0, 1.0]:
+				if rng.randf() < 0.4:
+					var y := (blk * City.BLOCK + rng.randf_range(1.8, 3.8)) * TS
+					parked.append(_parked_car(Vector2(line * TS + TS / 2 + side * 17.0, y), true, rng))
+
+
+func _parked_car(pos: Vector2, vertical: bool, rng: RandomNumberGenerator) -> Dictionary:
+	return {"pos": pos, "vertical": vertical, "kind": KINDS[rng.randi() % KINDS.size()], "color": Color(CAR_COLORS[rng.randi() % CAR_COLORS.size()]), "dir": 1.0 if rng.randf() < 0.5 else -1.0}
+
+
+## Point on the sidewalk loop of a block, s = distance clockwise from the top-left corner.
+func _perimeter(o: Vector2, s: float, inset: float) -> Vector2:
+	var side := 4.0 * TS
+	s = fposmod(s, 4.0 * side)
+	var a := o + Vector2(inset, inset)
+	var l := side - inset * 2.0
+	if s < side:
+		return a + Vector2(minf(s, l), 0)
+	if s < 2.0 * side:
+		return a + Vector2(l, minf(s - side, l))
+	if s < 3.0 * side:
+		return a + Vector2(maxf(l - (s - 2.0 * side), 0), l)
+	return a + Vector2(0, maxf(l - (s - 3.0 * side), 0))
+
+
+func _side_of(s: float) -> int:
+	return int(fposmod(s, 16.0 * TS) / (4.0 * TS))   # 0 top, 1 right, 2 bottom, 3 left
+
+
+func update(delta: float) -> void:
+	for p in peds:
+		p.phase += delta * 8.0
+		if p.speed <= 0.0:
+			continue
+		p.pause -= delta
+		if p.pause > 0.0:
+			continue
+		if randf() < delta * 0.05:
+			p.pause = randf_range(1.5, 4.0)   # stops to look around
+		p.s += p.dir * p.speed * delta
+
+
+func _o(b: Vector2i) -> Vector2:
+	return Vector2(b.x * City.BLOCK + 1, b.y * City.BLOCK + 1) * TS
+
+
+func draw_props(ci: CanvasItem, vr: Rect2) -> void:
+	for pr in props:
+		var p: Vector2 = pr.pos
+		if not vr.has_point(p):
+			continue
+		match pr.kind:
+			"hydrant":
+				ci.draw_rect(Rect2(p + Vector2(-2, -3), Vector2(5, 7)), Color("c1432a"))
+				ci.draw_rect(Rect2(p + Vector2(-3, -1), Vector2(7, 2)), Color("e76f51"))
+			"mailbox":
+				ci.draw_rect(Rect2(p + Vector2(-3, -4), Vector2(7, 8)), Color("2a5a9a"))
+				ci.draw_rect(Rect2(p + Vector2(-3, -4), Vector2(7, 2)), Color("4a7aba"))
+			"trash":
+				ci.draw_rect(Rect2(p + Vector2(-3, -3), Vector2(7, 8)), Color("6a6e72"))
+				ci.draw_rect(Rect2(p + Vector2(-4, -4), Vector2(9, 2)), Color("4a4e52"))
+			"bench":
+				ci.draw_rect(Rect2(p + Vector2(-7, -3), Vector2(15, 5)), Color("a8774a"))
+				ci.draw_rect(Rect2(p + Vector2(-7, -5), Vector2(15, 2)), Color("8a5a30"))
+			"tree":
+				Pal.pxc(ci, p + Vector2(4, 6), 9, Pal.SHADOW)
+				Pal.pxc(ci, p + Vector2(0, 1), 9, Color("2a5a2a"))
+				Pal.pxc(ci, p, 9, Color("3f7a34"))
+				Pal.pxc(ci, p + Vector2(-3, -3), 4, Color("5a9a48"))
+
+
+func draw_parked(ci: CanvasItem, vr: Rect2, night: float) -> void:
+	for c in parked:
+		if vr.has_point(c.pos):
+			car(ci, c.pos, c.vertical, c.dir, c.kind, c.color, night, false)
+
+
+func draw_peds(ci: CanvasItem, vr: Rect2, zoom: float) -> void:
+	if zoom < 0.4:
+		return
+	for p in peds:
+		var o := _o(p.block)
+		var pos := _perimeter(o, p.s, 3.0)
+		if not vr.grow(40).has_point(pos):
+			continue
+		var moving: bool = p.speed > 0.0 and p.pause <= 0.0
+		var facing: int = p.facing
+		if moving:
+			var sd := _side_of(p.s)
+			var fwd: bool = p.dir > 0.0
+			facing = [3, 0, 2, 1][sd] if fwd else [2, 1, 3, 0][sd]
+		ci.draw_set_transform(pos + Vector2(0, -PED_SCALE * 18.0 * 3.0 * 0.0), 0.0, Vector2(PED_SCALE, PED_SCALE))
+		PixelPerson.draw(ci, Vector2.ZERO - Vector2(0, PixelPerson.FEET), p.look, facing, p.phase, moving)
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## A pixel person on the map (the player on foot). `ring` marks the player.
+static func person(ci: CanvasItem, pos: Vector2, look: Dictionary, facing := 0, phase := 0.0, moving := false, scale := 0.5, marker := false) -> void:
+	ci.draw_set_transform(pos, 0.0, Vector2(scale, scale))
+	PixelPerson.draw(ci, Vector2(0, -PixelPerson.FEET), look, facing, phase, moving, marker)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## A car seen from above. dir +1/-1 is the travel direction along its axis (vertical: +1 = down).
+## Returns the front headlight position for night glow.
+static func car(ci: CanvasItem, p: Vector2, vertical: bool, dir: float, kind: String, color: Color, night := 0.0, moving := true) -> Vector2:
+	var L := 24.0
+	var W := 13.0
+	match kind:
+		"van": L = 28.0; W = 14.0
+		"pickup": L = 27.0
+		"hatch": L = 21.0
+	var ang := (PI * 0.5 if dir > 0 else -PI * 0.5) if vertical else (0.0 if dir > 0 else PI)
+	# shadow stays unrotated
+	var sz := Vector2(W, L) if vertical else Vector2(L, W)
+	ci.draw_rect(Rect2(p - sz / 2 + Vector2(3, 4), sz), Pal.SHADOW)
+	ci.draw_set_transform(p, ang, Vector2.ONE)
+	var dark := color.darkened(0.45)
+	# body and lower edge
+	ci.draw_rect(Rect2(-L / 2, -W / 2 + 2, L, W), dark)
+	ci.draw_rect(Rect2(-L / 2, -W / 2, L, W), color)
+	# wheels peek out at the corners
+	for sx in [-0.3, 0.3]:
+		for sy in [-1.0, 1.0]:
+			ci.draw_rect(Rect2(L * sx - 2.5, sy * (W / 2) - (0 if sy < 0 else 1) - 0.5, 5, 2), Color("1c1c20"))
+	match kind:
+		"van":
+			ci.draw_rect(Rect2(-L / 2 + 2, -W / 2 + 2, L * 0.62, W - 4), color.lightened(0.18))   # cargo roof
+			ci.draw_rect(Rect2(L * 0.14, -W / 2 + 2, L * 0.2, W - 4), Color("2c3a46"))              # windshield
+		"pickup":
+			ci.draw_rect(Rect2(-L / 2 + 2, -W / 2 + 2, L * 0.42, W - 4), color.darkened(0.3))      # open bed
+			ci.draw_rect(Rect2(-L * 0.02, -W / 2 + 2, L * 0.28, W - 4), Color("2c3a46"))
+			ci.draw_rect(Rect2(L * 0.02, -W / 2 + 3, L * 0.14, W - 6), color.lightened(0.1))
+		_:
+			ci.draw_rect(Rect2(-L * 0.2, -W / 2 + 2, L * 0.46, W - 4), Color("2c3a46"))             # glass
+			ci.draw_rect(Rect2(-L * 0.12, -W / 2 + 3, L * 0.28, W - 6), color.lightened(0.12))      # roof
+			if kind == "taxi":
+				ci.draw_rect(Rect2(-L * 0.04, -2, 5, 4), Color("fff3b0"))
+	# lights: yellow front, red rear (brighter at night)
+	var lit := Color("ffe9a0") if night > 0.3 or moving else Color("c8b878")
+	ci.draw_rect(Rect2(L / 2 - 2, -W / 2 + 1, 2, 3), lit)
+	ci.draw_rect(Rect2(L / 2 - 2, W / 2 - 4, 2, 3), lit)
+	ci.draw_rect(Rect2(-L / 2, -W / 2 + 1, 2, 3), Color("c1432a"))
+	ci.draw_rect(Rect2(-L / 2, W / 2 - 4, 2, 3), Color("c1432a"))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var fwd := Vector2(0, dir) if vertical else Vector2(dir, 0)
+	return p + fwd * (L / 2 + 2)
+
+
+## Neon sign glow over a shop front. Call after the night tint.
+static func neon(ci: CanvasItem, rect: Rect2, col: Color, night: float, t: float) -> void:
+	if night < 0.2:
+		return
+	var p := Vector2(rect.position.x + rect.size.x * 0.5, rect.end.y - 6)
+	var flick := 1.0 if int(t * 3.0 + p.x) % 29 != 0 else 0.4
+	for i in 4:
+		ci.draw_circle(p, (30.0 - i * 6.0), Color(col.r, col.g, col.b, 0.05 * night * flick))
+	ci.draw_rect(Rect2(p + Vector2(-9, -2), Vector2(18, 4)), Color(col.r, col.g, col.b, 0.95 * night * flick))
+	ci.draw_rect(Rect2(p + Vector2(-6, -1), Vector2(12, 2)), Color(1, 1, 1, 0.8 * night * flick))

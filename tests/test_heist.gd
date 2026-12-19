@@ -1,0 +1,57 @@
+extends Node
+## Heist scene test: run as a Driver autoload in a copy of the repo (like test_opening.gd).
+## Loads the heist, checks shooting, downing, stabilize, drag-to-car, the safe and the exit.
+var ok := true
+
+func check(c: bool, what: String) -> void:
+	if not c:
+		ok = false
+		print("FAIL: ", what)
+
+func _ready() -> void:
+	await get_tree().process_frame
+	Game.new_game("romano", "")
+	Game.facts.chapter = 4
+	Game.crew = Crew.new()
+	Game.crew.hire_known("vince")
+	Game.crew.hire_known("paulie")
+	Game._set_job("Harbor Vault (3/3)", "", "docks", "tony", {"heist": 2})
+	get_tree().change_scene_to_file("res://scenes/heist.tscn")
+	for i in 5:
+		await get_tree().process_frame
+	var h = get_tree().current_scene
+	check(h.crew.size() == 2, "two crew along")
+	h.set_process(false)
+	# shoot the first guard twice from point blank
+	var g: Dictionary = h.guards[0]
+	h.player.pos = g.pos + Vector2(-40, 0)
+	h.shoot(g.pos)
+	h.shoot(g.pos)
+	check(g.dead, "two hits drop a guard")
+	check(h.alarm > 0.0, "gunshots raise the alarm")
+	# down a crew member, stabilize him, down him again, drag him to the car
+	var c: Dictionary = h.crew[0]
+	for k in 3:
+		h._hit(c)
+	check(c.down, "3 hits put him down")
+	h.player.pos = c.pos
+	h.stabilize(0)
+	check(not c.down and c.hp == 1, "stabilize")
+	h._hit(c)
+	h.player.pos = c.pos
+	h.toggle_drag()
+	check(h.dragging == 0, "grab downed friend")
+	c.pos = h._zone(h.EXIT).get_center()
+	h._crew_ai(0.1)
+	check(c.state == "saved", "dragged to car = saved")
+	# safe and exit
+	h.player.pos = h.SAFE * h.TS
+	h.step = 1
+	h.crack_tick(5.0)
+	check(h.step == 2, "safe cracked")
+	var before := Game.money
+	h._end(true, "")
+	check(Game.money - before > 30000 and Game.chapter() == 5, "payday and own outfit")
+	check(h.result.crew.vince == "saved", "result record")
+	print("HEIST TEST ", "PASS" if ok else "FAIL")
+	get_tree().quit()

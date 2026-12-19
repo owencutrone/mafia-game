@@ -4,6 +4,7 @@ extends Node2D
 ## Reads City data and a few fields set by the scene; it never changes game state.
 
 const TS := 48.0 # pixels per tile
+const NEON_PLACES := ["karaoke", "starbar", "club", "diner", "taqueria", "pizzeria", "grocery", "barbershop"]
 const OUT_ROAD := 20 # tiles the streets keep running past the map edge
 const OUT_PAD := 2600.0 # how far the countryside and sea are drawn around the map
 
@@ -21,6 +22,7 @@ var _centers := {}
 var _t := 0.0
 var _outside: Node2D
 var _cars: Array = [] # {pos, dir, color, lane_axis}
+var _life := CityLife.new()
 var _font: Font = load("res://assets/fonts/Cinzel.ttf")
 
 
@@ -43,7 +45,8 @@ func set_city(c: City) -> void:
 		var along := rng.randf_range(maxf(lo, 0.0), hi)
 		var dir := 1.0 if rng.randf() < 0.5 else -1.0
 		_cars.append({"h": horizontal, "line": line, "at": along, "dir": dir, "lo": lo, "hi": hi, "speed": rng.randf_range(40, 90),
-			"color": Pal.BUILDINGS[rng.randi() % Pal.BUILDINGS.size()].lightened(0.1)})
+			"color": Color(CityLife.CAR_COLORS[rng.randi() % CityLife.CAR_COLORS.size()]), "kind": CityLife.KINDS[rng.randi() % CityLife.KINDS.size()]})
+	_life.setup(c)
 	_build_outside()
 	queue_redraw()
 
@@ -63,6 +66,7 @@ func tile_center(t: Vector2i) -> Vector2:
 func _process(delta: float) -> void:
 	_t += delta
 	night = Clock.night(Game.hour()) # mood follows the clock (scripts/world/clock.gd)
+	_life.update(delta)
 	for car in _cars:
 		car.at += car.dir * car.speed * delta
 		if car.at > car.hi:
@@ -79,6 +83,10 @@ func _draw() -> void:
 		return
 	_lights.clear()
 	_draw_ground()
+	var vr: Rect2 = get_canvas_transform().affine_inverse() * get_viewport_rect()
+	var zoom: float = get_canvas_transform().get_scale().x
+	_life.draw_props(self, vr)
+	_life.draw_parked(self, vr, night)
 	_draw_cars()
 	var sorted := city.buildings
 	for b in sorted: # all shadows first, so no shadow lands on a neighbour's roof
@@ -92,10 +100,15 @@ func _draw() -> void:
 		var d: Dictionary = Game.PEOPLE[id]
 		if Game.people.has(id) and not Game.people[id].alive:
 			continue
-		Pal.person(self, tile_center(street_people[id]), Color(d.suit), Color(d.skin), d.hat)
+		CityLife.person(self, tile_center(street_people[id]) + Vector2(0, 12), PixelPerson.look_for(id), 0, 0.0, false, 0.5)
+	_life.draw_peds(self, vr, zoom)
 	if show_player:
 		_draw_player()
 	_draw_night()
+	if night > 0.2:
+		for b in city.buildings:
+			if NEON_PLACES.has(b.place):
+				CityLife.neon(self, _brect(b), Color(CityLife.NEON[b.place]), night, _t)
 	for k in _centers:
 		var dn: String = City.DISTRICTS[k].name.to_upper()
 		var fs := 30
@@ -314,12 +327,9 @@ func _draw_cars() -> void:
 	for car in _cars:
 		var lane: float = car.line * TS + TS / 2 + (8.0 if car.dir > 0 else -8.0)
 		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
-		var sz := Vector2(22, 12) if car.h else Vector2(12, 22)
-		var r := Rect2(p - sz / 2, sz)
-		draw_rect(Rect2(r.position + Vector2(3, 4), sz), Pal.SHADOW)
-		draw_rect(r, car.color)
-		var win := Rect2(r.position + Vector2(sz.x * 0.3, 2), Vector2(sz.x * 0.4, sz.y - 4)) if car.h else Rect2(r.position + Vector2(2, sz.y * 0.3), Vector2(sz.x - 4, sz.y * 0.4))
-		draw_rect(win, Color("3a3a42"))
+		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night)
+		if night > 0.3:
+			_lights.append({"p": front, "r": 34.0})
 
 
 func _draw_player() -> void:
@@ -335,7 +345,8 @@ func _draw_player() -> void:
 		draw_rect(Rect2(Vector2(13, 2), Vector2(2, 4)), Color("ffe9a0"))
 		draw_set_transform(Vector2.ZERO)
 		return
-	Pal.person(self, player_pos, Pal.PLAYER, Color("e8c09a"), false, 1.0, Pal.RED)
+	var fc := 3 if player_dir.x > 0.5 else (2 if player_dir.x < -0.5 else (0 if player_dir.y > 0 else 1))
+	CityLife.person(self, player_pos + Vector2(0, 14), {"suit": Pal.PLAYER, "skin": Color("e8c09a"), "hat": false, "hair": Color("2a1a10"), "long": false, "tie": Pal.RED}, fc, _t * 8.0, false, 0.5, true)
 
 
 ## Front face details under a rooftop: shop awnings, window rows (some lit at night), garage doors.
