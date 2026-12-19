@@ -62,6 +62,7 @@ func tile_center(t: Vector2i) -> Vector2:
 
 func _process(delta: float) -> void:
 	_t += delta
+	night = Clock.night(Game.hour()) # mood follows the clock (scripts/world/clock.gd)
 	for car in _cars:
 		car.at += car.dir * car.speed * delta
 		if car.at > car.hi:
@@ -399,7 +400,8 @@ func _draw_boat(p: Vector2, horizontal: bool) -> void:
 func _draw_night() -> void:
 	if night <= 0.01:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size_px()), Color(0.08, 0.1, 0.25, 0.42 * night))
+	var tc: Color = Clock.tint(Game.hour())
+	draw_rect(Rect2(Vector2(-OUT_PAD, -OUT_PAD), size_px() + Vector2(OUT_PAD, OUT_PAD) * 2), Color(tc.r, tc.g, tc.b, 0.6 * night))
 	for l in _lights:
 		if l.has("p"):
 			draw_circle(l.p, l.r, Color(1, 0.85, 0.45, 0.035 * night))

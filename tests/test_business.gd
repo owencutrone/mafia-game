@@ -43,5 +43,13 @@ func _ready() -> void:
 	Game.new_game("kim", "")
 	Game._start_outfit(true)
 	check(Business.storage(Game.facts.biz).id == "warehouse", "stay starts in the warehouse")
+	check(Clock.night(13.0) == 0.0 and Clock.night(23.0) == 1.0 and Clock.night(18.5) > 0.0, "clock night curve")
+	Game.facts.hour = 21.0
+	Game.wait_until(5.5)
+	for i in 400:
+		await get_tree().process_frame
+		if not Game.facts.has("wait_to"):
+			break
+	check(absf(Game.hour() - 5.5) < 0.01, "wait for dawn runs the clock (%.2f)" % Game.hour())
 	print("BUSINESS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()

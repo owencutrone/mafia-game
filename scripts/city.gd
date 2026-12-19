@@ -132,7 +132,7 @@ func _refresh() -> void:
 
 
 func _busy() -> bool:
-	return biz.visible or dialogue.visible or pause.visible or phone.ringing
+	return Game.facts.has("wait_to") or biz.visible or dialogue.visible or pause.visible or phone.ringing
 
 
 func _process(delta: float) -> void:
@@ -155,6 +155,7 @@ func _process(delta: float) -> void:
 	view.player_pos = view.player_pos.move_toward(target, spd * 48.0 * delta)
 	if view.player_pos.distance_to(target) < 1.0:
 		Game.player_tile = path.pop_front()
+		Game.pass_time(0.03) # about two minutes a block
 		_maybe_encounter()
 		if path.is_empty():
 			_arrive()
