@@ -170,6 +170,11 @@ func wait_until(h: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if facts.has("go_heist") and get_tree().current_scene != null and not get_tree().current_scene.get_tree().paused:
+		var talking := get_tree().current_scene.find_children("*", "DialogueBox", true, false).any(func(n): return n.visible)
+		if not talking:
+			facts.erase("go_heist")
+			get_tree().change_scene_to_file("res://scenes/heist.tscn")
 	if not facts.has("wait_to"):
 		return
 	var to := float(facts.wait_to)
@@ -616,7 +621,11 @@ func _heist_step(r: Dictionary, c: String) -> void:
 		c = ""
 	if c == "":
 		r.text = st.text
-		r.options = [["Go in loud", "loud"], ["Go in quiet", "quiet"]]
+		r.options = [["Let's go. (Play the heist)", "play"], ["Let the crew handle the shooting", "quiet"]]
+		return
+	if c == "play":
+		r.text = "Masks on. Nobody says a name."
+		facts.go_heist = true # Game._process changes the scene once the talk closes
 		return
 	var pay: int = int(h.pay)
 	var lost := ""
@@ -637,6 +646,43 @@ func _heist_step(r: Dictionary, c: String) -> void:
 	remember("Pulled off %s." % h.title)
 	wait_until(5.5)
 	_start_outfit(true)
+
+
+## Called by the heist scene. res = {"ok", "alarm", "crew": {id: fine|hurt|saved|dead|left}}. Returns a summary.
+func heist_done(res: Dictionary) -> String:
+	var h: Dictionary = _chap("heist")
+	var lines := []
+	for id in res.crew:
+		var st: String = res.crew[id]
+		if st == "dead":
+			people[id].alive = false
+			if crew != null and crew.members.has(id):
+				crew.members[id].alive = false
+			remember("%s died in %s." % [_short(id), h.get("title", "the heist")])
+			lines.append("%s didn't make it." % _short(id))
+		elif st == "left":
+			remember("%s was left behind in %s. The cops have him." % [_short(id), h.get("title", "the heist")])
+			lines.append("%s got left behind. The cops have him now." % _short(id))
+		elif st == "saved":
+			lines.append("%s is alive because you dragged him out." % _short(id))
+			_rel(id, 25)
+	if not res.ok:
+		facts.erase("wait_to")
+		pass_time(4.0)
+		lines.push_front("You wake up in the back of the getaway car. No money. Try again when you're ready.")
+		_set_job(h.get("title", "The heist"), "Try the job again: talk to them when it's dark.", job.place, job.person, {"heist": int(job.get("heist", 0))})
+		return "\n".join(lines)
+	var pay: int = int(h.get("pay", 45000))
+	if not res.alarm:
+		pay = int(pay * 1.1)
+		lines.push_front("Quiet as a church. Bonus for no alarm.")
+	lines.push_front("You got away with it. (+$%d)" % pay)
+	_gain(pay, 20, h.get("title", "The heist"))
+	remember("Pulled off %s." % h.get("title", "the heist"))
+	lines.append("Now nobody moves. You wait in the dark for dawn.")
+	_start_outfit(true)
+	wait_until(5.5)
+	return "\n".join(lines)
 
 
 ## Part 2 begins: your own outfit. Leaving early = trailer and little cash; staying = warehouse and heist money.
