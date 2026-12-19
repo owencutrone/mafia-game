@@ -164,7 +164,9 @@ const LENT_CARS := ["pizza_car", "delivery_van", "produce_truck"]
 func _vehicle_mult() -> float:
 	if Game.vehicle == "":
 		return 1.0
-	return 0.3 if Game.vehicle in LENT_CARS else 2.2
+	if Game.vehicle in LENT_CARS:
+		return 0.3
+	return 0.8 if Game.vehicle == "beater" else 2.2
 
 
 ## WASD drives one road tile at a time; it cancels a click route at the next tile.
@@ -205,6 +207,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			var dist: Dictionary = city.district_at(t)
 			var owner := " (%s turf)" % Game.FACTIONS[dist.faction].name if dist.faction != "" else ""
 			tip = dist.name + owner
+			if not Game.knows_district(city.district_key(Vector2i(t.x / City.BLOCK, t.y / City.BLOCK))):
+				tip = "Unknown part of town"
 			if pid != "":
 				tip = city.places[pid].name + "  ·  " + tip
 			for id in City.STREET_PEOPLE:

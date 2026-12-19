@@ -1,0 +1,425 @@
+{
+ "_note": "Chapter content (builder framework, scripts/world/game.gd _chapter_talk). Writer may rewrite text freely; keep keys. respect = needed to unlock the lesson. task = the practice run after it. reveal = district keys the player learns (see scripts/world/city.gd DISTRICTS).",
+ "names": [
+  "",
+  "Errand Runner",
+  "Local Knowledge",
+  "The Boss's Lessons",
+  "The Big Job",
+  "Your Own Outfit"
+ ],
+ "start_known": {
+  "romano": [
+   "H",
+   "R"
+  ],
+  "kim": [
+   "M",
+   "D"
+  ],
+  "hernandez": [
+   "X",
+   "R"
+  ]
+ },
+ "romano": {
+  "ch2": [
+   {
+    "title": "Downtown and the money",
+    "respect": 30,
+    "text": "Downtown is where the money sleeps, kid. Banks, lawyers, judges who like a good dinner. We don't fight there. We eat there. Take this to Ray, he'll know what it's for.",
+    "task": {
+     "person": "ray",
+     "place": "diner",
+     "item": "an envelope of \"parking tickets\"",
+     "pay": 30
+    },
+    "reveal": [
+     "D",
+     "E"
+    ]
+   },
+   {
+    "title": "The neighbors",
+    "respect": 40,
+    "text": "Uptown is Rosa Santos. Classy. Never insult her shoes. Midtown is Dooho Kim, who has never once been late. Go say hello to Rosa for me. Bring flowers. Not carnations.",
+    "task": {
+     "person": "rosa",
+     "place": "club",
+     "item": "a bouquet (no carnations)",
+     "pay": 35
+    },
+    "reveal": [
+     "U",
+     "M"
+    ]
+   },
+   {
+    "title": "Who owes whom",
+    "respect": 55,
+    "text": "Brighton Row is Tal Pastel. The Boonies is Earl Dixon and a dog named Biscuit. Everybody owes somebody. Tal owes me. Go remind him, politely.",
+    "task": {
+     "person": "tal",
+     "place": "bathhouse",
+     "item": "a polite reminder in an envelope",
+     "pay": 40
+    },
+    "reveal": [
+     "Y",
+     "B",
+     "S",
+     "J",
+     "F",
+     "X"
+    ]
+   }
+  ],
+  "ch3": [
+   {
+    "title": "The books and the cut",
+    "respect": 90,
+    "text": "Lesson one. Money in, money out, and the family cut off the top. Donna does the books, I check them, God checks me. Take the week's ledger to Mr. Park. He 'cleans' it.",
+    "task": {
+     "person": "park",
+     "place": "cleaners",
+     "item": "the week's ledger",
+     "pay": 40
+    }
+   },
+   {
+    "title": "The right man for the job",
+    "respect": 110,
+    "text": "Lesson two. You never send a man to a job, you send a job to a man. Vince is brave, Paulie is careful. Know which one you need before you need it. Run this to Gino and watch how he counts.",
+    "task": {
+     "person": "gino",
+     "place": "pizzeria",
+     "item": "a box of \"tomatoes\"",
+     "pay": 45
+    }
+   },
+   {
+    "title": "The sit-down",
+    "respect": 130,
+    "text": "Lesson three. A sit-down is a dinner where nobody eats. Watch hands, not mouths. Take this bottle to Dooho Kim. He'll read it as a message. It is one.",
+    "task": {
+     "person": "dooho",
+     "place": "karaoke",
+     "item": "a very good bottle of wine",
+     "pay": 50
+    }
+   },
+   {
+    "title": "Who sits where",
+    "respect": 150,
+    "text": "Lesson four. At my Sunday table, the seat tells you who I trust. Last week you sat by the bread. That's progress. Bring Nonna her good olive oil, and listen to what she says about everybody.",
+    "task": {
+     "person": "lucia",
+     "place": "lucia",
+     "item": "Nonna's good olive oil",
+     "pay": 50
+    }
+   }
+  ],
+  "choice": {
+   "text": "I've watched you. You could run a corner of this. Or you could take what you learned and go build your own table. A man who leaves early starts with nothing but a trailer and a name. A man who stays for the big one starts with a house.",
+   "ask": "What would you do?",
+   "ask_text": "I stayed. I'm still not sure I made the right call.",
+   "stay": "I'm staying for the job.",
+   "leave": "I'm going out on my own.",
+   "stay_text": "Good. The Harbor Vault. Tal Pastel keeps cash and bonds in a freight warehouse at the docks. We're going to borrow all of it. Forever.",
+   "leave_text": "Then go with my blessing and without my money. Here's a little something from my pocket. Don't spend it on a suit, you'll need a roof."
+  },
+  "heist": {
+   "title": "The Harbor Vault",
+   "pay": 45000,
+   "steps": [
+    {
+     "person": "ray",
+     "place": "diner",
+     "job": "Get the guard rotation for the Pastel freight warehouse from Ray at Rosie's.",
+     "text": "Guards change at two. One of them sleeps. One of them doesn't. I never told you this, and I want a cannoli."
+    },
+    {
+     "person": "gino",
+     "place": "pizzeria",
+     "job": "Pick up the gear Gino hid in his pizza oven.",
+     "text": "Bolt cutters, gloves, four ski masks. I baked them at a low heat. They smell like oregano now. That's your problem."
+    },
+    {
+     "person": "tony",
+     "place": "docks",
+     "job": "Meet Tony at Pier 9. Tonight's the Harbor Vault.",
+     "text": "Vince does the distraction, Paulie does the door, I drive. Then the Hernandez crew shows up for the same warehouse. Of course they do.",
+     "final": true
+    }
+   ]
+  }
+ },
+ "kim": {
+  "ch2": [
+   {
+    "title": "Quiet blocks and watched blocks",
+    "respect": 30,
+    "text": "Midtown is ours because we are quiet. Downtown is watched: cameras, banks, men in nice shoes. Deliver this to Joon. Notice which corners have eyes.",
+    "task": {
+     "person": "joon",
+     "place": "starbar",
+     "item": "a sealed menu folder",
+     "pay": 30
+    },
+    "reveal": [
+     "D",
+     "E",
+     "U"
+    ]
+   },
+   {
+    "title": "Friends and rivals",
+    "respect": 40,
+    "text": "The Ocampos in Harbor Heights are friends, mostly. They sell lucky soap. Do not ask. The Hernandez family in Southside is not a friend. Take this to Mr. Park. He keeps both sides clean.",
+    "task": {
+     "person": "park",
+     "place": "cleaners",
+     "item": "a garment bag",
+     "pay": 35
+    },
+    "reveal": [
+     "F",
+     "X",
+     "S"
+    ]
+   },
+   {
+    "title": "Every other door",
+    "respect": 55,
+    "text": "The Romanos have the harbor, the Pastels have Brighton Row, the Dixons have dogs. Punctuality is survival. Take this to Ray at Rosie's. Be early.",
+    "task": {
+     "person": "ray",
+     "place": "diner",
+     "item": "an envelope of \"parking tickets\"",
+     "pay": 40
+    },
+    "reveal": [
+     "H",
+     "Y",
+     "B",
+     "J",
+     "R"
+    ]
+   }
+  ],
+  "ch3": [
+   {
+    "title": "Rosters and late books",
+    "respect": 90,
+    "text": "Lesson one. Han keeps the roster and the late-night books. Two columns: what we said, and what we did. They must match. Bring Han tonight's receipts.",
+    "task": {
+     "person": "han",
+     "place": "karaoke",
+     "item": "tonight's receipts",
+     "pay": 40
+    }
+   },
+   {
+    "title": "Who to send, who to keep",
+    "respect": 110,
+    "text": "Lesson two. A good man sent at the wrong time is a dead man. Timing is a skill. Take this to Joon. On time. Not early. On time.",
+    "task": {
+     "person": "joon",
+     "place": "starbar",
+     "item": "a very polite fruit basket",
+     "pay": 45
+    }
+   },
+   {
+    "title": "Who eats first",
+    "respect": 130,
+    "text": "Lesson three. At a grill dinner, watch who speaks first and who eats first. They are rarely the same man. Bring this to Tal Pastel and watch him.",
+    "task": {
+     "person": "tal",
+     "place": "bathhouse",
+     "item": "a box of premium beef",
+     "pay": 50
+    }
+   },
+   {
+    "title": "Paying without a word",
+    "respect": 150,
+    "text": "Lesson four. The best bribe is never mentioned. Not by you, not by him, not by his grandchildren. Take this to Ray. Say nothing.",
+    "task": {
+     "person": "ray",
+     "place": "diner",
+     "item": "a karaoke gift card (very large)",
+     "pay": 50
+    }
+   }
+  ],
+  "choice": {
+   "text": "You are precise. That is valuable. If you leave now, you leave with a good name and an empty pocket. If you stay for one more job, you leave with enough to begin properly. Eat. Then decide.",
+   "ask": "What's the job?",
+   "ask_text": "A private poker club downtown moves its cash in catering trays. That is all you get until you say yes.",
+   "stay": "I'll stay for the job.",
+   "leave": "I leave tonight.",
+   "stay_text": "Good. The Midnight Menu. Han goes inside, you are a waiter, and the cash arrives exactly on time.",
+   "leave_text": "Then go quietly, as you came. This is from my own pocket. It is not much. It is precise."
+  },
+  "heist": {
+   "title": "The Midnight Menu",
+   "pay": 45000,
+   "steps": [
+    {
+     "person": "joon",
+     "place": "starbar",
+     "job": "Ask Joon at the Lucky Star when the poker club's catering goes out.",
+     "text": "Eleven fifty-nine. Every night. The trays are heavier than food. I sang that to myself once, very quietly."
+    },
+    {
+     "person": "park",
+     "place": "cleaners",
+     "job": "Collect waiter uniforms from Mr. Park at Sunshine Cleaners.",
+     "text": "Pressed, starched, and one has a hidden pocket the size of a lunchbox. I don't know why. I don't want to."
+    },
+    {
+     "person": "han",
+     "place": "karaoke",
+     "job": "Meet Han at Seoul Garden. Tonight's the Midnight Menu.",
+     "text": "The trays arrive exactly on time. So do the other side's guards, early. Of course they do.",
+     "final": true
+    }
+   ]
+  }
+ },
+ "hernandez": {
+  "ch2": [
+   {
+    "title": "Markets and yards",
+    "respect": 30,
+    "text": "Southside is markets, trucking yards and grandmothers who see everything. Every route has an owner. Take these limes to Ernesto and learn the back way.",
+    "task": {
+     "person": "ernesto",
+     "place": "taqueria",
+     "item": "a crate of limes",
+     "pay": 30
+    },
+    "reveal": [
+     "E",
+     "D"
+    ]
+   },
+   {
+    "title": "Allies and rivals",
+    "respect": 40,
+    "text": "Rosa Santos in Uptown is family to us, almost. The Romanos at the harbor think the water is theirs. Go bring Rosa this mole. My mother made it. Do not taste it.",
+    "task": {
+     "person": "rosa",
+     "place": "club",
+     "item": "a pot of mole",
+     "pay": 35
+    },
+    "reveal": [
+     "U",
+     "H",
+     "S"
+    ]
+   },
+   {
+    "title": "Every other road",
+    "respect": 55,
+    "text": "Midtown is Kim. Brighton Row is Pastel. The Boonies is Dixon and a very slow dog. Take this to Ray, the cop who is always off duty.",
+    "task": {
+     "person": "ray",
+     "place": "diner",
+     "item": "an envelope of \"parking tickets\"",
+     "pay": 40
+    },
+    "reveal": [
+     "M",
+     "Y",
+     "B",
+     "J",
+     "F"
+    ]
+   }
+  ],
+  "ch3": [
+   {
+    "title": "Routes and cuts",
+    "respect": 90,
+    "text": "Lesson one. Every truck that moves pays a little to every hand it passes. Know the cut before the truck leaves. Take this manifest to Ernesto.",
+    "task": {
+     "person": "ernesto",
+     "place": "taqueria",
+     "item": "a trucking manifest",
+     "pay": 40
+    }
+   },
+   {
+    "title": "Holding a family",
+    "respect": 110,
+    "text": "Lesson two. A family is held together by food and fear, in that order. Send the right cousin, keep the right cousin home. Take this to Mr. Park.",
+    "task": {
+     "person": "park",
+     "place": "cleaners",
+     "item": "a bag of \"laundry\"",
+     "pay": 45
+    }
+   },
+   {
+    "title": "The reunion",
+    "respect": 130,
+    "text": "Lesson three. A family reunion is also a negotiation. Who brings what dish says everything. Bring this to Dooho Kim. A gift, and a question.",
+    "task": {
+     "person": "dooho",
+     "place": "karaoke",
+     "item": "a cooler of tamales",
+     "pay": 50
+    }
+   },
+   {
+    "title": "Abuela's network",
+    "respect": 150,
+    "text": "Lesson four. My grandmother knows more than the police. Respect her network. Bring this to Ray, and ask him what he heard. He will be surprised what we already know.",
+    "task": {
+     "person": "ray",
+     "place": "diner",
+     "item": "abuela's cookies",
+     "pay": 50
+    }
+   }
+  ],
+  "choice": {
+   "text": "My family is your family. But a family has one head, and you are not him. Leave now, and you start small. Stay for the big one, and you start with more than most people ever see.",
+   "ask": "What does the family need?",
+   "ask_text": "One big night. A convoy. You, Mateo, and nerves of steel.",
+   "stay": "I'm in for the job.",
+   "leave": "I'm leaving, with respect.",
+   "stay_text": "Good. The Border Crossing. A government convoy with seized cash passes through Southside. It is time it came home.",
+   "leave_text": "With respect, then. Take this, from my pocket. Call your mother."
+  },
+  "heist": {
+   "title": "The Border Crossing",
+   "pay": 45000,
+   "steps": [
+    {
+     "person": "ray",
+     "place": "diner",
+     "job": "Get the convoy's route from Ray at Rosie's.",
+     "text": "Tuesday, two trucks, Southside at midnight. The escorts are federal. They don't eat pie. Suspicious people."
+    },
+    {
+     "person": "ernesto",
+     "place": "taqueria",
+     "job": "Pick up the radios and the decoy cooler from Ernesto.",
+     "text": "Radios in the salsa bucket. The cooler is the decoy. The tamales are not. Don't mix them up."
+    },
+    {
+     "person": "gabriel",
+     "place": "produce",
+     "job": "Meet Gabriel at Hernandez Produce. Tonight's the Border Crossing.",
+     "text": "Mateo drives, you ride, my cousin talks on the radio. Then the escorts don't match the plan. Of course they don't.",
+     "final": true
+    }
+   ]
+  }
+ }
+}

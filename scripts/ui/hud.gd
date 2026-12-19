@@ -116,7 +116,7 @@ func _set_stats() -> void:
 	var nr := Game.next_rank()
 	var next := "  (next: %s at %d)" % [nr[1], nr[0]] if not nr.is_empty() else ""
 	var carry := "   ·   Carrying: %s" % Game.item if Game.item != "" else ""
-	_stats.text = "$%d   ·   Respect %d, %s%s   ·   Day %d%s" % [int(round(_shown_money)), Game.respect, Game.rank(), next, Game.day, carry]
+	_stats.text = "$%d   ·   Respect %d, %s%s   ·   Day %d   ·   Ch %d%s" % [int(round(_shown_money)), Game.respect, Game.rank(), next, Game.day, Game.chapter(), carry]
 
 
 ## Counted envelope: lines appear one by one with a tick, the cut in red, the total last.

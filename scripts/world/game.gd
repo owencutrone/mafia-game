@@ -137,7 +137,7 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
-	for n in ["intros", "ultimates", "barks", "gags", "scenes"]:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 
@@ -410,17 +410,26 @@ func talk(id: String, choice := "") -> Dictionary:
 				_rep(f, 3)
 			item = ""
 			r.text = "Pleasure doing business. Tell Sal I said hi. ($%d, +3 respect)" % pay
+			if job.has("lesson"):
+				facts["lesson_" + str(job.lesson)] = true
+				r.text += "\n\n(Practice done. Report back to your boss.)"
 			var boss: String = job.get("boss", "sal")
 			var bp: String = {"sal": "docks", "dooho": "karaoke", "gabriel": "produce"}.get(boss, "docks")
 			_set_job("Free runs", "Ask %s for more work, or explore the city and meet people. (End of the story so far: more coming soon.)" % person_name(boss), bp, boss)
+		_check_chapter()
+		return r
+	if job.has("heist") and job.person == id:
+		_heist_step(r, choice)
 		return r
 	if gang != "romano" and id in ["lucia", "sal", "tony", "paulie", "vince"]:
 		r.text = ["You're not one of ours. Polite, though. Polite we like.", "Wrong neighborhood, friend. Have a cannoli and go home.", "Who sent you? Never mind. I don't want to know."][randi() % 3]
 		return r
 	if gang != "romano" and id == FACTIONS[gang].boss and story >= 2:
 		_own_boss(r, choice, id)
+		_check_chapter()
 		return r
 	call("_talk_" + id, r, choice, first)
+	_check_chapter()
 	# living world: people bring up recent deaths and big news (scripts/world/chatter.gd)
 	if choice == "" and r.options.is_empty() and not first and id != "stranger":
 		var news_line := Chatter.react(id, self)
@@ -430,6 +439,162 @@ func talk(id: String, choice := "") -> Dictionary:
 
 
 ## Your own boss once you're in (Kim or Hernandez): report back, then free runs.
+# ---------- chapters (content/chapters.json) ----------
+## 1 Errand Runner, 2 Local Knowledge, 3 The Boss's Lessons, 4 The Big Job (stay only), 5 Your Own Outfit.
+func chapter() -> int:
+	return int(facts.get("chapter", 1))
+
+
+func chapter_name() -> String:
+	var names: Array = content.get("chapters", {}).get("names", [])
+	return names[chapter()] if chapter() < names.size() else ""
+
+
+func _chap(key: String):
+	return content.get("chapters", {}).get(gang, {}).get(key, [] if key.begins_with("ch") else {})
+
+
+## Map knowledge: districts you know. Unknown ones show as "unknown part of town".
+func knows_district(key: String) -> bool:
+	if chapter() >= 4:
+		return true
+	if not facts.has("known"):
+		facts.known = content.get("chapters", {}).get("start_known", {}).get(gang, []).duplicate()
+	return key in facts.known
+
+
+func _lessons() -> Array:
+	return _chap("ch%d" % chapter()) if chapter() in [2, 3] else []
+
+
+func _lessons_done() -> bool:
+	for i in _lessons().size():
+		if not facts.has("lesson_%d_%d" % [chapter(), i]):
+			return false
+	return true
+
+
+func _check_chapter() -> void:
+	var ch := chapter()
+	if ch == 1 and story >= 12:
+		_set_chapter(2)
+	elif ch == 2 and _lessons_done() and rank_index() >= 2:
+		_set_chapter(3)
+	elif ch == 3 and _lessons_done() and rank_index() >= 3 and not facts.has("choice_ready"):
+		facts.choice_ready = true
+		news.emit("Your boss wants a word. A big one.")
+
+
+func _set_chapter(n: int) -> void:
+	facts.chapter = n
+	news.emit("Chapter %d: %s" % [n, chapter_name()])
+	remember("Chapter %d began: %s." % [n, chapter_name()])
+	changed.emit()
+
+
+func _chapter_options() -> Array:
+	var ch := chapter()
+	if ch == 3 and facts.has("choice_ready"):
+		return [["About my future...", "ch:choice"]]
+	if ch in [2, 3] and not _lessons_done():
+		return [["Teach me something.", "ch:lesson"]]
+	return []
+
+
+func _chapter_talk(r: Dictionary, c: String, boss: String) -> void:
+	var ch := chapter()
+	var cd: Dictionary = _chap("choice")
+	match c:
+		"lesson":
+			var ls := _lessons()
+			for i in ls.size():
+				var key := "%d_%d" % [ch, i]
+				if facts.has("lesson_" + key):
+					continue
+				var l: Dictionary = ls[i]
+				if respect < int(l.respect):
+					r.text = "Not yet. Do some runs, earn some respect. Come back at %d." % int(l.respect)
+					return
+				var t: Dictionary = l.task
+				r.text = "%s\n\n(Lesson: %s)" % [l.text, l.title]
+				if l.has("reveal"):
+					knows_district("")
+					for k in l.reveal:
+						if not k in facts.known:
+							facts.known.append(k)
+					r.text += "\n(New parts of the city on your map.)"
+				item = t.item
+				_set_job(l.title, "Practice: take %s to %s at %s." % [t.item, person_name(t.person), place_name(t.place)], t.place, t.person,
+					{"run": true, "pay": int(t.pay), "item": t.item, "boss": boss, "lesson": key})
+				return
+		"choice":
+			r.text = cd.get("text", "Stay for the big job, or go build your own?")
+			r.options = [[cd.get("stay", "I'll stay."), "ch:stay"], [cd.get("leave", "I'm leaving."), "ch:leave"], [cd.get("ask", "What would you do?"), "ch:ask"]]
+		"ask":
+			r.text = cd.get("ask_text", "")
+			r.options = [[cd.get("stay", "I'll stay."), "ch:stay"], [cd.get("leave", "I'm leaving."), "ch:leave"]]
+		"stay":
+			_set_chapter(4)
+			r.text = cd.get("stay_text", "")
+			_heist_set(0)
+		"leave":
+			r.text = cd.get("leave_text", "")
+			_cash(1500, "Send-off from " + person_name(boss))
+			_start_outfit(false)
+
+
+func _heist_set(i: int) -> void:
+	var h: Dictionary = _chap("heist")
+	var st: Dictionary = h.steps[i]
+	_set_job("%s (%d/%d)" % [h.title, i + 1, h.steps.size()], st.job, st.place, st.person, {"heist": i})
+
+
+## Ch4: each step is a visit. The last one is the job itself (gunplay comes later: for now a choice).
+func _heist_step(r: Dictionary, c: String) -> void:
+	var h: Dictionary = _chap("heist")
+	var i := int(job.heist)
+	var st: Dictionary = h.steps[i]
+	if not st.get("final", false):
+		r.text = st.text
+		_heist_set(i + 1)
+		return
+	if c == "":
+		r.text = st.text
+		r.options = [["Go in loud", "loud"], ["Go in quiet", "quiet"]]
+		return
+	var pay: int = int(h.pay)
+	var lost := ""
+	var risk := 0.25 if c == "loud" else 0.1
+	if ultimate == "iron_nerve":
+		risk *= 0.5
+	if crew != null and not crew.alive_ids().is_empty() and randf() < risk:
+		var who: String = crew.alive_ids()[randi() % crew.alive_ids().size()]
+		people[who].alive = false
+		crew.members[who].alive = false
+		lost = "\n\n%s didn't make it out. You'll have to write to his family." % _short(who)
+		remember("%s died in %s." % [_short(who), h.title])
+	if c == "quiet":
+		pay = int(pay * 0.8)
+	r.text = ("Bullets, alarms, a car chase through the market. " if c == "loud" else "In and out. Mostly quiet. Somebody sneezed. ") + "You got away with it. (+$%d)" % pay + lost
+	_gain(pay, 20, h.title)
+	remember("Pulled off %s." % h.title)
+	_start_outfit(true)
+
+
+## Part 2 begins: your own outfit. Leaving early = trailer and little cash; staying = warehouse and heist money.
+func _start_outfit(stayed: bool) -> void:
+	owns_gang = true
+	facts.hideout = "warehouse" if stayed else "trailer"
+	facts.start_score = money + respect * 10
+	vehicle = "sedan" if stayed else "beater"
+	_rep(gang, 20 if stayed else 5)
+	_set_chapter(5)
+	var hq := "a real warehouse" if stayed else "a rusty trailer in the Boonies"
+	news.emit("You're your own boss now, working out of %s." % hq)
+	remember("Started your own outfit, out of %s." % hq)
+	_set_job("Your own outfit", "You run your own operation from %s. (Running it is coming in a later update.)" % hq, "home", "")
+
+
 func _promoted_catchup() -> void: # already high enough when story 12 lands
 	if rank_index() >= 2:
 		_promoted(rank_index())
@@ -467,6 +632,9 @@ func _own_boss(r: Dictionary, c: String, id: String) -> void:
 
 ## Free runs from your boss: a random delivery somewhere in the city.
 func _boss_work(r: Dictionary, c: String, boss: String) -> void:
+	if c.begins_with("ch:"):
+		_chapter_talk(r, c.substr(3), boss)
+		return
 	if c == "work":
 		var options: Array = RUNS.filter(func(x): return x[0] != boss and alive(x[0]))
 		var pick: Array = options[randi() % options.size()]
@@ -483,8 +651,9 @@ func _boss_work(r: Dictionary, c: String, boss: String) -> void:
 		"gabriel": ["My nephew says you drive like a grandmother. That is a compliment. Grandmothers never get pulled over.", "The Romanos think the harbor is theirs. The harbor thinks otherwise.", "Eat something. You look like a man who skips breakfast."]}
 	var ls: Array = lines.get(boss, ["Business is business."])
 	r.text = ls[randi() % ls.size()]
-	if not job.get("run", false):
+	if not job.get("run", false) and not job.has("heist"):
 		r.options = [["Got any work?", "work"]]
+		r.options.append_array(_chapter_options())
 
 
 func _talk_lucia(r: Dictionary, c: String, _first: bool) -> void:
