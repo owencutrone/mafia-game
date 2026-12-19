@@ -38,6 +38,9 @@ func _ready() -> void:
 	add_child(hud)
 	hud.hint.text = "%s   ·   Click the floor to walk, click a person to talk (WASD works too). Walk out the door to leave." % room.name
 	hud.menu_pressed.connect(func(): pause.open())
+	var phone := Phone.new()
+	phone.allow_calls = false # calls only ring on the city map; texts still arrive
+	add_child(phone)
 	dialogue = DialogueBox.new()
 	add_child(dialogue)
 	dialogue.closed.connect(_refresh_target)

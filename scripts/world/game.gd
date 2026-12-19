@@ -5,6 +5,8 @@ extends Node
 
 signal changed # money, respect, job, people or gangs moved: refresh the HUD
 signal news(text: String) # something happened that the player should hear about
+signal text_received # a text was queued in pending_texts: the phone UI shows it
+signal text_replied(id: String, key: String) # the player picked a reply option
 
 const SAVE_PATH := "user://save.json"
 const RANKS := [[0, "Runner"], [25, "Associate"], [60, "Soldier"], [120, "Capo"], [250, "Underboss"], [500, "Boss"]]
@@ -69,6 +71,7 @@ var reps := {} # gang id -> -100..100, how that gang feels about you
 var memories: Array = [] # "Day 2: ..." lines, newest last
 var player_tile := Vector2i(10, 14)
 var pending_call := {} # {id, text}: someone will phone you next time you're on the map
+var pending_texts: Array = [] # {id, text, options: [{key, label, reply}]}, shown by the phone UI
 var location := "" # "" on the city map, else the interior id you are inside
 
 
@@ -180,13 +183,28 @@ func sleep() -> String:
 		remember("Nicky \"Two-Times\" Rossi was found dead by Pier 4.")
 		msg = "Morning paper: LOCAL MAN FOUND IN HARBOR. It's Nicky Rossi. Two-Times."
 		Audio.bad()
-		pending_call = {"id": "sal", "text": "Kid. It's Sal. You see the paper? It's Nicky. Get down to Pier 9. Now. And don't stop for cannoli."}
+		send_text("tony", "Kid, check the paper. Nicky's dead. Sal's about to call you. Pick up.", [
+			{"key": "ok", "label": "Understood.", "reply": "Good. Pier 9 after."},
+			{"key": "what", "label": "What happened?", "reply": "Harbor. That's all I got. Pick up the phone."}])
+		send_call("sal", "Kid. It's Sal. You see the paper? It's Nicky. Get down to Pier 9. Now. And don't stop for cannoli.")
 		_set_job("See Sal", "Something has happened. Sal wants you at the Pier 9 Warehouse.", "docks", "sal")
 	changed.emit()
 	return msg
 
 
 # ---------- phone ----------
+## One call to send the player a text. options: [{key, label, reply}] (reply is the contact's answer, optional).
+## Listen for text_replied(id, key) to react to the pick.
+func send_text(id: String, text: String, options: Array = []) -> void:
+	pending_texts.append({"id": id, "text": text, "options": options})
+	text_received.emit()
+
+
+## One call to make someone phone the player. Declining never loses it: it rings again later.
+func send_call(id: String, text: String) -> void:
+	pending_call = {"id": id, "text": text}
+
+
 ## What the caller says when you answer. Clears the pending call.
 func call_text(id: String) -> Dictionary:
 	var t: String = pending_call.get("text", "...") if pending_call.get("id", "") == id else "..."
@@ -195,12 +213,9 @@ func call_text(id: String) -> Dictionary:
 	return {"name": person_name(id), "text": t, "options": []}
 
 
+## Declined: no penalty and the mission is not locked. The call stays queued and the phone rings again later.
 func ignore_call() -> void:
-	var id: String = pending_call.get("id", "")
-	if id != "":
-		_rel(id, -3)
-		remember("Let a call from %s ring out." % person_name(id))
-	pending_call = {}
+	pass
 
 
 # ---------- dialogue ----------

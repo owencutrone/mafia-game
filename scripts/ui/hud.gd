@@ -95,14 +95,32 @@ func refresh() -> void:
 		_fill_people()
 
 
+var _news_q: Array = []
+var _news_busy := false
+
+
+## News has one fixed spot (top centre) and queues, so a headline never covers another.
 func show_news(text: String) -> void:
+	_news_q.append(text)
+	if not _news_busy:
+		_next_news()
+
+
+func _next_news() -> void:
+	if _news_q.is_empty():
+		_news_busy = false
+		return
+	_news_busy = true
+	var text: String = _news_q.pop_front()
 	_toast_label.text = text
 	_toast.visible = true
 	_toast.modulate.a = 1.0
 	var tw := create_tween()
 	tw.tween_interval(4.0)
 	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
-	tw.tween_callback(func(): _toast.visible = false)
+	tw.tween_callback(func():
+		_toast.visible = false
+		_next_news())
 
 
 func toggle_people() -> void:
