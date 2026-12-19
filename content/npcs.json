@@ -91,7 +91,7 @@
    }
   }
  },
- "donna_romano": {
+ "donna": {
   "greeting": {
    "low": [
     "Do you have an appointment? No? Then wait.",
@@ -210,7 +210,7 @@
    }
   }
  },
- "father_dom": {
+ "dom": {
   "greeting": {
    "low": [
     "Hello, my child. Mind the donation box.",
@@ -345,7 +345,7 @@
    }
   }
  },
- "earl_dixon": {
+ "earl": {
   "greeting": {
    "low": [
     "City folk, huh? Watch your step. And the dog.",
@@ -370,7 +370,7 @@
    }
   }
  },
- "rayven_ocampo": {
+ "rayven": {
   "greeting": {
    "low": [
     "Hello, hello! Have you eaten? Sit!",
@@ -426,7 +426,7 @@
    }
   }
  },
- "mateo_hernandez": {
+ "mateo": {
   "greeting": {
    "low": [
     "Hey, you're the driver. Don't be nervous.",
@@ -450,7 +450,7 @@
    }
   }
  },
- "manager_han": {
+ "han": {
   "greeting": {
    "low": [
     "Your table is waiting. Hurry.",
