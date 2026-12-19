@@ -7,6 +7,7 @@ var _dim := ColorRect.new()
 var _card: PanelContainer
 var _col := VBoxContainer.new()
 var _settings: SettingsPanel
+var _desk: Desk
 var _status := MenuStyle.label("", 16, MenuStyle.GOLD)
 
 
@@ -31,6 +32,9 @@ func _ready() -> void:
 	var resume := MenuStyle.button("Resume")
 	resume.pressed.connect(close)
 	_col.add_child(resume)
+	var desk_b := MenuStyle.button("Desk (Tab)")
+	desk_b.pressed.connect(open_desk)
+	_col.add_child(desk_b)
 	var save_b := MenuStyle.button("Save game")
 	save_b.pressed.connect(_save)
 	_col.add_child(save_b)
@@ -51,6 +55,14 @@ func _ready() -> void:
 		_settings.visible = false
 		_col.visible = true)
 	holder.add_child(_settings)
+
+
+func open_desk() -> void:
+	close()
+	if _desk == null:
+		_desk = Desk.new()
+		get_parent().add_child(_desk)
+	_desk.open()
 
 
 func open() -> void:
@@ -74,6 +86,10 @@ func _save() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Desk._is_tab(event) and not visible and (_desk == null or not _desk.visible):
+		open_desk()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		if not visible:
 			open()
