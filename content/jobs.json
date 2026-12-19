@@ -7,7 +7,8 @@
   "comic": "Nonna thinks the cans are tomato sauce and Sal is a wealthy businessman. The cans disagree.",
   "hook": "Sal knows you carried it. Tony asks why you didn't ask why the crate was heavy.",
   "success": "Sal: 'Good kid. My mother thinks it's sauce. Let's keep it that way.'",
-  "fail": "Sal: 'The sauce is late. My mother will call. She is worse than the cops.'"
+  "fail": "Sal: 'The sauce is late. My mother will call. She is worse than the cops.'",
+  "note": "Nonna (voicemail): 'Salvatore forgot his sauce again. Twelve cans. Back door. Don't shake them. Don't ask why they rattle.'"
  },
  {
   "id": "dry_cleaning",
@@ -17,7 +18,8 @@
   "comic": "It is the wrong suit. Tony wears it anyway and dares anyone to say so.",
   "hook": "Tony starts trusting you with small things, and teaches you which doors are safe to use.",
   "success": "Tony: 'It's a little tight. It's fine. It's mine now.'",
-  "fail": "Tony: 'No suit, no meeting, no excuses. Let's go.'"
+  "fail": "Tony: 'No suit, no meeting, no excuses. Let's go.'",
+  "note": "Tony (text): 'Cleaners on 5th. Navy suit. Last time was the wrong suit. Don't tell anyone.'"
  },
  {
   "id": "envelope_dom",
@@ -27,7 +29,8 @@
   "comic": "Father Dom counts it in front of you, then tells you to say a prayer for his accountant.",
   "hook": "Donna notices you were on time. She starts handing you the money jobs.",
   "success": "Donna: 'On time. Do you know how rare that is in this family?'",
-  "fail": "Donna: 'Late means the donation is late. Late means questions.'"
+  "fail": "Donna: 'Late means the donation is late. Late means questions.'",
+  "note": "Donna (note): 'Envelope to Father Dom by noon. $400. Count it twice. He will count it three times.'"
  },
  {
   "id": "pizzeria_collect",
@@ -37,7 +40,8 @@
   "comic": "The owner pays in exact change, all dimes, and gives you a free slice you shouldn't accept.",
   "hook": "The shopkeeper remembers how you treated him. Paulie asks about it later, with his knee.",
   "success": "Paulie: 'He didn't call the cops. That's a good day.'",
-  "fail": "Paulie: 'My knee hurts and now this. Thanks, kid.'"
+  "fail": "Paulie: 'My knee hurts and now this. Thanks, kid.'",
+  "note": "Paulie (voicemail): 'Gino. $100. Be nice. Be quick. My knee has a hearing at four.'"
  },
  {
   "id": "move_crate",
@@ -47,7 +51,8 @@
   "comic": "The crate rattles and sometimes clucks. Nobody explains.",
   "hook": "Sal brings it up at Sunday dinner, which means he trusts you.",
   "success": "Sal: 'You didn't ask what was in it. I like that. You do not want to know.'",
-  "fail": "Sal: 'The cops found a crate. The cops found a chicken. Please explain.'"
+  "fail": "Sal: 'The cops found a crate. The cops found a chicken. Please explain.'",
+  "note": "Sal (voicemail, 4 min): '...so anyway, crate, warehouse, don't open it. It clucks. Don't ask.'"
  },
  {
   "id": "drive_tony",
@@ -57,7 +62,8 @@
   "comic": "Tony reviews your driving in a voice usually saved for funerals.",
   "hook": "On the way you hear rival names for the first time: Hernandez, and a cartel you should respect.",
   "success": "Tony: 'Not bad. You brake like you're apologizing, but not bad.'",
-  "fail": "Tony: 'We're late. I'll tell them you hit traffic. You hit a mailbox.'"
+  "fail": "Tony: 'We're late. I'll tell them you hit traffic. You hit a mailbox.'",
+  "note": "Tony (text): 'Car out front at 3. Drive like you're late for nothing. Don't dent.'"
  },
  {
   "id": "note_santos",
@@ -67,7 +73,8 @@
   "comic": "Rosa reads it, laughs, then asks you to wait while she writes a reply that is mostly doodles.",
   "hook": "Rosa remembers you as the polite one. Sal hears how it went before you are back.",
   "success": "Sal: 'Rosa liked you. That's worth more than it sounds.'",
-  "fail": "Sal: 'She didn't get it? Rosa has a long memory and a longer guest list.'"
+  "fail": "Sal: 'She didn't get it? Rosa has a long memory and a longer guest list.'",
+  "note": "Sal (voicemail): 'Rosa Santos, the club. Hand her this note. If she dances, dance. If she sings, leave.'"
  },
  {
   "id": "return_car",
@@ -77,7 +84,8 @@
   "comic": "The car has a bumper sticker that reads 'Honk if you love Jesus'. It has been honked at all day.",
   "hook": "Do it quietly and Vince owes you. Tell Tony and Tony owes you. Either remembers.",
   "success": "Vince: 'You're the best. I'll pay you back. Probably.'",
-  "fail": "Vince: 'He found out. Please don't tell my mother.'"
+  "fail": "Vince: 'He found out. Please don't tell my mother.'",
+  "note": "Vince (text): 'Dude please. Car behind the bakery. Don't ask. Please. Pizza on me.'"
  },
  {
   "id": "first_crew_run",
@@ -88,7 +96,8 @@
   "hook": "Whoever you pick, they remember you chose them, and so does the one you didn't.",
   "success": "Tony: 'He came back. That's all the work you need to do.'",
   "fail": "Tony: 'I'm sorry. I'll tell the family. You do not tell anybody anything yet.'",
-  "unlock_standing": 30
+  "unlock_standing": 30,
+  "note": "Tony (note): 'Pick one. Think hard. Come back with both of them. That's not a suggestion.'"
  },
  {
   "id": "hernandez_handshake",
@@ -99,6 +108,7 @@
   "hook": "Gabriel Hernandez's people watch how you talk. Respect with them rises or falls here.",
   "success": "Sal: 'They took the ham. That's practically a peace treaty.'",
   "fail": "Sal: 'They sent the ham back. Slowly. With a message. Why is there a message?'",
-  "unlock_standing": 40
+  "unlock_standing": 40,
+  "note": "Sal (voicemail): 'Ham. Basket. Smile. If Gabriel offers you a drink, accept. Then leave. Slowly.'"
  }
 ]
