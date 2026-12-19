@@ -1,0 +1,154 @@
+extends Node2D
+## Start screen: the city drifts slowly behind the menu. New game, Continue, Settings, Quit.
+## New game opens the gang choice (Romano, Kim, Hernandez); picking one starts its intro.
+
+const DRIFT := Vector2(14, 6) # pixels per second
+
+var view: Node2D
+var cam := Camera2D.new()
+var _menu := VBoxContainer.new()
+var _gangs: Control
+var _settings: SettingsPanel
+var _city := City.new()
+
+
+func _ready() -> void:
+	view = load("res://scripts/view/city_view.gd").new()
+	view.show_player = false
+	view.label_alpha = 0.0
+	add_child(view)
+	view.set_city(_city)
+	cam.zoom = Vector2(0.85, 0.85)
+	cam.position = Vector2(500, 500)
+	add_child(cam)
+	_build_ui()
+
+
+func _process(delta: float) -> void:
+	cam.position += DRIFT * delta
+	if cam.position.x > view.size_px().x - 900 or cam.position.y > view.size_px().y - 500:
+		cam.position = Vector2(500, 500)
+
+
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var shade := ColorRect.new()
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.08, 0.05, 0.03, 0.45)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(shade)
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 80 if side == "left" else 48)
+	layer.add_child(margin)
+	var holder := VBoxContainer.new()
+	holder.alignment = BoxContainer.ALIGNMENT_CENTER
+	margin.add_child(holder)
+
+	var card := Retro.panel()
+	card.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	holder.add_child(card)
+	_menu.add_theme_constant_override("separation", 12)
+	card.add_child(_menu)
+	_menu.add_child(Retro.label("FAMILY", 64, Retro.EDGE, true))
+	_menu.add_child(Retro.label("BUSINESS", 64, Retro.HOT, true))
+	_menu.add_child(Retro.label("From the bottom of the family to the top. (Working title)", 16, Retro.DIM))
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(0, 10)
+	_menu.add_child(spacer)
+	var new_b := Retro.button("New game", 320)
+	new_b.pressed.connect(_show_gangs)
+	_menu.add_child(new_b)
+	var cont := Retro.button("Continue", 320)
+	cont.disabled = not Game.has_save()
+	cont.pressed.connect(_continue)
+	_menu.add_child(cont)
+	var set_b := Retro.button("Settings", 320)
+	set_b.pressed.connect(func():
+		_menu.visible = false
+		_settings.visible = true)
+	_menu.add_child(set_b)
+	var quit := Retro.button("Quit", 320)
+	quit.pressed.connect(func(): get_tree().quit())
+	_menu.add_child(quit)
+	_settings = SettingsPanel.new()
+	_settings.visible = false
+	_settings.back_pressed.connect(func():
+		_settings.visible = false
+		_menu.visible = true)
+	card.get_child(0).add_sibling(_settings)
+	var both := VBoxContainer.new()
+	card.remove_child(_menu)
+	card.remove_child(_settings)
+	both.add_child(_menu)
+	both.add_child(_settings)
+	card.add_child(both)
+
+	_gangs = _gang_picker()
+	_gangs.visible = false
+	layer.add_child(_gangs)
+
+
+func _gang_picker() -> Control:
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var p := Retro.panel()
+	center.add_child(p)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 16)
+	p.add_child(col)
+	col.add_child(Retro.label("CHOOSE YOUR FAMILY", 36, Retro.EDGE, true))
+	col.add_child(Retro.label("Who you work for decides where you start, who you know, and who wants you dead.", 17, Retro.DIM))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	col.add_child(row)
+	for id in Game.FACTIONS:
+		var f: Dictionary = Game.FACTIONS[id]
+		if not f.playable:
+			continue
+		var c := PanelContainer.new()
+		c.add_theme_stylebox_override("panel", Retro.box(Color("3a2618"), Color(f.color), 6, 16))
+		c.custom_minimum_size = Vector2(330, 360)
+		row.add_child(c)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 10)
+		c.add_child(v)
+		var stripe := ColorRect.new()
+		stripe.color = Color(f.color)
+		stripe.custom_minimum_size = Vector2(0, 10)
+		v.add_child(stripe)
+		v.add_child(Retro.label(f.name, 24, Color(f.color).lightened(0.2), true))
+		v.add_child(Retro.label("%s  ·  led by %s" % [f.culture, f.leader], 15, Retro.DIM))
+		var pitch := Retro.label(f.pitch, 17)
+		pitch.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		v.add_child(pitch)
+		var ready: bool = f.get("ready", false)
+		var b := Retro.button("Start here" if ready else "Story coming soon", 0)
+		b.disabled = not ready
+		b.pressed.connect(func(): _start(id))
+		v.add_child(b)
+	var back := Retro.button("Back", 160)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	back.pressed.connect(func():
+		_gangs.visible = false
+		_menu.get_parent().get_parent().visible = true)
+	col.add_child(back)
+	return center
+
+
+func _show_gangs() -> void:
+	_menu.get_parent().get_parent().visible = false
+	_gangs.visible = true
+
+
+func _start(id: String) -> void:
+	Game.new_game(id)
+	get_tree().change_scene_to_file("res://scenes/interior.tscn")
+
+
+func _continue() -> void:
+	if not Game.load_game():
+		return
+	get_tree().change_scene_to_file("res://scenes/interior.tscn" if Game.location != "" else "res://scenes/city.tscn")

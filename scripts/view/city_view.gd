@@ -1,0 +1,260 @@
+extends Node2D
+## Draws the city from above in the Retro 70s style: roads with dashed lines and crosswalks,
+## sidewalks, rooftops with little vents, parks with trees, piers, moving cars.
+## Reads City data and a few fields set by the scene; it never changes game state.
+
+const TS := 48.0 # pixels per tile
+
+var city: City
+var hover_place := ""
+var target_place := ""
+var player_pos := Vector2.ZERO
+var show_player := true
+var street_people := {} # id -> tile
+var label_alpha := 1.0 # district names fade in when zoomed out
+var _centers := {}
+var _t := 0.0
+var _cars: Array = [] # {pos, dir, color, lane_axis}
+var _font: Font = load("res://assets/fonts/Cinzel.ttf")
+
+
+func set_city(c: City) -> void:
+	city = c
+	_centers = c.district_centers()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	_cars.clear()
+	for i in 14:
+		var horizontal := i % 2 == 0
+		var line := rng.randi_range(0, 5 if horizontal else 7) * City.BLOCK
+		var along := rng.randf_range(0, City.W * TS)
+		var dir := 1.0 if rng.randf() < 0.5 else -1.0
+		_cars.append({"h": horizontal, "line": line, "at": along, "dir": dir, "speed": rng.randf_range(40, 90),
+			"color": Pal.BUILDINGS[rng.randi() % Pal.BUILDINGS.size()].lightened(0.1)})
+	queue_redraw()
+
+
+func size_px() -> Vector2:
+	return Vector2(City.W, City.H) * TS
+
+
+func tile_at(world: Vector2) -> Vector2i:
+	return Vector2i(floori(world.x / TS), floori(world.y / TS))
+
+
+func tile_center(t: Vector2i) -> Vector2:
+	return (Vector2(t) + Vector2(0.5, 0.5)) * TS
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	for car in _cars:
+		var span := (City.BH * City.BLOCK if not car.h else (City.BW - 2) * City.BLOCK) * TS
+		car.at = fposmod(car.at + car.dir * car.speed * delta, span)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if city == null:
+		return
+	_draw_ground()
+	_draw_cars()
+	var sorted := city.buildings
+	for b in sorted: # all shadows first, so no shadow lands on a neighbour's roof
+		if b.place == "" and (b.style == "house" or b.style == "trailer"):
+			continue
+		var r := _brect(b)
+		draw_rect(Rect2(r.position + Vector2(8, 8 + _height(b)), r.size), Pal.SHADOW)
+	for b in sorted:
+		_draw_building(b)
+	for id in street_people:
+		var d: Dictionary = Game.PEOPLE[id]
+		if Game.people.has(id) and not Game.people[id].alive:
+			continue
+		Pal.person(self, tile_center(street_people[id]), Color(d.suit), Color(d.skin), d.hat)
+	if show_player:
+		_draw_player()
+	for k in _centers:
+		var dn: String = City.DISTRICTS[k].name.to_upper()
+		var fs := 30
+		var w := _font.get_string_size(dn, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(_font, _centers[k] * TS + Vector2(-w / 2 + 2, 2), dn, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.35 * label_alpha))
+		draw_string(_font, _centers[k] * TS + Vector2(-w / 2, 0), dn, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 0.95, 0.85, 0.55 * label_alpha))
+	for id in city.places:
+		_draw_sign(id)
+
+
+func _brect(b: Dictionary) -> Rect2:
+	var r: Rect2i = b.rect
+	return Rect2(Vector2(r.position) * TS + Vector2(7, 6), Vector2(r.size) * TS - Vector2(14, 20))
+
+
+func _height(b: Dictionary) -> float:
+	return 6.0 + b.floors * 4.0
+
+
+func _draw_ground() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size_px()), Pal.GROUND)
+	for by in City.BH:
+		for bx in City.BW:
+			var dist: Dictionary = City.DISTRICTS[city.district_key(Vector2i(bx, by))]
+			draw_rect(Rect2(Vector2(bx, by) * City.BLOCK * TS, Vector2.ONE * (City.BLOCK + 1) * TS), Color(dist.ground))
+	for y in City.H:
+		for x in City.W:
+			var t: int = city.tiles[y][x]
+			var r := Rect2(Vector2(x, y) * TS, Vector2(TS, TS))
+			match t:
+				City.ROAD:
+					draw_rect(r, Pal.ROAD)
+				City.WATER:
+					draw_rect(r, Pal.WATER)
+					var wob := sin(_t * 1.5 + x * 0.9 + y * 1.7) * 6.0
+					draw_line(r.position + Vector2(10 + wob, 18), r.position + Vector2(26 + wob, 18), Pal.WATER.lightened(0.15), 2)
+				City.PIER:
+					draw_rect(r, Pal.PIER)
+					for i in 4:
+						draw_line(r.position + Vector2(0, 12 * i), r.position + Vector2(TS, 12 * i), Pal.side(Pal.PIER), 1)
+				City.PARK:
+					draw_rect(r, Pal.GRASS)
+				City.DIRT:
+					draw_rect(r, Color("8a6a45"))
+				City.FIELD:
+					var fc := Color("a8984f") if (x / 3 + y / 4) % 2 == 0 else Color("8f9a48")
+					draw_rect(r, fc)
+					for i in 3:
+						draw_line(r.position + Vector2(0, 8 + 16 * i), r.position + Vector2(TS, 8 + 16 * i), fc.darkened(0.12), 2)
+	# sidewalks around every block, then the street paint
+	for by in City.BH:
+		for bx in City.BW:
+			var o := Vector2(bx * City.BLOCK + 1, by * City.BLOCK + 1) * TS
+			var blk := Rect2(o, Vector2(4, 4) * TS)
+			if City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
+				draw_rect(blk, Pal.WALK, false, 6.0)
+			if Vector2i(bx, by) in City.PARKS:
+				_draw_park(blk)
+	var city_w := (City.BW - 2) * City.BLOCK # the paved part, left of the Boonies
+	for i in range(0, City.W, City.BLOCK):
+		var p := i * TS + TS / 2
+		var y := 0.0
+		while y < City.W * TS:
+			if fposmod(y, City.BLOCK * TS) > TS * 1.2: # skip the dashes inside crossings
+				if i <= city_w and y < City.BH * City.BLOCK * TS:
+					draw_line(Vector2(p, y), Vector2(p, y + 12), Pal.LINE, 2)
+				if i < City.BH * City.BLOCK and y < city_w * TS:
+					draw_line(Vector2(y, p), Vector2(y + 12, p), Pal.LINE, 2)
+			y += 24
+	for gy in range(0, City.BH * City.BLOCK, City.BLOCK): # crosswalk stripes at each crossing
+		for gx in range(0, city_w, City.BLOCK):
+			var c := Vector2(gx, gy) * TS
+			for k in 4:
+				draw_rect(Rect2(c + Vector2(TS + 2, 6 + k * 10), Vector2(6, 5)), Color(1, 1, 1, 0.55))
+				draw_rect(Rect2(c + Vector2(6 + k * 10, TS + 2), Vector2(5, 6)), Color(1, 1, 1, 0.55))
+
+
+func _draw_park(r: Rect2) -> void:
+	var inner := r.grow(-8)
+	draw_line(inner.position + Vector2(0, inner.size.y / 2), inner.end - Vector2(0, inner.size.y / 2), Pal.WALK, 8)
+	draw_line(inner.position + Vector2(inner.size.x / 2, 0), inner.end - Vector2(inner.size.x / 2, 0), Pal.WALK, 8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(r.position.x * 7 + r.position.y)
+	for i in 14:
+		var p := inner.position + Vector2(rng.randf(), rng.randf()) * inner.size
+		var rad := rng.randf_range(9, 15)
+		draw_circle(p + Vector2(5, 7), rad, Pal.SHADOW)
+		draw_circle(p + Vector2(0, 3), rad, Pal.side(Pal.TREE))
+		draw_circle(p, rad, Pal.TREE)
+		draw_circle(p + Vector2(-3, -3), rad * 0.45, Pal.TREE.lightened(0.12))
+
+
+func _draw_building(b: Dictionary) -> void:
+	var r := _brect(b)
+	var h := _height(b)
+	var c: Color = Pal.BUILDINGS[int(b.tint * 97) % Pal.BUILDINGS.size()]
+	var place: String = b.place
+	if place != "":
+		var f: String = city.places[place].faction
+		if f != "":
+			c = Color(Game.FACTIONS[f].color)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(b.tint * 100000)
+	match b.style:
+		"house": # a small house on a lawn with a pitched roof
+			if place == "":
+				var lawn := Rect2(Vector2(b.rect.position) * TS + Vector2(4, 4), Vector2(b.rect.size) * TS - Vector2(8, 8))
+				draw_rect(lawn, Pal.GRASS.lightened(0.05))
+				var hr := Rect2(lawn.position + Vector2(10, 8), lawn.size * Vector2(0.6, 0.5))
+				Pal.box(self, hr, c, 7)
+				draw_line(Vector2(hr.position.x, hr.get_center().y), Vector2(hr.end.x, hr.get_center().y), c.darkened(0.2), 2)
+				var t := lawn.end - Vector2(14, 14)
+				draw_circle(t + Vector2(3, 5), 10, Pal.SHADOW)
+				draw_circle(t, 10, Pal.TREE)
+				return
+		"trailer": # a mobile home and a pickup truck in the dirt
+			var tr := Rect2(Vector2(b.rect.position) * TS + Vector2(14, 22), Vector2(56, 22))
+			Pal.box(self, tr, Color("e9e2cf"), 5)
+			draw_line(tr.position + Vector2(0, 11), tr.position + Vector2(56, 11), Color("c4473a"), 3)
+			Pal.box(self, Rect2(tr.position + Vector2(10, 34), Vector2(22, 12)), Color("8a4f3a"), 3)
+			return
+		"tower":
+			c = [Color("8a9a9a"), Color("b8b0a0"), Color("2a9d8f"), Color("6e7f80")][int(b.tint * 31) % 4] if place == "" else c
+		"rough":
+			c = c.darkened(0.3) if place == "" else c
+		"brick":
+			c = [Color("a8553a"), Color("8a4a32"), Color("c26a4a")][int(b.tint * 31) % 3] if place == "" else c
+		"warehouse":
+			c = [Color("8a8478"), Color("9a6a4a"), Color("6e7a7a")][int(b.tint * 31) % 3] if place == "" else c
+	if place != "" and place == hover_place:
+		c = c.lightened(0.18)
+	Pal.box(self, r, c, h, false)
+	# roof rim and vents, so it reads as a rooftop
+	draw_rect(r.grow(-5), c.darkened(0.08), false, 2.0)
+	if b.style == "warehouse":
+		var x := r.position.x + 12
+		while x < r.end.x - 6:
+			draw_line(Vector2(x, r.position.y + 6), Vector2(x, r.end.y - 6), c.darkened(0.12), 2)
+			x += 14
+		return
+	if b.style == "tower":
+		for gx in range(1, int(r.size.x / 18)):
+			for gy in range(1, int(r.size.y / 18)):
+				draw_rect(Rect2(r.position + Vector2(gx, gy) * 18 - Vector2(4, 4), Vector2(8, 8)), c.lightened(0.15))
+	for i in rng.randi_range(1, 3):
+		var vs := Vector2(rng.randf_range(8, 16), rng.randf_range(8, 14))
+		var vp := r.position + Vector2(rng.randf_range(8, r.size.x - vs.x - 8), rng.randf_range(8, r.size.y - vs.y - 8))
+		Pal.box(self, Rect2(vp, vs), c.lightened(0.25) if i % 2 == 0 else Color("b8b0a0"), 3, false)
+
+
+func _draw_sign(id: String) -> void:
+	var p: Dictionary = city.places[id]
+	var r := _brect({"rect": p.rect})
+	var name_s: String = p.name
+	var fs := 15
+	var w := _font.get_string_size(name_s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 16
+	var pos := Vector2(r.get_center().x - w / 2, r.position.y - 4)
+	var col := Pal.WALL
+	if p.faction != "":
+		col = Color(Game.FACTIONS[p.faction].color).darkened(0.45)
+	draw_rect(Rect2(pos + Vector2(3, 3), Vector2(w, 22)), Pal.SHADOW)
+	draw_rect(Rect2(pos, Vector2(w, 22)), col)
+	draw_string(_font, pos + Vector2(8, 16), name_s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Pal.INK)
+	if id == target_place:
+		var bob := sin(_t * 4.0) * 4.0
+		var tip := Vector2(r.get_center().x, pos.y - 8 + bob)
+		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-10, -14), tip + Vector2(10, -14)]), Pal.LINE)
+		draw_rect(r.grow(4 + absf(bob) * 0.5), Pal.LINE, false, 3.0)
+
+
+func _draw_cars() -> void:
+	for car in _cars:
+		var lane: float = car.line * TS + TS / 2 + (8.0 if car.dir > 0 else -8.0)
+		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
+		var sz := Vector2(22, 12) if car.h else Vector2(12, 22)
+		var r := Rect2(p - sz / 2, sz)
+		draw_rect(Rect2(r.position + Vector2(3, 4), sz), Pal.SHADOW)
+		draw_rect(r, car.color)
+		var win := Rect2(r.position + Vector2(sz.x * 0.3, 2), Vector2(sz.x * 0.4, sz.y - 4)) if car.h else Rect2(r.position + Vector2(2, sz.y * 0.3), Vector2(sz.x - 4, sz.y * 0.4))
+		draw_rect(win, Color("3a3a42"))
+
+
+func _draw_player() -> void:
+	Pal.person(self, player_pos, Pal.PLAYER, Color("e8c09a"), false, 1.0, Pal.RED)

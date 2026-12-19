@@ -1,0 +1,85 @@
+class_name PauseMenu
+extends CanvasLayer
+## Esc in a game: Resume, Save game, Settings, Main menu. Pauses the game while open.
+## The parent (main.gd) provides save_game() -> bool.
+
+var _dim := ColorRect.new()
+var _card: PanelContainer
+var _col := VBoxContainer.new()
+var _settings: SettingsPanel
+var _status := MenuStyle.label("", 16, MenuStyle.GOLD)
+
+
+func _ready() -> void:
+	layer = 20
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dim.color = Color(0, 0, 0, 0.55)
+	add_child(_dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dim.add_child(center)
+	_card = MenuStyle.panel()
+	center.add_child(_card)
+	var holder := VBoxContainer.new()
+	holder.add_theme_constant_override("separation", 14)
+	_card.add_child(holder)
+	holder.add_child(_col)
+	_col.add_theme_constant_override("separation", 12)
+	_col.add_child(MenuStyle.label("Paused", 40, MenuStyle.TEXT, true))
+	var resume := MenuStyle.button("Resume")
+	resume.pressed.connect(close)
+	_col.add_child(resume)
+	var save_b := MenuStyle.button("Save game")
+	save_b.pressed.connect(_save)
+	_col.add_child(save_b)
+	var set_b := MenuStyle.button("Settings")
+	set_b.pressed.connect(func():
+		_col.visible = false
+		_settings.visible = true)
+	_col.add_child(set_b)
+	var menu_b := MenuStyle.button("Main menu")
+	menu_b.pressed.connect(func():
+		get_tree().paused = false
+		get_tree().change_scene_to_file("res://scenes/title.tscn"))
+	_col.add_child(menu_b)
+	_col.add_child(_status)
+	_settings = SettingsPanel.new()
+	_settings.visible = false
+	_settings.back_pressed.connect(func():
+		_settings.visible = false
+		_col.visible = true)
+	holder.add_child(_settings)
+
+
+func open() -> void:
+	_status.text = ""
+	_col.visible = true
+	_settings.visible = false
+	visible = true
+	get_tree().paused = true
+	Audio.ui_open()
+
+
+func close() -> void:
+	visible = false
+	Audio.ui_close()
+	get_tree().paused = false
+
+
+func _save() -> void:
+	var ok: bool = get_parent().save_game()
+	_status.text = "Game saved." if ok else "Could not save."
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		if not visible:
+			open()
+		elif _settings.visible:
+			_settings.visible = false
+			_col.visible = true
+		else:
+			close()
+		get_viewport().set_input_as_handled()

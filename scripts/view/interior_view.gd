@@ -1,0 +1,105 @@
+extends Node2D
+## Draws a walkable room from above: floor, walls with a raised edge, furniture boxes,
+## people and the player, sorted top to bottom so nearer things overlap farther ones.
+
+const TS := 48.0
+
+var room: Dictionary
+var player_pos := Vector2.ZERO
+var hover_person := ""
+var target_person := ""
+var _t := 0.0
+var _font: Font = load("res://assets/fonts/Exo2.ttf")
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	queue_redraw()
+
+
+func tile_center(t: Vector2i) -> Vector2:
+	return (Vector2(t) + Vector2(0.5, 0.5)) * TS
+
+
+func _draw() -> void:
+	if room.is_empty():
+		return
+	var size: Vector2i = room.size
+	var fc := Color(room.floor)
+	draw_rect(Rect2(Vector2.ZERO, Vector2(size) * TS), Pal.WALL)
+	for y in range(1, size.y - 1):
+		for x in range(1, size.x - 1):
+			var c := fc
+			if room.checker and (x + y) % 2 == 0:
+				c = fc.darkened(0.08)
+			draw_rect(Rect2(Vector2(x, y) * TS, Vector2(TS, TS)), c)
+			if not room.checker:
+				draw_line(Vector2(x * TS, y * TS + 16), Vector2((x + 1) * TS, y * TS + 16), fc.darkened(0.06), 1)
+	# the door gap and a mat
+	var ex: Vector2i = room.exit
+	draw_rect(Rect2(Vector2(ex) * TS, Vector2(TS, TS)), fc.darkened(0.25))
+	draw_rect(Rect2(Vector2(ex) * TS + Vector2(6, -6), Vector2(TS - 12, 10)), Pal.RED)
+	# inner wall edge: a darker band along the top wall, like the face of the wall
+	draw_rect(Rect2(Vector2(TS, TS), Vector2((size.x - 2) * TS, 8)), Pal.side(fc).darkened(0.2))
+	# things to sort by their bottom edge
+	var items: Array = []
+	for f in room.furniture:
+		var r: Rect2i = f[0]
+		items.append([float(r.end.y) * TS, "f", f])
+	for e in room.extras:
+		items.append([tile_center(e[0]).y + 10, "e", e])
+	for id in room.people:
+		if Game.people[id].alive:
+			items.append([tile_center(room.people[id]).y + 10, "p", id])
+	items.append([player_pos.y + 10, "me", null])
+	items.sort_custom(func(a, b): return a[0] < b[0])
+	for it in items:
+		match it[1]:
+			"f": _draw_furniture(it[2])
+			"e": Pal.person(self, tile_center(it[2][0]) + Vector2(0, sin(_t * 2 + it[2][0].x) * 1.5), Color(it[2][1]), Color(it[2][2]), false, 0.95)
+			"p": _draw_person(it[2])
+			"me": Pal.person(self, player_pos, Pal.PLAYER, Color("e8c09a"), false, 1.0, Pal.RED)
+
+
+func _draw_furniture(f: Array) -> void:
+	var r: Rect2i = f[0]
+	var k: Array = Interiors.KINDS[f[1]]
+	var c := Color(k[0])
+	var h: float = k[1] * 0.6
+	var rect := Rect2(Vector2(r.position) * TS + Vector2(3, 2), Vector2(r.size) * TS - Vector2(6, 2 + h))
+	Pal.box(self, rect, c, h)
+	match f[1]:
+		"crates":
+			for y in r.size.y:
+				for x in r.size.x:
+					var cr := Rect2(rect.position + Vector2(x, y) * Vector2(rect.size.x / r.size.x, rect.size.y / r.size.y), Vector2(rect.size.x / r.size.x, rect.size.y / r.size.y)).grow(-3)
+					draw_rect(cr, c.darkened(0.15), false, 2)
+					draw_line(cr.position, cr.end, c.darkened(0.15), 2)
+		"stove":
+			for i in r.size.x:
+				draw_circle(rect.position + Vector2(TS * (i + 0.5), rect.size.y / 2), 8, Color("2a2a2e"))
+				draw_arc(rect.position + Vector2(TS * (i + 0.5), rect.size.y / 2), 8, 0, TAU, 16, Color("e76f51", 0.7), 2)
+		"sink":
+			draw_rect(rect.grow(-6), Color("6f8a96"))
+		"table":
+			for i in 3:
+				draw_circle(rect.position + Vector2(20 + i * 50, rect.size.y / 2), 7, Color("f4ead5"))
+		"truck":
+			draw_rect(Rect2(rect.position + Vector2(rect.size.x - 44, 4), Vector2(38, rect.size.y - 8)), c.lightened(0.2))
+
+
+func _draw_person(id: String) -> void:
+	var d: Dictionary = Game.PEOPLE[id]
+	var p := tile_center(room.people[id])
+	Pal.person(self, p, Color(d.suit), Color(d.skin), d.hat, 1.05)
+	var show_name := id == hover_person or id == target_person
+	if show_name:
+		var n: String = d.name
+		var w := _font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 12
+		var pos := p + Vector2(-w / 2, -40)
+		draw_rect(Rect2(pos, Vector2(w, 20)), Color(0.1, 0.07, 0.05, 0.85))
+		draw_string(_font, pos + Vector2(6, 15), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.INK)
+	if id == target_person:
+		var bob := sin(_t * 4.0) * 3.0
+		var tip := p + Vector2(0, -46 + bob)
+		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-9, -13), tip + Vector2(9, -13)]), Pal.LINE)
