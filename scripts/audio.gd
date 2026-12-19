@@ -168,3 +168,121 @@ func set_district(letter: String) -> void:
 	_amb_front.volume_db = -50.0
 	_amb_front.play()
 	tw.tween_property(_amb_front, "volume_db", AMBIENCE_DB, 1.5)
+
+
+# ---------- batch 2: weapons, hits, alarm, heist music, money, business ----------
+## Guns: Audio.gunshot("pistol"|"revolver"|"shotgun"|"tommy"|"rifle")  (tommy = a full burst)
+## Audio.hit() flesh thud, Audio.punch(), Audio.body_fall()
+## Audio.alarm_start() / alarm_stop() looping siren (also ducks nothing; stop it yourself)
+## Audio.heist_start() ... Audio.set_heist_intensity(0..2) ... Audio.heist_end()
+##   0 quiet sneaking, 1 tense (guards near), 2 loud (spotted/shooting). Fades between.
+## Audio.cash_count(), Audio.payday(), Audio.buy(), Audio.sell(), Audio.bad_batch()
+## Audio.set_time_of_day("day"|"night"|"dawn") adds a quiet overlay on top of district ambience.
+const GUNS := ["pistol", "revolver", "shotgun", "tommy", "rifle"]
+const HEIST_STEM_DB := [-3.0, -8.0, -8.0]
+var _heist := AudioStreamPlayer.new()
+var _heist_sync := AudioStreamSynchronized.new()
+var _heist_level := 0.0
+var _heist_target := 0.0
+var _alarm: AudioStreamPlayer
+var _tod := AudioStreamPlayer.new()
+var _tod_name := "day"
+
+
+func gunshot(kind: String = "pistol") -> void:
+	if GUNS.has(kind):
+		play_sfx("gun_%s_%d" % [kind, randi() % 2], 0.0, -2.0)
+
+
+func hit() -> void: play_sfx("hit_%d" % (randi() % 2))
+func punch() -> void: play_sfx("hit_punch")
+func body_fall() -> void: play_sfx("body_fall")
+func cash_count() -> void: play_sfx("cash_count")
+func payday() -> void: play_sfx("payday")
+func buy() -> void: play_sfx("ui_buy")
+func sell() -> void: play_sfx("ui_sell")
+func bad_batch() -> void: play_sfx("bad_batch")
+
+
+func alarm_start() -> void:
+	if _alarm != null:
+		return
+	var s: AudioStreamOggVorbis = load("res://assets/audio/sfx/alarm.ogg")
+	if s == null:
+		return
+	s.loop = true
+	_alarm = AudioStreamPlayer.new()
+	_alarm.stream = s
+	_alarm.bus = _bus("Effects")
+	_alarm.volume_db = -8.0
+	add_child(_alarm)
+	_alarm.play()
+
+
+func alarm_stop() -> void:
+	if _alarm != null:
+		_alarm.queue_free()
+		_alarm = null
+
+
+func heist_start() -> void:
+	_heist_sync.stream_count = 3
+	for i in 3:
+		var s: AudioStreamOggVorbis = load("res://assets/audio/music/heist_%d.ogg" % i)
+		if s == null:
+			return
+		s.loop = true
+		_heist_sync.set_sync_stream(i, s)
+	stop_music(0.5)
+	_heist_level = 0.0
+	_heist_target = 0.0
+	_heist.stream = _heist_sync
+	_heist.bus = _bus("Music")
+	if _heist.get_parent() == null:
+		add_child(_heist)
+	_heist.volume_db = 0.0
+	_apply_heist()
+	_heist.play()
+
+
+func set_heist_intensity(level: float) -> void:
+	_heist_target = clampf(level, 0.0, 2.0)
+
+
+func heist_end(next_track: String = "city") -> void:
+	_heist.stop()
+	play_music(next_track, 1.0)
+
+
+func _apply_heist() -> void:
+	for i in 3:
+		var w := 1.0 if i == 0 else clampf(_heist_level - (i - 1), 0.0, 1.0)
+		_heist_sync.set_sync_stream_volume(i, HEIST_STEM_DB[i] + linear_to_db(w) if w > 0.001 else -60.0)
+
+
+func _process(delta: float) -> void:
+	if _heist.playing and not is_equal_approx(_heist_level, _heist_target):
+		_heist_level = move_toward(_heist_level, _heist_target, delta / 2.0)
+		_apply_heist()
+
+
+func set_time_of_day(tod: String) -> void:
+	if tod == _tod_name:
+		return
+	_tod_name = tod
+	if _tod.get_parent() == null:
+		add_child(_tod)
+		_tod.bus = _bus("Effects")
+	var s = null
+	if tod == "night" or tod == "dawn":
+		s = load("res://assets/audio/ambience/%s.ogg" % tod)
+	var tw := create_tween()
+	tw.tween_property(_tod, "volume_db", -50.0, 1.5)
+	if s == null:
+		tw.tween_callback(_tod.stop)
+		return
+	s.loop = true
+	tw.tween_callback(func():
+		_tod.stream = s
+		_tod.play())
+	tw.tween_property(_tod, "volume_db", -16.0, 1.5)
