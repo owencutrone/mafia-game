@@ -1,6 +1,6 @@
 extends Node2D
 ## Inside a building: walk around in real time and talk to people.
-## Click the floor to walk there, click a person to walk up and talk, or use WASD.
+## Walk with WASD. Stand next to a person and press E (or click them) to talk.
 ## Walk out through the door (the red mat) to go back to the city map.
 
 const SPEED := 190.0
@@ -36,7 +36,7 @@ func _ready() -> void:
 	view.player_pos = view.tile_center(room.spawn)
 	hud = Hud.new()
 	add_child(hud)
-	hud.hint.text = "%s   ·   Click the floor to walk, click a person to talk (WASD works too). Walk out the door to leave." % room.name
+	hud.hint.text = "%s   ·   WASD to walk, E or click next to a person to talk. Walk out the door to leave." % room.name
 	hud.menu_pressed.connect(func(): pause.open())
 	dialogue = DialogueBox.new()
 	add_child(dialogue)
@@ -99,13 +99,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		view.hover_person = _person_at(view.get_global_mouse_position())
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var world := view.get_global_mouse_position()
-		var who := _person_at(world)
-		if who != "":
-			_walk_to_person(who)
-		else:
-			pending_talk = ""
-			_walk_to(_tile_of(world))
+		# walking is WASD only; clicking a person just talks if you are standing next to them
+		var who := _person_at(view.get_global_mouse_position())
+		if who != "" and _is_adjacent(who):
+			dialogue.open(who)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_E, KEY_SPACE, KEY_ENTER]:
+		for id in room.people:
+			if Game.people[id].alive and _is_adjacent(id):
+				dialogue.open(id)
+				return
+
+
+func _is_adjacent(id: String) -> bool:
+	var at: Vector2i = room.people[id]
+	var me := _tile_of(view.player_pos)
+	return maxi(absi(me.x - at.x), absi(me.y - at.y)) <= 1
 
 
 func _walk_to(t: Vector2i) -> void:
