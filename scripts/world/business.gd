@@ -115,6 +115,7 @@ static func buy(b: Dictionary, game: Node, g: String, sup: String, rng: RandomNu
 		return "No room. Your %s holds %d boxes." % [storage(b).name.to_lower(), int(storage(b).cap)]
 	game._cash(-cost, "Bought %s from %s" % [GOODS[g].name, SUPPLIERS[sup].name])
 	var s: Dictionary = SUPPLIERS[sup]
+	Audio.buy()
 	b.lots.append({"good": g, "qty": BUY_LOT, "quality": s.quality, "bad": rng.randf() < float(s.bad), "sup": sup})
 	return "Bought %d boxes of %s from %s for $%d." % [BUY_LOT, GOODS[g].name, s.name, cost]
 
@@ -140,8 +141,10 @@ static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> Str
 	b.sold_today = int(b.sold_today) + n
 	b.heat = float(b.heat) + float(GOODS[g].heat) * n
 	game._gain(earned, 1 if n >= 3 else 0, "Sold %d %s in %s" % [n, GOODS[g].name, MARKET_NAMES[d]])
+	Audio.sell()
 	var msg := "Sold %d boxes of %s in %s for $%d." % [n, GOODS[g].name, MARKET_NAMES[d], earned]
 	if bad_sup != "":
+		Audio.bad_batch()
 		b.rep[d] = maxf(0.0, float(b.rep[d]) - 15.0)
 		b.heat = float(b.heat) + 3.0
 		msg += "\n\"%s\"" % _line(game, ["customer_reactions", "bad_batch", "street"], "That was garbage, man.")
@@ -205,6 +208,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		total += int(l[1])
 	b.ledger = lines
 	var msg := "Weekly bills: $%d." % total
+	Audio.payday()
 	if game.money < total:
 		var need: int = total - game.money + 50
 		b.debt = int(b.debt) + need
