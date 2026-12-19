@@ -20,6 +20,10 @@ var _leaving := false
 
 
 func _ready() -> void:
+	if not Interiors.ROOMS.has(Game.location): # opened directly, or a bad save: go to the city
+		Game.location = ""
+		get_tree().change_scene_to_file.call_deferred(CITY_SCENE)
+		return
 	room = Interiors.ROOMS[Game.location]
 	view = load("res://scripts/view/interior_view.gd").new()
 	view.room = room
