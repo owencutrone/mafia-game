@@ -1,47 +1,173 @@
 {
-  "romano": {
-    "setting": "Little Harbor. You wash dishes at Nonna Lucia's restaurant.",
-    "beats": [
-      {"speaker": "Narrator", "text": "Friday night, third stack of plates. Your hands have been pruney since Tuesday."},
-      {"speaker": "Nonna Lucia", "text": "You. Dishes boy. Come here. You eat?", "choices": [
-        {"text": "I'm fine, Nonna.", "trust": 0, "reply": "Liar. Eat this later."},
-        {"text": "Always hungry.", "trust": 3, "reply": "Good. A boy who eats is a boy who works."}]},
-      {"speaker": "Nonna Lucia", "text": "I need a favor. This box goes to Mr. Romano at the docks. Don't open it."},
-      {"speaker": "Nonna Lucia", "text": "Don't eat it either. Especially don't eat it. That one is not for you."},
-      {"speaker": "Nonna Lucia", "text": "Do this right and people will know your name. In this neighborhood that is worth more than a tip.", "choices": [
-        {"text": "I'll take it now.", "trust": 5, "reply": "Good. Walk fast. Cannoli melt."},
-        {"text": "Why me?", "trust": 2, "reply": "Because you ask, and then you go. Go."}]}
-    ],
-    "first_job": "bread_run"
-  },
-  "kim": {
-    "setting": "Midtown. You wait tables on the late shift at a karaoke restaurant.",
-    "beats": [
-      {"speaker": "Narrator", "text": "Midnight. Table nine is singing a ballad to a plate of dumplings."},
-      {"speaker": "Manager Han", "text": "Table six wanted no onions. Table eleven wanted extra. You got both right again."},
-      {"speaker": "Manager Han", "text": "I watch who forgets orders. And who talks about customers. You do neither.", "choices": [
-        {"text": "It's just the job.", "trust": 2, "reply": "Exactly the answer I hoped for."},
-        {"text": "I keep my head down.", "trust": 4, "reply": "A good habit. Keep it."}]},
-      {"speaker": "Manager Han", "text": "After close, take this menu folder to the bar three streets over. Give it to the bartender. Nobody else."},
-      {"speaker": "Manager Han", "text": "Mr. Kim values people who are quiet and punctual. He also values people who tip well, so I hear.", "choices": [
-        {"text": "I'll be there before they open.", "trust": 5, "reply": "Then you are early. Even better."},
-        {"text": "Do I get a menu too?", "trust": 1, "reply": "Funny. Don't be funny at the bar."}]}
-    ],
-    "first_job": "discreet_delivery"
-  },
-  "hernandez": {
-    "setting": "Southside. You drive a delivery truck for a produce yard.",
-    "beats": [
-      {"speaker": "Narrator", "text": "Your fourth stop of the day. A customer keeps overpaying and then walking away without his change."},
-      {"speaker": "Mateo Hernandez", "text": "Hey. You're the driver, yes? My uncle Gabriel says you never miss a stop."},
-      {"speaker": "Mateo Hernandez", "text": "One extra crate, across town. No paperwork. They are very fresh limes.", "choices": [
-        {"text": "Paperwork is how I get paid.", "trust": 1, "reply": "Ha. Fair. This one pays differently."},
-        {"text": "Limes. Sure.", "trust": 4, "reply": "See? My uncle was right about you."}]},
-      {"speaker": "Mateo Hernandez", "text": "If a policeman stops you, they are only limes. Say it like you believe it."},
-      {"speaker": "Mateo Hernandez", "text": "My uncle remembers who helps the family. He remembers for a very long time.", "choices": [
-        {"text": "Where do I take them?", "trust": 5, "reply": "Good. I will write the address on your hand."},
-        {"text": "I'll need gas money.", "trust": 2, "reply": "Gas is covered. Respect is extra."}]}
-    ],
-    "first_job": "lime_crate"
+ "romano": {
+  "setting": "Little Harbor. You wash dishes at Nonna Lucia's restaurant. You have no car.",
+  "dramatic_irony": "Nonna Lucia is Sal Romano's mother. She believes her son is a wealthy businessman. She does not know the sauce cans hold cocaine. The player does not know either at first.",
+  "beats": [
+   {
+    "speaker": "Narrator",
+    "text": "Friday night, third stack of plates. Your hands have been pruney since Tuesday."
+   },
+   {
+    "speaker": "Nonna Lucia",
+    "text": "Dishes boy. Come here. You eat? My son Salvatore, he owns half the harbor, a very important businessman, and still he forgets to eat.",
+    "choices": [
+     {
+      "text": "Just doing my job, Nonna.",
+      "trust": 3,
+      "reply": "Humble. My late husband was humble. Then he was late."
+     },
+     {
+      "text": "Any chance of a raise?",
+      "trust": 0,
+      "reply": "A raise! Ha! Maybe. Maybe there's a way you make a little extra."
+     }
+    ]
+   },
+   {
+    "speaker": "Nonna Lucia",
+    "text": "Salvatore is running low on my tomato sauce. Twelve cans, in the crate by the back door. Take them to him at Pier 9. Don't drop them. They are heavy. Family recipe."
+   },
+   {
+    "speaker": "Narrator",
+    "text": "You lift the crate. It is much heavier than tomatoes should be. Nonna hums and does not notice."
+   },
+   {
+    "speaker": "Nonna Lucia",
+    "text": "You don't have a car? Walking with a crate, like a mule? Take the pizza car. The delivery car, out back. Keys are in the sugar bowl.",
+    "choices": [
+     {
+      "text": "I can't take your car, Nonna.",
+      "trust": 4,
+      "reply": "It is not my car, it is the restaurant's car, and I say you take it. Keep it for now."
+     },
+     {
+      "text": "Thank you. I'll take good care of it.",
+      "trust": 3,
+      "reply": "Good boy. Don't tell Salvatore it is not for pizza anymore."
+     }
+    ]
+   },
+   {
+    "speaker": "Nonna Lucia",
+    "text": "Just for now, understand. It is not yours forever. When you earn some money, you buy something better. A boy needs a better car one day.",
+    "choices": [
+     {
+      "text": "Understood. I'll bring it back.",
+      "trust": 5,
+      "reply": "Go. Fast, but not fast fast. Tomatoes bruise."
+     },
+     {
+      "text": "Why are the cans so heavy?",
+      "trust": 2,
+      "reply": "Quality! Good tomatoes are heavy. Go. Salvatore is waiting."
+     }
+    ]
+   }
+  ],
+  "first_job": "bread_run",
+  "gives": {
+   "vehicle": "pizza_car",
+   "vehicle_note": "On loan from Nonna Lucia, not owned. Better cars can be bought later."
   }
+ },
+ "kim": {
+  "setting": "Midtown. You wait tables on the late shift at a karaoke restaurant.",
+  "beats": [
+   {
+    "speaker": "Narrator",
+    "text": "Midnight. Table nine is singing a ballad to a plate of dumplings."
+   },
+   {
+    "speaker": "Manager Han",
+    "text": "Table six wanted no onions. Table eleven wanted extra. You got both right again."
+   },
+   {
+    "speaker": "Manager Han",
+    "text": "I watch who forgets orders. And who talks about customers. You do neither.",
+    "choices": [
+     {
+      "text": "It's just the job.",
+      "trust": 2,
+      "reply": "Exactly the answer I hoped for."
+     },
+     {
+      "text": "I keep my head down.",
+      "trust": 4,
+      "reply": "A good habit. Keep it."
+     }
+    ]
+   },
+   {
+    "speaker": "Manager Han",
+    "text": "After close, take this menu folder to the bar three streets over. Give it to the bartender. Nobody else."
+   },
+   {
+    "speaker": "Manager Han",
+    "text": "Mr. Kim values people who are quiet and punctual. He also values people who tip well, so I hear.",
+    "choices": [
+     {
+      "text": "I'll be there before they open.",
+      "trust": 5,
+      "reply": "Then you are early. Even better."
+     },
+     {
+      "text": "Do I get a menu too?",
+      "trust": 1,
+      "reply": "Funny. Don't be funny at the bar."
+     }
+    ]
+   }
+  ],
+  "first_job": "discreet_delivery"
+ },
+ "hernandez": {
+  "setting": "Southside. You drive a delivery truck for a produce yard.",
+  "beats": [
+   {
+    "speaker": "Narrator",
+    "text": "Your fourth stop of the day. A customer keeps overpaying and then walking away without his change."
+   },
+   {
+    "speaker": "Mateo Hernandez",
+    "text": "Hey. You're the driver, yes? My uncle Gabriel says you never miss a stop."
+   },
+   {
+    "speaker": "Mateo Hernandez",
+    "text": "One extra crate, across town. No paperwork. They are very fresh limes.",
+    "choices": [
+     {
+      "text": "Paperwork is how I get paid.",
+      "trust": 1,
+      "reply": "Ha. Fair. This one pays differently."
+     },
+     {
+      "text": "Limes. Sure.",
+      "trust": 4,
+      "reply": "See? My uncle was right about you."
+     }
+    ]
+   },
+   {
+    "speaker": "Mateo Hernandez",
+    "text": "If a policeman stops you, they are only limes. Say it like you believe it."
+   },
+   {
+    "speaker": "Mateo Hernandez",
+    "text": "My uncle remembers who helps the family. He remembers for a very long time.",
+    "choices": [
+     {
+      "text": "Where do I take them?",
+      "trust": 5,
+      "reply": "Good. I will write the address on your hand."
+     },
+     {
+      "text": "I'll need gas money.",
+      "trust": 2,
+      "reply": "Gas is covered. Respect is extra."
+     }
+    ]
+   }
+  ],
+  "first_job": "lime_crate"
+ }
 }

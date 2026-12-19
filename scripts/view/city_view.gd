@@ -4,6 +4,8 @@ extends Node2D
 ## Reads City data and a few fields set by the scene; it never changes game state.
 
 const TS := 48.0 # pixels per tile
+const OUT_ROAD := 20 # tiles the streets keep running past the map edge
+const OUT_PAD := 2600.0 # how far the countryside and sea are drawn around the map
 
 var city: City
 var hover_place := ""
@@ -16,6 +18,7 @@ var night := 0.45 # 0 = day, 1 = full night: dims the city and turns on lamps an
 var _lights: Array = [] # [{p: Vector2, r: float}] lamps and {rect: Rect2} windows, drawn after the night tint
 var _centers := {}
 var _t := 0.0
+var _outside: Node2D
 var _cars: Array = [] # {pos, dir, color, lane_axis}
 var _font: Font = load("res://assets/fonts/Cinzel.ttf")
 
@@ -28,11 +31,19 @@ func set_city(c: City) -> void:
 	_cars.clear()
 	for i in 14:
 		var horizontal := i % 2 == 0
-		var line := rng.randi_range(0, 5 if horizontal else 7) * City.BLOCK
-		var along := rng.randf_range(0, City.W * TS)
+		var line := rng.randi_range(0, 5 if horizontal else 6) * City.BLOCK
+		# Cars only drive where there is road, and turn around at the dead end instead of vanishing:
+		# west and north the streets run out past the map edge, south they stop at the boardwalk,
+		# east they stop where the paving ends (only the dirt road at row 15 runs on through the Boonies).
+		var lo := -OUT_ROAD * TS
+		var hi := (City.BH * City.BLOCK) * TS
+		if horizontal:
+			hi = (City.W + OUT_ROAD) * TS if line == 3 * City.BLOCK else (6 * City.BLOCK + 1) * TS
+		var along := rng.randf_range(maxf(lo, 0.0), hi)
 		var dir := 1.0 if rng.randf() < 0.5 else -1.0
-		_cars.append({"h": horizontal, "line": line, "at": along, "dir": dir, "speed": rng.randf_range(40, 90),
+		_cars.append({"h": horizontal, "line": line, "at": along, "dir": dir, "lo": lo, "hi": hi, "speed": rng.randf_range(40, 90),
 			"color": Pal.BUILDINGS[rng.randi() % Pal.BUILDINGS.size()].lightened(0.1)})
+	_build_outside()
 	queue_redraw()
 
 
@@ -51,8 +62,13 @@ func tile_center(t: Vector2i) -> Vector2:
 func _process(delta: float) -> void:
 	_t += delta
 	for car in _cars:
-		var span := (City.BH * City.BLOCK if not car.h else (City.BW - 2) * City.BLOCK) * TS
-		car.at = fposmod(car.at + car.dir * car.speed * delta, span)
+		car.at += car.dir * car.speed * delta
+		if car.at > car.hi:
+			car.at = car.hi
+			car.dir = -1.0
+		elif car.at < car.lo:
+			car.at = car.lo
+			car.dir = 1.0
 	queue_redraw()
 
 
@@ -409,3 +425,96 @@ func _speckle(r: Rect2, a: int, b: int, col: Color, n: int) -> void:
 		var px := (h % 16) * 3.0
 		var py := ((h >> 8) % 16) * 3.0
 		draw_rect(Rect2(r.position + Vector2(px, py), Vector2(3, 3)), col)
+
+
+## The world around the map, drawn once behind everything: sea to the south, fields east,
+## grass and woods west and north, with the streets carrying on past the edge to a turnaround.
+func _build_outside() -> void:
+	if _outside != null:
+		_outside.queue_free()
+	_outside = Node2D.new()
+	_outside.z_index = -50
+	add_child(_outside)
+	_outside.draw.connect(_draw_outside)
+	_outside.queue_redraw()
+
+
+func _draw_outside() -> void:
+	var o := _outside
+	var m := size_px()
+	var big := Rect2(Vector2(-OUT_PAD, -OUT_PAD), m + Vector2(OUT_PAD, OUT_PAD) * 2)
+	var meadow := Pal.GRASS.darkened(0.12)
+	o.draw_rect(big, meadow)
+	# sea: everything south of the harbor
+	var sea := Rect2(Vector2(big.position.x, m.y), Vector2(big.size.x, OUT_PAD))
+	o.draw_rect(sea, Pal.WATER)
+	for i in 160:
+		var wx := big.position.x + fposmod(i * 977.0, big.size.x)
+		var wy := m.y + 40 + fposmod(i * 389.0, OUT_PAD - 60)
+		o.draw_rect(Rect2(wx, wy, 36, 3), Pal.WATER.lightened(0.14))
+	# fields east of the Boonies
+	var ex := m.x
+	for fy in range(0, int(City.BH * City.BLOCK * TS), 192):
+		for fx in range(0, 12):
+			var fc := Color("a8984f") if (fx + fy / 192) % 2 == 0 else Color("8f9a48")
+			var fr := Rect2(ex + fx * 192, fy, 192, 192)
+			o.draw_rect(fr, fc)
+			for k in 4:
+				o.draw_rect(Rect2(fr.position.x, fr.position.y + 20 + k * 46, 192, 3), fc.darkened(0.12))
+	# streets continuing west and north (and the dirt road east) to a turnaround
+	var reach := OUT_ROAD * TS
+	for k in 6:
+		var y := k * City.BLOCK * TS
+		_outside_road(Rect2(-reach, y, reach, TS), Pal.ROAD, true)
+	for k in 7:
+		var x := k * City.BLOCK * TS
+		_outside_road(Rect2(x, -reach, TS, reach), Pal.ROAD, false)
+	_outside_road(Rect2(m.x, 3 * City.BLOCK * TS, reach, TS), Color("8a6a45"), true)
+	# woods: deterministic scatter, kept off the streets and off the map itself
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var x := big.position.x
+	while x < big.end.x:
+		var y := big.position.y
+		while y < m.y:
+			var p := Vector2(x + rng.randf() * 110, y + rng.randf() * 110)
+			y += 130
+			if Rect2(Vector2(-60, -60), m + Vector2(120, 120)).has_point(p):
+				continue
+			if p.x > m.x and p.y > -40 and p.y < City.BH * City.BLOCK * TS + 80: # fields, not woods
+				continue
+			if _near_outside_road(p):
+				continue
+			var rad := rng.randf_range(12, 20)
+			Pal.pxc(o, p + Vector2(5, 7), rad, Pal.SHADOW)
+			Pal.pxc(o, p + Vector2(0, 3), rad, Pal.side(Pal.TREE))
+			Pal.pxc(o, p, rad, Pal.TREE)
+			Pal.pxc(o, p + Vector2(-3, -3), rad * 0.45, Pal.TREE.lightened(0.12))
+		x += 130
+
+
+func _outside_road(r: Rect2, col: Color, horizontal: bool) -> void:
+	_outside.draw_rect(r, col)
+	var end := r.position if (horizontal and r.position.x < 0) or (not horizontal and r.position.y < 0) else r.end
+	var c := (Vector2(r.position.x, r.get_center().y) if horizontal else Vector2(r.get_center().x, r.position.y))
+	if not horizontal:
+		c = Vector2(r.get_center().x, r.position.y)
+	var turn := c if (r.position.x < 0 or r.position.y < 0) else Vector2(r.end.x, r.get_center().y)
+	Pal.pxc(_outside, turn, 36, col)
+	var d := 0.0
+	var span := r.size.x if horizontal else r.size.y
+	while d < span:
+		var a := Vector2(r.position.x + d, r.get_center().y - 1) if horizontal else Vector2(r.get_center().x - 1, r.position.y + d)
+		_outside.draw_rect(Rect2(a, Vector2(12, 3) if horizontal else Vector2(3, 12)), Pal.LINE)
+		d += 24.0
+
+
+func _near_outside_road(p: Vector2) -> bool:
+	var reach := OUT_ROAD * TS + 40
+	for k in 6:
+		if p.x < 40 and p.x > -reach and absf(p.y - (k * City.BLOCK * TS + TS / 2)) < 70:
+			return true
+	for k in 7:
+		if p.y < 40 and p.y > -reach and absf(p.x - (k * City.BLOCK * TS + TS / 2)) < 70:
+			return true
+	return false

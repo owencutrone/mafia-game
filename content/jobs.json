@@ -1,12 +1,104 @@
 [
- {"id":"bread_run","giver":"nonna_lucia","title":"Bread run","brief":"Carry the bakery box to Sal Romano at the docks. Don't open it.","comic":"The box holds the cake Sal's doctor said he can't have. He insists it is a diet.","hook":"Sal remembers you didn't peek. Tony asks why the box is lighter than it should be.","success":"Sal: 'Good kid. Tell nobody about the cake.'","fail":"Sal: 'The cannoli are crushed. This is a tragedy and also your problem.'"},
- {"id":"dry_cleaning","giver":"tony","title":"Pick up the dry cleaning","brief":"Collect Tony's suit from the cleaner across the district.","comic":"It is the wrong suit. Tony wears it anyway and dares anyone to say so.","hook":"Tony starts trusting you with small things, and teaches you which doors are safe to use.","success":"Tony: 'It's a little tight. It's fine. It's mine now.'","fail":"Tony: 'No suit, no meeting, no excuses. Let's go.'"},
- {"id":"envelope_dom","giver":"donna","title":"Envelope to Father Dom","brief":"Drop Donna's envelope at the church before noon and stay clear of cops.","comic":"Father Dom counts it in front of you, then tells you to say a prayer for his accountant.","hook":"Donna notices you were on time. She starts handing you the money jobs.","success":"Donna: 'On time. Do you know how rare that is in this family?'","fail":"Donna: 'Late means the donation is late. Late means questions.'"},
- {"id":"pizzeria_collect","giver":"paulie","title":"Collect from the pizzeria","brief":"Collect the weekly payment from the shop owner. Talk, don't shout.","comic":"The owner pays in exact change, all dimes, and gives you a free slice you shouldn't accept.","hook":"The shopkeeper remembers how you treated him. Paulie asks about it later, with his knee.","success":"Paulie: 'He didn't call the cops. That's a good day.'","fail":"Paulie: 'My knee hurts and now this. Thanks, kid.'"},
- {"id":"move_crate","giver":"sal","title":"Move a crate","brief":"Take Sal's locked crate to the warehouse. Keep it hidden from patrolling cops.","comic":"The crate rattles and sometimes clucks. Nobody explains.","hook":"Sal brings it up at Sunday dinner, which means he trusts you.","success":"Sal: 'You didn't ask what was in it. I like that. You do not want to know.'","fail":"Sal: 'The cops found a crate. The cops found a chicken. Please explain.'"},
- {"id":"drive_tony","giver":"tony","title":"Drive Tony to a meeting","brief":"A short drive. Learn the car, keep it smooth, don't scratch the paint.","comic":"Tony reviews your driving in a voice usually saved for funerals.","hook":"On the way you hear rival names for the first time: Hernandez, and a cartel you should respect.","success":"Tony: 'Not bad. You brake like you're apologizing, but not bad.'","fail":"Tony: 'We're late. I'll tell them you hit traffic. You hit a mailbox.'"},
- {"id":"note_santos","giver":"sal","title":"Note for Rosa Santos","brief":"Deliver Sal's sealed note to Rosa Santos at her club. Your first building interior.","comic":"Rosa reads it, laughs, then asks you to wait while she writes a reply that is mostly doodles.","hook":"Rosa remembers you as the polite one. Sal hears how it went before you are back.","success":"Sal: 'Rosa liked you. That's worth more than it sounds.'","fail":"Sal: 'She didn't get it? Rosa has a long memory and a longer guest list.'"},
- {"id":"return_car","giver":"vince","title":"Return Vince's borrowed car","brief":"Quietly return the car Vince 'borrowed' before its owner notices. Or tell Tony.","comic":"The car has a bumper sticker that reads 'Honk if you love Jesus'. It has been honked at all day.","hook":"Do it quietly and Vince owes you. Tell Tony and Tony owes you. Either remembers.","success":"Vince: 'You're the best. I'll pay you back. Probably.'","fail":"Vince: 'He found out. Please don't tell my mother.'"},
- {"id":"first_crew_run","giver":"tony","title":"First crew run","brief":"Pick Vince or Paulie for a small drop. This is your first time risking someone else.","comic":"Vince brings a sandwich. Paulie brings a cushion for his knee. Both say it's essential.","hook":"Whoever you pick, they remember you chose them, and so does the one you didn't.","success":"Tony: 'He came back. That's all the work you need to do.'","fail":"Tony: 'I'm sorry. I'll tell the family. You do not tell anybody anything yet.'","unlock_standing":30},
- {"id":"hernandez_handshake","giver":"sal","title":"Hernandez handshake","brief":"Carry a gift basket to the Hernandez border. A standoff follows. Talk them down.","comic":"The basket contains a ham, a bottle, and a note that Sal rewrote four times.","hook":"Gabriel Hernandez's people watch how you talk. Respect with them rises or falls here.","success":"Sal: 'They took the ham. That's practically a peace treaty.'","fail":"Sal: 'They sent the ham back. Slowly. With a message. Why is there a message?'","unlock_standing":40}
+ {
+  "id": "bread_run",
+  "giver": "nonna_lucia",
+  "title": "Sauce run",
+  "brief": "Take Nonna Lucia's crate of 'tomato sauce' to Sal Romano at Pier 9 in the pizza car.",
+  "comic": "Nonna thinks the cans are tomato sauce and Sal is a wealthy businessman. The cans disagree.",
+  "hook": "Sal knows you carried it. Tony asks why you didn't ask why the crate was heavy.",
+  "success": "Sal: 'Good kid. My mother thinks it's sauce. Let's keep it that way.'",
+  "fail": "Sal: 'The sauce is late. My mother will call. She is worse than the cops.'"
+ },
+ {
+  "id": "dry_cleaning",
+  "giver": "tony",
+  "title": "Pick up the dry cleaning",
+  "brief": "Collect Tony's suit from the cleaner across the district.",
+  "comic": "It is the wrong suit. Tony wears it anyway and dares anyone to say so.",
+  "hook": "Tony starts trusting you with small things, and teaches you which doors are safe to use.",
+  "success": "Tony: 'It's a little tight. It's fine. It's mine now.'",
+  "fail": "Tony: 'No suit, no meeting, no excuses. Let's go.'"
+ },
+ {
+  "id": "envelope_dom",
+  "giver": "donna",
+  "title": "Envelope to Father Dom",
+  "brief": "Drop Donna's envelope at the church before noon and stay clear of cops.",
+  "comic": "Father Dom counts it in front of you, then tells you to say a prayer for his accountant.",
+  "hook": "Donna notices you were on time. She starts handing you the money jobs.",
+  "success": "Donna: 'On time. Do you know how rare that is in this family?'",
+  "fail": "Donna: 'Late means the donation is late. Late means questions.'"
+ },
+ {
+  "id": "pizzeria_collect",
+  "giver": "paulie",
+  "title": "Collect from the pizzeria",
+  "brief": "Collect the weekly payment from the shop owner. Talk, don't shout.",
+  "comic": "The owner pays in exact change, all dimes, and gives you a free slice you shouldn't accept.",
+  "hook": "The shopkeeper remembers how you treated him. Paulie asks about it later, with his knee.",
+  "success": "Paulie: 'He didn't call the cops. That's a good day.'",
+  "fail": "Paulie: 'My knee hurts and now this. Thanks, kid.'"
+ },
+ {
+  "id": "move_crate",
+  "giver": "sal",
+  "title": "Move a crate",
+  "brief": "Take Sal's locked crate to the warehouse. Keep it hidden from patrolling cops.",
+  "comic": "The crate rattles and sometimes clucks. Nobody explains.",
+  "hook": "Sal brings it up at Sunday dinner, which means he trusts you.",
+  "success": "Sal: 'You didn't ask what was in it. I like that. You do not want to know.'",
+  "fail": "Sal: 'The cops found a crate. The cops found a chicken. Please explain.'"
+ },
+ {
+  "id": "drive_tony",
+  "giver": "tony",
+  "title": "Drive Tony to a meeting",
+  "brief": "A short drive. Learn the car, keep it smooth, don't scratch the paint.",
+  "comic": "Tony reviews your driving in a voice usually saved for funerals.",
+  "hook": "On the way you hear rival names for the first time: Hernandez, and a cartel you should respect.",
+  "success": "Tony: 'Not bad. You brake like you're apologizing, but not bad.'",
+  "fail": "Tony: 'We're late. I'll tell them you hit traffic. You hit a mailbox.'"
+ },
+ {
+  "id": "note_santos",
+  "giver": "sal",
+  "title": "Note for Rosa Santos",
+  "brief": "Deliver Sal's sealed note to Rosa Santos at her club. Your first building interior.",
+  "comic": "Rosa reads it, laughs, then asks you to wait while she writes a reply that is mostly doodles.",
+  "hook": "Rosa remembers you as the polite one. Sal hears how it went before you are back.",
+  "success": "Sal: 'Rosa liked you. That's worth more than it sounds.'",
+  "fail": "Sal: 'She didn't get it? Rosa has a long memory and a longer guest list.'"
+ },
+ {
+  "id": "return_car",
+  "giver": "vince",
+  "title": "Return Vince's borrowed car",
+  "brief": "Quietly return the car Vince 'borrowed' before its owner notices. Or tell Tony.",
+  "comic": "The car has a bumper sticker that reads 'Honk if you love Jesus'. It has been honked at all day.",
+  "hook": "Do it quietly and Vince owes you. Tell Tony and Tony owes you. Either remembers.",
+  "success": "Vince: 'You're the best. I'll pay you back. Probably.'",
+  "fail": "Vince: 'He found out. Please don't tell my mother.'"
+ },
+ {
+  "id": "first_crew_run",
+  "giver": "tony",
+  "title": "First crew run",
+  "brief": "Pick Vince or Paulie for a small drop. This is your first time risking someone else.",
+  "comic": "Vince brings a sandwich. Paulie brings a cushion for his knee. Both say it's essential.",
+  "hook": "Whoever you pick, they remember you chose them, and so does the one you didn't.",
+  "success": "Tony: 'He came back. That's all the work you need to do.'",
+  "fail": "Tony: 'I'm sorry. I'll tell the family. You do not tell anybody anything yet.'",
+  "unlock_standing": 30
+ },
+ {
+  "id": "hernandez_handshake",
+  "giver": "sal",
+  "title": "Hernandez handshake",
+  "brief": "Carry a gift basket to the Hernandez border. A standoff follows. Talk them down.",
+  "comic": "The basket contains a ham, a bottle, and a note that Sal rewrote four times.",
+  "hook": "Gabriel Hernandez's people watch how you talk. Respect with them rises or falls here.",
+  "success": "Sal: 'They took the ham. That's practically a peace treaty.'",
+  "fail": "Sal: 'They sent the ham back. Slowly. With a message. Why is there a message?'",
+  "unlock_standing": 40
+ }
 ]
