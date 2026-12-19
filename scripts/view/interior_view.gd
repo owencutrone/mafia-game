@@ -177,6 +177,11 @@ func _draw_decor(d: Array) -> void:
 					var o := (Vector2(r.position) + Vector2(x, y)) * TS
 					draw_rect(Rect2(o + Vector2(3, 3), Vector2(TS - 6, TS - 6)), Color("b8a888", 0.8))
 					draw_rect(Rect2(o + Vector2(3, TS - 6), Vector2(TS - 6, 3)), Color("8a7a5a", 0.8))
+		"road":
+			for x in range(r.position.x * 2, r.end.x * 2):
+				draw_rect(Rect2(Vector2(x * TS / 2.0 + 6, (r.position.y + r.size.y * 0.5) * TS - 2), Vector2(TS / 4.0, 4)), Color("e9c46a", 0.8))
+			draw_rect(Rect2(Vector2(r.position) * TS + Vector2(0, 3), Vector2(r.size.x * TS, 3)), Color("f4ead5", 0.35))
+			draw_rect(Rect2(Vector2(r.position.x * TS, r.end.y * TS - 6), Vector2(r.size.x * TS, 3)), Color("f4ead5", 0.35))
 		"rug":
 			draw_rect(Rect2(Vector2(r.position) * TS, Vector2(r.size) * TS), Color("8a2a2a", 0.55))
 		"empty_chair":
