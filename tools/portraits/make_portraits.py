@@ -5,7 +5,7 @@ Add a character: add an entry to CAST. Fields: skin, hair (color), style, face (
 import os, colorsys
 
 BG = "#3b2417"; INK = "#2a1d14"
-SKIN = {"light": "#f1c9a5", "tan": "#d9a273", "olive": "#c68e5f", "brown": "#a8693f", "pale": "#f4d6bf"}
+SKIN = {"dark": "#7a4a2e", "light": "#f1c9a5", "tan": "#d9a273", "olive": "#c68e5f", "brown": "#a8693f", "pale": "#f4d6bf"}
 
 def dk(h, f=0.7):
     h = h.lstrip("#"); r, g, b = (int(h[i:i+2], 16) for i in (0, 2, 4))
@@ -21,13 +21,17 @@ CAST = {
  "paulie":  dict(skin="light", hair="#999999", style="bald", face="stache", outfit="#6b705c", accent="#e9c46a", collar="open", extras=[], bags=1),
  "lucia":   dict(skin="pale", hair="#e8e8e8", style="bun", face="none", outfit="#7a4e7a", accent="#f4a261", collar="blouse", extras=["glasses"]),
  "dom":     dict(skin="light", hair="#9a9a9a", style="short", face="none", outfit="#15151c", accent="#f5f5f0", collar="priest", extras=["glasses"]),
- "walsh":   dict(skin="light", hair="#7a4a22", style="short", face="stache", outfit="#8a7f6a", accent="#e9c46a", collar="tie", extras=["donut"], hat="none"),
+ "ray":   dict(skin="light", hair="#7a4a22", style="short", face="stache", outfit="#8a7f6a", accent="#e9c46a", collar="tie", extras=["donut"], hat="none"),
  "gabriel": dict(skin="olive", hair="#cfcfcf", style="slick", face="stache", outfit="#f4ead0", accent="#e9c46a", collar="open", extras=["chain","guayabera"], hat="none"),
  "dooho":   dict(skin="pale", hair="#1c1c1c", style="side", face="none", outfit="#2b2d42", accent="#e76f51", collar="tie", extras=["glasses"], eye="almond"),
  "rosa":    dict(skin="brown", hair="#1c1c1c", style="long", face="none", outfit="#e76f51", accent="#e9c46a", collar="blouse", extras=["lips", "hoops", "flower"]),
  "earl":    dict(skin="tan", hair="#7a4a22", style="short", face="beard", outfit="#a63d2f", accent="#d9d4c0", collar="open", extras=[], hat="cap"),
  "rayven":  dict(skin="olive", hair="#1c1c1c", style="short", face="goatee", outfit="#efe3c2", accent="#c9a45a", collar="open", extras=["mic","barong"], hat="none", eye="almond"),
  "tal":     dict(skin="pale", hair="#bdbdbd", style="side", face="none", outfit="#3d405b", accent="#cfd8dc", collar="tie", extras=["glasses","tea"], brow=1),
+ "nicky":   dict(skin="tan", hair="#2a1d14", style="slick", face="stache", outfit="#a07a3a", accent="#e9c46a", collar="tie", extras=["pinstripe"], hat="fedora", hatc="#6b4f2a"),
+ "gino":    dict(skin="tan", hair="#5a5a5a", style="bald", face="stache", outfit="#f1ede4", accent="#c0392b", collar="open", extras=["apron"], hat="none"),
+ "park":    dict(skin="pale", hair="#9a9a9a", style="side", face="none", outfit="#e9e2cf", accent="#2a9d8f", collar="tie", extras=["glasses"], eye="almond"),
+ "walter":  dict(skin="dark", hair="#9a9a9a", style="short", face="beard", outfit="#2e3a5a", accent="#e9c46a", collar="tie", extras=["glasses","watch"], hat="fedora", hatc="#5b4a3a"),
  "grunt_1": dict(skin="tan", hair="#1c1c1c", style="short", face="none", outfit="#444444", accent="#bbbbbb", collar="open", extras=[], hat="flat"),
  "grunt_2": dict(skin="brown", hair="#1c1c1c", style="bald", face="stubble", outfit="#5c3d2e", accent="#e9c46a", collar="open", extras=[]),
  "grunt_3": dict(skin="light", hair="#a0522d", style="messy", face="none", outfit="#3a5a40", accent="#e9c46a", collar="open", extras=[], hat="cap"),
@@ -55,13 +59,20 @@ def face_svg(c, ex):
     elif col == "priest":
         o.append(f'<rect x="120" y="176" width="16" height="12" fill="#f5f5f0"/>')
     X = c.get("extras", [])
+    if "apron" in X: o.append('<path d="M70 256 L84 196 L172 196 L186 256Z" fill="#c0392b" opacity=".9"/><path d="M84 196 L100 184 M172 196 L156 184" stroke="#c0392b" stroke-width="5"/>')
+    if "watch" in X: o.append('<path d="M150 200 Q170 230 182 256" stroke="#e9c46a" stroke-width="3" fill="none"/><circle cx="182" cy="236" r="5" fill="#e9c46a"/>')
     if "pinstripe" in X: o.append(''.join(f'<path d="M{x} 182 L{x-8+ (x-128)//4} 256" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>' for x in range(52,210,16)))
     if "guayabera" in X: o.append('<path d="M92 190 V256 M164 190 V256" stroke="#d9c89a" stroke-width="3"/><path d="M82 220 h18 M156 220 h18" stroke="#d9c89a" stroke-width="3"/>')
     if "barong" in X: o.append('<path d="M128 200 V256 M100 192 V256 M156 192 V256" stroke="#b08d4a" stroke-width="3" opacity=".6"/>')
     # ears
     o.append(f'<circle cx="82" cy="118" r="11" fill="{sd}"/><circle cx="174" cy="118" r="11" fill="{sd}"/>')
     # head
-    o.append(f'<ellipse cx="128" cy="112" rx="48" ry="56" fill="{s}"/>')
+    o.append(f'<ellipse cx="128" cy="112" rx="48" ry="56" fill="{s}" stroke="{dk(s,.45)}" stroke-width="5"/>')
+    # pixel-art shading: shadow side (right), jaw, cheek light, blush
+    o.append(f'<path d="M150 58 Q180 90 172 128 Q160 164 128 168 Q150 140 150 58Z" fill="{dk(s,.8)}" opacity=".85"/>')
+    o.append(f'<path d="M92 140 Q128 176 164 140 Q150 172 128 172 Q106 172 92 140Z" fill="{dk(s,.78)}" opacity=".7"/>')
+    o.append(f'<ellipse cx="104" cy="132" rx="10" ry="6" fill="#ff8a7a" opacity=".28"/><ellipse cx="152" cy="132" rx="10" ry="6" fill="#ff8a7a" opacity=".22"/>')
+    o.append(f'<path d="M92 84 Q104 70 120 74" stroke="#fff" stroke-opacity=".25" stroke-width="6" fill="none" stroke-linecap="round"/>')
     # hair front
     if st == "short": o.append(f'<path d="M80 108 Q76 56 128 54 Q180 56 176 108 Q168 84 128 80 Q88 84 80 108Z" fill="{hair}"/>')
     elif st == "slick": o.append(f'<path d="M80 104 Q78 52 128 52 Q178 52 176 104 Q160 74 128 76 Q96 74 80 104Z" fill="{hair}"/><path d="M96 70 Q128 58 160 70" stroke="{dk(hair,.6)}" stroke-width="3" fill="none"/>')
@@ -70,6 +81,7 @@ def face_svg(c, ex):
     elif st == "long": o.append(f'<path d="M78 112 Q70 56 128 52 Q186 56 178 112 Q170 78 128 74 Q88 78 78 112Z" fill="{hair}"/>')
     elif st == "bun": o.append(f'<circle cx="128" cy="44" r="18" fill="{hair}"/><path d="M80 108 Q76 56 128 54 Q180 56 176 108 Q168 80 128 78 Q88 80 80 108Z" fill="{hair}"/>')
     elif st == "bald": o.append(f'<path d="M80 112 Q78 98 86 92 Q84 106 82 112Z M176 112 Q178 98 170 92 Q172 106 174 112Z" fill="{hair}"/>')
+    if st != 'bald': o.append(f'<path d="M92 74 Q112 58 138 62" stroke="#fff" stroke-opacity=".22" stroke-width="7" fill="none" stroke-linecap="round"/>')
     # hats
     if hat == "cap": o.append(f'<path d="M78 92 Q80 42 128 42 Q176 42 178 92Z" fill="{c["accent"] if c["outfit"]!=c["accent"] else "#888"}"/><path d="M74 90 L178 90 Q200 90 206 100 L100 100Z" fill="{dk(c["accent"],.7)}"/>')
     if hat == "flat": o.append(f'<path d="M76 90 Q80 54 128 52 Q180 54 180 90 Q130 80 76 90Z" fill="#3b3b3b"/><path d="M78 88 Q140 74 190 92 L182 98 Q130 86 78 96Z" fill="#2a2a2a"/>')
@@ -124,9 +136,8 @@ def feat_svg(c, ex):
 def svg(cid, ex):
     c = CAST[cid]
     body = face_svg(c, ex) + feat_svg(c, ex)
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">'
-            f'<rect width="256" height="256" fill="{BG}"/><circle cx="128" cy="120" r="108" fill="{dk(c["outfit"],.5)}" opacity=".55"/>'
-            f'<ellipse cx="128" cy="250" rx="100" ry="10" fill="#000" opacity=".17"/>{body}</svg>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 0 192 256" width="192" height="256">'
+            f'{body}</svg>')
 
 if __name__ == "__main__":
     out = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "portraits")
