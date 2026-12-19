@@ -7,6 +7,7 @@ const ROOMS := {
 	"kitchen": {
 		"name": "Nonna Lucia's Kitchen", "place": "lucia", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(2, 2), "floor": "c9b79c", "checker": true,
+		"kind": "tile", "wall": "8a6a48", "wall_props": [[2, "window"], [5, "pipes"], [8, "clock"], [11, "poster"]], "lights": [[Vector2i(4, 3), 4, "ffd88a"], [Vector2i(9, 3), 4, "ffd88a"]],
 		"furniture": [[Rect2i(1, 1, 3, 1), "sink"], [Rect2i(4, 1, 2, 1), "counter"], [Rect2i(7, 1, 3, 1), "stove"],
 			[Rect2i(10, 1, 3, 1), "counter"], [Rect2i(5, 4, 4, 2), "table"], [Rect2i(1, 6, 1, 2), "shelf"],
 			[Rect2i(11, 5, 2, 2), "crates"]],
@@ -16,9 +17,10 @@ const ROOMS := {
 	"warehouse": {
 		"name": "Pier 9 Warehouse", "place": "docks", "size": Vector2i(18, 11), "exit": Vector2i(9, 10),
 		"spawn": Vector2i(9, 9), "floor": "8a7a62", "checker": false,
+		"kind": "concrete", "wall": "6a5a46", "wall_props": [[2, "vent"], [5, "sign"], [10, "board"], [13, "pipes"]], "lights": [[Vector2i(4, 4), 5, "ffd070"], [Vector2i(9, 3), 5, "ffd070"], [Vector2i(14, 5), 5, "ffd070"], [Vector2i(9, 8), 4, "ffd070"]],
 		"furniture": [[Rect2i(1, 1, 2, 3), "crates"], [Rect2i(3, 1, 2, 2), "crates"], [Rect2i(1, 6, 3, 3), "crates"],
 			[Rect2i(5, 7, 2, 2), "crates"], [Rect2i(13, 2, 3, 1), "desk"], [Rect2i(16, 1, 1, 3), "shelf"],
-			[Rect2i(8, 2, 2, 1), "table"], [Rect2i(12, 7, 4, 2), "truck"]],
+			[Rect2i(8, 2, 2, 1), "workbench"], [Rect2i(12, 7, 4, 2), "truck"], [Rect2i(6, 5, 4, 1), "conveyor"], [Rect2i(16, 5, 1, 1), "machine"]],
 		"people": {"sal": Vector2i(14, 1), "tony": Vector2i(12, 3), "paulie": Vector2i(4, 5), "vince": Vector2i(9, 4)},
 		"extras": [[Vector2i(7, 1), "6b5a45", "e4b890"]],
 	},
@@ -26,6 +28,7 @@ const ROOMS := {
 	"karaoke": {
 		"name": "Seoul Garden Karaoke", "place": "karaoke", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "6a4a5a", "checker": true, "tint": "2a1030",
+		"kind": "carpet", "wall": "5a2a4a", "wall_props": [[3, "poster"], [6, "sconce"], [9, "sign"], [14, "sconce"]], "lights": [[Vector2i(12, 2), 4, "ff70c0"], [Vector2i(4, 4), 4, "ffb070"]],
 		"furniture": [[Rect2i(1, 1, 7, 1), "bar"], [Rect2i(11, 1, 4, 2), "stage"], [Rect2i(10, 1, 1, 1), "speaker"],
 			[Rect2i(1, 4, 2, 2), "booth"], [Rect2i(1, 7, 2, 1), "booth"],
 			[Rect2i(5, 5, 2, 1), "table"], [Rect2i(9, 5, 2, 1), "table"], [Rect2i(13, 5, 2, 2), "booth"]],
@@ -36,6 +39,7 @@ const ROOMS := {
 	"nightclub": {
 		"name": "Club Santos", "place": "club", "size": Vector2i(18, 11), "exit": Vector2i(9, 10),
 		"spawn": Vector2i(9, 9), "floor": "3a2a4a", "checker": true, "tint": "401040",
+		"kind": "club", "wall": "3a2050", "wall_props": [[2, "sconce"], [4, "poster"], [13, "sconce"], [15, "vent"]], "lights": [[Vector2i(9, 5), 5, "c070ff"], [Vector2i(4, 2), 3, "ff70a0"], [Vector2i(14, 5), 3, "70c0ff"]],
 		"furniture": [[Rect2i(1, 1, 5, 1), "bar"], [Rect2i(8, 1, 4, 1), "stage"], [Rect2i(7, 1, 1, 1), "speaker"],
 			[Rect2i(12, 1, 1, 1), "speaker"], [Rect2i(15, 1, 2, 3), "couch"], [Rect2i(1, 4, 2, 2), "couch"],
 			[Rect2i(1, 8, 2, 1), "couch"], [Rect2i(15, 6, 2, 2), "couch"], [Rect2i(16, 9, 1, 1), "jukebox"]],
@@ -47,6 +51,7 @@ const ROOMS := {
 	"alley": {
 		"name": "Back Alley Behind the Cleaners", "place": "cleaners", "size": Vector2i(12, 9), "exit": Vector2i(6, 8),
 		"spawn": Vector2i(6, 7), "floor": "4a443c", "checker": false, "tint": "10151a",
+		"kind": "cobble", "wall": "4a4038", "wall_props": [[2, "vent"], [5, "sconce"], [8, "pipes"]], "lights": [[Vector2i(6, 3), 4, "ffc070"]], "clutter": 14,
 		"furniture": [[Rect2i(1, 1, 3, 1), "fence"], [Rect2i(8, 1, 3, 1), "fence"], [Rect2i(1, 3, 2, 1), "dumpster"],
 			[Rect2i(9, 3, 1, 2), "barrels"], [Rect2i(1, 6, 2, 1), "barrels"], [Rect2i(9, 6, 2, 1), "dumpster"]],
 		"decor": [[Rect2i(5, 3, 2, 2), "puddle"]],
@@ -56,6 +61,7 @@ const ROOMS := {
 	"diner": {
 		"name": "Rosie's Diner", "place": "diner", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(7, 7), "floor": "d8cfae", "checker": true,
+		"kind": "tile", "wall": "a07858", "wall_props": [[2, "window"], [4, "clock"], [9, "sign"], [12, "poster"]], "lights": [[Vector2i(4, 3), 4, "fff0b0"], [Vector2i(9, 3), 4, "fff0b0"]],
 		"furniture": [[Rect2i(1, 1, 7, 1), "counter"], [Rect2i(10, 1, 3, 1), "jukebox"], [Rect2i(1, 4, 2, 2), "booth"],
 			[Rect2i(5, 4, 2, 2), "booth"], [Rect2i(10, 4, 3, 2), "booth"], [Rect2i(1, 7, 2, 1), "booth"]],
 		"people": {"ray": Vector2i(8, 3)},
@@ -65,6 +71,7 @@ const ROOMS := {
 	"sunday_dinner": {
 		"name": "Sunday Dinner", "place": "lucia", "size": Vector2i(16, 9), "exit": Vector2i(8, 8),
 		"spawn": Vector2i(8, 7), "floor": "b08a5a", "checker": false, "tint": "4a2a10",
+		"kind": "planks", "wall": "7a5238", "wall_props": [[2, "poster"], [5, "window"], [9, "window"], [12, "clock"]], "lights": [[Vector2i(8, 3), 6, "ffc878"]],
 		"furniture": [[Rect2i(4, 3, 8, 2), "long_table"], [Rect2i(1, 1, 2, 1), "shelf"], [Rect2i(13, 1, 2, 1), "shelf"]],
 		"decor": [[Rect2i(3, 2, 10, 4), "rug"], [Rect2i(11, 5, 1, 1), "empty_chair"]],
 		"people": {"sal": Vector2i(8, 2), "tony": Vector2i(5, 5), "lucia": Vector2i(10, 5), "paulie": Vector2i(6, 2), "vince": Vector2i(9, 5)},
@@ -73,9 +80,59 @@ const ROOMS := {
 	"wall": {
 		"name": "Wall of the Fallen", "place": "docks", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
 		"spawn": Vector2i(7, 6), "floor": "5a4636", "checker": false, "tint": "1a1008",
+		"kind": "planks", "wall": "4a3a2c", "wall_props": [[2, "sconce"], [6, "clock"], [11, "sconce"]], "lights": [[Vector2i(7, 4), 4, "ffb060"]],
 		"furniture": [[Rect2i(5, 4, 4, 1), "shrine"]],
 		"decor": [[Rect2i(2, 1, 10, 1), "portraits"]],
 		"people": {}, "extras": [],
+	},
+	## Outdoor spaces. Not hooked to the map unless noted: a mission opens one by setting Game.location to the id.
+	"park": {
+		"name": "Little Harbor Park", "place": "cleaners", "size": Vector2i(20, 12), "exit": Vector2i(10, 11),
+		"spawn": Vector2i(10, 10), "floor": "6f8a3a", "checker": false, "outdoor": true, "kind": "grass", "edge": "hedge", "clutter": 10,
+		"lights": [[Vector2i(5, 4), 4, "ffd88a"], [Vector2i(15, 4), 4, "ffd88a"], [Vector2i(10, 9), 4, "ffd88a"]],
+		"furniture": [[Rect2i(9, 4, 2, 2), "fountain"], [Rect2i(2, 2, 2, 2), "tree"], [Rect2i(16, 2, 2, 2), "tree"], [Rect2i(2, 7, 2, 2), "tree"],
+			[Rect2i(16, 7, 2, 2), "tree"], [Rect2i(6, 1, 1, 1), "tree"], [Rect2i(13, 1, 1, 1), "tree"],
+			[Rect2i(6, 5, 2, 1), "bench"], [Rect2i(12, 5, 2, 1), "bench"], [Rect2i(6, 8, 2, 1), "bench"],
+			[Rect2i(5, 3, 1, 1), "lamppost"], [Rect2i(14, 3, 1, 1), "lamppost"], [Rect2i(10, 8, 1, 1), "lamppost"],
+			[Rect2i(8, 9, 1, 1), "trash"], [Rect2i(13, 8, 1, 1), "trash"]],
+		"decor": [[Rect2i(9, 6, 2, 5), "path"]],
+		"people": {"nicky": Vector2i(7, 4)},
+		"extras": [[Vector2i(12, 4), "8a4f3a", "f0c8a8"], [Vector2i(14, 7), "2a9d8f", "e0b090"], [Vector2i(4, 5), "e9c46a", "c8946a"]],
+	},
+	"pier_yard": {
+		"name": "Pier 9 Yard", "place": "docks", "size": Vector2i(20, 12), "exit": Vector2i(10, 11),
+		"spawn": Vector2i(10, 10), "floor": "8b6a45", "checker": false, "outdoor": true, "kind": "boards", "edge": "water", "clutter": 12,
+		"lights": [[Vector2i(4, 3), 4, "ffc870"], [Vector2i(15, 3), 4, "ffc870"], [Vector2i(10, 7), 3, "ffc870"]],
+		"furniture": [[Rect2i(1, 1, 4, 2), "container"], [Rect2i(6, 1, 3, 2), "container"], [Rect2i(15, 1, 4, 2), "container"],
+			[Rect2i(2, 6, 2, 2), "crates"], [Rect2i(16, 6, 2, 3), "crates"], [Rect2i(7, 6, 2, 1), "barrels"],
+			[Rect2i(4, 3, 1, 1), "lamppost"], [Rect2i(15, 4, 1, 1), "lamppost"], [Rect2i(1, 9, 1, 1), "bollard"], [Rect2i(18, 9, 1, 1), "bollard"]],
+		"people": {"paulie": Vector2i(11, 5)},
+		"extras": [[Vector2i(8, 8), "6b5a45", "e4b890"], [Vector2i(13, 7), "264653", "e0b090"]],
+	},
+	"back_lot": {
+		"name": "Back Lot Behind the Grocery", "place": "grocery", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
+		"spawn": Vector2i(7, 7), "floor": "4a4640", "checker": false, "outdoor": true, "kind": "asphalt", "edge": "fence", "edge_color": "6b5a45", "clutter": 12,
+		"lights": [[Vector2i(3, 2), 4, "ffc070"], [Vector2i(10, 2), 4, "ffc070"]],
+		"furniture": [[Rect2i(1, 1, 2, 2), "dumpster"], [Rect2i(10, 1, 2, 1), "dumpster"], [Rect2i(5, 1, 3, 2), "car"],
+			[Rect2i(11, 4, 2, 2), "crates"], [Rect2i(1, 5, 1, 1), "trash"], [Rect2i(3, 3, 1, 1), "lamppost"], [Rect2i(10, 3, 1, 1), "lamppost"]],
+		"people": {}, "extras": [[Vector2i(9, 6), "6b4a3a", "e8c4a0"]],
+	},
+	"junkyard_lot": {
+		"name": "Dixon Junkyard", "place": "junkyard", "size": Vector2i(18, 11), "exit": Vector2i(9, 10),
+		"spawn": Vector2i(9, 9), "floor": "7a6a48", "checker": false, "outdoor": true, "kind": "dirt", "edge": "fence", "edge_color": "7a5a3a", "clutter": 24,
+		"lights": [[Vector2i(4, 4), 4, "ffb860"], [Vector2i(13, 4), 4, "ffb860"]],
+		"furniture": [[Rect2i(2, 1, 3, 2), "wreck"], [Rect2i(7, 1, 3, 2), "wreck"], [Rect2i(12, 1, 3, 2), "wreck"], [Rect2i(1, 5, 3, 2), "wreck"],
+			[Rect2i(14, 5, 2, 1), "container"], [Rect2i(6, 5, 2, 1), "barrels"], [Rect2i(11, 7, 3, 1), "wreck"],
+			[Rect2i(4, 3, 1, 1), "lamppost"], [Rect2i(13, 3, 1, 1), "lamppost"], [Rect2i(3, 8, 2, 1), "crates"]],
+		"people": {}, "extras": [[Vector2i(9, 5), "5a4a3a", "e0b090"]],
+	},
+	"truck_yard": {
+		"name": "Hernandez Truck Yard", "place": "produce", "size": Vector2i(18, 10), "exit": Vector2i(9, 9),
+		"spawn": Vector2i(9, 8), "floor": "8a7a52", "checker": false, "outdoor": true, "kind": "dirt", "edge": "fence", "edge_color": "8a6a3a", "clutter": 16,
+		"lights": [[Vector2i(5, 3), 4, "ffd070"], [Vector2i(13, 3), 4, "ffd070"]],
+		"furniture": [[Rect2i(1, 1, 4, 2), "truck"], [Rect2i(7, 1, 4, 2), "truck"], [Rect2i(13, 1, 4, 1), "crates"],
+			[Rect2i(1, 5, 2, 2), "crates"], [Rect2i(14, 5, 2, 2), "crates"], [Rect2i(5, 3, 1, 1), "lamppost"], [Rect2i(13, 3, 1, 1), "lamppost"]],
+		"people": {}, "extras": [[Vector2i(8, 5), "e9e2cf", "c8946a"], [Vector2i(11, 6), "7a3a22", "a8714a"]],
 	},
 }
 
@@ -83,5 +140,7 @@ const KINDS := {
 	"sink": ["9fb6c0", 10], "counter": ["d4a24c", 10], "stove": ["5a5a5e", 12], "table": ["d4a24c", 8],
 	"shelf": ["7a4a2a", 18], "crates": ["b08850", 14], "desk": ["7a4a2a", 10], "truck": ["2a9d8f", 16],
 	"bar": ["7a4a2a", 14], "booth": ["a8322a", 10], "stage": ["5a3a5a", 4], "speaker": ["2a2a2e", 22],
-	"couch": ["8a2a5a", 8], "jukebox": ["e9c46a", 24], "dumpster": ["3f6f4a", 16], "barrels": ["8a5a30", 14], "fence": ["6b5a45", 20], "long_table": ["8a5a30", 10], "shrine": ["3b2417", 12],
+	"couch": ["8a2a5a", 8], "jukebox": ["e9c46a", 24], "dumpster": ["3f6f4a", 16], "barrels": ["8a5a30", 14], "fence": ["6b5a45", 20], "conveyor": ["55555c", 8], "machine": ["7a8a8a", 20], "workbench": ["8a6a3a", 12],
+	"tree": ["2f6b2e", 10], "bench": ["a8774a", 10], "lamppost": ["2a2a2e", 10], "trash": ["6a6e72", 10], "hedge": ["2f6b2e", 10], "fountain": ["8a8a84", 10],
+	"container": ["a8432a", 10], "car": ["2a6a8a", 10], "wreck": ["6a4a3a", 10], "bollard": ["3a3a3a", 10], "long_table": ["8a5a30", 10], "shrine": ["3b2417", 12],
 }

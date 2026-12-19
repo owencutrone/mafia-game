@@ -1,0 +1,225 @@
+class_name Business
+extends RefCounted
+## Part 2, first slice: your own outfit's business. Pure rules, no drawing.
+## State is one JSON-safe Dictionary kept in Game.facts.biz, so save/load just works.
+## Loop: buy lots from a supplier -> sell on the street in a district -> end the day (prices recover,
+## a headline moves a market) -> every 7 days the weekly bills come due.
+
+const GOODS := {
+	"cigarettes": {"name": "Cigarettes (no tax stamp)", "base": 8, "heat": 0.2},
+	"fakes": {"name": "Watches (\"Swiss\")", "base": 14, "heat": 0.2},
+	"booze": {"name": "Bootleg whiskey", "base": 22, "heat": 0.5},
+	"stereos": {"name": "Car stereos (warm)", "base": 35, "heat": 1.0},
+	"powder": {"name": "The powder", "base": 90, "heat": 3.0}, # heavy, optional: big money, big heat
+}
+## Where you can sell. Prices differ per district.
+const MARKETS := ["H", "X", "D", "B"]
+const MARKET_NAMES := {"H": "Little Harbor", "X": "Southside", "D": "Downtown", "B": "The Boonies"}
+## Suppliers: the one decision when buying. Cheap means more bad batches.
+const SUPPLIERS := {
+	"cheap": {"name": "Lenny's Discount", "cost": 0.45, "quality": 2, "bad": 0.18},
+	"solid": {"name": "Old Marco", "cost": 0.65, "quality": 4, "bad": 0.03},
+}
+const STORAGE := [
+	{"id": "trailer", "name": "Rusty trailer", "cap": 10, "rent": 15, "price": 0, "hidden": false},
+	{"id": "lockup", "name": "Lockup garage", "cap": 30, "rent": 50, "price": 600, "hidden": false},
+	{"id": "warehouse", "name": "Warehouse", "cap": 80, "rent": 140, "price": 3000, "hidden": false},
+	{"id": "hidden", "name": "Warehouse with a false floor", "cap": 120, "rent": 220, "price": 9000, "hidden": true},
+]
+const STREET_PER_DAY := 6 # boxes you can sell yourself per day
+const BUY_LOT := 5 # boxes per purchase
+## Headlines that move a market, with a named cause (rule: every number needs a story).
+const EVENTS := [
+	["cigarettes", 1.6, "Cigarette tax went up again. Everybody wants smokes with no stamp."],
+	["cigarettes", 0.6, "A church group ran a quit-smoking week. Smokes are a hard sell."],
+	["fakes", 1.7, "A disco singer wore a gold watch on TV. Every guy wants one."],
+	["fakes", 0.6, "The paper ran \"How to spot a fake watch\". Bad week for watches."],
+	["booze", 1.8, "The county fair is on. Liquor flies off the truck."],
+	["booze", 0.6, "Police set up a checkpoint by the bars. Liquor buyers stay home."],
+	["stereos", 1.6, "A new 8-track album dropped. Everybody needs a stereo."],
+	["stereos", 0.5, "The cops busted a chop shop. Nobody wants warm stereos this week."],
+	["powder", 1.7, "A big party weekend uptown. The powder is in demand."],
+	["powder", 0.5, "Narcotics squad is on TV, all week. Buyers are scared."],
+]
+
+
+## Writer text from content/business.json (Game.content.business), when it has these goods.
+static func _events(game: Node) -> Array:
+	var out: Array = EVENTS.duplicate()
+	for e in game.content.get("business", {}).get("price_events", []):
+		if GOODS.has(e.get("good", "")):
+			out.append([e.good, float(e.mult), e.get("cause", e.get("headline", ""))])
+	return out
+
+
+static func _line(game: Node, path: Array, fallback: String) -> String:
+	var v = game.content.get("business", {})
+	for k in path:
+		v = v.get(k, null) if typeof(v) == TYPE_DICTIONARY else null
+	if typeof(v) == TYPE_ARRAY and not v.is_empty():
+		return str(v[randi() % v.size()])
+	return fallback
+
+
+static func start(stayed: bool, cash: int) -> Dictionary:
+	var b := {"storage": 2 if stayed else 0, "lots": [], "heat": 0.0, "debt": 0, "news": "", "sold_today": 0,
+		"week_day": 0, "rep": {}, "supply": {}, "event": {}, "ledger": [], "start_cash": cash}
+	for d in MARKETS:
+		b.rep[d] = 50.0
+		for g in GOODS:
+			b.supply[d + ":" + g] = 0.0
+	return b
+
+
+static func storage(b: Dictionary) -> Dictionary:
+	return STORAGE[int(b.storage)]
+
+
+static func stock(b: Dictionary) -> int:
+	var n := 0
+	for l in b.lots:
+		n += int(l.qty)
+	return n
+
+
+static func stock_of(b: Dictionary, g: String) -> int:
+	var n := 0
+	for l in b.lots:
+		if l.good == g:
+			n += int(l.qty)
+	return n
+
+
+## price = base * demand/supply * event * reputation, clamped to 0.4x-2.5x of base.
+static func price(b: Dictionary, d: String, g: String) -> int:
+	var base: float = GOODS[g].base
+	var mult: float = 1.0 + float({"D": 0.25, "B": -0.15}.get(d, 0.0)) # downtown pays more, the boonies less
+	mult -= float(b.supply.get(d + ":" + g, 0.0)) * 0.06 # dumping stock crashes your own price
+	var ev: Dictionary = b.event
+	if ev.get("good", "") == g and ev.get("district", "") == d:
+		mult *= float(ev.mult)
+	mult *= 0.7 + float(b.rep[d]) / 166.0
+	return maxi(1, roundi(base * clampf(mult, 0.4, 2.5)))
+
+
+static func buy_cost(g: String, sup: String) -> int:
+	return roundi(GOODS[g].base * SUPPLIERS[sup].cost * BUY_LOT)
+
+
+## Returns a message. Spends Game money.
+static func buy(b: Dictionary, game: Node, g: String, sup: String, rng: RandomNumberGenerator) -> String:
+	var cost := buy_cost(g, sup)
+	if game.money < cost:
+		return "You can't afford that. ($%d)" % cost
+	if stock(b) + BUY_LOT > int(storage(b).cap):
+		return "No room. Your %s holds %d boxes." % [storage(b).name.to_lower(), int(storage(b).cap)]
+	game._cash(-cost, "Bought %s from %s" % [GOODS[g].name, SUPPLIERS[sup].name])
+	var s: Dictionary = SUPPLIERS[sup]
+	b.lots.append({"good": g, "qty": BUY_LOT, "quality": s.quality, "bad": rng.randf() < float(s.bad), "sup": sup})
+	return "Bought %d boxes of %s from %s for $%d." % [BUY_LOT, GOODS[g].name, s.name, cost]
+
+
+## Sell up to n boxes of g in district d yourself. Bad batches anger buyers and cut reputation.
+static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> String:
+	n = mini(n, mini(stock_of(b, g), STREET_PER_DAY - int(b.sold_today)))
+	if n <= 0:
+		return "Nothing to sell, or you've done all the selling one person can do today."
+	var earned := 0
+	var bad_sup := ""
+	for i in n:
+		var p := price(b, d, g)
+		earned += p
+		b.supply[d + ":" + g] = float(b.supply[d + ":" + g]) + 1.0
+		for l in b.lots:
+			if l.good == g and int(l.qty) > 0:
+				l.qty = int(l.qty) - 1
+				if l.bad:
+					bad_sup = l.sup
+				break
+	b.lots = b.lots.filter(func(l): return int(l.qty) > 0)
+	b.sold_today = int(b.sold_today) + n
+	b.heat = float(b.heat) + float(GOODS[g].heat) * n
+	game._gain(earned, 1 if n >= 3 else 0, "Sold %d %s in %s" % [n, GOODS[g].name, MARKET_NAMES[d]])
+	var msg := "Sold %d boxes of %s in %s for $%d." % [n, GOODS[g].name, MARKET_NAMES[d], earned]
+	if bad_sup != "":
+		b.rep[d] = maxf(0.0, float(b.rep[d]) - 15.0)
+		b.heat = float(b.heat) + 3.0
+		msg += "\n\"%s\"" % _line(game, ["customer_reactions", "bad_batch", "street"], "That was garbage, man.")
+		msg += "\nBAD BATCH: buyers in %s are furious. That lot from %s was garbage. Your name took a hit there (reputation -15)." % [MARKET_NAMES[d], SUPPLIERS[bad_sup].name]
+	return msg
+
+
+static func upgrade(b: Dictionary, game: Node) -> String:
+	var i := int(b.storage) + 1
+	if i >= STORAGE.size():
+		return "You already have the best place in town."
+	var s: Dictionary = STORAGE[i]
+	if game.money < int(s.price):
+		return "%s costs $%d. You have $%d." % [s.name, int(s.price), game.money]
+	game._cash(-int(s.price), "Moved into: " + s.name)
+	b.storage = i
+	return "You moved into a %s. Room for %d boxes. Rent $%d a week." % [s.name.to_lower(), int(s.cap), int(s.rent)]
+
+
+## Daily tick. Returns the morning headline.
+static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
+	b.sold_today = 0
+	for k in b.supply:
+		b.supply[k] = maxf(0.0, float(b.supply[k]) * 0.6 - 0.5) # markets recover
+	for d in MARKETS:
+		b.rep[d] = move_toward(float(b.rep[d]), 50.0, 1.0)
+	b.heat = maxf(0.0, float(b.heat) * 0.9 - 1.0)
+	var evs := _events(game)
+	var e: Array = evs[rng.randi() % evs.size()]
+	var d: String = MARKETS[rng.randi() % MARKETS.size()]
+	b.event = {"good": e[0], "mult": e[1], "district": d}
+	b.news = "%s: %s (%s %s)" % [MARKET_NAMES[d], e[2], GOODS[e[0]].name, "UP" if float(e[1]) > 1.0 else "DOWN"]
+	var msg: String = b.news
+	b.week_day = int(b.week_day) + 1
+	if int(b.week_day) >= 7:
+		b.week_day = 0
+		msg += "\n" + week(b, game, rng)
+	return msg
+
+
+## Weekly bills: rent, crew wages, the cop's envelope, loan interest. Short on cash = loan shark.
+static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
+	var lines := [["Rent: " + storage(b).name, int(storage(b).rent)]]
+	if game.crew != null:
+		lines.append(["Crew wages", 25 * game.crew.alive_ids().size()])
+	var bribe := roundi(float(b.heat)) * 3
+	if bribe > 0:
+		lines.append(["Envelope for the sergeant", bribe])
+	if int(b.debt) > 0:
+		lines.append(["Loan shark interest (10%)", maxi(1, int(b.debt) / 10)])
+	var total := 0
+	for l in lines:
+		total += int(l[1])
+	b.ledger = lines
+	var msg := "Weekly bills: $%d." % total
+	if game.money < total:
+		var need: int = total - game.money + 50
+		b.debt = int(b.debt) + need
+		game._cash(need, "Loan from Fat Benny")
+		msg += " You came up short, so Fat Benny lent you $%d. He'll want it back with interest." % need
+	game._cash(-total, "Weekly bills")
+	if float(b.heat) >= 60.0 and not storage(b).hidden and rng.randf() < 0.5:
+		b.lots = []
+		b.heat = 20.0
+		msg += " POLICE RAID: they cleared out your stock. A false floor would have hidden it."
+	return msg
+
+
+static func repay(b: Dictionary, game: Node) -> String:
+	var n := mini(int(b.debt), game.money)
+	if n <= 0:
+		return "Nothing to repay, or no cash to do it."
+	game._cash(-n, "Paid back Fat Benny")
+	b.debt = int(b.debt) - n
+	return "You paid Fat Benny $%d. You still owe $%d." % [n, int(b.debt)]
+
+
+## Weeks of runway at the current bills, for the header.
+static func runway(b: Dictionary, game: Node) -> float:
+	var bills: int = int(storage(b).rent) + (25 * game.crew.alive_ids().size() if game.crew != null else 0) + roundi(float(b.heat)) * 3
+	return float(game.money) / maxf(1.0, float(bills))

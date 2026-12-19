@@ -137,9 +137,50 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
-	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters"]:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
+
+
+# ---------- clock (mood: dusk, night, dawn; scripts/world/clock.gd) ----------
+func hour() -> float:
+	return float(facts.get("hour", 9.0))
+
+
+func light() -> Color: # multiply tint for interiors
+	return Clock.light(hour())
+
+
+func is_dark() -> bool:
+	return Clock.is_dark(hour())
+
+
+## Moves the clock forward; past midnight is the next day.
+func pass_time(hours: float) -> void:
+	var h := hour() + hours
+	if h >= 24.0:
+		h -= 24.0
+		day += 1
+	facts.hour = h
+
+
+## "We wait for dawn": the clock runs fast (see _process) so the player watches the light change.
+func wait_until(h: float) -> void:
+	facts.wait_to = h
+
+
+func _process(delta: float) -> void:
+	if not facts.has("wait_to"):
+		return
+	var to := float(facts.wait_to)
+	var left := fposmod(to - hour(), 24.0)
+	var step := delta * 4.0 # 4 game hours per second
+	if left <= step:
+		pass_time(left)
+		facts.erase("wait_to")
+		changed.emit()
+	else:
+		pass_time(step)
 
 
 func ultimate_info(id: String) -> Dictionary:
@@ -321,6 +362,8 @@ func alive(id: String) -> bool:
 ## Sleeping at your apartment moves the day on. Some news only happens overnight.
 func sleep() -> String:
 	day += 1
+	facts.hour = 8.0
+	facts.erase("wait_to")
 	var msg := "You sleep. It is now day %d." % day
 	if story == 8:
 		people.nicky.alive = false
@@ -333,6 +376,10 @@ func sleep() -> String:
 			{"key": "what", "label": "What happened?", "reply": "Harbor. That's all I got. Pick up the phone."}])
 		send_call("sal", "Kid. It's Sal. You see the paper? It's Nicky. Get down to Pier 9. Now. And don't stop for cannoli.")
 		_set_job("See Sal", "Something has happened. Sal wants you at the Pier 9 Warehouse.", "docks", "sal")
+	if facts.has("biz"):
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		msg += "\n" + Business.end_day(facts.biz, self, rng)
 	changed.emit()
 	return msg
 
@@ -430,6 +477,8 @@ func talk(id: String, choice := "") -> Dictionary:
 		return r
 	call("_talk_" + id, r, choice, first)
 	_check_chapter()
+	if choice != "":
+		pass_time(0.15)
 	# living world: people bring up recent deaths and big news (scripts/world/chatter.gd)
 	if choice == "" and r.options.is_empty() and not first and id != "stranger":
 		var news_line := Chatter.react(id, self)
@@ -558,6 +607,13 @@ func _heist_step(r: Dictionary, c: String) -> void:
 		r.text = st.text
 		_heist_set(i + 1)
 		return
+	if c == "" and not is_dark():
+		r.text = "Not in daylight. We go when it's dark. Sit down, have a coffee, watch the sun go."
+		r.options = [["Wait for dark", "wait_dark"]]
+		return
+	if c == "wait_dark":
+		wait_until(22.0)
+		c = ""
 	if c == "":
 		r.text = st.text
 		r.options = [["Go in loud", "loud"], ["Go in quiet", "quiet"]]
@@ -576,8 +632,10 @@ func _heist_step(r: Dictionary, c: String) -> void:
 	if c == "quiet":
 		pay = int(pay * 0.8)
 	r.text = ("Bullets, alarms, a car chase through the market. " if c == "loud" else "In and out. Mostly quiet. Somebody sneezed. ") + "You got away with it. (+$%d)" % pay + lost
+	r.text += "\n\nNow nobody moves. We sit in the dark, lights off, and wait for dawn."
 	_gain(pay, 20, h.title)
 	remember("Pulled off %s." % h.title)
+	wait_until(5.5)
 	_start_outfit(true)
 
 
@@ -592,7 +650,8 @@ func _start_outfit(stayed: bool) -> void:
 	var hq := "a real warehouse" if stayed else "a rusty trailer in the Boonies"
 	news.emit("You're your own boss now, working out of %s." % hq)
 	remember("Started your own outfit, out of %s." % hq)
-	_set_job("Your own outfit", "You run your own operation from %s. (Running it is coming in a later update.)" % hq, "home", "")
+	facts.biz = Business.start(stayed, money)
+	_set_job("Your own outfit", "Run your business from Your Apartment: buy stock, sell it on the street, pay the weekly bills. (Press B anywhere in the city.)", "home", "")
 
 
 func _promoted_catchup() -> void: # already high enough when story 12 lands
@@ -639,10 +698,14 @@ func _boss_work(r: Dictionary, c: String, boss: String) -> void:
 		var options: Array = RUNS.filter(func(x): return x[0] != boss and alive(x[0]))
 		var pick: Array = options[randi() % options.size()]
 		var pay := randi_range(10, 25)
+		if is_dark():
+			pay = int(pay * 1.5) # night work pays better
 		if ultimate == "money_magnet":
 			pay = int(pay * 1.3)
 		item = pick[2]
 		r.text = "Take %s to %s. Don't drop it, don't shake it, don't ask." % [pick[2], person_name(pick[0])]
+		if is_dark():
+			r.text += " Night work pays better. Headlights off on the last block."
 		_set_job("Run to %s" % person_name(pick[0]), "Deliver %s to %s at %s. Pays $%d." % [pick[2], person_name(pick[0]), place_name(pick[1]), pay],
 			pick[1], pick[0], {"run": true, "pay": pay, "item": pick[2], "boss": boss})
 		return

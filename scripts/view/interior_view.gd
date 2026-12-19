@@ -13,6 +13,7 @@ var _last_pos := Vector2.ZERO
 var _facing := 0
 var _phase := 0.0
 var _moving := false
+var _night := 0.0
 var _font: Font = load("res://assets/fonts/Exo2.ttf")
 
 
@@ -24,6 +25,11 @@ func _process(delta: float) -> void:
 		_phase += delta * 12.0
 		_facing = (3 if d.x > 0 else 2) if absf(d.x) > absf(d.y) else (0 if d.y > 0 else 1)
 	_last_pos = player_pos
+	# time-of-day mood from the builder's clock (guarded so rooms still work without it)
+	if Game.has_method("light"):
+		var lc: Color = Game.light()
+		modulate = Color.WHITE.lerp(lc, 1.0 if room.get("outdoor", false) else 0.4)
+		_night = clampf(1.0 - lc.get_luminance() * 1.1, 0.0, 1.0)
 	queue_redraw()
 
 
@@ -36,15 +42,8 @@ func _draw() -> void:
 		return
 	var size: Vector2i = room.size
 	var fc := Color(room.floor)
-	draw_rect(Rect2(Vector2.ZERO, Vector2(size) * TS), Pal.WALL)
-	for y in range(1, size.y - 1):
-		for x in range(1, size.x - 1):
-			var c := fc
-			if room.checker and (x + y) % 2 == 0:
-				c = fc.darkened(0.08)
-			draw_rect(Rect2(Vector2(x, y) * TS, Vector2(TS, TS)), c)
-			if not room.checker:
-				draw_line(Vector2(x * TS, y * TS + 16), Vector2((x + 1) * TS, y * TS + 16), fc.darkened(0.06), 1)
+	InteriorStyle.walls(self, room, _t)
+	InteriorStyle.floor(self, room)
 	# floor decor (dance floor, puddles) sits under everything
 	for d in room.get("decor", []):
 		_draw_decor(d)
@@ -52,8 +51,6 @@ func _draw() -> void:
 	var ex: Vector2i = room.exit
 	draw_rect(Rect2(Vector2(ex) * TS, Vector2(TS, TS)), fc.darkened(0.25))
 	draw_rect(Rect2(Vector2(ex) * TS + Vector2(6, -6), Vector2(TS - 12, 10)), Pal.RED)
-	# inner wall edge: a darker band along the top wall, like the face of the wall
-	draw_rect(Rect2(Vector2(TS, TS), Vector2((size.x - 2) * TS, 8)), Pal.side(fc).darkened(0.2))
 	# things to sort by their bottom edge (a room "tint" is laid over the floor for mood)
 	if room.has("tint"):
 		draw_rect(Rect2(Vector2(TS, TS), Vector2(size.x - 2, size.y - 2) * TS), Color(Color(room.tint), 0.28))
@@ -75,14 +72,19 @@ func _draw() -> void:
 			"p": _draw_person(it[2])
 			"me": PixelPerson.draw(self, player_pos, {"suit": Pal.PLAYER, "skin": Color("e8c09a"), "hat": false, "hair": Color("2a1a10"), "long": false, "tie": Pal.RED}, _facing, _phase, _moving, true)
 
+	InteriorStyle.lighting(self, room, _t, _night)
 
 func _draw_furniture(f: Array) -> void:
 	var r: Rect2i = f[0]
+	if InteriorStyle.prop(self, f[1], r, _t):
+		return
 	var k: Array = Interiors.KINDS[f[1]]
 	var c := Color(k[0])
 	var h: float = k[1] * 0.6
 	var rect := Rect2(Vector2(r.position) * TS + Vector2(3, 2), Vector2(r.size) * TS - Vector2(6, 2 + h))
 	Pal.box(self, rect, c, h)
+	if InteriorStyle.detail(self, f[1], rect, c, h, r.size, _t):
+		return
 	match f[1]:
 		"crates":
 			for y in r.size.y:
@@ -169,6 +171,12 @@ func _draw_decor(d: Array) -> void:
 					var hue := fmod(0.75 + 0.1 * sin(_t * 2.0 + x + y * 1.3), 1.0)
 					var on := (int(_t * 2.0) + x + y) % 2 == 0
 					draw_rect(Rect2((Vector2(r.position) + Vector2(x, y)) * TS, Vector2(TS, TS)), Color.from_hsv(hue, 0.7, 0.8 if on else 0.55, 0.55))
+		"path":
+			for y in r.size.y:
+				for x in r.size.x:
+					var o := (Vector2(r.position) + Vector2(x, y)) * TS
+					draw_rect(Rect2(o + Vector2(3, 3), Vector2(TS - 6, TS - 6)), Color("b8a888", 0.8))
+					draw_rect(Rect2(o + Vector2(3, TS - 6), Vector2(TS - 6, 3)), Color("8a7a5a", 0.8))
 		"rug":
 			draw_rect(Rect2(Vector2(r.position) * TS, Vector2(r.size) * TS), Color("8a2a2a", 0.55))
 		"empty_chair":
