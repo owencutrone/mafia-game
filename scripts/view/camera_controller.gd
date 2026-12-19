@@ -18,6 +18,8 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
+		if get_viewport().gui_get_hovered_control() != null:
+			return # scrolling a panel (like People & Gangs) must not zoom the map
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_set_zoom(zoom.x * ZOOM_STEP)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
