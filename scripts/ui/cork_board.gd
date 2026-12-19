@@ -161,6 +161,11 @@ func _rebuild() -> void:
 	_board.queue_redraw()
 
 
+func _title(id: String, d: Dictionary) -> String:
+	var r := Game.rank_of(id)
+	return Game.rank_title(d.faction, r) if r >= 0 and d.faction != "" else "Contact"
+
+
 func _contact_grid(ids: Array, vp: Vector2) -> void:
 	var cols := maxi(1, int((vp.x - 60) / (CARD.x + 20)))
 	for i in ids.size():
@@ -187,7 +192,7 @@ func _pin(id: String, center: Vector2, slot_label: String) -> void:
 		var d: Dictionary = Game.PEOPLE[id]
 		col.add_child(Retro.label(d.name, 14, INK, true))
 		var st: Dictionary = Game.people[id]
-		var line: String = "DECEASED" if not st.alive else (d.get("rank", "") if st.met else "Not met yet")
+		var line: String = "DECEASED" if not st.alive else (_title(id, d) if st.met else "Not met yet")
 		col.add_child(Retro.label(str(line), 12, Retro.HOT if not st.alive else INK.lightened(0.3)))
 		if st.met:
 			col.add_child(Retro.label(Game.feeling(st.rel) if st.alive else "", 12, INK.lightened(0.2)))
