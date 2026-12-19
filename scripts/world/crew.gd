@@ -24,6 +24,8 @@ const ULTIMATES := {
 	"mother_hen": {"name": "Mother Hen", "team_nerve": 1.0, "moment_cooldown": 0}, # save one crewmate per job
 	"wheelman": {"name": "Wheelman", "tag": "driving", "tag_skill": 2.0, "else_skill": -1.0},
 	"brawler": {"name": "Brawler", "tag": "fight", "tag_skill": 2.0},
+	"dead_eye": {"name": "Dead Eye", "tag": "fight", "tag_skill": 1.0, "nerve": -1.0},   # calm shot, panics when surprised
+	"ghost": {"name": "Ghost", "tag": "stealth", "tag_skill": 2.0, "else_skill": -0.5},
 	"lucky": {"name": "Lucky", "moment_cooldown": 7},                            # reroll a death once a week
 }
 
@@ -32,7 +34,22 @@ const STARTERS := {
 	"tony": [8.0, 8.0, 70, "iron_nerve"],
 	"paulie": [5.0, 5.0, 55, "brawler"],
 	"vince": [3.0, 4.0, 75, "lucky"],
+	# Kim Syndicate (Han runs them) and Hernandez Cartel (Mateo runs them): 2 grunts and a veteran each
+	"danny": [3.0, 4.0, 70, "lucky"],
+	"sujin": [4.0, 6.0, 55, "ghost"],
+	"minjun": [7.0, 7.0, 65, "dead_eye"],
+	"lalo": [3.0, 5.0, 75, "brawler"],
+	"hector": [4.0, 5.0, 60, "wheelman"],
+	"carmen": [7.0, 8.0, 65, "mother_hen"],
 }
+## Who joins a player's crew by gang, and at which rank (2 = first guys, 3 = the rest).
+const CREW_OF := {
+	"romano": {2: ["vince"], 3: ["paulie"]},
+	"kim": {2: ["danny", "sujin"], 3: ["minjun"]},
+	"hernandez": {2: ["lalo", "hector"], 3: ["carmen"]},
+}
+## Who hands out crew jobs: the underboss, not the player's own right-hand.
+const HANDLER := {"romano": "tony", "kim": "han", "hernandez": "mateo"}
 
 var members: Dictionary = {}       # id -> member dict
 var right_hand: String = ""

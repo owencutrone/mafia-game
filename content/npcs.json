@@ -616,5 +616,155 @@
     "funny": "Don't let it go to your head. Actually, enjoy it. Two minutes."
    }
   }
+ },
+ "minjun": {
+  "greeting": {
+   "low": [
+    "Name and business.",
+    "You are early. Wait there."
+   ],
+   "mid": [
+    "Noted. You are on time.",
+    "Han says you are useful. Proceed."
+   ],
+   "high": [
+    "Understood. I will cover your side.",
+    "Sit. Tea. Then we work."
+   ]
+  },
+  "rumors": [
+   "Minjun has not been late since 2014. Neither has the clock he checks.",
+   "Minjun smiled once. Han wrote the date down."
+  ],
+  "callbacks": {
+   "death": {
+    "warm": "{name} is gone. Understood. I will carry it."
+   }
+  }
+ },
+ "sujin": {
+  "greeting": {
+   "low": [
+    "I noticed you looking. Don't.",
+    "Hello. Whoever you are."
+   ],
+   "mid": [
+    "You changed your haircut. Good. Less memorable.",
+    "I noticed you skipped lunch."
+   ],
+   "high": [
+    "I noticed you were worried. Don't be. I have you.",
+    "Sit. I saved you the quiet table."
+   ]
+  },
+  "rumors": [
+   "Nobody can describe Sujin's face. Han has tried.",
+   "Sujin knows every receipt in the building."
+  ],
+  "callbacks": {
+   "death": {
+    "warm": "I noticed {name} did not come back. I noticed everything that night."
+   }
+  }
+ },
+ "danny": {
+  "greeting": {
+   "low": [
+    "Whoa, who are you? Kidding. Sorry.",
+    "No way, you're the new one."
+   ],
+   "mid": [
+    "Bro! Honestly, you're my favorite.",
+    "Okay okay, I only messed up once today."
+   ],
+   "high": [
+    "Honestly? I'd follow you anywhere. Not anywhere scary.",
+    "Bro, family dinner, you're coming."
+   ]
+  },
+  "rumors": [
+   "Danny sang the wrong song at the wrong funeral. Joon still hums it.",
+   "Danny says he's not scared. His knees disagree."
+  ],
+  "callbacks": {
+   "death": {
+    "warm": "No way. No way. {name}... okay. Okay."
+   }
+  }
+ },
+ "hector": {
+  "greeting": {
+   "low": [
+    "Road's long. Get in or get out.",
+    "Don't touch the radio, jefe."
+   ],
+   "mid": [
+    "Morning, jefe. Truck's warm.",
+    "Diesel and limes, that's the day."
+   ],
+   "high": [
+    "Jefe, I'd drive you off a cliff. A short cliff.",
+    "Come, sit. The road will wait."
+   ]
+  },
+  "rumors": [
+   "Hector hasn't used GPS since the nineties and has never been lost. He says.",
+   "Hector named his truck. She is not named Maria. Do not ask."
+  ],
+  "callbacks": {
+   "death": {
+    "warm": "{name} rode with me once. The seat's still warm. Tell me I'm wrong."
+   }
+  }
+ },
+ "carmen": {
+  "greeting": {
+   "low": [
+    "Sit down. You look terrible.",
+    "Drink some water first."
+   ],
+   "mid": [
+    "Mijo, let me look at that.",
+    "Eat something. Then talk."
+   ],
+   "high": [
+    "You're one of mine now. Sit. Drink.",
+    "Nobody bleeds on my watch. Nobody."
+   ]
+  },
+  "rumors": [
+   "Carmen has patched every Hernandez nose in Southside, twice.",
+   "Carmen's first-aid kit has a lock. Nobody has seen inside."
+  ],
+  "callbacks": {
+   "death": {
+    "warm": "I could not save {name}. I will remember that every night."
+   }
+  }
+ },
+ "lalo": {
+  "greeting": {
+   "low": [
+    "Sorry. Sorry. Can I help you?",
+    "No problem. Please go."
+   ],
+   "mid": [
+    "Hermano. Sorry I'm big.",
+    "No problem. I carry things."
+   ],
+   "high": [
+    "Hermano, I will stand in front of you. No problem.",
+    "Sorry in advance if anyone bothers you."
+   ]
+  },
+  "rumors": [
+   "Lalo apologized to a man he was lifting. Then lifted him.",
+   "Lalo cries at quinceañeras. Do not tell him you know."
+  ],
+  "callbacks": {
+   "death": {
+    "warm": "Sorry. {name} deserved better. No problem, I will do better."
+   }
+  }
  }
 }

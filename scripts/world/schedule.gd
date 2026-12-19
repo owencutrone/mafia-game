@@ -16,6 +16,12 @@ const VISITS := {
 	"paulie": {2: ["diner", Vector2i(3, 3)], 5: ["diner", Vector2i(3, 3)]}, # pie for the knee
 	"vince": {1: ["kitchen", Vector2i(4, 3)], 4: ["karaoke", Vector2i(6, 6)], 6: ["diner", Vector2i(8, 6)]},
 	"ray": {5: ["alley", Vector2i(4, 2)]},
+	"minjun": {1: ["diner", Vector2i(12, 5)], 5: ["nightclub", Vector2i(11, 6)]},       # Monday coffee, Friday a drink
+	"sujin": {2: ["diner", Vector2i(9, 3)], 4: ["kitchen", Vector2i(3, 6)]},            # watches the neighbors
+	"danny": {3: ["karaoke", Vector2i(10, 4)], 6: ["diner", Vector2i(7, 5)]},           # Wednesday karaoke night
+	"hector": {1: ["diner", Vector2i(6, 5)], 5: ["diner", Vector2i(5, 6)]},
+	"carmen": {0: ["kitchen", Vector2i(8, 4)], 3: ["diner", Vector2i(10, 3)]},          # Sunday with Nonna, swapping recipes
+	"lalo": {2: ["nightclub", Vector2i(9, 6)], 6: ["kitchen", Vector2i(10, 6)]},
 	"han": {2: ["diner", Vector2i(11, 3)]},
 }
 

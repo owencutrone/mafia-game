@@ -146,5 +146,47 @@
   "culture": "Black American",
   "age": "40s",
   "look": "Natural curls, sharp blazer, reading glasses pushed up, ledger and phone in hand, quick eyes."
+ },
+ "minjun": {
+  "name": "Choi Minjun",
+  "gang": "kim",
+  "culture": "Korean",
+  "age": "30s",
+  "look": "Broad shoulders, buzz cut, charcoal suit, earpiece cord, a face that gives nothing away."
+ },
+ "sujin": {
+  "name": "Lee Sujin",
+  "gang": "kim",
+  "culture": "Korean",
+  "age": "20s",
+  "look": "Woman in a gray coat, long straight hair, tote bag, forgettable on purpose, quick eyes."
+ },
+ "danny": {
+  "name": "Daniel \"Danny\" Yoon",
+  "gang": "kim",
+  "culture": "Korean-American",
+  "age": "early 20s",
+  "look": "Skinny, dyed-brown hair, bomber jacket, headphones around the neck, nervous grin."
+ },
+ "hector": {
+  "name": "Hector Morales",
+  "gang": "hernandez",
+  "culture": "Mexican",
+  "age": "40s",
+  "look": "Thick mustache, straw cowboy hat, work shirt with rolled sleeves, truck keys on a lanyard."
+ },
+ "carmen": {
+  "name": "Carmen Reyes",
+  "gang": "hernandez",
+  "culture": "Mexican",
+  "age": "30s",
+  "look": "Dark braid over one shoulder, green apron over a blouse, first-aid kit, steady stare."
+ },
+ "lalo": {
+  "name": "Eduardo \"Lalo\" Ortega",
+  "gang": "hernandez",
+  "culture": "Mexican",
+  "age": "20s",
+  "look": "Big, shaved head, tight white t-shirt, gold cross, scraped knuckles, soft voice."
  }
 }
