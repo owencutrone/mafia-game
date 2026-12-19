@@ -15,6 +15,7 @@ var path: Array = []
 var arrive_action := "" # "place:<id>" or "talk:<id>" once the walk ends
 var _menu: PanelContainer
 var _tip: Label
+var _call: PanelContainer
 
 
 func _ready() -> void:
@@ -51,10 +52,68 @@ func _ready() -> void:
 	_menu = Retro.panel()
 	_menu.visible = false
 	layer.add_child(_menu)
+	_call = _call_card()
+	layer.add_child(_call)
 	Game.changed.connect(_refresh)
 	_refresh()
 	if Settings.load_on_start:
 		Settings.load_on_start = false
+
+
+## The incoming-call card: caller's face in a circle, Answer or Ignore.
+func _call_card() -> PanelContainer:
+	var p := Retro.panel()
+	p.visible = false
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	p.add_child(row)
+	var face := Portrait.new()
+	face.name = "Face"
+	face.round_frame = true
+	face.custom_minimum_size = Vector2(96, 96)
+	face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(face)
+	var col := VBoxContainer.new()
+	col.custom_minimum_size = Vector2(260, 0)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(col)
+	var tag := Retro.label("INCOMING CALL", 13, Retro.DIM)
+	tag.autowrap_mode = TextServer.AUTOWRAP_OFF
+	col.add_child(tag)
+	var who := Retro.label("", 22, Retro.EDGE, true)
+	who.name = "Who"
+	who.autowrap_mode = TextServer.AUTOWRAP_OFF
+	col.add_child(who)
+	var btns := HBoxContainer.new()
+	btns.add_theme_constant_override("separation", 8)
+	col.add_child(btns)
+	var answer := Retro.button("Answer", 120)
+	answer.pressed.connect(func():
+		var id: String = Game.pending_call.id
+		p.visible = false
+		dialogue.open(id, true))
+	btns.add_child(answer)
+	var ignore := Retro.button("Ignore", 120)
+	ignore.pressed.connect(func():
+		p.visible = false
+		Game.ignore_call())
+	btns.add_child(ignore)
+	return p
+
+
+func _ring() -> void:
+	var id: String = Game.pending_call.id
+	(_call.find_child("Face", true, false) as Portrait).person = id
+	(_call.find_child("Who", true, false) as Label).text = Game.PEOPLE[id].name
+	_call.visible = true
+	_call.size = Vector2.ZERO
+	var vp := get_viewport().get_visible_rect().size
+	_call.position = Vector2(vp.x - 440, 70)
+	Audio.play_sfx("ui_open", 5.0)
+	var tw := create_tween().set_loops(3)
+	tw.tween_property(_call, "rotation", 0.03, 0.06)
+	tw.tween_property(_call, "rotation", -0.03, 0.12)
+	tw.tween_property(_call, "rotation", 0.0, 0.06)
 
 
 func save_game() -> bool:
@@ -66,11 +125,13 @@ func _refresh() -> void:
 
 
 func _busy() -> bool:
-	return dialogue.visible or pause.visible
+	return dialogue.visible or pause.visible or _call.visible
 
 
 func _process(delta: float) -> void:
 	view.label_alpha = clampf((1.0 - cam.zoom.x) * 2.5 + 0.25, 0.0, 1.0)
+	if not Game.pending_call.is_empty() and not _call.visible and not _busy() and path.is_empty():
+		_ring()
 	if path.is_empty():
 		return
 	var target: Vector2 = view.tile_center(path[0])

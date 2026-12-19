@@ -1,50 +1,74 @@
 class_name DialogueBox
 extends CanvasLayer
-## A conversation at the bottom of the screen: who's talking, what they say, and your answers.
+## Talking, drawn over the world so the city stays visible (and pannable with WASD) behind it:
+## the person stands big on the right, their words sit in a bar along the bottom, and a small
+## card at the top right says who they are and how they feel about you.
 ## All words come from Game.talk(); this only shows them and passes your pick back.
+## Phone calls use the same box with "On the phone" and a round portrait.
 
 signal closed
 
 var person := ""
-var _panel: PanelContainer
-var _portrait := ColorRect.new()
-var _name := Retro.label("", 24, Retro.EDGE, true)
-var _text := Retro.label("", 19)
+var _portrait := Portrait.new()
+var _bar: PanelContainer
+var _name := Retro.label("", 22, Retro.EDGE, true)
+var _text := Retro.label("", 20)
 var _options := VBoxContainer.new()
+var _card: PanelContainer
+var _card_name := Retro.label("", 20, Retro.EDGE, true)
+var _card_role := Retro.label("", 15, Retro.DIM)
+var _card_gang := Retro.label("", 15)
+var _card_feel := Retro.label("", 15)
+var _phone := false
 
 
 func _ready() -> void:
 	layer = 15
 	visible = false
-	_panel = Retro.panel()
-	_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_panel.offset_bottom = -40
-	_panel.custom_minimum_size = Vector2(900, 0)
-	add_child(_panel)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
-	_panel.add_child(row)
-	_portrait.custom_minimum_size = Vector2(84, 84)
-	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(_portrait)
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_portrait)
+
+	_bar = PanelContainer.new()
+	var sb := Retro.box(Color(0.12, 0.08, 0.05, 0.95), Retro.EDGE, 0, 18)
+	sb.border_width_left = 0
+	sb.border_width_right = 0
+	sb.border_width_bottom = 0
+	sb.border_width_top = 3
+	_bar.add_theme_stylebox_override("panel", sb)
+	root.add_child(_bar)
 	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 10)
-	row.add_child(col)
+	_bar.add_child(col)
 	col.add_child(_name)
-	_text.custom_minimum_size = Vector2(760, 0)
 	col.add_child(_text)
 	_options.add_theme_constant_override("separation", 6)
 	col.add_child(_options)
 
+	_card = Retro.panel()
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_card)
+	var cc := VBoxContainer.new()
+	cc.custom_minimum_size = Vector2(300, 0)
+	_card.add_child(cc)
+	cc.add_child(_card_name)
+	cc.add_child(_card_role)
+	cc.add_child(_card_gang)
+	cc.add_child(_card_feel)
+	get_viewport().size_changed.connect(_layout)
 
-func open(id: String) -> void:
+
+func open(id: String, phone := false) -> void:
 	person = id
+	_phone = phone
 	visible = true
 	Audio.ui_open()
-	_show(Game.talk(id))
+	_fill_card()
+	_layout()
+	_show(Game.call_text(id) if phone else Game.talk(id))
 
 
 func close() -> void:
@@ -54,25 +78,65 @@ func close() -> void:
 	closed.emit()
 
 
-func _show(r: Dictionary) -> void:
+func _layout() -> void:
+	var vp := get_viewport().get_visible_rect().size
+	var text_w := vp.x - 420.0
+	_text.custom_minimum_size = Vector2(text_w - 40, 0)
+	_bar.position = Vector2(0, 0)
+	_bar.size = Vector2(vp.x, 0)
+	await get_tree().process_frame
+	var bh := _bar.get_combined_minimum_size().y
+	_bar.position = Vector2(0, vp.y - bh)
+	_bar.size = Vector2(vp.x, bh)
+	_portrait.round_frame = _phone
+	if _phone:
+		_portrait.size = Vector2(220, 220)
+		_portrait.position = Vector2(vp.x - 280, vp.y - bh - 250)
+	else:
+		_portrait.size = Vector2(330, 460)
+		_portrait.position = Vector2(vp.x - 380, vp.y - bh - 452)
+	_portrait.queue_redraw()
+	_card.position = Vector2(vp.x - 356, 64)
+
+
+func _fill_card() -> void:
 	var d: Dictionary = Game.PEOPLE[person]
-	_portrait.color = Color(d.suit)
+	_card_name.text = ("On the phone: " if _phone else "") + d.name
+	_card_role.text = d.role
+	var f: String = d.faction
+	if f != "":
+		_card_gang.text = Game.FACTIONS[f].name
+		_card_gang.add_theme_color_override("font_color", Color(Game.FACTIONS[f].color).lightened(0.25))
+	else:
+		_card_gang.text = "No gang"
+		_card_gang.add_theme_color_override("font_color", Retro.DIM)
+	_card_feel.text = "Feels about you: %s" % Game.feeling(Game.people[person].rel)
+
+
+func _show(r: Dictionary) -> void:
+	_portrait.person = person
 	_name.text = r.name
 	_text.text = r.text
+	_fill_card()
 	for c in _options.get_children():
 		c.queue_free()
 	for o in r.options:
 		var b := Retro.button("  " + o[0], 0)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		b.custom_minimum_size = Vector2(460, 38)
 		var choice: String = o[1]
 		b.pressed.connect(func():
 			if choice == "bye":
 				close()
 			else:
-				_show(Game.talk(person, choice)))
+				_show(Game.talk(person, choice))
+				_layout())
 		_options.add_child(b)
 	if r.options.is_empty():
-		var bye := Retro.button("  Goodbye", 0)
+		var bye := Retro.button("  Hang up" if _phone else "  Goodbye", 0)
 		bye.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		bye.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		bye.custom_minimum_size = Vector2(460, 38)
 		bye.pressed.connect(close)
 		_options.add_child(bye)
