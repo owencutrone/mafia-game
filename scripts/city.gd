@@ -65,6 +65,8 @@ func _ready() -> void:
 	phone.call_accepted.connect(func(id: String): dialogue.open(id, true))
 	add_child(phone)
 	Game.changed.connect(_refresh)
+	Game.changed.connect(_maybe_chapter_card)
+	_maybe_chapter_card.call_deferred()
 	_refresh()
 	Audio.play_music("city")
 	if Game.story == 0 and Game.location == "" and not Game.facts.has("intro_seen"):
@@ -201,6 +203,19 @@ func _wasd_drive() -> void:
 		arrive_action = ""
 		view.player_dir = Vector2(d)
 		path = [nxt]
+
+
+## One title card the first time each chapter starts.
+var _card_busy := false
+
+
+func _maybe_chapter_card() -> void:
+	if _card_busy or Game.facts.get("card_shown", 0) >= Game.chapter() or Game.chapter() < 1:
+		return
+	_card_busy = true
+	Game.facts["card_shown"] = Game.chapter()
+	await ChapterCard.play(self, Game.chapter())
+	_card_busy = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
