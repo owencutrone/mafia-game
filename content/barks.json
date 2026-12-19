@@ -1,0 +1,52 @@
+{
+ "street_romano": [
+  "Nice day. Don't mess it up.",
+  "Little Harbor was here before you and it'll be here after.",
+  "Tony says walk like you belong. So walk like you belong.",
+  "Smells like bread. Smells like trouble, too."
+ ],
+ "street_kim": [
+  "Karaoke tonight. Please don't ask me to sing.",
+  "Nobody talks, everybody knows. Keep it quiet.",
+  "The late shift never ends, it just changes tables.",
+  "Your order is ready. So is your tab."
+ ],
+ "street_hernandez": [
+  "Fresh limes! Nobody will ask why.",
+  "Southside doesn't forget a friend. Or a debt.",
+  "Slow down. The market is busy and so is my cousin.",
+  "My uncle knows everyone. That's the problem."
+ ],
+ "street_ocampo": [
+  "Have you eaten? No? Come, eat.",
+  "Parrot for sale, no questions. The parrot has plenty.",
+  "Someone stole the disco ball again. Check the wedding.",
+  "Karaoke is mandatory. Please don't make it a conversation."
+ ],
+ "street_neutral": [
+  "Cops on the corner. Walk normal.",
+  "Don't stare at the cars. Don't stare at me either.",
+  "Hey, you work for the family? Never mind, forget I asked.",
+  "Streets are quiet. That's never good."
+ ],
+ "cop_warning": [
+  "Move along, citizen.",
+  "You look like trouble. You look like lunch money, actually.",
+  "Off duty. Mostly. Keep it moving."
+ ],
+ "rival_stare": [
+  "You're in the wrong district, friend.",
+  "Nice jacket. Whose is it?",
+  "Keep walking. Slowly. Smile."
+ ],
+ "hospital": [
+  "Visiting hours are over. Unless you brought food.",
+  "Your friend is stable. He is also complaining. That is a good sign."
+ ],
+ "street_jackson": [
+  "Barbershop's open. So is the debate.",
+  "You'll hear about this by supper. The shop knows.",
+  "Funeral home is next door. We handle all kinds of packages.",
+  "Mr. Jackson says never hurry. He also says be on time."
+ ]
+}

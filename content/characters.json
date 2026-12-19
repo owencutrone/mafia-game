@@ -1,0 +1,150 @@
+{
+ "_note": "Look fields are for the portrait artist. Names are Owen's or plain common names for the culture. gang: romano, kim, hernandez, santos, ocampo, pastel, dixon, none.",
+ "sal": {
+  "name": "Sal Romano",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "60s",
+  "look": "Heavy-set, white-gray slicked hair, thick brows, brown three-piece suit, pinky ring, always holding a coffee cup."
+ },
+ "tony": {
+  "name": "Tony Marchetti",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "40s",
+  "look": "Tall, lean, dark hair with gray temples, navy suit a size small, dry half-smile."
+ },
+ "donna": {
+  "name": "Donna Romano",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "30s",
+  "look": "Dark hair pulled back, red lipstick, cardigan, glasses on a chain, ledger under the arm."
+ },
+ "vince": {
+  "name": "Vince Ricci",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "early 20s",
+  "look": "Skinny, messy dark hair, oversized jacket, eager grin, a bandage on one hand."
+ },
+ "paulie": {
+  "name": "Paulie Esposito",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "50s",
+  "look": "Stocky, balding with a gray mustache, cardigan, cane or knee brace."
+ },
+ "lucia": {
+  "name": "Nonna Lucia",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "70s",
+  "look": "Short, white bun, black dress, floury apron, wooden spoon always in hand."
+ },
+ "dom": {
+  "name": "Father Dom",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "50s",
+  "look": "Round face, soft smile, black cassock, reading glasses, a ring of keys."
+ },
+ "ray": {
+  "name": "Detective Ray Walsh",
+  "gang": "none",
+  "culture": "Irish-American",
+  "age": "40s",
+  "look": "Rumpled gray suit, loosened tie, pie crumbs on the lapel, tired friendly eyes."
+ },
+ "nicky": {
+  "name": "Nicky Rossi",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "30s",
+  "look": "Slim, slicked black hair, bright shirt, wide grin, hands always moving."
+ },
+ "gino": {
+  "name": "Gino",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "50s",
+  "look": "Round, floury white apron, paper hat, rolled sleeves, big mustache."
+ },
+ "park": {
+  "name": "Mr. Park",
+  "gang": "none",
+  "culture": "Korean-American",
+  "age": "60s",
+  "look": "Neat, white shirt with sleeve garters, thin glasses, iron in hand, steam around him."
+ },
+ "gabriel": {
+  "name": "Gabriel Hernandez",
+  "gang": "hernandez",
+  "culture": "Mexican",
+  "age": "50s",
+  "look": "Silver hair, trimmed mustache, cream linen suit, gold chain, calm smile."
+ },
+ "mateo": {
+  "name": "Mateo Hernandez",
+  "gang": "hernandez",
+  "culture": "Mexican",
+  "age": "20s",
+  "look": "Lean, short dark hair, open collar shirt, lime-green cap, restless grin."
+ },
+ "dooho": {
+  "name": "Dooho Kim",
+  "gang": "kim",
+  "culture": "Korean",
+  "age": "40s",
+  "look": "Sharp black suit, neat short hair, rimless glasses, never smiles, immaculate."
+ },
+ "han": {
+  "name": "Manager Han",
+  "gang": "kim",
+  "culture": "Korean",
+  "age": "30s",
+  "look": "Woman in a black vest and white shirt, hair in a tight bun, notepad and pen."
+ },
+ "rosa": {
+  "name": "Rosa Santos",
+  "gang": "santos",
+  "culture": "Puerto Rican / Cuban",
+  "age": "40s",
+  "look": "Curly dark hair, red dress, big earrings, loud laugh, cigar-lounge glamour."
+ },
+ "earl": {
+  "name": "Earl Dixon",
+  "gang": "dixon",
+  "culture": "Rural American",
+  "age": "50s",
+  "look": "Sunburnt, gray beard, trucker cap, overalls, dog Biscuit at his feet."
+ },
+ "rayven": {
+  "name": "Rayven Ocampo",
+  "gang": "ocampo",
+  "culture": "Filipino",
+  "age": "40s",
+  "look": "Warm round face, bright floral barong shirt, big gold watch, mic in hand."
+ },
+ "tal": {
+  "name": "Tal Pastel",
+  "gang": "pastel",
+  "culture": "Ukrainian/Russian",
+  "age": "50s",
+  "look": "Thin, gray hair, black turtleneck under a long coat, steaming tea glass, chessboard nearby."
+ },
+ "walter": {
+  "name": "Walter Jackson",
+  "gang": "jackson",
+  "culture": "Black American",
+  "age": "60s",
+  "look": "Gray close-cut beard, round glasses, felt hat, three-piece suit with a pocket watch, barber's cape over one arm."
+ },
+ "denise": {
+  "name": "Denise Jackson",
+  "gang": "jackson",
+  "culture": "Black American",
+  "age": "40s",
+  "look": "Natural curls, sharp blazer, reading glasses pushed up, ledger and phone in hand, quick eyes."
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "funeral": {
+  "beats": [
+   {
+    "speaker": "Narrator",
+    "text": "The church is full of folded hands and the smell of lilies. {name} should be here, laughing at the wrong hymn."
+   },
+   {
+    "speaker": "Choice",
+    "text": "Pick the flowers.",
+    "choices": [
+     {
+      "text": "White lilies, quiet and simple.",
+      "mood": 2,
+      "reply": "Father Dom nods. It is enough."
+     },
+     {
+      "text": "A huge wreath, the biggest in the room.",
+      "mood": 3,
+      "reply": "It blocks the aisle. Nobody complains."
+     }
+    ]
+   },
+   {
+    "speaker": "Narrator",
+    "text": "The organist starts the wrong hymn. A few of the crew look at each other. Somebody coughs to hide a small laugh. Nobody minds."
+   },
+   {
+    "speaker": "Boss",
+    "text": "{name} did the job. {name} did it for us. We don't forget that."
+   },
+   {
+    "speaker": "Narrator",
+    "text": "Afterward you stand at the grave a little longer than the rest. {quirk}"
+   }
+  ],
+  "mood_shift": {
+   "gang": -10,
+   "family_of_dead": -15,
+   "friends_of_dead": -20
+  }
+ },
+ "letter_home": {
+  "intro": "A week after {name} died, you sit down to write to {family}.",
+  "options": {
+   "truth": {
+    "label": "Tell the truth",
+    "text": "Dear {family}, {name} died on a job for us. It was my call to send them. They did not suffer long, and they were brave, and they talked about you all the time. I'm sorry. I will come by."
+   },
+   "lie": {
+    "label": "Tell a kind lie",
+    "text": "Dear {family}, {name} took a job out of town and can't write. They are doing well. We think of you."
+   },
+   "pay": {
+    "label": "Send money",
+    "text": "Dear {family}, {name} is gone. Enclosed is $1,000 to help the family. It will never be enough."
+   }
+  },
+  "callbacks": {
+   "truth": "You told us the truth. That is why you still get a seat at our table.",
+   "lie_hidden": "{name}'s mother keeps asking when {name} is coming home. Every Sunday.",
+   "lie_found": "You looked my mother in the eye and lied. We're done.",
+   "pay": "The money paid the rent. It didn't bring {name} back. But we noticed.",
+   "small_moment": "Their grandmother still sets {name}'s place at the table. Nobody has the heart to stop her."
+  }
+ },
+ "sunday_dinner": {
+  "beats": [
+   {
+    "speaker": "Narrator",
+    "text": "Sunday at the long table. Too many plates, too many opinions, and one chair that has been empty since {name}."
+   },
+   {
+    "speaker": "Sal",
+    "text": "Sit wherever. No, not there. There.",
+    "choices": [
+     {
+      "text": "Sit next to Tony.",
+      "trust": {
+       "tony": 3
+      },
+      "reply": "Tony slides you the bread without a word. That means yes."
+     },
+     {
+      "text": "Sit next to Donna.",
+      "trust": {
+       "donna": 3
+      },
+      "reply": "Donna slides you a folded napkin. It is not a napkin."
+     },
+     {
+      "text": "Sit by Nonna Lucia.",
+      "trust": {
+       "lucia": 3
+      },
+      "reply": "She serves you twice. You have not asked for once."
+     }
+    ]
+   },
+   {
+    "speaker": "Narrator",
+    "text": "Somebody brings up {callback_event}. The table goes quiet, then someone passes the potatoes."
+   },
+   {
+    "speaker": "Sal",
+    "text": "To the family. To the ones who aren't here. To whoever finishes the last meatball."
+   }
+  ],
+  "note": "Swap the dish and names per gang: Kim = Korean BBQ and soju, Hernandez = tamales and a long toast."
+ }
+}
