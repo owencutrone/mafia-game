@@ -6,23 +6,36 @@ extends Control
 var person := "":
 	set(v):
 		person = v
+		_update_art()
 		queue_redraw()
 var round_frame := false # true: draw inside a circle, for phone call cards
 
 
+var _art := TextureRect.new() # painted pixel art, when assets/portraits/<id>.png exists
+
+
 func _init() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST # pixel-art portraits stay crisp
+	_art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST # pixel-art portraits stay crisp
+	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_art.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_art)
+
+
+func _update_art() -> void:
+	var path := "res://assets/portraits/%s.png" % person
+	_art.texture = load(path) if person != "" and ResourceLoader.exists(path) else null
+	_art.visible = _art.texture != null
 
 
 func _draw() -> void:
 	if person == "" or not Game.PEOPLE.has(person):
 		return
-	var art := "res://assets/portraits/%s.png" % person # painted art wins when it exists
-	if ResourceLoader.exists(art):
-		var tex: Texture2D = load(art)
-		var sc := minf(size.x / tex.get_width(), size.y / tex.get_height())
-		var ts := tex.get_size() * sc
-		draw_texture_rect(tex, Rect2(Vector2((size.x - ts.x) / 2, size.y - ts.y), ts), false)
+	if _art.visible:
+		if round_frame:
+			draw_circle(size / 2, minf(size.x, size.y) / 2, Color("e9c46a"))
+			draw_circle(size / 2, minf(size.x, size.y) / 2 - 3, Color("3b2417"))
 		return
 	var d: Dictionary = Game.PEOPLE[person]
 	var suit := Color(d.suit)
