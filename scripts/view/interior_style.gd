@@ -47,6 +47,30 @@ static func floor(ci: CanvasItem, room: Dictionary) -> void:
 					if (x * 3 + y * 5) % 4 == 0:
 						_px(ci, o.x + 15, o.y + 15, 6, 6, Color(1, 1, 1, 0.06))
 					_px(ci, o.x + 24, o.y + 33, 6, 3, Color(0, 0, 0, 0.08))
+				"grass":
+					if v > 0.55:
+						_px(ci, o.x + v * 30, o.y + 9 + v * 20, 3, 6, fc.darkened(0.25))
+						_px(ci, o.x + v * 30 + 6, o.y + 12 + v * 20, 3, 6, fc.lightened(0.12))
+					if v < 0.04:
+						_px(ci, o.x + 18, o.y + 18, 3, 3, Color("f4e06a"))
+					if v > 0.96:
+						_px(ci, o.x + 24, o.y + 24, 3, 3, Color("f4a0c0"))
+				"dirt":
+					if v > 0.6:
+						_px(ci, o.x + v * 24, o.y + 15, 9, 3, Color(0, 0, 0, 0.12))
+					if v < 0.2:
+						_px(ci, o.x + 9, o.y + 27, 6, 6, Color(1, 1, 1, 0.07))
+				"asphalt":
+					if v > 0.7:
+						_px(ci, o.x + 6, o.y + v * 30, 24, 3, Color(0, 0, 0, 0.18))
+					if v < 0.1:
+						_px(ci, o.x + 15, o.y + 15, 18, 12, Color(0, 0, 0, 0.14))
+					if (x + y) % 5 == 0:
+						_px(ci, o.x + 21, o.y + 21, 3, 3, Color(1, 1, 1, 0.07))
+				"boards":
+					ci.draw_rect(Rect2(o, Vector2(TS, 2)), Color(0, 0, 0, 0.3))
+					ci.draw_rect(Rect2(o + Vector2(0, 24), Vector2(TS, 1)), Color(0, 0, 0, 0.14))
+					ci.draw_rect(Rect2(o + Vector2(int(v * 40), 0), Vector2(2, 24)), Color(0, 0, 0, 0.18))
 				"cobble":
 					ci.draw_rect(Rect2(o + Vector2(0, 22), Vector2(TS, 2)), Color(0, 0, 0, 0.2))
 					ci.draw_rect(Rect2(o + Vector2(24 if y % 2 == 0 else 0, 0), Vector2(2, 22)), Color(0, 0, 0, 0.2))
@@ -73,6 +97,9 @@ static func floor(ci: CanvasItem, room: Dictionary) -> void:
 
 # ---------- walls ----------
 static func walls(ci: CanvasItem, room: Dictionary, t: float) -> void:
+	if room.get("outdoor", false):
+		_outdoor_edge(ci, room, t)
+		return
 	var size: Vector2i = room.size
 	var wc := Color(room.get("wall", "5a3a28"))
 	var W := Vector2(size) * TS
@@ -94,6 +121,44 @@ static func walls(ci: CanvasItem, room: Dictionary, t: float) -> void:
 	# wall props: [tile_x, kind]
 	for wp in room.get("wall_props", []):
 		_wall_prop(ci, float(wp[0]) * TS, wp[1], wc, t)
+
+
+static func _outdoor_edge(ci: CanvasItem, room: Dictionary, t: float) -> void:
+	var size: Vector2i = room.size
+	var W := Vector2(size) * TS
+	var edge: String = room.get("edge", "fence")
+	var base := Color(room.floor).darkened(0.35)
+	if edge == "water":
+		base = Color("2f5d6b")
+	ci.draw_rect(Rect2(Vector2.ZERO, W), base)
+	if edge == "water":
+		for i in int(W.x / 36.0) * int(W.y / 36.0):
+			var x := (i * 37) % int(W.x)
+			var y := (i * 53) % int(W.y)
+			if x < TS or y < TS or x > W.x - TS or y > W.y - TS:
+				_px(ci, x, y + sin(t * 2.0 + i) * 2.0, 15, 3, Color(1, 1, 1, 0.14))
+		return
+	var ec := Color(room.get("edge_color", "6b5a45"))
+	for i in int(W.x / TS):
+		var x := i * TS
+		if edge == "hedge":
+			ci.draw_circle(Vector2(x + 24, 24), 27, Color("2f5a2a"))
+			ci.draw_circle(Vector2(x + 24, W.y - 24), 27, Color("2f5a2a"))
+			ci.draw_circle(Vector2(x + 18, 18), 12, Color("3f7a34"))
+		else:
+			ci.draw_rect(Rect2(x + 6, 6, 6, TS - 6), ec)
+			ci.draw_rect(Rect2(x + 24, 6, 6, TS - 6), ec.darkened(0.2))
+			ci.draw_rect(Rect2(x, 15, TS, 6), ec.lightened(0.1))
+			ci.draw_rect(Rect2(x + 6, W.y - TS + 6, 6, TS - 6), ec)
+			ci.draw_rect(Rect2(x, W.y - TS + 15, TS, 6), ec.lightened(0.1))
+	for j in range(1, int(W.y / TS) - 1):
+		var y := j * TS
+		for sx in [0.0, W.x - TS]:
+			if edge == "hedge":
+				ci.draw_circle(Vector2(sx + 24, y + 24), 27, Color("2f5a2a"))
+			else:
+				ci.draw_rect(Rect2(sx + 18, y, 6, TS), ec)
+				ci.draw_rect(Rect2(sx, y + 15, TS, 6), ec.lightened(0.1))
 
 
 static func _wall_prop(ci: CanvasItem, x: float, kind: String, wc: Color, t: float) -> void:
@@ -133,7 +198,7 @@ static func _wall_prop(ci: CanvasItem, x: float, kind: String, wc: Color, t: flo
 
 
 # ---------- lighting (drawn last, over everything) ----------
-static func lighting(ci: CanvasItem, room: Dictionary, t: float) -> void:
+static func lighting(ci: CanvasItem, room: Dictionary, t: float, night := 0.0) -> void:
 	var size: Vector2i = room.size
 	var W := Vector2(size) * TS
 	for L in room.get("lights", []):
@@ -141,9 +206,10 @@ static func lighting(ci: CanvasItem, room: Dictionary, t: float) -> void:
 		var rad: float = L[1] * TS
 		var col := Color(L[2])
 		var flick := 1.0 + 0.04 * sin(t * 7.0 + p.x)
+		var a := 0.045 * (1.0 + 2.2 * night) * (0.3 + 0.7 * night if room.get("outdoor", false) else 1.0)
 		for i in 7:
 			var k := float(i) / 7.0
-			ci.draw_circle(p, rad * (1.0 - k) * flick, Color(col.r, col.g, col.b, 0.045))
+			ci.draw_circle(p, rad * (1.0 - k) * flick, Color(col.r, col.g, col.b, a))
 	# keep glow inside the room: paint the outside back to the backdrop
 	var back := Color("151519")
 	ci.draw_rect(Rect2(-3000, -3000, 6000 + W.x, 3000), back)
@@ -231,4 +297,94 @@ static func detail(ci: CanvasItem, kind: String, rect: Rect2, c: Color, h: float
 			var cloth := Color("c1432a")
 			ci.draw_rect(Rect2(rect.position + Vector2(3, 9), Vector2(rect.size.x - 6, rect.size.y - 15)), cloth.darkened(0.1))
 			return false
+	return false
+
+
+# ---------- outdoor props (drawn instead of a furniture box) ----------
+static func prop(ci: CanvasItem, kind: String, r: Rect2i, t: float) -> bool:
+	var R := Rect2(Vector2(r.position) * TS, Vector2(r.size) * TS)
+	var cx := R.get_center().x
+	var by := R.end.y
+	match kind:
+		"tree":
+			ci.draw_rect(Rect2(cx - 16, by - 9, 32, 6), Pal.SHADOW)
+			ci.draw_rect(Rect2(cx - 5, by - 36, 10, 30), Color("5a3a1c"))
+			ci.draw_rect(Rect2(cx - 5, by - 36, 4, 30), Color("7a5028"))
+			Pal.pxc(ci, Vector2(cx + 3, by - 54), 33, Color("1f4a22"))
+			Pal.pxc(ci, Vector2(cx, by - 60), 30, Color("2f6b2e"))
+			Pal.pxc(ci, Vector2(cx - 9, by - 69), 15, Color("4a8a3c"))
+			return true
+		"bench":
+			ci.draw_rect(Rect2(R.position.x + 6, by - 9, R.size.x - 12, 6), Pal.SHADOW)
+			ci.draw_rect(Rect2(R.position.x + 9, by - 18, 6, 12), Color("2a2a2e"))
+			ci.draw_rect(Rect2(R.end.x - 15, by - 18, 6, 12), Color("2a2a2e"))
+			ci.draw_rect(Rect2(R.position.x + 6, by - 24, R.size.x - 12, 6), Color("a8774a"))
+			ci.draw_rect(Rect2(R.position.x + 6, by - 36, R.size.x - 12, 9), Color("8a5a30"))
+			ci.draw_rect(Rect2(R.position.x + 6, by - 36, R.size.x - 12, 3), Color("c8905a"))
+			return true
+		"lamppost":
+			ci.draw_rect(Rect2(cx - 12, by - 6, 24, 5), Pal.SHADOW)
+			ci.draw_rect(Rect2(cx - 3, by - 66, 6, 60), Color("2a2a2e"))
+			ci.draw_rect(Rect2(cx - 9, by - 75, 18, 12), Color("1c1c20"))
+			ci.draw_rect(Rect2(cx - 6, by - 72, 12, 6), Color("ffd88a"))
+			return true
+		"trash":
+			ci.draw_rect(Rect2(cx - 14, by - 6, 28, 5), Pal.SHADOW)
+			ci.draw_rect(Rect2(cx - 11, by - 30, 22, 26), Color("6a6e72"))
+			ci.draw_rect(Rect2(cx - 11, by - 30, 8, 26), Color("8a8e92"))
+			ci.draw_rect(Rect2(cx - 14, by - 36, 28, 6), Color("4a4e52"))
+			return true
+		"hedge":
+			ci.draw_rect(Rect2(R.position + Vector2(5, 15), R.size - Vector2(0, 12)), Color("1f4a22"))
+			ci.draw_rect(Rect2(R.position + Vector2(3, 6), R.size - Vector2(6, 21)), Color("2f6b2e"))
+			for i in int(R.size.x / 12.0):
+				_px(ci, R.position.x + 9 + i * 12, R.position.y + 9 + (i % 2) * 6, 6, 3, Color("4a8a3c"))
+			return true
+		"fountain":
+			var c := R.get_center() + Vector2(0, 6)
+			ci.draw_circle(c + Vector2(6, 9), R.size.x * 0.5, Pal.SHADOW)
+			Pal.pxc(ci, c, R.size.x * 0.46, Color("8a8a84"))
+			Pal.pxc(ci, c, R.size.x * 0.38, Color("4a9ab0"))
+			ci.draw_arc(c, R.size.x * 0.22 + sin(t * 3.0) * 3.0, 0, TAU, 20, Color(1, 1, 1, 0.5), 2)
+			ci.draw_rect(Rect2(c.x - 6, c.y - 30, 12, 24), Color("8a8a84"))
+			ci.draw_circle(c + Vector2(0, -32), 9 + sin(t * 6.0) * 1.5, Color("bfe6f0", 0.85))
+			return true
+		"container":
+			var cols := [Color("a8432a"), Color("2a6a8a"), Color("5a7a3a"), Color("c8902a")]
+			var cc: Color = cols[(r.position.x + r.position.y) % 4]
+			var h := 30.0
+			var body := Rect2(R.position + Vector2(0, 6), Vector2(R.size.x, R.size.y - 6 - h))
+			ci.draw_rect(Rect2(body.position + Vector2(8, h + 8), body.size), Pal.SHADOW)
+			ci.draw_rect(Rect2(body.position + Vector2(0, h), body.size), Pal.side(cc))
+			ci.draw_rect(body, cc)
+			for x in range(int(body.position.x) + 9, int(body.end.x) - 6, 12):
+				ci.draw_rect(Rect2(x, body.position.y + 3, 3, body.size.y - 6), cc.darkened(0.25))
+			ci.draw_rect(Rect2(body.position.x, body.position.y, body.size.x, 3), cc.lightened(0.2))
+			for x in range(int(body.position.x) + 12, int(body.end.x) - 6, 12):
+				ci.draw_rect(Rect2(x, body.end.y + 2, 3, h - 8), Pal.side(cc).darkened(0.2))
+			return true
+		"car":
+			var cols := [Color("2a6a8a"), Color("a8432a"), Color("c8c0a8"), Color("3a3a40")]
+			var cc: Color = cols[(r.position.x * 3 + r.position.y) % 4]
+			ci.draw_rect(Rect2(R.position + Vector2(9, R.size.y - 12), Vector2(R.size.x - 6, 9)), Pal.SHADOW)
+			ci.draw_rect(Rect2(R.position + Vector2(3, 18), Vector2(R.size.x - 6, R.size.y - 27)), cc.darkened(0.45))
+			ci.draw_rect(Rect2(R.position + Vector2(3, 6), Vector2(R.size.x - 6, R.size.y - 27)), cc)
+			ci.draw_rect(Rect2(R.position + Vector2(R.size.x * 0.28, 9), Vector2(R.size.x * 0.4, R.size.y - 33)), Color("7ab0c0"))
+			ci.draw_rect(Rect2(R.position + Vector2(R.size.x * 0.3, 12), Vector2(R.size.x * 0.12, R.size.y - 39)), Color("a8d0e0"))
+			ci.draw_circle(R.position + Vector2(15, R.size.y - 12), 6, Color("1c1c20"))
+			ci.draw_circle(R.position + Vector2(R.size.x - 15, R.size.y - 12), 6, Color("1c1c20"))
+			return true
+		"wreck":
+			ci.draw_rect(Rect2(R.position + Vector2(9, R.size.y - 12), Vector2(R.size.x - 6, 9)), Pal.SHADOW)
+			var rc := Color("6a4a3a")
+			ci.draw_rect(Rect2(R.position + Vector2(3, 18), Vector2(R.size.x - 6, R.size.y - 27)), rc.darkened(0.5))
+			ci.draw_rect(Rect2(R.position + Vector2(3, 9), Vector2(R.size.x - 6, R.size.y - 27)), rc)
+			ci.draw_rect(Rect2(R.position + Vector2(R.size.x * 0.3, 12), Vector2(R.size.x * 0.35, 12)), Color("3a4a50"))
+			ci.draw_rect(Rect2(R.position + Vector2(9, 15), Vector2(12, 6)), Color("a8603a"))
+			return true
+		"bollard":
+			ci.draw_rect(Rect2(cx - 8, by - 5, 16, 4), Pal.SHADOW)
+			ci.draw_rect(Rect2(cx - 6, by - 21, 12, 17), Color("3a3a3a"))
+			ci.draw_rect(Rect2(cx - 6, by - 21, 12, 5), Color("e9c46a"))
+			return true
 	return false
