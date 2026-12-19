@@ -1,0 +1,82 @@
+extends SceneTree
+## Headless test: godot --headless -s tests/test_crew.gd
+
+var fails := 0
+
+func check(cond: bool, msg: String) -> void:
+	if not cond:
+		fails += 1
+		print("FAIL: ", msg)
+
+func _init() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 42
+	var c := Crew.new()
+	c.hire("vince", 3, 4)
+	c.hire("paulie", 5, 5)
+	c.hire("tony", 8, 8)
+
+	# risk formula
+	check(is_equal_approx(c.death_chance("tony", 5), 0.02), "floor when danger <= skill")
+	check(is_equal_approx(c.death_chance("vince", 6), 3 * 0.08 + 2 * 0.04), "formula")
+	check(c.death_chance("vince", 10) == 0.6, "cap 0.6")
+	check(Crew.rank(3) == "Green" and Crew.rank(8) == "Veteran", "ranks")
+
+	# right hand needs skill
+	check(not c.set_right_hand("vince"), "green grunt can't be right hand")
+	check(c.set_right_hand("tony"), "tony is right hand")
+
+	# training caps at 6
+	c.hire("kid", 2, 3)
+	c.train("kid", 100)
+	check(c.get_member("kid")["skill"] == Crew.TRAIN_MAX_SKILL, "training cap")
+
+	# green grunts die a lot on danger 7; tony rarely
+	var vince_deaths := 0
+	var tony_deaths := 0
+	for i in 1000:
+		var t := Crew.new()
+		t.hire("vince", 3, 4); t.hire("tony", 8, 8); t.set_right_hand("tony")
+		var r := t.send(["vince", "tony"], 7, rng, 0)
+		if "vince" in r["dead"]: vince_deaths += 1
+		if "tony" in r["dead"]:
+			tony_deaths += 1
+			check(r["right_hand_lost"] and r["loyalty_hit"] == -20, "right hand loss reported")
+			if t.members["vince"]["alive"]:
+				check(t.members["vince"]["loyalty"] == 30, "crew loyalty hit")
+	print("danger 7 deaths /1000: vince ", vince_deaths, " tony ", tony_deaths)
+	check(vince_deaths > 400 and vince_deaths < 600, "vince ~52%")
+	check(tony_deaths < 50, "tony ~2%")
+
+	# hurt members sit out; save/load round trip through JSON
+	c.members["paulie"]["hurt_until_day"] = 5
+	check(not c.is_available("paulie", 4), "hurt sits out")
+	var r2 := c.send(["paulie"], 1, rng, 4)
+	check(r2["results"].is_empty(), "hurt skipped")
+	var c2 := Crew.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	check(c2.right_hand == "tony" and c2.members.size() == c.members.size(), "save round trip")
+	check(c2.death_chance("vince", 6) == c.death_chance("vince", 6), "same after load")
+
+	# gang relations
+	var g := GangRelations.new()
+	g.seed([{"id": "romano", "rivals": ["hernandez"], "allies": ["santos"]},
+		{"id": "hernandez", "rivals": ["romano", "kim"], "allies": ["santos"]}])
+	check(g.is_rival("romano", "hernandez") and g.is_ally("santos", "romano"), "seeded")
+	g.apply("killing", "hernandez", "romano")
+	check(g.is_war("romano", "hernandez"), "killing -> war")
+	var base := GangRelations.new(); base.seed([{"id": "romano", "rivals": ["hernandez"]}])
+	g.tick_day(10, base)
+	check(g.get_rel("romano", "hernandez") == -69, "cools toward baseline")
+	var g2 := GangRelations.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())))
+	check(g2.get_rel("hernandez", "romano") == -69, "gang save round trip")
+
+	# grief and ambition
+	var t2 := Crew.new()
+	t2.hire("a", 3, 5); t2.hire("tony", 8, 8); t2.set_right_hand("tony")
+	t2.members["a"]["grief_until_day"] = 3
+	check(t2.death_chance("a", 6, 2) > t2.death_chance("a", 6, 9), "grief raises risk")
+	for i in 8: t2.send(["tony"], 6, rng, 20 + i * 5)
+	check(t2.right_hand == "" or t2.right_hand_restless(), "risked right hand gets restless")
+
+	print("PASS" if fails == 0 else "FAILED %d" % fails)
+	quit(fails)
