@@ -21,6 +21,10 @@ func _ready() -> void:
 		await get_tree().process_frame
 	var h = get_tree().current_scene
 	check(h.crew.size() == 2, "two crew along")
+	check(not h.room.is_empty(), "uses the harbor_vault room")
+	for k in 30:
+		h._process(0.016)
+		await get_tree().process_frame
 	h.set_process(false)
 	# shoot the first guard twice from point blank
 	var g: Dictionary = h.guards[0]
@@ -41,11 +45,11 @@ func _ready() -> void:
 	h.player.pos = c.pos
 	h.toggle_drag()
 	check(h.dragging == 0, "grab downed friend")
-	c.pos = h._zone(h.EXIT).get_center()
+	c.pos = h.exit_rect.get_center()
 	h._crew_ai(0.1)
 	check(c.state == "saved", "dragged to car = saved")
 	# safe and exit
-	h.player.pos = h.SAFE * h.TS
+	h.player.pos = h.safe_pos
 	h.step = 1
 	h.crack_tick(5.0)
 	check(h.step == 2, "safe cracked")
@@ -53,5 +57,13 @@ func _ready() -> void:
 	h._end(true, "")
 	check(Game.money - before > 30000 and Game.chapter() == 5, "payday and own outfit")
 	check(h.result.crew.vince == "saved", "result record")
+	for g2 in ["kim", "hernandez"]:
+		Game.new_game(g2, "")
+		var sc: Node = load("res://scenes/heist.tscn").instantiate()
+		add_child(sc)
+		for k in 10:
+			await get_tree().process_frame
+		check(not sc.room.is_empty() and sc.guards.size() >= 4, g2 + " heist room")
+		sc.queue_free()
 	print("HEIST TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()
