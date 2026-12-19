@@ -10,6 +10,10 @@ var person := "":
 var round_frame := false # true: draw inside a circle, for phone call cards
 
 
+func _init() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST # pixel-art portraits stay crisp
+
+
 func _draw() -> void:
 	if person == "" or not Game.PEOPLE.has(person):
 		return
