@@ -18,12 +18,16 @@ var biz: BusinessPanel
 var _tip: Label
 var phone: Phone
 var _bark_t := 12.0
+var territory: TerritoryOverlay
 
 
 func _ready() -> void:
 	view = load("res://scripts/view/city_view.gd").new()
 	add_child(view)
 	view.set_city(city)
+	territory = TerritoryOverlay.new()
+	view.add_child(territory)
+	territory.setup(city)
 	view.street_people = City.STREET_PEOPLE
 	view.player_pos = view.tile_center(Game.player_tile)
 	cam = load("res://scripts/view/camera_controller.gd").new()
@@ -200,6 +204,9 @@ func _wasd_drive() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T and not dialogue.visible:
+		territory.toggle()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B and Game.facts.has("biz") and not dialogue.visible:
 		if biz.visible:
 			biz.visible = false
