@@ -98,3 +98,55 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 
 static func _r(ci: CanvasItem, o: Vector2, x: float, y: float, w: float, h: float, c: Color) -> void:
 	ci.draw_rect(Rect2(o + Vector2(x, y) * U, Vector2(w, h) * U), c)
+
+
+## ---- Combat poses (reuse the walk body; the extra frames are code) ----
+## state: "aim", "shoot", "wounded" (limp), "fall" (progress 0..1), "dead", "down" (lying, breathing).
+## flash 0..1 whitens the sprite (hit flash). Returns the muzzle tip position for aim/shoot, else p.
+## fall/dead/down tip the body over: it pivots at the feet toward the side given by `facing`.
+static func draw_combat(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, state := "aim", t := 0.0, flash := 0.0, progress := 0.0, phase := 0.0) -> Vector2:
+	var lk := look
+	if flash > 0.0:
+		lk = look.duplicate()
+		for k in ["suit", "skin", "hair", "tie"]:
+			lk[k] = (look[k] as Color).lerp(Color.WHITE, flash)
+	var tip := p
+	match state:
+		"aim", "shoot":
+			var kick := (1.0 if state == "shoot" else 0.0) * U
+			var back := [Vector2(0, -kick), Vector2(0, kick), Vector2(kick, 0), Vector2(-kick, 0)][facing] as Vector2
+			var q := p + back
+			draw(ci, q, lk, facing, 0.0, false)
+			var o := Vector2(snappedf(q.x, U), snappedf(q.y + FEET, U))
+			var gun := Color("1c1c20")
+			var arm: Color = (lk.suit as Color).darkened(0.15)
+			match facing:
+				0:
+					_r(ci, o, 1, -10, 1, 4, arm); _r(ci, o, 1, -9, 2, 4, gun); _r(ci, o, 1, -10, 1, 1, lk.skin)
+					tip = o + Vector2(2, -5) * U
+				1:
+					_r(ci, o, 3, -15, 1, 4, arm); _r(ci, o, 2, -17, 2, 4, gun); _r(ci, o, 3, -12, 1, 1, lk.skin)
+					tip = o + Vector2(3, -18) * U
+				2:
+					_r(ci, o, -7, -10, 4, 1, arm); _r(ci, o, -10, -10, 4, 2, gun); _r(ci, o, -6, -10, 1, 1, lk.skin)
+					tip = o + Vector2(-10, -9) * U
+				_:
+					_r(ci, o, 3, -10, 4, 1, arm); _r(ci, o, 6, -10, 4, 2, gun); _r(ci, o, 5, -10, 1, 1, lk.skin)
+					tip = o + Vector2(10, -9) * U
+		"wounded":
+			# limp: half-speed walk, dips low on every step, pain drops
+			var dip := 1.0 if sin(phase * 0.5) > 0.0 else 0.0
+			draw(ci, p + Vector2(0, dip * U), lk, facing, phase * 0.5, true)
+			if int(t * 2.0) % 2 == 0:
+				var o2 := Vector2(snappedf(p.x, U), snappedf(p.y + FEET, U))
+				_r(ci, o2, 5, -17, 1, 2, Color("8c2f1f"))
+				_r(ci, o2, 5, -14, 1, 1, Color("8c2f1f"))
+		"fall", "dead", "down":
+			var ang := PI * 0.5 * (progress if state == "fall" else 1.0)
+			var side := -1.0 if facing == 3 else 1.0
+			var pivot := Vector2(snappedf(p.x, U), snappedf(p.y + FEET, U))
+			var breathe := 1.0 + (0.03 * sin(t * 3.0) if state == "down" else 0.0)
+			ci.draw_set_transform(pivot, ang * side, Vector2(breathe, breathe))
+			draw(ci, Vector2(0, -FEET), lk, 1 if state == "dead" and facing == 1 else 0, 0.0, false)
+			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	return tip
