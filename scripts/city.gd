@@ -149,7 +149,7 @@ func _ring() -> void:
 func _street_bark() -> void:
 	var dist: Dictionary = city.district_at(Game.player_tile)
 	var barks: Dictionary = Game.content.get("barks", {})
-	var key := "street_" + (dist.faction if dist.faction != "" else "neutral")
+	var key: String = "street_" + (dist.faction if dist.faction != "" else "neutral")
 	var lines: Array = barks.get(key, barks.get("street_neutral", []))
 	if lines.is_empty():
 		return
