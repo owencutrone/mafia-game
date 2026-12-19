@@ -161,12 +161,7 @@ func _door_for(r: Rect2i) -> Vector2i:
 	for p in options:
 		if is_road(p):
 			return p
-	# out in the Boonies: lay a dirt driveway straight down to the nearest road
-	var d := Vector2i(r.position.x, r.end.y)
-	while d.y < H and not is_road(d):
-		tiles[d.y][d.x] = DIRT
-		d.y += 1
-	return Vector2i(r.position.x, r.end.y)
+	return r.position
 
 
 func is_road(p: Vector2i) -> bool:
@@ -192,7 +187,7 @@ func road_path(from: Vector2i, to: Vector2i) -> Array:
 				prev[n] = c
 				queue.append(n)
 	if not prev.has(to):
-		return [] # unreachable: don't move rather than float across the map
+		return [to]
 	var path: Array = [to]
 	while path[0] != from:
 		path.push_front(prev[path[0]])

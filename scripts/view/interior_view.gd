@@ -9,21 +9,11 @@ var player_pos := Vector2.ZERO
 var hover_person := ""
 var target_person := ""
 var _t := 0.0
-var _last_pos := Vector2.ZERO
-var _facing := 0
-var _phase := 0.0
-var _moving := false
 var _font: Font = load("res://assets/fonts/Exo2.ttf")
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	var d := player_pos - _last_pos
-	_moving = d.length() > 0.2
-	if _moving:
-		_phase += delta * 12.0
-		_facing = (3 if d.x > 0 else 2) if absf(d.x) > absf(d.y) else (0 if d.y > 0 else 1)
-	_last_pos = player_pos
 	queue_redraw()
 
 
@@ -71,9 +61,9 @@ func _draw() -> void:
 	for it in items:
 		match it[1]:
 			"f": _draw_furniture(it[2])
-			"e": PixelPerson.draw(self, tile_center(it[2][0]), PixelPerson.look_extra(Color(it[2][1]), Color(it[2][2])), _face_player(tile_center(it[2][0])))
+			"e": Pal.person(self, tile_center(it[2][0]) + Vector2(0, sin(_t * 2 + it[2][0].x) * 1.5), Color(it[2][1]), Color(it[2][2]), false, 0.95)
 			"p": _draw_person(it[2])
-			"me": PixelPerson.draw(self, player_pos, {"suit": Pal.PLAYER, "skin": Color("e8c09a"), "hat": false, "hair": Color("2a1a10"), "long": false, "tie": Pal.RED}, _facing, _phase, _moving, true)
+			"me": Pal.person(self, player_pos, Pal.PLAYER, Color("e8c09a"), false, 1.0, Pal.RED)
 
 
 func _draw_furniture(f: Array) -> void:
@@ -135,28 +125,20 @@ func _draw_furniture(f: Array) -> void:
 			draw_rect(Rect2(rect.position + Vector2(rect.size.x - 44, 4), Vector2(38, rect.size.y - 8)), c.lightened(0.2))
 
 
-## People turn to look at you when you are close; otherwise they face down.
-func _face_player(at: Vector2) -> int:
-	var d := player_pos - at
-	if d.length() > 110.0:
-		return 0
-	return (3 if d.x > 0 else 2) if absf(d.x) > absf(d.y) + 10 else (0 if d.y > 0 else 1)
-
-
 func _draw_person(id: String) -> void:
 	var d: Dictionary = Game.PEOPLE[id]
 	var p := tile_center(room.people[id])
-	PixelPerson.draw(self, p, PixelPerson.look_for(id), _face_player(p))
+	Pal.person(self, p, Color(d.suit), Color(d.skin), d.hat, 1.05)
 	var show_name := id == hover_person or id == target_person
 	if show_name:
 		var n: String = d.name
 		var w := _font.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 12
-		var pos := p + Vector2(-w / 2, -70)
+		var pos := p + Vector2(-w / 2, -40)
 		draw_rect(Rect2(pos, Vector2(w, 20)), Color(0.1, 0.07, 0.05, 0.85))
 		draw_string(_font, pos + Vector2(6, 15), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.INK)
 	if id == target_person:
 		var bob := sin(_t * 4.0) * 3.0
-		var tip := p + Vector2(0, -74 + bob)
+		var tip := p + Vector2(0, -46 + bob)
 		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-9, -13), tip + Vector2(9, -13)]), Pal.LINE)
 
 

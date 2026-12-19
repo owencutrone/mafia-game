@@ -50,7 +50,6 @@ const PEOPLE := {
 	"joon": {"name": "Joon", "role": "Bartender at the Lucky Star. Sings, badly.", "faction": "kim", "suit": "e9e2cf", "skin": "eccaa4", "hat": false},
 	"mateo": {"name": "Mateo Hernandez", "role": "Gabriel Hernandez's nephew", "faction": "hernandez", "suit": "c9a86a", "skin": "b07a50", "hat": true},
 	"ernesto": {"name": "Ernesto Ruiz", "role": "Runs El Farolito Taqueria", "faction": "hernandez", "suit": "f1ede4", "skin": "a8714a", "hat": false},
-	"stranger": {"name": "Someone on the street", "role": "You've never met them. You might again.", "faction": "", "suit": "6b5a45", "skin": "d9a77e", "hat": true},
 	"tal": {"name": "Tal Pastel", "role": "Head of the Pastel Bratva", "faction": "pastel", "suit": "4a5a3a", "skin": "f0c8a8", "hat": false},
 	"gabriel": {"name": "Gabriel Hernandez", "role": "Head of the Hernandez Cartel", "faction": "hernandez", "suit": "7a3a22", "skin": "a8714a", "hat": false},
 	"dooho": {"name": "Dooho Kim", "role": "Head of the Kim Syndicate", "faction": "kim", "suit": "22303a", "skin": "eccaa4", "hat": false},
@@ -74,26 +73,6 @@ const CREW_JOBS := [
 	{"title": "Lean on a Hernandez debtor", "danger": 7, "tags": ["fight"], "pay": 120, "comic": "He owes everybody. The last three collectors are still in the hospital."},
 ]
 const FAMILY := {"vince": "Mrs. Ricci, his mother", "paulie": "Carla, his sister", "tony": "Angela, his wife"}
-
-## Street encounters: [districts ("" = anywhere), who, situation, [[choice, money, respect, outcome], ...]].
-const ENCOUNTERS := [
-	["R", "A kid with a cardboard sign", "A kid steps in front of your car with a sign: CAR WASH $2. He has no bucket. He has no water. He has a very confident smile.",
-		[["Pay the two dollars", -2, 1, "He wipes one headlight with his sleeve, salutes, and vanishes. You feel strangely respected."], ["Drive around him", 0, 0, "He yells a review of your driving that follows you for two blocks."]]],
-	["R", "Two men by a pawn shop", "Two guys are carrying a television out of a pawn shop that is very clearly closed. One of them nods at you like you're in on it.",
-		[["Nod back and keep driving", 0, 1, "They nod again. Tomorrow half the Rough thinks you were the lookout."], ["Honk at them", 0, -1, "They drop the TV. Everyone, including the TV, looks at you."]]],
-	["X", "A fruit vendor", "A fruit cart has tipped over at the corner. Mangoes everywhere. The vendor is trying to catch them with his hat.",
-		[["Help pick them up", 0, 2, "Ten minutes later you have sticky hands, a free mango, and a friend in Southside."], ["Buy what's bruised ($5)", -5, 1, "He calls you a gentleman and a fool, in that order, warmly."]]],
-	["D", "A man in a very nice suit", "At a red light a man in a three-piece suit knocks on your window. \"Are you for hire? I need to be somewhere I shouldn't be, quickly.\"",
-		[["Give him a ride ($25)", 25, 0, "He gets out at the courthouse, tips you, and says you never saw him. You didn't. You did."], ["Wave him off", 0, 0, "He knocks on the next car's window. They take him. You'll read about it."]]],
-	["B", "A dog named Biscuit", "A big dog is standing in the middle of the dirt road, looking at you like you owe him money. His tag says BISCUIT. PROPERTY OF E. DIXON.",
-		[["Wait for him to move", 0, 0, "After four minutes he moves. You suspect he decided, not you."], ["Share your sandwich", 0, 2, "Biscuit escorts you to the end of the road. Somewhere, a Dixon hears about it."]]],
-	["F", "A woman with a parrot", "A woman flags you down holding a parrot in a cage. \"Ocampo party, two streets over, I'm late, the bird is the gift.\" The parrot says something rude.",
-		[["Drive her over", 10, 1, "She pays in cash and ube jam. The parrot learns your name. It uses it rudely."], ["Say you're busy", 0, 0, "The parrot repeats 'busy, busy, busy' until you're out of earshot."]]],
-	["", "A man with a map", "A tourist with a giant paper map asks how to get to 'the famous gangster restaurant'. He is pointing at Nonna Lucia's.",
-		[["Give him directions", 0, 1, "Somewhere, Nonna gets a big tipper and never knows why."], ["Send him the long way", 0, 0, "He thanks you. He'll see the whole city. He'll love it, honestly."]]],
-	["", "A cop on foot", "A beat cop leans on your hood. \"Nice car. Yours?\" He's smiling. You're not sure that's good.",
-		[["\"Borrowed, officer.\"", 0, 0, "\"Hm. Bring it back clean.\" He pats the hood twice and wanders off."], ["Slip him $10 for 'the policeman's ball'", -10, 1, "\"There's no ball,\" he says, pocketing it. \"But there will be now.\""]]],
-]
 
 var gang := "romano"
 var vehicle := "" # borrowed or owned car id ("pizza_car" from Nonna). Empty = on foot.
@@ -267,29 +246,6 @@ func sleep() -> String:
 		_set_job("See Sal", "Something has happened. Sal wants you at the Pier 9 Warehouse.", "docks", "sal")
 	changed.emit()
 	return msg
-
-
-# ---------- street encounters ----------
-func start_encounter(district: String) -> void:
-	var pool: Array = ENCOUNTERS.filter(func(e): return e[0] == "" or e[0] == district)
-	facts.enc = ENCOUNTERS.find(pool[randi() % pool.size()])
-
-
-func _talk_stranger(r: Dictionary, c: String, _first: bool) -> void:
-	var e: Array = ENCOUNTERS[int(facts.get("enc", 0))]
-	r.name = e[1]
-	if c == "":
-		r.text = e[2]
-		for k in e[3].size():
-			r.options.append([e[3][k][0], "e%d" % k])
-		return
-	var ch: Array = e[3][int(c.substr(1))]
-	if ch[1] < 0 and money < -ch[1]:
-		r.text = "You pat your pockets. Nothing. They look at you with pity, which is worse."
-		return
-	_gain(ch[1], ch[2])
-	r.text = ch[3]
-	remember("On the street: " + e[1].to_lower() + ".")
 
 
 # ---------- phone ----------

@@ -11,7 +11,6 @@ var city: City
 var hover_place := ""
 var target_place := ""
 var player_pos := Vector2.ZERO
-var player_dir := Vector2.RIGHT # the car faces where it drives
 var show_player := true
 var street_people := {} # id -> tile
 var label_alpha := 1.0 # district names fade in when zoomed out
@@ -324,15 +323,11 @@ func _draw_cars() -> void:
 func _draw_player() -> void:
 	if Game.vehicle != "": # the borrowed starter vehicle: Nonna's pizza car, Han's van, the yard's truck
 		draw_arc(player_pos, 20, 0, TAU, 24, Pal.RED, 3)
-		draw_set_transform(player_pos, player_dir.angle())
-		var r := Rect2(Vector2(-15, -8), Vector2(30, 16))
+		var r := Rect2(player_pos - Vector2(15, 8), Vector2(30, 16))
 		draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Pal.SHADOW)
 		draw_rect(r, {"pizza_car": Color("f1ede4"), "delivery_van": Color("2a9d8f"), "produce_truck": Color("8ab17d")}.get(Game.vehicle, Color("f1ede4")))
 		draw_rect(Rect2(r.position + Vector2(9, 2), Vector2(12, 12)), Color("3a3a42"))
 		draw_rect(Rect2(r.position + Vector2(11, 5), Vector2(8, 6)), Pal.RED)
-		draw_rect(Rect2(Vector2(13, -6), Vector2(2, 4)), Color("ffe9a0")) # headlights show which way it faces
-		draw_rect(Rect2(Vector2(13, 2), Vector2(2, 4)), Color("ffe9a0"))
-		draw_set_transform(Vector2.ZERO)
 		return
 	Pal.person(self, player_pos, Pal.PLAYER, Color("e8c09a"), false, 1.0, Pal.RED)
 

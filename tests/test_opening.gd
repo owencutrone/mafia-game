@@ -51,15 +51,4 @@ func _run() -> void:
 	for i in 5: await get_tree().process_frame
 	if get_tree().current_scene == null: return _fail("title did not load")
 	print("PASS: title")
-	# street encounters: every scenario and choice runs
-	for i in Game.ENCOUNTERS.size():
-		Game.facts.enc = i
-		for k in Game.ENCOUNTERS[i][3].size():
-			Game.talk("stranger")
-			Game.talk("stranger", "e%d" % k)
-	var cc = load("res://scripts/world/city.gd").new()
-	for a in cc.places:
-		for b in cc.places:
-			if a != b and cc.road_path(cc.places[a].door, cc.places[b].door).is_empty(): return _fail("no road from %s to %s" % [a, b])
-	print("PASS: encounters and roads")
 	get_tree().quit(0)

@@ -36,12 +36,12 @@
  "sal": {
   "greeting": {
    "low": [
-    "Who are you? Right.",
+    "Who are you? Right. The dishes kid.",
     "Don't stand there. Do something useful."
    ],
    "mid": [
-    "You again. Sit.",
-    "Good. You're early."
+    "You again. Sit. Let me tell you about my cousin Nunzio.",
+    "Good. You're early. Have a coffee."
    ],
    "high": [
     "Come, sit. You're family now.",
@@ -94,7 +94,7 @@
  "donna": {
   "greeting": {
    "low": [
-    "Do you have an appointment? No?",
+    "Do you have an appointment? No? Then wait.",
     "Sit. Don't touch the ledger."
    ],
    "mid": [
@@ -123,11 +123,11 @@
  "vince": {
   "greeting": {
    "low": [
-    "Hey! I'm Vince.",
+    "Hey! I'm Vince. I know you, right? Dishes?",
     "Sorry, I'm a little late. And clumsy."
    ],
    "mid": [
-    "Hey, buddy! Guess what?",
+    "Hey, buddy! Guess what? I have a plan.",
     "You're the best, you know that?"
    ],
    "high": [
@@ -156,14 +156,14 @@
   "greeting": {
    "low": [
     "What do you want? My knee is killing me.",
-    "Kid. Don't walk so loud."
+    "Kid. Don't walk so loud. Knee."
    ],
    "mid": [
-    "Ah, it's you. You still got your knees?",
+    "Ah, it's you. You still got your knees? Enjoy them.",
     "Sit down. Tell me something good."
    ],
    "high": [
-    "Come, sit. I'll tell you a story.",
+    "Come, sit. I'll tell you a story. Knee and all.",
     "You, I like. Don't tell anyone."
    ]
   },
@@ -185,14 +185,14 @@
   "greeting": {
    "low": [
     "Eat something. You look like you're lying.",
-    "Who sent you? Never mind."
+    "Who sent you? Never mind. Eat."
    ],
    "mid": [
     "Come, sit. I have gossip and cannoli.",
     "Ah, my favorite dishwasher. Eat."
    ],
    "high": [
-    "You tell me everything now. I tell you everything.",
+    "You tell me everything now. I tell you everything. Fair?",
     "You are like a grandson. A thin grandson."
    ]
   },
@@ -217,12 +217,12 @@
     "Bless you. Are you lost?"
    ],
    "mid": [
-    "Welcome. Have you eaten?",
+    "Welcome. Have you eaten? Have you confessed?",
     "Come in, come in. Mind the candle."
    ],
    "high": [
-    "My friend. The coffee is on.",
-    "Come. I have a favor."
+    "My friend. The coffee is on. So are some secrets.",
+    "Come. I have a favor. Don't tell Donna."
    ]
   },
   "rumors": [
@@ -267,11 +267,11 @@
  "gabriel": {
   "greeting": {
    "low": [
-    "You are not from here. Sit.",
+    "You are not from here. Sit. I like to look at people.",
     "Be careful what you say in my house."
    ],
    "mid": [
-    "My friend. You have good manners.",
+    "My friend. You have good manners. That is rare.",
     "Eat. Then we talk."
    ],
    "high": [
@@ -299,7 +299,7 @@
     "Sit. Do not speak unless I ask."
    ],
    "mid": [
-    "Good. You are consistent.",
+    "Good. You are consistent. I value that.",
     "Tea. Then business."
    ],
    "high": [
@@ -323,7 +323,7 @@
  "rosa": {
   "greeting": {
    "low": [
-    "Who are you? Sit.",
+    "Who are you? Sit. I'll find out.",
     "Welcome to my club. Tip the band."
    ],
    "mid": [
@@ -348,7 +348,7 @@
  "earl": {
   "greeting": {
    "low": [
-    "City folk, huh? Watch your step.",
+    "City folk, huh? Watch your step. And the dog.",
     "Don't mind Biscuit. He'll mind you."
    ],
    "mid": [
@@ -373,12 +373,12 @@
  "rayven": {
   "greeting": {
    "low": [
-    "Hello, hello! Have you eaten?",
+    "Hello, hello! Have you eaten? Sit!",
     "A guest! Joy, bring the pancit!"
    ],
    "mid": [
-    "My friend! You came!",
-    "Come, come. Take a plate."
+    "My friend! You came! Sing something!",
+    "Come, come. Take a plate. Take two."
    ],
    "high": [
     "Family! Come, you are on the mic next!",
@@ -401,11 +401,11 @@
  "tal": {
   "greeting": {
    "low": [
-    "Sit. Play.",
+    "Sit. Play. I will watch.",
     "I do not know you. Yet."
    ],
    "mid": [
-    "Tea. Chess.",
+    "Tea. Chess. Then we talk.",
     "You remember your debts. Good."
    ],
    "high": [
@@ -457,7 +457,7 @@
     "Don't talk about the customers."
    ],
    "mid": [
-    "Good evening. Tonight is quiet.",
+    "Good evening. Tonight is quiet. Don't relax.",
     "You did well last night."
    ],
    "high": [
@@ -478,15 +478,15 @@
  "nicky": {
   "greeting": {
    "low": [
-    "Nicky Rossi. They call me Two-Times.",
-    "New face! Hi!"
+    "Nicky Rossi. They call me Two-Times. Two-Times.",
+    "New face! Hi! Hi!"
    ],
    "mid": [
-    "Hey, friend! Friend!",
-    "You want a tip? I have tips."
+    "Hey, friend! Friend! Good to see you.",
+    "You want a tip? I have tips. Tips."
    ],
    "high": [
-    "My buddy! Buddy!",
+    "My buddy! Buddy! Sit, I'll tell you everything.",
     "You're good people. Good people."
    ]
   },
@@ -510,11 +510,11 @@
     "Press or dry clean?"
    ],
    "mid": [
-    "Ah, the Romano boy. Your suit is ready.",
+    "Ah, the Romano boy. Your suit is ready. Mostly.",
     "Come in. Mind the steam."
    ],
    "high": [
-    "My friend. Tea?",
+    "My friend. Tea? The iron is warm.",
     "For you, no ticket needed."
    ]
   },
@@ -538,7 +538,7 @@
     "Don't touch the oven."
    ],
    "mid": [
-    "Hey, kid. Slice?",
+    "Hey, kid. Slice? On the house, don't tell the family.",
     "Sit, sit. It's slow today."
    ],
    "high": [
@@ -593,10 +593,10 @@
   "greeting": {
    "low": [
     "Make it quick. I have a supper club to run.",
-    "Who sent you? Sit."
+    "Who sent you? Sit. Talk fast."
    ],
    "mid": [
-    "You again. Good.",
+    "You again. Good. I have a use for you.",
     "Pull up a chair. Don't touch the books."
    ],
    "high": [

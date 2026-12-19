@@ -91,23 +91,6 @@ func _intro_card() -> void:
 	p.position = (vp - p.size) / 2
 
 
-## Random street encounters: now and then, driving through rougher districts, something happens.
-var _enc_cool := 20.0
-
-func _maybe_encounter() -> void:
-	_enc_cool -= 1.0
-	if _enc_cool > 0.0 or _busy() or Game.story < 2:
-		return
-	var key := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
-	var chance: float = {"R": 0.08, "X": 0.05, "D": 0.04, "B": 0.05, "F": 0.05}.get(key, 0.02)
-	if randf() < chance:
-		_enc_cool = 40.0
-		path.clear()
-		arrive_action = ""
-		Game.start_encounter(key)
-		dialogue.open("stranger")
-
-
 ## Overheard on the street: a line from content/barks.json for whoever owns this district.
 func _street_bark() -> void:
 	var dist: Dictionary = city.district_at(Game.player_tile)
@@ -145,12 +128,9 @@ func _process(delta: float) -> void:
 		return
 	var target: Vector2 = view.tile_center(path[0])
 	var spd := SPEED * (1.0 if Game.vehicle == "" else 2.2) * (1.4 if Game.ultimate == "wheelman" else 1.0) # driving beats walking
-	if target != view.player_pos:
-		view.player_dir = (target - view.player_pos).normalized()
 	view.player_pos = view.player_pos.move_toward(target, spd * 48.0 * delta)
 	if view.player_pos.distance_to(target) < 1.0:
 		Game.player_tile = path.pop_front()
-		_maybe_encounter()
 		if path.is_empty():
 			_arrive()
 
@@ -190,12 +170,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _go(to: Vector2i, action: String) -> void:
-	var here: Vector2i = view.tile_at(view.player_pos) # mid-drive, start from where the car really is
-	if city.is_road(here):
-		Game.player_tile = here
 	path = city.road_path(Game.player_tile, to)
-	if path.is_empty() and Game.player_tile != to:
-		return
 	if not path.is_empty() and path[0] == Game.player_tile:
 		path.pop_front()
 	arrive_action = action
