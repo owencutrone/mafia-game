@@ -1,0 +1,12 @@
+[
+ {"id":"wheelman","name":"Wheelman","desc":"Give them a car and they will get you out. Hopeless on foot."},
+ {"id":"dead_eye","name":"Dead Eye","desc":"One calm, clean shot ends a standoff. Panics when surprised."},
+ {"id":"silver_tongue","name":"Silver Tongue","desc":"Talks a fight down to a handshake. Lies cost extra if caught."},
+ {"id":"ghost","name":"Ghost","desc":"Nobody remembers the face. Not many friends either."},
+ {"id":"iron_nerve","name":"Iron Nerve","desc":"Walks away from what should have ended them. Needs two days to recover."},
+ {"id":"face_in_the_crowd","name":"Face in the Crowd","desc":"Walks into any rival room unnoticed. Cannot fight their way out."},
+ {"id":"money_magnet","name":"Money Magnet","desc":"Jobs pay more and clean jobs pay a bonus. The money does not stay."},
+ {"id":"mother_hen","name":"Mother Hen","desc":"Keeps a friend alive once per job. Never forgives herself when she can't."},
+ {"id":"brawler","name":"Brawler","desc":"Wins any fair fist fight. Starts a few unfair ones by accident."},
+ {"id":"fixer","name":"Fixer","desc":"Makes a witness forget or a report vanish. Every favor is owed back."}
+]
