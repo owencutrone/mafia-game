@@ -558,5 +558,63 @@
     "tense": "You came in shouting. I remember that too."
    }
   }
+ },
+ "walter": {
+  "greeting": {
+   "low": [
+    "Have a seat. Nobody leaves my chair in a hurry.",
+    "Haircut or business? Either way, sit."
+   ],
+   "mid": [
+    "Good to see you again. Sit, tell me about your week.",
+    "The shop knew you were coming before you did."
+   ],
+   "high": [
+    "Come on in, family. The coffee's hot and the chair's yours.",
+    "You showed up. That's all I ever ask."
+   ]
+  },
+  "rumors": [
+   "Mr. Jackson has never rushed anything in his life, including a getaway.",
+   "The barbershop already knows about it. It always does.",
+   "The debate over Mr. Jackson's hat has run eleven years."
+  ],
+  "callbacks": {
+   "death": {
+    "warm": "We buried {name} properly. Some people go quietly. Not him.",
+    "grim": "I've done a lot of funerals. {name}'s was the hardest."
+   },
+   "favor_repaid": {
+    "warm": "You paid back what you owed. That's a good name to keep."
+   }
+  }
+ },
+ "denise": {
+  "greeting": {
+   "low": [
+    "Make it quick. I have a supper club to run.",
+    "Who sent you? Sit. Talk fast."
+   ],
+   "mid": [
+    "You again. Good. I have a use for you.",
+    "Pull up a chair. Don't touch the books."
+   ],
+   "high": [
+    "You're one of the few I trust. Come in the back.",
+    "Finally, someone who listens. Sit."
+   ]
+  },
+  "rumors": [
+   "Denise runs every number in Sugar Hill. Walter knows only half.",
+   "Denise says she can close a loan in the time Walter finishes a sentence."
+  ],
+  "callbacks": {
+   "job_botched": {
+    "tense": "The numbers don't lie, and neither do I. That was your doing."
+   },
+   "big_win": {
+    "funny": "Don't let it go to your head. Actually, enjoy it. Two minutes."
+   }
+  }
  }
 }
