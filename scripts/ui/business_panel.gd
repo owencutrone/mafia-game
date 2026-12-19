@@ -73,7 +73,7 @@ func _build() -> void:
 		col.add_child(Retro.label("Today: " + str(b.news), 15, Retro.DIM))
 	var tabs := HBoxContainer.new()
 	col.add_child(tabs)
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["report", "Weekly report"]]:
 		var tid: String = t[0]
 		_btn(tabs, ("> " if tab == tid else "") + t[1], func(): tab = tid; msg = "", 180)
 	match tab:
@@ -149,6 +149,8 @@ func _build() -> void:
 			col.add_child(Retro.label("Bills are due every 7 days (%d days to go): rent, crew wages, the sergeant's envelope (grows with heat), loan interest." % (7 - int(b.week_day)), 15, Retro.DIM))
 			for l in b.ledger:
 				col.add_child(Retro.label("  Last week: %s  $%d" % [l[0], int(l[1])], 14, Retro.DIM))
+		"turf", "report":
+			TurfPanel.build(self, col, b, tab, rng)
 	if msg != "":
 		col.add_child(Retro.label(msg, 16, Retro.EDGE))
 	var bottom := HBoxContainer.new()

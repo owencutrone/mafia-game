@@ -258,6 +258,9 @@ static func settle_week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -
 			out.append("Benny's guys found you. They took $%d and you lost a day in bed." % fee)
 		else:
 			out.append("Benny's guys came by your place. You weren't home. This time.")
+	var turf := Turf.week(b, game, rng)   # rival attacks, protection fees (scripts/world/turf.gd)
+	if turf != "":
+		out.append(turf)
 	return " ".join(out)
 
 
