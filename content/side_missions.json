@@ -1,0 +1,622 @@
+{
+ "_note": "Everyday side missions, no crime. when: sunday|friday|''. choices[].rel = {person_id: delta}. giver/place ids may map to existing people; place can be a new interior. pay is optional cash.",
+ "missions": {
+  "romano": [
+   {
+    "id": "sunday_dinner",
+    "title": "Sunday dinner",
+    "giver": "lucia",
+    "place": "sunday_dinner",
+    "when": "sunday",
+    "text": "Nonna is inviting everyone to Sunday dinner. Everyone. Be there at two. Wear a shirt with buttons.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Bring wine",
+      "rel": {
+       "lucia": 3,
+       "sal": 2
+      },
+      "reply": "Wine! Good. Now sit."
+     },
+     {
+      "text": "Bring nothing, arrive early",
+      "rel": {
+       "lucia": 2,
+       "tony": 1
+      },
+      "reply": "Early is respectful. Wash your hands."
+     }
+    ]
+   },
+   {
+    "id": "christening",
+    "title": "Vince's cousin's christening",
+    "giver": "vince",
+    "place": "church",
+    "when": "",
+    "text": "My cousin's baby is getting christened. I need a plus-one so my aunt stops introducing me to girls.",
+    "pay": 20,
+    "choices": [
+     {
+      "text": "Go and be his plus-one",
+      "rel": {
+       "vince": 4
+      },
+      "reply": "You're a lifesaver. Aunt Rosa stopped. For ten minutes."
+     },
+     {
+      "text": "Tell him to go alone",
+      "rel": {
+       "vince": -2
+      },
+      "reply": "Fine. Fine! I'll manage."
+     }
+    ]
+   },
+   {
+    "id": "help_move",
+    "title": "Help Paulie move",
+    "giver": "paulie",
+    "place": "paulie_apt",
+    "when": "",
+    "text": "Paulie is moving to a ground-floor apartment. Because of the knee. He needs a couch moved up four flights to a place he's leaving.",
+    "pay": 25,
+    "choices": [
+     {
+      "text": "Carry the couch",
+      "rel": {
+       "paulie": 4
+      },
+      "reply": "Careful with it. It's older than you."
+     },
+     {
+      "text": "Suggest a ground floor",
+      "rel": {
+       "paulie": -1
+      },
+      "reply": "That's why I'm moving, genius."
+     }
+    ]
+   },
+   {
+    "id": "wake",
+    "title": "A wake for Uncle Bruno",
+    "giver": "sal",
+    "place": "funeral_home",
+    "when": "",
+    "text": "Sal's uncle Bruno passed. Eighty years old, loved cards and arguing. Wake is tonight. Stand in the line, shake hands, don't laugh at the speeches.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Say a few kind words",
+      "rel": {
+       "sal": 4
+      },
+      "reply": "Bruno would've liked that. He liked everything for about five minutes."
+     },
+     {
+      "text": "Stand at the back",
+      "rel": {
+       "sal": 1
+      },
+      "reply": "Good. Quiet respect. Bruno liked quiet. Rarely got any."
+     }
+    ]
+   },
+   {
+    "id": "dry_cleaning_two",
+    "title": "Sal's suit",
+    "giver": "tony",
+    "place": "cleaners",
+    "when": "",
+    "text": "Tony's navy suit again. Different cleaner, same problem. They have a green one. It's not his. He's going to wear it.",
+    "pay": 10,
+    "choices": [
+     {
+      "text": "Bring the right suit",
+      "rel": {
+       "tony": 3
+      },
+      "reply": "The right suit! Finally."
+     },
+     {
+      "text": "Bring the green one",
+      "rel": {
+       "tony": 1
+      },
+      "reply": "It's tight. I'm pretending it isn't."
+     }
+    ]
+   },
+   {
+    "id": "karaoke_night",
+    "title": "Karaoke night",
+    "giver": "donna",
+    "place": "karaoke",
+    "when": "friday",
+    "text": "The family does karaoke on the third Friday. Donna insists you come. She'll pretend she doesn't sing. She sings.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Sing 'My Way'",
+      "rel": {
+       "donna": 3,
+       "sal": 1
+      },
+      "reply": "Not bad. Sal cried. He denies it."
+     },
+     {
+      "text": "Request a duet with Donna",
+      "rel": {
+       "donna": 2
+      },
+      "reply": "Don't tell anyone. I'll deny it."
+     }
+    ]
+   },
+   {
+    "id": "wedding_toast",
+    "title": "Wedding toast",
+    "giver": "sal",
+    "place": "wedding",
+    "when": "",
+    "text": "My nephew's wedding. They want a toast from someone outside the family, so it sounds neutral. You. Two minutes. Don't say 'family' more than four times.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Make it short and warm",
+      "rel": {
+       "sal": 4
+      },
+      "reply": "Perfect. Two minutes. Nobody stopped you."
+     },
+     {
+      "text": "Tell the story about the cannoli",
+      "rel": {
+       "sal": 2,
+       "lucia": -1
+      },
+      "reply": "They laughed. Nonna did not."
+     }
+    ]
+   },
+   {
+    "id": "bakery_rush",
+    "title": "Bakery rush",
+    "giver": "lucia",
+    "place": "bakery",
+    "when": "",
+    "text": "Easter orders. Forty trays of pastries, three hours, one oven that sulks. Help me, or the whole neighborhood eats store-bought.",
+    "pay": 30,
+    "choices": [
+     {
+      "text": "Work the oven",
+      "rel": {
+       "lucia": 4
+      },
+      "reply": "You are a good boy. Eat a cannoli."
+     },
+     {
+      "text": "Deliver trays only",
+      "rel": {
+       "lucia": 2
+      },
+      "reply": "Fine. But you carry them like babies."
+     }
+    ]
+   }
+  ],
+  "kim": [
+   {
+    "id": "grill_dinner",
+    "title": "Family grill night",
+    "giver": "han",
+    "place": "grill",
+    "when": "sunday",
+    "text": "The Kim family grill night. Every cousin, every plate photographed. Do not touch the grill. Do not touch the meat. Do not touch the tongs.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Bring side dishes",
+      "rel": {
+       "han": 3,
+       "dooho": 2
+      },
+      "reply": "Good. Observant."
+     },
+     {
+      "text": "Offer to man the grill",
+      "rel": {
+       "han": -2,
+       "dooho": -1
+      },
+      "reply": "No. Sit. Eat. Don't speak."
+     }
+    ]
+   },
+   {
+    "id": "dohl",
+    "title": "First birthday party",
+    "giver": "han",
+    "place": "banquet",
+    "when": "",
+    "text": "A dol, a first birthday. The baby picks a thread, a pencil or a coin. The whole room cheers or sighs. Be on time. Exactly.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Arrive 10 minutes early",
+      "rel": {
+       "han": 3
+      },
+      "reply": "Early is correct."
+     },
+     {
+      "text": "Arrive exactly on time",
+      "rel": {
+       "han": 2,
+       "dooho": 1
+      },
+      "reply": "Exactly. Good."
+     }
+    ]
+   },
+   {
+    "id": "help_move",
+    "title": "Help a cousin move",
+    "giver": "han",
+    "place": "apartment",
+    "when": "",
+    "text": "Han's cousin, a dentist, is moving offices. Forty boxes of molds. Do not drop the molds.",
+    "pay": 25,
+    "choices": [
+     {
+      "text": "Carry the molds gently",
+      "rel": {
+       "han": 3
+      },
+      "reply": "The molds are fragile. So is the dentist."
+     },
+     {
+      "text": "Ask what's in them",
+      "rel": {
+       "han": -1
+      },
+      "reply": "Teeth. Don't ask again."
+     }
+    ]
+   },
+   {
+    "id": "karaoke_competition",
+    "title": "Karaoke competition",
+    "giver": "dooho",
+    "place": "karaoke",
+    "when": "friday",
+    "text": "The restaurant is hosting a karaoke contest. Dooho will not sing. He will judge. Everyone must sing. He will be very quiet.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Sing a ballad",
+      "rel": {
+       "dooho": 3
+      },
+      "reply": "Technically correct."
+     },
+     {
+      "text": "Sing badly on purpose",
+      "rel": {
+       "dooho": -1,
+       "han": 1
+      },
+      "reply": "Noted."
+     }
+    ]
+   },
+   {
+    "id": "pastor_visit",
+    "title": "Visit the pastor cousin",
+    "giver": "han",
+    "place": "church",
+    "when": "",
+    "text": "Han's cousin is the pastor. He wants a ride to the airport and does not want to talk about it. He will talk about it.",
+    "pay": 15,
+    "choices": [
+     {
+      "text": "Listen the whole drive",
+      "rel": {
+       "han": 3
+      },
+      "reply": "He needed that."
+     },
+     {
+      "text": "Turn on the radio",
+      "rel": {
+       "han": -1
+      },
+      "reply": "He kept talking over it."
+     }
+    ]
+   },
+   {
+    "id": "wake",
+    "title": "A wake for Mr. Cho",
+    "giver": "dooho",
+    "place": "funeral_home",
+    "when": "",
+    "text": "A neighbor, Mr. Cho, passed. Dooho attends all wakes. You will stand next to him and say nothing. Say nothing very well.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Stand silently",
+      "rel": {
+       "dooho": 4
+      },
+      "reply": "Good. That's the whole job."
+     },
+     {
+      "text": "Offer condolences loudly",
+      "rel": {
+       "dooho": -2
+      },
+      "reply": "Quietly. Quietly."
+     }
+    ]
+   },
+   {
+    "id": "dry_cleaning",
+    "title": "Dooho's suit",
+    "giver": "dooho",
+    "place": "cleaners",
+    "when": "",
+    "text": "Dooho's suit goes to the cleaner every Friday. Pick it up. It will have a note pinned to it. Do not read the note.",
+    "pay": 10,
+    "choices": [
+     {
+      "text": "Don't read the note",
+      "rel": {
+       "dooho": 3
+      },
+      "reply": "You didn't read it. I can tell."
+     },
+     {
+      "text": "Read it",
+      "rel": {
+       "dooho": -3
+      },
+      "reply": "It said 'good'. That was a test."
+     }
+    ]
+   },
+   {
+    "id": "wedding_toast",
+    "title": "Wedding toast",
+    "giver": "han",
+    "place": "wedding",
+    "when": "",
+    "text": "A cousin's wedding. They want you to say a few words. Han will correct your grammar from the second row.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Keep it formal",
+      "rel": {
+       "han": 3
+      },
+      "reply": "Correct. Grammatically."
+     },
+     {
+      "text": "Make a joke",
+      "rel": {
+       "han": 0,
+       "dooho": 1
+      },
+      "reply": "The room laughed. Han did not."
+     }
+    ]
+   }
+  ],
+  "hernandez": [
+   {
+    "id": "family_reunion",
+    "title": "Family reunion",
+    "giver": "mateo",
+    "place": "reunion",
+    "when": "sunday",
+    "text": "Eighty relatives, one cooler, one grill. Be there at noon. Don't mention the feud about the cooler.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Bring a case of sodas",
+      "rel": {
+       "mateo": 3,
+       "gabriel": 1
+      },
+      "reply": "The cooler thanks you."
+     },
+     {
+      "text": "Bring music",
+      "rel": {
+       "mateo": 2
+      },
+      "reply": "The music started a dance. That is fine."
+     }
+    ]
+   },
+   {
+    "id": "quinceanera",
+    "title": "A quinceanera",
+    "giver": "gabriel",
+    "place": "hall",
+    "when": "",
+    "text": "Gabriel's niece turns fifteen. The whole block is invited. You will dance with the cousins. You will be judged by an abuela.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Dance with the niece",
+      "rel": {
+       "gabriel": 3
+      },
+      "reply": "My niece will remember it."
+     },
+     {
+      "text": "Stay near the food",
+      "rel": {
+       "gabriel": 1
+      },
+      "reply": "The food needs a guardian."
+     }
+    ]
+   },
+   {
+    "id": "help_move",
+    "title": "Help Mateo move",
+    "giver": "mateo",
+    "place": "apartment",
+    "when": "",
+    "text": "Mateo is moving. Two couches, one piano, one very large aunt's statue. The truck is bigger than the doorway.",
+    "pay": 25,
+    "choices": [
+     {
+      "text": "Take the piano",
+      "rel": {
+       "mateo": 4
+      },
+      "reply": "The piano is heavier than I thought."
+     },
+     {
+      "text": "Take the statue",
+      "rel": {
+       "mateo": 2
+      },
+      "reply": "The statue is judging us."
+     }
+    ]
+   },
+   {
+    "id": "truck_race",
+    "title": "Truck bragging",
+    "giver": "mateo",
+    "place": "yard",
+    "when": "",
+    "text": "Uncle Beto says his truck is faster. My other uncle says his is. You will decide. In a parking lot. At 15 miles an hour.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Side with Beto",
+      "rel": {
+       "mateo": 2
+      },
+      "reply": "Beto is smug now."
+     },
+     {
+      "text": "Side with the other uncle",
+      "rel": {
+       "mateo": 2
+      },
+      "reply": "Beto is not speaking to me."
+     }
+    ]
+   },
+   {
+    "id": "wake",
+    "title": "A wake for Tio Chuy",
+    "giver": "gabriel",
+    "place": "funeral_home",
+    "when": "",
+    "text": "Tio Chuy passed. He told the same joke for forty years. Tell it at the wake. Don't get it wrong.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Tell the joke",
+      "rel": {
+       "gabriel": 4
+      },
+      "reply": "He would have laughed."
+     },
+     {
+      "text": "Say a prayer instead",
+      "rel": {
+       "gabriel": 2
+      },
+      "reply": "He would have laughed anyway."
+     }
+    ]
+   },
+   {
+    "id": "abuela_errand",
+    "title": "Abuela's errand",
+    "giver": "mateo",
+    "place": "market",
+    "when": "",
+    "text": "Abuela needs eight things from the market. She will not write them down. She will say them once, quickly.",
+    "pay": 10,
+    "choices": [
+     {
+      "text": "Remember all eight",
+      "rel": {
+       "mateo": 3
+      },
+      "reply": "Abuela approves."
+     },
+     {
+      "text": "Ask her to repeat",
+      "rel": {
+       "mateo": -1
+      },
+      "reply": "She sighed for eleven seconds."
+     }
+    ]
+   },
+   {
+    "id": "baptism",
+    "title": "A baptism",
+    "giver": "gabriel",
+    "place": "church",
+    "when": "",
+    "text": "A baptism. You are godfather's friend. That is enough. You will hold a candle and say nothing.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Hold the candle",
+      "rel": {
+       "gabriel": 3
+      },
+      "reply": "Good. Very good."
+     },
+     {
+      "text": "Make a toast after",
+      "rel": {
+       "gabriel": 2,
+       "mateo": 1
+      },
+      "reply": "Now the party starts."
+     }
+    ]
+   },
+   {
+    "id": "music_night",
+    "title": "Radio night",
+    "giver": "mateo",
+    "place": "yard",
+    "when": "",
+    "text": "Mateo wants you to settle the playlist. Seventeen cousins, seventeen opinions. Pick a song. They will argue anyway.",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Pick the classic",
+      "rel": {
+       "mateo": 2
+      },
+      "reply": "The old people cried. Happy tears."
+     },
+     {
+      "text": "Pick the newest hit",
+      "rel": {
+       "mateo": 2
+      },
+      "reply": "The young people danced. Abuela covered her ears."
+     }
+    ]
+   }
+  ]
+ }
+}
