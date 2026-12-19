@@ -71,7 +71,7 @@ func _ready() -> void:
 		var cp: Vector2 = player.pos + Vector2(-30, 30 * crew.size() + 30)
 		if not room.is_empty() and crew.size() < room.heist.crew.size():
 			cp = _tc(room.heist.crew[crew.size()])
-		crew.append({"id": id, "name": Game.person_name(id).get_slice(" ", 0), "pos": cp, "hp": 3, "down": false, "bleed": BLEED, "cd": 1.0, "state": "fine", "look": PixelPerson.look_for(id), "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.UP})
+		crew.append({"id": id, "name": Game.person_name(id).get_slice(" ", 0), "pos": cp, "hp": 3, "down": false, "bleed": BLEED, "cd": 1.0, "state": "fine", "look": _look(id), "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.UP})
 	actors = Node2D.new()
 	add_child(actors)
 	actors.draw.connect(_draw_actors)
@@ -148,6 +148,13 @@ func _default_level() -> void:
 	player = {"pos": Vector2(3, 12) * TS, "hp": 3, "down": false, "bleed": BLEED, "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.RIGHT}
 	for g in [[[14, 3], [14, 22]], [[19, 8], [29, 8]], [[24, 14], [24, 23]], [[29, 15], [18, 15]], [[35, 10], [41, 10]], [[38, 6], [34, 2]]]:
 		guards.append(_guard(Vector2(g[0][0], g[0][1]) * TS, Vector2(g[1][0], g[1][1]) * TS))
+
+
+func _look(id: String) -> Dictionary:
+	if Game.PEOPLE.has(id):
+		return PixelPerson.look_for(id)
+	var h: Dictionary = Game.facts.get("hires", {}).get(id, {})
+	return PixelPerson.look_extra(Color(h.get("suit", "5a4a3a")), Color(h.get("skin", "e0b48c")))
 
 
 func _crew_ids() -> Array:

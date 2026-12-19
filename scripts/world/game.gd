@@ -258,7 +258,9 @@ func new_game(start_gang := "romano", ult := "") -> void:
 
 # ---------- small helpers ----------
 func person_name(id: String) -> String:
-	return PEOPLE[id].name
+	if PEOPLE.has(id):
+		return PEOPLE[id].name
+	return facts.get("hires", {}).get(id, {}).get("name", id.capitalize()) # Part 2 hires (scripts/world/hiring.gd)
 
 
 func rank_index() -> int:

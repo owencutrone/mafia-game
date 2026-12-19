@@ -73,7 +73,7 @@ func _build() -> void:
 		col.add_child(Retro.label("Today: " + str(b.news), 15, Retro.DIM))
 	var tabs := HBoxContainer.new()
 	col.add_child(tabs)
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["report", "Weekly report"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["report", "Weekly report"], ["hire", "Hire"]]:
 		var tid: String = t[0]
 		_btn(tabs, ("> " if tab == tid else "") + t[1], func(): tab = tid; msg = "", 180)
 	match tab:
@@ -149,6 +149,20 @@ func _build() -> void:
 			col.add_child(Retro.label("Bills are due every 7 days (%d days to go): rent, crew wages, the sergeant's envelope (grows with heat), loan interest." % (7 - int(b.week_day)), 15, Retro.DIM))
 			for l in b.ledger:
 				col.add_child(Retro.label("  Last week: %s  $%d" % [l[0], int(l[1])], 14, Retro.DIM))
+		"hire":
+			col.add_child(Retro.label("This week's faces at the garage. You get a report, not the truth. Ask up to %d questions each: answers sharpen the report." % Hiring.MAX_ASKS, 15, Retro.DIM))
+			for cid in Hiring.pool(Game):
+				var id: String = cid
+				col.add_child(Retro.label(Hiring.report(Game, id), 16))
+				var row := HBoxContainer.new()
+				col.add_child(row)
+				for pk in Hiring.PROMPTS:
+					var pr: String = pk
+					if not pr in Hiring.asked(Game, id) and Hiring.asked(Game, id).size() < Hiring.MAX_ASKS:
+						_btn(row, Hiring.PROMPTS[pr], func(): msg = Hiring.ask(Game, id, pr), 200)
+				_btn(row, "Hire", func(): msg = Hiring.hire(Game, id), 110)
+			if Game.crew != null and not Game.facts.get("hires", {}).is_empty():
+				col.add_child(Retro.label("Your hires: " + ", ".join(Game.facts.hires.values().map(func(h): return h.name)), 15, Retro.DIM))
 		"turf", "report":
 			TurfPanel.build(self, col, b, tab, rng)
 	if msg != "":
