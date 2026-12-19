@@ -35,13 +35,27 @@ static func box(ci: CanvasItem, r: Rect2, c: Color, h: float, shadow := true) ->
 
 ## A person seen from above: shadow, body, head, maybe a hat brim.
 static func person(ci: CanvasItem, p: Vector2, suit: Color, skin: Color, hat: bool, s := 1.0, ring := Color(0, 0, 0, 0)) -> void:
-	ci.draw_circle(p + Vector2(3, 5) * s, 11 * s, SHADOW)
+	pxc(ci, p + Vector2(3, 5) * s, 11 * s, SHADOW)
 	if ring.a > 0:
-		ci.draw_arc(p, 15 * s, 0, TAU, 24, ring, 3 * s)
-	ci.draw_circle(p + Vector2(0, 2) * s, 11 * s, side(suit))
-	ci.draw_circle(p, 11 * s, suit)
+		pxc(ci, p, 16 * s, ring)
+	pxc(ci, p + Vector2(0, 2) * s, 11 * s, side(suit))
+	pxc(ci, p, 11 * s, suit)
 	if hat:
-		ci.draw_circle(p + Vector2(0, -2) * s, 8 * s, side(suit).darkened(0.3))
-		ci.draw_circle(p + Vector2(0, -2) * s, 5.5 * s, side(suit).darkened(0.1))
+		pxc(ci, p + Vector2(0, -2) * s, 8 * s, side(suit).darkened(0.3))
+		pxc(ci, p + Vector2(0, -2) * s, 5.5 * s, side(suit).darkened(0.1))
 	else:
-		ci.draw_circle(p + Vector2(0, -2) * s, 6 * s, skin)
+		pxc(ci, p + Vector2(0, -2) * s, 6 * s, skin)
+
+
+## Pixel-art circle: scanlines snapped to a 3px grid. Same arguments as draw_circle plus the canvas item.
+static func pxc(ci: CanvasItem, p: Vector2, rad: float, col: Color) -> void:
+	var step := 3.0
+	var y := -rad
+	while y < rad:
+		var cy := y + step / 2
+		var hw := sqrt(maxf(rad * rad - cy * cy, 0.0))
+		var x0 := snappedf(p.x - hw, step)
+		var x1 := snappedf(p.x + hw, step)
+		if x1 > x0:
+			ci.draw_rect(Rect2(x0, snappedf(p.y + y, step), x1 - x0, step), col)
+		y += step
