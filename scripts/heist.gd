@@ -244,8 +244,8 @@ func shoot(at: Vector2) -> void:
 	tracers.append({"a": player.pos, "b": end, "t": 0.08, "col": Color(1, 0.9, 0.5)})
 	trauma = minf(1.0, trauma + 0.25)
 	_noise(player.pos, 520.0)
-	if ResourceLoader.exists("res://assets/audio/sfx/gunshot.ogg"):
-		Audio.play_sfx("gunshot", 0.0, -4.0)
+	if Audio.has_method("gunshot"):
+		Audio.call("gunshot", "pistol")
 	if hit >= 0:
 		_hurt_guard(hit)
 
@@ -369,6 +369,8 @@ func _guards(delta: float) -> void:
 	if alarm >= 100.0 and not alarm_on:
 		alarm_on = true
 		_flash("ALARM! More guards coming through the back.")
+		if Audio.has_method("alarm_start"):
+			Audio.call("alarm_start")
 		for k in 3:
 			guards.append({"pos": BACK_DOOR * TS + Vector2(k * 26, 0), "a": BACK_DOOR * TS, "b": BACK_DOOR * TS, "to_b": true, "hp": GUARD_HP, "alert": true, "seen": player.pos, "cd": 1.5, "dead": false, "face": Vector2.LEFT})
 

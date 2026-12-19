@@ -29,8 +29,26 @@ func _b() -> Dictionary:
 	return Game.facts.biz
 
 
-func _btn(col: Control, text: String, f: Callable, wide := 260) -> void:
+## First crew member free to send on a business errand, or "".
+func _man() -> String:
+	if Game.crew == null:
+		return ""
+	for id in Game.crew.alive_ids():
+		if Game.crew.is_available(id, Game.day):
+			return id
+	return ""
+
+
+func _tip(action: String, id: String) -> String:
+	for c in BizOptions.CHOICES.get(action, []):
+		if c[0] == id:
+			return c[2]
+	return ""
+
+
+func _btn(col: Control, text: String, f: Callable, wide := 260, tip := "") -> void:
 	var b := Retro.button(text, wide)
+	b.tooltip_text = tip
 	b.pressed.connect(func():
 		f.call()
 		_build())
@@ -71,8 +89,12 @@ func _build() -> void:
 				if n == 0:
 					continue
 				var gg: String = g
-				_btn(col, "Sell %s: $%d each here (have %d)" % [Business.GOODS[g].name, Business.price(b, market, g), n],
-					func(): msg = Business.sell(b, Game, market, gg, 3), 700)
+				var row := HBoxContainer.new()
+				col.add_child(row)
+				_btn(row, "Sell %s: $%d here (have %d)" % [Business.GOODS[g].name, Business.price(b, market, g), n],
+					func(): msg = Business.sell(b, Game, market, gg, 3), 440, _tip("sell", "street"))
+				_btn(row, "Runner", func(): msg = BizOptions.runner(b, Game, market, gg, 3, _man(), rng), 130, _tip("sell", "runner"))
+				_btn(row, "Fence all", func(): msg = BizOptions.fence(b, Game, gg), 150, _tip("sell", "fence"))
 			if Business.stock(b) == 0:
 				col.add_child(Retro.label("Nothing in stock. Buy some first.", 15, Retro.DIM))
 		"buy":
@@ -83,15 +105,47 @@ func _build() -> void:
 				for s in Business.SUPPLIERS:
 					var gg: String = g
 					var ss: String = s
-					_btn(row, "%s $%d" % [Business.SUPPLIERS[s].name, Business.buy_cost(g, s)], func(): msg = Business.buy(b, Game, gg, ss, rng), 230)
+					_btn(row, "%s $%d" % [Business.SUPPLIERS[s].name, Business.buy_cost(g, s)], func(): msg = Business.buy(b, Game, gg, ss, rng), 200, _tip("supply", "buy_" + ss))
+				var g2: String = g
+				_btn(row, "Hijack", func(): msg = BizOptions.steal(b, Game, g2, _man(), rng), 110, _tip("supply", "steal"))
+				_btn(row, "Credit", func(): msg = BizOptions.credit(b, Game, g2), 110, _tip("supply", "credit"))
 			col.add_child(Retro.label("%d boxes a lot. Lenny is cheap, but his batches go bad more often. Old Marco costs more and almost never lets you down." % Business.BUY_LOT, 14, Retro.DIM))
 		"home":
 			var i := int(b.storage) + 1
 			if i < Business.STORAGE.size():
 				var nx: Dictionary = Business.STORAGE[i]
 				_btn(col, "Move to a %s: $%d (%d boxes, rent $%d/week)" % [nx.name.to_lower(), int(nx.price), int(nx.cap), int(nx.rent)], func(): msg = Business.upgrade(b, Game), 700)
+			var top := ""
+			for g in Business.GOODS:
+				if Business.stock_of(b, g) > 0:
+					top = g
+					break
+			var stash := HBoxContainer.new()
+			col.add_child(stash)
+			if top != "":
+				_btn(stash, "Stash 5 at a friend's", func(): msg = BizOptions.stash(b, top, 5, "friend"), 230, _tip("store", "friend"))
+				_btn(stash, "Stash 5 in your trunk", func(): msg = BizOptions.stash(b, top, 5, "trunk"), 230, _tip("store", "trunk"))
+			for sname in ["friend", "trunk"]:
+				var sn: String = sname
+				if BizOptions.stash_count(b, sn) > 0:
+					_btn(stash, "Bring back (%s)" % sn, func(): msg = BizOptions.unstash(b, sn), 200)
+			var cop := HBoxContainer.new()
+			col.add_child(cop)
+			if top != "":
+				_btn(cop, "Pay the sergeant in boxes", func(): msg = BizOptions.bribe_in_goods(b, Game, top), 300, _tip("bribe", "goods"))
+			_btn(cop, "Skip the sergeant this week", func(): msg = BizOptions.skip_bribe(b), 300, _tip("bribe", "skip"))
+			if BizOptions.raid_warning(b):
+				col.add_child(Retro.label("A raid is coming:", 16, Retro.HOT))
+				var raid := HBoxContainer.new()
+				col.add_child(raid)
+				_btn(raid, "Move the stock tonight", func(): msg = BizOptions.move_before_raid(b, Game, _man(), rng), 260, _tip("raid", "move"))
+				_btn(raid, "Pay off the captain", func(): msg = BizOptions.payoff_captain(b, Game), 230, _tip("raid", "payoff"))
 			if int(b.debt) > 0:
-				_btn(col, "Pay back Fat Benny", func(): msg = Business.repay(b, Game), 700)
+				var loan := HBoxContainer.new()
+				col.add_child(loan)
+				_btn(loan, "Pay back Fat Benny", func(): msg = Business.repay(b, Game), 230, _tip("loan", "repay"))
+				_btn(loan, "Work it off", func(): msg = BizOptions.work_off_debt(b, Game, _man(), rng), 180, _tip("loan", "work"))
+				_btn(loan, "Dodge him", func(): msg = BizOptions.dodge_benny(b), 160, _tip("loan", "dodge"))
 			col.add_child(Retro.label("Bills are due every 7 days (%d days to go): rent, crew wages, the sergeant's envelope (grows with heat), loan interest." % (7 - int(b.week_day)), 15, Retro.DIM))
 			for l in b.ledger:
 				col.add_child(Retro.label("  Last week: %s  $%d" % [l[0], int(l[1])], 14, Retro.DIM))
