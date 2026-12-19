@@ -1,0 +1,16 @@
+{
+ "_note": "Affectionate running gags, equal weight for every gang. No dialect spelling. Leaders stay competent and dangerous. Use as random barks or as extra callback flavor.",
+ "romano": ["Three people swear their sauce is the real one. Nobody has tasted the other two.","Just five minutes, Sal says, and then hugs relatives for twenty.","Every problem gets solved at a dinner table. Some take three courses.","Sal's mother-in-law has opinions on this job. She was not invited."],
+ "kim": ["My cousin is a dentist. Also a pastor. Also a karaoke champion.","Eat first. Then business.","Exactly on time means exactly on time. Early is fine. Late is a conversation.","Nobody touches the grill. The grill is sacred.","Relatives photograph the food before anyone eats. Always."],
+ "hernandez": ["Eighty relatives, one cooler. Nobody knows how.","Abuela knows everything. Do not ask how she knows.","Whose uncle has the better truck? That settles it.","The music keeps playing, even during a standoff."],
+ "santos": ["Rosa can stop a fight with one song.","The coffee is strong enough to count as a weapon.","Everyone dances mid-argument. It's rude not to.","The whole block 'just happens' to be cousins."],
+ "ocampo": ["Have you eaten? Have you eaten? Okay, eat.","Tita knows your business. Tita knows your business better than you.","Sneakers by the door, please. The parrot is watching.","Karaoke first. The tense meeting can wait."],
+ "pastel": ["Tea. Then we talk. Then more tea.","The chess club cheats. Everyone knows. It is part of the game.","The bathhouse is where we negotiate. The steam keeps people honest.","I have never been surprised. I am not surprised now."],
+ "dixon": ["Everything involves a truck, one way or another.","Biscuit gets a vote. He voted against you.","Earl says 'varmints' politely while loading something heavy.","The Dixons know a guy for everything. Including pickles."],
+ "jackson": ["The barbershop is a parliament. It never adjourns.","Mr. Jackson's hat is on trial again today.","Sunday service ran long. The supper club food will arrive right when it matters.","The church ladies already know. They knew yesterday."],
+ "cross": [
+  {"gangs":["romano","kim"],"line":"Romano and Kim argue over whose family dinner is bigger. Both have photographs."},
+  {"gangs":["hernandez","dixon"],"line":"Hernandez says his truck is faster. Dixon says his has a dog. Both are right."},
+  {"gangs":["santos","ocampo"],"line":"Rosa and Rayven once tried to settle a feud with a duet. They are still singing."}
+ ]
+}
