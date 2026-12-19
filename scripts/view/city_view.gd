@@ -110,6 +110,7 @@ func _draw_ground() -> void:
 			match t:
 				City.ROAD:
 					draw_rect(r, Pal.ROAD)
+					_speckle(r, x, y, Pal.ROAD.lightened(0.08), 3)
 				City.WATER:
 					draw_rect(r, Pal.WATER)
 					var wob := sin(_t * 1.5 + x * 0.9 + y * 1.7) * 6.0
@@ -122,6 +123,8 @@ func _draw_ground() -> void:
 						draw_line(r.position + Vector2(0, 12 * i), r.position + Vector2(TS, 12 * i), Pal.side(Pal.PIER), 1)
 				City.PARK:
 					draw_rect(r, Pal.GRASS)
+					_speckle(r, x, y, Pal.GRASS.lightened(0.12), 6)
+					_speckle(r, y, x, Pal.GRASS.darkened(0.15), 4)
 				City.DIRT:
 					draw_rect(r, Color("8a6a45"))
 				City.FIELD:
@@ -169,14 +172,14 @@ func _draw_park(r: Rect2) -> void:
 	var cen := inner.get_center()
 	match int(r.position.x / TS + r.position.y / TS) % 3:
 		0: # pond with a lily pad
-			draw_circle(cen, 30, Pal.WALK)
-			draw_circle(cen, 25, Pal.WATER)
-			draw_circle(cen + Vector2(-8, 5), 5, Pal.TREE.lightened(0.2))
+			_pxc(cen, 30, Pal.WALK)
+			_pxc(cen, 25, Pal.WATER)
+			_pxc(cen + Vector2(-8, 5), 5, Pal.TREE.lightened(0.2))
 		1: # fountain
-			draw_circle(cen + Vector2(3, 5), 26, Pal.SHADOW)
-			draw_circle(cen, 26, Pal.WALK)
-			draw_circle(cen, 20, Pal.WATER.lightened(0.1))
-			draw_circle(cen, 6 + sin(_t * 3.0) * 1.5, Color("cfe3e0"))
+			_pxc(cen + Vector2(3, 5), 26, Pal.SHADOW)
+			_pxc(cen, 26, Pal.WALK)
+			_pxc(cen, 20, Pal.WATER.lightened(0.1))
+			_pxc(cen, 6 + sin(_t * 3.0) * 1.5, Color("cfe3e0"))
 		_: # bandstand
 			Pal.box(self, Rect2(cen - Vector2(22, 16), Vector2(44, 32)), Color("c9b79c"), 6)
 			draw_rect(Rect2(cen - Vector2(10, 6), Vector2(20, 12)), Color("e76f51"))
@@ -186,10 +189,10 @@ func _draw_park(r: Rect2) -> void:
 	for i in 14:
 		var p := inner.position + Vector2(rng.randf(), rng.randf()) * inner.size
 		var rad := rng.randf_range(9, 15)
-		draw_circle(p + Vector2(5, 7), rad, Pal.SHADOW)
-		draw_circle(p + Vector2(0, 3), rad, Pal.side(Pal.TREE))
-		draw_circle(p, rad, Pal.TREE)
-		draw_circle(p + Vector2(-3, -3), rad * 0.45, Pal.TREE.lightened(0.12))
+		_pxc(p + Vector2(5, 7), rad, Pal.SHADOW)
+		_pxc(p + Vector2(0, 3), rad, Pal.side(Pal.TREE))
+		_pxc(p, rad, Pal.TREE)
+		_pxc(p + Vector2(-3, -3), rad * 0.45, Pal.TREE.lightened(0.12))
 
 
 func _draw_building(b: Dictionary) -> void:
@@ -215,8 +218,8 @@ func _draw_building(b: Dictionary) -> void:
 				draw_rect(Rect2(hr.end - Vector2(14, hr.size.y - 4), Vector2(7, 9)), Color("8a4a32"))
 				draw_rect(Rect2(lawn.position + Vector2(2, lawn.size.y - 10), Vector2(lawn.size.x * 0.4, 6)), Pal.WALK) # driveway
 				var t := lawn.end - Vector2(14, 14)
-				draw_circle(t + Vector2(3, 5), 10, Pal.SHADOW)
-				draw_circle(t, 10, Pal.TREE)
+				_pxc(t + Vector2(3, 5), 10, Pal.SHADOW)
+				_pxc(t, 10, Pal.TREE)
 				return
 		"trailer": # a mobile home and a pickup truck in the dirt
 			var tr := Rect2(Vector2(b.rect.position) * TS + Vector2(14, 22), Vector2(56, 22))
@@ -235,6 +238,16 @@ func _draw_building(b: Dictionary) -> void:
 	if place != "" and place == hover_place:
 		c = c.lightened(0.18)
 	Pal.box(self, r, c, h, false)
+	# pixel-art shading: light top and left edge, dark bottom and right edge, tile lines
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 3)), c.lightened(0.2))
+	draw_rect(Rect2(r.position, Vector2(3, r.size.y)), c.lightened(0.12))
+	draw_rect(Rect2(r.position + Vector2(0, r.size.y - 3), Vector2(r.size.x, 3)), c.darkened(0.18))
+	draw_rect(Rect2(r.position + Vector2(r.size.x - 3, 0), Vector2(3, r.size.y)), c.darkened(0.12))
+	if b.style in ["shop", "brick", "rough"]:
+		var ty := r.position.y + 9
+		while ty < r.end.y - 6:
+			draw_rect(Rect2(r.position.x + 3, ty, r.size.x - 6, 2), c.darkened(0.1))
+			ty += 9
 	# roof rim and vents, so it reads as a rooftop
 	draw_rect(r.grow(-5), c.darkened(0.08), false, 2.0)
 	_draw_face(r, h, c, b.style, rng, place != "")
@@ -250,9 +263,9 @@ func _draw_building(b: Dictionary) -> void:
 				draw_rect(Rect2(r.position + Vector2(gx, gy) * 18 - Vector2(4, 4), Vector2(8, 8)), c.lightened(0.15))
 	if b.style == "tower" and r.size.x > 60:
 		var tk := r.end - Vector2(24, 24)
-		draw_circle(tk + Vector2(4, 6), 11, Pal.SHADOW)
-		draw_circle(tk, 11, Color("8a6a45"))
-		draw_circle(tk, 8, Color("a8825a"))
+		_pxc(tk + Vector2(4, 6), 11, Pal.SHADOW)
+		_pxc(tk, 11, Color("8a6a45"))
+		_pxc(tk, 8, Color("a8825a"))
 	for i in rng.randi_range(1, 3):
 		var vs := Vector2(rng.randf_range(8, 16), rng.randf_range(8, 14))
 		var vp := r.position + Vector2(rng.randf_range(8, r.size.x - vs.x - 8), rng.randf_range(8, r.size.y - vs.y - 8))
@@ -336,9 +349,9 @@ func _draw_face(r: Rect2, h: float, c: Color, style: String, rng: RandomNumberGe
 
 
 func _draw_lamp(p: Vector2) -> void:
-	draw_circle(p + Vector2(2, 3), 3.5, Pal.SHADOW)
-	draw_circle(p, 3.5, Color("2a2a30"))
-	draw_circle(p, 2.0, Color("e9c46a"))
+	_pxc(p + Vector2(2, 3), 3.5, Pal.SHADOW)
+	_pxc(p, 3.5, Color("2a2a30"))
+	_pxc(p, 2.0, Color("e9c46a"))
 	_lights.append({"p": p, "r": 52.0})
 
 
@@ -364,3 +377,27 @@ func _draw_night() -> void:
 			draw_circle(l.p, l.r * 0.5, Color(1, 0.85, 0.45, 0.045 * night))
 		else:
 			draw_rect(l.rect, Color(1, 0.86, 0.5, 0.95 * night))
+
+
+## Pixel-art circle: horizontal scanlines snapped to a 3px grid, so it reads as chunky pixels.
+func _pxc(p: Vector2, rad: float, col: Color) -> void:
+	var step := 3.0
+	var y := -rad
+	while y < rad:
+		var cy := y + step / 2
+		var hw := sqrt(maxf(rad * rad - cy * cy, 0.0))
+		var x0 := snappedf(p.x - hw, step)
+		var x1 := snappedf(p.x + hw, step)
+		if x1 > x0:
+			draw_rect(Rect2(x0, snappedf(p.y + y, step), x1 - x0, step), col)
+		y += step
+
+
+## A deterministic scatter of 2x2 dots on a tile: pixel-art texture for roads and grass.
+func _speckle(r: Rect2, a: int, b: int, col: Color, n: int) -> void:
+	var h := (a * 73856093) ^ (b * 19349663)
+	for i in n:
+		h = (h * 1103515245 + 12345) & 0x7fffffff
+		var px := (h % 16) * 3.0
+		var py := ((h >> 8) % 16) * 3.0
+		draw_rect(Rect2(r.position + Vector2(px, py), Vector2(3, 3)), col)
