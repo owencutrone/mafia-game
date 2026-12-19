@@ -7,7 +7,8 @@ extends Node2D
 ## and a full alarm brings reinforcements through the back door.
 ## Steps: 1 get into the vault, 2 crack the safe, 3 get to the car with the money.
 
-const TS := 32.0
+const ROOM_FOR := {"romano": "harbor_vault", "kim": "midnight_menu", "hernandez": "border_crossing"}
+var TS := 32.0
 const W := 44
 const H := 26
 const BLEED := 30.0
@@ -28,6 +29,14 @@ const SAFE := Vector2(40.5, 3.5)
 const BACK_DOOR := Vector2(41.5, 20.5)
 
 var walls: Array[Rect2] = []
+var room := {} # the interiors thread's heist room (Interiors.ROOMS), when this gang has one
+var exit_rect := Rect2()
+var vault_rect := Rect2()
+var safe_pos := Vector2.ZERO
+var reinf_at: Array = []
+var fx := CombatFx.new()
+var actors: Node2D
+var _t := 0.0
 var player := {}
 var crew: Array = [] # [{id, name, pos, hp, down, bleed, state}]
 var guards: Array = []
@@ -51,18 +60,25 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	rng.randomize()
-	for w in WALLS + CRATES:
-		walls.append(Rect2(w[0] * TS, w[1] * TS, w[2] * TS, w[3] * TS))
-	player = {"pos": Vector2(3, 12) * TS, "hp": 3, "down": false, "bleed": BLEED}
 	var h: Dictionary = Game._chap("heist") if Game.has_method("_chap") else {}
 	title = h.get("title", "The Heist")
+	var rid: String = ROOM_FOR.get(Game.gang, "")
+	if Interiors.ROOMS.has(rid) and Interiors.ROOMS[rid].has("heist"):
+		_from_room(Interiors.ROOMS[rid])
+	else:
+		_default_level()
 	for id in _crew_ids():
-		crew.append({"id": id, "name": Game.person_name(id).get_slice(" ", 0), "pos": player.pos + Vector2(-30, 30 * crew.size() + 30), "hp": 3, "down": false, "bleed": BLEED, "cd": 1.0, "state": "fine"})
-	for g in [[[14, 3], [14, 22]], [[19, 8], [29, 8]], [[24, 14], [24, 23]], [[29, 15], [18, 15]], [[35, 10], [41, 10]], [[38, 6], [34, 2]]]:
-		guards.append({"pos": Vector2(g[0][0], g[0][1]) * TS, "a": Vector2(g[0][0], g[0][1]) * TS, "b": Vector2(g[1][0], g[1][1]) * TS, "to_b": true, "hp": GUARD_HP, "alert": false, "seen": Vector2.ZERO, "cd": 1.0, "dead": false, "face": Vector2.RIGHT})
-	var mod := CanvasModulate.new()
-	mod.color = Clock.light(23.0).lerp(Color.WHITE, 0.35)
-	add_child(mod)
+		var cp: Vector2 = player.pos + Vector2(-30, 30 * crew.size() + 30)
+		if not room.is_empty() and crew.size() < room.heist.crew.size():
+			cp = _tc(room.heist.crew[crew.size()])
+		crew.append({"id": id, "name": Game.person_name(id).get_slice(" ", 0), "pos": cp, "hp": 3, "down": false, "bleed": BLEED, "cd": 1.0, "state": "fine", "look": PixelPerson.look_for(id), "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.UP})
+	actors = Node2D.new()
+	add_child(actors)
+	actors.draw.connect(_draw_actors)
+	if room.is_empty():
+		var mod := CanvasModulate.new()
+		mod.color = Clock.light(23.0).lerp(Color.WHITE, 0.35)
+		add_child(mod)
 	cam = Camera2D.new()
 	cam.zoom = Vector2(1.1, 1.1)
 	add_child(cam)
@@ -78,6 +94,60 @@ func _ready() -> void:
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	layer.add_child(banner)
 	_flash("%s\nWASD move, mouse aim, click to shoot" % title)
+
+
+func _tc(t: Vector2i) -> Vector2:
+	return (Vector2(t) + Vector2(0.5, 0.5)) * TS
+
+
+func _guard(p: Vector2, q: Vector2, alert := false) -> Dictionary:
+	return {"pos": p, "a": p, "b": q, "to_b": true, "hp": GUARD_HP, "alert": alert, "seen": player.get("pos", p), "cd": 1.0, "dead": false, "face": Vector2.DOWN,
+		"look": PixelPerson.look_extra(Color("2e2e3a"), Color(["e8c4a0", "c8946a", "7a4a2e", "eccaa4"][guards.size() % 4])), "shot_t": 9.0, "hit_t": 9.0, "fall": 0.0}
+
+
+## Build the level from the interiors thread's room: border walls, furniture as cover, its spawns and loot.
+func _from_room(r: Dictionary) -> void:
+	room = r.duplicate()
+	room.people = {}
+	room.extras = []
+	TS = 48.0
+	var sz: Vector2i = room.size
+	var ex: Vector2i = room.exit
+	walls.append(Rect2(0, 0, sz.x * TS, TS))
+	walls.append(Rect2(0, 0, TS, sz.y * TS))
+	walls.append(Rect2((sz.x - 1) * TS, 0, TS, sz.y * TS))
+	walls.append(Rect2(0, (sz.y - 1) * TS, ex.x * TS, TS))
+	walls.append(Rect2((ex.x + 1) * TS, (sz.y - 1) * TS, (sz.x - ex.x - 1) * TS, TS))
+	for f in room.furniture:
+		var fr: Rect2i = f[0]
+		walls.append(Rect2(Vector2(fr.position) * TS, Vector2(fr.size) * TS).grow(-4))
+	exit_rect = Rect2(Vector2(ex) * TS + Vector2(-TS, -TS * 0.3), Vector2(TS * 3, TS * 1.3))
+	safe_pos = _tc(room.heist.loot)
+	vault_rect = Rect2(safe_pos - Vector2(TS * 3, TS * 2), Vector2(TS * 6, TS * 4.5))
+	reinf_at = [_tc(Vector2i(1, 1)), _tc(Vector2i(sz.x - 2, 1))]
+	player = {"pos": _tc(room.heist.player[0]), "hp": 3, "down": false, "bleed": BLEED, "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.UP}
+	for e in room.heist.enemies:
+		var a := _tc(e)
+		var b := a + Vector2(TS * 3, 0)
+		if _blocked(b) or b.x > (sz.x - 2) * TS:
+			b = a - Vector2(TS * 3, 0)
+		guards.append(_guard(a, b if not _blocked(b) else a))
+	var view: Node2D = load("res://scripts/view/interior_view.gd").new()
+	view.room = room
+	view.player_pos = Vector2(-9999, -9999) # we draw the fighters ourselves
+	add_child(view)
+
+
+func _default_level() -> void:
+	for w in WALLS + CRATES:
+		walls.append(Rect2(w[0] * TS, w[1] * TS, w[2] * TS, w[3] * TS))
+	exit_rect = _zone(EXIT)
+	vault_rect = _zone(VAULT)
+	safe_pos = SAFE * TS
+	reinf_at = [BACK_DOOR * TS]
+	player = {"pos": Vector2(3, 12) * TS, "hp": 3, "down": false, "bleed": BLEED, "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.RIGHT}
+	for g in [[[14, 3], [14, 22]], [[19, 8], [29, 8]], [[24, 14], [24, 23]], [[29, 15], [18, 15]], [[35, 10], [41, 10]], [[38, 6], [34, 2]]]:
+		guards.append(_guard(Vector2(g[0][0], g[0][1]) * TS, Vector2(g[1][0], g[1][1]) * TS))
 
 
 func _crew_ids() -> Array:
@@ -156,6 +226,15 @@ func _process(delta: float) -> void:
 		t.t -= delta
 	tracers = tracers.filter(func(t): return t.t > 0.0)
 	trauma = maxf(0.0, trauma - delta * 1.8)
+	_t += delta
+	for e in [player] + crew + guards:
+		e.shot_t = float(e.get("shot_t", 9.0)) + delta
+		e.hit_t = float(e.get("hit_t", 9.0)) + delta
+		if e.get("dead", false):
+			e.fall = minf(1.0, float(e.get("fall", 0.0)) + delta * 3.0)
+	if dragging >= 0 and int(_t * 10.0) % 3 == 0:
+		fx.add_smear(crew[dragging].pos, crew[dragging].pos + Vector2(2, 2))
+	actors.queue_redraw()
 	cam.position = player.pos
 	cam.offset = Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 14.0 * trauma * trauma
 	_hud()
@@ -177,6 +256,7 @@ func _player(delta: float) -> void:
 	if dragging >= 0:
 		spd = 85.0
 	_move(player, d.normalized() * spd * delta)
+	player.face = (get_global_mouse_position() - player.pos).normalized()
 	if dragging >= 0:
 		var c: Dictionary = crew[dragging]
 		c.pos = c.pos.lerp(player.pos - d.normalized() * 26.0, 0.25)
@@ -242,6 +322,8 @@ func shoot(at: Vector2) -> void:
 			hit = i
 	end = player.pos + dir * best
 	tracers.append({"a": player.pos, "b": end, "t": 0.08, "col": Color(1, 0.9, 0.5)})
+	player.shot_t = 0.0
+	player.face = dir
 	trauma = minf(1.0, trauma + 0.25)
 	_noise(player.pos, 520.0)
 	if Audio.has_method("gunshot"):
@@ -253,6 +335,8 @@ func shoot(at: Vector2) -> void:
 func _hurt_guard(i: int) -> void:
 	var g: Dictionary = guards[i]
 	g.hp -= 1
+	g.hit_t = 0.0
+	fx.add_blood(g.pos, (g.pos - player.pos).normalized(), 3)
 	g.alert = true
 	g.seen = player.pos
 	if g.hp <= 0:
@@ -291,7 +375,7 @@ func _crew_ai(delta: float) -> void:
 				if dragging == i:
 					dragging = -1
 				_flash("%s is gone." % c.name)
-			elif dragging == i and _zone(EXIT).has_point(c.pos):
+			elif dragging == i and exit_rect.has_point(c.pos):
 				c.state = "saved"
 				c.down = false
 				dragging = -1
@@ -320,9 +404,13 @@ func _crew_ai(delta: float) -> void:
 					c.cd = 0.9
 					var hitp: bool = rng.randf() < 0.45
 					tracers.append({"a": c.pos, "b": g.pos if hitp else g.pos + Vector2(rng.randf_range(-30, 30), rng.randf_range(-30, 30)), "t": 0.08, "col": Color(1, 0.9, 0.5)})
+					c.shot_t = 0.0
+					c.face = (g.pos - c.pos).normalized()
 					if hitp:
 						g.hp -= 1
+						g.hit_t = 0.0
 						g.dead = g.hp <= 0
+						fx.add_blood(g.pos, c.face, 3)
 					break
 
 
@@ -350,6 +438,7 @@ func _guards(delta: float) -> void:
 			g.cd -= delta
 			if g.cd <= 0.0:
 				g.cd = rng.randf_range(0.8, 1.3)
+				g.shot_t = 0.0
 				var hitp: bool = rng.randf() < 0.4
 				tracers.append({"a": g.pos, "b": tg.pos if hitp else tg.pos + Vector2(rng.randf_range(-40, 40), rng.randf_range(-40, 40)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
 				if hitp:
@@ -372,16 +461,22 @@ func _guards(delta: float) -> void:
 		if Audio.has_method("alarm_start"):
 			Audio.call("alarm_start")
 		for k in 3:
-			guards.append({"pos": BACK_DOOR * TS + Vector2(k * 26, 0), "a": BACK_DOOR * TS, "b": BACK_DOOR * TS, "to_b": true, "hp": GUARD_HP, "alert": true, "seen": player.pos, "cd": 1.5, "dead": false, "face": Vector2.LEFT})
+			var at: Vector2 = reinf_at[k % reinf_at.size()] + Vector2(0, k * 20)
+			guards.append(_guard(at, at, true))
 
 
 func _hit(t: Dictionary) -> void:
 	t.hp -= 1
+	t.hit_t = 0.0
+	fx.add_blood(t.pos, Vector2.DOWN, 3)
+	if Audio.has_method("hit"):
+		Audio.call("hit")
 	if t == player:
 		trauma = 1.0
 	if t.hp <= 0:
 		t.down = true
 		t.bleed = BLEED
+		fx.add_pool(t.pos)
 		if t == player:
 			_flash("You're down! Hang on...")
 		else:
@@ -391,14 +486,14 @@ func _hit(t: Dictionary) -> void:
 func _objective(delta: float) -> void:
 	match step:
 		0:
-			if _zone(VAULT).has_point(player.pos):
+			if vault_rect.has_point(player.pos):
 				step = 1
 				_flash("The safe. Hold E to crack it.")
 		1:
-			if Input.is_physical_key_pressed(KEY_E) and player.pos.distance_to(SAFE * TS) < 50.0:
+			if Input.is_physical_key_pressed(KEY_E) and player.pos.distance_to(safe_pos) < TS * 1.8:
 				crack_tick(delta)
 		2:
-			if _zone(EXIT).has_point(player.pos) and not player.down:
+			if exit_rect.has_point(player.pos) and not player.down:
 				_end(true, "")
 
 
@@ -406,7 +501,7 @@ func crack_tick(delta: float) -> void:
 	crack += delta
 	if crack >= 4.0:
 		step = 2
-		_noise(SAFE * TS, 260.0)
+		_noise(safe_pos, 260.0)
 		_flash("Got it! Get to the car!")
 
 
@@ -432,7 +527,7 @@ func _end(ok: bool, why: String) -> void:
 
 
 func _hud() -> void:
-	var goal: String = ["Get into the vault (far right).", "Hold E at the safe.", "Get to the car (far left)!"][step]
+	var goal: String = (["Find the money.", "Hold E at the money.", "Get out the door!"] if not room.is_empty() else ["Get into the vault (far right).", "Hold E at the safe.", "Get to the car (far left)!"])[step]
 	var hp := "Health " + "■".repeat(int(player.hp)) + "□".repeat(3 - int(player.hp))
 	if player.down:
 		hp = "DOWN, bleeding out: %ds" % ceili(player.bleed)
@@ -453,10 +548,64 @@ func _hud() -> void:
 	hud.text = "\n".join(lines)
 
 
+static func _facing(v: Vector2) -> int:
+	if absf(v.x) > absf(v.y):
+		return 3 if v.x > 0 else 2
+	return 0 if v.y > 0 else 1
+
+
+func _state(e: Dictionary) -> String:
+	if e.get("dead", false) or e.get("state", "") == "dead":
+		return "dead" if float(e.get("fall", 1.0)) >= 1.0 else "fall"
+	if e.get("down", false):
+		return "down"
+	if float(e.get("shot_t", 9.0)) < 0.12:
+		return "shoot"
+	if int(e.get("hp", 3)) < 3:
+		return "wounded"
+	return "aim"
+
+
+func _fighter(e: Dictionary, look: Dictionary) -> void:
+	var f := _facing(e.get("face", Vector2.DOWN))
+	var st := _state(e)
+	var tip := PixelPerson.draw_combat(actors, e.pos, look, f, st, _t, clampf(1.0 - float(e.hit_t) * 8.0, 0.0, 1.0), float(e.get("fall", 0.0)), _t * 10.0)
+	if float(e.shot_t) < 0.06:
+		CombatFx.muzzle_flash(actors, tip, f, float(e.shot_t))
+
+
+func _draw_actors() -> void:
+	if room.is_empty():
+		return
+	fx.draw(actors)
+	var items: Array = []
+	for g in guards:
+		items.append([g.pos.y, g, g.look])
+	for c in crew:
+		if c.state != "saved":
+			items.append([c.pos.y, c, c.look])
+	items.append([player.pos.y, player, {"suit": Pal.PLAYER, "skin": Color("e8c09a"), "hat": false, "hair": Color("2a1a10"), "long": false, "tie": Pal.RED}])
+	items.sort_custom(func(a, b): return a[0] < b[0])
+	for it in items:
+		var e: Dictionary = it[1]
+		if e.has("alert") and not e.dead and not e.alert:
+			actors.draw_colored_polygon(PackedVector2Array([e.pos, e.pos + e.face.rotated(0.5) * 160.0, e.pos + e.face.rotated(-0.5) * 160.0]), Color(1, 1, 0.7, 0.06))
+		_fighter(e, it[2])
+		if e.has("alert") and e.alert and not e.dead:
+			actors.draw_string(ThemeDB.fallback_font, e.pos + Vector2(-4, -58), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Pal.RED)
+	for t in tracers:
+		CombatFx.tracer(actors, t.a, t.b, 0.08 - float(t.t))
+	if step < 2:
+		actors.draw_arc(safe_pos, 26.0 + sin(_t * 4.0) * 3.0, 0, TAU, 24, Color(1, 0.85, 0.3, 0.7), 2.0)
+	actors.draw_rect(exit_rect, Color(0.4, 1, 0.5, 0.12 if step == 2 else 0.04))
+
+
 func _draw() -> void:
+	if not room.is_empty():
+		return
 	draw_rect(Rect2(0, 0, W * TS, H * TS), Color("3a342c"))
 	draw_rect(_zone(VAULT), Color("4a4238"))
-	var ex := _zone(EXIT)
+	var ex := exit_rect
 	draw_rect(ex, Color("2b2b30"))
 	draw_rect(Rect2(ex.position + Vector2(18, 70), Vector2(80, 130)), Color("1e1e24")) # the car
 	draw_rect(Rect2(ex.position + Vector2(26, 80), Vector2(64, 34)), Color("5a6e8a"))
@@ -465,7 +614,7 @@ func _draw() -> void:
 	for i in range(WALLS.size(), walls.size()):
 		draw_rect(walls[i], Color("8a6a3a"))
 		draw_rect(walls[i].grow(-4), Color("a07a44"))
-	draw_circle(SAFE * TS, 14.0, Color("6a6a70") if step < 2 else Color("2a2a2a"))
+	draw_circle(safe_pos, 14.0, Color("6a6a70") if step < 2 else Color("2a2a2a"))
 	for l in [Vector2(6, 4), Vector2(20, 4), Vector2(20, 20), Vector2(37, 7)]:
 		draw_circle(l * TS, 90.0, Color(1, 0.85, 0.5, 0.06)) # hanging lamps
 	for g in guards:
