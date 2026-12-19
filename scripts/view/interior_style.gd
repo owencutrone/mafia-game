@@ -382,6 +382,69 @@ static func prop(ci: CanvasItem, kind: String, r: Rect2i, t: float) -> bool:
 			ci.draw_rect(Rect2(R.position + Vector2(R.size.x * 0.3, 12), Vector2(R.size.x * 0.35, 12)), Color("3a4a50"))
 			ci.draw_rect(Rect2(R.position + Vector2(9, 15), Vector2(12, 6)), Color("a8603a"))
 			return true
+		"barrier":
+			ci.draw_rect(Rect2(R.position + Vector2(8, R.size.y - 12), Vector2(R.size.x - 6, 6)), Pal.SHADOW)
+			ci.draw_rect(Rect2(R.position + Vector2(2, 18), Vector2(R.size.x - 4, R.size.y - 27)), Color("5a5a5e"))
+			ci.draw_rect(Rect2(R.position + Vector2(2, 9), Vector2(R.size.x - 4, R.size.y - 27)), Color("9a9a9a"))
+			for i in int(R.size.x / 12.0):
+				if i % 2 == 0:
+					ci.draw_rect(Rect2(R.position.x + 6 + i * 12, R.position.y + 9, 9, 6), Color("e76f51"))
+			return true
+		"sandbags":
+			ci.draw_rect(Rect2(R.position + Vector2(8, R.size.y - 12), Vector2(R.size.x - 6, 6)), Pal.SHADOW)
+			for row in 2:
+				for i in int(R.size.x / 24.0):
+					var o := R.position + Vector2(3 + i * 24 + row * 9, R.size.y - 24 - row * 12)
+					ci.draw_rect(Rect2(o, Vector2(21, 12)), Color("a89460").darkened(0.12 * row))
+					ci.draw_rect(Rect2(o, Vector2(21, 3)), Color("c8b47a"))
+			return true
+		"pokertable":
+			var c := R.get_center() + Vector2(0, 3)
+			ci.draw_circle(c + Vector2(6, 9), R.size.x * 0.46, Pal.SHADOW)
+			Pal.pxc(ci, c + Vector2(0, 6), R.size.x * 0.44, Color("3a2210"))
+			Pal.pxc(ci, c, R.size.x * 0.44, Color("6a3a1c"))
+			Pal.pxc(ci, c, R.size.x * 0.36, Color("2f6b45"))
+			for i in 3:
+				ci.draw_rect(Rect2(c.x - 12 + i * 9, c.y - 3, 6, 6), [Color("e76f51"), Color("f4ead5"), Color("2a6a8a")][i])
+			return true
+		"vault":
+			ci.draw_rect(Rect2(R.position + Vector2(3, 3), R.size - Vector2(6, 6)), Color("3a3a40"))
+			ci.draw_rect(Rect2(R.position + Vector2(9, 9), R.size - Vector2(18, 21)), Color("8a8e94"))
+			ci.draw_rect(Rect2(R.position + Vector2(9, 9), Vector2(R.size.x - 18, 5)), Color("b8bcc2"))
+			var c := R.get_center() + Vector2(0, -3)
+			Pal.pxc(ci, c, 27, Color("5a5e64"))
+			Pal.pxc(ci, c, 21, Color("a0a4aa"))
+			ci.draw_line(c - Vector2(15, 0), c + Vector2(15, 0), Color("3a3a40"), 5)
+			ci.draw_line(c - Vector2(0, 15), c + Vector2(0, 15), Color("3a3a40"), 5)
+			ci.draw_circle(c, 6, Color("e9c46a"))
+			return true
+		"safe":
+			ci.draw_rect(Rect2(cx - 18, by - 6, 36, 5), Pal.SHADOW)
+			ci.draw_rect(Rect2(cx - 18, by - 39, 36, 36), Color("2a2a2e"))
+			ci.draw_rect(Rect2(cx - 15, by - 36, 30, 27), Color("4a4e54"))
+			ci.draw_circle(Vector2(cx, by - 24), 7, Color("e9c46a"))
+			return true
+		"cart":
+			ci.draw_rect(Rect2(R.position + Vector2(8, R.size.y - 12), Vector2(R.size.x - 6, 6)), Pal.SHADOW)
+			ci.draw_rect(Rect2(R.position + Vector2(3, 21), Vector2(R.size.x - 6, R.size.y - 33)), Color("7a7e84"))
+			ci.draw_rect(Rect2(R.position + Vector2(3, 12), Vector2(R.size.x - 6, R.size.y - 33)), Color("c8ccd2"))
+			for i in int(R.size.x / 21.0):
+				ci.draw_rect(Rect2(R.position.x + 9 + i * 21, R.position.y + 15, 15, 6), Color("e9c46a"))
+			ci.draw_circle(R.position + Vector2(9, R.size.y - 9), 4, Color("1c1c20"))
+			ci.draw_circle(R.position + Vector2(R.size.x - 9, R.size.y - 9), 4, Color("1c1c20"))
+			return true
+		"checkpoint":
+			ci.draw_rect(Rect2(R.position + Vector2(8, R.size.y - 12), Vector2(R.size.x - 6, 6)), Pal.SHADOW)
+			ci.draw_rect(Rect2(R.position + Vector2(3, 24), R.size - Vector2(6, 30)), Color("8a8660"))
+			ci.draw_rect(Rect2(R.position + Vector2(3, 6), R.size - Vector2(6, 30)), Color("d8d0a8"))
+			ci.draw_rect(Rect2(R.position + Vector2(9, 15), Vector2(R.size.x - 18, 12)), Color("2a4a5a"))
+			ci.draw_rect(Rect2(R.position + Vector2(0, 3), Vector2(R.size.x, 6)), Color("c1432a"))
+			return true
+		"boomgate":
+			ci.draw_rect(Rect2(R.position.x, by - 15, 18, 15), Color("5a5a5e"))
+			for i in int((R.size.x - 18) / 18.0):
+				ci.draw_rect(Rect2(R.position.x + 18 + i * 18, by - 12, 18, 6), Color("e76f51") if i % 2 == 0 else Color("f4ead5"))
+			return true
 		"bollard":
 			ci.draw_rect(Rect2(cx - 8, by - 5, 16, 4), Pal.SHADOW)
 			ci.draw_rect(Rect2(cx - 6, by - 21, 12, 17), Color("3a3a3a"))

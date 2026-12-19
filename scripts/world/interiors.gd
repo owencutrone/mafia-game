@@ -134,7 +134,48 @@ const ROOMS := {
 			[Rect2i(1, 5, 2, 2), "crates"], [Rect2i(14, 5, 2, 2), "crates"], [Rect2i(5, 3, 1, 1), "lamppost"], [Rect2i(13, 3, 1, 1), "lamppost"]],
 		"people": {}, "extras": [[Vector2i(8, 5), "e9e2cf", "c8946a"], [Vector2i(11, 6), "7a3a22", "a8714a"]],
 	},
+	## Heist locations (Chapter 4). Opened by the heist code via Game.location. Each has a "heist" block with
+	## suggested spawn tiles; cover props are the kinds listed in Interiors.COVER.
+	"harbor_vault": {
+		"name": "The Harbor Vault", "place": "docks", "size": Vector2i(24, 13), "exit": Vector2i(12, 12),
+		"spawn": Vector2i(12, 11), "floor": "7a7466", "checker": false, "kind": "concrete", "wall": "5a5040", "clutter": 30,
+		"wall_props": [[3, "vent"], [6, "sign"], [10, "pipes"], [15, "board"], [19, "vent"]],
+		"lights": [[Vector2i(5, 5), 5, "ffd070"], [Vector2i(12, 4), 5, "ffd070"], [Vector2i(19, 5), 5, "ffd070"], [Vector2i(12, 9), 4, "ffd070"]],
+		"furniture": [[Rect2i(10, 1, 4, 2), "vault"], [Rect2i(8, 1, 1, 1), "safe"], [Rect2i(15, 1, 1, 1), "safe"],
+			[Rect2i(2, 3, 3, 2), "crates"], [Rect2i(19, 3, 3, 2), "crates"], [Rect2i(6, 6, 2, 1), "crates"], [Rect2i(16, 6, 2, 1), "crates"],
+			[Rect2i(10, 6, 4, 1), "conveyor"], [Rect2i(2, 8, 3, 2), "crates"], [Rect2i(19, 8, 3, 2), "crates"],
+			[Rect2i(7, 9, 2, 1), "barrier"], [Rect2i(15, 9, 2, 1), "barrier"], [Rect2i(4, 11, 1, 1), "machine"]],
+		"people": {}, "extras": [],
+		"heist": {"player": [Vector2i(12, 11)], "crew": [Vector2i(11, 11), Vector2i(13, 11), Vector2i(10, 10)], "enemies": [Vector2i(6, 4), Vector2i(17, 4), Vector2i(12, 5), Vector2i(21, 7)], "loot": Vector2i(12, 3)},
+	},
+	"midnight_menu": {
+		"name": "The Midnight Menu", "place": "karaoke", "size": Vector2i(20, 12), "exit": Vector2i(10, 11),
+		"spawn": Vector2i(10, 10), "floor": "5a2a3a", "checker": false, "kind": "carpet", "wall": "3a1a2a", "tint": "20081a",
+		"wall_props": [[3, "sconce"], [6, "poster"], [9, "sconce"], [12, "sign"], [16, "sconce"]],
+		"lights": [[Vector2i(5, 4), 4, "ffb870"], [Vector2i(10, 5), 5, "ffb870"], [Vector2i(15, 4), 4, "ffb870"], [Vector2i(10, 1), 4, "ff80a0"]],
+		"furniture": [[Rect2i(1, 1, 6, 1), "bar"], [Rect2i(13, 1, 6, 1), "bar"], [Rect2i(8, 1, 4, 2), "vault"],
+			[Rect2i(3, 4, 2, 2), "pokertable"], [Rect2i(9, 4, 2, 2), "pokertable"], [Rect2i(15, 4, 2, 2), "pokertable"],
+			[Rect2i(3, 8, 2, 2), "pokertable"], [Rect2i(15, 8, 2, 2), "pokertable"], [Rect2i(7, 7, 3, 1), "cart"], [Rect2i(11, 8, 3, 1), "cart"],
+			[Rect2i(1, 6, 1, 3), "booth"], [Rect2i(18, 6, 1, 3), "booth"]],
+		"people": {}, "extras": [],
+		"heist": {"player": [Vector2i(10, 10)], "crew": [Vector2i(9, 10), Vector2i(11, 10)], "enemies": [Vector2i(5, 3), Vector2i(10, 3), Vector2i(16, 3), Vector2i(10, 6)], "loot": Vector2i(10, 3)},
+	},
+	"border_crossing": {
+		"name": "The Border Crossing", "place": "produce", "size": Vector2i(26, 12), "exit": Vector2i(13, 11),
+		"spawn": Vector2i(13, 10), "floor": "4a4640", "checker": false, "outdoor": true, "kind": "asphalt", "edge": "fence", "edge_color": "6a6a6a", "clutter": 24,
+		"lights": [[Vector2i(6, 3), 5, "ffe8a0"], [Vector2i(13, 3), 5, "ffe8a0"], [Vector2i(20, 3), 5, "ffe8a0"], [Vector2i(13, 8), 4, "ffe8a0"]],
+		"decor": [[Rect2i(1, 5, 24, 2), "road"]],
+		"furniture": [[Rect2i(11, 2, 2, 2), "checkpoint"], [Rect2i(13, 4, 4, 1), "boomgate"], [Rect2i(3, 2, 3, 1), "barrier"], [Rect2i(19, 2, 3, 1), "barrier"],
+			[Rect2i(2, 3, 2, 1), "sandbags"], [Rect2i(22, 3, 2, 1), "sandbags"], [Rect2i(6, 4, 4, 2), "truck"], [Rect2i(17, 7, 4, 2), "truck"],
+			[Rect2i(4, 8, 2, 2), "car"], [Rect2i(9, 8, 2, 2), "car"], [Rect2i(22, 8, 2, 2), "car"], [Rect2i(2, 6, 2, 1), "barrier"],
+			[Rect2i(6, 2, 1, 1), "lamppost"], [Rect2i(20, 1, 1, 1), "lamppost"]],
+		"people": {}, "extras": [],
+		"heist": {"player": [Vector2i(13, 10)], "crew": [Vector2i(12, 10), Vector2i(14, 10)], "enemies": [Vector2i(8, 3), Vector2i(15, 3), Vector2i(19, 6), Vector2i(12, 6)], "loot": Vector2i(7, 7)},
+	},
 }
+
+## Kinds a character can crouch behind in a gunfight (waist-high or bigger).
+const COVER := ["crates", "barrier", "sandbags", "pokertable", "table", "car", "truck", "container", "couch", "booth", "bar", "dumpster", "long_table", "cart", "wreck", "machine", "shelf", "counter"]
 
 const KINDS := {
 	"sink": ["9fb6c0", 10], "counter": ["d4a24c", 10], "stove": ["5a5a5e", 12], "table": ["d4a24c", 8],
@@ -142,5 +183,7 @@ const KINDS := {
 	"bar": ["7a4a2a", 14], "booth": ["a8322a", 10], "stage": ["5a3a5a", 4], "speaker": ["2a2a2e", 22],
 	"couch": ["8a2a5a", 8], "jukebox": ["e9c46a", 24], "dumpster": ["3f6f4a", 16], "barrels": ["8a5a30", 14], "fence": ["6b5a45", 20], "conveyor": ["55555c", 8], "machine": ["7a8a8a", 20], "workbench": ["8a6a3a", 12],
 	"tree": ["2f6b2e", 10], "bench": ["a8774a", 10], "lamppost": ["2a2a2e", 10], "trash": ["6a6e72", 10], "hedge": ["2f6b2e", 10], "fountain": ["8a8a84", 10],
-	"container": ["a8432a", 10], "car": ["2a6a8a", 10], "wreck": ["6a4a3a", 10], "bollard": ["3a3a3a", 10], "long_table": ["8a5a30", 10], "shrine": ["3b2417", 12],
+	"container": ["a8432a", 10], "car": ["2a6a8a", 10], "wreck": ["6a4a3a", 10], "bollard": ["3a3a3a", 10],
+	"barrier": ["9a9a9a", 10], "sandbags": ["a89460", 10], "pokertable": ["2f6b45", 10], "vault": ["8a8e94", 10], "safe": ["4a4e54", 10], "cart": ["c8ccd2", 10],
+	"checkpoint": ["d8d0a8", 10], "boomgate": ["e76f51", 10], "safe_room": ["3a3a40", 14], "long_table": ["8a5a30", 10], "shrine": ["3b2417", 12],
 }
