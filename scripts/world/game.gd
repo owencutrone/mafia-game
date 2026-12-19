@@ -186,7 +186,14 @@ func wait_until(h: float) -> void:
 	facts.wait_to = h
 
 
+var _tod := ""
+
 func _process(delta: float) -> void:
+	var h := hour()
+	var tod := "night" if Clock.is_dark(h) else ("dawn" if h >= 4.0 and h < 8.0 else "day")
+	if tod != _tod:
+		_tod = tod
+		Audio.set_time_of_day(tod) # night ambience (scripts/audio.gd)
 	if facts.has("go_heist") and get_tree().current_scene != null and not get_tree().current_scene.get_tree().paused:
 		var talking := get_tree().current_scene.find_children("*", "DialogueBox", true, false).any(func(n): return n.visible)
 		if not talking:

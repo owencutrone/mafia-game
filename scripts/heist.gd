@@ -37,6 +37,7 @@ var reinf_at: Array = []
 var fx := CombatFx.new()
 var actors: Node2D
 var _t := 0.0
+var _music := -1.0
 var player := {}
 var crew: Array = [] # [{id, name, pos, hp, down, bleed, state}]
 var guards: Array = []
@@ -94,6 +95,7 @@ func _ready() -> void:
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	layer.add_child(banner)
 	_flash("%s\nWASD move, mouse aim, click to shoot" % title)
+	Audio.heist_start()
 
 
 func _tc(t: Vector2i) -> Vector2:
@@ -229,6 +231,10 @@ func _process(delta: float) -> void:
 	_crew_ai(delta)
 	_guards(delta)
 	_objective(delta)
+	var level := 2.0 if alarm_on else (1.0 if guards.any(func(g): return g.alert and not g.dead) else 0.0)
+	if level != _music:
+		_music = level
+		Audio.set_heist_intensity(level)
 	for t in tracers:
 		t.t -= delta
 	tracers = tracers.filter(func(t): return t.t > 0.0)
@@ -333,8 +339,7 @@ func shoot(at: Vector2) -> void:
 	player.face = dir
 	trauma = minf(1.0, trauma + 0.25)
 	_noise(player.pos, 520.0)
-	if Audio.has_method("gunshot"):
-		Audio.call("gunshot", "pistol")
+	Audio.gunshot("pistol")
 	if hit >= 0:
 		_hurt_guard(hit)
 
@@ -348,6 +353,7 @@ func _hurt_guard(i: int) -> void:
 	g.seen = player.pos
 	if g.hp <= 0:
 		g.dead = true
+		Audio.body_fall()
 
 
 func _noise(p: Vector2, radius: float) -> void:
@@ -412,6 +418,7 @@ func _crew_ai(delta: float) -> void:
 					var hitp: bool = rng.randf() < 0.45
 					tracers.append({"a": c.pos, "b": g.pos if hitp else g.pos + Vector2(rng.randf_range(-30, 30), rng.randf_range(-30, 30)), "t": 0.08, "col": Color(1, 0.9, 0.5)})
 					c.shot_t = 0.0
+					Audio.gunshot("pistol")
 					c.face = (g.pos - c.pos).normalized()
 					if hitp:
 						g.hp -= 1
@@ -446,6 +453,7 @@ func _guards(delta: float) -> void:
 			if g.cd <= 0.0:
 				g.cd = rng.randf_range(0.8, 1.3)
 				g.shot_t = 0.0
+				Audio.gunshot("revolver")
 				var hitp: bool = rng.randf() < 0.4
 				tracers.append({"a": g.pos, "b": tg.pos if hitp else tg.pos + Vector2(rng.randf_range(-40, 40), rng.randf_range(-40, 40)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
 				if hitp:
@@ -465,8 +473,7 @@ func _guards(delta: float) -> void:
 	if alarm >= 100.0 and not alarm_on:
 		alarm_on = true
 		_flash("ALARM! More guards coming through the back.")
-		if Audio.has_method("alarm_start"):
-			Audio.call("alarm_start")
+		Audio.alarm_start()
 		for k in 3:
 			var at: Vector2 = reinf_at[k % reinf_at.size()] + Vector2(0, k * 20)
 			guards.append(_guard(at, at, true))
@@ -476,8 +483,7 @@ func _hit(t: Dictionary) -> void:
 	t.hp -= 1
 	t.hit_t = 0.0
 	fx.add_blood(t.pos, Vector2.DOWN, 3)
-	if Audio.has_method("hit"):
-		Audio.call("hit")
+	Audio.hit()
 	if t == player:
 		trauma = 1.0
 	if t.hp <= 0:
@@ -526,6 +532,8 @@ func _end(ok: bool, why: String) -> void:
 				st = "hurt"
 		cr[c.id] = st
 	result = {"ok": ok, "alarm": alarm_on, "crew": cr}
+	Audio.alarm_stop()
+	Audio.heist_end()
 	var msg: String = Game.heist_done(result)
 	banner.modulate.a = 1.0
 	banner.text = (why + "\n" if why != "" else "") + msg
