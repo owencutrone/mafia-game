@@ -53,6 +53,14 @@ static func snapshot(city: City) -> Dictionary:
 			control[owner] = 70
 		info[k] = {"key": k, "name": d.name, "owner": owner, "control": control, "heat": 10 if owner == "" else 0,
 			"knowledge": 0, "disputes": []}
+	# Part 2: real turf ownership and hold from Turf (scripts/world/turf.gd) replace the defaults
+	if Game.facts.has("biz"):
+		var ts: Dictionary = Turf.state(Game.facts.biz).get("districts", {})
+		for k in ts:
+			if info.has(k):
+				var o: String = ts[k].get("owner", "")
+				info[k].owner = o
+				info[k].control = {o: int(ts[k].get("hold", 60))} if o != "" else {}
 	# neighbors' gangs bleed into the border districts a little, so rival borders become contested
 	for k in nb:
 		for n in nb[k]:
@@ -102,8 +110,12 @@ static func snapshot(city: City) -> Dictionary:
 
 
 static func gang_color(g: String) -> Color:
+	if g == "you":
+		return Color("f4ead5")
 	return Color(Game.FACTIONS[g].color) if Game.FACTIONS.has(g) else Color("8a8a8a")
 
 
 static func gang_name(g: String) -> String:
+	if g == "you":
+		return "You"
 	return Game.FACTIONS[g].name if Game.FACTIONS.has(g) else g.capitalize()
