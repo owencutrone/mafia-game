@@ -10,7 +10,24 @@ signal text_received # a text was queued in pending_texts: the phone UI shows it
 signal text_replied(id: String, key: String) # the player picked a reply option
 
 const SAVE_PATH := "user://save.json"
-const RANKS := [[0, "Runner"], [25, "Associate"], [60, "Soldier"], [120, "Capo"], [250, "Underboss"], [500, "Boss"]]
+## Rank ladder. Index 0-3 are earned with respect; 4 (right hand) and 5 (boss) are seats, not promotions.
+## Names follow each gang's culture. Gangs not listed use "default".
+const RANK_NAMES := {
+	"romano": ["Errand Boy", "Associate", "Soldier", "Capo", "Underboss", "Don"],
+	"kim": ["Runner", "Sikgu", "Enforcer", "Captain", "Underboss", "Hoejang"],
+	"hernandez": ["Halcon", "Soldado", "Encargado", "Jefe de Plaza", "Lugarteniente", "Patron"],
+	"default": ["Runner", "Member", "Muscle", "Lieutenant", "Right Hand", "Boss"],
+}
+const RANK_RESPECT := [0, 30, 80, 160] # respect to reach player ranks 0..3
+## What each player rank unlocks (shown on promotion).
+const RANK_PERKS := ["", "Bosses trust you with better-paying runs.", "You get one guy of your own to send on jobs.", "A second guy, and you can name a right-hand."]
+## Where known people sit in their gang (index into RANK_NAMES). People not listed are outside the ladder.
+const RANK_OF := {
+	"sal": 5, "tony": 4, "paulie": 2, "vince": 1,
+	"dooho": 5, "han": 4, "joon": 1,
+	"gabriel": 5, "mateo": 4, "ernesto": 1,
+	"rosa": 5, "walter": 5, "tal": 5,
+}
 
 ## The 7 gangs. playable ones (Romano, Kim, Hernandez) appear at New Game; ready = intro is built.
 ## The rest live in the world as rivals and side characters (Ocampo is never playable).
@@ -181,19 +198,44 @@ func person_name(id: String) -> String:
 	return PEOPLE[id].name
 
 
+func rank_index() -> int:
+	var i := 0
+	for k in RANK_RESPECT.size():
+		if respect >= RANK_RESPECT[k]:
+			i = k
+	return i
+
+
+static func rank_title(g: String, idx: int) -> String:
+	var names: Array = RANK_NAMES.get(g, RANK_NAMES.default)
+	return names[clampi(idx, 0, names.size() - 1)]
+
+
 func rank() -> String:
-	var r: String = RANKS[0][1]
-	for pair in RANKS:
-		if respect >= pair[0]:
-			r = pair[1]
-	return r
+	return rank_title(gang, rank_index())
 
 
 func next_rank() -> Array: # [respect needed, name] or [] at the top
-	for pair in RANKS:
-		if respect < pair[0]:
-			return pair
-	return []
+	var i := rank_index() + 1
+	if i >= RANK_RESPECT.size():
+		return []
+	return [RANK_RESPECT[i], rank_title(gang, i)]
+
+
+static func rank_of(id: String) -> int: # -1 = not in a gang's ladder
+	return RANK_OF.get(id, -1)
+
+
+## A gang's ladder for the cork board, top first: [{id, rank, title}]. The player ("you") is in their own gang.
+func hierarchy(g: String) -> Array:
+	var out := []
+	for id in RANK_OF:
+		if PEOPLE[id].faction == g:
+			out.append({"id": id, "rank": RANK_OF[id], "title": rank_title(g, RANK_OF[id])})
+	if g == gang:
+		out.append({"id": "you", "rank": rank_index(), "title": rank()})
+	out.sort_custom(func(a, b): return a.rank > b.rank)
+	return out
 
 
 static func feeling(v: int) -> String:
@@ -250,12 +292,11 @@ func _envelope(title: String, net: int, boss := "sal") -> void:
 
 
 func _gain(cash: int, resp: int, label := "") -> void:
-	var old := rank()
+	var old := rank_index()
 	_cash(cash, label if label != "" else "Odd money")
 	respect = maxi(0, respect + resp)
-	if rank() != old and resp > 0:
-		news.emit("Promoted: you are now a %s." % rank())
-		remember("Rose to %s." % rank())
+	if rank_index() > old:
+		_promoted(rank_index())
 	if cash > 0:
 		Audio.cash()
 	elif resp > 0:
@@ -389,6 +430,26 @@ func talk(id: String, choice := "") -> Dictionary:
 
 
 ## Your own boss once you're in (Kim or Hernandez): report back, then free runs.
+func _promoted_catchup() -> void: # already high enough when story 12 lands
+	if rank_index() >= 2:
+		_promoted(rank_index())
+
+
+func _promoted(idx: int) -> void:
+	news.emit("Promoted: you are now %s. %s" % [rank(), RANK_PERKS[idx]])
+	remember("Rose to %s." % rank())
+	if gang != "romano" or story < 12 or idx < 2:
+		return # only the Romano crew is built so far
+	if crew == null:
+		crew = Crew.new()
+	if idx >= 2 and not crew.members.has("vince"):
+		crew.hire_known("vince")
+		news.emit("Vince answers to you now. Talk to Tony at Pier 9 to send him on jobs.")
+	if idx >= 3 and not crew.members.has("paulie"):
+		crew.hire_known("paulie")
+		news.emit("Paulie joins your boys. Pick a right-hand once someone earns it.")
+
+
 func _own_boss(r: Dictionary, c: String, id: String) -> void:
 	if story == 2:
 		story = 12
@@ -538,12 +599,9 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			var aside := "\n\nAnd Gino says you gave him a week. Soft. But people remember soft." if facts.has("gino_spared") else ""
 			r.text = "Gabriel Hernandez. Over a gambling debt. I sent that man a ham at Christmas! A whole ham!\n\nYou did good, kid. From today you're one of us. Soon you'll have boys of your own, God help them. (+20 respect)" + aside
 			_set_job("Free runs", "Ask Sal at Pier 9 for more work, or explore the city and meet people. (End of the story so far: more coming soon.)", "docks", "sal")
-			crew = Crew.new()
-			for id in ["tony", "paulie", "vince"]:
-				crew.hire_known(id)
-			crew.set_right_hand("tony")
-			r.text += "\n\nAnd kid: Vince and Paulie answer to you now. Tone too, when you need him, but bring him back. Talk to Tone about crew work."
-			news.emit("Chapter two: you have a crew. Talk to Tony at Pier 9 to send them on jobs.")
+			r.text += "\n\nBut don't get a big head. You're an %s. Do runs, earn respect. Make %s and I'll give you somebody to boss around." % [rank(), rank_title(gang, 2)]
+			news.emit("Chapter two: earn respect with runs to climb the ranks. Crew comes at %s." % rank_title(gang, 2))
+			_promoted_catchup()
 		_:
 			_boss_work(r, c, "sal")
 
@@ -607,7 +665,7 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 		r.options = [["Got a crew job?", "job"], ["Train someone (one day)", "train"]]
 		for id in crew.alive_ids():
 			var m: Dictionary = crew.members[id]
-			if id != crew.right_hand and m.jobs_done >= 3 and m.skill >= Crew.RIGHT_HAND_MIN_SKILL:
+			if rank_index() >= 3 and id != crew.right_hand and m.jobs_done >= 3 and m.skill >= Crew.RIGHT_HAND_MIN_SKILL:
 				r.options.append(["Make %s your right-hand" % _short(id), "rh:" + id])
 		r.options.append(["That's all, Tone.", "bye"])
 	elif c == "job" or c == "other":
