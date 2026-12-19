@@ -141,10 +141,12 @@ func _process(delta: float) -> void:
 	if _bark_t <= 0.0 and not _busy():
 		_bark_t = randf_range(18.0, 30.0)
 		_street_bark()
+	_wasd_drive()
+	cam.set("follow_pos", view.player_pos)
 	if path.is_empty():
 		return
 	var target: Vector2 = view.tile_center(path[0])
-	var spd := SPEED * (1.0 if Game.vehicle == "" else 2.2) * (1.4 if Game.ultimate == "wheelman" else 1.0) # driving beats walking
+	var spd := SPEED * _vehicle_mult() * (1.4 if Game.ultimate == "wheelman" else 1.0)
 	if target != view.player_pos:
 		view.player_dir = (target - view.player_pos).normalized()
 	view.player_pos = view.player_pos.move_toward(target, spd * 48.0 * delta)
@@ -154,6 +156,41 @@ func _process(delta: float) -> void:
 		if path.is_empty():
 			_arrive()
 
+
+
+## Lent starter cars (Nonna's pizza car, Han's van, Mateo's truck) crawl, so bought cars feel like upgrades.
+const LENT_CARS := ["pizza_car", "delivery_van", "produce_truck"]
+
+func _vehicle_mult() -> float:
+	if Game.vehicle == "":
+		return 1.0
+	return 0.3 if Game.vehicle in LENT_CARS else 2.2
+
+
+## WASD drives one road tile at a time; it cancels a click route at the next tile.
+func _wasd_drive() -> void:
+	if _busy():
+		return
+	var d := Vector2i.ZERO
+	if Input.is_physical_key_pressed(KEY_A): d = Vector2i.LEFT
+	elif Input.is_physical_key_pressed(KEY_D): d = Vector2i.RIGHT
+	elif Input.is_physical_key_pressed(KEY_W): d = Vector2i.UP
+	elif Input.is_physical_key_pressed(KEY_S): d = Vector2i.DOWN
+	if d == Vector2i.ZERO:
+		return
+	_menu.visible = false
+	cam.set("follow", true)
+	if path.size() > 1:
+		path = [path[0]] # finish the current tile, then obey the keys
+		arrive_action = ""
+	if not path.is_empty():
+		return
+	var cur: Vector2i = view.tile_at(view.player_pos)
+	var nxt: Vector2i = cur + d
+	if city.is_road(nxt):
+		arrive_action = ""
+		view.player_dir = Vector2(d)
+		path = [nxt]
 
 
 func _unhandled_input(event: InputEvent) -> void:
