@@ -3,6 +3,7 @@ extends Node
 ## No drawing here. Scenes ask Game.talk() for dialogue, passing the player's pick back in.
 ## Gangs, cast and jobs follow /mnt/project-files/design/mafia/gangs-and-jobs.md (writer thread).
 
+signal payout(title: String, lines: Array) # envelope: [[label, amount, kind], ...]
 signal changed # money, respect, job, people or gangs moved: refresh the HUD
 signal news(text: String) # something happened that the player should hear about
 signal text_received # a text was queued in pending_texts: the phone UI shows it
@@ -102,6 +103,7 @@ var ultimate := "" # the player's locked Ultimate id
 var crew: Crew = null # your own boys, from chapter two
 var content := {} # writer's JSON in res://content/
 var money := 20
+var ledger: Array = [] # newest last: {day, label, amount}
 var respect := 0
 var day := 1
 var story := 0
@@ -137,6 +139,7 @@ func new_game(start_gang := "romano", ult := "") -> void:
 	vehicle = ""
 	owns_gang = false
 	money = 20
+	ledger = []
 	respect = 0
 	day = 1
 	story = 0
@@ -222,9 +225,33 @@ func _set_job(title: String, text: String, place: String, person: String, extra 
 	changed.emit()
 
 
-func _gain(cash: int, resp: int) -> void:
+## Every dollar that moves goes through here so the ledger can name it.
+func _cash(amount: int, label: String) -> void:
+	if amount == 0:
+		return
+	var spent := amount if amount > 0 else maxi(amount, -money)
+	money += spent
+	ledger.append({"day": day, "label": label, "amount": spent})
+	if ledger.size() > 60:
+		ledger.pop_front()
+
+
+## Payout envelope: the job's gross, the family's cut going up the ladder, and what you keep.
+## `net` is what you take home; for a grunt the gross is higher and the boss skims 20%.
+func _envelope(title: String, net: int, boss := "sal") -> void:
+	var lines: Array = []
+	if owns_gang:
+		lines = [["The take", net, "base"]]
+	else:
+		var gross := int(round(net / 0.8))
+		lines = [["The take", gross, "base"], ["%s's cut (20%%)" % person_name(boss), -(gross - net), "cut"]]
+	lines.append(["Yours", net, "total"])
+	payout.emit(title, lines)
+
+
+func _gain(cash: int, resp: int, label := "") -> void:
 	var old := rank()
-	money += cash
+	_cash(cash, label if label != "" else "Odd money")
 	respect = maxi(0, respect + resp)
 	if rank() != old and resp > 0:
 		news.emit("Promoted: you are now a %s." % rank())
@@ -287,7 +314,7 @@ func _talk_stranger(r: Dictionary, c: String, _first: bool) -> void:
 	if ch[1] < 0 and money < -ch[1]:
 		r.text = "You pat your pockets. Nothing. They look at you with pity, which is worse."
 		return
-	_gain(ch[1], ch[2])
+	_gain(ch[1], ch[2], e[1] + ": " + ch[0])
 	r.text = ch[3]
 	remember("On the street: " + e[1].to_lower() + ".")
 
@@ -334,7 +361,8 @@ func talk(id: String, choice := "") -> Dictionary:
 			r.options = [["Hand over %s" % job.item, "deliver_run"]]
 		else:
 			var pay: int = job.pay
-			_gain(pay, 3)
+			_gain(pay, 3, "Delivery: %s to %s" % [job.item, person_name(id)])
+			_envelope(job.title, pay, job.get("boss", "sal"))
 			_rel(id, 3)
 			var f: String = PEOPLE[id].faction
 			if f != "" and f != gang:
@@ -607,18 +635,19 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 		if res.has("moment"):
 			extra = "\n(%s's Ultimate kicked in: %s.)" % [nm, Crew.ULTIMATES[res.moment].name]
 		if me and rng.randf() < cj.danger * (0.03 if ultimate == "iron_nerve" else 0.06):
-			money = maxi(0, money - 15)
+			_cash(-15, "Doctor, after the beating")
 			day += 1
 			extra += "\nYou took a beating yourself. A day in bed and $15 for the doctor."
 		match res.result:
 			"success":
-				_gain(cj.pay, 3)
+				_gain(cj.pay, 3, cj.title)
+				_envelope(cj.title, cj.pay)
 				_rel(id, 5)
 				r.text = "%s came back with the money and a story he'll tell for a month. (+$%d, +3 respect)" % [nm, cj.pay]
 				remember("%s pulled off: %s." % [nm, cj.title])
 				Chatter.note(self, "big_win", id)
 			"partial":
-				_gain(cj.pay / 2, 1)
+				_gain(cj.pay / 2, 1, cj.title + " (half)")
 				r.text = "%s got it done, mostly. He's banged up and out for a couple of days. (+$%d)" % [nm, cj.pay / 2]
 				remember("%s came back hurt from: %s." % [nm, cj.title])
 			"fail":
@@ -650,7 +679,7 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 		facts["letter_" + id] = kind
 		Audio.letter_seal()
 		if kind == "pay" and owns_gang: # it's your outfit: your money
-			money = maxi(0, money - 100)
+			_cash(-100, "Money home to %s" % FAMILY.get(id, "the family").get_slice(",", 0))
 		var tmpl: Dictionary = content.get("scenes", {}).get("letter_home", {}).get("options", {}).get(kind, {})
 		var t: String = tmpl.get("text", "You write the letter and seal it.")
 		t = t.replace("{name}", _short(id)).replace("{family}", FAMILY.get(id, "family").get_slice(",", 0)).replace("$1,000", "$100")

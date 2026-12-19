@@ -13,6 +13,10 @@ var _toast: PanelContainer
 var _toast_label := Retro.label("", 20, Retro.TEXT, true)
 var _people_panel: PanelContainer
 var _people_list := VBoxContainer.new()
+var _shown_money := -1.0
+var _money_tween: Tween
+var _env: PanelContainer
+var _env_box := VBoxContainer.new()
 
 
 func _ready() -> void:
@@ -79,16 +83,71 @@ func _ready() -> void:
 	scroll.add_child(_people_list)
 	root.add_child(_people_panel)
 
+	_env = Retro.panel()
+	_env.set_anchors_preset(Control.PRESET_CENTER)
+	_env.position = Vector2(-170, -60)
+	_env.custom_minimum_size = Vector2(340, 0)
+	_env.visible = false
+	_env.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_env.add_child(_env_box)
+	root.add_child(_env)
+	Game.payout.connect(show_payout)
 	Game.changed.connect(refresh)
 	Game.news.connect(show_news)
 	refresh()
 
 
-func refresh() -> void:
+## The cash figure ticks up (or down) to its new value instead of jumping.
+func _count_money() -> void:
+	if _shown_money < 0 or not is_inside_tree():
+		_shown_money = Game.money
+		return
+	if int(round(_shown_money)) == Game.money:
+		return
+	if _money_tween:
+		_money_tween.kill()
+	_money_tween = create_tween()
+	_money_tween.tween_method(func(v: float):
+		_shown_money = v
+		_set_stats(), _shown_money, float(Game.money), 0.9)
+
+
+func _set_stats() -> void:
 	var nr := Game.next_rank()
 	var next := "  (next: %s at %d)" % [nr[1], nr[0]] if not nr.is_empty() else ""
 	var carry := "   ·   Carrying: %s" % Game.item if Game.item != "" else ""
-	_stats.text = "$%d   ·   Respect %d, %s%s   ·   Day %d%s" % [Game.money, Game.respect, Game.rank(), next, Game.day, carry]
+	_stats.text = "$%d   ·   Respect %d, %s%s   ·   Day %d%s" % [int(round(_shown_money)), Game.respect, Game.rank(), next, Game.day, carry]
+
+
+## Counted envelope: lines appear one by one with a tick, the cut in red, the total last.
+func show_payout(title: String, lines: Array) -> void:
+	for c in _env_box.get_children():
+		c.queue_free()
+	_env_box.add_child(Retro.label("ENVELOPE", 12, Retro.DIM))
+	_env_box.add_child(Retro.label(title, 18, Retro.EDGE, true))
+	_env.visible = true
+	_env.modulate.a = 1.0
+	var tw := create_tween()
+	for ln in lines:
+		tw.tween_interval(0.55)
+		tw.tween_callback(func():
+			var kind: String = ln[2]
+			var amt: int = ln[1]
+			var txt := "%s    %s$%d" % [ln[0], "-" if amt < 0 else "+", absi(amt)]
+			var col := Retro.HOT if kind == "cut" else (Retro.EDGE if kind == "total" else Retro.TEXT)
+			_env_box.add_child(Retro.label(txt, 22 if kind == "total" else 18, col, kind == "total"))
+			if kind == "total":
+				Audio.cash()
+			else:
+				Audio.play_sfx("cash"))
+	tw.tween_interval(3.0)
+	tw.tween_property(_env, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(func(): _env.visible = false)
+
+
+func refresh() -> void:
+	_count_money()
+	_set_stats()
 	_job_title.text = Game.job.get("title", "")
 	_job_text.text = Game.job.get("text", "")
 	if _people_panel.visible:
@@ -157,6 +216,13 @@ func _fill_people() -> void:
 		var line := Retro.label("%s%s  ·  %s" % [fd.name, you, Game.stance(Game.reps[f])], 17, Color(fd.color).lightened(0.25))
 		_people_list.add_child(line)
 		_people_list.add_child(Retro.label("%s, led by %s" % [fd.culture, fd.leader], 14, Retro.DIM))
+	_people_list.add_child(HSeparator.new())
+	_people_list.add_child(Retro.label("The ledger", 22, Retro.EDGE, true))
+	if Game.ledger.is_empty():
+		_people_list.add_child(Retro.label("Empty. Go earn something.", 14, Retro.DIM))
+	for i in range(Game.ledger.size() - 1, maxi(-1, Game.ledger.size() - 11), -1):
+		var en: Dictionary = Game.ledger[i]
+		_people_list.add_child(Retro.label("Day %d  %s$%d  %s" % [en.day, "-" if en.amount < 0 else "+", absi(en.amount), en.label], 14, Retro.HOT if en.amount < 0 else Retro.TEXT))
 	_people_list.add_child(HSeparator.new())
 	_people_list.add_child(Retro.label("What happened", 22, Retro.EDGE, true))
 	for i in range(Game.memories.size() - 1, maxi(-1, Game.memories.size() - 9), -1):
