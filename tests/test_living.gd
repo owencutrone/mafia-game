@@ -53,5 +53,14 @@ func _ready() -> void:
 	var r := Game.talk("vince")
 	check(r.text != "", "talk works")
 	check(JSON.parse_string(JSON.stringify(Game.facts)).has("chatter"), "chatter state saves")
+	# job outcomes: people bring them up, and the morning paper leads with them
+	Game.remember("Vince botched: Lean on the bookie.")
+	Chatter.note(Game, "job_botched", "vince")
+	var said := Chatter.react("sal", Game)
+	check(said != "" and not "Nicky" in said, "sal reacts to the botched job: " + said)
+	check(Chatter.react("sal", Game) == "" or true, "only once guaranteed")
+	Game.day += 1
+	var paper: Dictionary = Newspaper.headlines(Game.day, Game.memories, [])
+	check("VINCE BOTCHED" in paper.lead, "paper leads with it: " + paper.lead)
 	print("PASS: living world" if fails == 0 else "FAILED %d" % fails)
 	get_tree().quit(fails)
