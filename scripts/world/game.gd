@@ -26,6 +26,7 @@ const RANK_OF := {
 	"sal": 5, "tony": 4, "paulie": 2, "vince": 1,
 	"dooho": 5, "han": 4, "joon": 1,
 	"gabriel": 5, "mateo": 4, "ernesto": 1,
+	"minjun": 3, "sujin": 2, "danny": 1, "carmen": 3, "hector": 2, "lalo": 1,
 	"rosa": 5, "walter": 5, "tal": 5,
 }
 
@@ -68,6 +69,12 @@ const PEOPLE := {
 	"joon": {"name": "Joon", "role": "Bartender at the Lucky Star. Sings, badly.", "faction": "kim", "suit": "e9e2cf", "skin": "eccaa4", "hat": false},
 	"mateo": {"name": "Mateo Hernandez", "role": "Gabriel Hernandez's nephew", "faction": "hernandez", "suit": "c9a86a", "skin": "b07a50", "hat": true},
 	"ernesto": {"name": "Ernesto Ruiz", "role": "Runs El Farolito Taqueria", "faction": "hernandez", "suit": "f1ede4", "skin": "a8714a", "hat": false},
+	"minjun": {"name": "Choi Minjun", "role": "Kim veteran. Says only what is needed.", "faction": "kim", "suit": "3a3f47", "skin": "eccaa4", "hat": false},
+	"sujin": {"name": "Lee Sujin", "role": "Kim grunt. Nobody remembers her face.", "faction": "kim", "suit": "8a8f98", "skin": "eccaa4", "hat": false},
+	"danny": {"name": "Danny Yoon", "role": "Kim grunt. Talks fast, scares easily.", "faction": "kim", "suit": "4a5a3a", "skin": "eccaa4", "hat": false},
+	"hector": {"name": "Hector Morales", "role": "Hernandez driver. Never lost, he says.", "faction": "hernandez", "suit": "9a8f6a", "skin": "b07a50", "hat": true},
+	"carmen": {"name": "Carmen Reyes", "role": "Hernandez veteran. Patches up everyone.", "faction": "hernandez", "suit": "2f6a4f", "skin": "a8714a", "hat": false},
+	"lalo": {"name": "Lalo Ortega", "role": "Hernandez grunt. Huge, gentle, sorry.", "faction": "hernandez", "suit": "f1ede4", "skin": "b07a50", "hat": false},
 	"stranger": {"name": "Someone on the street", "role": "You've never met them. You might again.", "faction": "", "suit": "6b5a45", "skin": "d9a77e", "hat": true},
 	"tal": {"name": "Tal Pastel", "role": "Head of the Pastel Bratva", "faction": "pastel", "suit": "4a5a3a", "skin": "f0c8a8", "hat": false},
 	"gabriel": {"name": "Gabriel Hernandez", "role": "Head of the Hernandez Cartel", "faction": "hernandez", "suit": "7a3a22", "skin": "a8714a", "hat": false},
@@ -91,7 +98,17 @@ const CREW_JOBS := [
 	{"title": "Pick up a package out in the Boonies", "danger": 6, "tags": ["driving"], "pay": 90, "comic": "Earl Dixon's dog Biscuit escorts the car off the property. Slowly."},
 	{"title": "Lean on a Hernandez debtor", "danger": 7, "tags": ["fight"], "pay": 120, "comic": "He owes everybody. The last three collectors are still in the hospital."},
 ]
-const FAMILY := {"vince": "Mrs. Ricci, his mother", "paulie": "Carla, his sister", "tony": "Angela, his wife"}
+const CREW_INTRO := {
+	"minjun": "Choi Minjun. Han assigned me to you. I will be where you need me.",
+	"sujin": "Lee Sujin. We have not met. You will forget me by tomorrow. That is the idea.",
+	"danny": "Danny! Danny Yoon! Honestly, I'm so glad it's you. Don't tell Han I said that.",
+	"hector": "Hector Morales. I drive. Where we going, jefe?",
+	"carmen": "Carmen Reyes. Sit down. Let me look at you. Good, you'll live.",
+	"lalo": "Lalo. Sorry, I'm in the doorway. I'm always in the doorway.",
+}
+const FAMILY := {"vince": "Mrs. Ricci, his mother", "paulie": "Carla, his sister", "tony": "Angela, his wife",
+	"danny": "Mrs. Yoon, his mother", "sujin": "Lee Haneul, her little brother", "minjun": "Soyeon, his wife",
+	"lalo": "Abuela Ortega, his grandmother", "hector": "Rosario, his wife", "carmen": "Inés, her daughter"}
 
 ## Street encounters: [districts ("" = anywhere), who, situation, [[choice, money, respect, outcome], ...]].
 const ENCOUNTERS := [
@@ -468,14 +485,17 @@ func talk(id: String, choice := "") -> Dictionary:
 	if job.has("heist") and job.person == id:
 		_heist_step(r, choice)
 		return r
-	if gang != "romano" and id in ["lucia", "sal", "tony", "paulie", "vince"]:
+	if PEOPLE[id].faction != gang and Crew.STARTERS.has(id) or (gang != "romano" and id in ["lucia", "sal", "tony", "paulie", "vince"]):
 		r.text = ["You're not one of ours. Polite, though. Polite we like.", "Wrong neighborhood, friend. Have a cannoli and go home.", "Who sent you? Never mind. I don't want to know."][randi() % 3]
 		return r
 	if gang != "romano" and id == FACTIONS[gang].boss and story >= 2:
 		_own_boss(r, choice, id)
 		_check_chapter()
 		return r
-	call("_talk_" + id, r, choice, first)
+	if has_method("_talk_" + id):
+		call("_talk_" + id, r, choice, first)
+	else:
+		_talk_crew(r, id, first)
 	_check_chapter()
 	if choice != "":
 		pass_time(0.15)
@@ -662,16 +682,18 @@ func _promoted_catchup() -> void: # already high enough when story 12 lands
 func _promoted(idx: int) -> void:
 	news.emit("Promoted: you are now %s. %s" % [rank(), RANK_PERKS[idx]])
 	remember("Rose to %s." % rank())
-	if gang != "romano" or story < 12 or idx < 2:
-		return # only the Romano crew is built so far
+	if story < 12 or idx < 2 or not Crew.CREW_OF.has(gang):
+		return
 	if crew == null:
 		crew = Crew.new()
-	if idx >= 2 and not crew.members.has("vince"):
-		crew.hire_known("vince")
-		news.emit("Vince answers to you now. Talk to Tony at Pier 9 to send him on jobs.")
-	if idx >= 3 and not crew.members.has("paulie"):
-		crew.hire_known("paulie")
-		news.emit("Paulie joins your boys. Pick a right-hand once someone earns it.")
+	var h: String = Crew.HANDLER[gang]
+	for rk in Crew.CREW_OF[gang]:
+		if idx < rk:
+			continue
+		for id in Crew.CREW_OF[gang][rk]:
+			if not crew.members.has(id):
+				crew.hire_known(id)
+				news.emit("%s answers to you now. Talk to %s to send them on jobs." % [person_name(id), person_name(h)] if rk == 2 else "%s joins your crew. Pick a right-hand once someone earns it." % person_name(id))
 
 
 func _own_boss(r: Dictionary, c: String, id: String) -> void:
@@ -881,13 +903,13 @@ static func danger_band(d: int) -> String:
 
 
 func _short(id: String) -> String:
-	return {"tony": "Tony", "paulie": "Paulie", "vince": "Vince"}.get(id, person_name(id))
+	return {"tony": "Tony", "paulie": "Paulie", "vince": "Vince", "danny": "Danny", "lalo": "Lalo"}.get(id, person_name(id).get_slice(" ", 0))
 
 
 func _crew_talk(r: Dictionary, c: String) -> void:
 	var cj: Dictionary = CREW_JOBS[int(facts.get("crew_job", 0))]
 	if c == "" or c == "back":
-		var lines := ["Your boys are waiting on you. Here's how they look:"]
+		var lines := ["Your crew is waiting on you. Here's how they look:"]
 		for id in crew.members:
 			var m: Dictionary = crew.members[id]
 			var st := "dead" if not m.alive else ("hurt" if m.hurt_until_day >= day else Crew.rank(m.skill))
@@ -899,7 +921,7 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 			var m: Dictionary = crew.members[id]
 			if rank_index() >= 3 and id != crew.right_hand and m.jobs_done >= 3 and m.skill >= Crew.RIGHT_HAND_MIN_SKILL:
 				r.options.append(["Make %s your right-hand" % _short(id), "rh:" + id])
-		r.options.append(["That's all, Tone.", "bye"])
+		r.options.append(["That's all, %s." % _short(Crew.HANDLER[gang]), "bye"])
 	elif c == "job" or c == "other":
 		facts.crew_job = randi() % CREW_JOBS.size()
 		cj = CREW_JOBS[int(facts.crew_job)]
@@ -909,7 +931,7 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 				continue
 			var p := crew.death_chance(id, cj.danger, day, cj.tags)
 			var who := _short(id) + (" (your right-hand)" if id == crew.right_hand else "")
-			r.options.append(["Send %s: %d%% chance he dies" % [who, roundi(p * 100)], "send:" + id])
+			r.options.append(["Send %s: %d%% chance of death" % [who, roundi(p * 100)], "send:" + id])
 			r.options.append(["Send %s and go along yourself" % _short(id), "sendme:" + id])
 		r.options.append(["Something else?", "other"])
 		r.options.append(["Not today.", "back"])
@@ -933,24 +955,25 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 				_gain(cj.pay, 3, cj.title)
 				_envelope(cj.title, cj.pay)
 				_rel(id, 5)
-				r.text = "%s came back with the money and a story he'll tell for a month. (+$%d, +3 respect)" % [nm, cj.pay]
+				r.text = "%s came back with the money and a story to tell for a month. (+$%d, +3 respect)" % [nm, cj.pay]
 				remember("%s pulled off: %s." % [nm, cj.title])
 				Chatter.note(self, "big_win", id)
 			"partial":
 				_gain(cj.pay / 2, 1, cj.title + " (half)")
-				r.text = "%s got it done, mostly. He's banged up and out for a couple of days. (+$%d)" % [nm, cj.pay / 2]
+				r.text = "%s got it done, mostly. Banged up and out for a couple of days. (+$%d)" % [nm, cj.pay / 2]
 				remember("%s came back hurt from: %s." % [nm, cj.title])
 			"fail":
-				_rel("sal", -2)
-				r.text = "%s came back empty-handed and embarrassed. Sal won't love that." % nm
+				var bs: String = FACTIONS[gang].boss
+				_rel(bs, -2)
+				r.text = "%s came back empty-handed and embarrassed. %s won't love that." % [nm, _short(bs)]
 				remember("%s botched: %s." % [nm, cj.title])
 				Chatter.note(self, "job_botched", id)
 			"death":
 				people[id].alive = false
 				Audio.funeral()
 				remember("%s died on a job you sent him on: %s." % [nm, cj.title])
-				for other in ["sal", "lucia", "tony", "paulie", "vince"]:
-					if other != id and people[other].alive:
+				for other in PEOPLE:
+					if other != id and PEOPLE[other].faction == gang and people[other].alive:
 						_rel(other, -5)
 				var grief := ""
 				if id == "tony":
@@ -993,7 +1016,7 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 		crew.set_right_hand(id)
 		_rel(id, 15)
 		remember("Made %s your right-hand man." % _short(id))
-		r.text = "%s, your right-hand. He'll make every job safer for the others. Just don't spend him like pocket change." % _short(id)
+		r.text = "%s, your right-hand. Every job gets safer for the others. Just don't spend them like pocket change." % _short(id)
 		r.options = [["How are the boys?", "back"]]
 
 
@@ -1162,6 +1185,15 @@ func _intro_beats(r: Dictionary, c: String, id: String) -> bool:
 	return true
 
 
+## Kim and Hernandez crew members (no scripted story): a line in their own voice.
+func _talk_crew(r: Dictionary, id: String, first: bool) -> void:
+	r.text = Chatter.idle(id, self)
+	if first or r.text == "":
+		r.text = CREW_INTRO.get(id, "...")
+	if crew != null and crew.members.has(id) and crew.members[id].alive:
+		r.text += "\n\n(%s: %s, skill %.0f)" % [Crew.rank(crew.members[id].skill), crew.members[id].ultimate_id.capitalize().replace("_", " "), crew.members[id].skill]
+
+
 func _talk_han(r: Dictionary, c: String, _first: bool) -> void:
 	if gang == "kim" and story == 0:
 		if _intro_beats(r, c, "han"):
@@ -1172,6 +1204,9 @@ func _talk_han(r: Dictionary, c: String, _first: bool) -> void:
 		r.text += "\n\nHAN: Take the restaurant's delivery van. It is not yours. It is on loan until you can buy your own, and I know exactly how much gas is in it.\n\n(Take the folder to Joon, the bartender at the Lucky Star Bar.)"
 		_set_job("The menu folder", "Carry the sealed menu folder to Joon at the Lucky Star Bar. Hand it to him only.", "starbar", "joon")
 		remember("Manager Han trusted you with a sealed menu folder.")
+		return
+	if gang == "kim" and crew != null and story >= 12:
+		_crew_talk(r, c)
 		return
 	r.text = "Table nine is singing again. Some nights I believe in nothing."
 
@@ -1204,6 +1239,9 @@ func _talk_mateo(r: Dictionary, c: String, _first: bool) -> void:
 		r.text += "\n\nMATEO: Keep the yard's truck for now. My uncle says it's on loan until you can buy your own. Don't fall in love with it, it's older than me.\n\n(Take the limes to Ernesto at El Farolito Taqueria.)"
 		_set_job("The lime crate", "Drive the crate of very fresh limes to Ernesto at El Farolito Taqueria.", "taqueria", "ernesto")
 		remember("Mateo Hernandez gave you a crate of very fresh limes.")
+		return
+	if gang == "hernandez" and crew != null and story >= 12:
+		_crew_talk(r, c)
 		return
 	r.text = "My uncle asks about you. That's good. Usually."
 
