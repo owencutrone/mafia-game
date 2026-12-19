@@ -249,6 +249,13 @@ def sfx():
     save(reverb(b, 2.0, 0.35), "sfx/funeral.ogg")
     # funeral soft bell only (for UI beats)
     save(bell(50, 2.5, 0.5), "sfx/funeral_bell.ogg")
+    # phone ringtone for in-game calls: classic double-ring, deliberately unlike any ambience
+    r = np.zeros(int(3.2 * SR))
+    for st in (0.0, 1.6):
+        for k in range(2):
+            d = 0.4; t = tt(d); a = (np.sin(2 * np.pi * 440 * t) + np.sin(2 * np.pi * 480 * t)) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 22 * t)))
+            add(r, a * np.clip(t / 0.01, 0, 1) * np.clip((d - t) / 0.02, 0, 1) * 0.4, st + k * 0.5)
+    save(r, "sfx/phone_ring.ogg")
     # money / pay-the-family
     b = np.zeros(int(0.7 * SR))
     for k, m in enumerate((84, 88, 91)): add(b, bell(m, 0.4, 0.25), k * 0.07)
@@ -347,7 +354,6 @@ def ambience():
     t = tt(4.0); f = 650 + 250 * np.sin(2 * np.pi * 0.5 * t)
     add(b, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / 4.0) ** 2 * 0.03, 5.0)
     for at in (2.0, 10.5): _murmur(b, at, 1.2, 0.3)
-    for at in (7.7, 14.2): add(b, bell(96 - 12 * (at > 10), 0.4, 0.05), at)
     _bark(b, 12.0, 0.12, 300)
     _loop(b, "rough", 0.9, 0.15)
     # boonies: wind, crickets, owl, far dog
@@ -360,7 +366,6 @@ def ambience():
     b = _canvas(); _bed(b, 60, 450, 0.3, 0.2)
     for at in (1.0, 8.0): _whoosh(b, at, 2.5, 250, 1500, 0.1)
     for at in (3.0, 7.0, 12.0): _murmur(b, at, 2.2, 0.2)
-    add(b, bell(96, 0.5, 0.06), 5.2)
     _horn(b, 10.2, 0.3, 330, 415, 0.05)
     _loop(b, "street")
 

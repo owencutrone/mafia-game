@@ -84,6 +84,8 @@ func ui_close() -> void: play_sfx("ui_close", 0.0, -4.0)
 func letter_home() -> void: play_sfx("letter_home")
 func letter_seal() -> void: play_sfx("letter_seal")
 func cash() -> void: play_sfx("cash")
+## Incoming in-game phone call: loud double ring, unlike any ambience. Call once per ring cycle (3.2 s).
+func phone_ring() -> void: play_sfx("phone_ring")
 # kept for existing callers
 func reward() -> void: play_sfx("reward_medium")
 func bad() -> void: play_sfx("bad")
