@@ -299,7 +299,7 @@ func talk(id: String, choice := "") -> Dictionary:
 			r.text = "Pleasure doing business. Tell Sal I said hi. ($%d, +3 respect)" % pay
 			var boss: String = job.get("boss", "sal")
 			var bp: String = {"sal": "docks", "dooho": "karaoke", "gabriel": "produce"}.get(boss, "docks")
-			_set_job("Free runs", "Ask %s for more work, or explore the city and meet people." % person_name(boss), bp, boss)
+			_set_job("Free runs", "Ask %s for more work, or explore the city and meet people. (End of the story so far: more coming soon.)" % person_name(boss), bp, boss)
 		return r
 	if gang != "romano" and id in ["lucia", "sal", "tony", "paulie", "vince"]:
 		r.text = ["You're not one of ours. Polite, though. Polite we like.", "Wrong neighborhood, friend. Have a cannoli and go home.", "Who sent you? Never mind. I don't want to know."][randi() % 3]
@@ -322,7 +322,7 @@ func _own_boss(r: Dictionary, c: String, id: String) -> void:
 		r.text = {"kim": "Han says you were early, quiet and you did not sing along. That is three good things.\n\nWelcome to the Syndicate. Come to me for work. (+$25, +10 respect)",
 			"hernandez": "The limes arrived, the policeman went home, and nobody wrote anything down. Perfect.\n\nYou work for the family now. Come see me for work. (+$25, +10 respect)"}[gang]
 		news.emit("Your story with %s continues in a later update. Free runs are open." % FACTIONS[gang].name)
-		_set_job("Free runs", "Ask %s for work, or explore the city." % person_name(id), place, id)
+		_set_job("Free runs", "Ask %s for work, or explore the city. (End of the story so far: more coming soon.)" % person_name(id), place, id)
 		return
 	_boss_work(r, c, id)
 
@@ -460,7 +460,7 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			remember("Told Sal the Hernandez Cartel killed Nicky. The Romanos and the Hernandez Cartel are now at odds.")
 			var aside := "\n\nAnd Gino says you gave him a week. Soft. But people remember soft." if facts.has("gino_spared") else ""
 			r.text = "Gabriel Hernandez. Over a gambling debt. I sent that man a ham at Christmas! A whole ham!\n\nYou did good, kid. From today you're one of us. Soon you'll have boys of your own, God help them. (+20 respect)" + aside
-			_set_job("Free runs", "Ask Sal at Pier 9 for more work, or explore the city and meet people.", "docks", "sal")
+			_set_job("Free runs", "Ask Sal at Pier 9 for more work, or explore the city and meet people. (End of the story so far: more coming soon.)", "docks", "sal")
 			crew = Crew.new()
 			for id in ["tony", "paulie", "vince"]:
 				crew.hire_known(id)

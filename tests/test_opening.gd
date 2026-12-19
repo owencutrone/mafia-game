@@ -28,4 +28,27 @@ func _run() -> void:
 	if sc == null or sc.get("city") == null: return _fail("city did not load after leaving the kitchen")
 	if sc.get_child_count() < 3: return _fail("city scene is empty")
 	print("PASS: opening -> city, job '%s', vehicle %s" % [Game.job.title, Game.vehicle])
+	# save mid-story, reload, and reopen the right scene
+	if not Game.save_game() or not Game.load_game(): return _fail("save/load")
+	# Kim starts inside the karaoke bar; Hernandez starts on the street
+	for g in ["kim", "hernandez"]:
+		Game.new_game(g, "silver_tongue")
+		Game.facts.intro_seen = true
+		get_tree().change_scene_to_file("res://scenes/interior.tscn" if Game.location != "" else "res://scenes/city.tscn")
+		for i in 8: await get_tree().process_frame
+		sc = get_tree().current_scene
+		if sc == null: return _fail(g + " start scene did not load")
+		if sc.get("room") != null:
+			if sc._intro != null:
+				sc._intro.get_parent().queue_free()
+				sc._intro = null
+			sc.view.player_pos = sc.view.tile_center(sc.room.exit)
+			for i in 10: await get_tree().process_frame
+			sc = get_tree().current_scene
+		if sc == null or sc.get("city") == null: return _fail(g + " never reached the city")
+		print("PASS: %s start -> city" % g)
+	get_tree().change_scene_to_file("res://scenes/title.tscn")
+	for i in 5: await get_tree().process_frame
+	if get_tree().current_scene == null: return _fail("title did not load")
+	print("PASS: title")
 	get_tree().quit(0)
