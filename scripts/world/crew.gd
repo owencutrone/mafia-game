@@ -17,16 +17,49 @@ const AMBITION_DEFECT := 60        # at this he may plot or leave (Game decides 
 const GRIEF_DAYS := 5              # a crewmate's death shakes nerve for a while
 const GRIEF_NERVE := 2.0
 
+## Ultimates that touch crew risk (research/mafia-design.md sec 7). Others are
+## stored by id and handled by Game. Edges are small; Moments have a cooldown.
+const ULTIMATES := {
+	"iron_nerve": {"name": "Iron Nerve", "nerve": 2.0, "moment_cooldown": 7},   # survive one fatal roll a week
+	"mother_hen": {"name": "Mother Hen", "team_nerve": 1.0, "moment_cooldown": 0}, # save one crewmate per job
+	"wheelman": {"name": "Wheelman", "tag": "driving", "tag_skill": 2.0, "else_skill": -1.0},
+	"brawler": {"name": "Brawler", "tag": "fight", "tag_skill": 2.0},
+	"lucky": {"name": "Lucky", "moment_cooldown": 7},                            # reroll a death once a week
+}
+
 var members: Dictionary = {}       # id -> member dict
 var right_hand: String = ""
 
 
-func hire(id: String, skill: float = 2.0, nerve: float = 5.0, loyalty: int = 50) -> void:
+func hire(id: String, skill: float = 2.0, nerve: float = 5.0, loyalty: int = 50, ultimate_id: String = "") -> void:
 	if members.has(id):
 		return
 	members[id] = {"id": id, "skill": skill, "nerve": nerve, "loyalty": loyalty,
 		"training_xp": 0, "hurt_until_day": -1, "jobs_done": 0, "alive": true,
-		"ambition": 0, "grief_until_day": -1}
+		"ambition": 0, "grief_until_day": -1,
+		"ultimate_id": ultimate_id, "moment_day": -999}
+
+## An Ultimate is locked once set. Returns false if one is already set.
+func set_ultimate(id: String, ultimate_id: String) -> bool:
+	if not members.has(id) or members[id]["ultimate_id"] != "":
+		return false
+	members[id]["ultimate_id"] = ultimate_id
+	return true
+
+func _ult(id: String) -> Dictionary:
+	return ULTIMATES.get(members[id].get("ultimate_id", ""), {})
+
+func _moment_ready(id: String, day: int) -> bool:
+	var u := _ult(id)
+	return u.has("moment_cooldown") and day - members[id]["moment_day"] >= u["moment_cooldown"]
+
+## Skill for this job after Ultimate edges (job tags like "driving", "fight").
+func job_skill(id: String, tags: Array = []) -> float:
+	var u := _ult(id)
+	var s: float = members[id]["skill"]
+	if u.has("tag"):
+		s += u["tag_skill"] if u["tag"] in tags else u.get("else_skill", 0.0)
+	return clampf(s, 1.0, MAX_SKILL)
 
 func fire(id: String) -> void:
 	members.erase(id)
@@ -69,51 +102,75 @@ static func rank(skill: float) -> String:
 	return "Veteran"
 
 ## p_die = clamp((D - skill) * 0.08 + (D - nerve) * 0.04, 0, 0.6); 0.02 if D <= skill.
-func death_chance(id: String, danger: int, day: int = -1) -> float:
+func death_chance(id: String, danger: int, day: int = -1, tags: Array = [], team: Array = []) -> float:
 	if not members.has(id):
 		return 0.0
-	var m: Dictionary = members[id]
-	if danger <= m["skill"]:
+	var sk := job_skill(id, tags)
+	if danger <= sk:
 		return 0.02
-	return clampf((danger - m["skill"]) * 0.08 + (danger - nerve(id, day)) * 0.04, 0.02, 0.6)
+	return clampf((danger - sk) * 0.08 + (danger - nerve(id, day, team)) * 0.04, 0.02, 0.6)
 
 ## Nerve, lowered while grieving a dead crewmate.
-func nerve(id: String, day: int = -1) -> float:
+func nerve(id: String, day: int = -1, team: Array = []) -> float:
 	var m: Dictionary = members[id]
-	return m["nerve"] - (GRIEF_NERVE if day >= 0 and m["grief_until_day"] >= day else 0.0)
+	var n: float = m["nerve"] + _ult(id).get("nerve", 0.0)
+	for other in team:
+		if other != id and members.has(other):
+			n += _ult(other).get("team_nerve", 0.0)
+	return n - (GRIEF_NERVE if day >= 0 and m["grief_until_day"] >= day else 0.0)
 
 ## True when the right-hand man has been risked so often he may turn.
 func right_hand_restless() -> bool:
 	return right_hand != "" and members[right_hand]["ambition"] >= AMBITION_DEFECT
 
 ## Chance this member pulls it off (if they survive).
-func success_chance(id: String, danger: int, team: Array, with_player: bool = false) -> float:
-	var m: Dictionary = members[id]
-	var p: float = 0.5 + (m["skill"] - danger) * 0.1
+func success_chance(id: String, danger: int, team: Array, with_player: bool = false, tags: Array = []) -> float:
+	var p: float = 0.5 + (job_skill(id, tags) - danger) * 0.1
 	if with_player: p += PLAYER_BONUS
 	if right_hand != "" and right_hand in team and id != right_hand: p += RIGHT_HAND_BONUS
 	return clampf(p, 0.1, 0.95)
 
 ## Send members on a job of danger 1-10 on game day `day`.
+## tags: job kind for Ultimate edges, e.g. ["driving"]. Results may carry
+## "moment": ultimate id when one fired (show its callback line).
 ## Returns {results: [{id, result, skill_gain}], dead: [ids], right_hand_lost: bool, loyalty_hit: int}.
 ## result: success | partial (hurt 2-3 days) | fail | death. Unavailable members are skipped.
-func send(ids: Array, danger: int, rng: RandomNumberGenerator, day: int, with_player: bool = false) -> Dictionary:
+func send(ids: Array, danger: int, rng: RandomNumberGenerator, day: int, with_player: bool = false, tags: Array = []) -> Dictionary:
 	var team: Array = ids.filter(func(i): return is_available(i, day))
 	var out := {"results": [], "dead": [], "right_hand_lost": false, "loyalty_hit": 0}
+	var hen_used := false
 	for id in team:
 		var m: Dictionary = members[id]
 		var result := "fail"
 		var gain := 0.0
+		var moment := ""
 		if id == right_hand and danger >= 5:
 			m["ambition"] += AMBITION_PER_RISK
-		if rng.randf() < death_chance(id, danger, day):
+		var dies := rng.randf() < death_chance(id, danger, day, tags, team)
+		if dies:   # Moments: at most one save per member, never more than one step
+			var uid: String = m["ultimate_id"]
+			if uid == "lucky" and _moment_ready(id, day):
+				m["moment_day"] = day; moment = uid
+				dies = rng.randf() < death_chance(id, danger, day, tags, team)
+			elif uid == "iron_nerve" and _moment_ready(id, day):
+				m["moment_day"] = day; moment = uid
+				dies = false
+				result = "partial"
+				m["hurt_until_day"] = day + 2
+			if dies and not hen_used:
+				for other in team:
+					if other != id and members[other]["alive"] and members[other]["ultimate_id"] == "mother_hen":
+						hen_used = true; moment = "mother_hen"; dies = false
+						result = "partial"; m["hurt_until_day"] = day + rng.randi_range(2, 3)
+						break
+		if dies:
 			result = "death"
-		else:
-			var p := success_chance(id, danger, team, with_player)
+		elif result != "partial":
+			var p := success_chance(id, danger, team, with_player, tags)
 			var r := rng.randf()
 			if r < p:
 				result = "success"
-				gain = minf(MAX_SKILL - m["skill"], 1.0 if danger > m["skill"] else 0.3)
+				gain = minf(MAX_SKILL - m["skill"], 1.0 if danger > job_skill(id, tags) else 0.3)
 				m["skill"] += gain
 				m["jobs_done"] += 1
 			elif r < p + (1.0 - p) * 0.6:
@@ -126,11 +183,16 @@ func send(ids: Array, danger: int, rng: RandomNumberGenerator, day: int, with_pl
 				right_hand = ""
 				out["right_hand_lost"] = true
 				out["loyalty_hit"] = RIGHT_HAND_LOYALTY_HIT
-		out["results"].append({"id": id, "result": result, "skill_gain": gain})
+		var res := {"id": id, "result": result, "skill_gain": gain}
+		if moment != "":
+			res["moment"] = moment
+		out["results"].append(res)
 	# any death shakes the survivors' nerve; losing the right-hand man hits loyalty
 	for id in alive_ids():
 		if not out["dead"].is_empty():
-			members[id]["grief_until_day"] = day + GRIEF_DAYS
+			# Mother Hen's weakness: shaken twice as long if a friend dies on her job
+			var hen: bool = members[id]["ultimate_id"] == "mother_hen" and id in team
+			members[id]["grief_until_day"] = day + GRIEF_DAYS * (2 if hen else 1)
 		if out["right_hand_lost"]:
 			members[id]["loyalty"] = clampi(members[id]["loyalty"] + RIGHT_HAND_LOYALTY_HIT, 0, 100)
 	return out
@@ -144,6 +206,7 @@ static func from_dict(d: Dictionary) -> Crew:
 	c.members = d.get("members", {}).duplicate(true)
 	c.right_hand = d.get("right_hand", "")
 	for m in c.members.values():   # JSON loads ints as floats
-		for k in ["loyalty", "training_xp", "hurt_until_day", "jobs_done", "ambition", "grief_until_day"]:
+		for k in ["loyalty", "training_xp", "hurt_until_day", "jobs_done", "ambition", "grief_until_day", "moment_day"]:
 			m[k] = int(m.get(k, 0))
+		m["ultimate_id"] = m.get("ultimate_id", "")
 	return c

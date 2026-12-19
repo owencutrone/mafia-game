@@ -78,5 +78,30 @@ func _init() -> void:
 	for i in 8: t2.send(["tony"], 6, rng, 20 + i * 5)
 	check(t2.right_hand == "" or t2.right_hand_restless(), "risked right hand gets restless")
 
+	# ultimates
+	var u := Crew.new()
+	u.hire("tony", 8, 8, 50, "iron_nerve"); u.hire("vince", 3, 4, 50, "wheelman")
+	check(not u.set_ultimate("tony", "lucky"), "ultimate is locked")
+	check(u.job_skill("vince", ["driving"]) == 5.0 and u.job_skill("vince") == 2.0, "wheelman edge/weakness")
+	check(u.nerve("tony") == 10.0, "iron nerve edge")
+	var saved := 0
+	for i in 200:
+		var v := Crew.new(); v.hire("t", 1, 1, 50, "iron_nerve")
+		var r3 := v.send(["t"], 10, rng, 100)
+		if r3["results"][0].get("moment", "") == "iron_nerve": saved += 1
+		check(r3["dead"].is_empty(), "iron nerve survives first fatal")
+	check(saved > 50, "iron nerve moment fires")
+	var h := Crew.new(); h.hire("kid", 1, 1); h.hire("hen", 9, 9, 50, "mother_hen")
+	var hen_saves := 0
+	for i in 200:
+		for k in ["kid", "hen"]:
+			h.members[k]["alive"] = true; h.members[k]["hurt_until_day"] = -1
+		var r4 := h.send(["kid", "hen"], 10, rng, 1000 + i * 10)
+		if r4["results"][0].get("moment", "") == "mother_hen": hen_saves += 1
+		check(not "kid" in r4["dead"], "mother hen saves kid")
+	check(hen_saves > 50, "mother hen fires")
+	var u2 := Crew.from_dict(JSON.parse_string(JSON.stringify(u.to_dict())))
+	check(u2.members["tony"]["ultimate_id"] == "iron_nerve", "ultimate saved")
+
 	print("PASS" if fails == 0 else "FAILED %d" % fails)
 	quit(fails)
