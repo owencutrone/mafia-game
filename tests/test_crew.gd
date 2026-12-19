@@ -103,5 +103,10 @@ func _init() -> void:
 	var u2 := Crew.from_dict(JSON.parse_string(JSON.stringify(u.to_dict())))
 	check(u2.members["tony"]["ultimate_id"] == "iron_nerve", "ultimate saved")
 
+	var d := GangRelations.with_defaults()
+	check(d.is_rival("ocampo", "romano") and d.is_ally("kim", "ocampo") and not d.is_rival("santos", "dixon"), "default roster")
+	var k := Crew.new(); k.hire_known("tony")
+	check(k.set_right_hand("tony") and k.members["tony"]["ultimate_id"] == "iron_nerve", "starters")
+
 	print("PASS" if fails == 0 else "FAILED %d" % fails)
 	quit(fails)

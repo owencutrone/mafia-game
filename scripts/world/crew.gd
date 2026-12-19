@@ -27,6 +27,13 @@ const ULTIMATES := {
 	"lucky": {"name": "Lucky", "moment_cooldown": 7},                            # reroll a death once a week
 }
 
+## Starting stats for known crew (Game.PEOPLE ids): [skill, nerve, loyalty, ultimate].
+const STARTERS := {
+	"tony": [8.0, 8.0, 70, "iron_nerve"],
+	"paulie": [5.0, 5.0, 55, "brawler"],
+	"vince": [3.0, 4.0, 75, "lucky"],
+}
+
 var members: Dictionary = {}       # id -> member dict
 var right_hand: String = ""
 
@@ -60,6 +67,11 @@ func job_skill(id: String, tags: Array = []) -> float:
 	if u.has("tag"):
 		s += u["tag_skill"] if u["tag"] in tags else u.get("else_skill", 0.0)
 	return clampf(s, 1.0, MAX_SKILL)
+
+## Hire someone from STARTERS with their authored stats, or as a green grunt.
+func hire_known(id: String) -> void:
+	var s: Array = STARTERS.get(id, [2.0, 4.0, 50, ""])
+	hire(id, s[0], s[1], s[2], s[3])
 
 func fire(id: String) -> void:
 	members.erase(id)
