@@ -616,12 +616,16 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 				_rel(id, 5)
 				r.text = "%s came back with the money and a story he'll tell for a month. (+$%d, +3 respect)" % [nm, cj.pay]
 				remember("%s pulled off: %s." % [nm, cj.title])
+				Chatter.note(self, "big_win", id)
 			"partial":
 				_gain(cj.pay / 2, 1)
 				r.text = "%s got it done, mostly. He's banged up and out for a couple of days. (+$%d)" % [nm, cj.pay / 2]
+				remember("%s came back hurt from: %s." % [nm, cj.title])
 			"fail":
 				_rel("sal", -2)
 				r.text = "%s came back empty-handed and embarrassed. Sal won't love that." % nm
+				remember("%s botched: %s." % [nm, cj.title])
+				Chatter.note(self, "job_botched", id)
 			"death":
 				people[id].alive = false
 				Audio.funeral()
