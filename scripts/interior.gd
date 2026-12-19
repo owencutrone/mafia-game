@@ -24,7 +24,8 @@ func _ready() -> void:
 		Game.location = ""
 		get_tree().change_scene_to_file.call_deferred(CITY_SCENE)
 		return
-	room = Interiors.ROOMS[Game.location]
+	room = Interiors.ROOMS[Game.location].duplicate()
+	room.people = Schedule.people_in(Game.location, Game) # who is here today (scripts/world/schedule.gd)
 	view = load("res://scripts/view/interior_view.gd").new()
 	view.room = room
 	add_child(view)

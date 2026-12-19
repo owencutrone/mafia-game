@@ -308,6 +308,11 @@ func talk(id: String, choice := "") -> Dictionary:
 		_own_boss(r, choice, id)
 		return r
 	call("_talk_" + id, r, choice, first)
+	# living world: people bring up recent deaths and big news (scripts/world/chatter.gd)
+	if choice == "" and r.options.is_empty() and not first and id != "stranger":
+		var news_line := Chatter.react(id, self)
+		if news_line != "" and not news_line in r.text:
+			r.text += "\n\n" + news_line
 	return r
 
 
@@ -649,6 +654,9 @@ func _talk_paulie(r: Dictionary, c: String, first: bool) -> void:
 			_set_job("Get some sleep", "Head home to Your Apartment and sleep until morning.", "home", "")
 		_:
 			r.text = ["My knee says rain.", "My knee says the Hernandez boys are up to something.", "In '62 I took a bullet in this knee. Well. Near it. A bee, actually."][randi() % 3]
+			var idle_line := Chatter.idle("paulie", self) if randf() < 0.5 else ""
+			if idle_line != "":
+				r.text = idle_line
 
 
 func _talk_vince(r: Dictionary, _c: String, first: bool) -> void:
@@ -660,6 +668,9 @@ func _talk_vince(r: Dictionary, _c: String, first: bool) -> void:
 		r.text = "You ate the boss's cannoli and LIVED? You're a legend, man."
 	else:
 		r.text = "One day we'll run this town, you and me. Or at least this warehouse. Or this corner."
+		var idle_line := Chatter.idle("vince", self) if randf() < 0.6 else ""
+		if idle_line != "":
+			r.text = idle_line
 
 
 func _talk_park(r: Dictionary, c: String, _first: bool) -> void:
