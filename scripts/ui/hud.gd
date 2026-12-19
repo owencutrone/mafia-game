@@ -182,13 +182,14 @@ func _next_news() -> void:
 		_next_news())
 
 
+var _board: CorkBoard
+
+
 func toggle_people() -> void:
-	_people_panel.visible = not _people_panel.visible
-	var vp := get_viewport().get_visible_rect().size
-	_people_panel.position = Vector2(vp.x - 456, 64)
-	_people_panel.size = Vector2(440, vp.y - 80)
-	if _people_panel.visible:
-		_fill_people()
+	if _board == null:
+		_board = CorkBoard.new()
+		add_child(_board)
+	_board.open()
 
 
 func _fill_people() -> void:
