@@ -44,13 +44,13 @@ const PLACE_DEFS := {
 	"docks": {"name": "Pier 9 Warehouse", "block": Vector2i(1, 5), "lot": -1, "faction": "romano", "people": [], "interior": "warehouse", "floors": 2},
 	"home": {"name": "Your Apartment", "block": Vector2i(0, 5), "lot": 0, "faction": "", "people": [], "floors": 3},
 	"pizzeria": {"name": "Gino's Pizzeria", "block": Vector2i(1, 4), "lot": 3, "faction": "", "people": ["gino"], "floors": 1},
-	"cleaners": {"name": "Sunshine Cleaners", "block": Vector2i(2, 2), "lot": 0, "faction": "", "people": ["park"], "floors": 2},
-	"diner": {"name": "Rosie's Diner", "block": Vector2i(3, 3), "lot": 2, "faction": "", "people": ["ray"], "floors": 1},
-	"karaoke": {"name": "Seoul Garden Karaoke", "block": Vector2i(2, 0), "lot": 3, "faction": "kim", "people": ["dooho"], "floors": 3},
+	"cleaners": {"name": "Sunshine Cleaners", "block": Vector2i(2, 2), "lot": 0, "faction": "", "people": ["park"], "interior": "alley", "floors": 2},
+	"diner": {"name": "Rosie's Diner", "block": Vector2i(3, 3), "lot": 2, "faction": "", "people": ["ray"], "interior": "diner", "floors": 1},
+	"karaoke": {"name": "Seoul Garden Karaoke", "block": Vector2i(2, 0), "lot": 3, "faction": "kim", "people": ["dooho"], "interior": "karaoke", "floors": 3},
 	"produce": {"name": "Hernandez Produce", "block": Vector2i(3, 4), "lot": 0, "faction": "hernandez", "people": ["gabriel"], "floors": 1},
 	"grocery": {"name": "Ocampo Grocery", "block": Vector2i(0, 3), "lot": 3, "faction": "ocampo", "people": [], "floors": 2},
 	"bathhouse": {"name": "Brighton Bathhouse", "block": Vector2i(6, 4), "lot": 0, "faction": "pastel", "people": ["tal"], "floors": 2},
-	"club": {"name": "Club Santos", "block": Vector2i(4, 1), "lot": 2, "faction": "santos", "people": ["rosa"], "floors": 2},
+	"club": {"name": "Club Santos", "block": Vector2i(4, 1), "lot": 2, "faction": "santos", "people": ["rosa"], "interior": "nightclub", "floors": 2},
 	"junkyard": {"name": "Dixon Junkyard", "block": Vector2i(7, 2), "lot": 0, "faction": "dixon", "people": [], "floors": 1},
 }
 

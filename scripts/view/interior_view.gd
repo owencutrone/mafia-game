@@ -35,13 +35,18 @@ func _draw() -> void:
 			draw_rect(Rect2(Vector2(x, y) * TS, Vector2(TS, TS)), c)
 			if not room.checker:
 				draw_line(Vector2(x * TS, y * TS + 16), Vector2((x + 1) * TS, y * TS + 16), fc.darkened(0.06), 1)
+	# floor decor (dance floor, puddles) sits under everything
+	for d in room.get("decor", []):
+		_draw_decor(d)
 	# the door gap and a mat
 	var ex: Vector2i = room.exit
 	draw_rect(Rect2(Vector2(ex) * TS, Vector2(TS, TS)), fc.darkened(0.25))
 	draw_rect(Rect2(Vector2(ex) * TS + Vector2(6, -6), Vector2(TS - 12, 10)), Pal.RED)
 	# inner wall edge: a darker band along the top wall, like the face of the wall
 	draw_rect(Rect2(Vector2(TS, TS), Vector2((size.x - 2) * TS, 8)), Pal.side(fc).darkened(0.2))
-	# things to sort by their bottom edge
+	# things to sort by their bottom edge (a room "tint" is laid over the floor for mood)
+	if room.has("tint"):
+		draw_rect(Rect2(Vector2(TS, TS), Vector2(size.x - 2, size.y - 2) * TS), Color(Color(room.tint), 0.28))
 	var items: Array = []
 	for f in room.furniture:
 		var r: Rect2i = f[0]
@@ -84,6 +89,31 @@ func _draw_furniture(f: Array) -> void:
 		"table":
 			for i in 3:
 				draw_circle(rect.position + Vector2(20 + i * 50, rect.size.y / 2), 7, Color("f4ead5"))
+		"bar":
+			for i in int(r.size.x * 2):
+				var bx := rect.position.x + 14 + i * 24.0
+				draw_rect(Rect2(bx, rect.position.y + 2, 6, 10), Color.from_hsv(fmod(i * 0.13, 1.0), 0.5, 0.9, 0.85))
+		"booth":
+			draw_rect(rect.grow(-8), c.darkened(0.2))
+			draw_circle(rect.get_center(), 9, Color("d4a24c"))
+		"couch":
+			draw_rect(Rect2(rect.position, Vector2(rect.size.x, 10)), c.lightened(0.15))
+		"stage":
+			draw_rect(rect.grow(-6), c.lightened(0.15 + 0.1 * sin(_t * 3.0)))
+		"speaker":
+			draw_circle(rect.position + rect.size / 2, rect.size.x * 0.32, Color("0f0f12"))
+			draw_circle(rect.position + rect.size / 2, rect.size.x * 0.12 + sin(_t * 12.0) * 1.5, Color("55555a"))
+		"jukebox":
+			var hue := fmod(_t * 0.4, 1.0)
+			draw_rect(rect.grow(-5), Color.from_hsv(hue, 0.6, 1.0, 0.75))
+		"dumpster":
+			draw_rect(Rect2(rect.position, Vector2(rect.size.x, 8)), c.darkened(0.3))
+		"barrels":
+			for i in r.size.x * r.size.y:
+				draw_circle(rect.position + Vector2(20 + i * 40.0, rect.size.y / 2), 14, c.lightened(0.1))
+		"fence":
+			for x in range(0, int(rect.size.x), 12):
+				draw_line(rect.position + Vector2(x, 0), rect.position + Vector2(x, rect.size.y), c.darkened(0.35), 2)
 		"truck":
 			draw_rect(Rect2(rect.position + Vector2(rect.size.x - 44, 4), Vector2(38, rect.size.y - 8)), c.lightened(0.2))
 
@@ -103,3 +133,16 @@ func _draw_person(id: String) -> void:
 		var bob := sin(_t * 4.0) * 3.0
 		var tip := p + Vector2(0, -46 + bob)
 		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-9, -13), tip + Vector2(9, -13)]), Pal.LINE)
+
+
+func _draw_decor(d: Array) -> void:
+	var r: Rect2i = d[0]
+	match d[1]:
+		"dance":
+			for y in r.size.y:
+				for x in r.size.x:
+					var hue := fmod(0.75 + 0.1 * sin(_t * 2.0 + x + y * 1.3), 1.0)
+					var on := (int(_t * 2.0) + x + y) % 2 == 0
+					draw_rect(Rect2((Vector2(r.position) + Vector2(x, y)) * TS, Vector2(TS, TS)), Color.from_hsv(hue, 0.7, 0.8 if on else 0.55, 0.55))
+		"puddle":
+			draw_rect(Rect2(Vector2(r.position) * TS + Vector2(6, 10), Vector2(r.size) * TS - Vector2(12, 20)), Color("2a3a4a", 0.7))
