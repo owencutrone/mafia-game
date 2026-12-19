@@ -44,6 +44,7 @@ func _ready() -> void:
 	pause = PauseMenu.new()
 	add_child(pause)
 	_refresh_target()
+	Audio.set_district("")
 	if Game.story == 0 and not Game.facts.has("intro_seen"):
 		_show_intro()
 

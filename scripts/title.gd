@@ -22,6 +22,8 @@ func _ready() -> void:
 	cam.position = Vector2(500, 500)
 	add_child(cam)
 	_build_ui()
+	Audio.play_music("title")
+	Audio.set_district("")
 
 
 func _process(delta: float) -> void:

@@ -56,6 +56,7 @@ func _ready() -> void:
 	layer.add_child(_call)
 	Game.changed.connect(_refresh)
 	_refresh()
+	Audio.play_music("city")
 	if Settings.load_on_start:
 		Settings.load_on_start = false
 
@@ -109,7 +110,7 @@ func _ring() -> void:
 	_call.size = Vector2.ZERO
 	var vp := get_viewport().get_visible_rect().size
 	_call.position = Vector2(vp.x - 440, 70)
-	Audio.play_sfx("ui_open", 5.0)
+	Audio.popup()
 	var tw := create_tween().set_loops(3)
 	tw.tween_property(_call, "rotation", 0.03, 0.06)
 	tw.tween_property(_call, "rotation", -0.03, 0.12)
@@ -130,6 +131,9 @@ func _busy() -> bool:
 
 func _process(delta: float) -> void:
 	view.label_alpha = clampf((1.0 - cam.zoom.x) * 2.5 + 0.25, 0.0, 1.0)
+	var ct: Vector2i = view.tile_at(cam.get_screen_center_position())
+	if ct.x >= 0 and ct.y >= 0 and ct.x < City.W and ct.y < City.BH * City.BLOCK:
+		Audio.set_district(city.district_key(Vector2i(ct.x / City.BLOCK, ct.y / City.BLOCK))) # ambience follows the camera
 	if not Game.pending_call.is_empty() and not _call.visible and not _busy() and path.is_empty():
 		_ring()
 	if path.is_empty():

@@ -149,7 +149,9 @@ func _gain(cash: int, resp: int) -> void:
 	if rank() != old and resp > 0:
 		news.emit("Promoted: you are now a %s." % rank())
 		remember("Rose to %s." % rank())
-	if cash > 0 or resp > 0:
+	if cash > 0:
+		Audio.cash()
+	elif resp > 0:
 		Audio.reward()
 	changed.emit()
 
@@ -299,8 +301,10 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 				r.options = [["I'll find out.", "go"]]
 			elif c == "go":
 				r.text = "One more thing. Somebody has to write to Nicky's mother in Palermo. You knew him. You do it.\n\nWhat do you tell her?"
+				Audio.letter_home()
 				r.options = [["The truth: he was killed over a debt.", "truth"], ["A kind lie: he slipped on the pier.", "lie"], ["Say little, and send her $20.", "pay"]]
 			else:
+				Audio.letter_seal()
 				if c == "truth":
 					facts.letter_truth = true
 					remember("Wrote Nicky's mother the truth.")
