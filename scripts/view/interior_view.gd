@@ -114,6 +114,13 @@ func _draw_furniture(f: Array) -> void:
 		"fence":
 			for x in range(0, int(rect.size.x), 12):
 				draw_line(rect.position + Vector2(x, 0), rect.position + Vector2(x, rect.size.y), c.darkened(0.35), 2)
+		"shrine":
+			for i in 3:
+				draw_rect(Rect2(rect.position + Vector2(30 + i * 60, 2), Vector2(6, 12)), Color("f4ead5"))
+				draw_circle(rect.position + Vector2(33 + i * 60, 0), 4 + sin(_t * 9.0 + i) * 1.2, Color("e9c46a"))
+		"long_table":
+			for i in 8:
+				draw_circle(rect.position + Vector2(26 + i * 44.0, rect.size.y / 2), 8, Color("f4ead5"))
 		"truck":
 			draw_rect(Rect2(rect.position + Vector2(rect.size.x - 44, 4), Vector2(38, rect.size.y - 8)), c.lightened(0.2))
 
@@ -144,5 +151,24 @@ func _draw_decor(d: Array) -> void:
 					var hue := fmod(0.75 + 0.1 * sin(_t * 2.0 + x + y * 1.3), 1.0)
 					var on := (int(_t * 2.0) + x + y) % 2 == 0
 					draw_rect(Rect2((Vector2(r.position) + Vector2(x, y)) * TS, Vector2(TS, TS)), Color.from_hsv(hue, 0.7, 0.8 if on else 0.55, 0.55))
+		"rug":
+			draw_rect(Rect2(Vector2(r.position) * TS, Vector2(r.size) * TS), Color("8a2a2a", 0.55))
+		"empty_chair":
+			var c := tile_center(r.position)
+			draw_rect(Rect2(c - Vector2(13, 13), Vector2(26, 26)), Color("6b4a2a"))
+			draw_rect(Rect2(c - Vector2(13, 13), Vector2(26, 5)), Color("3b2417"))
+		"portraits":
+			var i := 0
+			for id in Game.PEOPLE:
+				if Game.people.has(id) and not Game.people[id].alive:
+					var x := (r.position.x + i * 2) * TS + 8
+					draw_rect(Rect2(x, TS + 6, 62, 74), Color("d4a24c"))
+					draw_rect(Rect2(x + 6, TS + 12, 50, 62), Color("2b2018"))
+					draw_circle(Vector2(x + 31, TS + 38), 14, Color(Game.PEOPLE[id].skin))
+					draw_rect(Rect2(x + 14, TS + 52, 34, 22), Color(Game.PEOPLE[id].suit))
+					draw_string(_font, Vector2(x - 8, TS + 96), Game.PEOPLE[id].name.get_slice(" ", 0), HORIZONTAL_ALIGNMENT_CENTER, 78, 13, Pal.INK)
+					i += 1
+			if i == 0:
+				draw_string(_font, Vector2(r.position.x * TS, TS + 40), "No one yet. Keep it that way.", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Pal.INK)
 		"puddle":
 			draw_rect(Rect2(Vector2(r.position) * TS + Vector2(6, 10), Vector2(r.size) * TS - Vector2(12, 20)), Color("2a3a4a", 0.7))
