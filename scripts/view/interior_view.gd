@@ -36,15 +36,8 @@ func _draw() -> void:
 		return
 	var size: Vector2i = room.size
 	var fc := Color(room.floor)
-	draw_rect(Rect2(Vector2.ZERO, Vector2(size) * TS), Pal.WALL)
-	for y in range(1, size.y - 1):
-		for x in range(1, size.x - 1):
-			var c := fc
-			if room.checker and (x + y) % 2 == 0:
-				c = fc.darkened(0.08)
-			draw_rect(Rect2(Vector2(x, y) * TS, Vector2(TS, TS)), c)
-			if not room.checker:
-				draw_line(Vector2(x * TS, y * TS + 16), Vector2((x + 1) * TS, y * TS + 16), fc.darkened(0.06), 1)
+	InteriorStyle.walls(self, room, _t)
+	InteriorStyle.floor(self, room)
 	# floor decor (dance floor, puddles) sits under everything
 	for d in room.get("decor", []):
 		_draw_decor(d)
@@ -52,8 +45,6 @@ func _draw() -> void:
 	var ex: Vector2i = room.exit
 	draw_rect(Rect2(Vector2(ex) * TS, Vector2(TS, TS)), fc.darkened(0.25))
 	draw_rect(Rect2(Vector2(ex) * TS + Vector2(6, -6), Vector2(TS - 12, 10)), Pal.RED)
-	# inner wall edge: a darker band along the top wall, like the face of the wall
-	draw_rect(Rect2(Vector2(TS, TS), Vector2((size.x - 2) * TS, 8)), Pal.side(fc).darkened(0.2))
 	# things to sort by their bottom edge (a room "tint" is laid over the floor for mood)
 	if room.has("tint"):
 		draw_rect(Rect2(Vector2(TS, TS), Vector2(size.x - 2, size.y - 2) * TS), Color(Color(room.tint), 0.28))
@@ -75,6 +66,7 @@ func _draw() -> void:
 			"p": _draw_person(it[2])
 			"me": PixelPerson.draw(self, player_pos, {"suit": Pal.PLAYER, "skin": Color("e8c09a"), "hat": false, "hair": Color("2a1a10"), "long": false, "tie": Pal.RED}, _facing, _phase, _moving, true)
 
+	InteriorStyle.lighting(self, room, _t)
 
 func _draw_furniture(f: Array) -> void:
 	var r: Rect2i = f[0]
@@ -83,6 +75,8 @@ func _draw_furniture(f: Array) -> void:
 	var h: float = k[1] * 0.6
 	var rect := Rect2(Vector2(r.position) * TS + Vector2(3, 2), Vector2(r.size) * TS - Vector2(6, 2 + h))
 	Pal.box(self, rect, c, h)
+	if InteriorStyle.detail(self, f[1], rect, c, h, r.size, _t):
+		return
 	match f[1]:
 		"crates":
 			for y in r.size.y:
