@@ -12,12 +12,12 @@
     "text": "Dishes boy. Come here. You eat? My son Salvatore, he owns half the harbor, a very important businessman, and still he forgets to eat.",
     "choices": [
      {
-      "text": "Just doing my job, Nonna.",
+      "text": "Humble: just doing my job",
       "trust": 3,
       "reply": "Humble. My late husband was humble. Then he was late."
      },
      {
-      "text": "Any chance of a raise?",
+      "text": "Joke: any chance of a raise?",
       "trust": 0,
       "reply": "A raise! Ha! Maybe. Maybe there's a way you make a little extra."
      }
@@ -36,12 +36,12 @@
     "text": "You don't have a car? Walking with a crate, like a mule? Take the pizza car. The delivery car, out back. Keys are in the sugar bowl.",
     "choices": [
      {
-      "text": "I can't take your car, Nonna.",
+      "text": "Polite: can't take your car",
       "trust": 4,
       "reply": "It is not my car, it is the restaurant's car, and I say you take it. Keep it for now."
      },
      {
-      "text": "Thank you. I'll take good care of it.",
+      "text": "Grateful: I'll take good care",
       "trust": 3,
       "reply": "Good boy. Don't tell Salvatore it is not for pizza anymore."
      }
@@ -52,12 +52,12 @@
     "text": "Just for now, understand. It is not yours forever. When you earn some money, you buy something better. A boy needs a better car one day.",
     "choices": [
      {
-      "text": "Understood. I'll bring it back.",
+      "text": "Honest: I'll bring it back",
       "trust": 5,
       "reply": "Go. Fast, but not fast fast. Tomatoes bruise."
      },
      {
-      "text": "Why are the cans so heavy?",
+      "text": "Curious: why so heavy?",
       "trust": 2,
       "reply": "Quality! Good tomatoes are heavy. Go. Salvatore is waiting."
      }
@@ -86,12 +86,12 @@
     "text": "I watch who forgets orders. And who talks about customers. You do neither.",
     "choices": [
      {
-      "text": "It's just the job.",
+      "text": "Modest: it's just the job",
       "trust": 2,
       "reply": "Exactly the answer I hoped for."
      },
      {
-      "text": "I keep my head down.",
+      "text": "Quiet: I keep my head down",
       "trust": 4,
       "reply": "A good habit. Keep it."
      }
@@ -106,12 +106,12 @@
     "text": "Mr. Kim values people who are quiet and punctual. He also values people who tip well, so I hear.",
     "choices": [
      {
-      "text": "I'll be there before they open.",
+      "text": "Eager: there before they open",
       "trust": 5,
       "reply": "Then you are early. Even better."
      },
      {
-      "text": "Do I get a menu too?",
+      "text": "Joke: do I get a menu?",
       "trust": 1,
       "reply": "Funny. Don't be funny at the bar."
      }
@@ -136,12 +136,12 @@
     "text": "One extra crate, across town. No paperwork. They are very fresh limes.",
     "choices": [
      {
-      "text": "Paperwork is how I get paid.",
+      "text": "Firm: paperwork is how I'm paid",
       "trust": 1,
       "reply": "Ha. Fair. This one pays differently."
      },
      {
-      "text": "Limes. Sure.",
+      "text": "Easy: limes, sure",
       "trust": 4,
       "reply": "See? My uncle was right about you."
      }
@@ -156,12 +156,12 @@
     "text": "My uncle remembers who helps the family. He remembers for a very long time.",
     "choices": [
      {
-      "text": "Where do I take them?",
+      "text": "Practical: where do I take them?",
       "trust": 5,
       "reply": "Good. I will write the address on your hand."
      },
      {
-      "text": "I'll need gas money.",
+      "text": "Blunt: I'll need gas money",
       "trust": 2,
       "reply": "Gas is covered. Respect is extra."
      }
