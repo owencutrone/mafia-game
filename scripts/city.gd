@@ -14,6 +14,7 @@ var pause: PauseMenu
 var path: Array = []
 var arrive_action := "" # "place:<id>" or "talk:<id>" once the walk ends
 var _menu: PanelContainer
+var biz: BusinessPanel
 var _tip: Label
 var phone: Phone
 var _bark_t := 12.0
@@ -53,6 +54,8 @@ func _ready() -> void:
 	_menu = Retro.panel()
 	_menu.visible = false
 	layer.add_child(_menu)
+	biz = BusinessPanel.new()
+	layer.add_child(biz)
 	phone = Phone.new()
 	phone.blocked = func(): return dialogue.visible or pause.visible or not path.is_empty()
 	phone.call_accepted.connect(func(id: String): dialogue.open(id, true))
@@ -129,7 +132,7 @@ func _refresh() -> void:
 
 
 func _busy() -> bool:
-	return dialogue.visible or pause.visible or phone.ringing
+	return biz.visible or dialogue.visible or pause.visible or phone.ringing
 
 
 func _process(delta: float) -> void:
@@ -196,6 +199,13 @@ func _wasd_drive() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B and Game.facts.has("biz") and not dialogue.visible:
+		if biz.visible:
+			biz.visible = false
+		else:
+			_menu.visible = false
+			biz.open()
+		return
 	if _busy():
 		return
 	if event is InputEventMouseMotion:
@@ -295,6 +305,12 @@ func _open_place(pid: String) -> void:
 			Game.location = room_id
 			get_tree().change_scene_to_file(INTERIOR_SCENE))
 		col.add_child(b)
+	if pid == "home" and Game.facts.has("biz"):
+		var bb := Retro.button("Run the business", 280)
+		bb.pressed.connect(func():
+			_menu.visible = false
+			biz.open())
+		col.add_child(bb)
 	if pid == "home":
 		any = true
 		var b := Retro.button("Sleep until morning", 280)

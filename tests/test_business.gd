@@ -1,0 +1,47 @@
+extends Node
+## Part 2 business test: run as a Driver autoload in a copy of the repo (like test_opening.gd).
+var ok := true
+
+func check(c: bool, what: String) -> void:
+	if not c:
+		ok = false
+		print("FAIL: ", what)
+
+func _ready() -> void:
+	await get_tree().process_frame
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	Game.new_game("romano", "")
+	Game.money = 300
+	Game._start_outfit(false)
+	var b: Dictionary = Game.facts.biz
+	check(Business.storage(b).id == "trailer", "leave starts in the trailer")
+	print(Business.buy(b, Game, "cigarettes", "cheap", rng))
+	print(Business.buy(b, Game, "booze", "solid", rng))
+	check(Business.stock(b) == 10, "bought 10")
+	check(Business.buy(b, Game, "fakes", "cheap", rng).begins_with("No room"), "trailer is full")
+	var p1 := Business.price(b, "D", "booze")
+	print(Business.sell(b, Game, "D", "booze", 3))
+	check(Business.price(b, "D", "booze") < p1, "dumping lowers your price")
+	b.lots.append({"good": "cigarettes", "qty": 5, "quality": 1, "bad": true, "sup": "cheap"})
+	b.lots = b.lots.filter(func(l): return not (l.good == "cigarettes" and not l.bad)) # only the bad lot left
+	var rep := float(b.rep.H)
+	var m := Business.sell(b, Game, "H", "cigarettes", 3)
+	print(m)
+	check(float(b.rep.H) < rep and "BAD BATCH" in m, "bad batch hurts reputation")
+	Game.money = 5
+	for i in 7:
+		var news := Game.sleep()
+		if i == 6:
+			print(news)
+	check(int(b.debt) > 0 and Game.money >= 0, "short on bills -> loan shark")
+	check(str(b.news) != "", "headline with a cause")
+	Game.money = 1000
+	print(Business.upgrade(b, Game))
+	check(Business.storage(b).id == "lockup", "upgrade to lockup")
+	check(Game.save_game() and Game.load_game() and Game.facts.has("biz") and Business.stock(Game.facts.biz) == Business.stock(b), "save/load business")
+	Game.new_game("kim", "")
+	Game._start_outfit(true)
+	check(Business.storage(Game.facts.biz).id == "warehouse", "stay starts in the warehouse")
+	print("BUSINESS TEST ", "PASS" if ok else "FAIL")
+	get_tree().quit()

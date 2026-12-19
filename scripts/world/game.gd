@@ -137,7 +137,7 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
-	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters"]:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 
@@ -333,6 +333,10 @@ func sleep() -> String:
 			{"key": "what", "label": "What happened?", "reply": "Harbor. That's all I got. Pick up the phone."}])
 		send_call("sal", "Kid. It's Sal. You see the paper? It's Nicky. Get down to Pier 9. Now. And don't stop for cannoli.")
 		_set_job("See Sal", "Something has happened. Sal wants you at the Pier 9 Warehouse.", "docks", "sal")
+	if facts.has("biz"):
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		msg += "\n" + Business.end_day(facts.biz, self, rng)
 	changed.emit()
 	return msg
 
@@ -592,7 +596,8 @@ func _start_outfit(stayed: bool) -> void:
 	var hq := "a real warehouse" if stayed else "a rusty trailer in the Boonies"
 	news.emit("You're your own boss now, working out of %s." % hq)
 	remember("Started your own outfit, out of %s." % hq)
-	_set_job("Your own outfit", "You run your own operation from %s. (Running it is coming in a later update.)" % hq, "home", "")
+	facts.biz = Business.start(stayed, money)
+	_set_job("Your own outfit", "Run your business from Your Apartment: buy stock, sell it on the street, pay the weekly bills. (Press B anywhere in the city.)", "home", "")
 
 
 func _promoted_catchup() -> void: # already high enough when story 12 lands
