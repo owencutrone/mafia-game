@@ -15,9 +15,9 @@ const RANKS := [[0, "Runner"], [25, "Associate"], [60, "Soldier"], [120, "Capo"]
 const FACTIONS := {
 	"romano": {"name": "The Romano Family", "culture": "Italian", "leader": "Sal Romano", "boss": "sal", "color": "e76f51", "playable": true, "ready": true, "rel": 20,
 		"pitch": "You wash dishes at Nonna Lucia's in Little Harbor. One night she hands you a bakery box for Mr. Romano."},
-	"hernandez": {"name": "The Hernandez Cartel", "culture": "Mexican", "leader": "Gabriel Hernandez", "boss": "gabriel", "color": "f4a261", "playable": true, "rel": -30,
+	"hernandez": {"name": "The Hernandez Cartel", "culture": "Mexican", "leader": "Gabriel Hernandez", "boss": "gabriel", "color": "f4a261", "playable": true, "ready": true, "rel": -30,
 		"pitch": "You drive a produce truck in Southside. Gabriel's nephew needs one extra crate of very fresh limes moved."},
-	"kim": {"name": "The Kim Syndicate", "culture": "Korean", "leader": "Dooho Kim", "boss": "dooho", "color": "2a9d8f", "playable": true, "rel": 0,
+	"kim": {"name": "The Kim Syndicate", "culture": "Korean", "leader": "Dooho Kim", "boss": "dooho", "color": "2a9d8f", "playable": true, "ready": true, "rel": 0,
 		"pitch": "You wait tables at a Midtown karaoke bar. You never forget an order and never talk. Somebody noticed."},
 	"santos": {"name": "The Santos Outfit", "culture": "Puerto Rican / Cuban", "leader": "Rosa Santos", "boss": "", "color": "e9c46a", "playable": false, "rel": 20,
 		"pitch": "You run the coat check at an Uptown club, and you stopped a drunk from hurting the band."},
@@ -44,6 +44,10 @@ const PEOPLE := {
 	"nicky": {"name": "Nicky \"Two-Times\" Rossi", "role": "Street hustler. Knows everybody, twice.", "faction": "", "suit": "a07a3a", "skin": "e4b890", "hat": true},
 	"rosa": {"name": "Rosa Santos", "role": "Head of the Santos Outfit", "faction": "santos", "suit": "b0303a", "skin": "c8946a", "hat": false},
 	"walter": {"name": "Walter Jackson", "role": "Head of the Jackson Crew. Runs the barbershop and the funeral home.", "faction": "jackson", "suit": "2e3a5a", "skin": "7a4a2e", "hat": true},
+	"han": {"name": "Manager Han", "role": "Runs the floor at Seoul Garden. Notices everything.", "faction": "kim", "suit": "3a2a3a", "skin": "eccaa4", "hat": false},
+	"joon": {"name": "Joon", "role": "Bartender at the Lucky Star. Sings, badly.", "faction": "kim", "suit": "e9e2cf", "skin": "eccaa4", "hat": false},
+	"mateo": {"name": "Mateo Hernandez", "role": "Gabriel Hernandez's nephew", "faction": "hernandez", "suit": "c9a86a", "skin": "b07a50", "hat": true},
+	"ernesto": {"name": "Ernesto Ruiz", "role": "Runs El Farolito Taqueria", "faction": "hernandez", "suit": "f1ede4", "skin": "a8714a", "hat": false},
 	"tal": {"name": "Tal Pastel", "role": "Head of the Pastel Bratva", "faction": "pastel", "suit": "4a5a3a", "skin": "f0c8a8", "hat": false},
 	"gabriel": {"name": "Gabriel Hernandez", "role": "Head of the Hernandez Cartel", "faction": "hernandez", "suit": "7a3a22", "skin": "a8714a", "hat": false},
 	"dooho": {"name": "Dooho Kim", "role": "Head of the Kim Syndicate", "faction": "kim", "suit": "22303a", "skin": "eccaa4", "hat": false},
@@ -52,11 +56,28 @@ const PEOPLE := {
 ## Free runs after chapter one: [person, place, what you carry].
 const RUNS := [
 	["gino", "pizzeria", "a box of \"tomatoes\""], ["park", "cleaners", "a bag of \"laundry\""],
-	["tal", "bathhouse", "a sealed note from Sal"], ["ray", "diner", "an envelope of \"parking tickets\""],
+	["tal", "bathhouse", "a sealed note"], ["ray", "diner", "an envelope of \"parking tickets\""],
 	["dooho", "karaoke", "a very polite fruit basket"],
 ]
 
+## The Ultimates a player can lock in at the start (all 10 are in content/ultimates.json).
+const PLAYER_ULTIMATES := ["silver_tongue", "wheelman", "iron_nerve"]
+## Crew jobs Tony hands out once you have boys of your own. tags feed Crew Ultimates.
+const CREW_JOBS := [
+	{"title": "Envelope to Father Dom", "danger": 2, "tags": [], "pay": 30, "comic": "Father Dom counts it twice and blesses it once."},
+	{"title": "Collect from a bookie in the Rough", "danger": 4, "tags": ["fight"], "pay": 50, "comic": "The bookie offers odds on whether your guy makes it back."},
+	{"title": "Move a crate past the Hernandez yard", "danger": 5, "tags": ["driving"], "pay": 70, "comic": "The crate rattles, and sometimes clucks. Nobody explains."},
+	{"title": "Pick up a package out in the Boonies", "danger": 6, "tags": ["driving"], "pay": 90, "comic": "Earl Dixon's dog Biscuit escorts the car off the property. Slowly."},
+	{"title": "Lean on a Hernandez debtor", "danger": 7, "tags": ["fight"], "pay": 120, "comic": "He owes everybody. The last three collectors are still in the hospital."},
+]
+const FAMILY := {"vince": "Mrs. Ricci, his mother", "paulie": "Carla, his sister", "tony": "Angela, his wife"}
+
 var gang := "romano"
+var vehicle := "" # borrowed or owned car id ("pizza_car" from Nonna). Empty = on foot.
+var owns_gang := false # until you run your own outfit, your boss pays family costs
+var ultimate := "" # the player's locked Ultimate id
+var crew: Crew = null # your own boys, from chapter two
+var content := {} # writer's JSON in res://content/
 var money := 20
 var respect := 0
 var day := 1
@@ -72,8 +93,25 @@ var pending_call := {} # {id, text}: someone will phone you next time you're on 
 var location := "" # "" on the city map, else the interior id you are inside
 
 
-func new_game(start_gang := "romano") -> void:
+func _ready() -> void:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes"]:
+		var path := "res://content/%s.json" % n
+		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
+
+
+func ultimate_info(id: String) -> Dictionary:
+	for u in content.get("ultimates", []):
+		if u.id == id:
+			return u
+	return {"id": id, "name": id.capitalize(), "desc": ""}
+
+
+func new_game(start_gang := "romano", ult := "") -> void:
 	gang = start_gang
+	ultimate = ult
+	crew = null
+	vehicle = ""
+	owns_gang = false
 	money = 20
 	respect = 0
 	day = 1
@@ -87,10 +125,28 @@ func new_game(start_gang := "romano") -> void:
 	reps = {}
 	for f in FACTIONS:
 		reps[f] = FACTIONS[f].rel
-	player_tile = City.new().places.lucia.door
-	location = "kitchen" # the Romano intro starts at the sink in Nonna Lucia's kitchen
-	_set_job("Finish your shift", "You wash dishes at Nonna Lucia's. She wants a word. Walk over and click her.", "lucia", "lucia")
-	remember("Another night at the sink in Nonna Lucia's kitchen.")
+	if gang != "romano": # start relations follow your own family's rivals and allies
+		reps.romano = -30 if gang == "hernandez" else 0
+		reps[gang] = 30
+		reps.hernandez = -30 if gang == "kim" else reps.hernandez
+		reps.ocampo = 20 if gang == "kim" else 0
+	var c := City.new()
+	match gang:
+		"kim": # waiting tables at Seoul Garden
+			player_tile = c.places.karaoke.door
+			location = "karaoke"
+			_set_job("Finish the late shift", "Manager Han wants a word before close. Walk over and click her.", "karaoke", "han")
+			remember("Another late shift at Seoul Garden Karaoke.")
+		"hernandez": # driving the produce truck in Southside
+			player_tile = Vector2i(15, 23)
+			location = ""
+			_set_job("Fourth stop of the day", "A man is waiting by Hernandez Produce. Click him on the street.", "produce", "mateo")
+			remember("Fourth stop of the day on the produce truck.")
+		_: # the Romano intro starts at the sink in Nonna Lucia's kitchen
+			player_tile = c.places.lucia.door
+			location = "kitchen"
+			_set_job("Finish your shift", "You wash dishes at Nonna Lucia's. She wants a word. Walk over and click her.", "lucia", "lucia")
+			remember("Another night at the sink in Nonna Lucia's kitchen.")
 
 
 # ---------- small helpers ----------
@@ -226,10 +282,56 @@ func talk(id: String, choice := "") -> Dictionary:
 				_rep(f, 3)
 			item = ""
 			r.text = "Pleasure doing business. Tell Sal I said hi. ($%d, +3 respect)" % pay
-			_set_job("Free runs", "Ask Sal at Pier 9 for more work, or explore the city and meet people.", "docks", "sal")
+			var boss: String = job.get("boss", "sal")
+			var bp: String = {"sal": "docks", "dooho": "karaoke", "gabriel": "produce"}.get(boss, "docks")
+			_set_job("Free runs", "Ask %s for more work, or explore the city and meet people." % person_name(boss), bp, boss)
+		return r
+	if gang != "romano" and id in ["lucia", "sal", "tony", "paulie", "vince"]:
+		r.text = ["You're not one of ours. Polite, though. Polite we like.", "Wrong neighborhood, friend. Have a cannoli and go home.", "Who sent you? Never mind. I don't want to know."][randi() % 3]
+		return r
+	if gang != "romano" and id == FACTIONS[gang].boss and story >= 2:
+		_own_boss(r, choice, id)
 		return r
 	call("_talk_" + id, r, choice, first)
 	return r
+
+
+## Your own boss once you're in (Kim or Hernandez): report back, then free runs.
+func _own_boss(r: Dictionary, c: String, id: String) -> void:
+	if story == 2:
+		story = 12
+		_gain(25, 10)
+		_rel(id, 15)
+		var place: String = Game.job.place
+		remember("Met %s. You're in." % person_name(id))
+		r.text = {"kim": "Han says you were early, quiet and you did not sing along. That is three good things.\n\nWelcome to the Syndicate. Come to me for work. (+$25, +10 respect)",
+			"hernandez": "The limes arrived, the policeman went home, and nobody wrote anything down. Perfect.\n\nYou work for the family now. Come see me for work. (+$25, +10 respect)"}[gang]
+		news.emit("Your story with %s continues in a later update. Free runs are open." % FACTIONS[gang].name)
+		_set_job("Free runs", "Ask %s for work, or explore the city." % person_name(id), place, id)
+		return
+	_boss_work(r, c, id)
+
+
+## Free runs from your boss: a random delivery somewhere in the city.
+func _boss_work(r: Dictionary, c: String, boss: String) -> void:
+	if c == "work":
+		var options: Array = RUNS.filter(func(x): return x[0] != boss and alive(x[0]))
+		var pick: Array = options[randi() % options.size()]
+		var pay := randi_range(10, 25)
+		if ultimate == "money_magnet":
+			pay = int(pay * 1.3)
+		item = pick[2]
+		r.text = "Take %s to %s. Don't drop it, don't shake it, don't ask." % [pick[2], person_name(pick[0])]
+		_set_job("Run to %s" % person_name(pick[0]), "Deliver %s to %s at %s. Pays $%d." % [pick[2], person_name(pick[0]), place_name(pick[1]), pay],
+			pick[1], pick[0], {"run": true, "pay": pay, "item": pick[2], "boss": boss})
+		return
+	var lines := {"sal": ["The Hernandez boys are quiet. I don't like it when they're quiet.", "To Nicky. He owed everybody, but he owed them with style.", "Business is business, kid."],
+		"dooho": ["Patience is a business plan.", "The Hernandez trucks were in Midtown again. Write that down. Actually, don't.", "Sing once a month. It keeps the voice honest."],
+		"gabriel": ["My nephew says you drive like a grandmother. That is a compliment. Grandmothers never get pulled over.", "The Romanos think the harbor is theirs. The harbor thinks otherwise.", "Eat something. You look like a man who skips breakfast."]}
+	var ls: Array = lines.get(boss, ["Business is business."])
+	r.text = ls[randi() % ls.size()]
+	if not job.get("run", false):
+		r.options = [["Got any work?", "work"]]
 
 
 func _talk_lucia(r: Dictionary, c: String, _first: bool) -> void:
@@ -244,15 +346,27 @@ func _talk_lucia(r: Dictionary, c: String, _first: bool) -> void:
 					r.text = "Humble, too! My late husband was humble. Then he wasn't. Then he was late."
 				else:
 					r.text = "A raise! Ha! ...Maybe. Maybe there's a way you make a little extra."
-				r.text += "\n\nTake this box to Mr. Romano at the docks. Pier 9. Don't open it. Don't eat it. Especially, don't eat it."
-				r.options = [["Sure, Nonna.", "take"]]
+				r.text += "\n\nMy Salvatore, such a successful businessman, he imports the good tomatoes. Take this crate of my sauce to him at the docks. Pier 9. Don't open the cans, they're sealed fresh."
+				r.options = [["Sure, Nonna. How do I get there?", "car"]]
+			"car":
+				r.text = "Take the pizza car. The keys are on the hook. Keep it for now, until you can buy your own. It's not yours, it's MINE. Bring it back with gas in it."
+				r.options = [["Thanks, Nonna.", "take"]]
 			_:
 				story = 1
-				item = "Bakery box"
-				remember("Nonna Lucia sent you to Mr. Romano with a bakery box.")
-				r.text = "Go out the back door. And walk like a normal person, not like a person carrying a box."
-				_set_job("Bread run", "Take Nonna Lucia's bakery box to Mr. Romano inside the Pier 9 Warehouse.", "docks", "sal")
+				item = "Crate of tomato sauce"
+				vehicle = "pizza_car"
+				remember("Nonna Lucia lent you the pizza car and sent you to Sal with a crate of her sauce.")
+				r.text = "Go. And drive like a normal person, not like a person carrying sauce."
+				_set_job("Sauce run", "Drive Nonna Lucia's crate of tomato sauce to Mr. Romano inside the Pier 9 Warehouse.", "docks", "sal")
 		return
+	for id in FAMILY:
+		if facts.has("letter_" + id):
+			var cb: Dictionary = content.get("scenes", {}).get("letter_home", {}).get("callbacks", {})
+			var k: String = facts["letter_" + id]
+			var line: String = cb.get("lie_hidden" if k == "lie" else k, "")
+			if line != "" and randf() < 0.6:
+				r.text = "Nonna sighs. \"%s\"" % line.replace("{name}", _short(id))
+				return
 	if facts.has("letter_lie") and story >= 12:
 		r.text = "Nicky's mother wrote me. She says he slipped on the pier. Nicky never slipped in his life. Somebody's lying to that poor woman, and I'll find out who."
 	elif facts.has("letter_truth") and story >= 12:
@@ -274,17 +388,17 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 		1:
 			if c == "":
 				r.text = "My cousin Carmine, you know he fell asleep at a funeral? His own brother's. Anyway. You're Lucia's dishwasher. What've you got?"
-				r.options = [["Hand over the box", "give"], ["Eat one cannoli first, then hand it over", "eat"]]
+				r.options = [["Hand over the crate", "give"], ["Open a can to taste the sauce first", "eat"]]
 				return
 			item = ""
 			if c == "eat":
 				facts.ate_cannoli = true
 				_rel("tony", -5)
-				remember("Ate one of Sal's cannoli on the way. Tony noticed.")
-				r.text = "TONY: Box is light, boss. Kid's got powdered sugar on his chin.\n\nSAL: Ha! Brave. Stupid, but brave. "
+				remember("Opened one of Nonna's sauce cans. It was not sauce. Tony noticed.")
+				r.text = "TONY: Boss, the kid opened a can. That's not sauce, kid. Close it. Forget it.\n\nSAL: Ha! Now you know. My mother doesn't, and she never will. Understand? "
 			else:
 				_rel("tony", 5)
-				r.text = "TONY: Box weighs right, boss.\n\nSAL: Good. "
+				r.text = "TONY: All cans sealed, boss.\n\nSAL: Good. My mother thinks I sell tomatoes. Let's keep her happy. "
 			_rel("sal", 5)
 			_gain(10, 5)
 			story = 2
@@ -302,7 +416,7 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			elif c == "go":
 				r.text = "One more thing. Somebody has to write to Nicky's mother in Palermo. You knew him. You do it.\n\nWhat do you tell her?"
 				Audio.letter_home()
-				r.options = [["The truth: he was killed over a debt.", "truth"], ["A kind lie: he slipped on the pier.", "lie"], ["Say little, and send her $20.", "pay"]]
+				r.options = [["The truth: he was killed over a debt.", "truth"], ["A kind lie: he slipped on the pier.", "lie"], ["Say little, and Sal sends her $20.", "pay"]]
 			else:
 				Audio.letter_seal()
 				if c == "truth":
@@ -315,10 +429,9 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 					r.text = "A slip. Okay. Lies are like cannoli, kid. Easy to make, hard to stop at one."
 				else:
 					facts.letter_paid = true
-					money = maxi(0, money - 20)
 					_rel("sal", 5)
-					remember("Sent Nicky's mother $20 and a short letter.")
-					r.text = "Money talks when we can't. Good. I'll remember that. (-$20)"
+					remember("Sal sent Nicky's mother $20 with your letter.")
+					r.text = "Money talks when we can't. Good. I'll put in the twenty, it's family business."
 				story = 10
 				_set_job("Who killed Nicky?", "Ask Detective Ray Walsh at Rosie's Diner what he knows.", "diner", "ray")
 				r.text += "\n\nNow go. And watch your back. I just got used to your face."
@@ -333,19 +446,14 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			var aside := "\n\nAnd Gino says you gave him a week. Soft. But people remember soft." if facts.has("gino_spared") else ""
 			r.text = "Gabriel Hernandez. Over a gambling debt. I sent that man a ham at Christmas! A whole ham!\n\nYou did good, kid. From today you're one of us. Soon you'll have boys of your own, God help them. (+20 respect)" + aside
 			_set_job("Free runs", "Ask Sal at Pier 9 for more work, or explore the city and meet people.", "docks", "sal")
-			news.emit("End of chapter one. Your own crew comes in the next update.")
+			crew = Crew.new()
+			for id in ["tony", "paulie", "vince"]:
+				crew.hire_known(id)
+			crew.set_right_hand("tony")
+			r.text += "\n\nAnd kid: Vince and Paulie answer to you now. Tone too, when you need him, but bring him back. Talk to Tone about crew work."
+			news.emit("Chapter two: you have a crew. Talk to Tony at Pier 9 to send them on jobs.")
 		_:
-			if c == "work":
-				var pick: Array = RUNS[randi() % RUNS.size()]
-				var pay := randi_range(10, 25)
-				item = pick[2]
-				r.text = "Take %s to %s. Don't drop it, don't shake it, don't ask." % [pick[2], person_name(pick[0])]
-				_set_job("Run to %s" % person_name(pick[0]), "Deliver %s to %s at %s. Pays $%d." % [pick[2], person_name(pick[0]), place_name(pick[1]), pay],
-					pick[1], pick[0], {"run": true, "pay": pay, "item": pick[2]})
-			else:
-				r.text = ["The Hernandez boys are quiet. I don't like it when they're quiet.", "To Nicky. He owed everybody, but he owed them with style.", "Business is business, kid."][randi() % 3]
-				if not job.get("run", false):
-					r.options = [["Got any work?", "work"]]
+			_boss_work(r, c, "sal")
 
 
 func _talk_tony(r: Dictionary, c: String, first: bool) -> void:
@@ -371,12 +479,135 @@ func _talk_tony(r: Dictionary, c: String, first: bool) -> void:
 			r.text = "This is brown. I don't own a brown suit.\n\n...I do now. It's not bad, actually. Go see Paulie by the crates, he's got work. ($10, +3 respect)"
 			_set_job("Talk to Paulie", "Paulie Esposito has a job for you, by the crates in the warehouse.", "docks", "paulie")
 		_:
+			if crew != null and (c != "" or story >= 12):
+				_crew_talk(r, c)
+				return
 			if not people.nicky.alive:
 				r.text = "Nicky owed me ten bucks. I'm not gonna ask his mother. I'm not that guy. ...Am I that guy?"
 			elif facts.has("ate_cannoli"):
 				r.text = "Sugar-chin. How's it going."
 			else:
 				r.text = "Stay out of trouble. Or get in the right kind."
+
+
+# ---------- crew (chapter two, Romano) ----------
+static func danger_band(d: int) -> String:
+	if d <= 3: return "Low"
+	if d <= 5: return "Medium"
+	if d <= 7: return "High"
+	return "Ugly"
+
+
+func _short(id: String) -> String:
+	return {"tony": "Tony", "paulie": "Paulie", "vince": "Vince"}.get(id, person_name(id))
+
+
+func _crew_talk(r: Dictionary, c: String) -> void:
+	var cj: Dictionary = CREW_JOBS[int(facts.get("crew_job", 0))]
+	if c == "" or c == "back":
+		var lines := ["Your boys are waiting on you. Here's how they look:"]
+		for id in crew.members:
+			var m: Dictionary = crew.members[id]
+			var st := "dead" if not m.alive else ("hurt" if m.hurt_until_day >= day else Crew.rank(m.skill))
+			var rh := ", your right-hand" if crew.right_hand == id else ""
+			lines.append("  %s: %s (skill %.0f, nerve %.0f, %d jobs%s)" % [_short(id), st, m.skill, m.nerve, m.jobs_done, rh])
+		r.text = "\n".join(lines)
+		r.options = [["Got a crew job?", "job"], ["Train someone (one day)", "train"]]
+		for id in crew.alive_ids():
+			var m: Dictionary = crew.members[id]
+			if id != crew.right_hand and m.jobs_done >= 3 and m.skill >= Crew.RIGHT_HAND_MIN_SKILL:
+				r.options.append(["Make %s your right-hand" % _short(id), "rh:" + id])
+		r.options.append(["That's all, Tone.", "bye"])
+	elif c == "job" or c == "other":
+		facts.crew_job = randi() % CREW_JOBS.size()
+		cj = CREW_JOBS[int(facts.crew_job)]
+		r.text = "%s. Danger: %s. Pays $%d.\n%s\n\nWho goes?" % [cj.title, danger_band(cj.danger), cj.pay, cj.comic]
+		for id in crew.alive_ids():
+			if not crew.is_available(id, day):
+				continue
+			var p := crew.death_chance(id, cj.danger, day, cj.tags)
+			var who := _short(id) + (" (your right-hand)" if id == crew.right_hand else "")
+			r.options.append(["Send %s: %d%% chance he dies" % [who, roundi(p * 100)], "send:" + id])
+			r.options.append(["Send %s and go along yourself" % _short(id), "sendme:" + id])
+		r.options.append(["Something else?", "other"])
+		r.options.append(["Not today.", "back"])
+	elif c.begins_with("send"):
+		var id := c.get_slice(":", 1)
+		var me := c.begins_with("sendme")
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		var out: Dictionary = crew.send([id], cj.danger, rng, day, me, cj.tags)
+		var res: Dictionary = out.results[0] if not out.results.is_empty() else {"result": "fail"}
+		var nm := _short(id)
+		var extra := ""
+		if res.has("moment"):
+			extra = "\n(%s's Ultimate kicked in: %s.)" % [nm, Crew.ULTIMATES[res.moment].name]
+		if me and rng.randf() < cj.danger * (0.03 if ultimate == "iron_nerve" else 0.06):
+			money = maxi(0, money - 15)
+			day += 1
+			extra += "\nYou took a beating yourself. A day in bed and $15 for the doctor."
+		match res.result:
+			"success":
+				_gain(cj.pay, 3)
+				_rel(id, 5)
+				r.text = "%s came back with the money and a story he'll tell for a month. (+$%d, +3 respect)" % [nm, cj.pay]
+				remember("%s pulled off: %s." % [nm, cj.title])
+			"partial":
+				_gain(cj.pay / 2, 1)
+				r.text = "%s got it done, mostly. He's banged up and out for a couple of days. (+$%d)" % [nm, cj.pay / 2]
+			"fail":
+				_rel("sal", -2)
+				r.text = "%s came back empty-handed and embarrassed. Sal won't love that." % nm
+			"death":
+				people[id].alive = false
+				Audio.funeral()
+				remember("%s died on a job you sent him on: %s." % [nm, cj.title])
+				for other in ["sal", "lucia", "tony", "paulie", "vince"]:
+					if other != id and people[other].alive:
+						_rel(other, -5)
+				var grief := ""
+				if id == "tony":
+					_rel("sal", -40)
+					grief = "\n\nSal hasn't said a word since. He will, eventually, and you won't like it."
+				r.text = "%s didn't come back.%s\n\nSomebody has to write to %s. What do you tell them?" % [nm, grief, FAMILY.get(id, "the family")]
+				facts.letter_for = id
+				Audio.letter_home()
+				r.options = [["Tell the truth", "letter:truth"], ["Tell a kind lie", "letter:lie"], ["Send money ($100, %s)" % ("yours" if owns_gang else "Sal pays"), "letter:pay"]]
+				return
+		r.text += extra
+		r.options = [["Another job?", "job"], ["How are the boys?", "back"]]
+	elif c.begins_with("letter:"):
+		var kind := c.get_slice(":", 1)
+		var id: String = facts.get("letter_for", "vince")
+		facts["letter_" + id] = kind
+		Audio.letter_seal()
+		if kind == "pay" and owns_gang: # it's your outfit: your money
+			money = maxi(0, money - 100)
+		var tmpl: Dictionary = content.get("scenes", {}).get("letter_home", {}).get("options", {}).get(kind, {})
+		var t: String = tmpl.get("text", "You write the letter and seal it.")
+		t = t.replace("{name}", _short(id)).replace("{family}", FAMILY.get(id, "family").get_slice(",", 0)).replace("$1,000", "$100")
+		remember("Wrote to %s: %s." % [FAMILY.get(id, "the family"), {"truth": "the truth", "lie": "a kind lie", "pay": "money and a short letter"}[kind]])
+		r.text = t
+		r.options = [["How are the boys?", "back"]]
+	elif c == "train":
+		r.text = "Who trains? It takes the day. Skill only goes so far in a gym; the street does the rest."
+		for id in crew.alive_ids():
+			r.options.append(["Train %s" % _short(id), "tr:" + id])
+		r.options.append(["Never mind.", "back"])
+	elif c.begins_with("tr:"):
+		var id := c.get_slice(":", 1)
+		var up := crew.train(id, 1)
+		day += 1
+		changed.emit()
+		r.text = ("%s gets better. Skill up!" % _short(id)) if up > 0.0 else ("%s sweats through a day of drills. It's going in, slowly. (Day %d)" % [_short(id), day])
+		r.options = [["How are the boys?", "back"]]
+	elif c.begins_with("rh:"):
+		var id := c.get_slice(":", 1)
+		crew.set_right_hand(id)
+		_rel(id, 15)
+		remember("Made %s your right-hand man." % _short(id))
+		r.text = "%s, your right-hand. He'll make every job safer for the others. Just don't spend him like pocket change." % _short(id)
+		r.options = [["How are the boys?", "back"]]
 
 
 func _talk_paulie(r: Dictionary, c: String, first: bool) -> void:
@@ -462,6 +693,8 @@ func _talk_ray(r: Dictionary, c: String, first: bool) -> void:
 	if story == 10:
 		if c == "" and not facts.has("nicky_intro"):
 			r.text = "I'm off duty. When I'm off duty I don't see, I don't hear, I just eat pie."
+			if ultimate == "silver_tongue":
+				r.options.append(["[Silver Tongue] Talk him round", "talk"])
 			if money >= 20:
 				r.options.append(["Maybe $20 buys more pie? ($20)", "bribe"])
 			r.options.append(["Never mind.", "bye"])
@@ -469,7 +702,10 @@ func _talk_ray(r: Dictionary, c: String, first: bool) -> void:
 		if c == "bye":
 			r.text = "Come back when you're hungry. For pie."
 			return
-		if c == "bribe":
+		if c == "talk":
+			_rel("ray", 5)
+			r.text = "You talk about pie, the weather, his pension, his knees. Somehow he ends up telling you. "
+		elif c == "bribe":
 			money -= 20
 			_rel("ray", 5)
 			r.text = "Funny, I'm remembering things. "
@@ -501,6 +737,114 @@ func _talk_nicky(r: Dictionary, c: String, first: bool) -> void:
 		r.text = ["The Hernandez boys have been asking about me. Popular! I'm popular.", "Don't eat the herring at the bathhouse. Trust me. Trust me.", "Mr. Park once pressed a guy's shirt so hard he confessed. He confessed."][randi() % 3]
 	if not facts.has("nicky_intro"):
 		r.options = [["Who should I know around here?", "who"]]
+
+
+# ---------- Kim and Hernandez recruitment intros (beats from content/intros.json) ----------
+func _intro_beats(r: Dictionary, c: String, id: String) -> bool:
+	var beats: Array = content.get("intros", {}).get(gang, {}).get("beats", [])
+	var i := int(facts.get("beat", 0))
+	if c.begins_with("ch:") and i < beats.size():
+		var ch: Dictionary = beats[i].choices[int(c.get_slice(":", 1))]
+		_rel(id, int(ch.trust))
+		facts.beat = i + 1
+		r.name = beats[i].speaker
+		r.text = ch.reply
+		r.options = [["...", "next"]] if i + 1 < beats.size() else []
+		return i + 1 < beats.size()
+	if c == "next":
+		i += 1
+		facts.beat = i
+	if i >= beats.size():
+		return false
+	var b: Dictionary = beats[i]
+	r.name = b.speaker
+	r.text = b.text
+	if b.has("choices"):
+		for k in b.choices.size():
+			r.options.append([b.choices[k].text, "ch:%d" % k])
+	elif i + 1 < beats.size():
+		r.options = [["...", "next"]]
+	else:
+		return false
+	return true
+
+
+func _talk_han(r: Dictionary, c: String, _first: bool) -> void:
+	if gang == "kim" and story == 0:
+		if _intro_beats(r, c, "han"):
+			return
+		story = 1
+		item = "Sealed menu folder"
+		r.text += "\n\n(Take the folder to Joon, the bartender at the Lucky Star Bar.)"
+		_set_job("The menu folder", "Carry the sealed menu folder to Joon at the Lucky Star Bar. Hand it to him only.", "starbar", "joon")
+		remember("Manager Han trusted you with a sealed menu folder.")
+		return
+	r.text = "Table nine is singing again. Some nights I believe in nothing."
+
+
+func _talk_joon(r: Dictionary, c: String, first: bool) -> void:
+	if gang == "kim" and story == 1:
+		if c == "":
+			r.text = "*singing* ...and I'll never love agaaain... Oh. Hi. You have something for me?"
+			r.options = [["Hand over the folder", "give"], ["Compliment his singing", "sing"]]
+			return
+		if c == "sing":
+			_rel("joon", 10)
+			r.text = "You really think so? Nobody says that. Nobody says ANYTHING, actually. Give me the folder.\n\n"
+		item = ""
+		_gain(20, 5)
+		story = 2
+		r.text += "Good. Tell Han the menu is perfect. Tell Mr. Kim the same. ($20, +5 respect)"
+		_set_job("Meet Mr. Kim", "Dooho Kim wants to see you at Seoul Garden Karaoke.", "karaoke", "dooho")
+		return
+	r.text = "Requests? I only do ballads. Sad ones." if not first else "Joon. I tend bar and I sing. One of those I'm good at."
+
+
+func _talk_mateo(r: Dictionary, c: String, _first: bool) -> void:
+	if gang == "hernandez" and story == 0:
+		if _intro_beats(r, c, "mateo"):
+			return
+		story = 1
+		item = "Crate of very fresh limes"
+		r.text += "\n\n(Take the limes to Ernesto at El Farolito Taqueria.)"
+		_set_job("The lime crate", "Drive the crate of very fresh limes to Ernesto at El Farolito Taqueria.", "taqueria", "ernesto")
+		remember("Mateo Hernandez gave you a crate of very fresh limes.")
+		return
+	r.text = "My uncle asks about you. That's good. Usually."
+
+
+func _talk_ernesto(r: Dictionary, c: String, _first: bool) -> void:
+	if gang == "hernandez" and story == 1:
+		match c:
+			"":
+				r.name = "Officer at the light"
+				r.text = "At the last red light, a patrol car pulls up beside the truck. The officer looks at the crate. Then at you.\n\n\"What's in the box?\""
+				r.options = [["\"Only limes, officer.\"", "calm"]]
+				if ultimate == "silver_tongue":
+					r.options.append(["[Silver Tongue] Offer him a lime for his tea", "tongue"])
+				if ultimate == "wheelman":
+					r.options.append(["[Wheelman] Wait for the green and vanish into traffic", "drive"])
+				return
+			"calm":
+				if randf() < 0.65:
+					r.text = "He stares a second too long, then waves you on. Your shirt is now a different color.\n\n"
+				else:
+					money = maxi(0, money - 10)
+					r.text = "He writes you a ticket for a broken tail light that isn't broken. $10. He doesn't look in the crate.\n\n"
+			"tongue":
+				_gain(0, 2)
+				r.text = "Five minutes later he has a lime, a recipe for agua fresca and your sympathy for his divorce. He waves you on.\n\n"
+			"drive":
+				_gain(0, 2)
+				r.text = "The light turns green. Three lane changes and one alley later, there is no patrol car.\n\n"
+		item = ""
+		_gain(20, 5)
+		story = 2
+		r.name = person_name("ernesto")
+		r.text += "ERNESTO: The limes! Very fresh. Here's your gas money. Mr. Hernandez wants to see you at the produce yard. ($20, +5 respect)"
+		_set_job("Meet Gabriel Hernandez", "Gabriel Hernandez wants to see you at Hernandez Produce.", "produce", "gabriel")
+		return
+	r.text = "Al pastor's good today. The limes are excellent. I wonder why."
 
 
 func _boss_line(r: Dictionary, f: String, lines: Array) -> void:
@@ -545,7 +889,7 @@ func place_name(id: String) -> String:
 
 # ---------- save / load ----------
 func save_game() -> bool:
-	var data := {"gang": gang, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
+	var data := {"gang": gang, "vehicle": vehicle, "owns_gang": owns_gang, "ultimate": ultimate, "crew": crew.to_dict() if crew != null else {}, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
 		"facts": facts, "people": people, "reps": reps, "memories": memories,
 		"tile": [player_tile.x, player_tile.y], "location": location, "call": pending_call}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -565,7 +909,11 @@ func load_game() -> bool:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	if typeof(d) != TYPE_DICTIONARY:
 		return false
-	new_game(d.get("gang", "romano"))
+	new_game(d.get("gang", "romano"), d.get("ultimate", ""))
+	vehicle = d.get("vehicle", "")
+	owns_gang = d.get("owns_gang", false)
+	if not d.get("crew", {}).is_empty():
+		crew = Crew.from_dict(d.crew)
 	money = int(d.money)
 	respect = int(d.respect)
 	day = int(d.day)

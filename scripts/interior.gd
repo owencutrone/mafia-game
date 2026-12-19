@@ -202,13 +202,21 @@ func _show_intro() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 14)
 	p.add_child(col)
-	col.add_child(Retro.label("LITTLE HARBOR. FRIDAY, LATE.", 30, Retro.EDGE, true))
-	var t := Retro.label("For two years you've washed dishes at Nonna Lucia's. Good pasta, bad pay, and a back room where men in nice suits never wait for a table.\n\nTonight the last plate is clean, and Nonna is looking at you the way she looks at a tomato she's deciding to buy.", 19)
+	var head := "LITTLE HARBOR. FRIDAY, LATE."
+	var body := "For two years you've washed dishes at Nonna Lucia's. Good pasta, bad pay, and a back room where men in nice suits never wait for a table.\n\nTonight the last plate is clean, and Nonna is looking at you the way she looks at a tomato she's deciding to buy."
+	if Game.gang != "romano":
+		var intro: Dictionary = Game.content.get("intros", {}).get(Game.gang, {})
+		head = {"kim": "MIDTOWN. MIDNIGHT.", "hernandez": "SOUTHSIDE. AFTERNOON."}.get(Game.gang, "")
+		body = intro.get("setting", "") + "\n\n" + intro.get("beats", [{}])[0].get("text", "")
+	col.add_child(Retro.label(head, 30, Retro.EDGE, true))
+	var t := Retro.label(body, 19)
 	t.custom_minimum_size = Vector2(640, 0)
 	col.add_child(t)
-	var go := Retro.button("Dry your hands", 220)
+	var go := Retro.button({"kim": "Clear the last table", "hernandez": "Climb out of the truck"}.get(Game.gang, "Dry your hands"), 260)
 	go.pressed.connect(func():
 		Game.facts.intro_seen = true
+		if Game.gang != "romano":
+			Game.facts.beat = 1 # the setting card already showed the narrator's first line
 		layer.queue_free()
 		_intro = null)
 	col.add_child(go)

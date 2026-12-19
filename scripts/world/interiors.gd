@@ -30,7 +30,7 @@ const ROOMS := {
 			[Rect2i(1, 4, 2, 2), "booth"], [Rect2i(1, 7, 2, 1), "booth"],
 			[Rect2i(5, 5, 2, 1), "table"], [Rect2i(9, 5, 2, 1), "table"], [Rect2i(13, 5, 2, 2), "booth"]],
 		"decor": [[Rect2i(11, 3, 4, 1), "dance"]],
-		"people": {"dooho": Vector2i(4, 3)},
+		"people": {"dooho": Vector2i(4, 3), "han": Vector2i(8, 3)},
 		"extras": [[Vector2i(12, 2), "e76f51", "eccaa4"], [Vector2i(5, 2), "f1ede4", "c8946a"], [Vector2i(10, 6), "264653", "e0b090"]],
 	},
 	"nightclub": {

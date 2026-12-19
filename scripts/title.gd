@@ -129,7 +129,7 @@ func _gang_picker() -> Control:
 		var ready: bool = f.get("ready", false)
 		var b := Retro.button("Start here" if ready else "Story coming soon", 0)
 		b.disabled = not ready
-		b.pressed.connect(func(): _start(id))
+		b.pressed.connect(func(): _pick_ultimate(id))
 		v.add_child(b)
 	var back := Retro.button("Back", 160)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -145,8 +145,51 @@ func _show_gangs() -> void:
 	_gangs.visible = true
 
 
-func _start(id: String) -> void:
-	Game.new_game(id)
+## Pick your one locked Ultimate (X-Factor) before the story starts.
+func _pick_ultimate(gang_id: String) -> void:
+	_gangs.visible = false
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_gangs.get_parent().add_child(center)
+	var p := Retro.panel()
+	center.add_child(p)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 16)
+	p.add_child(col)
+	col.add_child(Retro.label("WHAT ARE YOU BEST AT?", 36, Retro.EDGE, true))
+	col.add_child(Retro.label("Everyone in this city has one thing they're great at. Pick yours. It's locked for good.", 17, Retro.DIM))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	col.add_child(row)
+	for uid in Game.PLAYER_ULTIMATES:
+		var u: Dictionary = Game.ultimate_info(uid)
+		var c := PanelContainer.new()
+		c.add_theme_stylebox_override("panel", Retro.box(Color("3a2618"), Retro.EDGE, 6, 16))
+		c.custom_minimum_size = Vector2(300, 230)
+		row.add_child(c)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 10)
+		c.add_child(v)
+		v.add_child(Retro.label(u.name, 26, Retro.EDGE, true))
+		var d := Retro.label(u.desc, 17)
+		d.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		v.add_child(d)
+		var b := Retro.button("This is me", 0)
+		b.pressed.connect(func(): _start(gang_id, uid))
+		v.add_child(b)
+	var back := Retro.button("Back", 160)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	back.pressed.connect(func():
+		center.queue_free()
+		_gangs.visible = true)
+	col.add_child(back)
+
+
+func _start(id: String, ult := "") -> void:
+	Game.new_game(id, ult)
+	if Game.location == "":
+		get_tree().change_scene_to_file("res://scenes/city.tscn")
+		return
 	get_tree().change_scene_to_file("res://scenes/interior.tscn")
 
 
