@@ -1,0 +1,73 @@
+{
+ "_note": "Part 2 text. Placeholders: {good} {district} {name} {amount}. Price events: mult applies to the good in the listed districts (or all if districts is empty) for days. Keep death/debt lines plain.",
+ "goods": {
+  "ube":"Ube everything","karaoke":"Karaoke machines","horns":"Jeepney horns","sunglasses":"Designer sunglasses",
+  "parrots":"Talking parrots","fakes":"Counterfeit watches","cigarettes":"Cigarettes","booze":"Bootleg whiskey"
+ },
+ "price_events": [
+  {"id":"festival","good":"ube","mult":1.6,"days":3,"districts":["harbor_heights"],"headline":"Harbor Heights Festival Sells Out of Purple Anything","cause":"The festival is on and nobody has enough ube."},
+  {"id":"festival_over","good":"ube","mult":0.6,"days":3,"districts":["harbor_heights"],"headline":"Festival Ends; City Left Holding Ube","cause":"The festival ended and nobody wants ube."},
+  {"id":"wedding_season","good":"karaoke","mult":1.5,"days":4,"districts":[],"headline":"Wedding Season Declared; Microphones Sold Out","cause":"Three weddings, one karaoke machine each."},
+  {"id":"noise_crackdown","good":"karaoke","mult":0.5,"days":3,"districts":["midtown"],"headline":"Council Cracks Down on Loud Karaoke","cause":"The neighbors complained. Loudly."},
+  {"id":"traffic_jam","good":"horns","mult":1.7,"days":2,"districts":["southside"],"headline":"Gridlock on Southside; Horns Fly Off Shelves","cause":"Traffic jam. Everybody wants a louder horn."},
+  {"id":"sun_week","good":"sunglasses","mult":1.4,"days":4,"districts":[],"headline":"Heat Wave Expected; Sunglasses Trending","cause":"It's hot and everyone looks cool."},
+  {"id":"rival_bust","good":"sunglasses","mult":0.5,"days":3,"districts":["uptown"],"headline":"Police Seize 4,000 Fake Sunglasses","cause":"Somebody's rival got busted and dumped stock."},
+  {"id":"parrot_secret","good":"parrots","mult":0.4,"days":4,"districts":[],"headline":"Parrot Reveals City Official's Secret on Live Radio","cause":"Buyers got nervous. Parrots know too much."},
+  {"id":"pet_craze","good":"parrots","mult":1.8,"days":3,"districts":["suburbs"],"headline":"Suburban Moms Declare Parrots the New Dog","cause":"The suburbs found a trend."},
+  {"id":"watch_raid","good":"fakes","mult":0.5,"days":3,"districts":["downtown"],"headline":"Downtown Watch Raid Leaves Wrists Bare","cause":"A crackdown. Fake watches went cold."},
+  {"id":"gala","good":"fakes","mult":1.6,"days":3,"districts":["uptown"],"headline":"Uptown Gala Expected to Be Very Shiny","cause":"A gala. Everyone wants to look rich."},
+  {"id":"tax_hike","good":"cigarettes","mult":1.6,"days":5,"districts":[],"headline":"Tobacco Tax Rises Again","cause":"The tax went up. The market went sideways."},
+  {"id":"dry_county","good":"booze","mult":1.7,"days":4,"districts":["boonies"],"headline":"Boonies Declared Dry for Church Week","cause":"The Boonies went dry. The Boonies is thirsty."},
+  {"id":"stills_found","good":"booze","mult":0.6,"days":3,"districts":["boonies"],"headline":"Sheriff Finds Twelve Stills, Nine Are Decorative","cause":"The stills got found. Buyers got scared."},
+  {"id":"truck_delay","good":"ube","mult":1.4,"days":2,"districts":["southside"],"headline":"Truck Stuck at Border; Produce Late","cause":"A truck broke down. Prices rose."},
+  {"id":"rain","good":"cigarettes","mult":0.8,"days":2,"districts":[],"headline":"Rain All Week; Street Corners Empty","cause":"Nobody is out. Nobody is buying."}
+ ],
+ "customer_reactions": {
+  "good_batch": {
+   "regular": ["That was the best yet. Do you have more?","I told my cousin. Now he wants some too.","Now THAT is quality. Same time next week?"],
+   "street": ["Not bad. Not bad at all.","Good stuff. I'll tell people.","You're the guy. I'll be back."],
+   "named": {"priest":"Bless you. And that's as nice as I get.","mechanic":"Smooth. Like a new engine. Don't tell my wife I said that.","cops_wife":"My husband doesn't know. Keep it that way."}
+  },
+  "bad_batch": {
+   "regular": ["This is not what I paid for. We need to talk.","Something was wrong with that. Something was very wrong.","I'll give you one more chance. One."],
+   "street": ["That was garbage, man.","You're done. I'm telling everybody.","Don't come back."],
+   "named": {"priest":"I will pray for you. I will also want a refund.","mechanic":"I've seen better work from a flat tire.","cops_wife":"My husband noticed. He is asking questions."}
+  },
+  "recall": {"refund":"Refund received. That's decent. I'll stay.","blame_supplier":"So it was the supplier? Fine. I'll watch you both.","ignore":"You didn't do anything? Then I'm out."},
+  "rep_lines": {"quality_high":"This corner has the good stuff.","quality_low":"Don't buy from them. They cut it.","fear_high":"Pay up and keep quiet. That's the rule here.","fair_high":"They treat you right. That's rare."}
+ },
+ "crew": {
+  "payday": {
+   "paid_full": ["Right on time. That's how you keep a crew.","Every dollar. We noticed.","Thanks, boss. Back at it."],
+   "paid_late": ["It's late. It's fine. It's the third time.","I'm not saying anything. I'm just saying it."],
+   "short": ["That's not what we agreed.","I can count. You know I can count."],
+   "bonus": ["A bonus? Boss, you didn't have to.","Keep this up and I'll work for free. Not really."],
+   "raise_ask": ["I want a raise. I'm not asking twice.","Boss, I've been thinking about my cut."]
+  },
+  "mood": {
+   "low": ["I'm thinking about leaving.","Nobody here is happy.","I got an offer. From somewhere."],
+   "mid": ["It's fine. It's work.","Could be worse. Could be better.","Boss, we're okay."],
+   "high": ["I'd go anywhere for this crew.","Best job I ever had.","Boss, I've got your back."]
+  },
+  "skim": {"suspect":"The count's off. Somebody's got sticky fingers.","caught":"{name} was skimming. The numbers don't lie.","confess":"I took some. I needed it. I'll pay it back."},
+  "traits": {"skimmer":"Always short a little. Never a lot.","steady":"Never late, never excited.","hothead":"Fights first, explains later.","snitch_risk":"Talks to the wrong people."}
+ },
+ "eras": {
+  "trailer": {
+   "romano": {"intro":"Nonna's pizza car, a card table, and a tin of cannoli. That's your office. She hung a crucifix on the mirror and a lasagna in the fridge.","bark":"This is where the Romano family started, kid. A trailer and a dream. Mostly the trailer."},
+   "kim": {"intro":"A folding table, a rice cooker and a ledger. Everything is labeled, because Dooho taught you labels.","bark":"Small, clean, on time. That is how an empire begins."},
+   "hernandez": {"intro":"A camper, a cooler and an old radio that only plays one station. Abuela blessed it.","bark":"My cousin says every empire starts in a truck. This is not a truck, but it is close."}
+  },
+  "lockup": {
+   "romano": {"intro":"A rented garage by the harbor. Gino lent a freezer. Paulie lent his opinion.","bark":"Now we're a business. Don't lose the key."},
+   "kim": {"intro":"A tidy back room behind a noodle shop. Shelves labeled, boxes squared.","bark":"Space is a resource. Respect it."},
+   "hernandez": {"intro":"A cinder-block shed behind a taqueria. The cooler stays outside. The radio moves in.","bark":"Not fancy. It has a lock, and an uncle."}
+  },
+  "warehouse": {
+   "romano": {"intro":"A real warehouse. Concrete, a loading dock and an echo. Sal sends a ham and a note: 'Proud of you. Don't scratch the floor.'","bark":"Look at us. We have a floor."},
+   "kim": {"intro":"A proper facility. Clean, quiet, cameras you can't see. Dooho sends tea and a single word: 'Acceptable.'","bark":"Acceptable. Which is the highest praise you'll hear."},
+   "hernandez": {"intro":"A big warehouse near the trucking yards. Eighty relatives show up to inspect it. Nobody leaves.","bark":"A warehouse! Now we can have the reunion indoors."}
+  }
+ },
+ "ledger_lines": {"rent":"Rent (landlord says hi)","wages":"Crew wages","bribes":"Bribes (called 'consulting')","tribute":"Tribute to the old family","loan":"Loan interest","income":"Sales"}
+}
