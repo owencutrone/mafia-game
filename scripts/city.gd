@@ -16,6 +16,7 @@ var arrive_action := "" # "place:<id>" or "talk:<id>" once the walk ends
 var _menu: PanelContainer
 var _tip: Label
 var phone: Phone
+var _bark_t := 12.0
 
 
 func _ready() -> void:
@@ -59,8 +60,47 @@ func _ready() -> void:
 	Game.changed.connect(_refresh)
 	_refresh()
 	Audio.play_music("city")
+	if Game.story == 0 and Game.location == "" and not Game.facts.has("intro_seen"):
+		_intro_card()
 	if Settings.load_on_start:
 		Settings.load_on_start = false
+
+
+## The opening card for families that start on the street (Hernandez).
+func _intro_card() -> void:
+	var intro: Dictionary = Game.content.get("intros", {}).get(Game.gang, {})
+	var head := "SOUTHSIDE. AFTERNOON."
+	var body: String = intro.get("setting", "") + "\n\n" + intro.get("beats", [{}])[0].get("text", "")
+	var p := Retro.panel()
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 14)
+	p.add_child(col)
+	col.add_child(Retro.label(head, 30, Retro.EDGE, true))
+	var t := Retro.label(body, 19)
+	t.custom_minimum_size = Vector2(620, 0)
+	col.add_child(t)
+	var go := Retro.button("Climb out of the truck", 260)
+	go.pressed.connect(func():
+		Game.facts.intro_seen = true
+		Game.facts.beat = 1
+		p.queue_free())
+	col.add_child(go)
+	_menu.get_parent().add_child(p)
+	await get_tree().process_frame
+	var vp := get_viewport().get_visible_rect().size
+	p.position = (vp - p.size) / 2
+
+
+## Overheard on the street: a line from content/barks.json for whoever owns this district.
+func _street_bark() -> void:
+	var dist: Dictionary = city.district_at(Game.player_tile)
+	var barks: Dictionary = Game.content.get("barks", {})
+	var key: String = "street_" + (dist.faction if dist.faction != "" else "neutral")
+	var lines: Array = barks.get(key, barks.get("street_neutral", []))
+	if lines.is_empty():
+		return
+	var line = lines[randi() % lines.size()]
+	hud.show_news("Overheard in %s: \"%s\"" % [dist.name, str(line)])
 
 
 func save_game() -> bool:
@@ -80,10 +120,15 @@ func _process(delta: float) -> void:
 	var ct: Vector2i = view.tile_at(cam.get_screen_center_position())
 	if ct.x >= 0 and ct.y >= 0 and ct.x < City.W and ct.y < City.BH * City.BLOCK:
 		Audio.set_district(city.district_key(Vector2i(ct.x / City.BLOCK, ct.y / City.BLOCK))) # ambience follows the camera
+	_bark_t -= delta
+	if _bark_t <= 0.0 and not _busy():
+		_bark_t = randf_range(18.0, 30.0)
+		_street_bark()
 	if path.is_empty():
 		return
 	var target: Vector2 = view.tile_center(path[0])
-	view.player_pos = view.player_pos.move_toward(target, SPEED * 48.0 * delta)
+	var spd := SPEED * (1.0 if Game.vehicle == "" else 2.2) * (1.4 if Game.ultimate == "wheelman" else 1.0) # driving beats walking
+	view.player_pos = view.player_pos.move_toward(target, spd * 48.0 * delta)
 	if view.player_pos.distance_to(target) < 1.0:
 		Game.player_tile = path.pop_front()
 		if path.is_empty():
@@ -170,6 +215,19 @@ func _open_place(pid: String) -> void:
 		b.pressed.connect(func():
 			_menu.visible = false
 			dialogue.open(id))
+		col.add_child(b)
+	var extra_rooms := []
+	if pid == "lucia" and Game.gang == "romano" and Game.story >= 12:
+		extra_rooms.append(["Sunday dinner with the family", "sunday_dinner"])
+	if pid == "docks" and Game.gang == "romano" and Game.people.values().any(func(x): return not x.alive):
+		extra_rooms.append(["Visit the Wall of the Fallen", "wall"])
+	for er in extra_rooms:
+		any = true
+		var b := Retro.button(er[0], 280)
+		var room_id: String = er[1]
+		b.pressed.connect(func():
+			Game.location = room_id
+			get_tree().change_scene_to_file(INTERIOR_SCENE))
 		col.add_child(b)
 	if pid == "home":
 		any = true

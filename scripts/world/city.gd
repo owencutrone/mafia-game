@@ -50,6 +50,8 @@ const PLACE_DEFS := {
 	"karaoke": {"name": "Seoul Garden Karaoke", "block": Vector2i(2, 0), "lot": 3, "faction": "kim", "people": ["dooho"], "interior": "karaoke", "floors": 3},
 	"produce": {"name": "Hernandez Produce", "block": Vector2i(3, 4), "lot": 0, "faction": "hernandez", "people": ["gabriel"], "floors": 1},
 	"grocery": {"name": "Ocampo Grocery", "block": Vector2i(0, 3), "lot": 3, "faction": "ocampo", "people": [], "floors": 2},
+	"starbar": {"name": "Lucky Star Bar", "block": Vector2i(3, 0), "lot": 2, "faction": "kim", "people": ["joon"], "floors": 2},
+	"taqueria": {"name": "El Farolito Taqueria", "block": Vector2i(4, 5), "lot": 1, "faction": "hernandez", "people": ["ernesto"], "floors": 1},
 	"barbershop": {"name": "Jackson's Barbershop", "block": Vector2i(5, 2), "lot": 0, "faction": "jackson", "people": ["walter"], "floors": 2},
 	"bathhouse": {"name": "Brighton Bathhouse", "block": Vector2i(6, 4), "lot": 0, "faction": "pastel", "people": ["tal"], "floors": 2},
 	"club": {"name": "Club Santos", "block": Vector2i(4, 1), "lot": 2, "faction": "santos", "people": ["rosa"], "interior": "nightclub", "floors": 2},
@@ -57,7 +59,7 @@ const PLACE_DEFS := {
 }
 
 ## People who hang around on the street rather than in a building.
-const STREET_PEOPLE := {"nicky": Vector2i(10, 17)}
+const STREET_PEOPLE := {"nicky": Vector2i(10, 17), "mateo": Vector2i(15, 22)}
 
 var tiles: Array = [] # tiles[y][x]
 var buildings: Array = [] # {rect: Rect2i, floors, tint, place, style}
