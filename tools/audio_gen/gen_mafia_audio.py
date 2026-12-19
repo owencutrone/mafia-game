@@ -255,10 +255,125 @@ def sfx():
     save(b, "sfx/cash.ogg")
 
 
+
+# ---------- district ambience (16 s loops, quiet, mono) ----------
+AL = 16.0
+
+
+def _canvas(): return np.zeros(int((AL + 2) * SR))
+
+
+def _loop(buf, name, rev=0.8, mix=0.12):
+    out = reverb(buf, rev, mix) if rev else buf
+    save(out, f"ambience/{name}.ogg", loop_tail=len(out) - int(AL * SR))
+
+
+def _bed(buf, lo, hi, amp, wob=0.0):
+    n = int(AL * SR); x = filt(noise(n), lo, hi) * amp
+    if wob: x *= 1 + wob * np.sin(2 * np.pi * tt(AL) / AL * 3)
+    buf[:n] += x
+
+
+def _whoosh(buf, at, d, lo, hi, amp):
+    n = int(d * SR); add(buf, filt(noise(n), lo, hi) * np.sin(np.pi * np.arange(n) / n) ** 2 * amp, at)
+
+
+def _horn(buf, at, d=0.5, f1=392, f2=494, amp=0.07):
+    t = tt(d); h = (np.sin(2 * np.pi * f1 * t) + np.sin(2 * np.pi * f2 * t)) * 0.5
+    add(buf, filt(h, 300, 1500) * np.clip(t / 0.02, 0, 1) * np.clip((d - t) / 0.06, 0, 1) * amp, at)
+
+
+def _murmur(buf, at, d, amp):
+    n = int(d * SR); t = tt(d)
+    syl = np.clip(np.sin(2 * np.pi * rng.uniform(3, 5) * t + rng.uniform(0, 6)), 0, 1)
+    v = filt(noise(n), 250, 1400) * syl * np.sin(np.pi * t / d) * amp
+    add(buf, v, at)
+
+
+def _bark(buf, at, amp=0.18, f0=420):
+    d = 0.22; t = tt(d); f = f0 * (1 - 0.35 * t / d)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(np.sin(k * ph) / k for k in range(1, 12))
+    x = filt(x, 200, 1800) * 0.7 + filt(noise(len(t)), 600, 2500) * 0.25
+    add(buf, x * np.clip(t / 0.01, 0, 1) * np.exp(-t / 0.09) * amp, at)
+
+
+def _cricket(buf, at, d, amp=0.03, f=4300):
+    t = tt(d); pulse = (np.sin(2 * np.pi * 28 * t) > 0.2).astype(float)
+    add(buf, np.sin(2 * np.pi * f * t) * pulse * np.sin(np.pi * t / d) * amp, at)
+
+
+def _gull(buf, at, amp=0.06):
+    d = 0.7; t = tt(d); f = 1500 + 700 * np.sin(np.pi * t / d) - 300 * t / d + 60 * np.sin(2 * np.pi * 18 * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    add(buf, (np.sin(ph) + 0.3 * np.sin(2 * ph)) * np.sin(np.pi * t / d) ** 1.5 * amp, at)
+
+
+def _clank(buf, at, amp=0.12):
+    d = 0.5; t = tt(d); f = rng.uniform(300, 700)
+    x = sum(np.sin(2 * np.pi * f * r * t) * np.exp(-t / (0.12 / r)) for r in (1, 2.4, 4.1, 6.3))
+    add(buf, x * amp * 0.4, at)
+
+
+def ambience():
+    # downtown: dense traffic bed, horns, crowd murmur
+    b = _canvas(); _bed(b, 60, 400, 0.5, 0.2)
+    for at in np.arange(0.5, 15, 1.7): _whoosh(b, at, 2.2, 250, 1600, 0.12)
+    for at, f in ((3.0, 392), (9.4, 330), (12.0, 440)): _horn(b, at, 0.35, f, f * 1.25)
+    for at in np.arange(1, 15, 3): _murmur(b, at, 2.0, 0.18)
+    _loop(b, "downtown")
+    # harbor: water, gulls, foghorn, creaking ropes
+    b = _canvas(); _bed(b, 100, 900, 0.18, 0.5)
+    for at in np.arange(0, 16, 2.6): _whoosh(b, at, 2.4, 150, 700, 0.12)
+    for at in (2.0, 6.3, 6.9, 12.5): _gull(b, at)
+    t = tt(3.2); fh = np.sin(2 * np.pi * 98 * t) + 0.5 * np.sin(2 * np.pi * 196 * t) + 0.3 * np.sin(2 * np.pi * 147 * t)
+    add(b, filt(fh, 60, 600) * np.sin(np.pi * t / 3.2) ** 1.5 * 0.10, 8.5)
+    _loop(b, "harbor", 1.2, 0.2)
+    # industrial: machine hum, clanks, distant train rumble
+    b = _canvas(); n = int(AL * SR); tr = tt(AL)
+    b[:n] += (np.sin(2 * np.pi * 60 * tr) + 0.5 * np.sin(2 * np.pi * 120 * tr)) * 0.1 + filt(noise(n), 40, 250) * 0.4
+    for at in (1.0, 2.2, 5.5, 9.0, 9.7, 13.0): _clank(b, at)
+    _whoosh(b, 10, 4.0, 40, 220, 0.5)
+    _loop(b, "industrial", 1.0, 0.18)
+    # suburbs: birds-ish quiet, dogs, mower hum, crickets
+    b = _canvas(); _bed(b, 80, 500, 0.06)
+    for at in (2.0, 2.45, 2.9, 9.0, 9.4): _bark(b, at, 0.2, 380 if at < 5 else 480)
+    for at in (5.0, 12.5): _cricket(b, at, 2.5)
+    for at, f in ((4.0, 3100), (7.2, 3500), (13.8, 2900)):
+        for k in range(3): add(b, lead(0, 0.01, 0) if False else np.sin(2 * np.pi * (f + 400 * k) * tt(0.08)) * np.exp(-tt(0.08) / 0.03) * 0.04, at + k * 0.11)
+    _loop(b, "suburbs", 1.0, 0.15)
+    # rough: low hum, distant siren, shouts, glass clink
+    b = _canvas(); _bed(b, 50, 300, 0.3, 0.3)
+    t = tt(4.0); f = 650 + 250 * np.sin(2 * np.pi * 0.5 * t)
+    add(b, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / 4.0) ** 2 * 0.03, 5.0)
+    for at in (2.0, 10.5): _murmur(b, at, 1.2, 0.3)
+    for at in (7.7, 14.2): add(b, bell(96 - 12 * (at > 10), 0.4, 0.05), at)
+    _bark(b, 12.0, 0.12, 300)
+    _loop(b, "rough", 0.9, 0.15)
+    # boonies: wind, crickets, owl, far dog
+    b = _canvas(); _bed(b, 80, 700, 0.2, 0.6)
+    for at in (0.5, 6.0, 11.0): _cricket(b, at, 4.0, 0.04)
+    for at in (3.0, 3.7): add(b, lead(60 if at < 3.5 else 56, 0.45, 0.12), at)
+    _bark(b, 13.0, 0.08, 350); _bark(b, 13.4, 0.08, 350)
+    _loop(b, "boonies", 1.4, 0.2)
+    # street (shop districts): light traffic, chatter, shop bell, footsteps
+    b = _canvas(); _bed(b, 60, 450, 0.3, 0.2)
+    for at in (1.0, 8.0): _whoosh(b, at, 2.5, 250, 1500, 0.1)
+    for at in (3.0, 7.0, 12.0): _murmur(b, at, 2.2, 0.2)
+    add(b, bell(96, 0.5, 0.06), 5.2)
+    _horn(b, 10.2, 0.3, 330, 415, 0.05)
+    _loop(b, "street")
+
+
 def previews():
     os.makedirs(PREVIEW, exist_ok=True)
     for f, src in (("title", "music/title.ogg"), ("city_ambient", "music/city_ambient.ogg"), ("chase", "music/chase.ogg")):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "1", "-i", os.path.join(ROOT, src), "-b:a", "96k", f"{PREVIEW}/mafia_{f}.mp3"], check=True)
+    for a in ("downtown", "harbor", "industrial", "suburbs", "rough", "boonies", "street"):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(ROOT, "ambience", a + ".ogg"), "-t", "8", f"{PREVIEW}/amb_{a}.wav"], check=True)
+    with open(os.path.join(PREVIEW, "a.txt"), "w") as fh:
+        for a in ("downtown", "harbor", "industrial", "suburbs", "rough", "boonies", "street"): fh.write(f"file '{PREVIEW}/amb_{a}.wav'\n")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(PREVIEW, "a.txt"), "-ar", "44100", "-b:a", "96k", f"{PREVIEW}/mafia_district_ambience.mp3"], check=True)
     names = ["ui_click_0", "ui_open", "popup", "job_success", "job_fail", "chase_cue", "letter_home", "letter_seal", "funeral", "cash"]
     lst = os.path.join(PREVIEW, "l.txt")
     with open(lst, "w") as fh:
@@ -270,5 +385,5 @@ def previews():
 
 
 if __name__ == "__main__":
-    sfx(); title(); chase(); city_ambient(); previews()
+    sfx(); title(); chase(); city_ambient(); ambience(); previews()
     print("done")

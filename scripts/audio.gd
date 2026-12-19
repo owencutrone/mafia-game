@@ -7,6 +7,7 @@ extends Node
 ##         Audio.popup()  Audio.ui_open()  Audio.ui_close()
 ##         Audio.letter_home()  Audio.letter_seal()  Audio.funeral()  Audio.cash()
 ## Anything else: Audio.play_sfx("name", semitones, volume_db)  (file names in assets/audio/sfx, no extension)
+## Ambience: Audio.set_district("D")  (district letter, "" = off); loops fade in 1.5 s.
 ## Every Button gets hover and click sounds automatically.
 ## Buses "Music" and "Effects" are used if they exist, else "Master".
 
@@ -123,3 +124,45 @@ func _on_node_added(node: Node) -> void:
 	if node is BaseButton:
 		node.mouse_entered.connect(func(): if not node.disabled: play_sfx("ui_hover", 0.0, -8.0))
 		node.pressed.connect(func(): play_sfx("ui_click", 0.0, -3.0))
+
+
+# ---------- district ambience ----------
+## Quiet background loops that change with where the camera is. Call every frame or when the
+## hovered district changes: Audio.set_district("S") with the district letter from city.gd DISTRICTS.
+## Audio.set_district("") fades it out (e.g. when entering a building).
+const AMBIENCE_DB := -14.0
+const DISTRICT_AMBIENCE := {
+	"D": "downtown", "M": "street", "U": "street", "Y": "street", "X": "street",
+	"H": "harbor", "F": "harbor", "E": "industrial", "S": "suburbs", "R": "rough", "B": "boonies",
+}
+var _amb_a := AudioStreamPlayer.new()
+var _amb_b := AudioStreamPlayer.new()
+var _amb_front := _amb_a
+var _amb_name := ""
+
+
+func set_district(letter: String) -> void:
+	var want: String = DISTRICT_AMBIENCE.get(letter, "")
+	if want == _amb_name:
+		return
+	_amb_name = want
+	if _amb_a.bus != "Effects" and AudioServer.get_bus_index("Effects") != -1:
+		_amb_a.bus = "Effects"
+		_amb_b.bus = "Effects"
+	if _amb_a.get_parent() == null:
+		add_child(_amb_a)
+		add_child(_amb_b)
+	var old := _amb_front
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(old, "volume_db", -50.0, 1.5)
+	if want == "":
+		return
+	var s: AudioStreamOggVorbis = load("res://assets/audio/ambience/%s.ogg" % want)
+	if s == null:
+		return
+	s.loop = true
+	_amb_front = _amb_b if old == _amb_a else _amb_a
+	_amb_front.stream = s
+	_amb_front.volume_db = -50.0
+	_amb_front.play()
+	tw.tween_property(_amb_front, "volume_db", AMBIENCE_DB, 1.5)
