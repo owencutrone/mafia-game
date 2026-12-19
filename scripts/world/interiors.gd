@@ -61,11 +61,27 @@ const ROOMS := {
 		"people": {"ray": Vector2i(8, 3)},
 		"extras": [[Vector2i(4, 2), "e9e2cf", "e4b890"], [Vector2i(11, 7), "6b5a45", "f0c8a8"]],
 	},
+	## Not on the map yet: the story code opens these by setting Game.location to the id.
+	"sunday_dinner": {
+		"name": "Sunday Dinner", "place": "lucia", "size": Vector2i(16, 9), "exit": Vector2i(8, 8),
+		"spawn": Vector2i(8, 7), "floor": "b08a5a", "checker": false, "tint": "4a2a10",
+		"furniture": [[Rect2i(4, 3, 8, 2), "long_table"], [Rect2i(1, 1, 2, 1), "shelf"], [Rect2i(13, 1, 2, 1), "shelf"]],
+		"decor": [[Rect2i(3, 2, 10, 4), "rug"], [Rect2i(11, 5, 1, 1), "empty_chair"]],
+		"people": {"sal": Vector2i(8, 2), "tony": Vector2i(5, 5), "lucia": Vector2i(10, 5), "paulie": Vector2i(6, 2), "vince": Vector2i(9, 5)},
+		"extras": [[Vector2i(4, 2), "6b4a3a", "e8c4a0"], [Vector2i(12, 2), "8a4f3a", "f0c8a8"]],
+	},
+	"wall": {
+		"name": "Wall of the Fallen", "place": "docks", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
+		"spawn": Vector2i(7, 6), "floor": "5a4636", "checker": false, "tint": "1a1008",
+		"furniture": [[Rect2i(5, 4, 4, 1), "shrine"]],
+		"decor": [[Rect2i(2, 1, 10, 1), "portraits"]],
+		"people": {}, "extras": [],
+	},
 }
 
 const KINDS := {
 	"sink": ["9fb6c0", 10], "counter": ["d4a24c", 10], "stove": ["5a5a5e", 12], "table": ["d4a24c", 8],
 	"shelf": ["7a4a2a", 18], "crates": ["b08850", 14], "desk": ["7a4a2a", 10], "truck": ["2a9d8f", 16],
 	"bar": ["7a4a2a", 14], "booth": ["a8322a", 10], "stage": ["5a3a5a", 4], "speaker": ["2a2a2e", 22],
-	"couch": ["8a2a5a", 8], "jukebox": ["e9c46a", 24], "dumpster": ["3f6f4a", 16], "barrels": ["8a5a30", 14], "fence": ["6b5a45", 20],
+	"couch": ["8a2a5a", 8], "jukebox": ["e9c46a", 24], "dumpster": ["3f6f4a", 16], "barrels": ["8a5a30", 14], "fence": ["6b5a45", 20], "long_table": ["8a5a30", 10], "shrine": ["3b2417", 12],
 }
