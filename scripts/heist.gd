@@ -54,6 +54,7 @@ var result := {}
 var _shot_cd := 0.0
 var cam: Camera2D
 var hud: Label
+var hh: HeistHud
 var banner: Label
 var title := "The Heist"
 var rng := RandomNumberGenerator.new()
@@ -89,6 +90,8 @@ func _ready() -> void:
 	hud.position = Vector2(20, 14)
 	hud.size = Vector2(1100, 120)
 	layer.add_child(hud)
+	hh = HeistHud.new()
+	layer.add_child(hh)
 	banner = Retro.label("", 30, Retro.EDGE, true)
 	banner.position = Vector2(400, 380)
 	banner.size = Vector2(800, 200)
@@ -543,24 +546,12 @@ func _end(ok: bool, why: String) -> void:
 
 func _hud() -> void:
 	var goal: String = (["Find the money.", "Hold E at the money.", "Get out the door!"] if not room.is_empty() else ["Get into the vault (far right).", "Hold E at the safe.", "Get to the car (far left)!"])[step]
-	var hp := "Health " + "■".repeat(int(player.hp)) + "□".repeat(3 - int(player.hp))
-	if player.down:
-		hp = "DOWN, bleeding out: %ds" % ceili(player.bleed)
-	elif player.hp < 3:
-		hp += "  (wounded)"
-	var lines := ["%s  ·  %s" % [title, goal], "%s   ·   Alarm %d%%%s" % [hp, roundi(alarm), "  ALARM!" if alarm_on else ""]]
-	for c in crew:
-		var s: String = c.state
-		if c.down and s == "fine":
-			s = "DOWN %ds" % ceili(c.bleed)
-		elif s == "fine":
-			s = "■".repeat(int(c.hp))
-		lines.append("%s: %s" % [c.name, s])
-	if step == 1 and crack > 0.0:
-		lines.append("Cracking: %d%%" % roundi(crack / 4.0 * 100.0))
+	var hint := ""
 	if _near_downed() >= 0:
-		lines.append("Hold E: patch him up   ·   F: drag him")
-	hud.text = "\n".join(lines)
+		hint = "Hold E: patch him up   ·   F: drag him"
+	hud.text = ""
+	hh.set_state({"title": title, "goal": goal, "hp": int(player.hp), "down": player.down, "bleed": player.bleed, "alarm": alarm, "alarm_on": alarm_on,
+		"crew": crew, "crack": crack / 4.0 if step == 1 else 0.0, "hint": hint})
 
 
 static func _facing(v: Vector2) -> int:
