@@ -12,6 +12,8 @@ var player_pos := Vector2.ZERO
 var show_player := true
 var street_people := {} # id -> tile
 var label_alpha := 1.0 # district names fade in when zoomed out
+var night := 0.45 # 0 = day, 1 = full night: dims the city and turns on lamps and lit windows
+var _lights: Array = [] # [{p: Vector2, r: float}] lamps and {rect: Rect2} windows, drawn after the night tint
 var _centers := {}
 var _t := 0.0
 var _cars: Array = [] # {pos, dir, color, lane_axis}
@@ -57,6 +59,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if city == null:
 		return
+	_lights.clear()
 	_draw_ground()
 	_draw_cars()
 	var sorted := city.buildings
@@ -74,6 +77,7 @@ func _draw() -> void:
 		Pal.person(self, tile_center(street_people[id]), Color(d.suit), Color(d.skin), d.hat)
 	if show_player:
 		_draw_player()
+	_draw_night()
 	for k in _centers:
 		var dn: String = City.DISTRICTS[k].name.to_upper()
 		var fs := 30
@@ -110,6 +114,8 @@ func _draw_ground() -> void:
 					draw_rect(r, Pal.WATER)
 					var wob := sin(_t * 1.5 + x * 0.9 + y * 1.7) * 6.0
 					draw_line(r.position + Vector2(10 + wob, 18), r.position + Vector2(26 + wob, 18), Pal.WATER.lightened(0.15), 2)
+					if (x * 7 + y * 13) % 19 == 0:
+						_draw_boat(r.position + Vector2(TS / 2, TS / 2 + wob * 0.3), (x + y) % 2 == 0)
 				City.PIER:
 					draw_rect(r, Pal.PIER)
 					for i in 4:
@@ -132,6 +138,9 @@ func _draw_ground() -> void:
 				draw_rect(blk, Pal.WALK, false, 6.0)
 			if Vector2i(bx, by) in City.PARKS:
 				_draw_park(blk)
+			if City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
+				_draw_lamp(o + Vector2(1, 1))
+				_draw_lamp(o + blk.size - Vector2(1, 1))
 	var city_w := (City.BW - 2) * City.BLOCK # the paved part, left of the Boonies
 	for i in range(0, City.W, City.BLOCK):
 		var p := i * TS + TS / 2
@@ -157,6 +166,23 @@ func _draw_park(r: Rect2) -> void:
 	draw_line(inner.position + Vector2(inner.size.x / 2, 0), inner.end - Vector2(inner.size.x / 2, 0), Pal.WALK, 8)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(r.position.x * 7 + r.position.y)
+	var cen := inner.get_center()
+	match int(r.position.x / TS + r.position.y / TS) % 3:
+		0: # pond with a lily pad
+			draw_circle(cen, 30, Pal.WALK)
+			draw_circle(cen, 25, Pal.WATER)
+			draw_circle(cen + Vector2(-8, 5), 5, Pal.TREE.lightened(0.2))
+		1: # fountain
+			draw_circle(cen + Vector2(3, 5), 26, Pal.SHADOW)
+			draw_circle(cen, 26, Pal.WALK)
+			draw_circle(cen, 20, Pal.WATER.lightened(0.1))
+			draw_circle(cen, 6 + sin(_t * 3.0) * 1.5, Color("cfe3e0"))
+		_: # bandstand
+			Pal.box(self, Rect2(cen - Vector2(22, 16), Vector2(44, 32)), Color("c9b79c"), 6)
+			draw_rect(Rect2(cen - Vector2(10, 6), Vector2(20, 12)), Color("e76f51"))
+	for bs in [Vector2(-0.5, -0.5), Vector2(0.5, 0.5)]: # benches on the path
+		var bp := cen + Vector2(inner.size.x * 0.28 * signf(bs.x), -9 if bs.x < 0 else 3)
+		draw_rect(Rect2(bp - Vector2(9, 3), Vector2(18, 6)), Pal.side(Pal.PIER))
 	for i in 14:
 		var p := inner.position + Vector2(rng.randf(), rng.randf()) * inner.size
 		var rad := rng.randf_range(9, 15)
@@ -184,7 +210,10 @@ func _draw_building(b: Dictionary) -> void:
 				draw_rect(lawn, Pal.GRASS.lightened(0.05))
 				var hr := Rect2(lawn.position + Vector2(10, 8), lawn.size * Vector2(0.6, 0.5))
 				Pal.box(self, hr, c, 7)
-				draw_line(Vector2(hr.position.x, hr.get_center().y), Vector2(hr.end.x, hr.get_center().y), c.darkened(0.2), 2)
+				draw_rect(Rect2(hr.position, Vector2(hr.size.x, hr.size.y / 2)), c.lightened(0.12))
+				draw_line(Vector2(hr.position.x, hr.get_center().y), Vector2(hr.end.x, hr.get_center().y), c.darkened(0.25), 2)
+				draw_rect(Rect2(hr.end - Vector2(14, hr.size.y - 4), Vector2(7, 9)), Color("8a4a32"))
+				draw_rect(Rect2(lawn.position + Vector2(2, lawn.size.y - 10), Vector2(lawn.size.x * 0.4, 6)), Pal.WALK) # driveway
 				var t := lawn.end - Vector2(14, 14)
 				draw_circle(t + Vector2(3, 5), 10, Pal.SHADOW)
 				draw_circle(t, 10, Pal.TREE)
@@ -208,6 +237,7 @@ func _draw_building(b: Dictionary) -> void:
 	Pal.box(self, r, c, h, false)
 	# roof rim and vents, so it reads as a rooftop
 	draw_rect(r.grow(-5), c.darkened(0.08), false, 2.0)
+	_draw_face(r, h, c, b.style, rng, place != "")
 	if b.style == "warehouse":
 		var x := r.position.x + 12
 		while x < r.end.x - 6:
@@ -218,6 +248,11 @@ func _draw_building(b: Dictionary) -> void:
 		for gx in range(1, int(r.size.x / 18)):
 			for gy in range(1, int(r.size.y / 18)):
 				draw_rect(Rect2(r.position + Vector2(gx, gy) * 18 - Vector2(4, 4), Vector2(8, 8)), c.lightened(0.15))
+	if b.style == "tower" and r.size.x > 60:
+		var tk := r.end - Vector2(24, 24)
+		draw_circle(tk + Vector2(4, 6), 11, Pal.SHADOW)
+		draw_circle(tk, 11, Color("8a6a45"))
+		draw_circle(tk, 8, Color("a8825a"))
 	for i in rng.randi_range(1, 3):
 		var vs := Vector2(rng.randf_range(8, 16), rng.randf_range(8, 14))
 		var vp := r.position + Vector2(rng.randf_range(8, r.size.x - vs.x - 8), rng.randf_range(8, r.size.y - vs.y - 8))
@@ -258,3 +293,74 @@ func _draw_cars() -> void:
 
 func _draw_player() -> void:
 	Pal.person(self, player_pos, Pal.PLAYER, Color("e8c09a"), false, 1.0, Pal.RED)
+
+
+## Front face details under a rooftop: shop awnings, window rows (some lit at night), garage doors.
+func _draw_face(r: Rect2, h: float, c: Color, style: String, rng: RandomNumberGenerator, is_place: bool) -> void:
+	var y0 := r.end.y
+	var dark := Pal.side(c)
+	match style:
+		"shop":
+			var x := r.position.x + 4
+			var k := 0
+			while x < r.end.x - 8:
+				var seg := minf(10.0, r.end.x - 4 - x)
+				draw_rect(Rect2(x, y0, seg, minf(6.0, h - 1)), Color("f4ead5") if k % 2 == 0 else c.lightened(0.2).darkened(0.25))
+				x += 10
+				k += 1
+			if h > 12: # lit shop window under the awning
+				var wr := Rect2(r.position.x + 6, y0 + 7, r.size.x - 12, h - 8)
+				draw_rect(wr, dark.darkened(0.3))
+				_lights.append({"rect": wr.grow(-1)})
+		"warehouse":
+			var dx := r.position.x + 10
+			while dx < r.end.x - 24:
+				draw_rect(Rect2(dx, y0 + 2, 20, h - 2), dark.darkened(0.35))
+				for ln in 2:
+					draw_line(Vector2(dx, y0 + 5 + ln * 4), Vector2(dx + 20, y0 + 5 + ln * 4), dark, 1)
+				dx += 34
+		_:
+			var rows := maxi(1, int((h - 4) / 12))
+			var cols := int((r.size.x - 8) / 14)
+			for ry in rows:
+				for cx in cols:
+					var wr := Rect2(r.position.x + 7 + cx * 14, y0 + 4 + ry * 12, 7, 6)
+					draw_rect(wr, dark.darkened(0.35))
+					if style == "rough":
+						draw_line(wr.position, wr.end, Pal.PIER, 1) # boarded up
+					elif rng.randf() < (0.55 if style == "tower" else 0.4):
+						_lights.append({"rect": wr})
+			if style == "brick": # fire escape zigzag down the corner
+				for z in rows:
+					draw_line(Vector2(r.end.x - 6, y0 + 3 + z * 12), Vector2(r.end.x - 12, y0 + 11 + z * 12), Color("2a2a30"), 2)
+
+
+func _draw_lamp(p: Vector2) -> void:
+	draw_circle(p + Vector2(2, 3), 3.5, Pal.SHADOW)
+	draw_circle(p, 3.5, Color("2a2a30"))
+	draw_circle(p, 2.0, Color("e9c46a"))
+	_lights.append({"p": p, "r": 52.0})
+
+
+func _draw_boat(p: Vector2, horizontal: bool) -> void:
+	var sz := Vector2(34, 14) if horizontal else Vector2(14, 34)
+	var hull := Rect2(p - sz / 2, sz)
+	draw_rect(Rect2(hull.position + Vector2(3, 4), sz), Pal.SHADOW)
+	draw_rect(hull, Color("c9b79c"))
+	draw_rect(hull.grow(-3), Color("a8775a"))
+	var cabin := Rect2(p - Vector2(5, 4), Vector2(10, 8))
+	Pal.box(self, cabin, Color("f4ead5"), 3, false)
+	draw_line(hull.position + Vector2(-8 if horizontal else 7, 7 if horizontal else -8), hull.position + Vector2(-2 if horizontal else 7, 7 if horizontal else -2), Color(1, 1, 1, 0.5), 2)
+
+
+## Evening tint, then the warm lights on top so they glow: lamps, lit windows, shop fronts.
+func _draw_night() -> void:
+	if night <= 0.01:
+		return
+	draw_rect(Rect2(Vector2.ZERO, size_px()), Color(0.08, 0.1, 0.25, 0.42 * night))
+	for l in _lights:
+		if l.has("p"):
+			draw_circle(l.p, l.r, Color(1, 0.85, 0.45, 0.035 * night))
+			draw_circle(l.p, l.r * 0.5, Color(1, 0.85, 0.45, 0.045 * night))
+		else:
+			draw_rect(l.rect, Color(1, 0.86, 0.5, 0.95 * night))
