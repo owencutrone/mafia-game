@@ -13,6 +13,7 @@ var _city := City.new()
 
 
 func _ready() -> void:
+	Game.facts["hour"] = 22.0 # the title city is always a lit night: lamps, neon and glowing windows
 	view = load("res://scripts/view/city_view.gd").new()
 	view.show_player = false
 	view.label_alpha = 0.0
@@ -37,7 +38,7 @@ func _build_ui() -> void:
 	add_child(layer)
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.08, 0.05, 0.03, 0.45)
+	shade.color = Color(0.05, 0.03, 0.06, 0.28)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(shade)
 	var margin := MarginContainer.new()
@@ -57,6 +58,7 @@ func _build_ui() -> void:
 	_menu.add_child(Retro.label("MADE", 64, Retro.EDGE, true))
 	_menu.add_child(Retro.label("MAN", 64, Retro.HOT, true))
 	_menu.add_child(Retro.label("From the bottom of the family to the top.", 16, Retro.DIM))
+	_menu.add_child(Retro.label("A city. A family. A debt.", 14, Retro.HOT))
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 10)
 	_menu.add_child(spacer)

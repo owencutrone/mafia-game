@@ -58,13 +58,50 @@ static func people_in(room_id: String, game) -> Dictionary:
 	if room_id in SCRIPTED_ROOMS:
 		return room["people"].duplicate()
 	var out := {}
+	var used := {}
+	var visitors := []
 	for id in game.people:
 		if not game.people[id].alive:
 			continue
 		var w := where(id, game)
-		if w[0] == room_id:
-			out[id] = w[1]
+		if w[0] != room_id:
+			continue
+		if room["people"].has(id) and w[1] == room["people"][id]:
+			out[id] = w[1]   # at home: authored spot wins
+			used[w[1]] = true
+		else:
+			visitors.append([id, w[1]])
+	for v in visitors:   # visitors take the nearest free floor tile to their wanted spot
+		var t := _free_tile(room, v[1], used)
+		out[v[0]] = t
+		used[t] = true
 	return out
+
+## Nearest floor tile to `want` that is inside the walls and not furniture, an extra,
+## the door, the spawn point or already taken.
+static func _free_tile(room: Dictionary, want: Vector2i, used: Dictionary) -> Vector2i:
+	var best := want
+	var best_d := 1 << 30
+	for y in range(1, room["size"].y - 1):
+		for x in range(1, room["size"].x - 1):
+			var t := Vector2i(x, y)
+			if used.has(t) or t == room["spawn"] or t == room["exit"]:
+				continue
+			var blocked := false
+			for fur in room["furniture"]:
+				if fur[0].has_point(t):
+					blocked = true
+					break
+			for ex in room.get("extras", []):
+				if ex[0] == t:
+					blocked = true
+			if blocked:
+				continue
+			var d := absi(t.x - want.x) + absi(t.y - want.y)
+			if d < best_d:
+				best_d = d
+				best = t
+	return best
 
 ## A short line for the phone or HUD: "Tuesday: Paulie is at Rosie's Diner."
 static func whereabouts(id: String, game) -> String:
