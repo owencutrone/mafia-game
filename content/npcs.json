@@ -1,0 +1,91 @@
+{
+ "_default": {
+  "callbacks": {
+   "death": {"warm":"{name} would want us to keep going. Doesn't make it easier.","funny":"{name} would have complained about the flowers. Loudly.","tense":"{name} is gone and you're still standing here. Explain that.","grim":"Nobody jokes today. Not for {name}."},
+   "betrayal": {"warm":"I want to believe it was a mistake.","funny":"Well, that was a surprise. I hate surprises.","tense":"You turned on us. I remember.","grim":"There is no coming back from that."},
+   "favor_repaid": {"warm":"You paid it back. Not everyone does.","funny":"A debt paid on time? Write it down.","tense":"We're even now. Don't get comfortable.","grim":"Debt is cleared. The rest is not."},
+   "job_botched": {"warm":"It happens. Learn from it.","funny":"That went... creatively.","tense":"You cost us. Don't make a habit.","grim":"Someone paid for that mistake."},
+   "big_win": {"warm":"Proud of you. Truly.","funny":"Look at you, a legend. Don't let it go to your head.","tense":"Good work. Now do it again.","grim":"The win cost something. Remember that."}
+  }
+ },
+ "sal_romano": {
+  "greeting": {"low":["Who are you? Right. The dishes kid.","Don't stand there. Do something useful."],"mid":["You again. Sit. Let me tell you about my cousin Nunzio.","Good. You're early. Have a coffee."],"high":["Come, sit. You're family now.","There's my favorite. Eat something."]},
+  "rumors": ["Sal says he's retiring. He's said that every year since 1998.","Sal hates phones. He says they're how the Hernandez boys got ideas."],
+  "callbacks": {"death":{"warm":"We lost {name}. I will raise a glass every year.","grim":"{name} is gone. Nobody eats until I say."},"big_win":{"funny":"You pulled that off? Let me tell you about a time I did something almost as good."}}
+ },
+ "tony_marchetti": {
+  "greeting": {"low":["Stay out of my way. I'm busy.","New guy. Don't touch the car."],"mid":["Hey, kid. Doing alright?","You hungry? I know a place."],"high":["There he is. Come on, I'll drive.","Listen, I look out for my own. You're one of mine."]},
+  "rumors": ["Tony hasn't taken a day off in six years. Doctor says he should.","Someone saw Tony reading a book. Nobody believes it."],
+  "callbacks": {"death":{"warm":"Tough one, {name}. Come on, let's get a drink.","grim":"Don't talk to me about {name} right now."},"favor_repaid":{"funny":"You owe me nothing. Well, maybe a coffee."}}
+ },
+ "donna_romano": {
+  "greeting": {"low":["Do you have an appointment? No? Then wait.","Sit. Don't touch the ledger."],"mid":["Good timing. I have something for you.","You're on time. Rare."],"high":["You, I trust. Come, I'll show you the real books.","Finally, someone who listens. Sit."]},
+  "rumors": ["Donna runs every number in this family. Sal doesn't know half of them.","Donna says she'll leave if Sal doesn't listen. She also says she'll stay."],
+  "callbacks": {"death":{"warm":"{name} owed me twenty dollars. I'm not collecting.","tense":"We lost money and a man. Don't repeat it."},"job_botched":{"tense":"The numbers don't lie. You did that."}}
+ },
+ "vince_ricci": {
+  "greeting": {"low":["Hey! I'm Vince. I know you, right? Dishes?","Sorry, I'm a little late. And clumsy."],"mid":["Hey, buddy! Guess what? I have a plan.","You're the best, you know that?"],"high":["Dude, you're my best friend. Seriously.","I never thanked you for that thing. Thank you."]},
+  "rumors": ["Vince has crashed three cars this year. They were all 'borrowed'.","Vince's mother calls the family office every day to ask if he's eating."],
+  "callbacks": {"death":{"warm":"If I don't make it, tell my mom I tried.","grim":"{name} is gone and now it's just me."},"favor_repaid":{"funny":"I still owe you a car. Maybe two."}}
+ },
+ "paulie_esposito": {
+  "greeting": {"low":["What do you want? My knee is killing me.","Kid. Don't walk so loud. Knee."],"mid":["Ah, it's you. You still got your knees? Enjoy them.","Sit down. Tell me something good."],"high":["Come, sit. I'll tell you a story. Knee and all.","You, I like. Don't tell anyone."]},
+  "rumors": ["Paulie says rain makes his knee ache. It rained last month and the month before.","Paulie says he's retiring. He says it every winter."],
+  "callbacks": {"death":{"warm":"The knee called it. The knee was right about everything.","grim":"Paulie's knee is in the ground and he still carried more than you."},"job_botched":{"funny":"My knee told me you'd screw that up."}}
+ },
+ "nonna_lucia": {
+  "greeting": {"low":["Eat something. You look like you're lying.","Who sent you? Never mind. Eat."],"mid":["Come, sit. I have gossip and cannoli.","Ah, my favorite dishwasher. Eat."],"high":["You tell me everything now. I tell you everything. Fair?","You are like a grandson. A thin grandson."]},
+  "rumors": ["Nonna says Father Dom's candles cost more than the statue.","Nonna heard the Hernandez cousin is seeing someone. Don't say I said."],
+  "callbacks": {"death":{"warm":"I made the bread today, and I made too much. {name} always ate the extra.","grim":"Eat. Everyone eat. {name} would have wanted it."}}
+ },
+ "father_dom": {
+  "greeting": {"low":["Hello, my child. Mind the donation box.","Bless you. Are you lost?"],"mid":["Welcome. Have you eaten? Have you confessed?","Come in, come in. Mind the candle."],"high":["My friend. The coffee is on. So are some secrets.","Come. I have a favor. Don't tell Donna."]},
+  "rumors": ["Father Dom's sermons have gotten shorter. Nobody asked why.","Somebody put a tip jar in the confessional. It wasn't Father Dom. Probably."],
+  "callbacks": {"death":{"warm":"{name} is in good hands. I made sure of it.","grim":"I buried {name}. I'd rather bury fewer."}}
+ },
+ "ray_walsh": {
+  "greeting": {"low":["Off duty. Totally off duty.","You didn't see me. I'm at the donut shop."],"mid":["Hey, friend. Off duty, you know.","Let me guess, someone needs a favor."],"high":["There's my guy. You need something?","I looked the other way. Do I get a coffee?"]},
+  "rumors": ["Ray says he's about to make detective. He said that in 2019.","Ray asks everyone the same question: 'Anything I should know?'"],
+  "callbacks": {"betrayal":{"tense":"I put my badge on the line for you. Remember that."},"favor_repaid":{"funny":"Coffee's on you. I accept."}}
+ },
+ "gabriel_hernandez": {
+  "greeting": {"low":["You are not from here. Sit. I like to look at people.","Be careful what you say in my house."],"mid":["My friend. You have good manners. That is rare.","Eat. Then we talk."],"high":["You are welcome in my house. Always.","Come. My family is your family."]},
+  "rumors": ["Gabriel never raises his voice. That's the scary part.","Gabriel's nephew Mateo promised the limes were fresh. They were."],
+  "callbacks": {"death":{"grim":"Everyone loses someone. How you carry it is what matters."},"big_win":{"warm":"You did well. I won't forget."}}
+ },
+ "dooho_kim": {
+  "greeting": {"low":["You are late. Next time, be early.","Sit. Do not speak unless I ask."],"mid":["Good. You are consistent. I value that.","Tea. Then business."],"high":["I trust you. Do not make me regret it.","Sit with me. I will show you something."]},
+  "rumors": ["Mr. Kim has never been seen eating. Or losing at cards.","Manager Han says Mr. Kim reads every receipt in the building."],
+  "callbacks": {"betrayal":{"grim":"Betrayal is simple. The cost is not."},"favor_repaid":{"warm":"Debt paid. I respect that."}}
+ },
+ "rosa_santos": {
+  "greeting": {"low":["Who are you? Sit. I'll find out.","Welcome to my club. Tip the band."],"mid":["Sweetheart, you came back! Eat something.","I like you. Don't ruin it."],"high":["Mi amor, you're family. Sing with us.","Come. The band wants you on stage."]},
+  "rumors": ["Rosa never forgets a face or a favor.","Rosa has a standing rule: nobody leaves her club hungry."],
+  "callbacks": {"death":{"warm":"We dance for {name} tonight. No arguments."}}
+ },
+ "earl_dixon": {
+  "greeting": {"low":["City folk, huh? Watch your step. And the dog.","Don't mind Biscuit. He'll mind you."],"mid":["Well, look who found the road. Have some sweet tea.","Sit on the porch. Don't mind the chickens."],"high":["You're one of us. Biscuit says so.","Come on in. Supper's on."]},
+  "rumors": ["Earl loves his truck more than most people. Just ask Biscuit.","Wade says the pickle keg is 'mostly pickles'."],
+  "callbacks": {"death":{"warm":"We bury our own, and we bury 'em right."}}
+ },
+ "rayven_ocampo": {
+  "greeting": {"low":["Hello, hello! Have you eaten? Sit!","A guest! Joy, bring the pancit!"],"mid":["My friend! You came! Sing something!","Come, come. Take a plate. Take two."],"high":["Family! Come, you are on the mic next!","There you are. We saved you lumpia."]},
+  "rumors": ["The Ocampo Crew just sold a karaoke machine twice.","Rayven's parrot knows too much. He's already said it twice."],
+  "callbacks": {"death":{"warm":"We will hold a party for {name}. A big one. With lumpia."},"big_win":{"funny":"You did it! We dance! Tito, the disco ball!"}}
+ },
+ "tal_pastel": {
+  "greeting": {"low":["Sit. Play. I will watch.","I do not know you. Yet."],"mid":["Tea. Chess. Then we talk.","You remember your debts. Good."],"high":["I remember who helped me. Sit.","You may ask a question. One."]},
+  "rumors": ["Tal has not lost a chess game in eleven years. Or forgiven a debt.","Tal's driver says the noise in the car was never fixed. He likes that."],
+  "callbacks": {"betrayal":{"grim":"I remember everything. Especially that."},"favor_repaid":{"warm":"A debt repaid. We both remember."}}
+ },
+ "mateo_hernandez": {
+  "greeting": {"low":["Hey, you're the driver. Don't be nervous.","Limes! Perfect timing."],"mid":["Hey, buddy! Come on, I'll introduce you.","You're good. I like you."],"high":["You're like a brother. Come eat.","I trust you with the family secrets. Some."]},
+  "rumors": ["Mateo says the limes are 'very fresh'. Nobody believes the limes."],
+  "callbacks": {"favor_repaid":{"funny":"I owe you a crate of limes. A real one."}}
+ },
+ "manager_han": {
+  "greeting": {"low":["Your table is waiting. Hurry.","Don't talk about the customers."],"mid":["Good evening. Tonight is quiet. Don't relax.","You did well last night."],"high":["I will tell Mr. Kim you did well.","Come, have tea before the rush."]},
+  "rumors": ["Manager Han has memorized everyone's order since 2012.","Han says the bartender's singing is a state secret."],
+  "callbacks": {"favor_repaid":{"warm":"You kept your word. That matters here."}}
+ }
+}
