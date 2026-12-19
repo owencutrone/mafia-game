@@ -1,0 +1,47 @@
+class_name SettingsPanel
+extends VBoxContainer
+## Volume sliders (Master, Music, Effects) and a Back button. Saves on every change.
+
+signal back_pressed
+
+var _value_labels := {}
+
+
+func _ready() -> void:
+	add_theme_constant_override("separation", 12)
+	add_child(MenuStyle.label("Settings", 34, MenuStyle.TEXT, true))
+	var hint := MenuStyle.label("Sound", 16, MenuStyle.GOLD)
+	add_child(hint)
+	for bus in Settings.BUSES:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		var name_l := MenuStyle.label("Effects" if bus == "Effects" else bus, 20, MenuStyle.TEXT, false, 400)
+		name_l.custom_minimum_size = Vector2(110, 0)
+		name_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(name_l)
+		var sl := MenuStyle.slider()
+		sl.value = Settings.volumes[bus]
+		row.add_child(sl)
+		var val := MenuStyle.label("", 18, MenuStyle.DIM)
+		val.custom_minimum_size = Vector2(52, 0)
+		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(val)
+		_value_labels[bus] = val
+		_show(bus, sl.value)
+		sl.value_changed.connect(func(v: float):
+			Settings.set_volume(bus, v)
+			_show(bus, v))
+		# a click sound when you let go lets you judge the Effects level
+		sl.drag_ended.connect(func(_c: bool):
+			Settings.save()
+			if bus != "Music":
+				Audio.play_sfx("click"))
+		add_child(row)
+	var back := MenuStyle.button("Back")
+	back.custom_minimum_size = Vector2(200, 50)
+	back.pressed.connect(func(): back_pressed.emit())
+	add_child(back)
+
+
+func _show(bus: String, v: float) -> void:
+	_value_labels[bus].text = "%d%%" % roundi(v * 100.0)
