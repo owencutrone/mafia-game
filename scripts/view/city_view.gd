@@ -321,11 +321,11 @@ func _draw_cars() -> void:
 
 
 func _draw_player() -> void:
-	if Game.vehicle == "pizza_car": # Nonna's borrowed delivery car, with the sign on the roof
+	if Game.vehicle != "": # the borrowed starter vehicle: Nonna's pizza car, Han's van, the yard's truck
 		draw_arc(player_pos, 20, 0, TAU, 24, Pal.RED, 3)
 		var r := Rect2(player_pos - Vector2(15, 8), Vector2(30, 16))
 		draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Pal.SHADOW)
-		draw_rect(r, Color("f1ede4"))
+		draw_rect(r, {"pizza_car": Color("f1ede4"), "delivery_van": Color("2a9d8f"), "produce_truck": Color("8ab17d")}.get(Game.vehicle, Color("f1ede4")))
 		draw_rect(Rect2(r.position + Vector2(9, 2), Vector2(12, 12)), Color("3a3a42"))
 		draw_rect(Rect2(r.position + Vector2(11, 5), Vector2(8, 6)), Pal.RED)
 		return

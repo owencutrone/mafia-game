@@ -790,7 +790,8 @@ func _talk_han(r: Dictionary, c: String, _first: bool) -> void:
 			return
 		story = 1
 		item = "Sealed menu folder"
-		r.text += "\n\n(Take the folder to Joon, the bartender at the Lucky Star Bar.)"
+		vehicle = "delivery_van"
+		r.text += "\n\nHAN: Take the restaurant's delivery van. It is not yours. It is on loan until you can buy your own, and I know exactly how much gas is in it.\n\n(Take the folder to Joon, the bartender at the Lucky Star Bar.)"
 		_set_job("The menu folder", "Carry the sealed menu folder to Joon at the Lucky Star Bar. Hand it to him only.", "starbar", "joon")
 		remember("Manager Han trusted you with a sealed menu folder.")
 		return
@@ -821,7 +822,8 @@ func _talk_mateo(r: Dictionary, c: String, _first: bool) -> void:
 			return
 		story = 1
 		item = "Crate of very fresh limes"
-		r.text += "\n\n(Take the limes to Ernesto at El Farolito Taqueria.)"
+		vehicle = "produce_truck"
+		r.text += "\n\nMATEO: Keep the yard's truck for now. My uncle says it's on loan until you can buy your own. Don't fall in love with it, it's older than me.\n\n(Take the limes to Ernesto at El Farolito Taqueria.)"
 		_set_job("The lime crate", "Drive the crate of very fresh limes to Ernesto at El Farolito Taqueria.", "taqueria", "ernesto")
 		remember("Mateo Hernandez gave you a crate of very fresh limes.")
 		return
