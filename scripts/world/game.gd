@@ -27,6 +27,8 @@ const FACTIONS := {
 		"pitch": "You ride deliveries for a Filipino grocery. Rayven's cousin Joy needs a crate of ube jam, a parrot and a karaoke machine taken to a \"birthday\"."},
 	"pastel": {"name": "The Pastel Bratva", "culture": "Ukrainian / Russian", "leader": "Tal Pastel", "boss": "", "color": "7d8fb3", "playable": false, "rel": 0,
 		"pitch": "You fix cars in Brighton Row. Tal's driver brings in a car with \"a small noise\" that needs a test drive."},
+	"jackson": {"name": "The Jackson Crew", "culture": "Black American", "leader": "Walter Jackson", "boss": "walter", "color": "6a8fd4", "playable": false, "rel": 10,
+		"pitch": "You sweep hair at Mr. Jackson's barbershop. A regular leaves a coat behind, and the coat is part of the service."},
 }
 
 ## suit, skin, hat: how each person looks in the views. gang "" = nobody's.
@@ -41,6 +43,7 @@ const PEOPLE := {
 	"ray": {"name": "Detective Ray Walsh", "role": "A cop. Always \"off duty\".", "faction": "", "suit": "5a6e8a", "skin": "f0c8a8", "hat": true},
 	"nicky": {"name": "Nicky \"Two-Times\" Rossi", "role": "Street hustler. Knows everybody, twice.", "faction": "", "suit": "a07a3a", "skin": "e4b890", "hat": true},
 	"rosa": {"name": "Rosa Santos", "role": "Head of the Santos Outfit", "faction": "santos", "suit": "b0303a", "skin": "c8946a", "hat": false},
+	"walter": {"name": "Walter Jackson", "role": "Head of the Jackson Crew. Runs the barbershop and the funeral home.", "faction": "jackson", "suit": "2e3a5a", "skin": "7a4a2e", "hat": true},
 	"tal": {"name": "Tal Pastel", "role": "Head of the Pastel Bratva", "faction": "pastel", "suit": "4a5a3a", "skin": "f0c8a8", "hat": false},
 	"gabriel": {"name": "Gabriel Hernandez", "role": "Head of the Hernandez Cartel", "faction": "hernandez", "suit": "7a3a22", "skin": "a8714a", "hat": false},
 	"dooho": {"name": "Dooho Kim", "role": "Head of the Kim Syndicate", "faction": "kim", "suit": "22303a", "skin": "eccaa4", "hat": false},
@@ -65,6 +68,7 @@ var people := {} # id -> {met, alive, rel}
 var reps := {} # gang id -> -100..100, how that gang feels about you
 var memories: Array = [] # "Day 2: ..." lines, newest last
 var player_tile := Vector2i(10, 14)
+var pending_call := {} # {id, text}: someone will phone you next time you're on the map
 var location := "" # "" on the city map, else the interior id you are inside
 
 
@@ -174,9 +178,27 @@ func sleep() -> String:
 		remember("Nicky \"Two-Times\" Rossi was found dead by Pier 4.")
 		msg = "Morning paper: LOCAL MAN FOUND IN HARBOR. It's Nicky Rossi. Two-Times."
 		Audio.bad()
+		pending_call = {"id": "sal", "text": "Kid. It's Sal. You see the paper? It's Nicky. Get down to Pier 9. Now. And don't stop for cannoli."}
 		_set_job("See Sal", "Something has happened. Sal wants you at the Pier 9 Warehouse.", "docks", "sal")
 	changed.emit()
 	return msg
+
+
+# ---------- phone ----------
+## What the caller says when you answer. Clears the pending call.
+func call_text(id: String) -> Dictionary:
+	var t: String = pending_call.get("text", "...") if pending_call.get("id", "") == id else "..."
+	pending_call = {}
+	people[id].met = true
+	return {"name": person_name(id), "text": t, "options": []}
+
+
+func ignore_call() -> void:
+	var id: String = pending_call.get("id", "")
+	if id != "":
+		_rel(id, -3)
+		remember("Let a call from %s ring out." % person_name(id))
+	pending_call = {}
 
 
 # ---------- dialogue ----------
@@ -488,6 +510,11 @@ func _talk_rosa(r: Dictionary, _c: String, _first: bool) -> void:
 		"Sal's new kid? Hmm. You dance? Everybody here dances. Even the bouncers.", "Mi amor! Sal's boy! Sit, eat something, the band starts at nine."])
 
 
+func _talk_walter(r: Dictionary, _c: String, _first: bool) -> void:
+	_boss_line(r, "jackson", ["Son, I've buried men who walked in here like that. Sit down or walk out, but do it slowly.",
+		"Sal Romano's new runner. Sit. The debate today is the best sandwich in the city. Wrong answers get swept out with the hair.", "Good to see you. Nobody hurries in my shop, so sit, get a trim, and tell me what you heard."])
+
+
 func _talk_tal(r: Dictionary, _c: String, _first: bool) -> void:
 	_boss_line(r, "pastel", ["You owe me nothing yet. Let us keep it that way.",
 		"Sit. Tea? You play chess? No? Pity. Nobody plays chess anymore.", "Romano's quiet one. I like quiet. Have some tea, it is very hot. Like the bathhouse."])
@@ -516,7 +543,7 @@ func place_name(id: String) -> String:
 func save_game() -> bool:
 	var data := {"gang": gang, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
 		"facts": facts, "people": people, "reps": reps, "memories": memories,
-		"tile": [player_tile.x, player_tile.y], "location": location}
+		"tile": [player_tile.x, player_tile.y], "location": location, "call": pending_call}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -553,5 +580,6 @@ func load_game() -> bool:
 			reps[f] = int(d.reps[f])
 	player_tile = Vector2i(int(d.tile[0]), int(d.tile[1]))
 	location = d.location
+	pending_call = d.get("call", {})
 	changed.emit()
 	return true
