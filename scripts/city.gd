@@ -297,6 +297,7 @@ func _open_place(pid: String) -> void:
 		b.pressed.connect(func():
 			_menu.visible = false
 			var msg: String = await SleepCutscene.play(self)
+			await Newspaper.play(self)
 			hud.show_news(msg))
 		col.add_child(b)
 	if not any:
