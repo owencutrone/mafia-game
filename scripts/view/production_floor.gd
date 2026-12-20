@@ -39,8 +39,8 @@ var _fx: Array = []      # {pos, vel, life, col}
 
 
 ## Turn Production lines into one floor state: first line's product, its progress, everyone's workers, mean care.
-static func from_biz(b: Dictionary) -> Dictionary:
-	var ls: Array = b.get("lines", [])
+static func from_biz(b: Dictionary, site := "") -> Dictionary:
+	var ls: Array = b.get("lines", []).filter(func(l): return str(l.get("site", "")) == site)
 	if ls.is_empty():
 		return {}
 	var ids: Array = []
