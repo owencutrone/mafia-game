@@ -140,6 +140,7 @@ func _fill_card() -> void:
 
 func _show(r: Dictionary) -> void:
 	Game.meet_speakers(str(r.text))
+	Game.mention(str(r.text))
 	var same: bool = _portrait.person == person
 	_portrait.frame = Portrait.Frame.NONE if _phone else Portrait.Frame.SPOTLIGHT
 	_portrait.mood = str(r.get("mood", "neutral"))
