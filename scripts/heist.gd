@@ -14,6 +14,12 @@ const H := 26
 const BLEED := 30.0
 const GUARD_HP := 2
 const SAVE_KEY := "heist_result"
+const CRACK := 50.0 # seconds of holding E on the safe (the vault is slow on purpose)
+const PANEL_TIME := 6.0 # seconds to cut the alarm panel (the stealth option)
+const WAVE_EVERY := 40.0 # seconds between police waves once the alarm is on
+const MAX_ALIVE := 12
+const TIER_HP := [2, 3, 4] # 0 security, 1 police, 2 SWAT
+const TIER_NAME := ["Security", "Police", "SWAT"]
 
 ## Walls in tile units [x, y, w, h]: outer box, then the rooms (entrance, hall, vault).
 const WALLS := [
@@ -34,6 +40,15 @@ var exit_rect := Rect2()
 var vault_rect := Rect2()
 var safe_pos := Vector2.ZERO
 var reinf_at: Array = []
+var elapsed := 0.0
+var wave := 0
+var wave_t := 0.0
+var alarm_off := false # the panel was cut: no alarm, no police
+var panel_pos := Vector2.ZERO
+var panel_t := 0.0
+var back_rect := Rect2() # the service exit: quiet way out
+var sneaking := false
+var drill_t := 0.0
 var fx := CombatFx.new()
 var actors: Node2D
 var _t := 0.0
@@ -73,7 +88,7 @@ func _ready() -> void:
 		var cp: Vector2 = player.pos + Vector2(-30, 30 * crew.size() + 30)
 		if not room.is_empty() and crew.size() < room.heist.crew.size():
 			cp = _tc(room.heist.crew[crew.size()])
-		crew.append({"id": id, "name": Game.person_name(id).get_slice(" ", 0), "pos": cp, "hp": 3, "down": false, "bleed": BLEED, "cd": 1.0, "state": "fine", "look": _look(id), "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.UP})
+		crew.append({"id": id, "name": Game.person_name(id).get_slice(" ", 0), "pos": cp, "hp": 3, "down": false, "bleed": BLEED, "cd": 1.0, "state": "fine", "look": _look(id), "cover": Vector2.ZERO, "has_cover": false, "ct": 0.0, "peek": 0.0, "peek_vec": Vector2.ZERO, "fired": false, "said": false, "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.UP})
 	actors = Node2D.new()
 	add_child(actors)
 	actors.draw.connect(_draw_actors)
@@ -105,9 +120,10 @@ func _tc(t: Vector2i) -> Vector2:
 	return (Vector2(t) + Vector2(0.5, 0.5)) * TS
 
 
-func _guard(p: Vector2, q: Vector2, alert := false) -> Dictionary:
-	return {"pos": p, "a": p, "b": q, "to_b": true, "hp": GUARD_HP, "alert": alert, "seen": player.get("pos", p), "cd": 1.0, "dead": false, "face": Vector2.DOWN,
-		"look": PixelPerson.look_extra(Color("2e2e3a"), Color(["e8c4a0", "c8946a", "7a4a2e", "eccaa4"][guards.size() % 4])), "shot_t": 9.0, "hit_t": 9.0, "fall": 0.0}
+func _guard(p: Vector2, q: Vector2, alert := false, tier := 0) -> Dictionary:
+	var cols := [Color("2e2e3a"), Color("1c3a7a"), Color("101014")]
+	return {"tier": tier, "pos": p, "a": p, "b": q, "to_b": true, "hp": TIER_HP[tier], "alert": alert, "seen": player.get("pos", p), "cd": 1.0, "dead": false, "face": Vector2.DOWN,
+		"look": PixelPerson.look_extra(cols[tier], Color(["e8c4a0", "c8946a", "7a4a2e", "eccaa4"][guards.size() % 4])), "shot_t": 9.0, "hit_t": 9.0, "fall": 0.0}
 
 
 ## Build the level from the interiors thread's room: border walls, furniture as cover, its spawns and loot.
@@ -137,10 +153,34 @@ func _from_room(r: Dictionary) -> void:
 		if _blocked(b) or b.x > (sz.x - 2) * TS:
 			b = a - Vector2(TS * 3, 0)
 		guards.append(_guard(a, b if not _blocked(b) else a))
+	_extras()
 	var view: Node2D = load("res://scripts/view/interior_view.gd").new()
 	view.room = room
 	view.player_pos = Vector2(-9999, -9999) # we draw the fighters ourselves
 	add_child(view)
+
+
+## Nearest open spot to a wanted position (furniture can be in the way).
+func _free_near(p: Vector2) -> Vector2:
+	for r in range(0, 8):
+		for k in 8:
+			var q := p + Vector2.RIGHT.rotated(k * TAU / 8.0) * r * TS * 0.5
+			if not _blocked(q, 14.0):
+				return q
+	return p
+
+
+## Stealth route pieces and the extra guards: an alarm panel, a quiet service exit, a second line inside.
+func _extras() -> void:
+	var sz: Vector2i = room.size
+	panel_pos = _free_near(_tc(Vector2i(2, sz.y - 3)))
+	back_rect = Rect2(_free_near(_tc(Vector2i(1, sz.y / 2))) - Vector2(TS, TS * 1.2), Vector2(TS * 2, TS * 2.4))
+	for k in 2: # inner guards by the vault, tougher than the doormen
+		var a := _free_near(safe_pos + Vector2((k * 2 - 1) * TS * 3.0, TS * 2.5))
+		var b := _free_near(a + Vector2(TS * 4.0 * (1 - k * 2), 0))
+		guards.append(_guard(a, b, false, 1 if k == 1 else 0))
+	var c := _free_near(_tc(Vector2i(sz.x / 2, sz.y / 2)))
+	guards.append(_guard(c, _free_near(c + Vector2(0, TS * 3)), false, 0))
 
 
 func _default_level() -> void:
@@ -150,6 +190,8 @@ func _default_level() -> void:
 	vault_rect = _zone(VAULT)
 	safe_pos = SAFE * TS
 	reinf_at = [BACK_DOOR * TS]
+	panel_pos = Vector2(3, 3) * TS
+	back_rect = Rect2(Vector2(40, 22) * TS, Vector2(3, 3) * TS)
 	player = {"pos": Vector2(3, 12) * TS, "hp": 3, "down": false, "bleed": BLEED, "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.RIGHT}
 	for g in [[[14, 3], [14, 22]], [[19, 8], [29, 8]], [[24, 14], [24, 23]], [[29, 15], [18, 15]], [[35, 10], [41, 10]], [[38, 6], [34, 2]]]:
 		guards.append(_guard(Vector2(g[0][0], g[0][1]) * TS, Vector2(g[1][0], g[1][1]) * TS))
@@ -234,6 +276,12 @@ func _process(delta: float) -> void:
 	_crew_ai(delta)
 	_guards(delta)
 	_objective(delta)
+	elapsed += delta
+	if alarm_on:
+		wave_t += delta
+		if wave_t >= WAVE_EVERY:
+			wave_t = 0.0
+			_spawn_wave()
 	var level := 2.0 if alarm_on else (1.0 if guards.any(func(g): return g.alert and not g.dead) else 0.0)
 	if level != _music:
 		_music = level
@@ -268,7 +316,10 @@ func _player(delta: float) -> void:
 	if Input.is_physical_key_pressed(KEY_D): d.x += 1
 	if Input.is_physical_key_pressed(KEY_W): d.y -= 1
 	if Input.is_physical_key_pressed(KEY_S): d.y += 1
+	sneaking = Input.is_physical_key_pressed(KEY_SHIFT) and dragging < 0
 	var spd := 170.0 if player.hp >= 3 else 115.0
+	if sneaking:
+		spd *= 0.55
 	if dragging >= 0:
 		spd = 85.0
 	_move(player, d.normalized() * spd * delta)
@@ -391,7 +442,7 @@ func _crew_ai(delta: float) -> void:
 				if dragging == i:
 					dragging = -1
 				_flash("%s is gone." % c.name)
-			elif dragging == i and exit_rect.has_point(c.pos):
+			elif dragging == i and (exit_rect.has_point(c.pos) or back_rect.has_point(c.pos)):
 				c.state = "saved"
 				c.down = false
 				dragging = -1
@@ -410,25 +461,128 @@ func _crew_ai(delta: float) -> void:
 					c.cd = 1.0
 					_flash("%s drags you up. \"Not tonight.\"" % c.name)
 			continue
-		var slot: Vector2 = player.pos + Vector2(-34, -24 + 48 * i)
-		if c.pos.distance_to(slot) > 20.0:
-			_move(c, (slot - c.pos).normalized() * minf(175.0, c.pos.distance_to(slot) * 4.0) * delta)
-		c.cd -= delta
-		if c.cd <= 0.0:
-			for g in guards:
-				if not g.dead and g.alert and c.pos.distance_to(g.pos) < 380.0 and _los(c.pos, g.pos):
-					c.cd = 0.9
-					var hitp: bool = rng.randf() < 0.45
-					tracers.append({"a": c.pos, "b": g.pos if hitp else g.pos + Vector2(rng.randf_range(-30, 30), rng.randf_range(-30, 30)), "t": 0.08, "col": Color(1, 0.9, 0.5)})
-					c.shot_t = 0.0
-					Audio.gunshot("pistol")
-					c.face = (g.pos - c.pos).normalized()
-					if hitp:
-						g.hp -= 1
-						g.hit_t = 0.0
-						g.dead = g.hp <= 0
-						fx.add_blood(g.pos, c.face, 3)
-					break
+		var threat := _threat_for(c)
+		if threat.is_empty():
+			c.has_cover = false
+			c.peek = 0.0
+			var slot: Vector2 = player.pos + Vector2(-34, -24 + 48 * i)
+			if c.pos.distance_to(slot) > 20.0:
+				_move(c, (slot - c.pos).normalized() * minf(175.0, c.pos.distance_to(slot) * 4.0) * delta)
+			continue
+		_crew_fight(c, i, threat, delta)
+
+
+## The nearest alerted guard within reach of this friend, or {}.
+func _threat_for(c: Dictionary) -> Dictionary:
+	var best := {}
+	var bd := 460.0
+	for g in guards:
+		if not g.dead and g.alert:
+			var d: float = c.pos.distance_to(g.pos)
+			if d < bd:
+				bd = d
+				best = g
+	return best
+
+
+## Gunfight: take cover behind furniture, lean out to shoot, and when hurt stay hidden or fall back to the car.
+func _crew_fight(c: Dictionary, i: int, threat: Dictionary, delta: float) -> void:
+	var low: bool = c.hp <= 1
+	if low and not c.said:
+		c.said = true
+		_flash("%s is hurt and keeps his head down." % c.name)
+	c.ct -= delta
+	if c.ct <= 0.0 or not c.has_cover:
+		c.ct = 0.7
+		var cv := _find_cover(c, i, threat.pos, low)
+		c.has_cover = cv != Vector2.INF
+		if c.has_cover:
+			c.cover = cv
+	if c.peek > 0.0: # leaning out: out and back along the peek vector
+		c.peek -= delta
+		var k: float = 1.0 - absf(1.0 - c.peek / 0.3)
+		c.pos = c.cover + c.peek_vec * clampf(k, 0.0, 1.0)
+		if not c.fired and c.peek <= 0.3:
+			c.fired = true
+			_crew_shoot(c, threat, 0.5)
+		if c.peek <= 0.0:
+			c.pos = c.cover
+		return
+	if not c.has_cover:
+		if low: # nowhere to hide: back off toward the car
+			_move(c, (exit_rect.get_center() - c.pos).normalized() * 190.0 * delta)
+		else:
+			c.cd -= delta
+			if c.cd <= 0.0 and _los(c.pos, threat.pos):
+				c.cd = 1.1
+				_crew_shoot(c, threat, 0.45)
+		return
+	if c.pos.distance_to(c.cover) > 6.0:
+		_move(c, (c.cover - c.pos).normalized() * (200.0 if low else 180.0) * delta)
+		if c.pos.distance_to(c.cover) < 10.0:
+			c.pos = c.cover
+		return
+	c.face = (threat.pos - c.pos).normalized()
+	c.cd -= delta
+	if c.cd > 0.0:
+		return
+	if low and c.pos.distance_to(threat.pos) > 140.0:
+		c.cd = 1.0 # hurt: stays behind the cover unless the guard is on top of him
+		return
+	c.cd = 1.2 if c.hp >= 3 else 1.9
+	for sgn in [1.0, -1.0]:
+		var v: Vector2 = (threat.pos - c.cover).normalized().rotated(PI * 0.5 * sgn) * 30.0
+		if not _blocked(c.cover + v, 8.0) and _los(c.cover + v, threat.pos):
+			c.peek_vec = v
+			c.peek = 0.6
+			c.fired = false
+			return
+
+
+func _crew_shoot(c: Dictionary, g: Dictionary, acc: float) -> void:
+	if g.dead or not _los(c.pos, g.pos):
+		return
+	var hitp: bool = rng.randf() < acc
+	tracers.append({"a": c.pos, "b": g.pos if hitp else g.pos + Vector2(rng.randf_range(-30, 30), rng.randf_range(-30, 30)), "t": 0.08, "col": Color(1, 0.9, 0.5)})
+	c.shot_t = 0.0
+	Audio.gunshot("pistol")
+	c.face = (g.pos - c.pos).normalized()
+	if hitp:
+		g.hp -= 1
+		g.hit_t = 0.0
+		g.dead = g.hp <= 0
+		if g.dead:
+			Audio.body_fall()
+		fx.add_blood(g.pos, c.face, 3)
+
+
+## A spot beside furniture that hides this friend from the threat. Healthy: close to the fight. Hurt: as far from it as possible.
+func _find_cover(c: Dictionary, i: int, tp: Vector2, low: bool) -> Vector2:
+	var best := Vector2.INF
+	var bs := 1e9
+	for w in walls:
+		if maxf(w.size.x, w.size.y) > TS * 10.0:
+			continue
+		for f in [0.2, 0.5, 0.8]:
+			for p in [Vector2(w.position.x - 24.0, w.position.y + w.size.y * f), Vector2(w.end.x + 24.0, w.position.y + w.size.y * f),
+					Vector2(w.position.x + w.size.x * f, w.position.y - 24.0), Vector2(w.position.x + w.size.x * f, w.end.y + 24.0)]:
+				var dc: float = c.pos.distance_to(p)
+				if dc > 380.0 or _blocked(p, 10.0):
+					continue
+				var dt: float = p.distance_to(tp)
+				if dt < 70.0 or (not low and (dt > 400.0 or p.distance_to(player.pos) > 360.0)):
+					continue
+				var taken := false
+				for j in crew.size():
+					if j != i and crew[j].get("has_cover", false) and crew[j].cover.distance_to(p) < 40.0:
+						taken = true
+				if taken or _los(p, tp):
+					continue
+				var sc: float = dc - (dt * 0.6 if low else 0.0)
+				if sc < bs:
+					bs = sc
+					best = p
+	return best
 
 
 func _guards(delta: float) -> void:
@@ -440,7 +594,10 @@ func _guards(delta: float) -> void:
 		for t in _targets():
 			var d: float = g.pos.distance_to(t.pos)
 			var in_cone: bool = g.alert or g.face.dot((t.pos - g.pos).normalized()) > 0.45
-			if d < (420.0 if g.alert else 230.0) and in_cone and d < best and _los(g.pos, t.pos):
+			var sight := 420.0 if g.alert else 230.0
+			if t == player and sneaking and not g.alert:
+				sight = 120.0
+			if d < sight and in_cone and d < best and _los(g.pos, t.pos):
 				best = d
 				tg = t
 		if not tg.is_empty():
@@ -454,10 +611,10 @@ func _guards(delta: float) -> void:
 				_move(g, g.face * 70.0 * delta)
 			g.cd -= delta
 			if g.cd <= 0.0:
-				g.cd = rng.randf_range(0.8, 1.3)
+				g.cd = rng.randf_range(0.8, 1.3) * [1.0, 0.85, 0.65][g.get("tier", 0)]
 				g.shot_t = 0.0
 				Audio.gunshot("revolver")
-				var hitp: bool = rng.randf() < 0.4
+				var hitp: bool = rng.randf() < [0.4, 0.45, 0.5][g.get("tier", 0)]
 				tracers.append({"a": g.pos, "b": tg.pos if hitp else tg.pos + Vector2(rng.randf_range(-40, 40), rng.randf_range(-40, 40)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
 				if hitp:
 					_hit(tg)
@@ -473,13 +630,30 @@ func _guards(delta: float) -> void:
 			else:
 				g.face = (goal - g.pos).normalized()
 				_move(g, g.face * 55.0 * delta)
-	if alarm >= 100.0 and not alarm_on:
+	if alarm_off:
+		alarm = 0.0
+	elif alarm >= 100.0 and not alarm_on:
 		alarm_on = true
-		_flash("ALARM! More guards coming through the back.")
+		wave_t = 0.0
 		Audio.alarm_start()
-		for k in 3:
-			var at: Vector2 = reinf_at[k % reinf_at.size()] + Vector2(0, k * 20)
-			guards.append(_guard(at, at, true))
+		_spawn_wave()
+
+
+## Police waves: back-door cops first, then more from the front, then SWAT.
+func _spawn_wave() -> void:
+	var tiers: Array = [[1, 1, 1], [1, 1, 1, 1], [2, 1, 1, 1], [2, 2, 1]][mini(wave, 3)] if wave < 4 else [2, 2, 2]
+	var msgs := ["ALARM! Police coming through the back.", "More cops, now at the front door too.", "SWAT is moving in!", "Another SWAT team! Get out!"]
+	_flash(msgs[mini(wave, 3)])
+	var spots: Array = reinf_at.duplicate()
+	if wave >= 1:
+		spots.append(exit_rect.get_center() + Vector2(0, -TS * 2.0))
+	var alive := guards.filter(func(g): return not g.dead).size()
+	for k in tiers.size():
+		if alive + k >= MAX_ALIVE:
+			break
+		var at: Vector2 = _free_near(spots[k % spots.size()] + Vector2(0, (k / spots.size()) * 22))
+		guards.append(_guard(at, at, true, tiers[k]))
+	wave += 1
 
 
 func _hit(t: Dictionary) -> void:
@@ -500,6 +674,7 @@ func _hit(t: Dictionary) -> void:
 
 
 func _objective(delta: float) -> void:
+	_panel(delta)
 	match step:
 		0:
 			if vault_rect.has_point(player.pos):
@@ -508,17 +683,36 @@ func _objective(delta: float) -> void:
 		1:
 			if Input.is_physical_key_pressed(KEY_E) and player.pos.distance_to(safe_pos) < TS * 1.8:
 				crack_tick(delta)
+			else:
+				crack = maxf(0.0, crack - delta * 0.4)
 		2:
-			if exit_rect.has_point(player.pos) and not player.down:
+			if (exit_rect.has_point(player.pos) or back_rect.has_point(player.pos)) and not player.down:
 				_end(true, "")
+
+
+## Hold E at the alarm panel before anyone raises the alarm: no alarm, no police.
+func _panel(delta: float) -> void:
+	if alarm_off or alarm_on or player.down:
+		return
+	if Input.is_physical_key_pressed(KEY_E) and player.pos.distance_to(panel_pos) < TS * 1.6:
+		panel_t += delta
+		if panel_t >= PANEL_TIME:
+			alarm_off = true
+			_flash("Alarm panel cut. No police tonight. Stay quiet.")
+	else:
+		panel_t = maxf(0.0, panel_t - delta)
 
 
 func crack_tick(delta: float) -> void:
 	crack += delta
-	if crack >= 4.0:
+	drill_t += delta
+	if drill_t >= 8.0: # the drill is loud
+		drill_t = 0.0
+		_noise(safe_pos, 320.0)
+	if crack >= CRACK:
 		step = 2
 		_noise(safe_pos, 260.0)
-		_flash("Got it! Get to the car!")
+		_flash("Got it! Get to the car, or slip out the back door.")
 
 
 # ---------- end ----------
@@ -545,13 +739,16 @@ func _end(ok: bool, why: String) -> void:
 
 
 func _hud() -> void:
-	var goal: String = (["Find the money.", "Hold E at the money.", "Get out the door!"] if not room.is_empty() else ["Get into the vault (far right).", "Hold E at the safe.", "Get to the car (far left)!"])[step]
+	var goal: String = (["Find the money. Cut the alarm panel (hold E) and sneak (Shift) to stay quiet.", "Hold E at the safe to crack it. Cops will come if the alarm goes.", "Out! Front door car, or the back door."] if not room.is_empty() else ["Get into the vault (far right).", "Hold E at the safe.", "Get to the car (far left)!"])[step]
+	goal += "   %d:%02d" % [int(elapsed) / 60, int(elapsed) % 60]
+	if sneaking:
+		goal += "   (sneaking)"
 	var hint := ""
 	if _near_downed() >= 0:
 		hint = "Hold E: patch him up   ·   F: drag him"
 	hud.text = ""
 	hh.set_state({"title": title, "goal": goal, "hp": int(player.hp), "down": player.down, "bleed": player.bleed, "alarm": alarm, "alarm_on": alarm_on,
-		"crew": crew, "crack": crack / 4.0 if step == 1 else 0.0, "hint": hint})
+		"crew": crew, "crack": crack / CRACK if step == 1 else 0.0, "hint": hint})
 
 
 static func _facing(v: Vector2) -> int:
@@ -604,6 +801,11 @@ func _draw_actors() -> void:
 	if step < 2:
 		actors.draw_arc(safe_pos, 26.0 + sin(_t * 4.0) * 3.0, 0, TAU, 24, Color(1, 0.85, 0.3, 0.7), 2.0)
 	actors.draw_rect(exit_rect, Color(0.4, 1, 0.5, 0.12 if step == 2 else 0.04))
+	actors.draw_rect(back_rect, Color(0.4, 0.8, 1, 0.16 if step == 2 else 0.05))
+	actors.draw_string(ThemeDB.fallback_font, back_rect.position + Vector2(0, -4), "BACK DOOR", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.6, 0.85, 1))
+	if not alarm_off and not alarm_on:
+		actors.draw_arc(panel_pos, 18.0 + sin(_t * 3.0) * 2.0, 0, TAU, 20, Color(0.5, 0.8, 1, 0.8), 2.0)
+		actors.draw_string(ThemeDB.fallback_font, panel_pos + Vector2(-26, -24), "ALARM PANEL" if panel_t <= 0.0 else "CUTTING %d%%" % int(panel_t / PANEL_TIME * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.6, 0.85, 1))
 
 
 func _draw() -> void:
@@ -624,7 +826,7 @@ func _draw() -> void:
 	for l in [Vector2(6, 4), Vector2(20, 4), Vector2(20, 20), Vector2(37, 7)]:
 		draw_circle(l * TS, 90.0, Color(1, 0.85, 0.5, 0.06)) # hanging lamps
 	for g in guards:
-		var col := Color("555555") if g.dead else (Color("c0392b") if g.alert else Color("2e4a7a"))
+		var col: Color = Color("555555") if g.dead else (Color("c0392b") if g.alert else [Color("2e4a7a"), Color("1c3a9a"), Color("202024")][g.get("tier", 0)])
 		draw_circle(g.pos, 11.0, col)
 		if not g.dead:
 			draw_line(g.pos, g.pos + g.face * 18.0, Color.BLACK, 3.0)
