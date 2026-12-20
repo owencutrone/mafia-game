@@ -9,14 +9,14 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 		"   ·   lying low" if HeatCase.laying_low(b, Game) else ""], 16, Retro.HOT if st >= 3 else Retro.EDGE))
 	col.add_child(Retro.label("The case grows with heat and every production line, and with chip washing at the casino.", 14, Retro.DIM))
 	if st >= 1:
-		var row := HBoxContainer.new()
+		var row := HFlowContainer.new()
 		col.add_child(row)
 		p._btn(row, "Pay her off $%d" % HeatCase.PAYOFF[mini(st, 3)], func(): p.msg = HeatCase.pay_off(b, Game, rng), 220, "From the wiretap on, she might log it as evidence.")
 		p._btn(row, "Move the stock", func(): p.msg = HeatCase.move_stock(b, Game, p._man(), rng), 190, "Into the stashes overnight. Your man can get stopped.")
 		p._btn(row, "Lay low 3 days", func(): p.msg = HeatCase.lay_low(b, Game), 190, "The case cools instead of growing.")
-		var fr := HBoxContainer.new()
+		var fr := HFlowContainer.new()
 		col.add_child(fr)
-		fr.add_child(Retro.label("Frame a rival:", 15))
+		fr.add_child(Retro.row_label("Frame a rival:", 15, 130))
 		for g in ["hernandez", "kim", "pastel", "dixon"]:
 			if Game.FACTIONS.has(g) and g != Game.gang:
 				var gg: String = g

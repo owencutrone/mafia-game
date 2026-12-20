@@ -11,7 +11,7 @@ signal closed
 var person := ""
 var _portrait := Portrait.new()
 var _bar: PanelContainer
-var _name := Retro.label("", 22, Retro.EDGE, true)
+var _name := Retro.label("", 32, Retro.CREAM, true)
 var _text := Retro.label("", 20)
 var _options := VBoxContainer.new()
 var _card: PanelContainer
@@ -21,6 +21,8 @@ var _card_gang := Retro.label("", 15)
 var _card_feel := Retro.label("", 15)
 var _phone := false
 var _babble := Babble.new()
+var _scroll := ScrollContainer.new()   # the bar never grows past the screen: long talk scrolls
+var _col: VBoxContainer
 
 
 func _ready() -> void:
@@ -35,17 +37,27 @@ func _ready() -> void:
 	root.add_child(_portrait)
 
 	_bar = PanelContainer.new()
-	var sb := Retro.box(Color(0.12, 0.08, 0.05, 0.95), Retro.EDGE, 0, 18)
+	var sb := Retro.box(Color(0.078, 0.063, 0.05, 0.96), Retro.CREAM, 0, 18)
 	sb.border_width_left = 0
 	sb.border_width_right = 0
 	sb.border_width_bottom = 0
-	sb.border_width_top = 3
+	sb.border_width_top = 4
+	sb.shadow_size = 0
 	_bar.add_theme_stylebox_override("panel", sb)
 	root.add_child(_bar)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
-	_bar.add_child(col)
-	col.add_child(_name)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_bar.add_child(_scroll)
+	_scroll.add_child(col)
+	_col = col
+	var ribbon := Slab.new(Retro.HOT, Retro.CREAM, 16, 2) # red name ribbon, like the reference
+	ribbon.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_name.autowrap_mode = TextServer.AUTOWRAP_OFF
+	ribbon.add_child(_name)
+	col.add_child(ribbon)
+	_text.add_theme_font_size_override("font_size", 21)
 	col.add_child(_text)
 	_options.add_theme_constant_override("separation", 6)
 	col.add_child(_options)
@@ -70,6 +82,7 @@ func open(id: String, phone := false) -> void:
 	Audio.ui_open()
 	_fill_card()
 	_layout()
+	Game.meet(id)
 	_show(Game.call_text(id) if phone else Game.talk(id))
 
 
@@ -84,10 +97,14 @@ func close() -> void:
 func _layout() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var text_w := vp.x - 420.0
-	_text.custom_minimum_size = Vector2(text_w - 40, 0)
+	_text.custom_minimum_size = Vector2(maxf(text_w - 60, 300.0), 0)
 	_bar.position = Vector2(0, 0)
 	_bar.size = Vector2(vp.x, 0)
 	await get_tree().process_frame
+	_scroll.custom_minimum_size.y = 0
+	await get_tree().process_frame
+	var cap := vp.y * 0.62
+	_scroll.custom_minimum_size.y = minf(_col.get_combined_minimum_size().y, cap)
 	var bh := _bar.get_combined_minimum_size().y
 	_bar.position = Vector2(0, vp.y - bh)
 	_bar.size = Vector2(vp.x, bh)
@@ -117,6 +134,7 @@ func _fill_card() -> void:
 
 
 func _show(r: Dictionary) -> void:
+	Game.meet_speakers(str(r.text))
 	_portrait.person = person
 	_name.text = r.name
 	_text.text = r.text

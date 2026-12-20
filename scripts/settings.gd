@@ -16,6 +16,7 @@ var look := 0 # which art style (see Look.STYLES), picked in Settings
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_fit_window()
 	for n in ["Music", "Effects", "Ambience"]:
 		if AudioServer.get_bus_index(n) == -1:
 			AudioServer.add_bus()
@@ -60,3 +61,16 @@ func _apply(bus: String) -> void:
 	var v: float = volumes[bus]
 	AudioServer.set_bus_mute(i, v < 0.005)
 	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.0001)))
+
+
+## The project asks for a 1600x900 window; on a smaller screen that hangs off the bottom
+## (taskbar and all) and hides the dialogue bar. Shrink it to fit and center it.
+func _fit_window() -> void:
+	if DisplayServer.get_name() == "headless" or DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
+		return
+	var usable := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
+	var want := DisplayServer.window_get_size()
+	var fit := Vector2i(mini(want.x, usable.size.x - 40), mini(want.y, usable.size.y - 80))
+	if fit != want:
+		DisplayServer.window_set_size(fit)
+	DisplayServer.window_set_position(usable.position + (usable.size - fit) / 2)

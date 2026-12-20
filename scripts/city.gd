@@ -42,8 +42,12 @@ func _ready() -> void:
 	add_child(cam)
 	hud = Hud.new()
 	add_child(hud)
-	hud.hint.text = "Click a building to walk there.   WASD or right-drag to look around, mouse wheel to zoom."
+	var mm := Minimap.new()
+	mm.setup(city, cam, view)
+	hud.add_minimap(mm)
+	hud.hint.text = "Click a building to walk there.   WASD or right-drag to look around, mouse wheel to zoom.   F12 = screenshot."
 	hud.menu_pressed.connect(func(): pause.open())
+	hud.phone_pressed.connect(func(): pause.open_phone())
 	dialogue = DialogueBox.new()
 	add_child(dialogue)
 	dialogue.closed.connect(_refresh)
@@ -117,8 +121,8 @@ func _maybe_encounter() -> void:
 		_enc_cool = 40.0
 		path.clear()
 		arrive_action = ""
-		Game.start_encounter(key)
-		dialogue.open("stranger")
+		if Game.start_encounter(key):
+			dialogue.open("stranger")
 
 
 ## Overheard on the street: a line from content/barks.json for whoever owns this district.
@@ -130,6 +134,11 @@ func _street_bark() -> void:
 	if lines.is_empty():
 		return
 	var line = lines[randi() % lines.size()]
+	var dk := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
+	var hello := Reputation.greeting(Game, dk) if randf() < 0.4 else ""
+	if hello != "":
+		hud.show_news("%s: %s" % [dist.name, hello])
+		return
 	hud.show_news("Overheard in %s: \"%s\"" % [dist.name, str(line)])
 
 
@@ -224,7 +233,8 @@ func _vehicle_mult() -> float:
 		return 1.0
 	if Game.vehicle in LENT_CARS:
 		return 0.3
-	return Cars.speed(Game, Game.vehicle) # bought cars differ (scripts/world/cars.gd)
+	var bad: bool = Weather.rain(Game.day, Game.hour()) > 0.5 or Weather.fog(Game.day, Game.hour()) > 0.5
+	return Cars.speed(Game, Game.vehicle) * (0.85 if bad else 1.0) # bought cars differ (scripts/world/cars.gd); rain and fog slow you
 
 
 ## WASD drives one road tile at a time; it cancels a click route at the next tile.
@@ -437,25 +447,6 @@ func _open_place(pid: String) -> void:
 				_menu.visible = false
 				_ride(pid, to_id))
 			col.add_child(rb)
-	if pid == "dealer":
-		any = true
-		for cid in Cars.CARS:
-			if cid == "beater":
-				continue
-			var c: Dictionary = Cars.CARS[cid]
-			var ccid: String = cid
-			var owned: bool = cid in Cars.garage(Game)
-			var cb := Retro.button(("Drive your " + c.name.to_lower()) if owned else "%s  $%d" % [c.name, int(c.price)], 280)
-			cb.tooltip_text = "%s\nSpeed %.1f  ·  Trunk %d  ·  Draws heat: %s" % [c.pitch, float(c.speed), int(c.trunk), ["none", "a little", "some", "a lot"][clampi(roundi(float(c.heat) * 2.0), 0, 3)]]
-			cb.pressed.connect(func():
-				_menu.visible = false
-				hud.show_news(Cars.buy(Game, ccid)))
-			col.add_child(cb)
-		var tb := Retro.button("Mechanic: tune-up ($%d)" % Cars.TUNE_PRICE, 280)
-		tb.pressed.connect(func():
-			_menu.visible = false
-			hud.show_news(Cars.tune(Game)))
-		col.add_child(tb)
 	if pid == "home" and Game.facts.has("hideout"):
 		any = true
 		var hb := Retro.button("Go inside the hideout", 280)

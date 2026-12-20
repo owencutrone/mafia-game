@@ -40,6 +40,34 @@ func _ready() -> void:
 	vr.seed = 11
 	print(Delivery.resolve(b, Game, vr))
 	check(not b.has("van"), "van run resolved")
+	# GTA loop: supplies burn, resupply, equipment, contracts, security
+	Production.lines(b)[0].supplies = 0.1
+	Production.lines(b)[0].progress = 0.5
+	print(Production.resupply(b, Game, 0, "buy", "", rng))
+	check(float(Production.lines(b)[0].supplies) == 1.0, "bought supplies")
+	Production.lines(b)[0].supplies = 0.0
+	check("OUT OF SUPPLIES" in Production.tick(b, Game), "no supplies stalls")
+	Game.money = 20000
+	print(Production.equip(b, Game, 0))
+	check(int(Production.lines(b)[0].equip) == 1, "equipment bought")
+	print(Business.security_upgrade(b, Game))
+	check(int(b.security) == 1, "security bought")
+	b.lots.append({"good": "weed", "qty": 12, "quality": 4, "bad": false, "sup": "own"})
+	b.contract = {"good": "weed", "qty": 10, "mult": 1.5, "days": 3, "buyer": "test buyer"}
+	check(Contracts.risk(Game, "meet", "") == "Low", "meet is low risk")
+	var m0: int = Game.money
+	print(Contracts.fulfil(b, Game, "meet", "", rng))
+	check(Game.money > m0 and not b.has("contract"), "contract paid")
+	# sites, staff, lay low, guards
+	b.heat = 40.0
+	print(Sites.buy(b, Game, "cellar"))
+	check(Business.capacity(b) == int(Business.storage(b).cap) + 20, "site adds room")
+	print(Production.add_station(b, Game, 0))
+	check(int(Production.lines(b)[0].staff) == 1, "work station")
+	print(Sites.laylow(b, Game, "bribe", "", rng))
+	check(float(b.heat) == 25.0, "bribe lowers heat")
+	print(Sites.hire_guards(b, Game))
+	check(b.raid_guard, "guards posted")
 	var panel := BusinessPanel.new()
 	add_child(panel)
 	panel.open()

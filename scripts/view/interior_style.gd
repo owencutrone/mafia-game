@@ -162,7 +162,33 @@ static func _outdoor_edge(ci: CanvasItem, room: Dictionary, t: float) -> void:
 
 
 static func _wall_prop(ci: CanvasItem, x: float, kind: String, wc: Color, t: float) -> void:
+	if kind.begins_with("photo:"): # a framed photo of someone; a black ribbon once they are dead
+		var id := kind.substr(6)
+		_px(ci, x + 6, 6, 36, 30, Color("d4a24c"))
+		_px(ci, x + 9, 9, 30, 24, Color("2b2018"))
+		if Game.PEOPLE.has(id) or Looks.CAST.has(id):
+			var lk: Dictionary = PixelPerson.look_for(id)
+			_px(ci, x + 18, 14, 12, 12, lk.skin)
+			_px(ci, x + 18, 14, 12, 4, lk.hair)
+			_px(ci, x + 15, 26, 18, 7, lk.suit)
+			if Game.people.has(id) and not Game.people[id].alive:
+				_px(ci, x + 6, 6, 8, 3, Color("101010"))
+				_px(ci, x + 6, 6, 3, 9, Color("101010"))
+		return
 	match kind:
+		"cross":
+			_px(ci, x + 21, 6, 6, 30, Color("e9d8a8"))
+			_px(ci, x + 12, 14, 24, 6, Color("e9d8a8"))
+			return
+		"stained":
+			_px(ci, x + 9, 4, 30, 36, Color("2a1a10"))
+			for i in 6:
+				_px(ci, x + 12 + (i % 2) * 13, 7 + (i / 2) * 11, 11, 9, [Color("c1432a"), Color("2a6a8a"), Color("e9c46a")][(i + int(t * 0.0)) % 3])
+			return
+		"badge":
+			_px(ci, x + 12, 8, 24, 24, Color("d4a24c"))
+			_px(ci, x + 18, 14, 12, 12, Color("2a4a8a"))
+			return
 		"window":
 			_px(ci, x + 3, 9, 42, 24, Color("2a1a10"))
 			_px(ci, x + 6, 12, 36, 18, Color("f4c874", 0.85))
@@ -232,6 +258,30 @@ static func detail(ci: CanvasItem, kind: String, rect: Rect2, c: Color, h: float
 	# soft highlight on every top face
 	ci.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 3)), Color(1, 1, 1, 0.14))
 	match kind:
+		"bed":
+			ci.draw_rect(Rect2(rect.position + Vector2(4, 4), rect.size - Vector2(8, 8)), Color("e9d8a8"))
+			ci.draw_rect(Rect2(rect.position + Vector2(4, 4), Vector2(rect.size.x - 8, 10)), Color("f4f4f0"))
+			ci.draw_rect(Rect2(rect.position + Vector2(4, 18), rect.size - Vector2(8, 22)), c.lightened(0.05))
+			return true
+		"pew":
+			ci.draw_rect(Rect2(rect.position + Vector2(2, rect.size.y - 14), Vector2(rect.size.x - 4, 5)), c.darkened(0.2))
+			ci.draw_rect(Rect2(rect.position + Vector2(2, 2), Vector2(rect.size.x - 4, 6)), c.lightened(0.12))
+			return true
+		"coffin":
+			ci.draw_rect(Rect2(rect.position + Vector2(4, 4), rect.size - Vector2(8, 8)), c.darkened(0.25))
+			ci.draw_rect(Rect2(rect.position + Vector2(10, 10), rect.size - Vector2(20, 20)), c)
+			ci.draw_rect(Rect2(rect.position + Vector2(rect.size.x * 0.5 - 2, 12), Vector2(4, rect.size.y - 24)), Color("e9c46a", 0.6))
+			return true
+		"cell":
+			for i in int(rect.size.x / 9.0):
+				ci.draw_rect(Rect2(rect.position + Vector2(3 + i * 9, 0), Vector2(3, rect.size.y - 6)), Color("8a8e94"))
+			ci.draw_rect(Rect2(rect.position + Vector2(0, 0), Vector2(rect.size.x, 4)), Color("5a5e66"))
+			return true
+		"altar":
+			ci.draw_rect(Rect2(rect.position + Vector2(0, 8), Vector2(rect.size.x, rect.size.y - 8)), Color("e9d8a8"))
+			ci.draw_rect(Rect2(rect.position + Vector2(rect.size.x * 0.5 - 2, -6), Vector2(4, 16)), Color("e9c46a"))
+			ci.draw_rect(Rect2(rect.position + Vector2(rect.size.x * 0.5 - 6, -2), Vector2(12, 4)), Color("e9c46a"))
+			return true
 		"crates":
 			for ty in tiles.y:
 				for tx in tiles.x:

@@ -4,10 +4,17 @@ extends CanvasLayer
 ## People and Menu buttons, a hint line at the bottom, and pop-up news.
 
 signal menu_pressed
+signal phone_pressed
 
 var hint := Retro.label("", 16, Retro.DIM)
-var _stats := Retro.label("", 18)
-var _job_title := Retro.label("", 20, Retro.EDGE, true)
+var _cash_lbl := Retro.label("", 26, Retro.EDGE, true)
+var _clock_lbl := Retro.label("", 18, Retro.TEXT, true)
+var _day_lbl := Retro.label("", 12, Retro.DIM)
+var _rank_lbl := Retro.label("", 15)
+var _rank_bar := ProgressBar.new()
+var _extra_lbl := Retro.label("", 14, Retro.DIM)
+var _clock_icon := ClockIcon.new()
+var _job_title := Retro.label("", 24, Retro.EDGE, true)
 var _job_text := Retro.label("", 16)
 var _toast: PanelContainer
 var _toast_label := Retro.label("", 20, Retro.TEXT, true)
@@ -26,32 +33,74 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
-	var bar := PanelContainer.new()
-	bar.add_theme_stylebox_override("panel", Retro.box(Retro.BG, Retro.EDGE, 0, 10))
-	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	root.add_child(bar)
+	# top right: three stacked slabs. Cash (cream, big), clock (ink), rank (red ribbon with progress).
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 2)
+	right.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	right.offset_right = -26
+	right.offset_top = 14
+	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(right)
+	for l in [_cash_lbl, _clock_lbl, _day_lbl, _rank_lbl, _extra_lbl]:
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var cash := Slab.new(Retro.CREAM, Retro.INK, 16, 4)
+	cash.accent = Retro.HOT
+	cash.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_cash_lbl.add_theme_font_size_override("font_size", 50)
+	_cash_lbl.add_theme_color_override("font_color", Retro.INK)
+	_cash_lbl.custom_minimum_size = Vector2(190, 0)
+	_cash_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	cash.add_child(_cash_lbl)
+	right.add_child(cash)
+	var clock := Slab.new(Retro.INK, Retro.CREAM, 12, 5)
+	clock.size_flags_horizontal = Control.SIZE_SHRINK_END
+	clock.add_child(_clock_box())
+	right.add_child(clock)
+	var rank := Slab.new(Retro.HOT.darkened(0.15), Retro.CREAM, 12, 5)
+	rank.size_flags_horizontal = Control.SIZE_SHRINK_END
+	rank.add_child(_rank_box())
+	right.add_child(rank)
+	_extra_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	_extra_lbl.add_theme_constant_override("outline_size", 4)
+	_extra_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	right.add_child(_extra_lbl)
+
+	# top left: three small buttons, then the job as a paper index card, stuck on at an angle
+	var left := VBoxContainer.new()
+	left.position = Vector2(18, 16)
+	left.add_theme_constant_override("separation", 14)
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(left)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	bar.add_child(row)
-	_stats.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(_stats)
-	var people_b := Retro.button("People & Gangs", 170)
+	row.add_theme_constant_override("separation", 10)
+	left.add_child(row)
+	var people_b := Retro.button("People", 110)
 	people_b.pressed.connect(toggle_people)
 	row.add_child(people_b)
+	var phone_b := Retro.button("Phone (P)", 120)
+	phone_b.pressed.connect(func(): phone_pressed.emit())
+	row.add_child(phone_b)
 	var menu_b := Retro.button("Menu", 90)
 	menu_b.pressed.connect(func(): menu_pressed.emit())
 	row.add_child(menu_b)
 
-	var job := Retro.panel()
-	job.position = Vector2(16, 70)
-	job.custom_minimum_size = Vector2(380, 0)
+	var job := Slab.new(Retro.CREAM, Color("b9a97f"), 0, 12)
+	job.accent = Retro.HOT
+	job.custom_minimum_size = Vector2(350, 0)
 	job.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(job)
+	job.rotation_degrees = -1.2
+	left.add_child(job)
 	var jc := VBoxContainer.new()
-	jc.add_child(Retro.label("CURRENT JOB", 12, Retro.DIM))
+	jc.add_theme_constant_override("separation", 0)
+	var tag := Retro.label("CURRENT JOB", 12, Retro.HOT)
+	tag.add_theme_font_override("font", MenuStyle.font(MenuStyle.SANS, 800))
+	jc.add_child(tag)
+	_job_title.add_theme_color_override("font_color", Retro.INK)
 	jc.add_child(_job_title)
-	_job_text.custom_minimum_size = Vector2(350, 0)
+	_job_text.custom_minimum_size = Vector2(320, 0)
+	_job_text.add_theme_font_size_override("font_size", 14)
+	_job_text.add_theme_color_override("font_color", Color("3b2d22"))
 	jc.add_child(_job_text)
 	job.add_child(jc)
 
@@ -112,11 +161,76 @@ func _count_money() -> void:
 		_set_stats(), _shown_money, float(Game.money), 0.9)
 
 
+## A small desk plate: dark inset with a thin brass edge.
+func _plate(content: Control, bg := Color("2a1a10")) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", Retro.box(bg, Color("8a6a3a"), 4, 6))
+	(p.get_theme_stylebox("panel") as StyleBoxFlat).shadow_size = 0
+	(p.get_theme_stylebox("panel") as StyleBoxFlat).border_width_top = 1
+	p.add_child(content)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return p
+
+
+func _clock_box() -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	_clock_icon.custom_minimum_size = Vector2(30, 30)
+	h.add_child(_clock_icon)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", -2)
+	_clock_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_day_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	v.add_child(_clock_lbl)
+	v.add_child(_day_lbl)
+	h.add_child(v)
+	return h
+
+
+func _rank_box() -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	_rank_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	v.add_child(_rank_lbl)
+	_rank_bar.custom_minimum_size = Vector2(210, 5)
+	_rank_bar.show_percentage = false
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0, 0, 0, 0.45)
+	var fg := StyleBoxFlat.new()
+	fg.bg_color = Retro.CREAM
+	_rank_bar.add_theme_stylebox_override("background", bg)
+	_rank_bar.add_theme_stylebox_override("fill", fg)
+	v.add_child(_rank_bar)
+	return v
+
+
+## Corner mini-map (scripts/ui/minimap.gd), bottom right above the hint line.
+func add_minimap(m: Control) -> void:
+	var root: Control = get_child(0)
+	root.add_child(m)
+	m.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	m.offset_left = -m.custom_minimum_size.x - 12
+	m.offset_right = -12
+	m.offset_top = -m.custom_minimum_size.y - 40
+	m.offset_bottom = -40
+
+
 func _set_stats() -> void:
 	var nr := Game.next_rank()
-	var next := "  (next: %s at %d)" % [nr[1], nr[0]] if not nr.is_empty() else ""
 	var carry := "   ·   Carrying: %s" % Game.item if Game.item != "" else ""
-	_stats.text = "$%d   ·   Respect %d, %s%s   ·   Day %d, %s   ·   Ch %d%s" % [int(round(_shown_money)), Game.respect, Game.rank(), next, Game.day, Clock.label(Game.hour()), Game.chapter(), carry]
+	_cash_lbl.text = "$%d" % int(round(_shown_money))
+	_clock_lbl.text = Clock.label(Game.hour())
+	_day_lbl.text = "%s · DAY %d" % [Weather.DAYS[Weather.weekday(Game.day)].to_upper(), Game.day]
+	_clock_icon.night = Clock.night(Game.hour())
+	_clock_icon.queue_redraw()
+	if nr.is_empty():
+		_rank_lbl.text = "%s  ·  Respect %d" % [Game.rank(), Game.respect]
+		_rank_bar.value = 100
+	else:
+		_rank_lbl.text = "%s  ·  %d / %d for %s" % [Game.rank(), Game.respect, nr[0], nr[1]]
+		_rank_bar.max_value = nr[0]
+		_rank_bar.value = clampi(Game.respect, 0, nr[0])
+	_extra_lbl.text = "Ch %d%s" % [Game.chapter(), carry]
 
 
 ## Counted envelope: lines appear one by one with a tick, the cut in red, the total last.
@@ -228,3 +342,21 @@ func _fill_people() -> void:
 	_people_list.add_child(Retro.label("What happened", 22, Retro.EDGE, true))
 	for i in range(Game.memories.size() - 1, maxi(-1, Game.memories.size() - 9), -1):
 		_people_list.add_child(Retro.label(Game.memories[i], 14, Retro.DIM))
+
+
+## A little sun or moon in a brass ring that follows the hour.
+class ClockIcon extends Control:
+	var night := 0.0
+
+	func _draw() -> void:
+		var c := size / 2.0
+		draw_circle(c, 14, Color("8a6a3a"))
+		draw_circle(c, 12, Color("0f1230").lerp(Color("5fb7e6"), 1.0 - night))
+		if night > 0.5:
+			draw_circle(c + Vector2(-2, 0), 6, Color("f4ead5"))
+			draw_circle(c + Vector2(1, -2), 5.5, Color("0f1230"))
+		else:
+			draw_circle(c, 5, Color("ffd24a"))
+			for k in 8:
+				var a := k * TAU / 8.0
+				draw_line(c + Vector2(cos(a), sin(a)) * 7.0, c + Vector2(cos(a), sin(a)) * 10.0, Color("ffd24a"), 1.5)

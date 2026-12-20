@@ -7,6 +7,7 @@ const PAPER := Color("e8dcc0")
 const INK := Color("2a1d14")
 const WOOD := Color("4a2e1c")
 var _body := VBoxContainer.new()
+var _tab := "desk" # "desk" or "phone"
 
 
 ## Stamp word for a job danger 1-10. Story jobs with no danger are Easy.
@@ -43,12 +44,20 @@ func _ready() -> void:
 
 
 func open() -> void:
-	for c in _body.get_children():
-		c.queue_free()
-	_build()
+	_refresh()
 	visible = true
 	get_tree().paused = true
 	Audio.ui_open()
+
+
+func _refresh() -> void:
+	for c in _body.get_children():
+		c.queue_free()
+	_build()
+	if _tab == "phone":
+		_build_phone()
+	else:
+		_build_desk()
 
 
 func close() -> void:
@@ -77,6 +86,20 @@ func _build() -> void:
 	var x := Retro.button("Close (Tab)", 160)
 	x.pressed.connect(close)
 	head.add_child(x)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	_body.add_child(tabs)
+	for tab_def in [["desk", "Desk"], ["phone", "Phone"]]:
+		var tb := Retro.button(tab_def[1], 140)
+		tb.toggle_mode = true
+		tb.button_pressed = _tab == tab_def[0]
+		tb.pressed.connect(func():
+			_tab = tab_def[0]
+			_refresh())
+		tabs.add_child(tb)
+
+
+func _build_desk() -> void:
 	# job card with danger stamp
 	var card := _page()
 	card.add_child(Retro.label("TODAY'S JOB", 13, INK.lightened(0.35)))
@@ -117,6 +140,78 @@ func _build() -> void:
 		var fd: Dictionary = Game.FACTIONS[f]
 		var you := " (yours)" if f == Game.gang else ""
 		nb.add_child(Retro.label("%s%s: %s" % [fd.name, you, Game.stance(Game.reps[f])], 15, INK))
+
+
+## The phone: Messages (every text you got), Contacts (people you've met) and Jobs.
+func _build_phone() -> void:
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 20)
+	_body.add_child(cols)
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 1.4
+	left.add_theme_constant_override("separation", 8)
+	cols.add_child(left)
+	left.add_child(Retro.label("Messages", 24, Retro.EDGE, true))
+	if Game.text_log.is_empty():
+		left.add_child(Retro.label("No texts yet.", 16, Retro.DIM))
+	for i in range(Game.text_log.size() - 1, maxi(-1, Game.text_log.size() - 13), -1):
+		left.add_child(_message_card(Game.text_log[i]))
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 8)
+	cols.add_child(right)
+	right.add_child(Retro.label("Jobs", 24, Retro.EDGE, true))
+	var jc := _card(Color("1d1712"))
+	var title: String = Game.job.get("title", "Nothing on the books")
+	jc.add_child(Retro.label(title, 20, Retro.TEXT, true))
+	jc.add_child(Retro.label(Game.job.get("text", "Enjoy the quiet. It won't last."), 15, Retro.DIM))
+	var word := danger_stamp(int(Game.job.get("danger", 1)))
+	jc.add_child(Retro.label(word, 16, stamp_color(word), true))
+	right.add_child(jc.get_parent())
+	var done: int = (Game.facts.get("side_done", []) as Array).size()
+	right.add_child(Retro.label("Favours and errands done: %d" % done, 15, Retro.DIM))
+	right.add_child(Retro.label("Contacts", 24, Retro.EDGE, true))
+	var any := false
+	for id in Game.PEOPLE:
+		var st: Dictionary = Game.people[id]
+		if not st.met:
+			continue
+		any = true
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var face := Portrait.new()
+		face.person = id
+		face.round_frame = true
+		face.custom_minimum_size = Vector2(44, 44)
+		row.add_child(face)
+		var d: Dictionary = Game.PEOPLE[id]
+		var status := "Deceased" if not st.alive else Game.feeling(st.rel)
+		var cl := Retro.label("%s  ·  %s" % [d.name, status], 16, Retro.HOT if not st.alive else Retro.TEXT)
+		cl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		cl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(cl)
+		right.add_child(row)
+	if not any:
+		right.add_child(Retro.label("Nobody yet.", 16, Retro.DIM))
+
+
+func _card(bg: Color) -> VBoxContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", Retro.box(bg, Retro.EDGE, 10, 14))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	p.add_child(v)
+	return v
+
+
+func _message_card(m: Dictionary) -> Control:
+	var v := _card(Color("1d1712"))
+	var h := Retro.label("%s  ·  Day %d" % [Game.person_name(m.id), int(m.day)], 13, Retro.DIM)
+	h.autowrap_mode = TextServer.AUTOWRAP_OFF
+	v.add_child(h)
+	v.add_child(Retro.label(m.text, 16, Retro.TEXT))
+	return v.get_parent()
 
 
 func _rolodex_card(id: String, st: Dictionary) -> Control:

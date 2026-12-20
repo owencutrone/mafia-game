@@ -5,8 +5,8 @@ extends Control
 
 var s := {}
 var _t := 0.0
-var _font: Font = load("res://assets/fonts/Exo2.ttf")
-var _serif: Font = load("res://assets/fonts/Cinzel.ttf")
+var _font: Font = load("res://assets/fonts/Inter.ttf")
+var _serif: Font = load("res://assets/fonts/BebasNeue.ttf")
 
 
 func _ready() -> void:

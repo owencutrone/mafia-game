@@ -25,6 +25,11 @@ const PRODUCTS := {
 		"lines": ["%s waits at the pier with a flashlight and a thermos.", "%s bribes the harbor guy with a fruit basket.", "%s repaints the crates as 'MACHINE PARTS'."]},
 }
 const MAX_WORKERS := 2
+const MAX_EQUIP := 3
+const SUPPLY_RUNS := 2.0   # a full tank makes two runs (GTA: supplies burn as product is made)
+const SUPPLY_FRAC := 0.4   # buying a full tank costs this share of the line's setup price
+const STEAL_DANGER := {"weed": 3, "guns": 6, "cutting": 8, "pills": 5, "smuggling": 4}
+const EQUIP_NAMES := ["Basic gear", "Better gear", "Pro gear", "Top-shelf gear"]
 
 
 static func lines(b: Dictionary) -> Array:
@@ -44,12 +49,12 @@ static func setup(b: Dictionary, game: Node, product: String) -> String:
 	var p: Dictionary = PRODUCTS[product]
 	if int(b.storage) < int(p.min_storage):
 		return "A %s needs a %s or bigger." % [p.name.to_lower(), Business.STORAGE[int(p.min_storage)].name.to_lower()]
-	if lines(b).size() >= int(b.storage):
+	if lines(b).size() >= int(b.storage) + Sites.extra_floor(b):
 		return "No floor space for another line. Move somewhere bigger."
 	if game.money < int(p.cost):
 		return "Setting up a %s costs $%d." % [p.name.to_lower(), int(p.cost)]
 	game._cash(-int(p.cost), "Set up: " + p.name)
-	lines(b).append({"id": "%s_%d" % [product, game.day], "product": product, "stage": 0, "progress": 0.0, "workers": [], "care": 0.5, "quality": 0})
+	lines(b).append({"id": "%s_%d" % [product, game.day], "product": product, "stage": 0, "progress": 0.0, "workers": [], "care": 0.5, "quality": 0, "supplies": 1.0, "equip": 0})
 	return "You set up a %s. Now put somebody on it." % p.name.to_lower()
 
 
@@ -59,8 +64,8 @@ static func assign(b: Dictionary, game: Node, i: int, id: String) -> String:
 		return "Nobody free to put on it. Hire someone."
 	if id in busy(b):
 		return "%s is already on a line." % game._short(id)
-	if l.workers.size() >= MAX_WORKERS:
-		return "Two people is plenty. Three is a party."
+	if l.workers.size() >= MAX_WORKERS + int(l.get("staff", 0)):
+		return "That line is full. Add a work station."
 	l.workers.append(id)
 	return "%s is on the %s now." % [game._short(id), PRODUCTS[l.product].name.to_lower()]
 
@@ -96,11 +101,20 @@ static func tick(b: Dictionary, game: Node) -> String:
 		var p: Dictionary = PRODUCTS[l.product]
 		var live: Array = l.workers.filter(func(id): return game.crew != null and game.crew.members.has(id) and game.crew.members[id].alive)
 		l.workers = live
-		var speed := (0.25 if live.is_empty() else (0.75 + 0.25 * live.size())) / float(p.days)
+		var sup: float = float(l.get("supplies", 1.0))
+		if sup <= 0.0 and float(l.progress) < 1.0:
+			out.append("%s: OUT OF SUPPLIES. Nothing moves until you restock." % p.name)
+			b.heat = float(b.heat) + float(p.heat) * 0.3
+			continue
+		var speed := (0.25 if live.is_empty() else (0.75 + 0.25 * live.size())) * (1.0 + 0.2 * int(l.get("equip", 0))) / float(p.days)
+		var before := float(l.progress)
 		var was := int(l.stage)
 		l.progress = minf(1.0, float(l.progress) + speed)
 		if float(l.progress) >= 0.999:
 			l.progress = 1.0
+		l.supplies = maxf(0.0, sup - (float(l.progress) - before) / SUPPLY_RUNS)
+		if float(l.supplies) > 0.0 and float(l.supplies) < 0.25:
+			out.append("%s: supplies running low (%d%%)." % [p.name, roundi(float(l.supplies) * 100.0)])
 		var n: int = p.stages.size() - 1
 		l.stage = n if float(l.progress) >= 1.0 else mini(n - 1, int(float(l.progress) * n))
 		l.care = maxf(0.0, float(l.care) - 0.1)
@@ -118,8 +132,8 @@ static func harvest(b: Dictionary, game: Node, i: int, rng: RandomNumberGenerato
 	var p: Dictionary = PRODUCTS[l.product]
 	if float(l.progress) < 1.0:
 		return "Not ready. %s, %d%% done." % [p.stages[int(l.stage)], roundi(float(l.progress) * 100.0)]
-	var yield_n: int = int(p.yield)
-	if Business.stock(b) + yield_n > int(Business.storage(b).cap):
+	var yield_n: int = roundi(float(p.yield) * (1.0 + 0.15 * int(l.get("equip", 0))))
+	if Business.stock(b) + yield_n > Business.capacity(b):
 		return "No room for %d boxes. Sell some first." % yield_n
 	var q := clampi(roundi(_skill(game, l) / 2.0 + float(l.care) * 2.0), 1, 5)
 	var bad: bool = rng.randf() < [0.0, 0.35, 0.15, 0.05, 0.02, 0.0][q]
@@ -135,3 +149,86 @@ static func harvest(b: Dictionary, game: Node, i: int, rng: RandomNumberGenerato
 	l.quality = q
 	game.remember("First harvest from the %s: %d boxes, quality %d of 5." % [p.name.to_lower(), yield_n, q])
 	return "Harvested %d boxes. Quality %d of 5. The line starts again." % [yield_n, q]
+
+
+# ---------- GTA-style loop: supplies, resupply options, equipment ----------
+
+static func supply_cost(l: Dictionary) -> int:
+	return roundi(float(PRODUCTS[l.product].cost) * SUPPLY_FRAC * (1.0 - float(l.get("supplies", 1.0))))
+
+
+static func equip_cost(l: Dictionary) -> int:
+	return roundi(float(PRODUCTS[l.product].cost) * 0.6 * (int(l.get("equip", 0)) + 1))
+
+
+## Three ways to restock, like GTA's buy / steal: BUY (cash, safe), CREDIT (Marco, 30% more next week), STEAL (send a man).
+static func resupply(b: Dictionary, game: Node, i: int, how: String, id: String, rng: RandomNumberGenerator) -> String:
+	var l: Dictionary = lines(b)[i]
+	var p: Dictionary = PRODUCTS[l.product]
+	if float(l.get("supplies", 1.0)) > 0.85:
+		return "The %s is stocked up already." % p.name.to_lower()
+	var cost := supply_cost(l)
+	match how:
+		"buy":
+			if game.money < cost:
+				return "Supplies for the %s cost $%d." % [p.name.to_lower(), cost]
+			game._cash(-cost, "Supplies: " + p.name)
+			l.supplies = 1.0
+			return "A delivery pulls up. Boxes of supplies carried in. The %s is full again. ($%d)" % [p.name.to_lower(), cost]
+		"credit":
+			if b.get("cut_off", false):
+				return "Old Marco doesn't front you anymore."
+			b.owed_marco = int(b.get("owed_marco", 0)) + roundi(cost * BizOptions.CREDIT_MARKUP)
+			l.supplies = 1.0
+			return "Marco fronts the supplies. You owe him $%d by the end of the week." % roundi(cost * BizOptions.CREDIT_MARKUP)
+		"steal":
+			var why := BizOptions._crew_ok(game, id)
+			if why != "":
+				return why
+			var nm: String = game._short(id)
+			var res := BizOptions._send(game, id, int(STEAL_DANGER[l.product]), rng, ["theft"])
+			match res:
+				"success":
+					l.supplies = 1.0
+					b.heat = float(b.heat) + 2.0
+					return "%s backs a stolen truck up to the door. Supplies for free. The %s is full." % [nm, p.name.to_lower()]
+				"partial":
+					l.supplies = minf(1.0, float(l.get("supplies", 0.0)) + 0.5)
+					return "%s got half the load and a limp. The %s is half stocked." % [nm, p.name.to_lower()]
+				"fail":
+					b.heat = float(b.heat) + BizOptions.STEAL_HEAT
+					return "%s was spotted and ran. No supplies, and the cops are asking questions. (heat +%d)" % [nm, int(BizOptions.STEAL_HEAT)]
+				_:
+					b.heat = float(b.heat) + BizOptions.STEAL_HEAT
+					return "%s didn't come back from the supply run." % nm
+	return ""
+
+
+static func equip(b: Dictionary, game: Node, i: int) -> String:
+	var l: Dictionary = lines(b)[i]
+	var lvl: int = int(l.get("equip", 0))
+	if lvl >= MAX_EQUIP:
+		return "That line already has the best gear money can buy."
+	var cost := equip_cost(l)
+	if game.money < cost:
+		return "%s costs $%d." % [EQUIP_NAMES[lvl + 1], cost]
+	game._cash(-cost, "%s for the %s" % [EQUIP_NAMES[lvl + 1], PRODUCTS[l.product].name.to_lower()])
+	l.equip = lvl + 1
+	return "%s installed. The line runs %d%% faster and yields %d%% more." % [EQUIP_NAMES[lvl + 1], 20 * (lvl + 1), 15 * (lvl + 1)]
+
+
+static func staff_cost(l: Dictionary) -> int:
+	return roundi(float(PRODUCTS[l.product].cost) * 0.5 * (int(l.get("staff", 0)) + 1))
+
+
+## Staff upgrade: one more work station, so one more person on the line (workers speed it up).
+static func add_station(b: Dictionary, game: Node, i: int) -> String:
+	var l: Dictionary = lines(b)[i]
+	if int(l.get("staff", 0)) >= 2:
+		return "There's no room for another work station."
+	var cost := staff_cost(l)
+	if game.money < cost:
+		return "Another work station costs $%d." % cost
+	game._cash(-cost, "Work station: " + PRODUCTS[l.product].name)
+	l.staff = int(l.get("staff", 0)) + 1
+	return "A new work station goes in. Room for %d on the line." % (MAX_WORKERS + int(l.staff))
