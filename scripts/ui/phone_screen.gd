@@ -99,10 +99,11 @@ func _home() -> void:
 			s.bg_color = a[2].lightened(0.15) if k == "hover" else a[2]
 			s.set_corner_radius_all(22)
 			b.add_theme_stylebox_override(k, s)
-		b.text = a[1].substr(0, 1)
-		b.add_theme_font_override("font", MenuStyle.font(MenuStyle.SERIF))
-		b.add_theme_font_size_override("font_size", 46)
-		b.add_theme_color_override("font_color", Color("1a1410"))
+		var ic := PhoneIcon.new()
+		ic.kind = a[0]
+		ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(ic)
 		var id: String = a[0]
 		b.pressed.connect(func():
 			if id == "cars" or id == "homes": # shop windows pause the game themselves
