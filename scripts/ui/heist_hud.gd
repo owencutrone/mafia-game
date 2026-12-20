@@ -26,6 +26,16 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if s.is_empty():
 		return
+	var hurt := float(s.get("hurt", 0.0))
+	if hurt > 0.0: # red edge when you take a hit
+		var vs := get_viewport_rect().size
+		var rc := Color(0.75, 0.1, 0.05, hurt * 0.12)
+		for k in 4:
+			var w := 18.0 * (k + 1)
+			draw_rect(Rect2(0, 0, vs.x, w), rc)
+			draw_rect(Rect2(0, vs.y - w, vs.x, w), rc)
+			draw_rect(Rect2(0, 0, w, vs.y), rc)
+			draw_rect(Rect2(vs.x - w, 0, w, vs.y), rc)
 	var x := 20.0
 	var y := 14.0
 	var crew: Array = s.get("crew", [])
@@ -54,6 +64,9 @@ func _draw() -> void:
 	if s.get("alarm_on", false) and int(_t * 4.0) % 2 == 0:
 		draw_rect(bar.grow(2), Color("c1432a"), false, 2.0)
 		draw_string(_serif, Vector2(ax + 56, y + 98), "ALARM!", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ff3b30"))
+	var ex := int(s.get("exposed", -1))
+	if ex >= 0:
+		draw_string(_serif, Vector2(ax, y + 24), "EXPOSED" if ex == 1 else "IN COVER", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("e76f51") if ex == 1 else Color("5adf6a"))
 	# crew
 	var cy := y + 108.0
 	for c in crew:
