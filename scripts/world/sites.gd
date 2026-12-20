@@ -108,6 +108,7 @@ static func hire_guards(b: Dictionary, game: Node) -> String:
 		return "Guards cost $%d." % GUARD_COST
 	game._cash(-GUARD_COST, "Guards at the door")
 	b.raid_guard = true
+	Audio.play_sfx("gun_rack")
 	return "Two big guys with baseball bats settle in by the door. They'll hold it against the next raid."
 
 
@@ -121,5 +122,6 @@ static func defend(b: Dictionary, game: Node, id: String, rng: RandomNumberGener
 	var res := BizOptions._send(game, id, clampi(roundi(float(b.heat) / 10.0), 3, 8), rng, ["fighting"])
 	if res == "success" or res == "partial":
 		b.raid_guard = true
+		Audio.play_sfx("gun_rack")
 		return "%s sits up with a shotgun across his knees. The door will be held." % game._short(id)
 	return "%s fell asleep on the job, or worse. The door is open." % game._short(id)

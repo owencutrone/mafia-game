@@ -15,6 +15,7 @@ var rng := RandomNumberGenerator.new()
 var _deck: Array = []
 var _last := ""
 var _timer := 12.0
+var _was_chase := false
 var history: Array = []   # every event kind shown so far, for tests
 
 
@@ -47,6 +48,12 @@ func cop_pos(c: Dictionary) -> Vector2:
 
 
 func update(delta: float, player: Vector2, stars_n: int, view_rect: Rect2) -> void:
+	if (stars_n >= 2) != _was_chase:
+		_was_chase = stars_n >= 2
+		if _was_chase:
+			Audio.chase_start()
+		else:
+			Audio.chase_end()
 	var n := active_cops(stars_n)
 	for i in n:
 		var c: Dictionary = cops[i]
@@ -135,6 +142,7 @@ func _tick_events(delta: float, player: Vector2, view_rect: Rect2) -> void:
 	events.append({"kind": _next_kind(), "pos": pos, "h": sg.h, "line": sg.line, "t": 0.0, "life": LIFE, "seed": rng.randi(),
 		"c1": Color(cols[rng.randi() % cols.size()]), "c2": Color(cols[rng.randi() % cols.size()])})
 	history.append(events.back().kind)
+	Audio.street_event(events.back().kind, pos.distance_to(player))
 
 
 ## True when a traffic car should brake: a moment is happening on its lane just ahead.

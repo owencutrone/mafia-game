@@ -188,5 +188,26 @@
   "culture": "Mexican",
   "age": "20s",
   "look": "Big, shaved head, tight white t-shirt, gold cross, scraped knuckles, soft voice."
+ },
+ "frankie": {
+  "name": "Uncle Frankie Santoro",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "60s",
+  "look": "Tan suit, wide red tie, wild gray hair, huge grin, sunglasses pushed up on his head."
+ },
+ "joey": {
+  "name": "Joey \"Two Phones\" Santoro",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "25",
+  "look": "Shiny blue track jacket, gold chain, a phone in each hand and an answer for neither."
+ },
+ "angie": {
+  "name": "Angie Santoro",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "28",
+  "look": "Leather jacket, long braid, grease on her cheek, arms already open for a hug."
  }
 }

@@ -68,6 +68,9 @@ const PEOPLE := {
 	"tony": {"name": "Tony \"Tone\" Marchetti", "role": "Sal's right-hand man", "faction": "romano", "suit": "264653", "skin": "d9a77e", "hat": false},
 	"paulie": {"name": "Paulie Esposito", "role": "Veteran grunt. Bad knee.", "faction": "romano", "suit": "6b5a45", "skin": "e4b890", "hat": true},
 	"vince": {"name": "Vince Ricci", "role": "Grunt. Your friend. Eager.", "faction": "romano", "suit": "8a4f3a", "skin": "f0c8a8", "hat": false},
+	"frankie": {"name": "Uncle Frankie Santoro", "role": "Sal's kid brother. Drives a hearse taxi. Every war story gets bigger.", "faction": "romano", "suit": "b89a6a", "skin": "f1c9a5", "hat": false},
+	"joey": {"name": "Cousin Joey \"Two Phones\" Santoro", "role": "Schemer. Every plan is a business. Answers neither phone.", "faction": "romano", "suit": "1d6fa5", "skin": "d9a273", "hat": false},
+	"angie": {"name": "Cousin Angie Santoro", "role": "Ex demolition derby. Fearless driver. Terrifying hugs.", "faction": "romano", "suit": "2a2220", "skin": "f1c9a5", "hat": false},
 	"park": {"name": "Mr. Park", "role": "Owns Sunshine Cleaners", "faction": "", "suit": "e9e2cf", "skin": "eccaa4", "hat": false},
 	"gino": {"name": "Gino Russo", "role": "Owns Gino's Pizzeria", "faction": "", "suit": "f1ede4", "skin": "e0b090", "hat": false},
 	"ray": {"name": "Detective Ray Walsh", "role": "A cop. Always \"off duty\".", "faction": "", "suit": "5a6e8a", "skin": "f0c8a8", "hat": true},
@@ -171,7 +174,7 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
-	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines"]:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines", "cutscenes"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 
@@ -199,6 +202,14 @@ func pass_time(hours: float) -> void:
 
 
 ## "We wait for dawn": the clock runs fast (see _process) so the player watches the light change.
+## The crew drives you to the job (a skippable car scene), then the heist scene loads.
+func _launch_heist() -> void:
+	var sc := get_tree().current_scene
+	if sc != null:
+		await Rides.play_moment(self, sc, "heist_start", gang)
+	get_tree().change_scene_to_file("res://scenes/heist.tscn")
+
+
 func wait_until(h: float) -> void:
 	facts.wait_to = h
 
@@ -215,7 +226,7 @@ func _process(delta: float) -> void:
 		var talking := get_tree().current_scene.find_children("*", "DialogueBox", true, false).any(func(n): return n.visible)
 		if not talking:
 			facts.erase("go_heist")
-			get_tree().change_scene_to_file("res://scenes/heist.tscn")
+			_launch_heist()
 	if not facts.has("wait_to"):
 		return
 	var to := float(facts.wait_to)
@@ -667,6 +678,8 @@ func _talk_gig(r: Dictionary, c: String) -> void:
 		for k in g.choices.size():
 			r.options.append([g.choices[k][0], "e%d" % k])
 		return
+	if int(g.choices[int(c.substr(1))][1]) > 0:   # a paying choice: race start, taxi meter or tail
+		Audio.play_sfx({"race": "race_start", "taxi": "taxi_fare"}.get(str(g.kind), "gig_done"))
 	var res := Gigs.resolve(self, int(facts.gig), int(c.substr(1)), randf())
 	r.text = res.text
 	facts.erase("gig")
@@ -984,6 +997,7 @@ func _heist_step(r: Dictionary, c: String) -> void:
 		crew.members[who].alive = false
 		lost = "\n\n%s didn't make it out. You'll have to write to his family." % _short(who)
 		remember("%s died in %s." % [_short(who), h.title])
+		facts.get_or_add("mourn", []).append(who) # city.gd plays an in-memory scene
 	if c == "quiet":
 		pay = int(pay * 0.8)
 	r.text = ("Bullets, alarms, a car chase through the market. " if c == "loud" else "In and out. Mostly quiet. Somebody sneezed. ") + "You got away with it. (+$%d)" % pay + lost
@@ -1005,6 +1019,7 @@ func heist_done(res: Dictionary) -> String:
 			if crew != null and crew.members.has(id):
 				crew.members[id].alive = false
 			remember("%s died in %s." % [_short(id), h.get("title", "the heist")])
+			facts.get_or_add("mourn", []).append(id)
 			lines.append("%s didn't make it." % _short(id))
 		elif st == "left":
 			remember("%s was left behind in %s. The cops have him." % [_short(id), h.get("title", "the heist")])

@@ -299,7 +299,7 @@ const ROOMS := {
 		"kind": "planks", "wall": "7a5238", "wall_props": [[2, "poster"], [5, "window"], [9, "window"], [12, "clock"]], "lights": [[Vector2i(8, 3), 6, "ffc878"]],
 		"furniture": [[Rect2i(4, 3, 8, 2), "long_table"], [Rect2i(1, 1, 2, 1), "shelf"], [Rect2i(13, 1, 2, 1), "shelf"]],
 		"decor": [[Rect2i(3, 2, 10, 4), "rug"], [Rect2i(11, 5, 1, 1), "empty_chair"]],
-		"people": {"sal": Vector2i(8, 2), "tony": Vector2i(5, 5), "lucia": Vector2i(10, 5), "paulie": Vector2i(6, 2), "vince": Vector2i(9, 5)},
+		"people": {"sal": Vector2i(8, 2), "tony": Vector2i(5, 5), "lucia": Vector2i(10, 5), "paulie": Vector2i(6, 2), "vince": Vector2i(9, 5), "frankie": Vector2i(10, 2), "angie": Vector2i(3, 4), "joey": Vector2i(12, 4)},
 		"extras": [[Vector2i(4, 2), "6b4a3a", "e8c4a0"], [Vector2i(12, 2), "8a4f3a", "f0c8a8"]],
 	},
 	"wall": {

@@ -15,6 +15,7 @@ var extras: Array = [] # [label, Callable() -> String]
 var _list: VBoxContainer
 var _msg: Label
 var _cash: Label
+var bought_sfx := "register" # played when a purchase takes money (homes use "keys")
 var _was_paused := false
 
 
@@ -105,7 +106,10 @@ func _refresh() -> void:
 		b.disabled = st in ["worn", "driving", "owned"] or (st == "buy" and Game.money < int(r.price))
 		var id: String = r.id
 		b.pressed.connect(func() -> void:
+			var before: int = Game.money
 			_msg.text = buy.call(id)
+			if Game.money < before:
+				Audio.call(bought_sfx)
 			_refresh())
 		row.add_child(b)
 
@@ -122,6 +126,7 @@ static func open_store(parent: Node, store: String) -> ShopPanel:
 	p.blurb = Shops.STORES[store].blurb
 	p.rows = func() -> Array: return Shops.rows(Game, store)
 	p.buy = func(id: String) -> String: return Shops.buy(Game, store, id)
+	Audio.shop_bell()
 	return _open(parent, p)
 
 
@@ -156,6 +161,7 @@ static func open_cars(parent: Node, remote: bool) -> ShopPanel:
 static func open_homes(parent: Node) -> ShopPanel:
 	var p := ShopPanel.new()
 	p.title = "Homes app"
+	p.bought_sfx = "keys"
 	p.blurb = "Buy a building, collect rent every morning. Currently earning $%d a day." % Property.daily_rent(Game)
 	p.rows = func() -> Array:
 		var out: Array = []

@@ -35,7 +35,7 @@ const CAST := {
 	"grunt_2": {"skin": "brown", "hair": "#1c1c1c", "style": "bald", "face": "stubble", "outfit": "#5c3d2e", "accent": "#e9c46a", "collar": "open", "extras": [], "hat": "none"},
 	"grunt_3": {"skin": "light", "hair": "#a0522d", "style": "messy", "face": "none", "outfit": "#3a5a40", "accent": "#e9c46a", "collar": "open", "extras": [], "hat": "cap"},
 	"grunt_4": {"skin": "olive", "hair": "#2a1d14", "style": "slick", "face": "goatee", "outfit": "#1d3557", "accent": "#e76f51", "collar": "tie", "extras": ["glasses"], "hat": "none"},
-	"frankie": {"skin": "light", "hair": "#2a1d14", "style": "slick", "face": "stubble", "outfit": "#3a3a40", "accent": "#e9c46a", "collar": "tie", "extras": [], "hat": "none"},
+	"bruno": {"skin": "light", "hair": "#2a1d14", "style": "slick", "face": "stubble", "outfit": "#3a3a40", "accent": "#e9c46a", "collar": "tie", "extras": [], "hat": "none"},
 	"gigi": {"skin": "light", "hair": "#3a2314", "style": "long", "face": "none", "outfit": "#c06a8a", "accent": "#f4d6bf", "collar": "blouse", "extras": ["lips"], "hat": "none"},
 	"sammy": {"skin": "light", "hair": "#b5b5b5", "style": "short", "face": "stache", "outfit": "#5a4a3a", "accent": "#d9c89a", "collar": "open", "extras": [], "hat": "none"},
 	"soyeon": {"skin": "pale", "hair": "#1c1c1c", "style": "long", "face": "none", "outfit": "#3a2a3a", "accent": "#e9c46a", "collar": "blouse", "extras": ["lips", "earring"], "hat": "none"},
