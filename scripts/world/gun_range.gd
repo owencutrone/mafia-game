@@ -105,6 +105,7 @@ static func run(parent: Node) -> void:
 	await Cutscene.play(parent, d.get("frankie_talk", []), vars)
 	await Cutscene.play(parent, d.get("gift", []), vars)
 	Game.facts["first_gun"] = true
+	Inventory.add(Game, "pistol") # the Hand-Me-Down lands in your pockets (inventory, I)
 	Game.remember("Sarge's range: Frankie taught you to shoot (%s). You carry the Hand-Me-Down now. Decide slowly." % grade_name(g))
 	Game.changed.emit()
 	Game._check_chapter() # the boss's big offer was waiting on this
