@@ -117,6 +117,12 @@ func _show(r: Dictionary) -> void:
 	_portrait.person = person
 	_name.text = r.name
 	_text.text = r.text
+	var cps: float = Settings.TEXT_SPEEDS[Settings.text_speed][1]   # text speed from Settings
+	if cps > 0.0 and r.text.length() > 0:
+		_text.visible_ratio = 0.0
+		create_tween().tween_property(_text, "visible_ratio", 1.0, r.text.length() / cps)
+	else:
+		_text.visible_ratio = 1.0
 	_fill_card()
 	for c in _options.get_children():
 		c.queue_free()

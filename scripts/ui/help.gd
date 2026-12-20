@@ -1,0 +1,75 @@
+extends CanvasLayer
+## Autoload "Help": press H anywhere to see the controls and a few tips. H or Esc closes it.
+
+const CONTROLS := [
+	["On the city map", ""],
+	["WASD", "Drive or walk (the camera follows)"],
+	["Click a place", "Drive there along the roads"],
+	["Shift + click", "Take a taxi: pay by distance, get there fast"],
+	["Arrow keys / right-drag", "Move the camera.  Mouse wheel: zoom"],
+	["T", "Territory map: who holds what, heat, disputes, unexplored areas"],
+	["B", "Your business (once you run your own outfit)"],
+	["Tab", "Your desk: current job, rolodex, notebook"],
+	["Inside buildings", ""],
+	["WASD", "Walk"],
+	["E / Space / Enter", "Talk to the person next to you"],
+	["G", "Play the tables (in the Golden Horseshoe casino)"],
+	["Anywhere", ""],
+	["Esc", "Pause menu: save, load, settings, People & Gangs"],
+	["H", "This help screen"],
+]
+const TIPS := [
+	"Follow the gold marker: it always points at your current job.",
+	"Sleep at your apartment to move the day on. Some news only happens overnight.",
+	"People remember. Favors, insults and funerals all come back later.",
+	"Sending green crew on dangerous work gets them killed. Train them, or go along yourself.",
+	"Heat brings Detective Brennan. Lay low, pay her off, or buy a safe before the raid.",
+	"Every business problem has more than one answer. Cheap is risky; safe is expensive.",
+]
+
+var panel: PanelContainer
+
+
+func _ready() -> void:
+	layer = 40
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	panel = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Retro.box())
+	panel.visible = false
+	add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	panel.add_child(col)
+	col.add_child(Retro.label("Help  ·  Controls", 28, Retro.EDGE, true))
+	for c in CONTROLS:
+		if c[1] == "":
+			col.add_child(Retro.label(c[0], 17, Retro.EDGE))
+		else:
+			var row := HBoxContainer.new()
+			var k := Retro.label("  " + c[0], 16)
+			k.custom_minimum_size = Vector2(260, 0)
+			row.add_child(k)
+			row.add_child(Retro.label(c[1], 16, Retro.DIM))
+			col.add_child(row)
+	col.add_child(Retro.label("Tips", 17, Retro.EDGE))
+	for t in TIPS:
+		col.add_child(Retro.label("  · " + t, 15, Retro.DIM))
+	var close := Retro.button("Close (H)", 200)
+	close.pressed.connect(toggle)
+	col.add_child(close)
+
+
+func toggle() -> void:
+	panel.visible = not panel.visible
+	if panel.visible:
+		panel.size = Vector2.ZERO
+		await get_tree().process_frame
+		panel.size = panel.get_combined_minimum_size()
+		panel.position = (get_viewport().get_visible_rect().size - panel.size) / 2
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_H or (panel.visible and event.is_action_pressed("ui_cancel")):
+			toggle()
+			get_viewport().set_input_as_handled()

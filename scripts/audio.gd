@@ -149,9 +149,9 @@ func set_district(letter: String) -> void:
 	if want == _amb_name:
 		return
 	_amb_name = want
-	if _amb_a.bus != "Effects" and AudioServer.get_bus_index("Effects") != -1:
-		_amb_a.bus = "Effects"
-		_amb_b.bus = "Effects"
+	if _amb_a.bus != _bus("Ambience"):   # own slider in Settings
+		_amb_a.bus = _bus("Ambience")
+		_amb_b.bus = _bus("Ambience")
 	if _amb_a.get_parent() == null:
 		add_child(_amb_a)
 		add_child(_amb_b)
@@ -273,7 +273,7 @@ func set_time_of_day(tod: String) -> void:
 	_tod_name = tod
 	if _tod.get_parent() == null:
 		add_child(_tod)
-		_tod.bus = _bus("Effects")
+		_tod.bus = _bus("Ambience")
 	var s = null
 	if tod == "night" or tod == "dawn":
 		s = load("res://assets/audio/ambience/%s.ogg" % tod)

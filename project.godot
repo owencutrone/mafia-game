@@ -12,6 +12,7 @@ config/features=PackedStringArray("4.3")
 Settings="*res://scripts/settings.gd"
 Audio="*res://scripts/audio.gd"
 Game="*res://scripts/world/game.gd"
+Help="*res://scripts/ui/help.gd"
 
 [display]
 

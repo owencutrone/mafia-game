@@ -4,16 +4,18 @@ extends Node
 ## Creates the "Music" and "Effects" audio buses (both feed Master) so they get their own sliders.
 
 const PATH := "user://settings.cfg"
-const BUSES := ["Master", "Music", "Effects"]
+const BUSES := ["Master", "Music", "Effects", "Ambience"]
+const TEXT_SPEEDS := [["Instant", 0.0], ["Fast", 90.0], ["Normal", 45.0], ["Slow", 22.0]] # letters per second, 0 = all at once
 
-var volumes := {"Master": 0.8, "Music": 0.7, "Effects": 0.8} # linear 0..1
+var volumes := {"Master": 0.8, "Music": 0.7, "Effects": 0.8, "Ambience": 0.6} # linear 0..1
+var text_speed := 0 # index into TEXT_SPEEDS
 var load_on_start := false # set by the title screen's Continue, read once by the city scene
 var look := 0 # which art style (see Look.STYLES), picked in Settings
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for n in ["Music", "Effects"]:
+	for n in ["Music", "Effects", "Ambience"]:
 		if AudioServer.get_bus_index(n) == -1:
 			AudioServer.add_bus()
 			var i := AudioServer.bus_count - 1
@@ -34,6 +36,7 @@ func save() -> void:
 	for b in BUSES:
 		cfg.set_value("volume", b, volumes[b])
 	cfg.set_value("video", "look", look)
+	cfg.set_value("text", "speed", text_speed)
 	cfg.save(PATH)
 
 
@@ -44,6 +47,7 @@ func _load() -> void:
 	for b in BUSES:
 		volumes[b] = clampf(float(cfg.get_value("volume", b, volumes[b])), 0.0, 1.0)
 	look = int(cfg.get_value("video", "look", 0))
+	text_speed = clampi(int(cfg.get_value("text", "speed", 0)), 0, TEXT_SPEEDS.size() - 1)
 
 
 func _apply(bus: String) -> void:

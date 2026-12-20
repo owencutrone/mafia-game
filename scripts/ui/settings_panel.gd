@@ -37,6 +37,22 @@ func _ready() -> void:
 			if bus != "Music":
 				Audio.play_sfx("click"))
 		add_child(row)
+	add_child(MenuStyle.label("Text speed", 16, MenuStyle.GOLD))
+	var ts := HBoxContainer.new()
+	ts.add_theme_constant_override("separation", 10)
+	add_child(ts)
+	var group := ButtonGroup.new()
+	for i in Settings.TEXT_SPEEDS.size():
+		var b := MenuStyle.button(Settings.TEXT_SPEEDS[i][0])
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = Settings.text_speed == i
+		b.custom_minimum_size = Vector2(110, 40)
+		var ii := i
+		b.pressed.connect(func():
+			Settings.text_speed = ii
+			Settings.save())
+		ts.add_child(b)
 	var back := MenuStyle.button("Back")
 	back.custom_minimum_size = Vector2(200, 50)
 	back.pressed.connect(func(): back_pressed.emit())
