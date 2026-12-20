@@ -168,6 +168,7 @@ static func upgrade(b: Dictionary, game: Node) -> String:
 	if game.money < int(s.price):
 		return "%s costs $%d. You have $%d." % [s.name, int(s.price), game.money]
 	game._cash(-int(s.price), "Moved into: " + s.name)
+	Audio.upgrade()
 	b.storage = i
 	game.facts.hideout = "trailer" if i == 0 else "warehouse" # which hideout room you walk into
 	return "You moved into a %s. Room for %d boxes. Rent $%d a week." % [s.name.to_lower(), int(s.cap), int(s.rent)]
@@ -230,6 +231,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 				game.press("turf", "Turf War Heats Up")
 	game.sync_territory()
 	if BizOptions.raid_warning(b):
+		Audio.play_sfx("raid_warning")
 		msg += "\nWord from a friendly cop: a raid is coming. Move the stock, pay the captain, or let it ride."
 	return msg
 
@@ -261,8 +263,11 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	if float(b.heat) >= 60.0 and not storage(b).hidden and rng.randf() < (0.5 + 0.1 * Sites.owned(b).size()) * (1.0 - 0.25 * int(b.get("security", 0))):
 		if b.get("raid_guard", false):
 			b.raid_guard = false
+			Audio.play_sfx("gun_rack")
 			b.heat = maxf(0.0, float(b.heat) - 15.0)
 			return msg + " POLICE RAID: the guards you posted held the door. The cops left with nothing but a headache. (heat -15)"
+		Audio.play_sfx("door_ram")
+		Audio.play_sfx("siren_pass", 0.0, -6.0)
 		b.lots = []
 		b.heat = 20.0
 		msg += " POLICE RAID: they cleared out your stock. A false floor would have hidden it."
@@ -323,4 +328,5 @@ static func security_upgrade(b: Dictionary, game: Node) -> String:
 		return "%s costs $%d." % [s[0], int(s[1])]
 	game._cash(-int(s[1]), "Security: " + s[0])
 	b.security = lvl + 1
+	Audio.upgrade()
 	return "%s installed. Break-ins and raids are %d%% less likely." % [s[0], 25 * (lvl + 1)]

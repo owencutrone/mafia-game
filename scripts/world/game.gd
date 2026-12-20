@@ -661,6 +661,8 @@ func _talk_gig(r: Dictionary, c: String) -> void:
 		for k in g.choices.size():
 			r.options.append([g.choices[k][0], "e%d" % k])
 		return
+	if int(g.choices[int(c.substr(1))][1]) > 0:   # a paying choice: race start, taxi meter or tail
+		Audio.play_sfx({"race": "race_start", "taxi": "taxi_fare"}.get(str(g.kind), "gig_done"))
 	var res := Gigs.resolve(self, int(facts.gig), int(c.substr(1)), randf())
 	r.text = res.text
 	facts.erase("gig")

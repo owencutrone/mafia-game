@@ -337,6 +337,7 @@ func _go(to: Vector2i, action: String) -> void:
 		var fare := 8 + path.size() / 3
 		if Game.money >= fare:
 			Game._cash(-fare, "Taxi")
+			Audio.play_sfx("taxi_fare")
 			Game.pass_time(path.size() * 0.01)
 			var last: Vector2i = path[-1]
 			path.clear()
@@ -364,6 +365,7 @@ func _ride(from_id: String, to_id: String) -> void:
 	var q: Dictionary = city.ride_cost(from_id, to_id)
 	var line: String = "bus" if city.places[to_id].station == "bus" or city.places[from_id].station == "bus" else "subway"
 	Game._cash(-int(q.fare), "Fare (%s)" % line)
+	Audio.play_sfx("bus_travel" if line == "bus" else "taxi_fare")
 	path.clear()
 	arrive_action = ""
 	var layer := CanvasLayer.new()
@@ -409,6 +411,7 @@ func _open_place(pid: String) -> void:
 		var b := Retro.button("Go inside", 280)
 		b.pressed.connect(func():
 			Game.location = p.interior
+			Audio.door_open()
 			get_tree().change_scene_to_file(INTERIOR_SCENE))
 		col.add_child(b)
 	for id in p.people:
@@ -431,6 +434,7 @@ func _open_place(pid: String) -> void:
 		var room_id: String = er[1]
 		b.pressed.connect(func():
 			Game.location = room_id
+			Audio.door_open()
 			get_tree().change_scene_to_file(INTERIOR_SCENE))
 		col.add_child(b)
 	if p.station != "":
@@ -453,6 +457,7 @@ func _open_place(pid: String) -> void:
 		var hb := Retro.button("Go inside the hideout", 280)
 		hb.pressed.connect(func():
 			Game.location = "hideout_" + (str(Business.storage(Game.facts.biz).id) if Game.facts.has("biz") else str(Game.facts.hideout))
+			Audio.door_open()
 			get_tree().change_scene_to_file(INTERIOR_SCENE))
 		col.add_child(hb)
 	if pid == "home" and Game.facts.has("biz"):
@@ -461,6 +466,7 @@ func _open_place(pid: String) -> void:
 			var sb := Retro.button("Visit the " + Sites.SITES[sid].name.to_lower(), 280)
 			sb.pressed.connect(func():
 				Game.location = "site_" + sidd
+				Audio.door_open()
 				get_tree().change_scene_to_file(INTERIOR_SCENE))
 			col.add_child(sb)
 	if pid == "home" and not Hiring.roster(Game).is_empty():
