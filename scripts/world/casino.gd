@@ -290,6 +290,7 @@ static func _cool_heat(game: Node, amount: int) -> String:
 	if not game.facts.has("biz"):
 		return ""
 	var b: Dictionary = game.facts.biz
+	HeatCase.add(b, float(amount) / 250.0)   # big money moving through a casino gets noticed
 	var drop := float(amount) / HEAT_PER_CLEAN
 	b.heat = maxf(0.0, float(b.heat) - drop)
 	return " Your money looks cleaner now (heat -%d)." % roundi(drop)
