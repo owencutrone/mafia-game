@@ -109,6 +109,10 @@ func _build_ui() -> void:
 	var cred := Retro.button("Credits", 320)
 	cred.pressed.connect(func(): _overlay(_credits_panel))
 	_menu.add_child(cred)
+	if Game.DEV_ARENA:
+		var arena_b := Retro.button("[TEST] Arena", 320)
+		arena_b.pressed.connect(func(): Arena.start(get_tree()))
+		_menu.add_child(arena_b)
 	var quit := Retro.button("Quit", 320)
 	quit.pressed.connect(func(): get_tree().quit())
 	_menu.add_child(quit)

@@ -40,3 +40,4 @@ Each `tests/test_*.gd` runs headless. Most run as a `Driver` autoload in a copy 
 ## Dev flags
 - `Game.MULTI_FAMILY` (scripts/world/game.gd, default false): true brings back the family choice and the Kim/Hernandez openings. Code is kept, only gated; their tests run only when it is on. Old saves still load.
 - `Crew.ABILITIES` (scripts/world/crew.gd, default false): special abilities (player and crew Ultimates) are off: no picker, no risk effects, no text. Data and saves are kept; their tests run only when it is on.
+- `Game.DEV_ARENA` (default true, temporary): title button "[TEST] Arena" opens a room-to-room combat test (`scripts/dev/arena.gd` view + `arena_sim.gd` rules, `scenes/arena.tscn`). Agents call `Arena.start(get_tree(), config)` or drive `ArenaSim` headless (`tests/test_arena.gd`). Keys are listed at the top of arena.gd. Delete those files, the title button and the flag to remove it.
