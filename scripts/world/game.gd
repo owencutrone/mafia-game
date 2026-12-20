@@ -717,7 +717,7 @@ func talk(id: String, choice := "") -> Dictionary:
 				r.text += "\n\n(Practice done. Report back to your boss.)"
 			var boss: String = job.get("boss", "sal")
 			var bp: String = {"sal": "docks", "dooho": "karaoke", "gabriel": "produce"}.get(boss, "docks")
-			_set_job("Free runs", "Ask %s for more work, or explore the city and meet people." % person_name(boss), bp, boss)
+			_set_job("Free runs", "Ask %s for more work, or explore the city and meet people.%s" % [person_name(boss), next_goal()], bp, boss)
 		_check_chapter()
 		return r
 	if job.has("heist") and job.person == id:
@@ -798,6 +798,28 @@ func _lessons_done() -> bool:
 		if not facts.has("lesson_%d_%d" % [chapter(), i]):
 			return false
 	return true
+
+
+## What the player should do to reach the next chapter, for the free-runs job text.
+func next_goal() -> String:
+	var ch := chapter()
+	var boss: String = {"romano": "Sal", "kim": "Dooho", "hernandez": "Gabriel"}.get(gang, "your boss")
+	if ch == 1:
+		return " Next chapter: keep doing jobs for %s." % boss
+	if ch in [2, 3]:
+		if not _lessons_done():
+			for i in _lessons().size():
+				if not facts.has("lesson_%d_%d" % [ch, i]):
+					var need := int(_lessons()[i].respect)
+					if respect < need:
+						return " Next: earn %d respect (you have %d), then ask %s to teach you." % [need, respect, boss]
+					return " Next: ask %s to teach you something." % boss
+		var rk: int = 2 if ch == 2 else 3
+		if rank_index() < rk:
+			return " Next: reach rank %d (%d respect, you have %d)." % [rk, RANK_RESPECT[rk], respect]
+		if ch == 3:
+			return " Next: talk to %s about your future." % boss
+	return ""
 
 
 func _check_chapter() -> void:
@@ -1010,7 +1032,7 @@ func _own_boss(r: Dictionary, c: String, id: String) -> void:
 		r.text = {"kim": "Han says you were early, quiet and you did not sing along. That is three good things.\n\nWelcome to the Syndicate. Come to me for work. (+$25, +10 respect)",
 			"hernandez": "The limes arrived, the policeman went home, and nobody wrote anything down. Perfect.\n\nYou work for the family now. Come see me for work. (+$25, +10 respect)"}[gang]
 		news.emit("Your story with %s continues in a later update. Free runs are open." % FACTIONS[gang].name)
-		_set_job("Free runs", "Ask %s for work, or explore the city." % person_name(id), place, id)
+		_set_job("Free runs", "Ask %s for work, or explore the city.%s" % [person_name(id), next_goal()], place, id)
 		return
 	_boss_work(r, c, id)
 
@@ -1173,7 +1195,7 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			remember("Told Sal the Hernandez Cartel killed Nicky. The Romanos and the Hernandez Cartel are now at odds.")
 			var aside := "\n\nAnd Gino says you gave him a week. Soft. But people remember soft." if facts.has("gino_spared") else ""
 			r.text = "Gabriel Hernandez. Over a gambling debt. I sent that man a ham at Christmas! A whole ham!\n\nYou did good, kid. From today you're one of us. Soon you'll have boys of your own, God help them. (+20 respect)" + aside
-			_set_job("Free runs", "Ask Sal at Pier 9 for more work, or explore the city and meet people.", "docks", "sal")
+			_set_job("Free runs", "Ask Sal at Pier 9 for more work, or explore the city and meet people.%s" % next_goal(), "docks", "sal")
 			r.text += "\n\nBut don't get a big head. You're an %s. Do runs, earn respect. Make %s and I'll give you somebody to boss around." % [rank(), rank_title(gang, 2)]
 			news.emit("Chapter two: earn respect with runs to climb the ranks. Crew comes at %s." % rank_title(gang, 2))
 			_promoted_catchup()
