@@ -154,7 +154,7 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
-	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business"]:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 
@@ -210,6 +210,50 @@ func _process(delta: float) -> void:
 		changed.emit()
 	else:
 		pass_time(step)
+
+
+# ---------- side events (content/side_missions.json): family life, no crime, sent as texts ----------
+## Each morning there's a chance someone invites you to something; Sundays and Fridays match their "when".
+func _side_morning() -> String:
+	if story < 2 or not text_replied.is_connected(_side_reply):
+		if not text_replied.is_connected(_side_reply):
+			text_replied.connect(_side_reply)
+		if story < 2:
+			return ""
+	var wd: String = ["sunday", "", "", "", "", "friday", ""][day % 7]
+	var done: Array = facts.get("side_done", [])
+	var options: Array = content.get("side_missions", {}).get("missions", {}).get(gang, []).filter(
+		func(m): return not m.id in done and people.has(m.giver) and alive(m.giver) and (m.get("when", "") == "" or m.when == wd))
+	if options.is_empty() or randf() > (0.9 if wd != "" else 0.35):
+		return ""
+	var m: Dictionary = options[randi() % options.size()]
+	var opts := []
+	for i in m.choices.size():
+		opts.append({"key": "side:%s:%d" % [m.id, i], "label": m.choices[i].text, "reply": m.choices[i].reply})
+	send_text(m.giver, m.text, opts)
+	return "%s texted you: %s" % [person_name(m.giver), m.title]
+
+
+func _side_reply(_id: String, key: String) -> void:
+	if not key.begins_with("side:"):
+		return
+	var mid := key.get_slice(":", 1)
+	var ci := int(key.get_slice(":", 2))
+	for m in content.get("side_missions", {}).get("missions", {}).get(gang, []):
+		if m.id != mid:
+			continue
+		var ch: Dictionary = m.choices[ci]
+		for who in ch.get("rel", {}):
+			if people.has(who):
+				_rel(who, int(ch.rel[who]))
+		if int(m.get("pay", 0)) != 0:
+			_cash(int(m.pay), m.title)
+		if not facts.has("side_done"):
+			facts.side_done = []
+		facts.side_done.append(mid)
+		remember("%s: %s" % [m.title, ch.text])
+		Chatter.note(self, "favor_repaid", m.giver)
+		changed.emit()
 
 
 func ultimate_info(id: String) -> Dictionary:
@@ -407,6 +451,9 @@ func sleep() -> String:
 			{"key": "what", "label": "What happened?", "reply": "Harbor. That's all I got. Pick up the phone."}])
 		send_call("sal", "Kid. It's Sal. You see the paper? It's Nicky. Get down to Pier 9. Now. And don't stop for cannoli.")
 		_set_job("See Sal", "Something has happened. Sal wants you at the Pier 9 Warehouse.", "docks", "sal")
+	var side := _side_morning()
+	if side != "":
+		msg += "\n" + side
 	if facts.has("biz"):
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
