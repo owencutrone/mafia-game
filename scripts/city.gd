@@ -42,7 +42,10 @@ func _ready() -> void:
 	add_child(cam)
 	hud = Hud.new()
 	add_child(hud)
-	hud.hint.text = "Click a building to walk there.   WASD or right-drag to look around, mouse wheel to zoom."
+	var mm := Minimap.new()
+	mm.setup(city, cam, view)
+	hud.add_minimap(mm)
+	hud.hint.text = "Click a building to walk there.   WASD or right-drag to look around, mouse wheel to zoom.   F12 = screenshot."
 	hud.menu_pressed.connect(func(): pause.open())
 	dialogue = DialogueBox.new()
 	add_child(dialogue)
@@ -224,7 +227,8 @@ func _vehicle_mult() -> float:
 		return 1.0
 	if Game.vehicle in LENT_CARS:
 		return 0.3
-	return Cars.speed(Game, Game.vehicle) # bought cars differ (scripts/world/cars.gd)
+	var bad: bool = Weather.rain(Game.day, Game.hour()) > 0.5 or Weather.fog(Game.day, Game.hour()) > 0.5
+	return Cars.speed(Game, Game.vehicle) * (0.85 if bad else 1.0) # bought cars differ (scripts/world/cars.gd); rain and fog slow you
 
 
 ## WASD drives one road tile at a time; it cancels a click route at the next tile.
@@ -456,6 +460,13 @@ func _open_place(pid: String) -> void:
 			_menu.visible = false
 			hud.show_news(Cars.tune(Game)))
 		col.add_child(tb)
+	if pid == "home":
+		any = true
+		var ab := Retro.button("Go up to your apartment", 280)
+		ab.pressed.connect(func():
+			Game.location = "apartment"
+			get_tree().change_scene_to_file(INTERIOR_SCENE))
+		col.add_child(ab)
 	if pid == "home" and Game.facts.has("hideout"):
 		any = true
 		var hb := Retro.button("Go inside the hideout", 280)

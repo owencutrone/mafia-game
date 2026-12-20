@@ -65,15 +65,31 @@ func _build_ui() -> void:
 	var new_b := Retro.button("New game", 320)
 	new_b.pressed.connect(_show_gangs)
 	_menu.add_child(new_b)
+	if not Game.finished_families().is_empty():
+		var again := Retro.button("Play another family", 320)
+		again.tooltip_text = "You finished a story. Start over with any family, with $300 put aside."
+		again.pressed.connect(_show_gangs)
+		_menu.add_child(again)
 	var cont := Retro.button("Continue", 320)
 	cont.disabled = not Game.has_save()
 	cont.pressed.connect(_continue)
 	_menu.add_child(cont)
+	if Game.has_save():
+		var last := Retro.label(Game.slot_info(Game.latest_slot()), 14, Retro.DIM)
+		last.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_menu.add_child(last)
+	var load_b := Retro.button("Load game", 320)
+	load_b.disabled = not Game.has_save()
+	load_b.pressed.connect(func(): _overlay(_slots_panel))
+	_menu.add_child(load_b)
 	var set_b := Retro.button("Settings", 320)
 	set_b.pressed.connect(func():
 		_menu.visible = false
 		_settings.visible = true)
 	_menu.add_child(set_b)
+	var cred := Retro.button("Credits", 320)
+	cred.pressed.connect(func(): _overlay(_credits_panel))
+	_menu.add_child(cred)
 	var quit := Retro.button("Quit", 320)
 	quit.pressed.connect(func(): get_tree().quit())
 	_menu.add_child(quit)
@@ -125,6 +141,11 @@ func _gang_picker() -> Control:
 		v.add_child(stripe)
 		v.add_child(Retro.label(f.name, 24, Color(f.color).lightened(0.2), true))
 		v.add_child(Retro.label("%s  ·  led by %s" % [f.culture, f.leader], 15, Retro.DIM))
+		var done: Dictionary = Game.finished_families()
+		if done.has(id):
+			v.add_child(Retro.label("Finished: " + str(done[id]), 15, Retro.HOT))
+		elif not done.is_empty():
+			v.add_child(Retro.label("Not played yet", 15, Retro.EDGE))
 		var pitch := Retro.label(f.pitch, 17)
 		pitch.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		v.add_child(pitch)
@@ -188,6 +209,7 @@ func _pick_ultimate(gang_id: String) -> void:
 
 
 func _start(id: String, ult := "") -> void:
+	Game.save_slot = Game.free_slot() # never write over a story you're still playing, unless all slots are full
 	Game.new_game(id, ult)
 	if Game.location == "":
 		get_tree().change_scene_to_file("res://scenes/city.tscn")
@@ -195,7 +217,73 @@ func _start(id: String, ult := "") -> void:
 	get_tree().change_scene_to_file("res://scenes/interior.tscn")
 
 
+## Shows a panel over the menu; the builder gets the column and a close callback.
+func _overlay(build: Callable) -> void:
+	var menu_box: Control = _menu.get_parent().get_parent()
+	menu_box.visible = false
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_gangs.get_parent().add_child(center)
+	var p := Retro.panel()
+	center.add_child(p)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	p.add_child(col)
+	var close := func():
+		center.queue_free()
+		menu_box.visible = true
+	build.call(col, close)
+	var back := Retro.button("Back", 160)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	back.pressed.connect(close)
+	col.add_child(back)
+
+
+func _slots_panel(col: VBoxContainer, close: Callable) -> void:
+	col.add_child(Retro.label("LOAD GAME", 36, Retro.EDGE, true))
+	for n in range(1, Game.SLOTS + 1):
+		var info: String = Game.slot_info(n)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		col.add_child(row)
+		var slot: int = n
+		var lb := Retro.button("Slot %d:  %s" % [n, info if info != "" else "empty"], 520)
+		lb.disabled = info == ""
+		lb.pressed.connect(func():
+			if Game.load_game(slot):
+				get_tree().change_scene_to_file("res://scenes/interior.tscn" if Game.location != "" else "res://scenes/city.tscn"))
+		row.add_child(lb)
+		if info != "":
+			var del := Retro.button("Delete", 120)
+			del.pressed.connect(func():
+				if del.text == "Delete":
+					del.text = "Sure?"
+					return
+				Game.delete_slot(slot)
+				close.call()
+				get_tree().reload_current_scene())
+			row.add_child(del)
+
+
+func _credits_panel(col: VBoxContainer, _close: Callable) -> void:
+	col.add_child(Retro.label("MADE MAN", 40, Retro.EDGE, true))
+	for line in [
+		["Created by", "Owen"],
+		["Built with", "Claude (Anthropic)"],
+		["Engine", "Godot Engine, godotengine.org (MIT license)"],
+		["Fonts", "Cinzel and Exo 2 (SIL Open Font License)"],
+		["Music and sound", "Made for this game (CC0)"],
+		["Thanks", "Everyone who washed a dish and dreamed bigger."],
+	]:
+		col.add_child(Retro.label(line[0].to_upper(), 15, Retro.HOT))
+		col.add_child(Retro.label(line[1], 18))
+	var lic := Retro.label("Godot Engine: Copyright (c) 2014-present Godot Engine contributors; (c) 2007-2014 Juan Linietsky, Ariel Manzur. Licensed under the MIT license.", 12, Retro.DIM)
+	lic.autowrap_mode = TextServer.AUTOWRAP_WORD
+	lic.custom_minimum_size = Vector2(560, 0)
+	col.add_child(lic)
+
+
 func _continue() -> void:
-	if not Game.load_game():
+	if not Game.load_game(Game.latest_slot()):
 		return
 	get_tree().change_scene_to_file("res://scenes/interior.tscn" if Game.location != "" else "res://scenes/city.tscn")

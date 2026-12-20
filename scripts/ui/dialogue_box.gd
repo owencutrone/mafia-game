@@ -20,6 +20,8 @@ var _card_role := Retro.label("", 15, Retro.DIM)
 var _card_gang := Retro.label("", 15)
 var _card_feel := Retro.label("", 15)
 var _phone := false
+var _scroll := ScrollContainer.new()   # the bar never grows past the screen: long talk scrolls
+var _col: VBoxContainer
 
 
 func _ready() -> void:
@@ -42,7 +44,11 @@ func _ready() -> void:
 	root.add_child(_bar)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
-	_bar.add_child(col)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_bar.add_child(_scroll)
+	_scroll.add_child(col)
+	_col = col
 	col.add_child(_name)
 	col.add_child(_text)
 	_options.add_theme_constant_override("separation", 6)
@@ -81,10 +87,14 @@ func close() -> void:
 func _layout() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var text_w := vp.x - 420.0
-	_text.custom_minimum_size = Vector2(text_w - 40, 0)
+	_text.custom_minimum_size = Vector2(maxf(text_w - 60, 300.0), 0)
 	_bar.position = Vector2(0, 0)
 	_bar.size = Vector2(vp.x, 0)
 	await get_tree().process_frame
+	_scroll.custom_minimum_size.y = 0
+	await get_tree().process_frame
+	var cap := vp.y * 0.62
+	_scroll.custom_minimum_size.y = minf(_col.get_combined_minimum_size().y, cap)
 	var bh := _bar.get_combined_minimum_size().y
 	_bar.position = Vector2(0, vp.y - bh)
 	_bar.size = Vector2(vp.x, bh)

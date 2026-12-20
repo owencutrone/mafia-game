@@ -13,6 +13,7 @@ Settings="*res://scripts/settings.gd"
 Audio="*res://scripts/audio.gd"
 Game="*res://scripts/world/game.gd"
 Help="*res://scripts/ui/help.gd"
+Shots="*res://scripts/screenshot.gd"
 
 [display]
 

@@ -1,0 +1,95 @@
+class_name Minimap
+extends Control
+## Corner map of the whole city: blocks tinted by who holds them (Turf/Territory), fog of war
+## (unknown = dark, rumored = hazy), highways, stations, you (blinking) and the camera's view box.
+## Click or drag on it to move the camera there.
+
+const TS := 48.0
+const SC := 2.7 # minimap pixels per tile
+const PAD := 8.0
+
+var city: City
+var cam: Camera2D
+var view: Node2D
+var _info := {}
+var _nbrs := {}
+var _t := 0.0
+
+
+func setup(c: City, camera: Camera2D, city_view: Node2D) -> void:
+	city = c
+	cam = camera
+	view = city_view
+	_nbrs = Territory.neighbors(c)
+	custom_minimum_size = Vector2(City.W * SC + PAD * 2, City.H * SC + PAD * 2 + 18)
+	size = custom_minimum_size
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	Game.changed.connect(refresh)
+	refresh()
+
+
+func refresh() -> void:
+	if city != null:
+		_info = Territory.snapshot(city)
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if visible:
+		queue_redraw()
+
+
+func _gui_input(e: InputEvent) -> void:
+	if cam == null:
+		return
+	if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		var local: Vector2 = (e.position - Vector2(PAD, PAD + 16)) / SC
+		cam.set("follow", false)
+		cam.position = local.clamp(Vector2.ZERO, Vector2(City.W, City.H)) * TS
+		accept_event()
+
+
+func _p(tile: Vector2) -> Vector2:
+	return Vector2(PAD, PAD + 16) + tile * SC
+
+
+func _draw() -> void:
+	if city == null:
+		return
+	draw_style_box(Retro.box(Retro.BG, Retro.EDGE, 6, 4), Rect2(Vector2.ZERO, size))
+	var f := ThemeDB.fallback_font
+	draw_string(f, Vector2(PAD, 15), "CITY MAP", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Retro.EDGE)
+	var land_h: float = City.BH * City.BLOCK
+	draw_rect(Rect2(_p(Vector2(0, land_h)), Vector2(City.W, City.H - land_h) * SC), Pal.WATER)
+	for by in City.BH:
+		for bx in City.BW:
+			var k := city.district_key(Vector2i(bx, by))
+			var dist: Dictionary = City.DISTRICTS[k]
+			var col := Color(dist.ground).lightened(0.15)
+			var owner: String = _info.get(k, {}).get("owner", "")
+			if owner != "":
+				col = col.lerp(Territory.gang_color(owner), 0.6)
+			var kn := Game.knowledge(k, _nbrs)
+			if kn == 0:
+				col = Color(0.07, 0.06, 0.05)
+			elif kn == 1:
+				col = col.lerp(Color(0.12, 0.11, 0.1), 0.55)
+			draw_rect(Rect2(_p(Vector2(bx, by) * City.BLOCK + Vector2(0.5, 0.5)), Vector2.ONE * (City.BLOCK - 0.4) * SC), col)
+	# highways
+	draw_rect(Rect2(_p(Vector2(0, City.HWY_Y)), Vector2(City.W * SC, 1.6)), Retro.EDGE.darkened(0.2))
+	draw_rect(Rect2(_p(Vector2(City.HWY_X, 0)), Vector2(1.6, land_h * SC)), Retro.EDGE.darkened(0.2))
+	for id in city.stations():
+		var pl: Dictionary = city.places[id]
+		if Game.knows_district(city.district_key(Vector2i(pl.rect.position) / City.BLOCK)):
+			draw_rect(Rect2(_p(Vector2(pl.door)) - Vector2(1.5, 1.5), Vector2(3, 3)), Color("2a6fd6") if pl.station == "subway" else Color("2f9d57"))
+	# the camera's view and you
+	if cam != null:
+		var half := get_viewport_rect().size / cam.zoom.x / TS / 2.0
+		var c := cam.get_screen_center_position() / TS
+		draw_rect(Rect2(_p(c - half), half * 2.0 * SC), Color(1, 1, 1, 0.8), false, 1.0)
+	if view != null:
+		var me: Vector2 = _p(view.player_pos / TS)
+		if fmod(_t, 1.0) < 0.65:
+			draw_circle(me, 3.2, Retro.HOT)
+		draw_circle(me, 1.6, Color.WHITE)

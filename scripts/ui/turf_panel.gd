@@ -9,6 +9,10 @@ static func build(p, col: VBoxContainer, b: Dictionary, tab: String, rng: Random
 	if tab == "report":
 		if b.has("ending") and not b.get("ending_seen", false):
 			var e: Dictionary = Endgame.PATHS[b.ending]
+			var bd := EndingBackdrop.new()
+			bd.kind = b.ending
+			bd.custom_minimum_size = Vector2(720, 260)
+			col.add_child(bd)
 			col.add_child(Retro.label("THE END: " + e.title, 34, Retro.EDGE, true))
 			var txt := Retro.label(e.text, 18)
 			txt.autowrap_mode = TextServer.AUTOWRAP_WORD

@@ -15,7 +15,6 @@ const VISITS := {
 	"tony": {3: ["nightclub", Vector2i(13, 5)], 6: ["diner", Vector2i(4, 6)]},
 	"paulie": {2: ["diner", Vector2i(3, 3)], 5: ["diner", Vector2i(3, 3)]}, # pie for the knee
 	"vince": {1: ["kitchen", Vector2i(4, 3)], 4: ["karaoke", Vector2i(6, 6)], 6: ["diner", Vector2i(8, 6)]},
-	"ray": {5: ["alley", Vector2i(4, 2)]},
 	"minjun": {1: ["diner", Vector2i(12, 5)], 5: ["nightclub", Vector2i(11, 6)]},       # Monday coffee, Friday a drink
 	"sujin": {2: ["diner", Vector2i(9, 3)], 4: ["kitchen", Vector2i(3, 6)]},            # watches the neighbors
 	"danny": {3: ["karaoke", Vector2i(10, 4)], 6: ["diner", Vector2i(7, 5)]},           # Wednesday karaoke night
@@ -85,7 +84,7 @@ static func home_of(id: String) -> String:
 static func where(id: String, game) -> Array:
 	var home := home_of(id)
 	var home_tile = Interiors.ROOMS[home]["people"][id] if home != "" else null
-	if game.day <= QUIET_DAYS or game.job.get("person", "") == id:
+	if game.day <= QUIET_DAYS or game.job.get("person", "") == id or _job_mentions(id, game):
 		return [home, home_tile]
 	if not on_shift(id, game.hour()):
 		return ["", null]   # off the clock: out of every building right now
@@ -93,6 +92,13 @@ static func where(id: String, game) -> Array:
 	if visit.is_empty():
 		return [home, home_tile]
 	return visit
+
+## True if the current job's text names this person, so a mission never sends you to an empty room.
+static func _job_mentions(id: String, game) -> bool:
+	var who: String = game.PEOPLE[id].get("name", "") if game.PEOPLE.has(id) else ""
+	var last: String = who.split(" ")[-1] if who != "" else ""
+	var text: String = str(game.job.get("text", "")) + " " + str(game.job.get("title", ""))
+	return last != "" and text.contains(last)
 
 ## {id: tile} of living people in this room today. Use in place of room.people.
 static func people_in(room_id: String, game) -> Dictionary:

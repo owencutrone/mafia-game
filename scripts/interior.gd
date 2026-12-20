@@ -29,6 +29,13 @@ func _ready() -> void:
 	room = Interiors.ROOMS[Game.location].duplicate()
 	room.people = Schedule.people_in(Game.location, Game) # who is here today (scripts/world/schedule.gd)
 	room.extras = Schedule.extras_in(Game.location, Game) # crowd depends on day and hour
+	if Game.location == "funeral_home" and not Rites.unburied(Game).is_empty(): # the photo by the coffin is whoever died last
+		var wp: Array = room.wall_props.duplicate(true)
+		for w in wp:
+			if str(w[1]).begins_with("photo:"):
+				w[1] = "photo:" + str(Rites.unburied(Game)[-1])
+				break
+		room.wall_props = wp
 	view = load("res://scripts/view/interior_view.gd").new()
 	view.room = room
 	add_child(view)
@@ -43,7 +50,7 @@ func _ready() -> void:
 		view.actors = actors
 	hud = Hud.new()
 	add_child(hud)
-	hud.hint.text = "%s   ·   WASD to walk, E or click next to a person to talk. Walk out the door to leave." % room.name
+	hud.hint.text = "%s   ·   WASD to walk, E next to a person (or a bed, safe, coffin or desk) to use it. Walk out the door to leave." % room.name
 	hud.menu_pressed.connect(func(): pause.open())
 	var phone := Phone.new()
 	phone.allow_calls = false # calls only ring on the city map; texts still arrive
@@ -131,6 +138,58 @@ func _unhandled_input(event: InputEvent) -> void:
 			if Game.people[id].alive and _is_adjacent(id):
 				dialogue.open(id)
 				return
+		var kind := _prop_near()
+		if kind != "":
+			_prop_menu(kind)
+
+
+## Furniture next to you that does something (bed, safe, coffin, altar, front desk).
+func _prop_near() -> String:
+	var me := _tile_of(view.player_pos)
+	for f in room.furniture:
+		var r: Rect2i = f[0]
+		if not str(f[1]) in ["bed", "safe", "coffin", "altar", "counter"]:
+			continue
+		if r.grow(1).has_point(me):
+			return str(f[1])
+	return ""
+
+
+func _prop_menu(kind: String) -> void:
+	var acts: Array = Rites.actions(kind, Game.location, Game)
+	if acts.is_empty():
+		return
+	var cl := CanvasLayer.new()
+	cl.layer = 25
+	add_child(cl)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cl.add_child(center)
+	var p := Retro.panel()
+	center.add_child(p)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	p.add_child(col)
+	_intro = center # blocks walking while the menu is open
+	for a in acts:
+		var id: String = a[1]
+		var b := Retro.button(str(a[0]), 380)
+		b.pressed.connect(func():
+			cl.queue_free()
+			_intro = null
+			var msg := ""
+			if id == "sleep":
+				msg = await SleepCutscene.play(self)
+				await Newspaper.play(self)
+			else:
+				msg = Rites.do(id, Game)
+			hud.show_news(msg))
+		col.add_child(b)
+	var close := Retro.button("Never mind", 380)
+	close.pressed.connect(func():
+		cl.queue_free()
+		_intro = null)
+	col.add_child(close)
 
 
 func _is_adjacent(id: String) -> bool:
