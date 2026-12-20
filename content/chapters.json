@@ -57,7 +57,7 @@
    {
     "title": "Who owes whom",
     "respect": 55,
-    "text": "Brighton Row is Tal Pastel. The Boonies is Earl Dixon and a dog named Biscuit. Everybody owes somebody. Tal owes me. Go remind him, politely.",
+    "text": "Brighton Row is Tal Pastel. Cedar Flats is Earl Dixon and a dog named Biscuit. Everybody owes somebody. Tal owes me. Go remind him, politely.",
     "task": {
      "person": "tal",
      "place": "bathhouse",
@@ -325,7 +325,7 @@
    {
     "title": "Every other road",
     "respect": 55,
-    "text": "Midtown is Kim. Brighton Row is Pastel. The Boonies is Dixon and a very slow dog. Take this to Ray, the cop who is always off duty.",
+    "text": "Midtown is Kim. Brighton Row is Pastel. Cedar Flats is Dixon and a very slow dog. Take this to Ray, the cop who is always off duty.",
     "task": {
      "person": "ray",
      "place": "diner",

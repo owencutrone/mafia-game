@@ -49,9 +49,9 @@ func setup(c: City) -> void:
 				var sd := (float(i) + rng.randf_range(0.2, 0.8)) / 6.0 * 16.0 * TS
 				props.append({"pos": _perimeter(o, sd, 3.0), "kind": kinds[i], "seed": rng.randi()})
 	# parked cars along the curbs, mid-block only, on the paved part
-	var paved_w := (City.BW - 2) * City.BLOCK
+	var paved_w := City.PAVED_W
 	for line in range(0, City.BH * City.BLOCK + 1, City.BLOCK):   # horizontal streets
-		for blk in range(0, 7):
+		for blk in range(0, 13):
 			for side in [-1.0, 1.0]:
 				if rng.randf() < 0.45:
 					var x := (blk * City.BLOCK + rng.randf_range(1.8, 3.8)) * TS

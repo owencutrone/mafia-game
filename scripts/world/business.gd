@@ -17,7 +17,7 @@ const GOODS := {
 }
 ## Where you can sell. Prices differ per district.
 const MARKETS := ["H", "X", "D", "B"]
-const MARKET_NAMES := {"H": "Little Harbor", "X": "Southside", "D": "Downtown", "B": "The Boonies"}
+const MARKET_NAMES := {"H": "Little Harbor", "X": "Southside", "D": "Downtown", "B": "Cedar Flats"}
 ## Suppliers: the one decision when buying. Cheap means more bad batches.
 const SUPPLIERS := {
 	"cheap": {"name": "Lenny's Discount", "cost": 0.45, "quality": 2, "bad": 0.18},

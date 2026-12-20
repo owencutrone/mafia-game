@@ -17,7 +17,7 @@
   {"id":"watch_raid","good":"fakes","mult":0.5,"days":3,"districts":["downtown"],"headline":"Downtown Watch Raid Leaves Wrists Bare","cause":"A crackdown. Fake watches went cold."},
   {"id":"gala","good":"fakes","mult":1.6,"days":3,"districts":["uptown"],"headline":"Uptown Gala Expected to Be Very Shiny","cause":"A gala. Everyone wants to look rich."},
   {"id":"tax_hike","good":"cigarettes","mult":1.6,"days":5,"districts":[],"headline":"Tobacco Tax Rises Again","cause":"The tax went up. The market went sideways."},
-  {"id":"dry_county","good":"booze","mult":1.7,"days":4,"districts":["boonies"],"headline":"Boonies Declared Dry for Church Week","cause":"The Boonies went dry. The Boonies is thirsty."},
+  {"id":"dry_county","good":"booze","mult":1.7,"days":4,"districts":["boonies"],"headline":"Cedar Flats Declared Dry for Church Week","cause":"Cedar Flats went dry. Cedar Flats is thirsty."},
   {"id":"stills_found","good":"booze","mult":0.6,"days":3,"districts":["boonies"],"headline":"Sheriff Finds Twelve Stills, Nine Are Decorative","cause":"The stills got found. Buyers got scared."},
   {"id":"truck_delay","good":"ube","mult":1.4,"days":2,"districts":["southside"],"headline":"Truck Stuck at Border; Produce Late","cause":"A truck broke down. Prices rose."},
   {"id":"rain","good":"cigarettes","mult":0.8,"days":2,"districts":[],"headline":"Rain All Week; Street Corners Empty","cause":"Nobody is out. Nobody is buying."}
