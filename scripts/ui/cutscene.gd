@@ -233,7 +233,11 @@ func _show_title(big: String, small: String) -> void:
 	var tw := create_tween()
 	tw.tween_property(_title_box, "modulate:a", 1.0, 0.5)
 	await tw.finished
-	await _wait(2.0)
+	if not _skipped:
+		var hint := Retro.label("Click to continue", 16, Retro.DIM)
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_title_box.add_child(hint)
+		await _go # never cut away on a timer: the player decides when to move on
 	var out := create_tween()
 	out.tween_property(_title_box, "modulate:a", 0.0, 0.4)
 	await out.finished
