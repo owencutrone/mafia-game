@@ -24,6 +24,13 @@ var _centers := {}
 var _nbrs := {}
 var _t := 0.0
 var _outside: Node2D
+var rain := 0.0 # 0..1, from Weather (set each frame in _process)
+var fog := 0.0
+var parade_on := false
+var market_on := false
+var crews := false
+var sites_on: Array = [] # which construction sites have a crew in this week
+var _sites: Array = [] # [{rect: Rect2}] buildings that get scaffolding on their days
 var _vr := Rect2(-1e6, -1e6, 2e6, 2e6)
 var _cars: Array = [] # {pos, dir, color, lane_axis}
 var _life := CityLife.new()
@@ -44,6 +51,7 @@ func set_city(c: City) -> void:
 		_cars.append({"h": sg.h, "line": sg.line, "at": along, "dir": dir, "lo": sg.lo, "hi": sg.hi, "speed": rng.randf_range(40, 95) * (1.6 if sg.hwy else 1.0),
 			"color": Color(CityLife.CAR_COLORS[rng.randi() % CityLife.CAR_COLORS.size()]), "kind": CityLife.KINDS[rng.randi() % CityLife.KINDS.size()]})
 	_life.setup(c)
+	_pick_sites()
 	_build_outside()
 	queue_redraw()
 
@@ -64,6 +72,13 @@ func _process(delta: float) -> void:
 	_t += delta
 	night = Clock.night(Game.hour()) # mood follows the clock (scripts/world/clock.gd)
 	_life.update(delta)
+	var dy: int = Game.day
+	var hr := Game.hour()
+	rain = Weather.rain(dy, hr)
+	fog = Weather.fog(dy, hr)
+	parade_on = Weather.parade(dy, hr)
+	market_on = Weather.market(dy, hr)
+	crews = Weather.crew_working(dy, hr)
 	for car in _cars:
 		car.at += car.dir * car.speed * delta
 		if car.at > car.hi:
@@ -98,6 +113,13 @@ func _draw() -> void:
 	for b in sorted:
 		if _brect(b).grow(60.0).intersects(_vr):
 			_draw_building(b)
+	for i in _sites.size():
+		if Weather.site_active(Game.day, i) and _sites[i].rect.grow(160.0).intersects(_vr):
+			CityWeather.construction(self, _sites[i].rect, _t, crews, i)
+	if market_on:
+		CityWeather.market(self, vr, _t)
+	if parade_on:
+		CityWeather.parade(self, vr, _t)
 	for id in street_people:
 		var d: Dictionary = Game.PEOPLE[id]
 		if Game.people.has(id) and not Game.people[id].alive:
@@ -165,6 +187,10 @@ func _draw_ground() -> void:
 					_speckle(r, x, y, Pal.ROAD.lightened(0.08), 3)
 					if city.is_highway(x, y):
 						draw_rect(r, Color(0, 0, 0, 0.14))
+					var wk: String = city.district_key(Vector2i(x / City.BLOCK, y / City.BLOCK))
+					CityWeather.road_wear(self, r, x, y, {"R": 0.14, "E": 0.09, "B": 0.10, "Y": 0.05}.get(wk, 0.025) as float)
+					if rain > 0.02:
+						CityWeather.puddles(self, r, x, y, rain)
 				City.WATER:
 					draw_rect(r, Pal.WATER)
 					var wob := sin(_t * 1.5 + x * 0.9 + y * 1.7) * 6.0
@@ -371,6 +397,8 @@ func _draw_sign(id: String) -> void:
 
 func _draw_cars() -> void:
 	for car in _cars:
+		if parade_on and car.h and car.line == CityWeather.PARADE_ROW: # the parade street is closed to traffic
+			continue
 		var lane: float = car.line * TS + TS / 2 + (8.0 if car.dir > 0 else -8.0)
 		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
 		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night)
@@ -466,7 +494,12 @@ func _draw_boat(p: Vector2, horizontal: bool) -> void:
 
 ## Evening tint, then the warm lights on top so they glow: lamps, lit windows, shop fronts.
 func _draw_night() -> void:
+	if rain > 0.02:
+		for l in _lights:
+			if l.has("p") and l.r < 60.0 and _vr.has_point(l.p):
+				CityWeather.reflection(self, l.p, rain, maxf(night, 0.3))
 	if night <= 0.01:
+		_draw_weather_overlay()
 		return
 	var tc: Color = Clock.tint(Game.hour())
 	draw_rect(Rect2(Vector2(-OUT_PAD, -OUT_PAD), size_px() + Vector2(OUT_PAD, OUT_PAD) * 2), Color(tc.r, tc.g, tc.b, 0.6 * night))
@@ -476,6 +509,7 @@ func _draw_night() -> void:
 			draw_circle(l.p, l.r * 0.5, Color(1, 0.85, 0.45, 0.045 * night))
 		else:
 			draw_rect(l.rect, Color(1, 0.86, 0.5, 0.95 * night))
+	_draw_weather_overlay()
 
 
 ## Pixel-art circle: horizontal scanlines snapped to a 3px grid, so it reads as chunky pixels.
@@ -706,3 +740,23 @@ func _draw_skyline_extras() -> void:
 				_lights.append({"p": Vector2(hx - 22, y + 4), "r": 40.0})
 				_lights.append({"p": Vector2(hx + 22, y + 4), "r": 40.0})
 			y += seg
+
+
+func _draw_weather_overlay() -> void:
+	var zoom: float = get_canvas_transform().get_scale().x
+	if rain > 0.02:
+		CityWeather.rain(self, _vr, _t, zoom, rain)
+	if fog > 0.02:
+		CityWeather.fog(self, _vr, _t, fog)
+
+
+## Lot-sized buildings that get scaffolding and a crane on their construction days (six days in ten).
+func _pick_sites() -> void:
+	_sites.clear()
+	var n := 0
+	for b in city.buildings:
+		if b.place != "" or b.style in ["house", "trailer"] or b.floors < 2:
+			continue
+		n += 1
+		if n % 23 == 0:
+			_sites.append({"rect": _brect(b)})
