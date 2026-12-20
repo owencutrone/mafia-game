@@ -423,7 +423,7 @@ func _draw_player() -> void:
 		draw_set_transform(player_pos, player_dir.angle())
 		var r := Rect2(Vector2(-15, -8), Vector2(30, 16))
 		draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Pal.SHADOW)
-		draw_rect(r, {"pizza_car": Color("f1ede4"), "delivery_van": Color("2a9d8f"), "produce_truck": Color("8ab17d"), "beater": Color("8a6e4a"), "sedan": Color("1e1e24")}.get(Game.vehicle, Color("f1ede4")))
+		draw_rect(r, {"pizza_car": Color("f1ede4"), "delivery_van": Color("2a9d8f"), "produce_truck": Color("8ab17d"), "beater": Color("8a6e4a"), "sedan": Color("1e1e24")}.get(Game.vehicle, Color(Cars.CARS.get(Game.vehicle, {}).get("color", "f1ede4"))))
 		draw_rect(Rect2(r.position + Vector2(9, 2), Vector2(12, 12)), Color("3a3a42"))
 		draw_rect(Rect2(r.position + Vector2(11, 5), Vector2(8, 6)), Pal.RED)
 		draw_rect(Rect2(Vector2(13, -6), Vector2(2, 4)), Color("ffe9a0")) # headlights show which way it faces

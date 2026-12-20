@@ -65,6 +65,11 @@ func _build_ui() -> void:
 	var new_b := Retro.button("New game", 320)
 	new_b.pressed.connect(_show_gangs)
 	_menu.add_child(new_b)
+	if not Game.finished_families().is_empty():
+		var again := Retro.button("Play another family", 320)
+		again.tooltip_text = "You finished a story. Start over with any family, with $300 put aside."
+		again.pressed.connect(_show_gangs)
+		_menu.add_child(again)
 	var cont := Retro.button("Continue", 320)
 	cont.disabled = not Game.has_save()
 	cont.pressed.connect(_continue)
@@ -125,6 +130,11 @@ func _gang_picker() -> Control:
 		v.add_child(stripe)
 		v.add_child(Retro.label(f.name, 24, Color(f.color).lightened(0.2), true))
 		v.add_child(Retro.label("%s  ·  led by %s" % [f.culture, f.leader], 15, Retro.DIM))
+		var done: Dictionary = Game.finished_families()
+		if done.has(id):
+			v.add_child(Retro.label("Finished: " + str(done[id]), 15, Retro.HOT))
+		elif not done.is_empty():
+			v.add_child(Retro.label("Not played yet", 15, Retro.EDGE))
 		var pitch := Retro.label(f.pitch, 17)
 		pitch.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		v.add_child(pitch)
