@@ -286,3 +286,61 @@ func set_time_of_day(tod: String) -> void:
 		_tod.stream = s
 		_tod.play())
 	tw.tween_property(_tod, "volume_db", -16.0, 1.5)
+
+
+# ---------- batch 3: hideout, casino, poker tells, bus ----------
+## Hideout: Audio.grow_light_on() / grow_light_off() (hum loop), light_flicker(), water_plants(),
+##   scissors(), box_tape(), crate_stack(), van_load(), van_drive_off()
+## Casino: Audio.casino_on() / casino_off() (crowd murmur loop), slots_spin(), slots_win(), roulette(),
+##   chips(), cards_shuffle(), card_deal(), casino_big_win()
+## Poker tells: tell_breath(), tell_tap() are the opponent's physical tell; tell_cue() is a soft
+##   "you noticed something" hint; poker_knock() = check.
+## Fast travel: Audio.bus_travel()  (~6 s)
+var _loops := {}
+
+
+func _loop_on(file: String, db: float) -> void:
+	if _loops.has(file):
+		return
+	var s: AudioStreamOggVorbis = load("res://assets/audio/ambience/%s.ogg" % file)
+	if s == null:
+		return
+	s.loop = true
+	var p := AudioStreamPlayer.new()
+	p.stream = s
+	p.bus = _bus("Effects")
+	p.volume_db = db
+	add_child(p)
+	p.play()
+	_loops[file] = p
+
+
+func _loop_off(file: String) -> void:
+	if _loops.has(file):
+		_loops[file].queue_free()
+		_loops.erase(file)
+
+
+func grow_light_on() -> void: _loop_on("grow_light", -20.0)
+func grow_light_off() -> void: _loop_off("grow_light")
+func casino_on() -> void: _loop_on("casino", -12.0)
+func casino_off() -> void: _loop_off("casino")
+func light_flicker() -> void: play_sfx("light_flicker", 0.0, -8.0)
+func water_plants() -> void: play_sfx("water_plants")
+func scissors() -> void: play_sfx("scissors")
+func box_tape() -> void: play_sfx("box_tape")
+func crate_stack() -> void: play_sfx("crate_stack")
+func van_load() -> void: play_sfx("van_load")
+func van_drive_off() -> void: play_sfx("van_drive_off")
+func slots_spin() -> void: play_sfx("slots_spin")
+func slots_win() -> void: play_sfx("slots_win")
+func roulette() -> void: play_sfx("roulette")
+func chips() -> void: play_sfx("chips")
+func cards_shuffle() -> void: play_sfx("cards_shuffle")
+func card_deal() -> void: play_sfx("card_deal")
+func casino_big_win() -> void: play_sfx("casino_big_win")
+func tell_breath() -> void: play_sfx("tell_breath")
+func tell_tap() -> void: play_sfx("tell_tap")
+func tell_cue() -> void: play_sfx("tell_cue")
+func poker_knock() -> void: play_sfx("poker_knock")
+func bus_travel() -> void: play_sfx("bus_travel", 0.0, -4.0)
