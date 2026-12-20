@@ -1162,7 +1162,8 @@ func _boss_work(r: Dictionary, c: String, boss: String) -> void:
 		facts.runs_done = done
 		var pay := randi_range(RUN_PAY[tier][0], RUN_PAY[tier][1])
 		item = pick[2]
-		r.text += "Take %s to %s. Don't drop it, don't shake it, don't ask." % [pick[2], person_name(pick[0])]
+		var tails := ["Don't drop it, don't shake it, don't ask.", "Hand it over personally. Nobody's cousin, nobody's nephew.", "Quiet in, quiet out. If they offer coffee, say no.", "Smile, nod, leave. In that order.", "It's lighter than it looks. Don't let that fool you."]
+		r.text += "Take %s to %s. %s" % [pick[2], person_name(pick[0]), tails[randi() % tails.size()]]
 		if is_dark():
 			r.text += " Night work pays better. Headlights off on the last block."
 		_set_job("Run to %s" % person_name(pick[0]), "Deliver %s to %s at %s. Pays $%d." % [pick[2], person_name(pick[0]), place_name(pick[1]), pay],
@@ -1186,7 +1187,7 @@ func _talk_lucia(r: Dictionary, c: String, _first: bool) -> void:
 	if story == 0:
 		match c:
 			"":
-				r.text = "Dishes done? Good boy. Since you were twelve at my sink and you never complain. Come, eat, then I have a favor for you."
+				r.text = "(From the stove, Gino shouts that the plates will not wash themselves. He tried.)\n\nDishes done? Good boy. Since you were twelve at my sink and you never complain. Come, eat, then I have a favor for you."
 				r.options = [["I like it here, Nonna.", "humble"], ["Somebody has to do the dishes.", "raise"]]
 			"humble", "raise":
 				if c == "humble":
@@ -1254,7 +1255,7 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			r.text += "Your grandmother says you keep quiet. Quiet I can use. Here's ten for gas. Tone, give the kid something to do. ($10, +5 respect)"
 			_set_job("Talk to Tony", "Tony Marchetti has a job for you, right here in the warehouse.", "docks", "tony")
 		2, 3, 4, 5, 6, 7:
-			r.text = ["Do what Tone and Paulie tell you. Unless it's stupid. Then ask me.", "When I was your age I carried bread too. Real bread. Different times.", "You eat today? Thin men get pushed around."][randi() % 3]
+			r.text = ["Do what Tone and Paulie tell you. Unless it's stupid. Then ask me.", "When I was your age I carried bread too. Real bread. Different times.", "You eat today? Thin men get pushed around.", "Your grandmother called. She says you're too thin and I'm too loud. She's half right.", "Tone says you're learning. Tone has said that twice in thirty years.", "Never carry what you can't explain. Or explain what you can't carry. One of those."][randi() % 6]
 		8:
 			r.text = "Go home, kid. Sleep. You look like my brother-in-law, and he's been dead two years."
 		9:
