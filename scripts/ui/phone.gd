@@ -10,7 +10,6 @@ extends CanvasLayer
 signal call_accepted(id: String)
 
 const REDIAL := 25.0 # seconds before a declined call rings again
-const TEXT_LINGER := 6.0 # seconds a text stays after the last bubble
 
 var allow_calls := true
 var blocked: Callable = func(): return false # true while a menu/dialogue is open: calls wait
@@ -170,8 +169,8 @@ func _next_text() -> void:
 	_col.add_child(_bubble(m.text, false))
 	var opts: Array = m.get("options", [])
 	if opts.is_empty():
+		_dismiss_button(gen)
 		_show_text()
-		_finish_text(gen, TEXT_LINGER)
 		return
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
@@ -180,8 +179,12 @@ func _next_text() -> void:
 		var b := Retro.button(o.label, 300)
 		b.pressed.connect(func(): _pick(m.id, o, box, gen))
 		box.add_child(b)
-	_show_text()
-	_finish_text(gen, 40.0) # unanswered texts just go away; the story never waits on a reply
+	var later := Retro.button("Not now", 300)
+	later.pressed.connect(func():
+		box.queue_free()
+		_finish_text(gen))
+	box.add_child(later)
+	_show_text() # a text stays until the player answers or dismisses it
 
 
 func _bubble(t: String, mine: bool) -> PanelContainer:
@@ -200,12 +203,9 @@ func _pick(id: String, o: Dictionary, box: Node, gen: int) -> void:
 	_col.add_child(_bubble(o.label, true))
 	Game.text_replied.emit(id, o.get("key", ""))
 	if o.get("reply", "") != "":
-		await get_tree().create_timer(0.9).timeout
-		if gen != _text_gen:
-			return
 		_col.add_child(_bubble(o.reply, false))
+	_dismiss_button(gen)
 	_show_text()
-	_finish_text(gen, TEXT_LINGER)
 
 
 func _show_text() -> void:
@@ -217,8 +217,13 @@ func _show_text() -> void:
 	_place()
 
 
-func _finish_text(gen: int, secs: float) -> void:
-	await get_tree().create_timer(secs).timeout
+func _dismiss_button(gen: int) -> void:
+	var ok := Retro.button("OK", 120)
+	ok.pressed.connect(func(): _finish_text(gen))
+	_col.add_child(ok)
+
+
+func _finish_text(gen: int) -> void:
 	if gen != _text_gen:
 		return
 	_text.visible = false

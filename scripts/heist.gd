@@ -67,6 +67,9 @@ var trauma := 0.0
 var over := false
 var result := {}
 var _shot_cd := 0.0
+var bloom := 0.0 # aim spread from firing fast; settles when you stop
+var kick := Vector2.ZERO # camera recoil
+var hurt_t := 9.0 # seconds since you were hit (red screen edge)
 var cam: Camera2D
 var hud: Label
 var hh: HeistHud
@@ -404,7 +407,9 @@ func _process(delta: float) -> void:
 		fx.add_smear(crew[dragging].pos, crew[dragging].pos + Vector2(2, 2))
 	actors.queue_redraw()
 	cam.position = player.pos
-	cam.offset = Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 14.0 * trauma * trauma
+	kick = kick.lerp(Vector2.ZERO, minf(1.0, delta * 14.0))
+	hurt_t += delta
+	cam.offset = Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 14.0 * trauma * trauma + kick
 	_hud()
 	queue_redraw()
 
@@ -416,10 +421,10 @@ func _player(delta: float) -> void:
 			_end(false, "You bled out on the warehouse floor. Everything goes quiet.")
 		return
 	var d := Vector2.ZERO
-	if Input.is_physical_key_pressed(KEY_A): d.x -= 1
-	if Input.is_physical_key_pressed(KEY_D): d.x += 1
-	if Input.is_physical_key_pressed(KEY_W): d.y -= 1
-	if Input.is_physical_key_pressed(KEY_S): d.y += 1
+	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT): d.x -= 1
+	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT): d.x += 1
+	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP): d.y -= 1
+	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN): d.y += 1
 	sneaking = Input.is_physical_key_pressed(KEY_SHIFT) and dragging < 0
 	var spd := 170.0 if player.hp >= 3 else 115.0
 	if sneaking:
@@ -432,7 +437,8 @@ func _player(delta: float) -> void:
 		var c: Dictionary = crew[dragging]
 		c.pos = c.pos.lerp(player.pos - d.normalized() * 26.0, 0.25)
 	_shot_cd -= delta
-	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _shot_cd <= 0.0:
+	bloom = maxf(0.0, bloom - delta * 1.6)
+	if (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_physical_key_pressed(KEY_SPACE)) and _shot_cd <= 0.0:
 		shoot(get_global_mouse_position())
 	var e := Input.is_physical_key_pressed(KEY_E)
 	var near := _near_downed()
@@ -446,6 +452,9 @@ func _player(delta: float) -> void:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if not result.is_empty() and ev.is_pressed() and not ev.is_echo() and (ev is InputEventKey or ev is InputEventMouseButton):
+		_leave_pressed = true # the heist is over: any click or key leaves the result screen
+		return
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_F:
 		toggle_drag()
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_E:
@@ -484,7 +493,7 @@ func shoot(at: Vector2) -> void:
 		_shot_cd = 1.1
 		_flash("Jam! Racking the slide...")
 		return
-	var dir: Vector2 = (at - player.pos).normalized().rotated(rng.randf_range(-0.04, 0.04) * Shops.aim_spread(Game) * (1.0 if player.hp >= 3 else 3.0))
+	var dir: Vector2 = (at - player.pos).normalized().rotated(rng.randf_range(-0.04, 0.04) * Shops.aim_spread(Game) * (1.0 if player.hp >= 3 else 3.0) * (1.0 + bloom) * (0.5 if sneaking else 1.0))
 	var end := _ray_end(player.pos, dir)
 	var hit := -1
 	var best: float = player.pos.distance_to(end)
@@ -501,7 +510,9 @@ func shoot(at: Vector2) -> void:
 	tracers.append({"a": player.pos, "b": end, "t": 0.08, "col": Color(1, 0.9, 0.5)})
 	player.shot_t = 0.0
 	player.face = dir
-	trauma = minf(1.0, trauma + 0.25)
+	trauma = minf(1.0, trauma + 0.12)
+	bloom = minf(2.0, bloom + 0.45)
+	kick = -dir * 9.0
 	_noise(player.pos, 520.0)
 	Audio.gunshot("pistol")
 	if hit >= 0:
@@ -512,12 +523,17 @@ func _hurt_guard(i: int) -> void:
 	var g: Dictionary = guards[i]
 	g.hp -= 1
 	g.hit_t = 0.0
+	g.aim = 0.0 # a hit breaks his aim
+	g.cd = maxf(g.cd, 0.5)
+	_move(g, (g.pos - player.pos).normalized() * 7.0)
 	fx.add_blood(g.pos, (g.pos - player.pos).normalized(), 3)
 	g.alert = true
 	g.seen = player.pos
 	if g.hp <= 0:
 		g.dead = true
 		Audio.body_fall()
+	else:
+		Audio.hit()
 
 
 func _noise(p: Vector2, radius: float) -> void:
@@ -560,7 +576,7 @@ func _crew_ai(delta: float) -> void:
 				_flash("%s is in the car. He'll live." % c.name)
 			continue
 		# a friend picks you up if you go down
-		if player.down:
+		if player.down and c.floor == fl:
 			if c.pos.distance_to(player.pos) > 30.0:
 				_move(c, (player.pos - c.pos).normalized() * 150.0 * delta)
 			else:
@@ -577,8 +593,17 @@ func _crew_ai(delta: float) -> void:
 			c.has_cover = false
 			c.peek = 0.0
 			var slot: Vector2 = player.pos + Vector2(-34, -24 + 48 * i)
+			if _blocked(slot, 10.0) or not _los(slot, player.pos):
+				slot = _free_near(player.pos + Vector2(-30, 30 * (i + 1)))
 			if c.pos.distance_to(slot) > 20.0:
+				var before: Vector2 = c.pos
 				_move(c, (slot - c.pos).normalized() * minf(175.0, c.pos.distance_to(slot) * 4.0) * delta)
+				# pinned behind furniture for 2s while far from you: pop him next to you
+				var pinned: bool = c.pos.distance_to(before) < delta * 20.0 and c.pos.distance_to(player.pos) > 90.0
+				c.stuck = float(c.get("stuck", 0.0)) + delta if pinned else 0.0
+				if c.stuck > 2.0:
+					c.stuck = 0.0
+					c.pos = _free_near(player.pos + Vector2(-30, 30))
 			continue
 		_crew_fight(c, i, threat, delta)
 
@@ -713,6 +738,11 @@ func _guards(delta: float) -> void:
 				tg = t
 		if not tg.is_empty():
 			if not g.alert:
+				# he needs a beat to be sure: closer and out in the open is faster, sneaking buys time
+				g.sus = float(g.get("sus", 0.0)) + delta * (2.4 if best < 110.0 else 1.3)
+				g.face = (tg.pos - g.pos).normalized()
+				if g.sus < 1.0:
+					continue
 				g.alert = true
 				_noise(g.pos, 300.0) # "HEY!"
 			g.seen = tg.pos
@@ -721,20 +751,26 @@ func _guards(delta: float) -> void:
 			if best > 160.0:
 				_move(g, g.face * 70.0 * delta)
 			g.cd -= delta
-			if g.cd <= 0.0:
+			if g.get("aim", 0.0) <= 0.0 and g.cd <= 0.0:
+				g.aim = [0.4, 0.34, 0.28][g.get("tier", 0)] # red laser line: your cue to move
 				g.cd = rng.randf_range(0.8, 1.3) * [1.0, 0.85, 0.65][g.get("tier", 0)]
-				g.shot_t = 0.0
-				Audio.gunshot("revolver")
-				var hitp: bool = rng.randf() < [0.4, 0.45, 0.5][g.get("tier", 0)]
-				tracers.append({"a": g.pos, "b": tg.pos if hitp else tg.pos + Vector2(rng.randf_range(-40, 40), rng.randf_range(-40, 40)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
-				if hitp:
-					_hit(tg)
+			elif g.get("aim", 0.0) > 0.0:
+				g.aim -= delta
+				if g.aim <= 0.0:
+					g.shot_t = 0.0
+					Audio.gunshot("revolver")
+					var hitp: bool = rng.randf() < [0.4, 0.45, 0.5][g.get("tier", 0)]
+					tracers.append({"a": g.pos, "b": tg.pos if hitp else tg.pos + Vector2(rng.randf_range(-40, 40), rng.randf_range(-40, 40)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
+					if hitp:
+						_hit(tg, g.pos)
 		elif g.alert:
+			g.aim = 0.0
 			var to: Vector2 = g.seen - g.pos
 			if to.length() > 12.0:
 				g.face = to.normalized()
 				_move(g, g.face * 110.0 * delta)
 		else:
+			g.sus = maxf(0.0, float(g.get("sus", 0.0)) - delta * 0.6)
 			var goal: Vector2 = g.b if g.to_b else g.a
 			if g.pos.distance_to(goal) < 6.0:
 				g.to_b = not g.to_b
@@ -753,9 +789,13 @@ func _guards(delta: float) -> void:
 				g.seen = player.pos
 
 
-func _hit(t: Dictionary) -> void:
+func _hit(t: Dictionary, from := Vector2.ZERO) -> void:
 	t.hp -= 1
 	t.hit_t = 0.0
+	if from != Vector2.ZERO and not t.get("down", false):
+		_move(t, (t.pos - from).normalized() * 10.0)
+	if t == player:
+		hurt_t = 0.0
 	fx.add_blood(t.pos, Vector2.DOWN, 3)
 	Audio.hit()
 	trauma = 1.0 if t == player else maxf(trauma, 0.3)
@@ -830,8 +870,14 @@ func _end(ok: bool, why: String) -> void:
 	var msg: String = HeistJob.finish(Game, result, rng) if job else Game.heist_done(result)
 	banner.modulate.a = 1.0
 	banner.text = (why + "\n" if why != "" else "") + msg
-	await get_tree().create_timer(4.0).timeout
+	banner.text += "\n\n(click or press a key to continue)"
+	await get_tree().create_timer(0.6).timeout # only so a stray click from the action doesn't skip the result
+	while not _leave_pressed:
+		await get_tree().process_frame
 	get_tree().change_scene_to_file("res://scenes/city.tscn")
+
+
+var _leave_pressed := false
 
 
 func _hud() -> void:
@@ -846,9 +892,15 @@ func _hud() -> void:
 		hint = "Hold E: patch him up   ·   F: drag him"
 	elif not floors.is_empty() and (floors[fl].up.has_point(player.pos) or floors[fl].down.has_point(player.pos)):
 		hint = "E: take the stairs " + ("up" if floors[fl].up.has_point(player.pos) else "down")
+	var exposed := -1 # -1 quiet, 0 in cover, 1 someone has a clear shot at you
+	for g in guards:
+		if not g.dead and g.alert and g.pos.distance_to(player.pos) < 420.0:
+			exposed = maxi(exposed, 1 if _los(g.pos, player.pos) else 0)
+	if player.down:
+		hint = "You're down. A friend will pull you up if he can reach you." if crew.any(func(c): return not c.down and c.state == "fine") else "You're down with nobody left to help."
 	hud.text = ""
 	hh.set_state({"title": title, "goal": goal, "hp": int(player.hp), "down": player.down, "bleed": player.bleed, "alarm": alarm, "alarm_on": alarm_on,
-		"crew": crew, "crack": crack / CRACK if step == 1 else 0.0, "hint": hint})
+		"crew": crew, "exposed": exposed, "hurt": clampf(1.0 - hurt_t * 1.5, 0.0, 1.0), "crack": crack / CRACK if step == 1 else 0.0, "hint": hint})
 
 
 static func _facing(v: Vector2) -> int:
@@ -894,6 +946,10 @@ func _draw_actors() -> void:
 		if e.has("alert") and not e.dead and not e.alert:
 			actors.draw_colored_polygon(PackedVector2Array([e.pos, e.pos + e.face.rotated(0.5) * 160.0, e.pos + e.face.rotated(-0.5) * 160.0]), Color(1, 1, 0.7, 0.06))
 		_fighter(e, it[2])
+		if e.has("alert") and not e.dead and not e.alert and float(e.get("sus", 0.0)) > 0.05:
+			actors.draw_string(ThemeDB.fallback_font, e.pos + Vector2(-4, -58), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 16 + int(e.sus * 8.0), Color(1, 0.85, 0.3))
+		if e.has("alert") and e.alert and not e.dead and float(e.get("aim", 0.0)) > 0.0:
+			actors.draw_line(e.pos, e.seen, Color(1, 0.2, 0.15, 0.85), 1.5)
 		if e.has("alert") and e.alert and not e.dead:
 			actors.draw_string(ThemeDB.fallback_font, e.pos + Vector2(-4, -58), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Pal.RED)
 	for t in tracers:

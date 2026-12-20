@@ -8,7 +8,7 @@ func check(c: bool, what: String) -> void:
 		ok = false
 		print("FAIL: ", what)
 
-const KEYS := ["name", "bg", "cast", "say", "text", "ask", "title", "sub", "fade", "wait", "time", "sfx"]
+const KEYS := ["name", "bg", "cast", "say", "text", "ask", "title", "sub", "fade", "time", "sfx"]
 
 func validate(shots: Array, where: String) -> void:
 	for s: Dictionary in shots:
@@ -64,7 +64,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	get_tree().get_first_node_in_group("cutscene").skip()
-	for i in 90:
+	var until := Time.get_ticks_msec() + 4000 # the fade-out is a timed tween, so wait in real time, not frames
+	while not holder.has("res") and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
 	check(holder.has("res") and holder.res.skipped, "skip ends the scene")
 	check(Game.people.tony.rel == rel0, "skipping applies no choice")

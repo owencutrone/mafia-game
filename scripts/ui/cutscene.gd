@@ -4,7 +4,7 @@ extends CanvasLayer
 ##   {"bg": "car"|"city"|"black", "cast": ["tony", "cab"]}   set the backdrop / who is on screen (max 2)
 ##   {"say": "tony", "text": "..."}                           one spoken line ("" = narrator, "you" = the player)
 ##   {"ask": [{"text", "rel": {id: n}, "money": n, "fact": "x", "remember": "...", "reply": [{say, text}]}]}
-##   {"title": "BIG", "sub": "small"}  {"fade": "out"|"in"}  {"wait": 1.0}  {"time": hours}  {"sfx": "name"}
+##   {"title": "BIG", "sub": "small"}  {"fade": "out"|"in"}  {"time": hours}  {"sfx": "name"}
 ## Placeholders in text: {to} (destination), {fare}, plus anything in the `vars` passed to play().
 ## Usage: var res: Dictionary = await Cutscene.play(self, shots, {"to": "Pier 9"})
 ## Result: {"skipped": bool, "hours": float (sum of "time" shots, even when skipped), "picks": [indexes]}.
@@ -206,15 +206,6 @@ func _shot(s: Dictionary) -> void:
 		await _say(str(s.say), _fmt(str(s.text)), str(s.get("name", "")))
 	if s.has("ask"):
 		await _ask(s.ask)
-	if s.has("wait"):
-		await _wait(float(s.wait))
-
-
-func _wait(t: float) -> void:
-	var left := t
-	while left > 0.0 and not _skipped:
-		await get_tree().process_frame
-		left -= get_process_delta_time()
 
 
 func _show_title(big: String, small: String) -> void:
@@ -258,7 +249,7 @@ func _say(who: String, text: String, label := "") -> void:
 	_slab.visible = true
 	_hint.visible = true
 	_ribbon.visible = who != "" or label != ""
-	_name.text = label if label != "" else _speaker_name(who)
+	Retro.set_plate_text(_name, label if label != "" else _speaker_name(who))
 	_text.text = text
 	_text.modulate = Retro.DIM if (who == "" and label == "") else Color.WHITE
 	for p: String in _portraits:

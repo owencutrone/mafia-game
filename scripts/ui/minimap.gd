@@ -14,6 +14,9 @@ var view: Node2D
 var _info := {}
 var _nbrs := {}
 var _t := 0.0
+var waypoints: WaypointLayer # targets and routes to mark (set by the city scene)
+
+signal waypoint_requested(tile: Vector2i) # right-click on the minimap
 
 
 func setup(c: City, camera: Camera2D, city_view: Node2D) -> void:
@@ -43,6 +46,11 @@ func _process(delta: float) -> void:
 func _gui_input(e: InputEvent) -> void:
 	if cam == null:
 		return
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
+		var wt: Vector2 = ((e.position - Vector2(PAD, PAD + 16)) / SC).floor()
+		waypoint_requested.emit(Vector2i(clampi(int(wt.x), 0, City.W - 1), clampi(int(wt.y), 0, City.H - 3)))
+		accept_event()
+		return
 	if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT):
 		var local: Vector2 = (e.position - Vector2(PAD, PAD + 16)) / SC
 		cam.set("follow", false)
@@ -59,7 +67,7 @@ func _draw() -> void:
 		return
 	draw_style_box(Retro.box(Retro.BG, Retro.EDGE, 6, 4), Rect2(Vector2.ZERO, size))
 	var f := ThemeDB.fallback_font
-	draw_string(f, Vector2(PAD, 15), "CITY MAP", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Retro.EDGE)
+	draw_string(f, Vector2(PAD, 15), "CITY MAP  ·  right-click: waypoint", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Retro.EDGE)
 	var land_h: float = City.BH * City.BLOCK
 	draw_rect(Rect2(_p(Vector2(0, land_h)), Vector2(City.W, City.H - land_h) * SC), Pal.WATER)
 	for by in City.BH:
@@ -83,6 +91,22 @@ func _draw() -> void:
 		var pl: Dictionary = city.places[id]
 		if Game.knows_district(city.district_key(Vector2i(pl.rect.position) / City.BLOCK)):
 			draw_rect(Rect2(_p(Vector2(pl.door)) - Vector2(1.5, 1.5), Vector2(3, 3)), Color("2a6fd6") if pl.station == "subway" else Color("2f9d57"))
+	# objective and waypoint: route line, then a pulsing pin
+	if waypoints != null:
+		for t in waypoints.targets:
+			var col: Color = t.color
+			var r: Array = waypoints.routes.get(t.id, [])
+			if r.size() > 1:
+				var pts := PackedVector2Array()
+				for tile in r:
+					pts.append(_p(Vector2(tile) + Vector2(0.5, 0.5)))
+				draw_polyline(pts, Color(0, 0, 0, 0.6), 3.5)
+				draw_polyline(pts, col, 1.8)
+			var at: Vector2 = _p(t.marker if t.known else t.area)
+			var pr := 5.0 + 3.0 * fposmod(_t * 1.2, 1.0)
+			draw_arc(at, pr, 0.0, TAU, 20, Color(col.r, col.g, col.b, 1.0 - fposmod(_t * 1.2, 1.0)), 1.5)
+			draw_circle(at, 4.2, Retro.INK)
+			draw_circle(at, 3.0, col if t.known else Color(col.r, col.g, col.b, 0.5))
 	# the camera's view and you
 	if cam != null:
 		var half := get_viewport_rect().size / cam.zoom.x / TS / 2.0
