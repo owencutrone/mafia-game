@@ -13,7 +13,7 @@ func _ready() -> void:
 	Game.dev_skip_to_business()
 	check(Game.chapter() == 5 and Game.owns_gang and Game.story == 12, "in part 2")
 	check(Game.facts.has("biz") and int(Game.facts.biz.guide) == 4, "business and guided week live")
-	check(Game.crew != null and Game.crew.members.has("vince"), "has a crew")
+	check(Game.crew != null and Game.crew.members.is_empty(), "starts with an empty crew")
 	check(Game.money > 0 and Game.facts.hideout == "trailer", "cash and hideout")
 	check(Game.job.get("title", "") == "Your own outfit" and Game.job.text != "", "job text")
 	var b: Dictionary = Game.facts.biz

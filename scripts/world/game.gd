@@ -1141,12 +1141,10 @@ func dev_skip_to_business() -> void:
 	story = 12
 	day = 30
 	_gain(0, RANK_RESPECT[3] - respect)
-	for id in ["lucia", "sal", "tony", "vince", "paulie"]:
+	for id in ["lucia", "sal", "tony"]:
 		meet(id)
-	crew = Crew.new()
-	for id in ["vince", "paulie"]:
-		crew.hire_known(id)
-	money = 6000
+	crew = Crew.new() # your own outfit starts empty: hire fresh people from the Hiring tab, none of the Santoro crew
+	money = 6500
 	_start_outfit(false) # left the family: own hideout, the trailer
 	facts.biz.guide = 4 # first-day steps done, the guided first week is live
 	facts.biz.storage = 1 # the trailer has room for one production line (weed grow, $800)
