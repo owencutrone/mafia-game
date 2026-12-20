@@ -95,6 +95,16 @@ func _build() -> void:
 	col.add_child(Retro.label(info, 16))
 	if str(b.news) != "":
 		col.add_child(Retro.label("Today: " + str(b.news), 15, Retro.DIM))
+	var prob := Business.problem(b, Game)
+	if not prob.is_empty():
+		col.add_child(Retro.label("PROBLEM: %s. %s" % [prob.title, prob.text], 16, Retro.HOT))
+		var prow := HBoxContainer.new()
+		col.add_child(prow)
+		for oi in prob.options.size():
+			var o: Dictionary = prob.options[oi]
+			var idx: int = oi
+			var cost: int = int(o.get("cost", 0))
+			_btn(prow, o.text + (" ($%d)" % -cost if cost < 0 else (" (+$%d)" % cost if cost > 0 else "")), func(): msg = Business.solve(b, Game, idx), 240)
 	var gs := _guide_step(b)
 	if gs < GUIDE.size():
 		col.add_child(Retro.label(GUIDE[gs][0], 17, Retro.HOT))

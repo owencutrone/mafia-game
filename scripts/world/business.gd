@@ -148,6 +148,7 @@ static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> Str
 	var msg := "Sold %d boxes of %s in %s for $%d." % [n, GOODS[g].name, MARKET_NAMES[d], earned]
 	if bad_sup != "":
 		Audio.bad_batch()
+		game.trigger_text("bad_batch")
 		b.rep[d] = maxf(0.0, float(b.rep[d]) - 15.0)
 		b.heat = float(b.heat) + 3.0
 		msg += "\n\"%s\"" % _line(game, ["customer_reactions", "bad_batch", "street"], "That was garbage, man.")
@@ -180,6 +181,12 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var d: String = MARKETS[rng.randi() % MARKETS.size()]
 	b.event = {"good": e[0], "mult": e[1], "district": d}
 	b.news = "%s: %s (%s %s)" % [MARKET_NAMES[d], e[2], GOODS[e[0]].name, "UP" if float(e[1]) > 1.0 else "DOWN"]
+	if float(e[1]) > 1.0:
+		game.trigger_text("price_up", 0.3)
+	# every few days, a problem lands on your desk (content/part2_events.json)
+	var evs2: Array = game.content.get("part2_events", {}).get("events", [])
+	if not evs2.is_empty() and not b.has("problem") and rng.randf() < 0.35:
+		b.problem = evs2[rng.randi() % evs2.size()].id
 	var msg: String = b.news
 	var made := Production.tick(b, game)
 	if made != "":
@@ -216,6 +223,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	b.ledger = lines
 	var msg := "Weekly bills: $%d." % total
 	Audio.payday()
+	game.trigger_text("payday_late" if game.money < total else "payday", 0.6)
 	if game.money < total:
 		var need: int = total - game.money + 50
 		b.debt = int(b.debt) + need
@@ -226,6 +234,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		b.lots = []
 		b.heat = 20.0
 		msg += " POLICE RAID: they cleared out your stock. A false floor would have hidden it."
+		game.trigger_text("raid")
 	return msg
 
 
@@ -242,3 +251,25 @@ static func repay(b: Dictionary, game: Node) -> String:
 static func runway(b: Dictionary, game: Node) -> float:
 	var bills: int = int(storage(b).rent) + (25 * game.crew.alive_ids().size() if game.crew != null else 0) + roundi(float(b.heat)) * 3
 	return float(game.money) / maxf(1.0, float(bills))
+
+
+static func problem(b: Dictionary, game: Node) -> Dictionary:
+	for e in game.content.get("part2_events", {}).get("events", []):
+		if e.id == b.get("problem", ""):
+			return e
+	return {}
+
+
+static func solve(b: Dictionary, game: Node, i: int) -> String:
+	var e := problem(b, game)
+	if e.is_empty():
+		return ""
+	var o: Dictionary = e.options[i]
+	var cost: int = int(o.get("cost", 0))
+	if cost < 0 and game.money < -cost:
+		return "You can't cover that ($%d)." % -cost
+	if cost != 0:
+		game._cash(cost, e.title)
+	b.erase("problem")
+	game.remember("%s: %s" % [e.title, o.text])
+	return str(o.result)

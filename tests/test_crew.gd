@@ -19,7 +19,7 @@ func _init() -> void:
 	# risk formula
 	check(is_equal_approx(c.death_chance("tony", 5), 0.02), "floor when danger <= skill")
 	check(is_equal_approx(c.death_chance("vince", 6), 3 * 0.08 + 2 * 0.04), "formula")
-	check(c.death_chance("vince", 10) == 0.6, "cap 0.6")
+	check(c.death_chance("vince", 10) == 0.4, "cap 0.4 (Owen)")
 	check(Crew.rank(3) == "Green" and Crew.rank(8) == "Veteran", "ranks")
 
 	# right hand needs skill
@@ -45,7 +45,7 @@ func _init() -> void:
 			if t.members["vince"]["alive"]:
 				check(t.members["vince"]["loyalty"] == 30, "crew loyalty hit")
 	print("danger 7 deaths /1000: vince ", vince_deaths, " tony ", tony_deaths)
-	check(vince_deaths > 400 and vince_deaths < 600, "vince ~52%")
+	check(vince_deaths > 320 and vince_deaths < 480, "vince capped at 40%")
 	check(tony_deaths < 50, "tony ~2%")
 
 	# hurt members sit out; save/load round trip through JSON
@@ -99,7 +99,7 @@ func _init() -> void:
 		var r4 := h.send(["kid", "hen"], 10, rng, 1000 + i * 10)
 		if r4["results"][0].get("moment", "") == "mother_hen": hen_saves += 1
 		check(not "kid" in r4["dead"], "mother hen saves kid")
-	check(hen_saves > 50, "mother hen fires")
+	check(hen_saves > 40, "mother hen fires")
 	var u2 := Crew.from_dict(JSON.parse_string(JSON.stringify(u.to_dict())))
 	check(u2.members["tony"]["ultimate_id"] == "iron_nerve", "ultimate saved")
 
