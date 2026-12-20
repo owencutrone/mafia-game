@@ -150,15 +150,72 @@ func _ready() -> void:
 func _count_money() -> void:
 	if _shown_money < 0 or not is_inside_tree():
 		_shown_money = Game.money
+		_last_rank = Game.rank()
 		return
+	_rank_flourish()
 	if int(round(_shown_money)) == Game.money:
 		return
+	_floater(Game.money - int(round(_shown_money)))
 	if _money_tween:
 		_money_tween.kill()
 	_money_tween = create_tween()
 	_money_tween.tween_method(func(v: float):
 		_shown_money = v
 		_set_stats(), _shown_money, float(Game.money), 0.9)
+
+
+var _last_rank := ""
+var _stamp_t: Tween
+
+
+## "+$250" (green) or "-$40" (red) pops under the cash slab and drifts up.
+func _floater(delta: int) -> void:
+	var l := Retro.label("%s$%d" % ["+" if delta > 0 else "-", absi(delta)], 28, Color("7fd18b") if delta > 0 else Retro.HOT, true)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 6)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.position = Vector2(get_child(0).size.x - 360, 30)
+	get_child(0).add_child(l)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(l, "position:y", -6.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.45)
+	tw.chain().tween_callback(l.queue_free)
+	_cash_lbl.pivot_offset = _cash_lbl.size / 2.0
+	var bump := create_tween()
+	bump.tween_property(_cash_lbl, "scale", Vector2(1.12, 1.12), 0.08)
+	bump.tween_property(_cash_lbl, "scale", Vector2.ONE, 0.18)
+
+
+func _rank_flourish() -> void:
+	var r := Game.rank()
+	if _last_rank != "" and r != _last_rank:
+		stamp("RANK UP\n" + r.to_upper())
+		Audio.cash()
+	_last_rank = r
+
+
+## A big red stamp that slams in, holds, and fades (rank up, job done).
+func stamp(text: String) -> void:
+	var l := Retro.label(text, 64, Retro.HOT, true)
+	l.add_theme_color_override("font_outline_color", Retro.CREAM)
+	l.add_theme_constant_override("outline_size", 8)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.set_anchors_preset(Control.PRESET_CENTER)
+	l.position = Vector2(-300, -140)
+	l.custom_minimum_size = Vector2(600, 0)
+	l.pivot_offset = Vector2(300, 60)
+	l.rotation_degrees = -8
+	l.scale = Vector2(2.2, 2.2)
+	l.modulate.a = 0.0
+	get_child(0).add_child(l)
+	var tw := create_tween()
+	tw.tween_property(l, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(l, "modulate:a", 1.0, 0.1)
+	tw.tween_interval(1.6)
+	tw.tween_property(l, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(l.queue_free)
 
 
 ## A small desk plate: dark inset with a thin brass edge.
@@ -235,6 +292,7 @@ func _set_stats() -> void:
 
 ## Counted envelope: lines appear one by one with a tick, the cut in red, the total last.
 func show_payout(title: String, lines: Array) -> void:
+	stamp("JOB DONE")
 	for c in _env_box.get_children():
 		c.queue_free()
 	_env_box.add_child(Retro.label("ENVELOPE", 12, Retro.DIM))
@@ -287,9 +345,13 @@ func _next_news() -> void:
 	var text: String = _news_q.pop_front()
 	_toast_label.text = text
 	_toast.visible = true
-	_toast.modulate.a = 1.0
+	_toast.modulate.a = 0.0
+	_toast.position.y = 96
 	var tw := create_tween()
-	tw.tween_interval(4.0)
+	tw.set_parallel(true)
+	tw.tween_property(_toast, "modulate:a", 1.0, 0.18)
+	tw.tween_property(_toast, "position:y", 120.0, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_interval(3.8)
 	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
 	tw.tween_callback(func():
 		_toast.visible = false

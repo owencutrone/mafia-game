@@ -754,8 +754,7 @@ func _hit(t: Dictionary) -> void:
 	t.hit_t = 0.0
 	fx.add_blood(t.pos, Vector2.DOWN, 3)
 	Audio.hit()
-	if t == player:
-		trauma = 1.0
+	trauma = 1.0 if t == player else maxf(trauma, 0.3)
 	if t.hp <= 0:
 		t.down = true
 		t.bleed = BLEED
