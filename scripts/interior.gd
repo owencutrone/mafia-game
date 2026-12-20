@@ -18,6 +18,7 @@ var _intro: Control
 var _step_t := 0.0
 var casino: CasinoPanel # only in the casino room (scripts/ui/casino_panel.gd)
 var _leaving := false
+var actors: Actors
 
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func _ready() -> void:
 		return
 	room = Interiors.ROOMS[Game.location].duplicate()
 	room.people = Schedule.people_in(Game.location, Game) # who is here today (scripts/world/schedule.gd)
+	room.extras = Schedule.extras_in(Game.location, Game) # crowd depends on day and hour
 	if Game.location == "funeral_home" and not Rites.unburied(Game).is_empty(): # the photo by the coffin is whoever died last
 		var wp: Array = room.wall_props.duplicate(true)
 		for w in wp:
@@ -43,6 +45,9 @@ func _ready() -> void:
 	cam.zoom = Vector2.ONE * minf(1.6, minf(1500.0 / (room.size.x * 48.0), 760.0 / (room.size.y * 48.0)))
 	_build_grid()
 	view.player_pos = view.tile_center(room.spawn)
+	if not Game.location in Schedule.SCRIPTED_ROOMS: # people go about their business (scripts/world/actors.gd)
+		actors = Actors.new(room, astar)
+		view.actors = actors
 	hud = Hud.new()
 	add_child(hud)
 	hud.hint.text = "%s   ·   WASD to walk, E next to a person (or a bed, safe, coffin or desk) to use it. Walk out the door to leave." % room.name
@@ -107,7 +112,7 @@ func _tile_of(p: Vector2) -> Vector2i:
 
 func _person_at(world: Vector2) -> String:
 	for id in room.people:
-		if Game.people[id].alive and view.tile_center(room.people[id]).distance_to(world) < 28:
+		if Game.people[id].alive and view.person_px(id).distance_to(world) < 28:
 			return id
 	return ""
 
@@ -230,6 +235,8 @@ func _walk_to_person(id: String) -> void:
 func _process(delta: float) -> void:
 	if _busy() or _leaving:
 		return
+	if actors != null:
+		actors.update(delta, view.player_pos)
 	var dir := Vector2.ZERO
 	if Input.is_physical_key_pressed(KEY_A) or Input.is_action_pressed("ui_left"): dir.x -= 1
 	if Input.is_physical_key_pressed(KEY_D) or Input.is_action_pressed("ui_right"): dir.x += 1
