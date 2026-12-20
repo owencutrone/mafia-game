@@ -16,11 +16,35 @@ func _ready() -> void:
 	visible = false
 
 
+## Guided first day: [hint, tab to show, done-check]. biz.guide counts finished steps.
+const GUIDE := [
+	["Step 1 of 4: buy your first stock. Old Marco costs more, but his batches are clean.", "buy"],
+	["Step 2 of 4: sell some on the street. Pick a district, then sell. Downtown pays best.", "sell"],
+	["Step 3 of 4: look at your hideout and bills. Rent is due every 7 days.", "home"],
+	["Step 4 of 4: end the day. Prices move overnight, and the morning paper says why.", ""],
+]
+
+
+func _guide_step(b: Dictionary) -> int:
+	var g := int(b.get("guide", 0))
+	if g == 0 and Business.stock(b) > 0: g = 1
+	if g == 1 and int(b.sold_today) > 0: g = 2
+	if g == 2 and tab == "home": g = 3
+	b.guide = g
+	return g
+
+
 func open() -> void:
 	if not Game.facts.has("biz"):
 		return
 	visible = true
 	msg = ""
+	var b: Dictionary = _b()
+	if not b.has("guide"):
+		b.guide = 0
+		var era: Dictionary = Game.content.get("business", {}).get("eras", {}).get(Business.storage(b).id, {}).get(Game.gang, {})
+		msg = str(era.get("intro", "Your own place. Your own rules. Your own rent."))
+		tab = "buy"
 	_build()
 	Audio.ui_open()
 
@@ -71,6 +95,9 @@ func _build() -> void:
 	col.add_child(Retro.label(info, 16))
 	if str(b.news) != "":
 		col.add_child(Retro.label("Today: " + str(b.news), 15, Retro.DIM))
+	var gs := _guide_step(b)
+	if gs < GUIDE.size():
+		col.add_child(Retro.label(GUIDE[gs][0], 17, Retro.HOT))
 	var tabs := HBoxContainer.new()
 	col.add_child(tabs)
 	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["report", "Weekly report"], ["hire", "Hire"]]:
@@ -169,7 +196,10 @@ func _build() -> void:
 		col.add_child(Retro.label(msg, 16, Retro.EDGE))
 	var bottom := HBoxContainer.new()
 	col.add_child(bottom)
-	_btn(bottom, "End the day", func(): msg = Game.sleep(), 260)
+	_btn(bottom, "End the day", func():
+		if int(b.get("guide", 0)) == 3:
+			b.guide = 4
+		msg = Game.sleep(), 260)
 	var close := Retro.button("Close (B)", 200)
 	close.pressed.connect(func(): visible = false)
 	bottom.add_child(close)

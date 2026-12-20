@@ -53,7 +53,9 @@ func _ready() -> void:
 	check(absf(Game.hour() - 5.5) < 0.01, "wait for dawn runs the clock (%.2f)" % Game.hour())
 	var panel := BusinessPanel.new()
 	add_child(panel)
+	Game.facts.biz.erase("guide")
 	panel.open()
+	check(panel.tab == "buy" and panel.msg != "", "guided first day starts on Buy with the hideout intro")
 	for t in ["sell", "buy", "home"]:
 		panel.tab = t
 		panel._build()

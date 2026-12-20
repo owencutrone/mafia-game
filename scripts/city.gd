@@ -62,6 +62,8 @@ func _ready() -> void:
 	layer.add_child(_menu)
 	biz = BusinessPanel.new()
 	layer.add_child(biz)
+	if Game.facts.has("biz") and not Game.facts.biz.has("guide"):
+		biz.call_deferred("open") # first day as your own boss: the guided business menu
 	phone = Phone.new()
 	phone.blocked = func(): return dialogue.visible or pause.visible or not path.is_empty()
 	phone.call_accepted.connect(func(id: String): dialogue.open(id, true))
