@@ -585,6 +585,8 @@ const STREET_AREAS := {"D": ["downtown", "station"], "H": ["docks", "street", "c
 
 func start_encounter(district: String) -> bool: # false = nobody new to meet
 	facts.erase("street")
+	facts.erase("gig")
+	facts.gig_dist = district
 	# half the time it's one of the city's regulars (content/street_people.json) instead of a scenario
 	var areas: Array = STREET_AREAS.get(district, ["street"])
 	var today: Array = facts.get("street_today", []).filter(func(k): return str(k).ends_with("@%d" % day)) # a regular shows up once a day
@@ -594,6 +596,12 @@ func start_encounter(district: String) -> bool: # false = nobody new to meet
 		today.append("%s@%d" % [facts.street, day])
 		facts.street_today = today
 		return true
+	if randf() < 0.3: # a side activity: street race, taxi fare or tail a car (never repeats)
+		var gi := Gigs.pick(self, district)
+		if gi >= 0:
+			facts.gig = gi
+			Gigs.mark_seen(self, gi)
+			return true
 	var seen: Array = facts.get("enc_seen", [])
 	var pool: Array = ENCOUNTERS.filter(func(e): return (e[0] == "" or e[0] == district) and not ENCOUNTERS.find(e) in seen)
 	if pool.is_empty(): # you've seen them all here: meet a regular instead, or nobody
@@ -641,9 +649,29 @@ func _talk_street(r: Dictionary) -> void:
 	facts.erase("street")
 
 
+## A street gig (scripts/world/gigs.gd): offer, then the result of the pick.
+func _talk_gig(r: Dictionary, c: String) -> void:
+	var g: Dictionary = Gigs.GIGS[int(facts.gig)]
+	r.name = g.who
+	if c == "":
+		r.text = g.text
+		var hello := Reputation.greeting(self, str(facts.get("gig_dist", "")))
+		if hello != "":
+			r.text += "\n\n(" + hello + ")"
+		for k in g.choices.size():
+			r.options.append([g.choices[k][0], "e%d" % k])
+		return
+	var res := Gigs.resolve(self, int(facts.gig), int(c.substr(1)), randf())
+	r.text = res.text
+	facts.erase("gig")
+
+
 func _talk_stranger(r: Dictionary, c: String, _first: bool) -> void:
 	if facts.has("street"):
 		_talk_street(r)
+		return
+	if facts.has("gig"):
+		_talk_gig(r, c)
 		return
 	var e: Array = ENCOUNTERS[int(facts.get("enc", 0))]
 	r.name = e[1]
@@ -657,6 +685,9 @@ func _talk_stranger(r: Dictionary, c: String, _first: bool) -> void:
 		r.text = "You pat your pockets. Nothing. They look at you with pity, which is worse."
 		return
 	_gain(ch[1], ch[2], e[1] + ": " + ch[0])
+	var rn: String = Reputation.add(self, str(facts.get("gig_dist", "")), signi(ch[2]) * 2 if ch[2] != 0 else 0)
+	if rn != "":
+		news.emit(rn)
 	r.text = ch[3]
 	remember("On the street: " + e[1].to_lower() + ".")
 

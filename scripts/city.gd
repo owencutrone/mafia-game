@@ -134,6 +134,11 @@ func _street_bark() -> void:
 	if lines.is_empty():
 		return
 	var line = lines[randi() % lines.size()]
+	var dk := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
+	var hello := Reputation.greeting(Game, dk) if randf() < 0.4 else ""
+	if hello != "":
+		hud.show_news("%s: %s" % [dist.name, hello])
+		return
 	hud.show_news("Overheard in %s: \"%s\"" % [dist.name, str(line)])
 
 
