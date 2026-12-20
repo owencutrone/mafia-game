@@ -16,6 +16,7 @@ var path: Array = []
 var pending_talk := ""
 var _intro: Control
 var _step_t := 0.0
+var casino: CasinoPanel # only in the casino room (scripts/ui/casino_panel.gd)
 var _leaving := false
 
 
@@ -47,6 +48,13 @@ func _ready() -> void:
 	dialogue.closed.connect(_refresh_target)
 	pause = PauseMenu.new()
 	add_child(pause)
+	if Game.location == "casino":
+		var cl := CanvasLayer.new()
+		cl.layer = 20
+		add_child(cl)
+		casino = CasinoPanel.new()
+		cl.add_child(casino)
+		hud.hint.text += "   ·   G to play the tables."
 	_refresh_target()
 	Audio.set_district("")
 	if Game.story == 0 and not Game.facts.has("intro_seen"):
@@ -83,7 +91,7 @@ func _refresh_target() -> void:
 
 
 func _busy() -> bool:
-	return dialogue.visible or pause.visible or _intro != null
+	return dialogue.visible or pause.visible or _intro != null or (casino != null and casino.visible)
 
 
 func _tile_of(p: Vector2) -> Vector2i:
@@ -98,6 +106,12 @@ func _person_at(world: Vector2) -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if casino != null and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_G and not dialogue.visible:
+		if casino.visible:
+			casino.visible = false
+		else:
+			casino.open()
+		return
 	if _busy():
 		return
 	if event is InputEventMouseMotion:

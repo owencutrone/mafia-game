@@ -67,5 +67,11 @@ func _ready() -> void:
 		p.tab = t; p._build()
 	await get_tree().process_frame
 	check(p.get_child_count() > 0, "panel builds")
+	# the casino room loads with the tables hooked up
+	Game.location = "casino"
+	get_tree().change_scene_to_file("res://scenes/interior.tscn")
+	for i in 5: await get_tree().process_frame
+	var sc = get_tree().current_scene
+	check(sc != null and sc.get("casino") != null, "casino room has the tables")
 	print("PASS: casino" if ok else "FAILED")
 	get_tree().quit(0 if ok else 1)
