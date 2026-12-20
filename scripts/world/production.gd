@@ -159,6 +159,13 @@ static func harvest(b: Dictionary, game: Node, i: int, rng: RandomNumberGenerato
 		good = p.alt_good
 	b.lots.append({"good": good, "qty": yield_n, "quality": q, "bad": bad, "sup": "own"})
 	l.quality = q
+	if l.product == "guns":
+		var got := 0
+		for _k in range(2):
+			if Inventory.add(game, "pistol") != "":
+				got += 1
+		if got > 0:
+			game.remember("The workshop turned out %d pistols for your own use." % got)
 	game.remember("First harvest from the %s: %d boxes, quality %d of 5." % [p.name.to_lower(), yield_n, q])
 	return "Harvested %d boxes. Quality %d of 5. The line starts again." % [yield_n, q]
 

@@ -39,6 +39,10 @@ const STORES := {
 		{"id": "tidy", "name": "Tidy .38", "price": 220, "desc": "A real pistol. Pulls true, rarely jams. Sarge would nod.", "kind": "sidearm"},
 		{"id": "sights", "name": "Tuned sights", "price": 160, "desc": "Your shots in a firefight land twice as true.", "kind": "sights"},
 		{"id": "vest", "name": "Kevlar vest", "price": 250, "desc": "Soaks up one bullet in a heist. Heavy. Worth it.", "kind": "vest"},
+		{"id": "pistol", "name": "Pistol", "price": 120, "desc": "Goes in your inventory (I). Keep it on you, in the trunk, or hand it to a crewman.", "gun": "pistol"},
+		{"id": "revolver", "name": "Revolver", "price": 220, "desc": "Six shots, no jams.", "gun": "revolver"},
+		{"id": "shotgun", "name": "Shotgun", "price": 380, "desc": "Bulky. Crewmen love it.", "gun": "shotgun"},
+		{"id": "spare_vest", "name": "Spare Kevlar vest", "price": 250, "desc": "For a crewman. Yours is separate.", "gun": "vest"},
 		{"id": "engraved", "name": "Engraved pistol", "price": 300, "desc": "Pearl grip. Doesn't shoot better. Looks incredible.", "respect": 2}]},
 	"furniture": {"name": "Marconi Hi-Fi & Furniture", "blurb": "Make the apartment feel like yours. Delivered to your door.", "items": [
 		{"id": "f_tv", "name": "Color television", "price": 140, "desc": "Wood-grain cabinet. Two channels, both snow."},
@@ -78,7 +82,7 @@ static func rows(game: Node, store: String) -> Array:
 		var owned: bool = it.id in st.owned
 		if it.has("color") and owned:
 			r.state = "worn" if st.outfit == it.color else "wear"
-		elif (it.has("hair") or it.has("face")) or it.has("gift") or it.id == "sub":
+		elif (it.has("hair") or it.has("face")) or it.has("gift") or it.id == "sub" or it.has("gun"):
 			r.state = "buy" # haircuts and gifts can be bought again
 		elif owned:
 			r.state = "owned"
@@ -101,9 +105,14 @@ static func buy(game: Node, store: String, id: String) -> String:
 		return "$%d. You are short. The clerk looks at your shoes, then away." % int(it.price)
 	if it.has("gift") and int(st.get("gifted", -1)) == game.day:
 		return "You already brought the boss something today. Don't be that guy."
+	if it.has("gun") and Inventory.used(game, "carry") + int(Inventory.ITEMS[it.gun].size) > Inventory.CARRY_CAP \
+			and Inventory.used(game, "stash") + int(Inventory.ITEMS[it.gun].size) > Inventory.STASH_CAP:
+		return "No room on you or in the stash. Make space first."
 	var boss: String = BOSS_OF.get(game.gang, "sal")
 	game._cash(-int(it.price), "%s: %s" % [STORES[store].name, it.name])
 	var msg := "Bought: %s." % str(it.name).to_lower()
+	if it.has("gun"):
+		Inventory.add(game, str(it.gun))
 	if it.has("gift"):
 		st.gifted = game.day
 		if game.people.has(boss):
