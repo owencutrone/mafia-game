@@ -1804,14 +1804,34 @@ func free_slot() -> int:
 
 ## One line for the load menu, "" for an empty slot.
 func slot_info(n: int) -> String:
-	if not FileAccess.file_exists(slot_path(n)):
+	var d := slot_summary(n)
+	if d.is_empty():
 		return ""
+	if d.get("damaged", false):
+		return "Damaged save"
+	return "%s  ·  Week %d  ·  %s  ·  $%d" % [d.where, d.week, d.rank, d.money]
+
+
+## What a save slot shows: {} when empty, {damaged} when unreadable, else where you are in the story.
+func slot_summary(n: int) -> Dictionary:
+	if not FileAccess.file_exists(slot_path(n)):
+		return {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(slot_path(n)))
 	if typeof(d) != TYPE_DICTIONARY:
-		return "Damaged save"
+		return {"damaged": true}
 	var g: String = d.get("gang", "romano")
 	var ch: int = int(d.get("facts", {}).get("chapter", 1))
-	return "%s  ·  Day %d  ·  Chapter %d  ·  $%d" % [FACTIONS.get(g, {}).get("name", g), int(d.get("day", 1)), ch, int(d.get("money", 0))]
+	var names: Array = content.get("chapters", {}).get("names", [])
+	var day_n: int = int(d.get("day", 1))
+	var where := "Part Two" if ch >= 5 else "Chapter %d" % ch
+	if ch < names.size() and names[ch] != "":
+		where += ": " + str(names[ch])
+	var rk := 0
+	for i in RANK_RESPECT.size():
+		if int(d.get("respect", 0)) >= RANK_RESPECT[i]:
+			rk = i
+	return {"where": where, "chapter": ch, "day": day_n, "week": (day_n - 1) / 7 + 1, "money": int(d.get("money", 0)),
+		"rank": rank_title(g, rk), "part2": ch >= 5}
 
 
 func delete_slot(n: int) -> void:
