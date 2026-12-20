@@ -146,6 +146,10 @@
      "text": "I'm going to tell you something, kid. Everybody here treats you like Sal's kid. I treat you like a guy. A guy. Don't ruin it."
     },
     {
+     "speaker": "Nicky",
+     "text": "Hot dog's on you this time, kid. Next time I'm buying. Next time. I swear."
+    },
+    {
      "speaker": "Narrator",
      "text": "He drops you at the curb and waves like he is leaving a parade."
     }
@@ -530,6 +534,10 @@
        "reply": "Tomatoes, sweetheart. Tomatoes and regrets."
       }
      ]
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The stove ticks as it cools. You think of a hot dog you owe a dead man and a promise he made about next time."
     }
    ],
    "location": "Nonna Lucia's Kitchen",
@@ -1059,6 +1067,10 @@
     {
      "speaker": "Sal",
      "text": "I don't say much, I know. A man who says everything is a man with nothing to hide, and I have a lot to hide. But I want you to know. Never mind. Go."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "You have a bottle cap in one pocket and Nicky's watch in the other. You think: next time I'm buying. Then you go to work."
     }
    ],
    "location": "Pier 9 Warehouse",
@@ -1305,6 +1317,88 @@
     {
      "speaker": "Narrator",
      "text": "Nobody makes a joke for a long time. Then Nonna says Vince would have wanted seconds, and the whole table laughs and cries at once."
+    }
+   ]
+  },
+  "c2_vince_casserole": {
+   "chapter": 2,
+   "place": "street",
+   "cast": [
+    "vince"
+   ],
+   "location": "Pier 9 loading dock",
+   "time": "Evening, after the fight with Sal",
+   "caption": "PIER 9 · EVENING",
+   "staging": "Loading dock at dusk, Vince sitting on a crate with a foil-covered dish.",
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "After the fight with Sal you sit on a crate on the dock. Vince finds you. He is holding a casserole dish with foil on top."
+    },
+    {
+     "speaker": "Vince",
+     "text": "Buddy. I don't know what to say. So I made a casserole. It's got everything in it. Pasta, chicken, feelings.",
+     "choices": [
+      {
+       "text": "Thanks, Vince.",
+       "tone": "humble",
+       "reply": "He nods, relieved. 'Okay. Okay good.'"
+      },
+      {
+       "text": "I don't want food.",
+       "tone": "sharp",
+       "reply": "He sits anyway. 'Then I'll hold it.'"
+      }
+     ]
+    },
+    {
+     "speaker": "Vince",
+     "text": "Nicky taught me a card trick. I lost forty bucks showing it to Tony. I still think about it. I think about Nicky more. He was nice to me. Nobody's nice to me."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "You eat the casserole. It is the best thing you have eaten in a week. You do not tell him that. He knows."
+    }
+   ]
+  },
+  "c4_vince_before_heist": {
+   "chapter": 4,
+   "place": "street",
+   "cast": [
+    "vince"
+   ],
+   "location": "Pier 9, the night before",
+   "time": "The night before the Harbor Vault",
+   "caption": "THE NIGHT BEFORE",
+   "staging": "Pier at night, Vince tossing a bottle cap, then pressing it into Rocco's hand.",
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "The night before the vault. Everyone else is sleeping or pretending to. Vince is on the pier tossing a bottle cap into the water and catching it."
+    },
+    {
+     "speaker": "Vince",
+     "text": "It's my lucky cap. Found it the day I got here. Ever since, nothing bad has happened to me. Okay, some things. But not THE bad thing."
+    },
+    {
+     "speaker": "Vince",
+     "text": "Take it. Tomorrow. I'll hold yours. Wait, you don't have one. Hold mine. Give it back after.",
+     "choices": [
+      {
+       "text": "Keep it, Vince.",
+       "tone": "humble",
+       "reply": "No no. You're the one who needs luck. I'm just fast."
+      },
+      {
+       "text": "I'll give it back.",
+       "tone": "joke",
+       "reply": "Good. I've got a lot of plans for that cap."
+      }
+     ]
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The bottle cap is warm from his hand. You put it in your pocket and do not think about what that means."
     }
    ]
   }

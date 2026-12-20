@@ -7,10 +7,10 @@ extends RefCounted
 ## Play order. cond: story step, lessons done, or chapter events (see ready()).
 const ORDER := [
 	"c1_dish_pit", "c1_pier9_handoff", "c1_meet_nicky", "c1_vince_and_paulie", "c1_dom_envelope", "c1_last_run", "c1_alley",
-	"c2_napkin_map", "c2_ray_diner", "c2_rosa", "c2_pastel_bathhouse", "c2_mateo_border", "c2_sal_fight", "c2_nonna_night",
+	"c2_napkin_map", "c2_ray_diner", "c2_rosa", "c2_pastel_bathhouse", "c2_mateo_border", "c2_sal_fight", "c2_vince_casserole", "c2_nonna_night",
 	"c2_uncle_frankie", "c2_cousin_joey", "c2_cousin_angie",
 	"c3_donna_books", "c3_tony_risk", "c3_sitdown_dooho", "c3_gun_range", "c3_sunday_dinner", "c3_offer", "c3_night_walk", "c3_leave_goodbye",
-	"c4_planning", "c4_ray_tip", "c4_gino_gear", "c4_briefing_watch", "c4_heist_crash", "c4_dawn_ending", "p2_vince_arrives", "p2_vince_funeral"]
+	"c4_planning", "c4_ray_tip", "c4_gino_gear", "c4_vince_before_heist", "c4_briefing_watch", "c4_heist_crash", "c4_dawn_ending", "p2_vince_arrives", "p2_vince_funeral"]
 ## Scenes played by other hooks, not by the map check.
 const HOOKED := ["c4_briefing_watch"]
 
@@ -146,6 +146,8 @@ static func ready(id: String) -> bool:
 		"c1_dom_envelope": return ch == 1 and Game.story >= 7
 		"c1_last_run": return ch == 1 and Game.story >= 8
 		"c1_alley": return ch == 1 and Game.story >= 9
+		"c2_vince_casserole": return seen("c2_sal_fight")
+		"c4_vince_before_heist": return ch == 4 and seen("c4_planning")
 		"c2_napkin_map": return ch >= 2
 		"c2_ray_diner": return ch >= 2 and _lesson(2, 0)
 		"c2_rosa": return ch >= 2 and _lesson(2, 1)
@@ -180,6 +182,8 @@ static func next() -> String:
 		if seen(id) or id in HOOKED or id == "c1_dish_pit":
 			continue
 		if not ready(id):
+			if "vince" in id and not Game.people.vince.alive and not id.begins_with("p2_"):
+				continue # a dead friend has no more bonding scenes
 			if id.begins_with("p2_"):
 				continue # only when its moment comes
 			if id.begins_with("c4_") and Game.chapter() >= 5 and Game.facts.get("hideout", "") != "warehouse":
