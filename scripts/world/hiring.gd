@@ -9,7 +9,7 @@ const PROMPTS := {"why": "Why this life?", "worst": "Worst thing you've done?", 
 const MAX_ASKS := 3
 ## skill/nerve 1-10, charm 1-10 (trades off with competence), noise = how misleading the report is.
 const CANDIDATES := [
-	{"id": "frankie", "name": "Frankie Bruno", "type": "Safe Pro", "skill": 8, "nerve": 7, "charm": 2, "noise": 1, "ult": "iron_nerve", "suit": "3a3a40", "skin": "e4b890", "fee": 150,
+	{"id": "bruno", "name": "Frankie Bruno", "type": "Safe Pro", "skill": 8, "nerve": 7, "charm": 2, "noise": 1, "ult": "iron_nerve", "suit": "3a3a40", "skin": "e4b890", "fee": 150,
 		"a": {"why": "Pays better than the docks.", "worst": "Nothing I'd tell a stranger.", "want": "Steady work. Fridays off.", "never": "Talk to cops."}},
 	{"id": "gigi", "name": "Gigi Lombardi", "type": "Lovable Screwup", "skill": 2, "nerve": 4, "charm": 9, "noise": 3, "ult": "lucky", "suit": "c06a8a", "skin": "f0c8a8", "fee": 40,
 		"a": {"why": "I got fired from the bakery. For eating the bakery.", "worst": "I once drove a getaway car to the wrong bank. It was closed. We just went home.", "want": "A cool nickname. Not 'Gigi'.", "never": "Miss a birthday. I make cakes for everybody."}},

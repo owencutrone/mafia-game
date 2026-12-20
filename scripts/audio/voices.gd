@@ -24,8 +24,11 @@ const DATA := {
 	"lucia":   [218, "sin", 85, 1.5,  0.8, 5.0, 0.40, 0.00, 1, [0, 2, 4, 2],    0.85],     # warm, bossy nonna
 	"dom":     [156, "tri", 80, 0.0,  0.2, 3.0, 0.25, 0.00, 2, [0, 0, 2, 0],    0.75],     # calm priest, near a chant
 	"denise":  [330, "fm", 55, 0.5,  0.6, 0.0, 0.55, 0.05, 1, [0, 2, 0, -1],   0.75],
+	"frankie": [150, "saw", 48, 1.5, 1.8, 3.0, 0.75, 0.05, 1, [0, 4, 7, 4, 9, 2], 0.90],  # booming storyteller, theatrical swoops
+	"joey":    [380, "sq",  30, 0.0, 3.2, 0.0, 0.85, 0.00, 1, [0, 7, 3, 9, 5, 12], 0.60],  # hustler: rapid, high, jittery pitch
+	"angie":   [88,  "pul", 90, -1.0, 0.0, 0.0, 0.20, 0.00, 3, [0, 0, 0, 12],      0.95],  # deadpan low, sudden loud
 	"gigi":    [412, "tri", 42, 2.0,  2.4, 6.0, 0.60, 0.00, 1, [0, 5, 2, 7, 4], 0.80],     # lovable screwup, bubbly
-	"frankie": [135, "fm",  60, 0.0,  0.4, 0.0, 0.50, 0.00, 1, [0, 2, 0, 2, -3], 0.70],
+	"bruno":   [135, "fm",  60, 0.0,  0.4, 0.0, 0.50, 0.00, 1, [0, 2, 0, 2, -3], 0.70],
 	# Kim syndicate
 	"dooho":   [142, "sin", 50, 0.0,  0.0, 0.0, 0.55, 0.00, 1, [0, 0, 0, 0],    0.75],     # calm, exact: perfectly steady
 	"han":     [182, "pul",  45, 0.0,  0.3, 0.0, 0.45, 0.00, 1, [0, 3, 0, 3],    0.55],     # notices everything, crisp
