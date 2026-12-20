@@ -67,7 +67,12 @@ const CAST := {
 	"pawnbroker": {"skin": "pale", "hair": "#bdbdbd", "style": "side", "face": "none", "outfit": "#4a4a3a", "accent": "#d9c89a", "collar": "tie", "extras": ["glasses", "loupe"], "hat": "none"},
 	"courier": {"skin": "dark", "hair": "#1c1c1c", "style": "short", "face": "none", "outfit": "#c8f03a", "accent": "#e76f51", "collar": "open", "extras": ["lips"], "hat": "helmet", "hatc": "#f0f0f0"},
 	"grandpa_chess": {"skin": "pale", "hair": "#e0e0e0", "style": "bald", "face": "beard", "outfit": "#5a4a3a", "accent": "#d9c89a", "collar": "tie", "extras": ["glasses"], "hat": "furhat", "hatc": "#7a5a3a"},
-	"tourist": {"skin": "light", "hair": "#c9a24a", "style": "short", "face": "none", "outfit": "#2a9d8f", "accent": "#e76f51", "collar": "open", "extras": ["hawaiian", "sunburn"], "hat": "none"}
+	"tourist": {"skin": "light", "hair": "#c9a24a", "style": "short", "face": "none", "outfit": "#2a9d8f", "accent": "#e76f51", "collar": "open", "extras": ["hawaiian", "sunburn"], "hat": "none"},
+	"han": {"skin": "pale", "hair": "#1c1c1c", "style": "bun", "face": "none", "outfit": "#1c1c1c", "accent": "#f4f0e4", "collar": "blouse", "extras": ["lips"], "hat": "none"},
+	"joon": {"skin": "pale", "hair": "#1c1c1c", "style": "messy", "face": "none", "outfit": "#e9e2cf", "accent": "#e76f51", "collar": "tie", "extras": ["mic"], "hat": "none"},
+	"mateo": {"skin": "olive", "hair": "#1c1c1c", "style": "short", "face": "none", "outfit": "#c9a86a", "accent": "#9acd32", "collar": "open", "extras": [], "hat": "cap", "hatc": "#9acd32"},
+	"ernesto": {"skin": "brown", "hair": "#a8a8a8", "style": "short", "face": "stache", "outfit": "#f1ede4", "accent": "#c0392b", "collar": "open", "extras": ["apron"], "hat": "none"},
+	"denise": {"skin": "dark", "hair": "#1c1c1c", "style": "messy", "face": "none", "outfit": "#5a2a3a", "accent": "#e9c46a", "collar": "blouse", "extras": ["lips", "glasses"], "hat": "none"}
 }
 
 
