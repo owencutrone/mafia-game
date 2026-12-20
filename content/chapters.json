@@ -194,7 +194,7 @@
    {
     "title": "Every other door",
     "respect": 55,
-    "text": "The Romanos have the harbor, the Pastels have Brighton Row, the Dixons have dogs. Punctuality is survival. Take this to Ray at Rosie's. Be early.",
+    "text": "The Santoros have the harbor, the Pastels have Brighton Row, the Dixons have dogs. Punctuality is survival. Take this to Ray at Rosie's. Be early.",
     "task": {
      "person": "ray",
      "place": "diner",
@@ -313,7 +313,7 @@
    {
     "title": "Allies and rivals",
     "respect": 40,
-    "text": "Rosa Santos in Uptown is family to us, almost. The Romanos at the harbor think the water is theirs. Go bring Rosa this mole. My mother made it. Do not taste it.",
+    "text": "Rosa Santos in Uptown is family to us, almost. The Santoros at the harbor think the water is theirs. Go bring Rosa this mole. My mother made it. Do not taste it.",
     "task": {
      "person": "rosa",
      "place": "club",

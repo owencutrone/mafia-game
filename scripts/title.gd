@@ -1,6 +1,6 @@
 extends Node2D
 ## Start screen: the city drifts slowly behind the menu. New game, Continue, Settings, Quit.
-## New game opens the gang choice (Romano, Kim, Hernandez); picking one starts its intro.
+## New game opens the gang choice (Santoro, Kim, Hernandez); picking one starts its intro.
 
 const DRIFT := Vector2(14, 6) # pixels per second
 
