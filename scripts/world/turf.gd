@@ -29,6 +29,10 @@ static func state(b: Dictionary) -> Dictionary:
 			var f: String = City.DISTRICTS[k].faction
 			t.districts[k] = {"owner": f, "hold": START_HOLD if f != "" else 0}
 		b.turf = t
+	for k in City.DISTRICTS: # districts added after a save was made
+		if not b.turf.districts.has(k):
+			var f2: String = City.DISTRICTS[k].faction
+			b.turf.districts[k] = {"owner": f2, "hold": START_HOLD if f2 != "" else 0}
 	return b.turf
 
 static func rel(b: Dictionary) -> GangRelations:

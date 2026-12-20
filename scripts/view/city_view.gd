@@ -22,6 +22,7 @@ var _centers := {}
 var _nbrs := {}
 var _t := 0.0
 var _outside: Node2D
+var _vr := Rect2(-1e6, -1e6, 2e6, 2e6)
 var _cars: Array = [] # {pos, dir, color, lane_axis}
 var _life := CityLife.new()
 var _font: Font = load("res://assets/fonts/Cinzel.ttf")
@@ -33,19 +34,12 @@ func set_city(c: City) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	_cars.clear()
-	for i in 14:
-		var horizontal := i % 2 == 0
-		var line := rng.randi_range(0, 5 if horizontal else 6) * City.BLOCK
-		# Cars only drive where there is road, and turn around at the dead end instead of vanishing:
-		# west and north the streets run out past the map edge, south they stop at the boardwalk,
-		# east they stop where the paving ends (only the dirt road at row 15 runs on through the Boonies).
-		var lo := -OUT_ROAD * TS
-		var hi := (City.BH * City.BLOCK) * TS
-		if horizontal:
-			hi = (City.W + OUT_ROAD) * TS if line == 3 * City.BLOCK else (6 * City.BLOCK + 1) * TS
-		var along := rng.randf_range(maxf(lo, 0.0), hi)
+	var segs := _road_segments()
+	for i in 34:
+		var sg: Dictionary = segs[rng.randi() % segs.size()]
 		var dir := 1.0 if rng.randf() < 0.5 else -1.0
-		_cars.append({"h": horizontal, "line": line, "at": along, "dir": dir, "lo": lo, "hi": hi, "speed": rng.randf_range(40, 90),
+		var along := rng.randf_range(maxf(sg.lo, 0.0), minf(sg.hi, (City.W if sg.h else City.H) * TS))
+		_cars.append({"h": sg.h, "line": sg.line, "at": along, "dir": dir, "lo": sg.lo, "hi": sg.hi, "speed": rng.randf_range(40, 95) * (1.6 if sg.hwy else 1.0),
 			"color": Color(CityLife.CAR_COLORS[rng.randi() % CityLife.CAR_COLORS.size()]), "kind": CityLife.KINDS[rng.randi() % CityLife.KINDS.size()]})
 	_life.setup(c)
 	_build_outside()
@@ -83,8 +77,9 @@ func _draw() -> void:
 	if city == null:
 		return
 	_lights.clear()
-	_draw_ground()
 	var vr: Rect2 = get_canvas_transform().affine_inverse() * get_viewport_rect()
+	_vr = vr.grow(160.0) # everything off screen is skipped: the city is big now
+	_draw_ground()
 	var zoom: float = get_canvas_transform().get_scale().x
 	_life.draw_props(self, vr)
 	_life.draw_parked(self, vr, night)
@@ -94,9 +89,12 @@ func _draw() -> void:
 		if b.place == "" and (b.style == "house" or b.style == "trailer"):
 			continue
 		var r := _brect(b)
+		if not r.grow(40.0).intersects(_vr):
+			continue
 		draw_rect(Rect2(r.position + Vector2(8, 8 + _height(b)), r.size), Pal.SHADOW)
 	for b in sorted:
-		_draw_building(b)
+		if _brect(b).grow(60.0).intersects(_vr):
+			_draw_building(b)
 	for id in street_people:
 		var d: Dictionary = Game.PEOPLE[id]
 		if Game.people.has(id) and not Game.people[id].alive:
@@ -115,6 +113,8 @@ func _draw() -> void:
 		_nbrs = Territory.neighbors(city)
 	for by in City.BH:
 		for bx in City.BW:
+			if not Rect2(Vector2(bx, by) * City.BLOCK * TS, Vector2.ONE * City.BLOCK * TS).intersects(_vr):
+				continue
 			var kn := Game.knowledge(city.district_key(Vector2i(bx, by)), _nbrs)
 			if kn < 2:
 				draw_rect(Rect2(Vector2(bx, by) * City.BLOCK * TS, Vector2(City.BLOCK, City.BLOCK) * TS), Color(0.07, 0.06, 0.05, 0.78 if kn == 0 else 0.4))
@@ -143,16 +143,24 @@ func _draw_ground() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size_px()), Pal.GROUND)
 	for by in City.BH:
 		for bx in City.BW:
+			if not Rect2(Vector2(bx, by) * City.BLOCK * TS, Vector2.ONE * (City.BLOCK + 1) * TS).intersects(_vr):
+				continue
 			var dist: Dictionary = City.DISTRICTS[city.district_key(Vector2i(bx, by))]
 			draw_rect(Rect2(Vector2(bx, by) * City.BLOCK * TS, Vector2.ONE * (City.BLOCK + 1) * TS), Color(dist.ground))
-	for y in City.H:
-		for x in City.W:
+	var tx0 := clampi(floori(_vr.position.x / TS), 0, City.W - 1)
+	var tx1 := clampi(ceili(_vr.end.x / TS), 0, City.W - 1)
+	var ty0 := clampi(floori(_vr.position.y / TS), 0, City.H - 1)
+	var ty1 := clampi(ceili(_vr.end.y / TS), 0, City.H - 1)
+	for y in range(ty0, ty1 + 1):
+		for x in range(tx0, tx1 + 1):
 			var t: int = city.tiles[y][x]
 			var r := Rect2(Vector2(x, y) * TS, Vector2(TS, TS))
 			match t:
 				City.ROAD:
 					draw_rect(r, Pal.ROAD)
 					_speckle(r, x, y, Pal.ROAD.lightened(0.08), 3)
+					if city.is_highway(x, y):
+						draw_rect(r, Color(0, 0, 0, 0.14))
 				City.WATER:
 					draw_rect(r, Pal.WATER)
 					var wob := sin(_t * 1.5 + x * 0.9 + y * 1.7) * 6.0
@@ -177,6 +185,8 @@ func _draw_ground() -> void:
 	# sidewalks around every block, then the street paint
 	for by in City.BH:
 		for bx in City.BW:
+			if not Rect2(Vector2(bx, by) * City.BLOCK * TS, Vector2.ONE * (City.BLOCK + 1) * TS).intersects(_vr):
+				continue
 			var o := Vector2(bx * City.BLOCK + 1, by * City.BLOCK + 1) * TS
 			var blk := Rect2(o, Vector2(4, 4) * TS)
 			if City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
@@ -186,20 +196,31 @@ func _draw_ground() -> void:
 			if City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
 				_draw_lamp(o + Vector2(1, 1))
 				_draw_lamp(o + blk.size - Vector2(1, 1))
-	var city_w := (City.BW - 2) * City.BLOCK # the paved part, left of the Boonies
+	var city_w := City.PAVED_W # the paved part, left of Cedar Flats
 	for i in range(0, City.W, City.BLOCK):
 		var p := i * TS + TS / 2
 		var y := 0.0
 		while y < City.W * TS:
 			if fposmod(y, City.BLOCK * TS) > TS * 1.2: # skip the dashes inside crossings
-				if i <= city_w and y < City.BH * City.BLOCK * TS:
+				if i <= city_w and y < City.BH * City.BLOCK * TS and i != City.HWY_X and Rect2(p - 2, y, 4, 12).intersects(_vr):
 					draw_line(Vector2(p, y), Vector2(p, y + 12), Pal.LINE, 2)
-				if i < City.BH * City.BLOCK and y < city_w * TS:
+				if i < City.BH * City.BLOCK and y < city_w * TS and i != City.HWY_Y and Rect2(y, p - 2, 12, 4).intersects(_vr):
 					draw_line(Vector2(y, p), Vector2(y + 12, p), Pal.LINE, 2)
 			y += 24
+	# highways: solid double yellow, white edge lines, no dashes
+	var hy := City.HWY_Y * TS + TS / 2
+	var hx := City.HWY_X * TS + TS / 2
+	for off in [-3.0, 1.0]:
+		draw_rect(Rect2(0, hy + off, City.W * TS, 2), Pal.LINE)
+		draw_rect(Rect2(hx + off, 0, 2, City.BH * City.BLOCK * TS), Pal.LINE)
+	for off in [-21.0, 19.0]:
+		draw_rect(Rect2(0, hy + off, City.W * TS, 2), Color(1, 1, 1, 0.5))
+		draw_rect(Rect2(hx + off, 0, 2, City.BH * City.BLOCK * TS), Color(1, 1, 1, 0.5))
 	for gy in range(0, City.BH * City.BLOCK, City.BLOCK): # crosswalk stripes at each crossing
 		for gx in range(0, city_w, City.BLOCK):
 			var c := Vector2(gx, gy) * TS
+			if not Rect2(c, Vector2.ONE * TS * 2).intersects(_vr):
+				continue
 			for k in 4:
 				draw_rect(Rect2(c + Vector2(TS + 2, 6 + k * 10), Vector2(6, 5)), Color(1, 1, 1, 0.55))
 				draw_rect(Rect2(c + Vector2(6 + k * 10, TS + 2), Vector2(5, 6)), Color(1, 1, 1, 0.55))
@@ -481,7 +502,7 @@ func _draw_outside() -> void:
 		var wx := big.position.x + fposmod(i * 977.0, big.size.x)
 		var wy := m.y + 40 + fposmod(i * 389.0, OUT_PAD - 60)
 		o.draw_rect(Rect2(wx, wy, 36, 3), Pal.WATER.lightened(0.14))
-	# fields east of the Boonies
+	# fields east of Cedar Flats
 	var ex := m.x
 	for fy in range(0, int(City.BH * City.BLOCK * TS), 192):
 		for fx in range(0, 12):
@@ -495,10 +516,12 @@ func _draw_outside() -> void:
 	for k in 6:
 		var y := k * City.BLOCK * TS
 		_outside_road(Rect2(-reach, y, reach, TS), Pal.ROAD, true)
-	for k in 7:
+	for k in 14:
 		var x := k * City.BLOCK * TS
 		_outside_road(Rect2(x, -reach, TS, reach), Pal.ROAD, false)
-	_outside_road(Rect2(m.x, 3 * City.BLOCK * TS, reach, TS), Color("8a6a45"), true)
+	_outside_road(Rect2(m.x, City.HWY_Y * TS, reach, TS), Pal.ROAD, true) # the county highway rolls on east
+	for dx in [75, 85]: # and the dirt roads run off the north edge
+		_outside_road(Rect2(dx * TS, -reach, TS, reach), Color("8a6a45"), false)
 	# woods: deterministic scatter, kept off the streets and off the map itself
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
@@ -543,7 +566,39 @@ func _near_outside_road(p: Vector2) -> bool:
 	for k in 6:
 		if p.x < 40 and p.x > -reach and absf(p.y - (k * City.BLOCK * TS + TS / 2)) < 70:
 			return true
-	for k in 7:
+	for k in 14:
 		if p.y < 40 and p.y > -reach and absf(p.x - (k * City.BLOCK * TS + TS / 2)) < 70:
 			return true
 	return false
+
+
+## Every street as a stretch of real road. Cars drive each stretch end to end and turn around at the
+## ends, so they never leave the tarmac: streets that run off the west, north or east edge keep going
+## out into the countryside, the others end at the boardwalk, the paving or the last dirt track.
+func _road_segments() -> Array:
+	var out: Array = []
+	for h in [true, false]:
+		var lines: Array = range(0, City.BH * City.BLOCK, City.BLOCK) if h else range(0, City.W, City.BLOCK)
+		var length: int = City.W if h else City.BH * City.BLOCK
+		for line in lines:
+			var start := -1
+			for k in length + 1:
+				var ok := false
+				if k < length:
+					var tx: int = k if h else line
+					var ty: int = line if h else k
+					var t: int = city.tiles[ty][tx]
+					ok = t == City.ROAD or t == City.DIRT
+				if ok and start < 0:
+					start = k
+				elif not ok and start >= 0:
+					if k - start >= 8:
+						var lo := (start + 0.5) * TS
+						var hi := (k - 0.5) * TS
+						if start == 0:
+							lo = -OUT_ROAD * TS
+						if k == length and h:
+							hi = (length + OUT_ROAD) * TS
+						out.append({"h": h, "line": line, "lo": lo, "hi": hi, "hwy": (h and line == City.HWY_Y) or (not h and line == City.HWY_X)})
+					start = -1
+	return out

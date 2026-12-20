@@ -373,7 +373,7 @@
    "note": "Han (text): 'Mr. Kim's cousin is lost. In a taxi. In the wrong district. Find him.'",
    "brief": "Find a lost relative who took the wrong taxi.",
    "success": "Han: 'Found. He had a karaoke tape.'",
-   "fail": "Han: 'Lost. He's now in Boonies.'",
+   "fail": "Han: 'Lost. He's now in Cedar Flats.'",
    "pay": 50
   },
   {
