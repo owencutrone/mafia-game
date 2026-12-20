@@ -97,7 +97,9 @@ func job_skill(id: String, tags: Array = []) -> float:
 func hire_known(id: String) -> void:
 	var s: Array = STARTERS.get(id, [2.0, 4.0, 50, ""])
 	hire(id, s[0], s[1], s[2], s[3])
-	Game.meet(id)
+	var ml := Engine.get_main_loop() as SceneTree # no Game autoload when run with -s
+	if ml != null and ml.root.has_node("Game"):
+		ml.root.get_node("Game").meet(id)
 
 func fire(id: String) -> void:
 	members.erase(id)
