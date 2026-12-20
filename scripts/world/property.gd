@@ -1,14 +1,14 @@
 class_name Property
 extends RefCounted
 ## Real estate you can buy from the phone (Homes app). Each place pays rent every morning.
-## State: Game.facts.props = [ids]. Prices and rents are tuned so the cheap ones pay back in about two months.
+## State: Game.facts.props = [ids]. Rents are tuned so the cheap ones pay back in about 12 weeks (balance report 3).
 
 const PROPS := {
-	"bakery": {"name": "Harbor Street Bakery", "price": 1800, "rent": 18, "desc": "Small storefront. The tenant pays in bread, and also cash."},
-	"laundromat": {"name": "Suds & Duds Laundromat", "price": 2500, "rent": 28, "desc": "Quarters all day. Nobody asks about the back room."},
-	"walkup": {"name": "Tenement walk-up, The Rough", "price": 3200, "rent": 38, "desc": "Six flats, one working boiler. Tenants fear you slightly, which helps."},
-	"bar": {"name": "The Blue Lantern, Brighton Row", "price": 5000, "rent": 60, "desc": "A corner bar with a piano nobody plays. Cash business."},
-	"penthouse": {"name": "Downtown penthouse", "price": 15000, "rent": 90, "desc": "Top floor. Wraparound view of everyone who owes you.", "respect": 5},
+	"bakery": {"name": "Harbor Street Bakery", "price": 1800, "rent": 21, "desc": "Small storefront. The tenant pays in bread, and also cash."},
+	"laundromat": {"name": "Suds & Duds Laundromat", "price": 2500, "rent": 32, "desc": "Quarters all day. Nobody asks about the back room."},
+	"walkup": {"name": "Tenement walk-up, The Rough", "price": 3200, "rent": 44, "desc": "Six flats, one working boiler. Tenants fear you slightly, which helps."},
+	"bar": {"name": "The Blue Lantern, Brighton Row", "price": 5000, "rent": 70, "desc": "A corner bar with a piano nobody plays. Cash business."},
+	"penthouse": {"name": "Downtown penthouse", "price": 15000, "rent": 105, "desc": "Top floor. Wraparound view of everyone who owes you.", "respect": 5},
 }
 
 

@@ -580,6 +580,7 @@ func sleep() -> String:
 	var rent_line := Property.morning(self)
 	if rent_line != "":
 		msg += "\n" + rent_line
+	Casino.cool_down(self)
 	var hires_line := Hiring.morning(self)
 	if hires_line != "":
 		msg += "\n" + hires_line

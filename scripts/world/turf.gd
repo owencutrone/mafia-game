@@ -19,8 +19,8 @@ const DEALS := {
 	"partnership": {"name": "Partnership", "cost": 0, "days": 28, "rel": 20, "need_rel": 0,
 		"tip": "Only with friends: sell in their turf, they get a cut. Their rivals hear about it."},
 }
-const BUY_IN_PER_HOLD := 15       # buy a neutral corner instead of fighting for it
-const TRIBUTE := 200               # weekly protection money from the shops in each district you hold
+const BUY_IN_PER_HOLD := 20       # buy a neutral corner instead of fighting for it
+const TRIBUTE := 100               # weekly protection money from the shops in each district you hold
 
 
 static func state(b: Dictionary) -> Dictionary:
