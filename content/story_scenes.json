@@ -11,7 +11,11 @@
    "beats": [
     {
      "speaker": "Narrator",
-     "text": "Friday night, third stack of plates. Your hands have been pruney since Tuesday. Nobody here calls you {hero}."
+     "text": "Friday night in Nonna Lucia's kitchen. Third stack of plates. The whole family eats here on Fridays, which means the whole family leaves plates."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Nobody ever asked you to wash them. You started at twelve, standing on a milk crate, and you just never stopped. That's how it works in this family."
     },
     {
      "speaker": "Gino",
@@ -19,27 +23,31 @@
     },
     {
      "speaker": "Nonna Lucia",
-     "text": "Come, come. You eat? My son Salvatore owns half the harbor, a very important businessman, and still he forgets to eat.",
+     "text": "Rocco, my dishes boy, come. Sit. Eat first. You have been at that sink since you were this tall, and still you forget to eat. Like your father.",
      "choices": [
       {
-       "text": "Just doing my job, Nonna.",
+       "text": "I like it here, Nonna.",
        "tone": "humble",
-       "reply": "Humble. My late husband was humble. Then he was late."
+       "reply": "Of course you do. It is warm and there is soup."
       },
       {
-       "text": "Nobody else washes them right, Nonna.",
+       "text": "Somebody has to do the dishes.",
        "tone": "joke",
-       "reply": "Ha! True. Family does it right. Now eat, then you do me a favor."
+       "reply": "Somebody. Always somebody. Today, somebody eats first."
       }
      ]
     },
     {
      "speaker": "Nonna Lucia",
-     "text": "Twelve cans of my tomato sauce, in the crate by the back door. Take them to Salvatore at Pier 9. Don't drop them. Family recipe."
+     "text": "Your father forgot his tomato sauce again. Twelve cans, in the crate by the back door. Take them to Pier 9. Don't drop them. Family recipe."
     },
     {
      "speaker": "Narrator",
      "text": "You lift the crate. It is much heavier than tomatoes should be. Nonna hums and does not look at you."
+    },
+    {
+     "speaker": "Nonna Lucia",
+     "text": "No car? Walking with a crate like a mule? Take the pizza car. The keys are in the sugar bowl. Bring it back with gas in it. And say hello to your father. He will say nothing back. That means he loves you."
     }
    ]
   },
@@ -58,7 +66,7 @@
     },
     {
      "speaker": "Sal",
-     "text": "The kid with the sauce. Tony, who's this kid? Wait, I know this kid. Put it by the wall, kid, gently, like it's a sleeping cousin."
+     "text": "Rocco. You carried that like a baby. Put it by the wall, gently, like it's a sleeping cousin."
     },
     {
      "speaker": "Paulie",
@@ -70,23 +78,23 @@
     },
     {
      "speaker": "Sal",
-     "text": "He's learning. Maybe. Go eat something. And {hero}, wash your hands. You smell like a dish pit.",
+     "text": "You eat today? Your grandmother feed you? Good. Go. And wash your hands. You smell like a dish pit.",
      "choices": [
       {
-       "text": "You told Nonna to put me there.",
-       "tone": "sharp",
-       "reply": "Sal looks at his cup. 'Did I? Hm. Good dish pit.'"
+       "text": "Nonna says hello.",
+       "tone": "humble",
+       "reply": "Sal almost smiles. 'She always does. Go.'"
       },
       {
-       "text": "Yes, Mr. Santoro.",
-       "tone": "humble",
-       "reply": "Mr. Santoro. Ha. Tony, did you hear?"
+       "text": "Is it always this heavy?",
+       "tone": "joke",
+       "reply": "Sal looks at the crate. 'It's quality. Go.'"
       }
      ]
     },
     {
      "speaker": "Narrator",
-     "text": "Nobody says the word son. It hangs in the air like steam off the water."
+     "text": "Sal never says he is proud. He says 'go.' You have learned to hear the difference."
     }
    ]
   },
@@ -486,16 +494,20 @@
    ],
    "beats": [
     {
+     "speaker": "Narrator",
+     "text": "A track jacket walks toward you with a gold chain, a grin, and a phone in each hand. Both phones are ringing."
+    },
+    {
      "speaker": "Cousin Joey",
-     "text": "Rocco! Hear me out. Ice sculptures. The rich love ice. It melts, so they must buy more. Genius. I need three thousand dollars and a truck."
+     "text": "Rocco! My favorite cousin! Hear me out. Phone one is my business. Phone two is the people who think phone one is somebody else's business. I answer neither. That's how you stay mysterious."
     },
     {
      "speaker": "Narrator",
-     "text": "Both of Joey's phones ring. He answers neither."
+     "text": "Both phones ring again. Joey stares at them like they're two ducks he has to choose between."
     },
     {
      "speaker": "Cousin Joey",
-     "text": "That's my accountant. And my other accountant. I have two accountants. This is why I need a truck.",
+     "text": "Ice sculptures. The rich love ice. It melts, so they must buy more. Genius. I need three thousand dollars and a truck.",
      "choices": [
       {
        "text": "Joey, no.",
@@ -508,6 +520,10 @@
        "reply": "Swans. Dolphins. Possibly Sal. Does he hold still?"
       }
      ]
+    },
+    {
+     "speaker": "Cousin Joey",
+     "text": "Everyone calls me Two Phones. I didn't pick it. I just have two phones. And you know what? I never answered either."
     }
    ]
   },

@@ -69,7 +69,7 @@ const PEOPLE := {
 	"paulie": {"name": "Paulie Esposito", "role": "Veteran grunt. Bad knee.", "faction": "romano", "suit": "6b5a45", "skin": "e4b890", "hat": true},
 	"vince": {"name": "Vince Ricci", "role": "Grunt. Your friend. Eager.", "faction": "romano", "suit": "8a4f3a", "skin": "f0c8a8", "hat": false},
 	"frankie": {"name": "Uncle Frankie Santoro", "role": "Sal's kid brother. Drives a hearse taxi. Every war story gets bigger.", "faction": "romano", "suit": "b89a6a", "skin": "f1c9a5", "hat": false},
-	"joey": {"name": "Cousin Joey \"Two Phones\" Santoro", "role": "Schemer. Every plan is a business. Answers neither phone.", "faction": "romano", "suit": "1d6fa5", "skin": "d9a273", "hat": false},
+	"joey": {"name": "Cousin Joey \"Two Phones\" Santoro", "role": "Schemer. Carries two phones, one for business and one for the people who think it is someone else's business, and answers neither.", "faction": "romano", "suit": "1d6fa5", "skin": "d9a273", "hat": false},
 	"angie": {"name": "Cousin Angie Santoro", "role": "Ex demolition derby. Fearless driver. Terrifying hugs.", "faction": "romano", "suit": "2a2220", "skin": "f1c9a5", "hat": false},
 	"park": {"name": "Mr. Park", "role": "Owns Sunshine Cleaners", "faction": "", "suit": "e9e2cf", "skin": "eccaa4", "hat": false},
 	"gino": {"name": "Gino Russo", "role": "Owns Gino's Pizzeria", "faction": "", "suit": "f1ede4", "skin": "e0b090", "hat": false},
@@ -1158,14 +1158,14 @@ func _talk_lucia(r: Dictionary, c: String, _first: bool) -> void:
 	if story == 0:
 		match c:
 			"":
-				r.text = "Dishes done? Good boy. You know, you don't talk much. Two years at my sink and not one word to the customers. I like that."
-				r.options = [["Just doing my job, Nonna.", "humble"], ["Any chance of a raise?", "raise"]]
+				r.text = "Dishes done? Good boy. Since you were twelve at my sink and you never complain. Come, eat, then I have a favor for you."
+				r.options = [["I like it here, Nonna.", "humble"], ["Somebody has to do the dishes.", "raise"]]
 			"humble", "raise":
 				if c == "humble":
 					_rel("lucia", 5)
-					r.text = "Humble, too! My late husband was humble. Then he wasn't. Then he was late."
+					r.text = "Of course you do. It is warm and there is soup."
 				else:
-					r.text = "A raise! Ha! ...Maybe. Maybe there's a way you make a little extra."
+					r.text = "Somebody! Always somebody. Today somebody eats first."
 				r.text += "\n\nMy Salvatore, such a successful businessman, he imports the good tomatoes. Take this crate of my sauce to him at the docks. Pier 9. Don't open the cans, they're sealed fresh."
 				r.options = [["Sure, Nonna. How do I get there?", "car"]]
 			"car":
@@ -1204,10 +1204,10 @@ func _talk_lucia(r: Dictionary, c: String, _first: bool) -> void:
 func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 	match story:
 		0:
-			r.text = "Who are you? Go wash something."
+			r.text = "Rocco. Your grandmother is waiting on you. Go wash something, then go see her."
 		1:
 			if c == "":
-				r.text = "My cousin Carmine, you know he fell asleep at a funeral? His own brother's. Anyway. You're Lucia's dishwasher. What've you got?"
+				r.text = "My cousin Carmine, you know he fell asleep at a funeral? His own brother's. Anyway. Rocco. You brought the sauce? What've you got?"
 				r.options = [["Hand over the crate", "give"], ["Open a can to taste the sauce first", "eat"]]
 				return
 			item = ""

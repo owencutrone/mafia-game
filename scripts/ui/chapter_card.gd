@@ -1,7 +1,7 @@
 class_name ChapterCard
 extends CanvasLayer
 ## Full-screen title card between chapters: "CHAPTER ONE" with the chapter's name and a one-line tagline.
-## Usage: await ChapterCard.play(self, Game.chapter()). Click or Space continues; Esc skips. It never leaves on its own.
+## Usage: await ChapterCard.play(self, Game.chapter()). Waits for a key or click after the fade-in.
 
 const NUMBERS := ["", "ONE", "TWO", "THREE", "FOUR", "FIVE"]
 const TAGLINES := {
@@ -76,8 +76,12 @@ func _run(chapter: int) -> void:
 	var tw := create_tween()
 	tw.tween_property(dim, "modulate:a", 1.0, 0.7)
 	await tw.finished
-	_next = false
-	while not _next and not _skipped:
+	var hint := Retro.label("Click to continue", 16, Retro.DIM)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	box.add_child(hint)
+	_skipped = false # a click during the fade-in should not skip the card
+	while not _skipped: # never cut away on a timer: wait for a click or key
 		await get_tree().process_frame
 	var out := create_tween()
 	out.tween_property(dim, "modulate:a", 0.0, 0.7)
@@ -85,19 +89,9 @@ func _run(chapter: int) -> void:
 
 
 var _skipped := false
-var _next := false
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		var k: int = event.physical_keycode
-		if k == KEY_ESCAPE or k == KEY_TAB:
-			_skipped = true
-		elif k == KEY_SPACE or k == KEY_ENTER or k == KEY_E:
-			_next = true
-		else:
-			return
-		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_next = true
+	if (event is InputEventKey or event is InputEventMouseButton) and event.pressed:
+		_skipped = true
 		get_viewport().set_input_as_handled()

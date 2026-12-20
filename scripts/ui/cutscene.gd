@@ -4,7 +4,7 @@ extends CanvasLayer
 ##   {"bg": "car"|"city"|"black", "cast": ["tony", "cab"]}   set the backdrop / who is on screen (max 2)
 ##   {"say": "tony", "text": "..."}                           one spoken line ("" = narrator, "you" = the player)
 ##   {"ask": [{"text", "rel": {id: n}, "money": n, "fact": "x", "remember": "...", "reply": [{say, text}]}]}
-##   {"title": "BIG", "sub": "small"}  {"fade": "out"|"in"}  {"wait": 1.0}  {"time": hours}  {"sfx": "name"}
+##   {"title": "BIG", "sub": "small"}  {"fade": "out"|"in"}  {"time": hours}  {"sfx": "name"}
 ## Placeholders in text: {to} (destination), {fare}, plus anything in the `vars` passed to play().
 ## Usage: var res: Dictionary = await Cutscene.play(self, shots, {"to": "Pier 9"})
 ## Result: {"skipped": bool, "hours": float (sum of "time" shots, even when skipped), "picks": [indexes]}.
@@ -224,7 +224,11 @@ func _show_title(big: String, small: String) -> void:
 	var tw := create_tween()
 	tw.tween_property(_title_box, "modulate:a", 1.0, 0.5)
 	await tw.finished
-	await _go # stays until the player clicks
+	if not _skipped:
+		var hint := Retro.label("Click to continue", 16, Retro.DIM)
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_title_box.add_child(hint)
+		await _go # never cut away on a timer: the player decides when to move on
 	var out := create_tween()
 	out.tween_property(_title_box, "modulate:a", 0.0, 0.4)
 	await out.finished
