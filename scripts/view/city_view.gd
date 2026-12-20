@@ -4,7 +4,7 @@ extends Node2D
 ## Reads City data and a few fields set by the scene; it never changes game state.
 
 const TS := 48.0 # pixels per tile
-const NEON_PLACES := ["karaoke", "starbar", "club", "diner", "taqueria", "pizzeria", "grocery", "barbershop"]
+const NEON_PLACES := ["karaoke", "starbar", "club", "diner", "taqueria", "pizzeria", "grocery", "barbershop", "casino"]
 const OUT_ROAD := 20 # tiles the streets keep running past the map edge
 const OUT_PAD := 2600.0 # how far the countryside and sea are drawn around the map
 
