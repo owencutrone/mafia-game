@@ -21,7 +21,7 @@ const ROOMS := {
 		"furniture": [[Rect2i(1, 1, 2, 3), "crates"], [Rect2i(3, 1, 2, 2), "crates"], [Rect2i(1, 6, 3, 3), "crates"],
 			[Rect2i(5, 7, 2, 2), "crates"], [Rect2i(13, 2, 3, 1), "desk"], [Rect2i(16, 1, 1, 3), "shelf"],
 			[Rect2i(8, 2, 2, 1), "workbench"], [Rect2i(12, 7, 4, 2), "truck"], [Rect2i(6, 5, 4, 1), "conveyor"], [Rect2i(16, 5, 1, 1), "machine"]],
-		"people": {"sal": Vector2i(14, 1), "tony": Vector2i(12, 3), "paulie": Vector2i(4, 5), "vince": Vector2i(9, 4)},
+		"people": {"sal": Vector2i(14, 1), "tony": Vector2i(12, 3), "paulie": Vector2i(4, 5), "vince": Vector2i(9, 4), "donna": Vector2i(14, 3)},
 		"extras": [[Vector2i(7, 1), "6b5a45", "e4b890"]],
 	},
 
@@ -245,7 +245,7 @@ const ROOMS := {
 		"kind": "stone", "wall": "6a5a4a", "wall_props": [[2, "stained"], [4, "stained"], [6, "cross"], [8, "stained"], [10, "stained"]],
 		"lights": [[Vector2i(7, 2), 5, "ffe0a0"], [Vector2i(3, 2), 3, "ff9a70"], [Vector2i(11, 2), 3, "70a0ff"]],
 		"furniture": [[Rect2i(6, 1, 2, 1), "altar"], [Rect2i(2, 5, 4, 1), "pew"], [Rect2i(8, 5, 4, 1), "pew"], [Rect2i(2, 7, 4, 1), "pew"], [Rect2i(8, 7, 4, 1), "pew"], [Rect2i(1, 1, 1, 3), "shrine"]],
-		"people": {}, "extras": [[Vector2i(4, 4), "2a2a2a", "e0b090"]],
+		"people": {"dom": Vector2i(7, 3)}, "extras": [[Vector2i(4, 4), "2a2a2a", "e0b090"]],
 	},
 	"funeral_home": {
 		"name": "Lombardi Funeral Home", "place": "funeral", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
@@ -299,7 +299,7 @@ const ROOMS := {
 		"kind": "planks", "wall": "7a5238", "wall_props": [[2, "poster"], [5, "window"], [9, "window"], [12, "clock"]], "lights": [[Vector2i(8, 3), 6, "ffc878"]],
 		"furniture": [[Rect2i(4, 3, 8, 2), "long_table"], [Rect2i(1, 1, 2, 1), "shelf"], [Rect2i(13, 1, 2, 1), "shelf"]],
 		"decor": [[Rect2i(3, 2, 10, 4), "rug"], [Rect2i(11, 5, 1, 1), "empty_chair"]],
-		"people": {"sal": Vector2i(8, 2), "tony": Vector2i(5, 5), "lucia": Vector2i(10, 5), "paulie": Vector2i(6, 2), "vince": Vector2i(9, 5), "frankie": Vector2i(10, 2), "angie": Vector2i(3, 4), "joey": Vector2i(12, 4)},
+		"people": {"sal": Vector2i(8, 2), "tony": Vector2i(5, 5), "lucia": Vector2i(10, 5), "paulie": Vector2i(6, 2), "vince": Vector2i(9, 5), "donna": Vector2i(7, 5), "frankie": Vector2i(10, 2), "angie": Vector2i(3, 4), "joey": Vector2i(12, 4)},
 		"extras": [[Vector2i(4, 2), "6b4a3a", "e8c4a0"], [Vector2i(12, 2), "8a4f3a", "f0c8a8"]],
 	},
 	"wall": {

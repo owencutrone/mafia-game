@@ -1,0 +1,107 @@
+{
+ "_note": "Family touches (scripts/world/family_touches.gd). arcs are ordered running gags, one step per Sunday so nothing repeats. react = texts after big events. voicemail = Nonna Sunday voicemails. signs/eggs = street flavor. photos = Nonna's wall, unlocked by game state. press = family headlines for the morning paper.",
+ "arcs": {
+  "frankie": [
+   "Frankie: 'Sunday! I'm bringing the story about the time I was shot. Once. In Naples. God rest the guy who did it.'",
+   "Frankie: 'Remember when I said I was shot once? It was twice. Same Naples. God rest the other Naples.'",
+   "Frankie: 'Three times, kid. THREE. One was a pigeon but it counts. God rest the pigeon.'",
+   "Frankie: 'Four times shot, two countries. The second country has no name now. God rest it.'",
+   "Frankie: 'I want you to know I fought a bear at your cousin's christening. Five. Count it. God rest the bear.'",
+   "Frankie: 'Six times. Seven if you count the wedding. I count the wedding. God rest the caterer.'",
+   "Frankie: 'Kid I have now been shot on four continents. The fifth is Nonna's kitchen, and she is the worst shot.'",
+   "Frankie: 'Okay okay. Maybe once, but it was a LOT of once. Come hungry. God rest my knees.'"
+  ],
+  "joey": [
+   "Joey: 'Hear me out. Ice sculptures. For funerals. Tasteful. Call me back, I have two phones.'",
+   "Joey: 'Ice sculptures melted. New plan: Rolex lookalikes. They look like Rolexes. From far. From very far.'",
+   "Joey: 'Operation Cannoli: premium pizza boxes. Same pizza, fancier box. We're sitting on gold. Cardboard gold.'",
+   "Joey: 'Update: boxes are wet. Rebranding as soup bowls. Hear me out.'",
+   "Joey: 'Parking spots. Own the spot, rent the spot, spot gets a name. Operation Spot. It's already full of a car.'",
+   "Joey: 'I called you on the wrong phone. Both rang. Neither were you. Anyway: lemonade, but it's tomato juice. Hear me out.'",
+   "Joey: 'Operation Deli Lama. A sandwich shop where the sandwiches give advice. Name's taken. By Nonna. She will not sell.'",
+   "Joey: 'Quick one: your uncle's hearse as a food truck. He said no. He said yes. He said I'm riding in the back.'"
+  ],
+  "angie": [
+   "Angie: 'Sunday. Hug incoming. Brace.'",
+   "Angie: 'Sorry about the ribs. Technically a love tap. Brace harder.'",
+   "Angie: 'Hug level two. I'll lift you. Don't resist, it's worse.'",
+   "Angie: 'Got a new demolition derby trophy. Dedicated to you. Also to the Buick. RIP.'",
+   "Angie: 'Hug level three: the Angie Special. Lemme know if you can't feel your arms.'",
+   "Angie: 'Nonna says I'm not allowed to hug during soup. I disagree. Brace.'",
+   "Angie: 'Drove past your place twice. Waved. You didn't see because I was on the roof of a van.'",
+   "Angie: 'Hug level four exists. I'm not saying what it is. I'm saying wear a jacket.'"
+  ],
+  "voicemail": [
+   "Nonna (voicemail): 'It's your grandmother. Are you eating? You sound thin. I can hear thin. Call me back, or don't, I'll make soup either way.'",
+   "Nonna (voicemail): 'I put the phone on the table so you hear the sauce. That's the sauce. Did you hear it? Good. Come Sunday.'",
+   "Nonna (voicemail): 'The cop came by again. I told him he's too skinny. He had two bowls. He's a nice boy for a cop.'",
+   "Nonna (voicemail): 'Your uncle was shot again, he says. I say he tripped. Don't tell him. Bring bread.'",
+   "Nonna (voicemail): 'I lit a candle for you. Then I lit one for the Buick. Don't ask. Come eat.'",
+   "Nonna (voicemail): 'This machine is too short, it cuts me off in the middle of my...'",
+   "Nonna (voicemail): 'It's me. I called to say nothing is wrong. Everything is wrong. Come eat. The lemon is looking good.'",
+   "Nonna (voicemail): 'Your father hasn't touched his coffee again. A man is not a candle, he cannot just sit and burn. Tell him.'"
+  ]
+ },
+ "react": {
+  "after_death": [
+   "Frankie: 'I'm giving the toast. It's going to make everyone cry. It always does. I'll cry first. God rest {name}.'",
+   "Angie: 'I'm coming over. I'm not hugging. I'm just standing next to you. Hug later.'",
+   "Joey: 'No plans today. First time ever. Just thinking of {name}. Call you later, I have two phones.'"
+  ],
+  "after_job_success": [
+   "Joey: 'Heard you pulled it off. Can I put that on a business card? Two cards?'",
+   "Angie: 'HEARD YOU WON. Hug at dinner. Wear a helmet.'",
+   "Frankie: 'Reminds me of 1974, a job like that. Not the same. Better. God rest the safe.'"
+  ],
+  "promotion": [
+   "Frankie: 'A promotion! I'm bringing the hearse around, front door, with ribbons.'",
+   "Nonna (voicemail): 'You got a promotion? You're still thin. Come eat.'",
+   "Angie: 'I told everyone at the derby. They clapped. One guy fainted. Hug incoming.'"
+  ],
+  "raid": [
+   "Joey: 'The raid? Wasn't me. This time. Hear me out.'",
+   "Nonna (voicemail): 'The cops searched? Tell them the sauce is in the pantry. Tell them to take the bread, they are too thin.'"
+  ],
+  "payday": [
+   "Joey: 'Payday, huh? Tiny investment opportunity. Hear me out. Hello?'",
+   "Frankie: 'Money! Spend it on the family. I mean on me. God rest my wallet.'"
+  ]
+ },
+ "signs": [
+  "A sign in a window: 'CLOSED FOR FAMILY. BACK IN 2 HOURS. OR 2 DAYS.'",
+  "A hand-lettered sign: 'FRANKIE'S HEARSE TAXI. WE'LL GET YOU THERE. EVENTUALLY.'",
+  "Graffiti on a wall: 'JOEY WAS HERE. BUY SOMETHING.'",
+  "A poster: 'DEMOLITION DERBY SATURDAY. ANGIE DOES NOT LOSE. ANGIE DOES NOT HAVE A BRAKE LIGHT.'",
+  "Lamp-post flyer: 'LOST: PARROT. ANSWERS TO NOTHING. KNOWS TOO MUCH.'",
+  "Street sign: 'NO PARKING. NO STOPPING. NO STANDING. WHAT ARE YOU DOING?'",
+  "A bakery chalkboard: 'CANNOLI: YES. EXCUSES: NO.'",
+  "A tape on a lamp-post: 'ICE SCULPTURES FOR ALL OCCASIONS. CALL JOEY. EITHER NUMBER.'",
+  "A shop sign: 'WE DO NOT DISCUSS THE SAUCE.'",
+  "A cat on a fire escape glares at you. Its collar says 'ASK FIRST'."
+ ],
+ "eggs": [
+  "A man is arguing with a pigeon about a parking spot. The pigeon appears to be winning.",
+  "A hearse idles by, honking. The driver is waving and crying. It's somebody's wedding.",
+  "Two old men argue over a chessboard. The board is a pizza box. The pieces are olives.",
+  "A woman in a leather jacket hugs a mailbox. It is going about as well as expected.",
+  "A kid sells lemons labeled 'LUCKY'. Business is surprisingly good.",
+  "Someone left two phones on a bench. Both ringing. Neither answered."
+ ],
+ "photos": [
+  {"need": "always", "text": "Rocco at six with sauce on his face. Nonna's handwriting: 'Our dishwasher. Early start.'"},
+  {"need": "always", "text": "Sunday table, 1998. Frankie is mid-story. Everyone else is mid-yawn."},
+  {"need": "ch2", "text": "A new photo: you and Vince on the curb, one cannoli between you. Nonna wrote: 'Boys. Thin.'"},
+  {"need": "ch3", "text": "A new photo: Joey presenting a pizza box like a trophy. Nonna wrote: 'Operation Cannoli (failed).'"},
+  {"need": "rich", "text": "A new photo: Angie lifting you off the ground. The camera is shaking. Nonna wrote: 'Ribs.'"},
+  {"need": "death", "text": "A new photo with a black ribbon. A family candle sits beneath it, always lit."},
+  {"need": "chief", "text": "A new photo: you at the head of your own table. Nonna wrote: 'Eat first. Be boss second.'"}
+ ],
+ "press": [
+  "Local Man's Ice Sculpture Business Melts; Owner Blames Weather",
+  "Hearse Taxi Receives Five Stars, One Complaint From Passenger Inside",
+  "Demolition Derby Champion Hugs Rival; Rival in Hospital, Smiling",
+  "Cannoli Cart Spotted Doing 80 on the Harbor Road; Cart Unharmed",
+  "Local Grandmother Tells Mayor He Is Too Thin; Mayor Eats",
+  "Premium Pizza Box Scandal: Box Is Just a Box"
+ ]
+}

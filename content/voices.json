@@ -6,6 +6,7 @@
  "player":{"sentences":"quiet, watchful, says less than he thinks","likes":["right","understood","family"],"taboo":["never"]},
  "vince":{"sentences":"fast, rambling, apologetic","likes":["buddy","basically","plan"],"taboo":["no"]},
  "paulie":{"sentences":"grumbling, complains first","likes":["knee","in my day","kids"],"taboo":["fine"]},
+ "dom":{"sentences":"calm, gentle, ends with a small joke","likes":["my son","confession","doughnut"],"taboo":["hurry","gossip"]},
  "lucia":{"sentences":"warm, bossy, food first","likes":["eat","good boy","my son"],"taboo":["drugs","gun"]},
  "dooho":{"sentences":"calm, exact, no wasted words","likes":["on time","precisely","respect"],"taboo":["maybe","sorry"]},
  "gabriel":{"sentences":"smooth, generous, polite threats","likes":["amigo","family","fresh"],"taboo":["rush"]},

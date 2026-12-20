@@ -24,6 +24,11 @@ var _shown_money := -1.0
 var _money_tween: Tween
 var _env: PanelContainer
 var _env_box := VBoxContainer.new()
+var objective := Callable() # scene gives {job, wp} text lines (Waypoint.city_lines / room_lines)
+var arrows := WaypointArrows.new() # scene sets arrows.provider
+var _obj_lbl := Retro.label("", 15, Color("8a1d14"), true)
+var _wp_lbl := Retro.label("", 14, Color("1f5f99"), true)
+var _obj_t := 0.0
 
 
 func _ready() -> void:
@@ -32,6 +37,7 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	root.add_child(arrows)
 
 	# top right: three stacked slabs. Cash (cream, big), clock (ink), rank (red ribbon with progress).
 	var right := VBoxContainer.new()
@@ -102,6 +108,10 @@ func _ready() -> void:
 	_job_text.add_theme_font_size_override("font_size", 14)
 	_job_text.add_theme_color_override("font_color", Color("3b2d22"))
 	jc.add_child(_job_text)
+	for l in [_obj_lbl, _wp_lbl]:
+		l.custom_minimum_size = Vector2(320, 0)
+		l.visible = false
+		jc.add_child(l)
 	job.add_child(jc)
 
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -321,9 +331,28 @@ func show_payout(title: String, lines: Array) -> void:
 		_env.visible = false)
 
 
+func _process(delta: float) -> void:
+	_obj_t -= delta
+	if _obj_t <= 0.0:
+		_obj_t = 0.3
+		_set_objective()
+
+
+## The objective line under the job text: where to go and how far, plus your own waypoint.
+func _set_objective() -> void:
+	var d := {"job": "", "wp": ""}
+	if objective.is_valid():
+		d = objective.call()
+	_obj_lbl.text = d.job
+	_obj_lbl.visible = d.job != ""
+	_wp_lbl.text = d.wp
+	_wp_lbl.visible = d.wp != ""
+
+
 func refresh() -> void:
 	_count_money()
 	_set_stats()
+	_set_objective()
 	_job_title.text = Game.job.get("title", "")
 	_job_text.text = Game.job.get("text", "")
 	if _people_panel.visible:
