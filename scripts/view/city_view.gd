@@ -24,6 +24,7 @@ var _centers := {}
 var _nbrs := {}
 var _t := 0.0
 var _outside: Node2D
+const FLAG_PLACES := {"cityhall": Color("e9c46a"), "stadium": Color("c0392b"), "church": Color("f4ead5"), "docks": Color("2a9d8f"), "railyard": Color("e76f51")}
 var rain := 0.0 # 0..1, from Weather (set each frame in _process)
 var fog := 0.0
 var parade_on := false
@@ -102,6 +103,7 @@ func _draw() -> void:
 	_life.draw_props(self, vr)
 	_life.draw_parked(self, vr, night)
 	_draw_cars()
+	CityAnim.boats(self, _vr, _t, City.W * TS, City.BH * City.BLOCK)
 	_draw_skyline_extras()
 	var sorted := city.buildings
 	for b in sorted: # all shadows first, so no shadow lands on a neighbour's roof
@@ -117,6 +119,7 @@ func _draw() -> void:
 	for i in _sites.size():
 		if Weather.site_active(Game.day, i) and _sites[i].rect.grow(160.0).intersects(_vr):
 			CityWeather.construction(self, _sites[i].rect, _t, crews, i)
+	_draw_life_details()
 	if market_on:
 		CityWeather.market(self, vr, _t)
 	if parade_on:
@@ -767,3 +770,41 @@ func _pick_sites() -> void:
 		n += 1
 		if n % 23 == 0:
 			_sites.append({"rect": _brect(b)})
+
+
+## Chimney smoke, steam from the street, flags, shop signs and birds (scripts/view/city_anim.gd).
+func _draw_life_details() -> void:
+	var n := 0
+	for b in city.buildings:
+		n += 1
+		var r := _brect(b)
+		if not r.grow(60.0).intersects(_vr):
+			continue
+		if b.place == "" and b.style == "house":
+			var lawn := Rect2(Vector2(b.rect.position) * TS + Vector2(4, 4), Vector2(b.rect.size) * TS - Vector2(8, 8))
+			var hr := Rect2(lawn.position + Vector2(10, 8), lawn.size * Vector2(0.6, 0.5))
+			if n % 3 != 0:
+				CityAnim.smoke(self, hr.end - Vector2(14, hr.size.y - 4) + Vector2(3.5, 0), _t, n)
+		elif b.place == "" and b.style == "shop" and b.floors >= 2 and fmod(b.tint * 97.0, 1.0) < 0.45 and (night > 0.15 or fog > 0.1):
+			CityAnim.open_sign(self, r, _height(b), fmod(b.tint * 13.0, 1.0), _t, night, _lights)
+		elif b.place == "" and b.style in ["brick", "warehouse"] and n % 4 == 0:
+			CityAnim.smoke(self, r.position + Vector2(r.size.x * 0.75, r.size.y * 0.3), _t, n)
+	for pid in FLAG_PLACES:
+		var pl: Dictionary = city.places[pid]
+		var fr := _brect({"rect": pl.rect})
+		if fr.grow(60.0).intersects(_vr):
+			CityAnim.flag(self, fr.position + Vector2(10, 12), FLAG_PLACES[pid], _t)
+			if pid == "cityhall" or pid == "stadium":
+				CityAnim.flag(self, fr.position + Vector2(fr.size.x - 14, 12), Color("2a6fd6"), _t + 1.0)
+	for by in City.BH: # steam from the manholes in the older, busier districts
+		for bx in City.BW:
+			if (bx * 7 + by * 3) % 4 != 0:
+				continue
+			var k := city.district_key(Vector2i(bx, by))
+			if not k in ["D", "E", "R", "O", "C"]:
+				continue
+			var vp := Vector2(bx * City.BLOCK + 2.5, by * City.BLOCK + 0.5) * TS
+			if _vr.has_point(vp):
+				CityAnim.steam(self, vp, _t, bx * 11 + by)
+	if night < 0.4 and rain < 0.1:
+		CityAnim.birds(self, _vr, _t, City.W * TS)
