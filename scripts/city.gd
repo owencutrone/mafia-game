@@ -271,7 +271,6 @@ func _maybe_chapter_card() -> void:
 	_card_busy = false
 
 
-## Phone shopping (K): the Cars and Homes apps. The handheld phone menu can call ShopPanel.open_cars / open_homes too.
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T and not dialogue.visible:
 		territory.toggle()
