@@ -8,7 +8,7 @@ func check(c: bool, what: String) -> void:
 		ok = false
 		print("FAIL: ", what)
 
-const KEYS := ["bg", "cast", "say", "text", "ask", "title", "sub", "fade", "wait", "time", "sfx"]
+const KEYS := ["name", "bg", "cast", "say", "text", "ask", "title", "sub", "fade", "wait", "time", "sfx"]
 
 func validate(shots: Array, where: String) -> void:
 	for s: Dictionary in shots:

@@ -75,6 +75,8 @@ func _ready() -> void:
 	Game.changed.connect(_refresh)
 	Game.changed.connect(_maybe_chapter_card)
 	Game.changed.connect(_maybe_mourn)
+	Game.changed.connect(_maybe_story)
+	_maybe_story.call_deferred()
 	_maybe_mourn.call_deferred()
 	_maybe_chapter_card.call_deferred()
 	_refresh()
@@ -286,6 +288,21 @@ func _maybe_chapter_card() -> void:
 	await ChapterCard.play(self, Game.chapter())
 	await Rides.play_moment(Game, self, "chapter_open", str(Game.chapter()), "chapter_%d" % Game.chapter())
 	_card_busy = false
+
+
+## Rocco's story scenes (content/story_scenes.json): the next due one plays on the map when nothing else is going on.
+func _maybe_story() -> void:
+	if _card_busy or _busy() or Game.location != "" or not path.is_empty() or not Game.facts.get("mourn", []).is_empty():
+		return
+	var id := StoryScenes.next()
+	if id == "":
+		return
+	_card_busy = true
+	_cutscene = true
+	await StoryScenes.play(self, id)
+	_cutscene = false
+	_card_busy = false
+	_maybe_story.call_deferred() # the next one in the chain, if due
 
 
 ## Someone died on a job: a quiet "in memory" scene the next time you're on the map and not mid-talk.
