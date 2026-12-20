@@ -4,6 +4,7 @@ extends CanvasLayer
 ## People and Menu buttons, a hint line at the bottom, and pop-up news.
 
 signal menu_pressed
+signal phone_pressed
 
 var hint := Retro.label("", 16, Retro.DIM)
 var _cash_lbl := Retro.label("", 26, Retro.EDGE, true)
@@ -13,7 +14,7 @@ var _rank_lbl := Retro.label("", 15)
 var _rank_bar := ProgressBar.new()
 var _extra_lbl := Retro.label("", 14, Retro.DIM)
 var _clock_icon := ClockIcon.new()
-var _job_title := Retro.label("", 20, Retro.EDGE, true)
+var _job_title := Retro.label("", 24, Retro.EDGE, true)
 var _job_text := Retro.label("", 16)
 var _toast: PanelContainer
 var _toast_label := Retro.label("", 20, Retro.TEXT, true)
@@ -32,44 +33,68 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
-	var bar := PanelContainer.new()
-	var bar_box := Retro.box(Color(0.05, 0.04, 0.03, 0.78), Retro.EDGE, 0, 10)
-	bar_box.border_width_top = 0
-	bar_box.border_width_bottom = 2
-	bar_box.shadow_offset = Vector2(0, 3)
-	bar.add_theme_stylebox_override("panel", bar_box)
-	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	root.add_child(bar)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	bar.add_child(row)
-	row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	# top right, GTA style: big floating cash, clock under it, slim rank bar. No bar across the screen.
+	var right := VBoxContainer.new()
+	right.alignment = BoxContainer.ALIGNMENT_BEGIN
+	right.add_theme_constant_override("separation", 0)
+	right.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	right.offset_right = -22
+	right.offset_top = 10
+	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(right)
 	for l in [_cash_lbl, _clock_lbl, _day_lbl, _rank_lbl, _extra_lbl]:
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
-	row.add_child(_plate(_clock_box()))
-	_cash_lbl.add_theme_color_override("font_color", Color("7bd88f")) # money green, GTA style
-	row.add_child(_plate(_cash_lbl, Color("12261a")))
-	row.add_child(_plate(_rank_box()))
-	_extra_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_extra_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_extra_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(_extra_lbl)
-	var people_b := Retro.button("People & Gangs", 170)
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		l.add_theme_constant_override("outline_size", 5)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_cash_lbl.add_theme_font_size_override("font_size", 58)
+	_cash_lbl.add_theme_color_override("font_color", Color("7bd88f")) # money green
+	_cash_lbl.add_theme_constant_override("outline_size", 9)
+	_clock_lbl.add_theme_font_size_override("font_size", 24)
+	_day_lbl.add_theme_font_size_override("font_size", 15)
+	right.add_child(_cash_lbl)
+	var clock_row := _clock_box()
+	clock_row.alignment = BoxContainer.ALIGNMENT_END
+	right.add_child(clock_row)
+	_rank_lbl.add_theme_font_size_override("font_size", 14)
+	right.add_child(_rank_box())
+	right.add_child(_extra_lbl)
+
+	# top left: three small buttons, then the job tracker with a gold bar on its edge
+	var left := VBoxContainer.new()
+	left.position = Vector2(16, 14)
+	left.add_theme_constant_override("separation", 10)
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(left)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	left.add_child(row)
+	var people_b := Retro.button("People", 110)
 	people_b.pressed.connect(toggle_people)
 	row.add_child(people_b)
+	var phone_b := Retro.button("Phone (P)", 120)
+	phone_b.pressed.connect(func(): phone_pressed.emit())
+	row.add_child(phone_b)
 	var menu_b := Retro.button("Menu", 90)
 	menu_b.pressed.connect(func(): menu_pressed.emit())
 	row.add_child(menu_b)
 
-	var job := Retro.panel()
-	job.position = Vector2(16, 70)
-	job.custom_minimum_size = Vector2(380, 0)
+	var job := PanelContainer.new()
+	var jbox := Retro.box(Color(0.05, 0.04, 0.03, 0.72), Retro.EDGE, 4, 10)
+	jbox.border_width_top = 0
+	jbox.border_width_left = 4
+	jbox.shadow_size = 0
+	job.add_theme_stylebox_override("panel", jbox)
+	job.custom_minimum_size = Vector2(360, 0)
 	job.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(job)
+	left.add_child(job)
 	var jc := VBoxContainer.new()
+	jc.add_theme_constant_override("separation", 0)
 	jc.add_child(Retro.label("CURRENT JOB", 12, Retro.DIM))
 	jc.add_child(_job_title)
-	_job_text.custom_minimum_size = Vector2(350, 0)
+	_job_text.custom_minimum_size = Vector2(330, 0)
+	_job_text.add_theme_font_size_override("font_size", 14)
 	jc.add_child(_job_text)
 	job.add_child(jc)
 
@@ -161,7 +186,7 @@ func _rank_box() -> VBoxContainer:
 	v.add_theme_constant_override("separation", 2)
 	_rank_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	v.add_child(_rank_lbl)
-	_rank_bar.custom_minimum_size = Vector2(220, 8)
+	_rank_bar.custom_minimum_size = Vector2(200, 6)
 	_rank_bar.show_percentage = false
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = Color("120c08")
@@ -196,7 +221,7 @@ func _set_stats() -> void:
 		_rank_lbl.text = "%s  ·  Respect %d" % [Game.rank(), Game.respect]
 		_rank_bar.value = 100
 	else:
-		_rank_lbl.text = "%s  ·  Respect %d / %d for %s" % [Game.rank(), Game.respect, nr[0], nr[1]]
+		_rank_lbl.text = "%s  ·  %d / %d for %s" % [Game.rank(), Game.respect, nr[0], nr[1]]
 		_rank_bar.max_value = nr[0]
 		_rank_bar.value = clampi(Game.respect, 0, nr[0])
 	_extra_lbl.text = "Ch %d%s" % [Game.chapter(), carry]

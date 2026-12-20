@@ -8,7 +8,7 @@ const DIM := Color("b9b4aa")
 const GOLD := Color("e9c46a") # brass
 const ACCENT := Color("c4473a") # blood red
 const GLASS := Color(0.07, 0.09, 0.12, 0.72)
-const SERIF := "res://assets/fonts/Oswald.ttf"
+const SERIF := "res://assets/fonts/BebasNeue.ttf"
 const SANS := "res://assets/fonts/Inter.ttf"
 
 

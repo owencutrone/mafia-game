@@ -6,7 +6,7 @@ extends Control
 var s := {}
 var _t := 0.0
 var _font: Font = load("res://assets/fonts/Inter.ttf")
-var _serif: Font = load("res://assets/fonts/Oswald.ttf")
+var _serif: Font = load("res://assets/fonts/BebasNeue.ttf")
 
 
 func _ready() -> void:

@@ -35,7 +35,7 @@ var _sites: Array = [] # [{rect: Rect2}] buildings that get scaffolding on their
 var _vr := Rect2(-1e6, -1e6, 2e6, 2e6)
 var _cars: Array = [] # {pos, dir, color, lane_axis}
 var _life := CityLife.new()
-var _font: Font = load("res://assets/fonts/Oswald.ttf")
+var _font: Font = load("res://assets/fonts/BebasNeue.ttf")
 
 
 func set_city(c: City) -> void:

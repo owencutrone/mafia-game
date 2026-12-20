@@ -271,7 +271,7 @@ func _credits_panel(col: VBoxContainer, _close: Callable) -> void:
 		["Created by", "Owen"],
 		["Built with", "Claude (Anthropic)"],
 		["Engine", "Godot Engine, godotengine.org (MIT license)"],
-		["Fonts", "Oswald and Inter (SIL Open Font License)"],
+		["Fonts", "Bebas Neue and Inter (SIL Open Font License)"],
 		["Music and sound", "Made for this game (CC0)"],
 		["Thanks", "Everyone who washed a dish and dreamed bigger."],
 	]:

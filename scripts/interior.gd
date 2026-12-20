@@ -47,6 +47,7 @@ func _ready() -> void:
 	add_child(hud)
 	hud.hint.text = "%s   ·   WASD to walk, E next to a person (or a bed, safe, coffin or desk) to use it. Walk out the door to leave." % room.name
 	hud.menu_pressed.connect(func(): pause.open())
+	hud.phone_pressed.connect(func(): pause.open_phone())
 	var phone := Phone.new()
 	phone.allow_calls = false # calls only ring on the city map; texts still arrive
 	add_child(phone)

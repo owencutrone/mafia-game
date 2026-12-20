@@ -1,7 +1,7 @@
 class_name Retro
 extends RefCounted
 ## In-game UI look for the Retro 70s style: dark brown panels, a mustard edge, cream text,
-## Oswald (tall condensed, GTA-style) for headings and Inter for body text. Sleek dark glass panels,
+## Bebas Neue (bold display caps, GTA-style) for headings and Inter for body text. Sleek dark glass panels,
 ## thin edges, soft shadows, accent bar on hover.
 
 const BG := Color(0.09, 0.07, 0.06, 0.88)
