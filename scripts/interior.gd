@@ -55,6 +55,8 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.hint.text = "%s   ·   WASD to walk, E next to a person (or a bed, safe, coffin or desk) to use it. Walk out the door to leave." % room.name
+	hud.objective = func(): return Waypoint.room_lines(room, view.player_pos, view.person_px)
+	hud.arrows.provider = _arrow_targets
 	hud.menu_pressed.connect(func(): pause.open())
 	hud.phone_pressed.connect(func(): pause.open_phone())
 	var phone := Phone.new()
@@ -103,7 +105,21 @@ func _build_grid() -> void:
 			astar.set_point_solid(room.people[id])
 
 
+## Arrow in the room: to the person you need, or to the door when the job is somewhere else.
+func _arrow_targets() -> Array:
+	var place: String = Game.job.get("place", "")
+	if place == "":
+		return []
+	var person: String = Game.job.get("person", "")
+	if place == room.place:
+		if person != "" and room.people.has(person):
+			return [{"world": view.person_px(person), "color": Waypoint.JOB_COL, "label": Game.person_name(person)}]
+		return []
+	return [{"world": view.tile_center(room.exit), "color": Waypoint.JOB_COL, "label": "Exit"}]
+
+
 func _refresh_target() -> void:
+	view.exit_hint = Game.job.get("place", "") != "" and Game.job.get("place", "") != room.place
 	view.target_person = Game.job.person if Game.job.get("place", "") == room.place and room.people.has(Game.job.get("person", "")) else ""
 
 
