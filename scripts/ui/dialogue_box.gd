@@ -11,6 +11,7 @@ signal closed
 var person := ""
 var _portrait := Portrait.new()
 var _bar: PanelContainer
+var _ribbon: Slab
 var _name := Retro.label("", 32, Retro.CREAM, true)
 var _text := Retro.label("", 20)
 var _options := VBoxContainer.new()
@@ -53,6 +54,7 @@ func _ready() -> void:
 	_scroll.add_child(col)
 	_col = col
 	var ribbon := Slab.new(Retro.HOT, Retro.CREAM, 16, 2) # red name ribbon, like the reference
+	_ribbon = ribbon
 	ribbon.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_name.autowrap_mode = TextServer.AUTOWRAP_OFF
 	ribbon.add_child(_name)
@@ -115,10 +117,11 @@ func _layout() -> void:
 		_portrait.size = Vector2(220, 220)
 		_portrait.position = Vector2(vp.x - 280, vp.y - bh - 250)
 	else:
-		_portrait.size = Vector2(330, 460)
-		_portrait.position = Vector2(vp.x - 380, vp.y - bh - 452)
+		var ph := clampf(vp.y - bh - 40.0, 200.0, 460.0)   # shrink to fit short windows, never off the top
+		_portrait.size = Vector2(ph * 330.0 / 460.0, ph)
+		_portrait.position = Vector2(vp.x - _portrait.size.x - 50, maxf(vp.y - bh - ph + 8.0, 0.0))
 	_portrait.queue_redraw()
-	_card.position = Vector2(vp.x - 356, 64)
+	_card.position = Vector2(vp.x - 356, 16 if vp.y < 700 else 64)
 
 
 func _fill_card() -> void:
@@ -138,7 +141,7 @@ func _fill_card() -> void:
 func _show(r: Dictionary) -> void:
 	Game.meet_speakers(str(r.text))
 	_portrait.person = person
-	_name.text = r.name
+	Retro.set_plate_text(_name, str(r.name))
 	_text.text = r.text
 	var cps: float = Settings.TEXT_SPEEDS[Settings.text_speed][1]   # text speed from Settings
 	if cps > 0.0 and r.text.length() > 0:

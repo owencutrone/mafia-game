@@ -249,7 +249,7 @@ func _say(who: String, text: String, label := "") -> void:
 	_slab.visible = true
 	_hint.visible = true
 	_ribbon.visible = who != "" or label != ""
-	_name.text = label if label != "" else _speaker_name(who)
+	Retro.set_plate_text(_name, label if label != "" else _speaker_name(who))
 	_text.text = text
 	_text.modulate = Retro.DIM if (who == "" and label == "") else Color.WHITE
 	for p: String in _portraits:
