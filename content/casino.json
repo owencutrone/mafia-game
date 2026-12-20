@@ -1,0 +1,72 @@
+{
+ "_note": "Casino text. owner and dealer lines by situation; overheard are ambient barks.",
+ "owner": {
+  "id": "vegas_vic",
+  "name": "Victor Salerno",
+  "look": "Silver hair, tuxedo jacket, pinky ring, golf tan.",
+  "greeting": {
+   "low": [
+    "Welcome. Keep your hands where I can see them. And your chips.",
+    "New face. Don't sit at the good table."
+   ],
+   "mid": [
+    "Back again. The house loves you. The house loves everyone.",
+    "Have a drink. On me. The house has a tab."
+   ],
+   "high": [
+    "Friend! Sit. The first hand's on me, the rest are on you.",
+    "You bring luck. Or trouble. Same thing in here."
+   ]
+  },
+  "big_win": [
+   "You won. Don't make a habit of it.",
+   "Beginner's luck. It always ends."
+  ],
+  "big_loss": [
+   "Tough night. The house thanks you.",
+   "Every loss is an investment. In the house."
+  ],
+  "caught_cheating": [
+   "You're done. Leave. Don't look back.",
+   "I've seen a lot of tricks. That was not one of them."
+  ],
+  "debt": [
+   "You owe the house. The house is patient. For now.",
+   "Pay by Friday. I'm a patient man until Friday."
+  ]
+ },
+ "dealer": {
+  "id": "dealer_nina",
+  "name": "Nina Castellano",
+  "look": "Black vest, bow tie, hair in a bun, poker face.",
+  "lines": [
+   "Place your bets.",
+   "Cards are cards. Luck is luck. Pay up.",
+   "No touching the cards. No touching the dealer.",
+   "Black. Red. House.",
+   "You're breathing loudly. It tells me things.",
+   "Dealer wins. Dealer always wins eventually.",
+   "Please stop talking to the chips."
+  ],
+  "win": [
+   "Winner. Don't smile. They watch.",
+   "Take it and go."
+  ],
+  "lose": [
+   "Not today.",
+   "Better luck next time. That's a figure of speech."
+  ]
+ },
+ "overheard": [
+  "I had a system. The system had me.",
+  "He bet his boat. His boat was a canoe.",
+  "Don't look at the pit boss. He knows when you do.",
+  "Three sevens! No, that's a cherry. Wait.",
+  "My wife thinks I'm at church.",
+  "Red! I said red! Why is it always black!",
+  "Is this seat taken? Is this seat lucky? Same thing.",
+  "The coffee here is free. Everything else costs.",
+  "I once won a car. I lost it in an hour.",
+  "The dealer winked at me. Or blinked."
+ ]
+}
