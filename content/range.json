@@ -1,0 +1,492 @@
+{
+ "arrive": [
+  {
+   "title": "SARGE'S RANGE",
+   "sub": "Open since 1974. Hearing protection sold separately."
+  },
+  {
+   "bg": "black",
+   "cast": [
+    "sarge",
+    "frankie"
+   ]
+  },
+  {
+   "say": "sarge",
+   "text": "WHAT? FRANKIE SANTORO. You owe me a ceiling fan."
+  },
+  {
+   "say": "frankie",
+   "text": "The fan had it coming, Sarge. I brought you a customer. Family."
+  },
+  {
+   "say": "sarge",
+   "text": "HE'S A DISHWASHER. I can see it from here. Pruney hands. Name?"
+  },
+  {
+   "ask": [
+    {
+     "text": "Rocco.",
+     "rel": {
+      "sarge": 1
+     },
+     "reply": [
+      {
+       "say": "sarge",
+       "text": "ROCCO. Good. Short enough to shout when you point it wrong."
+      }
+     ]
+    },
+    {
+     "text": "Dishes, apparently.",
+     "rel": {
+      "sarge": 2,
+      "frankie": 1
+     },
+     "reply": [
+      {
+       "say": "sarge",
+       "text": "DISHES! Hands that wash dishes don't shake. Don't tell me otherwise."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "say": "sarge",
+   "text": "Three rules. I say it, you say it back. One: muzzle down, always."
+  },
+  {
+   "say": "sarge",
+   "text": "Two: finger off the trigger until you've decided. Three: every gun is loaded, even the ones that aren't."
+  },
+  {
+   "say": "you",
+   "text": "Every gun is loaded."
+  },
+  {
+   "say": "sarge",
+   "text": "WHAT? LOUDER. ...Better."
+  },
+  {
+   "bg": "black",
+   "cast": [
+    "frankie",
+    "sarge"
+   ]
+  },
+  {
+   "say": "frankie",
+   "text": "Four. Family rule, from Sal himself: nobody shoots anywhere Nonna eats. Never at a wedding. God rest him."
+  },
+  {
+   "say": "sarge",
+   "text": "Here's the Hand-Me-Down. Loaner. Pulls left, jams when it's cold, and nobody has ever said a nice thing about it."
+  },
+  {
+   "say": "sarge",
+   "text": "It's perfect. If you can shoot THIS, you can shoot anything. Lane one. Walk to the yellow line."
+  }
+ ],
+ "stages": [
+  {
+   "kind": "paper",
+   "shots": 6,
+   "title": "Lane 1: First Shots",
+   "tip": "WASD: walk up to the yellow line. Mouse: aim. Click: fire. The ring shows where a shot can land. Standing still shrinks it.",
+   "before": [
+    {
+     "bg": "black",
+     "cast": [
+      "sarge"
+     ]
+    },
+    {
+     "say": "sarge",
+     "text": "Walk to the line. Stand still. Breathe out. Squeeze, don't yank. Six rounds."
+    },
+    {
+     "say": "sarge",
+     "text": "Moving makes you sloppy. The ring on your sights is how sloppy."
+    }
+   ],
+   "after": [
+    {
+     "bg": "black",
+     "cast": [
+      "sarge",
+      "frankie"
+     ]
+    },
+    {
+     "say": "sarge",
+     "text": "Not terrible. Terrible-adjacent."
+    },
+    {
+     "say": "frankie",
+     "text": "He's a natural. God rest his first target."
+    },
+    {
+     "say": "sarge",
+     "text": "HE HIT THE PAPER, FRANKIE. THAT'S ALL I SAID."
+    }
+   ]
+  },
+  {
+   "kind": "reload",
+   "shots": 12,
+   "title": "Lane 2: Reload and Jams",
+   "tip": "Twelve rounds, six to a magazine. R reloads. If it jams, R racks the slide. Cheap guns jam.",
+   "before": [
+    {
+     "bg": "black",
+     "cast": [
+      "sarge"
+     ]
+    },
+    {
+     "say": "sarge",
+     "text": "Real fights are not six shots. Empty gun, you reload. Takes a second. A second is a long time."
+    },
+    {
+     "say": "sarge",
+     "text": "And this one jams. When it does, press R, rack the slide, keep your head. Panic is what kills people at the range."
+    }
+   ],
+   "after": [
+    {
+     "bg": "black",
+     "cast": [
+      "sarge"
+     ]
+    },
+    {
+     "say": "sarge",
+     "text": "You jammed, you cleared it, you kept going. Every cheap gun jams. Expensive ones jam too, they just apologize."
+    },
+    {
+     "say": "sarge",
+     "text": "Remember how it felt. That's the whole lesson."
+    }
+   ]
+  },
+  {
+   "kind": "silhouette",
+   "shots": 8,
+   "title": "Lane 3: Hit Locations",
+   "tip": "Eight rounds at the men. Head: 10. Chest: 5. Arms and legs: 2. Where you hit decides how a fight ends.",
+   "before": [
+    {
+     "bg": "black",
+     "cast": [
+      "sarge"
+     ]
+    },
+    {
+     "say": "sarge",
+     "text": "Paper men. Head is small and ends it. Chest is big and forgiving."
+    },
+    {
+     "say": "sarge",
+     "text": "Arms and legs only make a man angry. In a real fight, don't be clever. Chest. Always the chest."
+    }
+   ],
+   "after": [
+    {
+     "bg": "black",
+     "cast": [
+      "sarge",
+      "frankie"
+     ]
+    },
+    {
+     "say": "sarge",
+     "text": "Chest, chest, head, arm, ceiling. WHO SHOOTS A CEILING?"
+    },
+    {
+     "say": "frankie",
+     "text": "It's a low ceiling, Sarge. God rest the ceiling."
+    }
+   ]
+  },
+  {
+   "kind": "cover",
+   "shots": 4,
+   "title": "Lane 4: Cover",
+   "tip": "A gunman pops up. When the red ! shows, hold S behind the grey block to duck. Stand up to shoot. Four pop-ups.",
+   "before": [
+    {
+     "bg": "black",
+     "cast": [
+      "sarge"
+     ]
+    },
+    {
+     "say": "sarge",
+     "text": "Cover isn't hiding. Cover is arguing from behind a wall. Stand next to the block and hold S to duck."
+    },
+    {
+     "say": "sarge",
+     "text": "When he aims, the red mark shows: duck. When he's done firing, stand and answer. Chest, remember."
+    }
+   ],
+   "after": [
+    {
+     "bg": "black",
+     "cast": [
+      "sarge",
+      "frankie"
+     ]
+    },
+    {
+     "say": "sarge",
+     "text": "You ducked. You stood. You aimed. That's the entire job. The rest is nerve."
+    },
+    {
+     "say": "frankie",
+     "text": "Nerve I can't teach. Sal tried. Ask Sal about the boat."
+    }
+   ]
+  }
+ ],
+ "mishap": [
+  {
+   "bg": "black",
+   "cast": [
+    "frankie",
+    "sarge"
+   ]
+  },
+  {
+   "say": "frankie",
+   "text": "Let me show the kid how it was in Naples. I had a Beretta. Third time I was shot, it was in a different country-"
+  },
+  {
+   "say": "sarge",
+   "text": "FRANKIE. MUZZLE. MUZZLE. MUZZLE!"
+  },
+  {
+   "sfx": "gunshot"
+  },
+  {
+   "wait": 0.6
+  },
+  {
+   "say": "",
+   "text": "Something heavy falls off the wall. It is a stuffed moose head. One antler is now a sad little stump."
+  },
+  {
+   "say": "sarge",
+   "text": "That's Lieutenant Antlers. Served two tours."
+  },
+  {
+   "say": "frankie",
+   "text": "He's fine. He was always at that angle."
+  },
+  {
+   "say": "you",
+   "text": "Rule one."
+  },
+  {
+   "say": "sarge",
+   "text": "RULE ONE. Frankie, you're buying the moose a new antler. And a funeral if he dies."
+  }
+ ],
+ "grades": [
+  [
+   {
+    "bg": "black",
+    "cast": [
+     "sarge"
+    ]
+   },
+   {
+    "say": "sarge",
+    "text": "Disaster. I've seen better aim from a cat on a stove."
+   },
+   {
+    "say": "sarge",
+    "text": "But you showed up, you didn't shoot me, and you cleared the jam. That counts. Barely."
+   }
+  ],
+  [
+   {
+    "bg": "black",
+    "cast": [
+     "sarge"
+    ]
+   },
+   {
+    "say": "sarge",
+    "text": "Fine. Honest-to-God fine. You won't embarrass the family."
+   },
+   {
+    "say": "sarge",
+    "text": "You'll miss. Everyone misses. Just don't miss near your friends."
+   }
+  ],
+  [
+   {
+    "bg": "black",
+    "cast": [
+     "sarge"
+    ]
+   },
+   {
+    "say": "sarge",
+    "text": "Sharp. Don't let it go to your head. Heads go to ears. Ears go to me, WHAT?"
+   },
+   {
+    "say": "sarge",
+    "text": "Sal's boy shoots straighter than Nicky did his first day. Don't tell Frankie I said that."
+   }
+  ]
+ ],
+ "lane_four": [
+  {
+   "bg": "black",
+   "cast": [
+    "sarge"
+   ]
+  },
+  {
+   "say": "sarge",
+   "text": "Lane four. Nobody's shot it since. Nicky's card is still on the wall."
+  },
+  {
+   "say": "",
+   "text": "A paper target, yellowed. Ninety-four, in a careful hand. 'N. Rossi. Best day.'"
+  },
+  {
+   "say": "sarge",
+   "text": "Came in the week he started with the family. Wanted to be good at one thing the whole job didn't need."
+  },
+  {
+   "ask": [
+    {
+     "text": "Take the card.",
+     "rel": {
+      "sarge": 2,
+      "frankie": 2
+     },
+     "reply": [
+      {
+       "say": "sarge",
+       "text": "Take it. He'd have wanted it to go somewhere. Not the wall."
+      }
+     ],
+     "fact": "nicky_card"
+    },
+    {
+     "text": "Leave it up.",
+     "rel": {
+      "sarge": 2
+     },
+     "reply": [
+      {
+       "say": "sarge",
+       "text": "Good. Somebody should know the lane is still his."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "frankie_talk": [
+  {
+   "bg": "black",
+   "cast": [
+    "frankie"
+   ]
+  },
+  {
+   "say": "frankie",
+   "text": "Kid. Sit. I need to tell you something and I need you not to tell Nonna."
+  },
+  {
+   "say": "frankie",
+   "text": "Every story I ever told you is made up. Naples, the three times, the boat. I've never shot a man. Not once."
+  },
+  {
+   "say": "frankie",
+   "text": "I stand in rooms where it happens so people think it's me. A man with a gun is just a man until he decides. So decide slowly."
+  },
+  {
+   "say": "frankie",
+   "text": "Your father doesn't carry for the same reason. Don't ask him. He'll say 'eat' and cry."
+  },
+  {
+   "ask": [
+    {
+     "text": "I'll decide slowly.",
+     "rel": {
+      "frankie": 4
+     },
+     "reply": [
+      {
+       "say": "frankie",
+       "text": "That's it. That's the whole family secret. God rest the other ones."
+      }
+     ]
+    },
+    {
+     "text": "I won't tell Nonna.",
+     "rel": {
+      "frankie": 3
+     },
+     "reply": [
+      {
+       "say": "frankie",
+       "text": "Good. She thinks we're at Mass. It's a church of noise."
+      }
+     ]
+    },
+    {
+     "text": "I always knew.",
+     "rel": {
+      "frankie": 5
+     },
+     "reply": [
+      {
+       "say": "frankie",
+       "text": "You knew? Everyone knew? ...Then why did you keep asking about Naples?"
+      },
+      {
+       "say": "you",
+       "text": "Because you're good at it."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "gift": [
+  {
+   "bg": "black",
+   "cast": [
+    "sarge",
+    "frankie"
+   ]
+  },
+  {
+   "say": "sarge",
+   "text": "The Hand-Me-Down. It's yours. A loan, until you get a better one."
+  },
+  {
+   "say": "sarge",
+   "text": "Harbor Arms sells a clean .38. Or your phone's Services app sets one up. Pulls true, hardly jams. This one is a promise to learn."
+  },
+  {
+   "say": "frankie",
+   "text": "Don't tell Sal I gave you a gun."
+  },
+  {
+   "say": "sarge",
+   "text": "He knows. He paid for the coffee."
+  },
+  {
+   "title": "THE HAND-ME-DOWN",
+   "sub": "Your first pistol. It pulls left and it jams. A Tidy .38 at Harbor Arms fixes both."
+  }
+ ]
+}

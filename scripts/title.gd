@@ -84,6 +84,11 @@ func _build_ui() -> void:
 		again.tooltip_text = "You finished a story. Start over with any family, with $300 put aside."
 		again.pressed.connect(_show_gangs)
 		_menu.add_child(again)
+	if Game.DEV_SKIP: # temporary testing aid
+		var skip_b := Retro.button("[TEST] Skip to business", 320)
+		skip_b.tooltip_text = "Testing only: start already in Part 2 (your own outfit)."
+		skip_b.pressed.connect(_start_dev)
+		_menu.add_child(skip_b)
 	var cont := Retro.button("Continue", 320)
 	cont.disabled = not Game.has_save()
 	cont.pressed.connect(_continue)
@@ -240,13 +245,23 @@ func _pick_ultimate(gang_id: String) -> void:
 
 
 func _start(id: String, ult := "") -> void:
-	await IntroCard.play(self)
 	Game.save_slot = Game.free_slot() # never write over a story you're still playing, unless all slots are full
 	Game.new_game(id, ult)
+	if Game.gang == "romano": # the opening is a real scene: harbor, the restaurant kitchen, who Rocco is and why tonight matters
+		await StoryScenes.play(self, "c1_dish_pit")
+		Game.facts.intro_seen = true
+	else:
+		await IntroCard.play(self)
 	if Game.location == "":
 		get_tree().change_scene_to_file("res://scenes/city.tscn")
 		return
 	get_tree().change_scene_to_file("res://scenes/interior.tscn")
+
+
+func _start_dev() -> void: # temporary: see Game.DEV_SKIP
+	Game.save_slot = Game.free_slot()
+	Game.dev_skip_to_business()
+	get_tree().change_scene_to_file("res://scenes/city.tscn")
 
 
 ## Shows a panel over the menu; the builder gets the column and a close callback.

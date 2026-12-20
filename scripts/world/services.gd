@@ -37,6 +37,7 @@ const OPTS := {
 		{"id": "torch", "name": "Torch the evidence", "desc": "Almost everything goes away. Fire has a mind of its own.", "cost": 900, "risk": "High", "cd": 6},
 	],
 	"dealer": [
+		{"id": "tidy", "name": "Tidy .38", "desc": "A real pistol. Replaces the Hand-Me-Down: straighter, rarely jams.", "cost": 220, "risk": "", "cd": 0},
 		{"id": "vest", "name": "Kevlar vest", "desc": "One more bullet survived in a heist.", "cost": 250, "risk": "", "cd": 0},
 		{"id": "sights", "name": "Tuned sights", "desc": "Your shots land truer.", "cost": 160, "risk": "", "cd": 0},
 		{"id": "suppressors", "name": "Suppressed pistols", "desc": "Heist gear: shots carry half as far.", "cost": 500, "risk": "", "cd": 0},
@@ -87,7 +88,13 @@ static func options(game: Node, sid: String) -> Array:
 		elif d.id == "vest" and Shops.heist_hp(game) > 3:
 			d.ok = false
 			d.why = "You already own one."
-		elif d.id == "sights" and Shops.aim_spread(game) < 1.0:
+		elif d.id == "tidy" and GunRange.upgraded(game):
+			d.ok = false
+			d.why = "You already own one."
+		elif d.id in ["vest", "sights", "tidy"] and not GunRange.has_gun(game):
+			d.ok = false
+			d.why = "Go see Frankie about a range first."
+		elif d.id == "sights" and "sights" in game.facts.get("shop", {}).get("owned", []):
 			d.ok = false
 			d.why = "You already own them."
 		elif d.id == "bail" and bool(s.bail):
@@ -121,7 +128,7 @@ static func use(game: Node, sid: String, oid: String, rng: RandomNumberGenerator
 	s.last[sid + "/" + oid] = game.day
 	if oid == "tune": # these three take their own payment
 		return Cars.tune(game)
-	if oid == "vest" or oid == "sights":
+	if oid == "vest" or oid == "sights" or oid == "tidy":
 		return Shops.buy(game, "arms", oid)
 	game._cash(-int(found.cost), "%s: %s" % [LIST[sid].name, found.name])
 	match oid:

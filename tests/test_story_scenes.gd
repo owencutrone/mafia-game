@@ -21,7 +21,7 @@ func _ready() -> void:
 	for id: String in StoryScenes.HOOKED:
 		check(id in StoryScenes.ORDER, "hooked id in ORDER: " + id)
 	Game.facts.card_shown = 1
-	check(StoryScenes.next() == "c1_dish_pit", "first scene is the dish pit: " + StoryScenes.next())
+	check(StoryScenes.next() == "", "the dish pit replays the kitchen talk, so nothing plays at story 0: " + StoryScenes.next())
 	for id: String in StoryScenes.ORDER:
 		for s: Dictionary in StoryScenes.shots(id):
 			if s.has("say"):
@@ -32,7 +32,7 @@ func _ready() -> void:
 		var f := func(): holder.ok = await StoryScenes.play(self, id)
 		f.call()
 		await _drive()
-		check(holder.get("ok", false), "plays: " + id)
+		check(holder.get("ok", false), "plays: " + id + " gun=" + str(Game.facts.get("first_gun")) + " seen=" + str(StoryScenes.seen(id)))
 		check(StoryScenes.seen(id), "marked seen: " + id)
 		var again: bool = await StoryScenes.play(self, id)
 		check(not again, "plays once: " + id)
@@ -58,18 +58,19 @@ func _ready() -> void:
 	Game.new_game("romano", "wheelman")
 	Game.facts.card_shown = 1
 	Game.facts.scenes_seen = {"story_c1_dish_pit": true}
-	check(StoryScenes.next() == "", "pier 9 waits for story step 1")
 	Game.story = 1
-	check(StoryScenes.next() == "c1_pier9_handoff", "story step 1 unlocks pier 9")
+	check(StoryScenes.next() == "", "pier 9 waits until you have met Sal (story step 2)")
+	Game.story = 2
+	check(StoryScenes.next() == "c1_pier9_handoff", "story step 2 unlocks pier 9")
 	print("PASS: story scenes" if ok else "FAILED")
 	get_tree().quit(0 if ok else 1)
 
 func _drive() -> void:
-	for i in 600:
+	for i in 3000:
 		await get_tree().process_frame
 		var cs: Cutscene = get_tree().get_first_node_in_group("cutscene")
 		if cs == null:
-			if i > 5: return
+			if i > 5 and not (StoryScenes.seen("c3_gun_range") and not Game.facts.get("first_gun", false)): return
 			continue
 		if cs._asking:
 			cs.pick(0)

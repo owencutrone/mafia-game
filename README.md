@@ -21,12 +21,16 @@ Press **H** in the game at any time to see the full list (`scripts/ui/help.gd`).
 
 Ranks climb slowly with respect: four earned ranks per gang, then the right-hand and boss seats. Crew arrive as you rank up.
 
+## Gun range (Chapter 3 side mission)
+After the Dooho sit-down, Uncle Frankie asks Rocco "you ever shot a gun?" and drives him to Sarge's range (`story_scenes.json` c3_gun_range, `content/range.json`, `scripts/world/gun_range.gd`, lanes in `scripts/ui/range_game.gd`). Four lanes teach aim, reload and jams, hit locations and cover. Rocco leaves with the Hand-Me-Down (spread x1.5, 9% jam); the Tidy .38 (Harbor Arms or the Services app) fixes it. No gun shop, heist or Sal's leave/stay offer before this scene.
+
 ## Systems (files under `scripts/world/`, rules only, no drawing)
 - `game.gd` (autoload Game): gangs, people, story, chapters, ranks, clock, fog of war, phone texts, newspaper, and save/load (3 slots plus a separate replay file).
 - `crew.gd`, `crew_life.gd`, `hiring.gd`: crew risk (shown only as risk words, with death capped at 40%), paydays, moods, skimming, and hiring with interviews and locked Ultimates.
 - `business.gd`, `biz_options.gd`, `production.gd`, `delivery.gd`: buying and selling goods, prices with named causes, storage, bills, the loan shark, production lines, and the delivery van. Every action has options with their own risks.
 - `turf.gd`, `rival_ai.gd`, `heat_case.gd`, `endgame.gd`: territory, rival gangs' moves, the detective's case against you, and the endings.
 - `shops.gd`, `property.gd`: six stores (deli gifts, tailor suits, barber, tattoo, gun shop, furniture) and phone-bought buildings that pay rent. `ShopPanel` (`scripts/ui/shop_panel.gd`) is the one list window for all of them, the car lot and the phone's Cars/Homes apps.
+- `inventory.gd` (+ `ui/inventory_panel.gd`, key I): guns and vests on you, in the car trunk (size from car stats), in the hideout stash, and on crewmen (lowers their job risk words). Traffic stops can seize trunk guns. Other systems hand out guns with `Inventory.add(game, "pistol")`.
 - `casino.gd`, `poker.gd`, `cars.gd`, `rites.gd`, `weather.gd`, `schedule.gd`, `chatter.gd`: the casino and poker, cars and the garage, apartment/funerals/police desk, weather, and a living cast.
 - `scripts/view/`: all drawing. `scripts/ui/`: HUD, panels, dialogue, phone. All writing lives in `content/*.json`.
 

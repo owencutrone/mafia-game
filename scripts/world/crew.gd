@@ -91,6 +91,7 @@ func job_skill(id: String, tags: Array = []) -> float:
 	var s: float = members[id]["skill"]
 	if u.has("tag"):
 		s += u["tag_skill"] if u["tag"] in tags else u.get("else_skill", 0.0)
+	s += Inventory.edge(members[id])  # guns and vests lower job risk
 	return clampf(s, 1.0, MAX_SKILL)
 
 ## Hire someone from STARTERS with their authored stats, or as a green grunt.

@@ -9,7 +9,7 @@ const ORDER := [
 	"c1_dish_pit", "c1_pier9_handoff", "c1_meet_nicky", "c1_vince_and_paulie", "c1_dom_envelope", "c1_last_run", "c1_alley",
 	"c2_napkin_map", "c2_ray_diner", "c2_rosa", "c2_pastel_bathhouse", "c2_mateo_border", "c2_sal_fight", "c2_nonna_night",
 	"c2_uncle_frankie", "c2_cousin_joey", "c2_cousin_angie",
-	"c3_donna_books", "c3_tony_risk", "c3_sitdown_dooho", "c3_sunday_dinner", "c3_offer", "c3_night_walk", "c3_leave_goodbye",
+	"c3_donna_books", "c3_tony_risk", "c3_sitdown_dooho", "c3_gun_range", "c3_sunday_dinner", "c3_offer", "c3_night_walk", "c3_leave_goodbye",
 	"c4_planning", "c4_ray_tip", "c4_gino_gear", "c4_briefing_watch", "c4_heist_crash", "c4_dawn_ending"]
 ## Scenes played by other hooks, not by the map check.
 const HOOKED := ["c4_briefing_watch"]
@@ -17,7 +17,7 @@ const HOOKED := ["c4_briefing_watch"]
 const IDS := {"Tony": "tony", "Vince": "vince", "Paulie": "paulie", "Gino": "gino", "Nicky": "nicky", "Sal": "sal", "Donna": "donna",
 	"Donna Santoro": "donna", "Father Dom": "dom", "Nonna Lucia": "lucia", "Detective Ray Walsh": "ray", "Rosa Santos": "rosa",
 	"Tal Pastel": "tal", "Dooho Kim": "dooho", "Mateo Hernandez": "mateo", "Rocco": "you", "Narrator": "",
-	"Uncle Frankie": "frankie", "Cousin Joey": "joey", "Cousin Angie": "angie"}
+	"Uncle Frankie": "frankie", "Sarge": "sarge", "Cousin Joey": "joey", "Cousin Angie": "angie"}
 const LABELS := {"frankie": "FRANKIE", "joey": "JOEY", "angie": "ANGIE"} # relatives without a portrait yet: name only
 
 
@@ -32,17 +32,34 @@ static func seen(id: String) -> bool:
 ## Turns a scene's beats into Cutscene shots.
 static func shots(id: String) -> Array:
 	var sc: Dictionary = scenes().get(id, {})
-	var out: Array = [{"bg": "city" if sc.get("place", "") == "street" else "black"}]
-	var cast: Array = []
-	for b: Dictionary in sc.get("beats", []):
+	var place: String = sc.get("place", "street")
+	var stage: Array = ["you"]
+	for p: String in sc.get("cast", []):
+		if (Game.PEOPLE.has(p) or Looks.CAST.has(p)) and not p in stage:
+			stage.append(p)
+	for b: Dictionary in sc.get("beats", []): # anyone who speaks is in the room
+		var w: String = IDS.get(b.speaker, "")
+		if w != "" and Game.PEOPLE.has(w) and not w in stage:
+			stage.append(w)
+	var beats: Array = sc.get("beats", [])
+	var wide: int = OPEN_WIDE.get(id, 0)
+	var out: Array = []
+	if wide > 0: # open on the harbor at dusk with the first narration, then cut inside
+		out.append({"place": "harbor", "tod": "dusk", "caption": caption_of(sc), "stage": []})
+		for b: Dictionary in beats.slice(0, wide):
+			out.append({"say": "", "text": b.text})
+		beats = beats.slice(wide)
+	out.append({"place": place if place in CutStage.PLACES else "street", "tod": tod_of(str(sc.get("time", ""))),
+		"caption": str(sc.get("location", "")) if wide > 0 else caption_of(sc), "stage": stage})
+	for b: Dictionary in beats:
 		var who: String = IDS.get(b.speaker, "")
-		if who != "" and who != "you" and Game.PEOPLE.has(who) and not who in cast:
-			cast.push_front(who)
-			cast = cast.slice(0, 2)
-			out.append({"cast": cast.duplicate()})
 		var line := {"say": who if (Game.PEOPLE.has(who) or who in ["", "you"]) else "", "text": b.text}
+		if who == "you":
+			line["name"] = "ROCCO"
 		if LABELS.has(who):
 			line["name"] = LABELS[who]
+		if who != "":
+			line["who"] = who
 		out.append(line)
 		if b.has("choices"):
 			var opts: Array = []
@@ -50,12 +67,47 @@ static func shots(id: String) -> Array:
 				var reply := {"say": line.say, "text": c.reply}
 				if line.has("name"):
 					reply["name"] = line.name
+				if line.has("who"):
+					reply["who"] = line.who
 				var o := {"text": c.text, "fact": "tone_%s_%s" % [id, c.get("tone", "")], "reply": [reply]}
 				if Game.PEOPLE.has(who):
 					o["rel"] = {who: 1}
 				opts.append(o)
 			out.append({"ask": opts})
 	return out
+
+
+## "Friday night, late" -> "night". Anything unclear follows the game clock.
+static func tod_of(t: String) -> String:
+	t = t.to_lower()
+	for k: String in ["night", "midnight", "late"]:
+		if t.contains(k):
+			return "night"
+	for k: String in ["dusk", "evening", "sunset", "dawn"]:
+		if t.contains(k):
+			return "dusk"
+	for k: String in ["morning", "afternoon", "noon", "day"]:
+		if t.contains(k):
+			return "day"
+	return ""
+
+
+## The establishing caption: the writer's own line, else a plain place name. "\n" splits it into a title and a smaller line.
+static func caption_of(sc: Dictionary) -> String:
+	var cap: String = str(sc.get("caption", ""))
+	if cap == "":
+		cap = str(PLACE_NAMES.get(sc.get("place", ""), ""))
+		if sc.get("time", "") != "":
+			cap += "\n" + str(sc.time)
+	elif sc.get("time", "") != "" and not str(sc.time).to_lower() in cap.to_lower():
+		cap += "\n" + str(sc.time)
+	return cap
+
+
+## Scenes that open on the wide harbor shot over their first N narrator beats (the opening of the game).
+const OPEN_WIDE := {"c1_dish_pit": 1}
+const PLACE_NAMES := {"lucia": "Nonna Lucia's, Little Harbor", "warehouse": "Pier 9", "street": "Little Harbor", "pizzeria": "Santoro's Pizza",
+	"church": "St. Anthony's", "diner": "The diner", "club": "Club Santos", "bathhouse": "The bathhouse", "karaoke": "Kim's karaoke bar"}
 
 
 ## Plays a scene once. Skipping still counts as seen. Finishing warms the cast a little.
@@ -65,6 +117,8 @@ static func play(parent: Node, id: String) -> bool:
 	Game.facts.get_or_add("scenes_seen", {})["story_" + id] = true
 	Game.facts["story_day"] = Game.day
 	var res: Dictionary = await Cutscene.play(parent, shots(id), {"hero": "Rocco", "quirk": ""})
+	if id == "c3_gun_range":
+		await GunRange.run(parent) # the lanes, Sarge, Frankie's talk, the gun (scripts/world/gun_range.gd)
 	if not res.skipped:
 		for p: String in scenes()[id].get("cast", []):
 			if Game.people.has(p):
@@ -85,11 +139,11 @@ static func ready(id: String) -> bool:
 	var f: Dictionary = Game.facts
 	var stayed: bool = f.get("hideout", "") == "warehouse"
 	match id:
-		"c1_dish_pit": return ch == 1
-		"c1_pier9_handoff": return ch == 1 and Game.story >= 1
-		"c1_meet_nicky": return ch == 1 and Game.story >= 2
-		"c1_vince_and_paulie": return ch == 1 and Game.story >= 4
-		"c1_dom_envelope": return ch == 1 and Game.story >= 6
+		"c1_dish_pit": return false # replays the kitchen talk the player just had; skipped for now (see design/first-hour-review.md)
+		"c1_pier9_handoff": return ch == 1 and Game.story >= 2 # after the player has actually met Sal
+		"c1_meet_nicky": return ch == 1 and Game.story >= 3
+		"c1_vince_and_paulie": return ch == 1 and Game.story >= 6 # when Paulie sends you to the pizzeria
+		"c1_dom_envelope": return ch == 1 and Game.story >= 7
 		"c1_last_run": return ch == 1 and Game.story >= 8
 		"c1_alley": return ch == 1 and Game.story >= 9
 		"c2_napkin_map": return ch >= 2
@@ -104,7 +158,8 @@ static func ready(id: String) -> bool:
 		"c3_donna_books": return ch >= 3
 		"c3_tony_risk": return ch >= 3 and _lesson(3, 0)
 		"c3_sitdown_dooho": return ch >= 3 and _lesson(3, 1)
-		"c3_sunday_dinner": return ch >= 3 and _lesson(3, 2)
+		"c3_gun_range": return ch >= 3 and seen("c3_sitdown_dooho") # before the offer, the heist and every gun
+		"c3_sunday_dinner": return ch >= 3 and _lesson(3, 2) and seen("c3_gun_range")
 		"c3_offer": return f.has("choice_ready") or ch >= 4
 		"c3_night_walk": return ch >= 4
 		"c4_planning": return ch == 4 or (ch >= 5 and stayed)
@@ -120,7 +175,7 @@ static func next() -> String:
 	if Game.gang != "romano" or Game.facts.get("card_shown", 0) < Game.chapter():
 		return ""
 	for id: String in ORDER:
-		if seen(id) or id in HOOKED:
+		if seen(id) or id in HOOKED or id == "c1_dish_pit":
 			continue
 		if not ready(id):
 			if id.begins_with("c4_") and Game.chapter() >= 5 and Game.facts.get("hideout", "") != "warehouse":

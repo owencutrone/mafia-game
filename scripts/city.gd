@@ -54,7 +54,7 @@ func _ready() -> void:
 	mm.waypoint_requested.connect(func(t: Vector2i): _set_waypoint(t))
 	hud.objective = func(): return Waypoint.city_lines(city, _nbrs(), view.tile_at(view.player_pos))
 	hud.arrows.provider = _arrow_targets
-	hud.hint.text = "Click a building to walk there.   Ctrl-click or right-click the minimap: set a waypoint.   WASD or right-drag to look around, mouse wheel to zoom.   F12 = screenshot."
+	hud.hint.text = "Click a building to walk there.   Ctrl-click or right-click the minimap: set a waypoint.   WASD drives, wheel zooms, H = help."
 	hud.menu_pressed.connect(func(): pause.open())
 	hud.phone_pressed.connect(func(): pause.open_phone())
 	dialogue = DialogueBox.new()
@@ -209,6 +209,13 @@ func _busy() -> bool:
 
 
 func _process(delta: float) -> void:
+	_still_t = _still_t + delta if _is_still() else 0.0
+	_poll_t -= delta
+	if _poll_t <= 0.0: # scenes that were held back while you drove fire once you have stopped
+		_poll_t = 0.3
+		_maybe_chapter_card()
+		_maybe_story()
+		_maybe_mourn()
 	view.label_alpha = clampf((1.0 - cam.zoom.x) * 2.5 + 0.25, 0.0, 1.0)
 	var ct: Vector2i = view.tile_at(cam.get_screen_center_position())
 	if ct.x >= 0 and ct.y >= 0 and ct.x < City.W and ct.y < City.BH * City.BLOCK:
@@ -333,13 +340,31 @@ func _wasd_drive() -> void:
 		path = [nxt]
 
 
+## Owen's rule: no cutscene ever interrupts movement. They wait until you have stopped (no route, no drive key, not about to enter a place).
+var _still_t := 0.0
+var _poll_t := 0.0
+
+
+func _is_still() -> bool:
+	if not path.is_empty() or arrive_action != "":
+		return false
+	for k in [KEY_W, KEY_A, KEY_S, KEY_D]:
+		if Input.is_physical_key_pressed(k):
+			return false
+	return true
+
+
+func can_interrupt() -> bool:
+	return _still_t >= 0.5 and not _busy()
+
+
 ## One title card the first time each chapter starts.
 var _card_busy := false
 var _cutscene := false # a ride or story scene is playing
 
 
 func _maybe_chapter_card() -> void:
-	if _card_busy or Game.facts.get("card_shown", 0) >= Game.chapter() or Game.chapter() < 1:
+	if _card_busy or Game.facts.get("card_shown", 0) >= Game.chapter() or Game.chapter() < 1 or not can_interrupt():
 		return
 	_card_busy = true
 	Game.facts["card_shown"] = Game.chapter()
@@ -350,7 +375,7 @@ func _maybe_chapter_card() -> void:
 
 ## Rocco's story scenes (content/story_scenes.json): the next due one plays on the map when nothing else is going on.
 func _maybe_story() -> void:
-	if _card_busy or _busy() or Game.location != "" or not path.is_empty() or not Game.facts.get("mourn", []).is_empty():
+	if _card_busy or not can_interrupt() or Game.location != "" or not Game.facts.get("mourn", []).is_empty():
 		return
 	var id := StoryScenes.next()
 	if id == "":
@@ -366,7 +391,7 @@ func _maybe_story() -> void:
 ## Someone died on a job: a quiet "in memory" scene the next time you're on the map and not mid-talk.
 func _maybe_mourn() -> void:
 	var list: Array = Game.facts.get("mourn", [])
-	if list.is_empty() or _card_busy or dialogue.visible or get_tree().get_first_node_in_group("cutscene") != null:
+	if list.is_empty() or _card_busy or not can_interrupt():
 		return
 	Game.facts.erase("mourn")
 	_card_busy = true

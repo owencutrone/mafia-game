@@ -763,6 +763,61 @@
    "caption": "MIDTOWN · SEOUL GARDEN",
    "staging": "Private room, wine bottle, Dooho."
   },
+  "c3_gun_range": {
+   "chapter": 3,
+   "place": "car",
+   "cast": [
+    "frankie",
+    "sarge"
+   ],
+   "location": "Frankie's hearse, then Sarge's Range",
+   "time": "Afternoon",
+   "caption": "THE RANGE",
+   "staging": "Frankie's hearse on the harbor road, driving with his knees. Then a concrete range with four lanes and a one-antlered moose.",
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Uncle Frankie's hearse smells of lilies and gasoline. He says it's for the room."
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "Hey, buddy. Quick question. You ever shot a gun?",
+     "choices": [
+      {
+       "text": "No. Never.",
+       "tone": "humble",
+       "reply": "Never! God rest the innocent. Then we fix it today."
+      },
+      {
+       "text": "Does a water pistol count?",
+       "tone": "joke",
+       "reply": "At the fair? Then you're ahead of your cousin Joey. Barely."
+      },
+      {
+       "text": "Why are you asking?",
+       "tone": "sharp",
+       "reply": "Because your father asked me. At Dooho's table you stared at a boot for ten minutes. I saw you."
+      }
+     ]
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "Sal can't ask you himself. Don't ask me why. Some things he says with an envelope."
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "Sarge runs the best range in the county. Worst coffee. Nicky went his first week. Ninety-four out of a hundred."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Nicky's name sits in the car like a third passenger. The hearse takes the exit."
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "Rule one in the car: never point at anyone. Rule two: Nonna thinks we're at Mass. It is a church. Of noise."
+    }
+   ]
+  },
   "c3_sunday_dinner": {
    "chapter": 3,
    "place": "lucia",
