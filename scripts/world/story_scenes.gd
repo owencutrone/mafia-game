@@ -41,9 +41,17 @@ static func shots(id: String) -> Array:
 		var w: String = IDS.get(b.speaker, "")
 		if w != "" and Game.PEOPLE.has(w) and not w in stage:
 			stage.append(w)
-	var out: Array = [{"place": place if place in CutStage.PLACES else "street", "tod": tod_of(str(sc.get("time", ""))), "caption": caption_of(sc),
-		"stage": stage}]
-	for b: Dictionary in sc.get("beats", []):
+	var beats: Array = sc.get("beats", [])
+	var wide: int = OPEN_WIDE.get(id, 0)
+	var out: Array = []
+	if wide > 0: # open on the harbor at dusk with the first narration, then cut inside
+		out.append({"place": "harbor", "tod": "dusk", "caption": caption_of(sc), "stage": []})
+		for b: Dictionary in beats.slice(0, wide):
+			out.append({"say": "", "text": b.text})
+		beats = beats.slice(wide)
+	out.append({"place": place if place in CutStage.PLACES else "street", "tod": tod_of(str(sc.get("time", ""))),
+		"caption": str(sc.get("location", "")) if wide > 0 else caption_of(sc), "stage": stage})
+	for b: Dictionary in beats:
 		var who: String = IDS.get(b.speaker, "")
 		var line := {"say": who if (Game.PEOPLE.has(who) or who in ["", "you"]) else "", "text": b.text}
 		if who == "you":
@@ -96,6 +104,8 @@ static func caption_of(sc: Dictionary) -> String:
 	return cap
 
 
+## Scenes that open on the wide harbor shot over their first N narrator beats (the opening of the game).
+const OPEN_WIDE := {"c1_dish_pit": 1}
 const PLACE_NAMES := {"lucia": "Nonna Lucia's, Little Harbor", "warehouse": "Pier 9", "street": "Little Harbor", "pizzeria": "Santoro's Pizza",
 	"church": "St. Anthony's", "diner": "The diner", "club": "Club Santos", "bathhouse": "The bathhouse", "karaoke": "Kim's karaoke bar"}
 

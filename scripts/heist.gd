@@ -446,6 +446,9 @@ func _player(delta: float) -> void:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if not result.is_empty() and ev.is_pressed() and not ev.is_echo() and (ev is InputEventKey or ev is InputEventMouseButton):
+		_leave_pressed = true # the heist is over: any click or key leaves the result screen
+		return
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_F:
 		toggle_drag()
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_E:
@@ -826,8 +829,14 @@ func _end(ok: bool, why: String) -> void:
 	var msg: String = HeistJob.finish(Game, result, rng) if job else Game.heist_done(result)
 	banner.modulate.a = 1.0
 	banner.text = (why + "\n" if why != "" else "") + msg
-	await get_tree().create_timer(4.0).timeout
+	banner.text += "\n\n(click or press a key to continue)"
+	await get_tree().create_timer(0.6).timeout # only so a stray click from the action doesn't skip the result
+	while not _leave_pressed:
+		await get_tree().process_frame
 	get_tree().change_scene_to_file("res://scenes/city.tscn")
+
+
+var _leave_pressed := false
 
 
 func _hud() -> void:

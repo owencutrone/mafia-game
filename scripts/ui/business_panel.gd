@@ -128,7 +128,7 @@ func _build() -> void:
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
 	var tabs := HFlowContainer.new()
 	col.add_child(tabs)
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["van", "Deliveries"], ["heat", "Heat & hideout"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["van", "Deliveries"], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
 		_btn(tabs, ("> " if tab == tid else "") + t[1], func(): tab = tid; msg = "", 180)
 	match tab:
@@ -328,6 +328,8 @@ func _build() -> void:
 				col.add_child(Retro.label("Your hires: " + ", ".join(Game.facts.hires.values().map(func(h): return h.name)), 15, Retro.DIM))
 		"heat":
 			HeatPanel.build(self, col, b, rng)
+		"empire":
+			EmpirePanel.build(self, col, b)
 		"turf", "report":
 			TurfPanel.build(self, col, b, tab, rng)
 	if msg != "":

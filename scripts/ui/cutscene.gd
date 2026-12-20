@@ -7,7 +7,7 @@ extends CanvasLayer
 ##   {"place": "lucia", "tod": "night", "caption": "Nonna Lucia's kitchen, Little Harbor", "stage": ["you","lucia","gino"]}
 ##        staged scene: painted room (see CutStage), full-body sprites that walk in, camera push, letterbox. "who" on a line names who is
 ##        speaking when "say" is empty (relatives without a Person entry); "tod" is day|dusk|night.
-##   {"title": "BIG", "sub": "small"}  {"fade": "out"|"in"}  {"wait": 1.0}  {"time": hours}  {"sfx": "name"}
+##   {"title": "BIG", "sub": "small"}  {"fade": "out"|"in"}  {"time": hours}  {"sfx": "name"}
 ## Placeholders in text: {to} (destination), {fare}, plus anything in the `vars` passed to play().
 ## Usage: var res: Dictionary = await Cutscene.play(self, shots, {"to": "Pier 9"})
 ## Result: {"skipped": bool, "hours": float (sum of "time" shots, even when skipped), "picks": [indexes]}.
@@ -242,15 +242,6 @@ func _shot(s: Dictionary) -> void:
 		await _say(str(s.say), _fmt(str(s.text)), str(s.get("name", "")))
 	if s.has("ask"):
 		await _ask(s.ask)
-	if s.has("wait"):
-		await _wait(float(s.wait))
-
-
-func _wait(t: float) -> void:
-	var left := t
-	while left > 0.0 and not _skipped:
-		await get_tree().process_frame
-		left -= get_process_delta_time()
 
 
 func _show_title(big: String, small: String) -> void:
@@ -458,6 +449,12 @@ func _draw_bg() -> void:
 
 # ---------- staged scenes ----------
 func _enter_place(s: Dictionary) -> void:
+	if _place != "": # a cut to a new location: dip through black
+		var dip := create_tween()
+		dip.tween_property(_fade, "color:a", 1.0, 0.35)
+		await dip.finished
+		_slab.visible = false
+		_ribbon.visible = false
 	_place = str(s.place)
 	_tod = str(s.get("tod", ""))
 	_bg = "stage"
@@ -480,8 +477,7 @@ func _enter_place(s: Dictionary) -> void:
 		tw.tween_interval(5.5)
 		tw.tween_property(cap, "modulate:a", 0.0, 1.2) # fades itself; never gates the text
 	var fin := create_tween()
-	fin.tween_property(_fade, "color:a", 0.0, 0.8) # in case a previous scene faded out
-	await _wait(1.6) # the establishing shot: the room, the caption, slow push-out
+	fin.tween_property(_fade, "color:a", 0.0, 0.8)
 
 
 func _slots(n: int) -> Array:
@@ -511,7 +507,7 @@ func _set_stage(ids: Array) -> void:
 			look = PixelPerson.look_extra(Color.from_hsv(fmod(id.hash() * 0.001, 1.0), 0.5, 0.6), Color("d9a273"))
 		var from_left: bool = tx < vp.x * 0.5
 		_actors[id] = {"x": -90.0 if from_left else vp.x + 90.0, "tx": tx, "row": i % 2, "phase": randf() * 6.0, "walking": true,
-			"face": 3 if from_left else 2, "look": look, "dim": _dim(look), "delay": 0.25 * i}
+			"face": 3 if from_left else 2, "look": look, "dim": _dim(look), "delay": 1.4 + 0.25 * i} # the room is empty for the first beat: an establishing shot, no timer on the text
 	for id: String in _actors.keys():
 		if not keep.has(id):
 			_actors[id].tx = -120.0 if _actors[id].x < vp.x * 0.5 else vp.x + 120.0

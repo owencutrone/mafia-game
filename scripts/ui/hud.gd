@@ -312,9 +312,13 @@ func show_payout(title: String, lines: Array) -> void:
 				Audio.cash()
 			else:
 				Audio.play_sfx("cash"))
-	tw.tween_interval(3.0)
-	tw.tween_property(_env, "modulate:a", 0.0, 0.6)
-	tw.tween_callback(func(): _env.visible = false)
+	tw.tween_interval(0.5)
+	tw.tween_callback(func():
+		await dismissed # the envelope stays until the player clicks or presses a key
+		var out := create_tween()
+		out.tween_property(_env, "modulate:a", 0.0, 0.4)
+		await out.finished
+		_env.visible = false)
 
 
 func refresh() -> void:
@@ -325,6 +329,8 @@ func refresh() -> void:
 	if _people_panel.visible:
 		_fill_people()
 
+
+signal dismissed
 
 var _news_q: Array = []
 var _news_busy := false
@@ -351,9 +357,12 @@ func _next_news() -> void:
 	tw.set_parallel(true)
 	tw.tween_property(_toast, "modulate:a", 1.0, 0.18)
 	tw.tween_property(_toast, "position:y", 120.0, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.chain().tween_interval(3.8)
-	tw.tween_property(_toast, "modulate:a", 0.0, 0.8)
+	tw.chain().tween_interval(0.5) # grace, so the click that caused the news doesn't dismiss it
 	tw.tween_callback(func():
+		await dismissed # news stays until the player clicks or presses a key
+		var out := create_tween()
+		out.tween_property(_toast, "modulate:a", 0.0, 0.4)
+		await out.finished
 		_toast.visible = false
 		_next_news())
 
@@ -407,6 +416,14 @@ func _fill_people() -> void:
 
 
 ## A little sun or moon in a brass ring that follows the hour.
+
+
+## Any click or key press dismisses what is waiting (news, job envelope). It never consumes the input.
+func _input(event: InputEvent) -> void:
+	if event.is_pressed() and not event.is_echo() and (event is InputEventKey or event is InputEventMouseButton):
+		dismissed.emit()
+
+
 class ClockIcon extends Control:
 	var night := 0.0
 
@@ -422,3 +439,4 @@ class ClockIcon extends Control:
 			for k in 8:
 				var a := k * TAU / 8.0
 				draw_line(c + Vector2(cos(a), sin(a)) * 7.0, c + Vector2(cos(a), sin(a)) * 10.0, Color("ffd24a"), 1.5)
+

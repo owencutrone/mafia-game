@@ -243,6 +243,20 @@ static func _outdoor(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, 
 		_r(ci, 0, h, vp.x, vp.y - h, Color("1c3a5a") if night else Color("4a7a9a"))
 		for i in 20:
 			_r(ci, fposmod(i * 131.0 + t * 12.0, vp.x), h + 20 * u + fposmod(i * 47.0, vp.y - h), 50 * u, 3 * u, Color(1, 1, 1, 0.2))
+		# a freighter with lit portholes, dock cranes, birds: the establishing shot of Little Harbor
+		var sx := vp.x * 0.52
+		_r(ci, sx, h - 60 * u, 360 * u, 60 * u, Color("2a2e3a"))
+		_r(ci, sx + 30 * u, h - 110 * u, 120 * u, 50 * u, Color("c9c2b0"))
+		_r(ci, sx + 70 * u, h - 140 * u, 20 * u, 30 * u, Color("c0392b"))
+		for i in 9:
+			_r(ci, sx + 20 * u + i * 36 * u, h - 40 * u, 8 * u, 8 * u, Color("ffd890") if night or tod == "dusk" else Color("8a9aa8"))
+		for k in 3:
+			var cx := vp.x * (0.08 + k * 0.17)
+			_r(ci, cx, h - 210 * u, 10 * u, 210 * u, Color("14100d"))
+			_r(ci, cx - 60 * u, h - 210 * u, 150 * u, 8 * u, Color("14100d"))
+			_r(ci, cx + 70 * u, h - 202 * u, 2 * u, 70 * u + sin(t * 0.8 + k) * 6 * u, Color("14100d"))
+		if not night:
+			birds(ci, vp, t)
 		_r(ci, 0, h + (vp.y - h) * 0.55, vp.x, 26 * u, Color("5a4a3a")) # pier planks
 		for i in 24:
 			_r(ci, i * 60 * u, h + (vp.y - h) * 0.55, 3 * u, 26 * u, Color("3a2a1a"))
