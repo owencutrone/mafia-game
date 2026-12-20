@@ -6,7 +6,8 @@ A single-player PC mafia game in Godot 4. Start as a nobody, run jobs for a fami
 Open `project.godot` in Godot 4 (4.3 or newer) and press F5.
 
 ## Play (first slice)
-- Title screen: New game, pick a family (Romano is ready; Kim and Hernandez stories are coming).
+- Title screen: New game starts the Romano opening as one hero, Nico Romano. Kim and Hernandez are rival gangs.
+- Dev flag `Game.MULTI_FAMILY` (scripts/world/game.gd, default false): set true to bring back the family choice and the Kim/Hernandez openings. The code is kept, only gated; tests for those families run only when it is on. Old saves still load.
 - Romano intro: you wash dishes at Nonna Lucia's. Click the floor to walk, click a person to talk. Walk out the door to reach the city.
 - City map: click a building to walk there and open its menu. WASD or right-drag scrolls, mouse wheel zooms.
 - People & Gangs (top right) shows who you know, how they feel, every gang's stance, and what happened.

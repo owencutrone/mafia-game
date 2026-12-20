@@ -36,8 +36,8 @@ func _initialize() -> void:
 				tiles.append(v[1])
 			for t in tiles:
 				check(t.x >= 0 and t.y >= 0 and t.x < 24 and t.y < 14, id + " tile in range")
-	# rank 2 hires first guys, rank 3 the rest, only for the right gang
-	for g in ["kim", "hernandez"]:
+	# rank 2 hires first guys, rank 3 the rest, only for the right gang (needs playable Kim/Hernandez)
+	for g in (["kim", "hernandez"] if game.MULTI_FAMILY else []):
 		game.new_game(g, "wheelman")
 		game.story = 12
 		game.crew = null

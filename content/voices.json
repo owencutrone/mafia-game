@@ -3,6 +3,7 @@
  "sal":{"sentences":"long, wandering, ends with a point","likes":["cousin","back in the day","eat"],"taboo":["phone","text","app"]},
  "tony":{"sentences":"short, dry, deadpan","likes":["fine","sure","kid"],"taboo":["feelings","sorry"]},
  "donna":{"sentences":"clipped, numbers first","likes":["total","owed","by Friday"],"taboo":["maybe","roughly"]},
+ "player":{"sentences":"quiet, watchful, says less than he thinks","likes":["right","understood","family"],"taboo":["never"]},
  "vince":{"sentences":"fast, rambling, apologetic","likes":["buddy","basically","plan"],"taboo":["no"]},
  "paulie":{"sentences":"grumbling, complains first","likes":["knee","in my day","kids"],"taboo":["fine"]},
  "lucia":{"sentences":"warm, bossy, food first","likes":["eat","good boy","my son"],"taboo":["drugs","gun"]},

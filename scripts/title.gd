@@ -63,7 +63,7 @@ func _build_ui() -> void:
 	spacer.custom_minimum_size = Vector2(0, 10)
 	_menu.add_child(spacer)
 	var new_b := Retro.button("New game", 320)
-	new_b.pressed.connect(_show_gangs)
+	new_b.pressed.connect(_show_gangs if Game.MULTI_FAMILY else _pick_ultimate.bind("romano"))
 	_menu.add_child(new_b)
 	var cont := Retro.button("Continue", 320)
 	cont.disabled = not Game.has_save()
@@ -150,6 +150,7 @@ func _show_gangs() -> void:
 ## Pick your one locked Ultimate (X-Factor) before the story starts.
 func _pick_ultimate(gang_id: String) -> void:
 	_gangs.visible = false
+	_menu.get_parent().get_parent().visible = false
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_gangs.get_parent().add_child(center)
@@ -183,7 +184,8 @@ func _pick_ultimate(gang_id: String) -> void:
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	back.pressed.connect(func():
 		center.queue_free()
-		_gangs.visible = true)
+		_gangs.visible = Game.MULTI_FAMILY
+		_menu.get_parent().get_parent().visible = not Game.MULTI_FAMILY)
 	col.add_child(back)
 
 

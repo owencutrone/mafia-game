@@ -30,6 +30,12 @@ const RANK_OF := {
 	"rosa": 5, "walter": 5, "tal": 5,
 }
 
+## DEV FLAG: false = one hero (Nico Romano) in the Romano family; Kim and Hernandez are rival NPC gangs.
+## true brings back the family choice on the title screen and the Kim/Hernandez openings (code is kept, just gated).
+const MULTI_FAMILY := false
+## The one named hero: look is Looks.CAST["player"], voice is voices.json "player".
+const HERO := {"id": "player", "name": "Nico Romano", "short": "Nico"}
+
 ## The 7 gangs. playable ones (Romano, Kim, Hernandez) appear at New Game; ready = intro is built.
 ## The rest live in the world as rivals and side characters (Ocampo is never playable).
 ## rel = how this gang starts out feeling about a Romano recruit (rival -30, ally +20).
@@ -333,8 +339,8 @@ func ultimate_info(id: String) -> Dictionary:
 	return {"id": id, "name": id.capitalize(), "desc": ""}
 
 
-func new_game(start_gang := "romano", ult := "") -> void:
-	gang = start_gang
+func new_game(start_gang := "romano", ult := "", keep_gang := false) -> void:
+	gang = start_gang if (MULTI_FAMILY or keep_gang) else "romano" # saves keep their family
 	ultimate = ult
 	crew = null
 	vehicle = ""
@@ -1590,7 +1596,7 @@ func load_game() -> bool:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	if typeof(d) != TYPE_DICTIONARY:
 		return false
-	new_game(d.get("gang", "romano"), d.get("ultimate", ""))
+	new_game(d.get("gang", "romano"), d.get("ultimate", ""), true)
 	vehicle = d.get("vehicle", "")
 	owns_gang = d.get("owns_gang", false)
 	if not d.get("crew", {}).is_empty():
