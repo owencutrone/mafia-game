@@ -5,6 +5,12 @@ extends RefCounted
 static func _man(p) -> String:
 	return p._man()
 
+## Take an ending: the farewell scene plays (skippable), then the report shows THE END screen.
+static func _end_it(p, b: Dictionary, pp: String) -> void:
+	p.msg = Endgame.take(b, Game, pp)
+	if b.get("ending", "") == pp:
+		await Rides.play_moment(Game, Game.get_tree().current_scene, "ending", pp)
+
 static func build(p, col: VBoxContainer, b: Dictionary, tab: String, rng: RandomNumberGenerator) -> void:
 	if tab == "report":
 		if b.has("ending") and not b.get("ending_seen", false):
@@ -28,7 +34,7 @@ static func build(p, col: VBoxContainer, b: Dictionary, tab: String, rng: Random
 			col.add_child(Retro.label(line, 15, Retro.EDGE))
 		for path in Endgame.available(b, Game):
 			var pp: String = path
-			p._btn(col, "End it: %s" % Endgame.PATHS[pp].title, func(): p.msg = Endgame.take(b, Game, pp), 400, Endgame.PATHS[pp].need)
+			p._btn(col, "End it: %s" % Endgame.PATHS[pp].title, func(): _end_it(p, b, pp), 400, Endgame.PATHS[pp].need)
 		for line in Turf.report(b, Game):
 			col.add_child(Retro.label(line, 15, Retro.EDGE if line.begins_with("WEEK") else Retro.DIM))
 		return
