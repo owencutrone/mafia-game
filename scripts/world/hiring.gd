@@ -120,10 +120,46 @@ static func hire(game: Node, id: String) -> String:
 	game.crew.hire(id, float(c.skill), float(c.nerve), 40 + int(c.charm) * 4, c.ult)
 	if not game.facts.has("hires"):
 		game.facts.hires = {}
-	game.facts.hires[id] = {"name": c.name, "suit": c.suit, "skin": c.skin, "secret": c.get("secret", "")}
+	game.facts.hires[id] = {"name": c.name, "suit": c.suit, "skin": c.skin, "secret": c.get("secret", ""), "day": game.day}
 	var said: Array = asked(game, id)
 	if not said.is_empty():
 		game.remember("Hired %s. Told you: \"%s\"" % [c.name, c.a[said[-1]]])
 	else:
 		game.remember("Hired %s without asking much." % c.name)
 	return "%s is yours. Turns out: %s." % [c.name, Crew.ULTIMATES[c.ult].name if Crew.ULTIMATES.has(c.ult) else c.ult]
+
+
+## First week on the job: what each new hire does at the hideout, by type. One line per morning.
+const FIRST_WEEK := {
+	"Safe Pro": ["%s was there before you, coffee made, keys counted.", "%s reorganized the stock by weight. Nobody asked.", "%s asked what time lunch is. Then took exactly that long."],
+	"Lovable Screwup": ["%s locked himself out of the hideout. From the inside.", "%s brought donuts for everybody. Ate most of them on the way.", "%s gave the trailer a name. It's Linda now."],
+	"Old Hand": ["%s fixed the door that sticks. Then told a story about 1962.", "%s showed the others how to tie a proper knot. For boxes. Probably.", "%s fell asleep in the chair. Woke up at the first footstep."],
+	"Loose Cannon": ["%s got into a shouting match with the mailman.", "%s did push-ups on the roof. For an hour. Shirtless.", "%s asked when we're hitting somebody. Twice."],
+	"Wildcard": ["%s was on the payphone outside for a long time. Very quiet.", "%s knew a guy at the market. Got us a discount nobody can explain.", "%s disappeared for three hours. Came back with sandwiches."],
+	"Eager Kid": ["%s swept the whole place. Then swept it again.", "%s asked you eleven questions before ten a.m.", "%s wrote down everything you said in a little notebook."],
+}
+
+static func morning(game: Node) -> String:
+	var out := []
+	for id in game.facts.get("hires", {}):
+		var h: Dictionary = game.facts.hires[id]
+		var since: int = game.day - int(h.get("day", game.day))
+		if since < 1 or since > 7 or game.crew == null or not game.crew.members.has(id) or not game.crew.members[id].alive:
+			continue
+		var ls: Array = FIRST_WEEK.get(get_c(id).get("type", ""), [])
+		if not ls.is_empty():
+			out.append(ls[(since + id.length()) % ls.size()] % h.name.get_slice(" ", 0))
+	return "\n".join(out)
+
+
+## For the apartment menu: one line about each person you hired.
+static func roster(game: Node) -> Array:
+	var out := []
+	for id in game.facts.get("hires", {}):
+		if game.crew == null or not game.crew.members.has(id):
+			continue
+		var m: Dictionary = game.crew.members[id]
+		var c := get_c(id)
+		var st := "dead" if not m.alive else ("hurt" if int(m.hurt_until_day) >= game.day else "around")
+		out.append("%s (%s): %s" % [game.facts.hires[id].name, c.get("type", ""), st])
+	return out

@@ -334,6 +334,8 @@ func _open_place(pid: String) -> void:
 			Game.location = room_id
 			get_tree().change_scene_to_file(INTERIOR_SCENE))
 		col.add_child(b)
+	if pid == "home" and not Hiring.roster(Game).is_empty():
+		col.add_child(Retro.label("Your people:\n" + "\n".join(Hiring.roster(Game)), 15, Retro.DIM))
 	if pid == "home" and Game.facts.has("biz"):
 		var bb := Retro.button("Run the business", 280)
 		bb.pressed.connect(func():
