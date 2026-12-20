@@ -9,7 +9,9 @@ signal news(text: String) # something happened that the player should hear about
 signal text_received # a text was queued in pending_texts: the phone UI shows it
 signal text_replied(id: String, key: String) # the player picked a reply option
 
-const SAVE_PATH := "user://save.json"
+const SAVE_PATH := "user://save.json" ## slot 1; slots 2 and 3 are save_2.json, save_3.json
+const SLOTS := 3
+var save_slot := 1
 const META_PATH := "user://made_man_meta.json" ## outlives saves: which families you finished
 ## Rank ladder. Index 0-3 are earned with respect; 4 (right hand) and 5 (boss) are seats, not promotions.
 ## Names follow each gang's culture. Gangs not listed use "default".
@@ -1578,7 +1580,7 @@ func save_game() -> bool:
 	var data := {"gang": gang, "vehicle": vehicle, "owns_gang": owns_gang, "ultimate": ultimate, "crew": crew.to_dict() if crew != null else {}, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
 		"facts": facts, "people": people, "reps": reps, "memories": memories,
 		"tile": [player_tile.x, player_tile.y], "location": location, "call": pending_call}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(slot_path(save_slot), FileAccess.WRITE)
 	if f == null:
 		return false
 	f.store_string(JSON.stringify(data))
@@ -1603,14 +1605,68 @@ func record_finish(ending_title: String) -> void:
 		f.store_string(JSON.stringify({"finished": done}))
 
 
+func slot_path(n: int) -> String:
+	return SAVE_PATH if n <= 1 else "user://save_%d.json" % n
+
+
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	for n in range(1, SLOTS + 1):
+		if FileAccess.file_exists(slot_path(n)):
+			return true
+	return false
 
 
-func load_game() -> bool:
-	if not has_save():
+## The slot saved most recently (0 if none).
+func latest_slot() -> int:
+	var best := 0
+	var t := -1
+	for n in range(1, SLOTS + 1):
+		if FileAccess.file_exists(slot_path(n)):
+			var m: int = FileAccess.get_modified_time(slot_path(n))
+			if m > t:
+				t = m
+				best = n
+	return best
+
+
+## Where a new game goes: the first empty slot, else the one played least recently.
+func free_slot() -> int:
+	var oldest := 1
+	var t := -1
+	for n in range(1, SLOTS + 1):
+		if not FileAccess.file_exists(slot_path(n)):
+			return n
+		var m: int = FileAccess.get_modified_time(slot_path(n))
+		if t < 0 or m < t:
+			t = m
+			oldest = n
+	return oldest
+
+
+## One line for the load menu, "" for an empty slot.
+func slot_info(n: int) -> String:
+	if not FileAccess.file_exists(slot_path(n)):
+		return ""
+	var d = JSON.parse_string(FileAccess.get_file_as_string(slot_path(n)))
+	if typeof(d) != TYPE_DICTIONARY:
+		return "Damaged save"
+	var g: String = d.get("gang", "romano")
+	var ch: int = int(d.get("facts", {}).get("chapter", 1))
+	return "%s  ·  Day %d  ·  Chapter %d  ·  $%d" % [FACTIONS.get(g, {}).get("name", g), int(d.get("day", 1)), ch, int(d.get("money", 0))]
+
+
+func delete_slot(n: int) -> void:
+	if FileAccess.file_exists(slot_path(n)):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(slot_path(n)))
+
+
+func load_game(slot := 0) -> bool:
+	if slot <= 0:
+		slot = save_slot if FileAccess.file_exists(slot_path(save_slot)) else latest_slot()
+	if slot <= 0 or not FileAccess.file_exists(slot_path(slot)):
 		return false
-	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	save_slot = slot
+	var d = JSON.parse_string(FileAccess.get_file_as_string(slot_path(slot)))
 	if typeof(d) != TYPE_DICTIONARY:
 		return false
 	new_game(d.get("gang", "romano"), d.get("ultimate", ""))

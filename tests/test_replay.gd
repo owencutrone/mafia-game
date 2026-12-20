@@ -27,6 +27,17 @@ func _ready() -> void:
 		if (n as Button).text == "Play another family":
 			found = true
 	check(found, "title button")
+	for n in range(1, Game.SLOTS + 1):
+		Game.delete_slot(n)
+	Game.save_slot = 2
+	Game.save_game()
+	check(Game.latest_slot() == 2 and Game.free_slot() == 1 and Game.slot_info(2).contains("Kim"), "slots: " + Game.slot_info(2))
+	Game.money = 1
+	check(Game.load_game(2) and Game.money == 320, "load slot 2")
+	t.call("_overlay", Callable(t, "_credits_panel"))
+	t.call("_overlay", Callable(t, "_slots_panel"))
+	await get_tree().process_frame
+	Game.delete_slot(2)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Game.META_PATH))
 	print("REPLAY TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()
