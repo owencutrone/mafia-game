@@ -590,7 +590,7 @@ func _draw_actors() -> void:
 	for c in crew:
 		if c.state != "saved":
 			items.append([c.pos.y, c, c.look])
-	items.append([player.pos.y, player, {"suit": Pal.PLAYER, "skin": Color("e8c09a"), "hat": false, "hair": Color("2a1a10"), "long": false, "tie": Pal.RED}])
+	items.append([player.pos.y, player, PixelPerson.look_for("player")])
 	items.sort_custom(func(a, b): return a[0] < b[0])
 	for it in items:
 		var e: Dictionary = it[1]
