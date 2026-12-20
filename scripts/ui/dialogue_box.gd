@@ -20,12 +20,14 @@ var _card_role := Retro.label("", 15, Retro.DIM)
 var _card_gang := Retro.label("", 15)
 var _card_feel := Retro.label("", 15)
 var _phone := false
+var _babble := Babble.new()
 var _scroll := ScrollContainer.new()   # the bar never grows past the screen: long talk scrolls
 var _col: VBoxContainer
 
 
 func _ready() -> void:
 	layer = 15
+	add_child(_babble)
 	visible = false
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -86,6 +88,7 @@ func open(id: String, phone := false) -> void:
 
 func close() -> void:
 	visible = false
+	_babble.stop()
 	person = ""
 	Audio.ui_close()
 	closed.emit()
@@ -141,6 +144,7 @@ func _show(r: Dictionary) -> void:
 		create_tween().tween_property(_text, "visible_ratio", 1.0, r.text.length() / cps)
 	else:
 		_text.visible_ratio = 1.0
+	_babble.speak(person, str(r.text), cps)
 	_fill_card()
 	for c in _options.get_children():
 		c.queue_free()
