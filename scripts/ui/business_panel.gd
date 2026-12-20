@@ -160,6 +160,9 @@ func _build() -> void:
 			if i < Business.STORAGE.size():
 				var nx: Dictionary = Business.STORAGE[i]
 				_btn(col, "Move to a %s: $%d (%d boxes, rent $%d/week)" % [nx.name.to_lower(), int(nx.price), int(nx.cap), int(nx.rent)], func(): msg = Business.upgrade(b, Game), 700)
+			var sl: int = int(b.get("security", 0))
+			if sl < Business.SECURITY.size() - 1:
+				_btn(col, "Security: %s $%d (now: %s)" % [Business.SECURITY[sl + 1][0], int(Business.SECURITY[sl + 1][1]), Business.SECURITY[sl][0]], func(): msg = Business.security_upgrade(b, Game), 700, "Cuts break-ins and raids by 25% a step.")
 			var top := ""
 			for g in Business.GOODS:
 				if Business.stock_of(b, g) > 0:
@@ -195,6 +198,14 @@ func _build() -> void:
 			for l in b.ledger:
 				col.add_child(Retro.label("  Last week: %s  $%d" % [l[0], int(l[1])], 14, Retro.DIM))
 		"van":
+			if b.has("contract"):
+				var ct: Dictionary = b.contract
+				col.add_child(Retro.label("CONTRACT: %s wants %d %s for about $%d. %d days left." % [ct.buyer, int(ct.qty), Business.GOODS[ct.good].name, Contracts.base_value(ct), int(ct.days)], 16, Retro.HOT))
+				var cr := HFlowContainer.new()
+				col.add_child(cr)
+				for mk in Contracts.METHODS:
+					var mm: String = mk
+					_btn(cr, "%s (risk %s)" % [Contracts.METHODS[mk].name, Contracts.risk(Game, mm, _man())], func(): msg = Contracts.fulfil(b, Game, mm, _man(), rng), 380, Contracts.METHODS[mk].blurb)
 			if not b.get("has_van", false):
 				_btn(col, "Buy a delivery van ($%d)" % Delivery.VAN_PRICE, func(): msg = Delivery.buy_van(b, Game), 400)
 			elif b.has("van"):
@@ -227,6 +238,7 @@ func _build() -> void:
 				var pd: Dictionary = Production.PRODUCTS[l.product]
 				var who := ", ".join(l.workers.map(func(w): return Game._short(w))) if not l.workers.is_empty() else "nobody (it barely moves)"
 				col.add_child(Retro.label("%s: %s, %d%%  ·  Working: %s  ·  Care %d%%" % [pd.name, pd.stages[int(l.stage)], roundi(float(l.progress) * 100.0), who, roundi(float(l.care) * 100.0)], 16))
+				col.add_child(Retro.label("Supplies %d%%  ·  %s" % [roundi(float(l.get("supplies", 1.0)) * 100.0), Production.EQUIP_NAMES[int(l.get("equip", 0))]], 15, Retro.HOT if float(l.get("supplies", 1.0)) < 0.25 else Retro.DIM))
 				var row := HFlowContainer.new()
 				col.add_child(row)
 				var li: int = i
@@ -240,6 +252,14 @@ func _build() -> void:
 				_btn(row, "Take one off", func(): msg = Production.unassign(b, li), 160)
 				_btn(row, "Lend a hand (1 hour)", func(): msg = Production.tend(b, Game, li), 220)
 				_btn(row, "Harvest", func(): msg = Production.harvest(b, Game, li, rng), 130)
+				var rs := HFlowContainer.new()
+				col.add_child(rs)
+				var scost := Production.supply_cost(l)
+				_btn(rs, "Buy supplies $%d" % scost, func(): msg = Production.resupply(b, Game, li, "buy", "", rng), 200, "Safe and instant.")
+				_btn(rs, "Steal a truck (risk %s)" % Contracts.risk(Game, "convoy", _man()).replace("Low", "Low").to_lower(), func(): msg = Production.resupply(b, Game, li, "steal", _man(), rng), 260, "Free supplies. A man goes out; he can get hurt or caught, and heat rises.")
+				_btn(rs, "Take it on credit", func(): msg = Production.resupply(b, Game, li, "credit", "", rng), 190, "Nothing now. Marco wants 30% more next week.")
+				if int(l.get("equip", 0)) < Production.MAX_EQUIP:
+					_btn(rs, "%s $%d" % [Production.EQUIP_NAMES[int(l.get("equip", 0)) + 1], Production.equip_cost(l)], func(): msg = Production.equip(b, Game, li), 260, "Faster production and bigger yield.")
 			for pk in Production.PRODUCTS:
 				var pp: String = pk
 				var pd2: Dictionary = Production.PRODUCTS[pk]
