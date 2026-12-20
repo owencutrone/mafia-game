@@ -256,6 +256,38 @@ func _side_reply(_id: String, key: String) -> void:
 		changed.emit()
 
 
+# ---------- territory overlay feed (T on the map; scripts/world/territory.gd reads these) ----------
+## Part 2: control comes from Turf (biz.turf), heat from the business, disputes from gangs that hate you.
+func sync_territory() -> void:
+	if not facts.has("biz"):
+		return
+	var b: Dictionary = facts.biz
+	var t: Dictionary = Turf.state(b)
+	var terr := {}
+	for k in t.districts:
+		var d: Dictionary = t.districts[k]
+		var ctl := {}
+		if str(d.owner) != "":
+			ctl[str(d.owner)] = clampi(int(d.hold), 0, 100)
+		terr[k] = {"control": ctl, "heat": clampi(roundi(float(b.get("heat", 0.0)) * (1.5 if d.owner == "you" else 0.5)), 0, 100)}
+	facts.territory = terr
+	var disputes := []
+	for g in FACTIONS:
+		var f := Turf.feeling(b, g)
+		if g == gang or f > -40:
+			continue
+		var where := ""
+		for k in t.districts:
+			if t.districts[k].owner == g:
+				where = k
+				break
+		if where == "":
+			continue
+		var stage := 2 if f <= -75 else (1 if f <= -55 else 0)
+		disputes.append({"a": "you", "b": g, "district": where, "stage": stage, "cause": "%s don't like you moving in." % FACTIONS[g].name})
+	facts.disputes = disputes
+
+
 func ultimate_info(id: String) -> Dictionary:
 	for u in content.get("ultimates", []):
 		if u.id == id:

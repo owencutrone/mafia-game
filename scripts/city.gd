@@ -28,6 +28,8 @@ func _ready() -> void:
 	territory = TerritoryOverlay.new()
 	view.add_child(territory)
 	territory.setup(city)
+	Game.sync_territory()
+	territory.refresh()
 	view.street_people = City.STREET_PEOPLE
 	view.player_pos = view.tile_center(Game.player_tile)
 	cam = load("res://scripts/view/camera_controller.gd").new()

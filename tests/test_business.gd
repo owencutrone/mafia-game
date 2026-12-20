@@ -59,5 +59,7 @@ func _ready() -> void:
 		panel._build()
 		await get_tree().process_frame
 	check(panel.visible and panel.get_child_count() > 0, "business panel builds every tab")
+	Game.sync_territory()
+	check(Game.facts.has("territory") and Game.facts.territory.size() == City.DISTRICTS.size(), "territory feed")
 	print("BUSINESS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()

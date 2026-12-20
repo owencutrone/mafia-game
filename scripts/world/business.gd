@@ -188,6 +188,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		var settled := BizOptions.settle_week(b, game, rng)
 		if settled != "":
 			msg += "\n" + settled
+	game.sync_territory()
 	if BizOptions.raid_warning(b):
 		msg += "\nWord from a friendly cop: a raid is coming. Move the stock, pay the captain, or let it ride."
 	return msg
