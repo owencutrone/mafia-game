@@ -5,11 +5,11 @@ extends RefCounted
 
 const TEXT := Color("f4efe6")
 const DIM := Color("b9b4aa")
-const GOLD := Color("d9b15f") # brass
+const GOLD := Color("e9c46a") # brass
 const ACCENT := Color("c4473a") # blood red
 const GLASS := Color(0.07, 0.09, 0.12, 0.72)
-const SERIF := "res://assets/fonts/Cinzel.ttf"
-const SANS := "res://assets/fonts/Exo2.ttf"
+const SERIF := "res://assets/fonts/Oswald.ttf"
+const SANS := "res://assets/fonts/Inter.ttf"
 
 
 static func font(path: String, weight := 0) -> Font:

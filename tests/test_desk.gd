@@ -24,6 +24,11 @@ func _run() -> void:
 	d.open()
 	for i in 3: await get_tree().process_frame
 	if not d.visible or d._body.get_child_count() < 4: return _fail("desk empty")
+	Game.send_text("lucia", "Dinner at two.")
+	d._tab = "phone"
+	d.open()
+	for i in 3: await get_tree().process_frame
+	if Game.text_log.is_empty() or d._body.get_child_count() < 3: return _fail("phone tab empty")
 	d.close()
 	var n := Newspaper.new()
 	add_child(n)

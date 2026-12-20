@@ -33,7 +33,11 @@ func _ready() -> void:
 	add_child(root)
 
 	var bar := PanelContainer.new()
-	bar.add_theme_stylebox_override("panel", Retro.box(Retro.BG, Retro.EDGE, 0, 10))
+	var bar_box := Retro.box(Color(0.05, 0.04, 0.03, 0.78), Retro.EDGE, 0, 10)
+	bar_box.border_width_top = 0
+	bar_box.border_width_bottom = 2
+	bar_box.shadow_offset = Vector2(0, 3)
+	bar.add_theme_stylebox_override("panel", bar_box)
 	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	root.add_child(bar)
 	var row := HBoxContainer.new()
@@ -43,7 +47,8 @@ func _ready() -> void:
 	for l in [_cash_lbl, _clock_lbl, _day_lbl, _rank_lbl, _extra_lbl]:
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	row.add_child(_plate(_clock_box()))
-	row.add_child(_plate(_cash_lbl, Color("3b2a12")))
+	_cash_lbl.add_theme_color_override("font_color", Color("7bd88f")) # money green, GTA style
+	row.add_child(_plate(_cash_lbl, Color("12261a")))
 	row.add_child(_plate(_rank_box()))
 	_extra_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_extra_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -130,6 +135,7 @@ func _plate(content: Control, bg := Color("2a1a10")) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", Retro.box(bg, Color("8a6a3a"), 4, 6))
 	(p.get_theme_stylebox("panel") as StyleBoxFlat).shadow_size = 0
+	(p.get_theme_stylebox("panel") as StyleBoxFlat).border_width_top = 1
 	p.add_child(content)
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return p
