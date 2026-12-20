@@ -18,6 +18,18 @@ var biz: BusinessPanel
 var _tip: Label
 var phone: Phone
 var _bark_t := 12.0
+var _radio_t := 35.0
+const RADIO := [
+	"Radio: \"...and that was Sinatra. Next, a man who sounds like he owes someone money.\"",
+	"Radio: \"Traffic on the Cedar Flats road: a goat. Just a goat. Nobody knows why.\"",
+	"Radio: \"Mulberry Deli reports a sandwich shortage. Sources say it is a lie. They have sandwiches.\"",
+	"Radio: \"Weather: sunny with a chance of nobody asking where you were last night.\"",
+	"Radio: \"This hour is brought to you by Gino's Pizzeria. Gino says hello. Gino says pay him.\"",
+	"Radio: \"A reminder from the city: it is illegal to do whatever you are doing. Drive safe.\"",
+	"Radio: \"Local man swears he saw a cop. Local cop swears he saw nothing. Love this town.\"",
+	"Radio: \"Ladies and gentlemen, the Golden Horseshoe: where the house wins and the coffee is free.\"",
+	"Radio: \"Next up, a song your uncle will pretend he does not know the words to.\"",
+]
 var territory: TerritoryOverlay
 var waypoints: WaypointLayer
 var _nb := {}
@@ -225,6 +237,11 @@ func _process(delta: float) -> void:
 	if _bark_t <= 0.0 and not _busy():
 		_bark_t = randf_range(18.0, 30.0)
 		_street_bark()
+	if Game.vehicle != "" and not path.is_empty():
+		_radio_t -= delta
+		if _radio_t <= 0.0 and not _busy():
+			_radio_t = randf_range(45.0, 80.0)
+			hud.show_news(RADIO[randi() % RADIO.size()])   # car radio: toast only, never interrupts driving
 	_van_tick(delta)
 	_check_waypoint_reached()
 	_wasd_drive()
