@@ -67,6 +67,7 @@ func _ready() -> void:
 	check(moved and c2.has_cover, "crew finds cover")
 	check(not h._los(c2.cover, g3.pos), "cover hides him from the guard")
 	c2.hp = 1
+	c2.peek = 0.0
 	c2.cd = 5.0
 	var shots := 0
 	for k in 200:
@@ -74,25 +75,28 @@ func _ready() -> void:
 		if c2.peek > 0.0:
 			shots += 1
 	check(shots == 0, "hurt crewman stays down in cover")
-	# stealth: alarm panel cuts the alarm and police never come
-	h.alarm_on = false
-	h.alarm_off = false
-	h.player.pos = h.panel_pos
-	h.alarm = 0.0
-	h.panel_t = h.PANEL_TIME - 0.01
+	# three floors: stairs up, tougher guards higher up, alarm wakes the building
+	check(h.floors.size() == 3 and h.fl == 0, "three floors, start in the lobby")
+	var tier0: int = h.guards[0].tier
+	h.player.pos = h.floors[0].up.get_center()
+	h._unhandled_input_stairs()
+	check(h.fl == 1 and h.guards.any(func(g): return g.tier == 1), "stairs up to offices with police")
+	check(h.crew[1].floor == 1, "crew follow up the stairs")
+	check(h.panel_pos != h.NOWHERE, "alarm panel is in the offices")
+	h.player.pos = h.floors[1].up.get_center()
+	h._unhandled_input_stairs()
+	check(h.fl == 2 and h.safe_pos != h.NOWHERE and h.guards.any(func(g): return g.tier == 2), "vault floor with elite guards")
 	h.alarm_off = true
 	h._guards(0.1)
-	check(h.alarm == 0.0 and not h.alarm_on, "alarm off keeps police away")
+	check(h.alarm == 0.0 and not h.alarm_on, "alarm off keeps the building quiet")
 	h.alarm_off = false
 	h.alarm = 100.0
-	var n0: int = h.guards.size()
 	h._guards(0.1)
-	check(h.alarm_on and h.guards.size() > n0 and h.guards[-1].tier == 1, "alarm brings police")
-	for gg in h.guards:
-		gg.dead = true
-	for k in 3:
-		h._spawn_wave()
-	check(h.guards.any(func(g): return g.tier == 2), "SWAT arrives in later waves")
+	check(h.alarm_on and h.floors[0].guards.all(func(g): return g.alert), "alarm wakes every floor")
+	h.player.pos = h.floors[2].down.get_center()
+	h._unhandled_input_stairs()
+	check(h.fl == 1, "stairs down")
+	h._goto_floor(2)
 	# safe and exit
 	h.player.pos = h.safe_pos
 	h.step = 1
