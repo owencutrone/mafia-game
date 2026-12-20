@@ -1,0 +1,582 @@
+{
+ "_note": "Street people, no gang. lines by time of day: morning|day|night. events keyed by event type, optional {name}. locations are map areas (downtown, docks, park, alley, street, suburbs, rough, church, bar, market, station, brighton_row). Wire as wandering encounters or talkable NPCs. look is for the portrait artist.",
+ "people": [
+  {
+   "id": "hotdog",
+   "name": "Marty Kowalczyk",
+   "role": "hot dog vendor",
+   "look": "Round, striped apron, paper hat, cart with an umbrella.",
+   "locations": [
+    "downtown",
+    "docks"
+   ],
+   "voice": "cheerful, rapid",
+   "quirk": "Rates every customer's mustard choice.",
+   "lines": {
+    "morning": [
+     "Morning! Mustard? Everyone says mustard.",
+     "Breakfast dog. Don't judge."
+    ],
+    "day": [
+     "Two bucks. Cash. No judgment on ketchup. Some judgment.",
+     "Best dog in the city. I tell everyone. Everyone."
+    ],
+    "night": [
+     "Last dog of the night. Half price, full regret."
+    ]
+   },
+   "events": {
+    "big_win": "Heard you had a good day. Dog's on me.",
+    "death": "Heard about {name}. Hot dog's on the house. I'm sorry.",
+    "job_botched": "Rough day, huh. Eat. It helps. Slightly."
+   }
+  },
+  {
+   "id": "preacher",
+   "name": "Brother Ezekiel",
+   "role": "street preacher",
+   "look": "Tall, thin, white shirt, battered Bible, hand-lettered sign.",
+   "locations": [
+    "downtown",
+    "park"
+   ],
+   "voice": "booming, dramatic",
+   "quirk": "Mentions the mayor by name in every sermon.",
+   "lines": {
+    "morning": [
+     "Repent! After breakfast.",
+     "The mayor knows what he did."
+    ],
+    "day": [
+     "The end is near! Also, tax season.",
+     "I see sinners. I also see a lot of pigeons."
+    ],
+    "night": [
+     "The night is dark. Bring a flashlight."
+    ]
+   },
+   "events": {
+    "death": "I will pray for {name}. And for you. Mostly you.",
+    "big_win": "Pride goeth before a fall. Nice coat, though."
+   }
+  },
+  {
+   "id": "boxer",
+   "name": "Sugar Ray Dunn",
+   "role": "retired boxer",
+   "look": "Broad, gray crew cut, flattened nose, tracksuit, towel on shoulder.",
+   "locations": [
+    "park",
+    "alley"
+   ],
+   "voice": "slow, gentle, wise",
+   "quirk": "Shadowboxes while talking. Misses nothing.",
+   "lines": {
+    "morning": [
+     "Early run. Knees still work. Mostly.",
+     "Morning, champ."
+    ],
+    "day": [
+     "I fought a guy once. Won. Lost the next fight. Both taught me something.",
+     "Hands up, kid. Always."
+    ],
+    "night": [
+     "Late sparring. Don't tell my wife."
+    ]
+   },
+   "events": {
+    "death": "I've seen a lot of men go down. {name} was one who got back up, once.",
+    "big_win": "Nice. Keep your guard up anyway."
+   }
+  },
+  {
+   "id": "neighbor",
+   "name": "Mrs. Delgado",
+   "role": "nosy neighbor",
+   "look": "Small, floral housecoat, binoculars on a string, always at the window.",
+   "locations": [
+    "suburbs",
+    "street"
+   ],
+   "voice": "fast, whispery",
+   "quirk": "Knows who parked where, when, and why.",
+   "lines": {
+    "morning": [
+     "I saw you leave at six. Is that a new jacket?",
+     "Everybody is up early today. Interesting."
+    ],
+    "day": [
+     "I'm not nosy. I'm informed.",
+     "The Garcias' boy came home with a different car. Different. Car."
+    ],
+    "night": [
+     "Light on at 3 a.m. at number 14. Just saying."
+    ]
+   },
+   "events": {
+    "betrayal": "I heard about that. The whole street heard.",
+    "favor_repaid": "Everyone's saying you're honest. I'm not saying it. I'm repeating it."
+   }
+  },
+  {
+   "id": "bookie",
+   "name": "Lenny Fiore",
+   "role": "bookie",
+   "look": "Rumpled, sweater vest, pencil behind ear, clipboard.",
+   "locations": [
+    "street",
+    "bar"
+   ],
+   "voice": "quick, nervous",
+   "quirk": "Never carries cash. Has an excuse for each bet.",
+   "lines": {
+    "morning": [
+     "Morning odds are fresh. So is the coffee. Sort of.",
+     "Place a bet before the paper lands."
+    ],
+    "day": [
+     "Fifty on the pigeons. Even odds.",
+     "I never lose. I just lose slowly."
+    ],
+    "night": [
+     "Last bets of the night. Cash only. I don't do cash. Get me?"
+    ]
+   },
+   "events": {
+    "big_win": "You won? Everyone wins eventually. That's how the house gets you.",
+    "job_botched": "Bad luck. I have a system for that. It fails."
+   }
+  },
+  {
+   "id": "busker",
+   "name": "Danny Wu",
+   "role": "busker",
+   "look": "Skinny, beanie, battered guitar, tip jar with a sign 'Rent'.",
+   "locations": [
+    "downtown",
+    "park"
+   ],
+   "voice": "easy, melodic",
+   "quirk": "Sings your job title as a song.",
+   "lines": {
+    "morning": [
+     "Morning gig. Coffee first, chords second.",
+     "I wrote a song about a seagull."
+    ],
+    "day": [
+     "Request? I know three songs. All the same song.",
+     "Tips help. So does applause."
+    ],
+    "night": [
+     "Late set. Mostly for the pigeons."
+    ]
+   },
+   "events": {
+    "death": "I'll play something for {name}. Slow. No requests.",
+    "big_win": "I wrote a verse about you. It's not good. It's honest."
+   }
+  },
+  {
+   "id": "cabbie",
+   "name": "Hal Perrin",
+   "role": "cab driver",
+   "look": "Heavy, flat cap, thermos, knuckles on the wheel.",
+   "locations": [
+    "street",
+    "downtown"
+   ],
+   "voice": "gruff, funny",
+   "quirk": "Has driven every gang boss. Won't say who tips.",
+   "lines": {
+    "morning": [
+     "Early fare. The airport crowd.",
+     "Coffee in the cupholder. Don't touch it."
+    ],
+    "day": [
+     "I know every shortcut. Some are even legal.",
+     "Don't talk shop in my back seat. I hear everything."
+    ],
+    "night": [
+     "Night fares tell the best stories. I forget them."
+    ]
+   },
+   "events": {
+    "betrayal": "I drove somebody recently who said your name. Just saying.",
+    "favor_repaid": "Fares come and go. You tip properly. I remember."
+   }
+  },
+  {
+   "id": "beatcop",
+   "name": "Officer Dale Brennan",
+   "role": "street cop on the take",
+   "look": "Mustache, tight uniform, donut in pocket, notebook he never opens.",
+   "locations": [
+    "street",
+    "downtown"
+   ],
+   "voice": "jovial, casual",
+   "quirk": "Always 'just doing rounds' near the best bakery.",
+   "lines": {
+    "morning": [
+     "Morning. Everything's quiet. Keep it quiet.",
+     "Nice day. Nice day for not noticing things."
+    ],
+    "day": [
+     "I didn't see anything. I never do.",
+     "Coffee's on the Romanos. I didn't say that."
+    ],
+    "night": [
+     "Off shift. Mostly."
+    ]
+   },
+   "events": {
+    "job_botched": "I noticed something. I'm choosing not to.",
+    "big_win": "I heard something good. I didn't hear it from you."
+   }
+  },
+  {
+   "id": "florist",
+   "name": "Clara Mendez",
+   "role": "flower seller",
+   "look": "Middle-aged, wide hat, buckets of cut flowers, tiny radio.",
+   "locations": [
+    "street",
+    "church"
+   ],
+   "voice": "warm, precise",
+   "quirk": "Sells different flowers to different gangs and knows which.",
+   "lines": {
+    "morning": [
+     "Fresh roses. Not for a funeral. Hopefully.",
+     "Everyone buys carnations. Everyone regrets it."
+    ],
+    "day": [
+     "For a lady? For a funeral? For a mistake?",
+     "A good bouquet fixes more than words."
+    ],
+    "night": [
+     "Last bouquet. Half price."
+    ]
+   },
+   "events": {
+    "death": "I sold roses for {name}'s funeral. White ones.",
+    "favor_repaid": "You bought flowers for her. That's rare."
+   }
+  },
+  {
+   "id": "shoeshine",
+   "name": "Mr. Okafor",
+   "role": "shoeshine man",
+   "look": "Neat, bow tie, stool, brushes lined up.",
+   "locations": [
+    "downtown",
+    "station"
+   ],
+   "voice": "smooth, polite",
+   "quirk": "Judges a man's life by his shoes.",
+   "lines": {
+    "morning": [
+     "Your shoes are asking for help.",
+     "Early shine. Early money."
+    ],
+    "day": [
+     "Shoes tell me everything. Yours say you walk a lot.",
+     "Two dollars. Worth ten."
+    ],
+    "night": [
+     "Last shine. Tomorrow I rest my back."
+    ]
+   },
+   "events": {
+    "big_win": "Your shoes look happy.",
+    "job_botched": "You walked through something bad. Your shoes say so."
+   }
+  },
+  {
+   "id": "newsie",
+   "name": "Petey",
+   "role": "newspaper kid",
+   "look": "Thin, flat cap, bag of papers, loud.",
+   "locations": [
+    "street",
+    "downtown"
+   ],
+   "voice": "fast, shouting",
+   "quirk": "Reads headlines wrong on purpose.",
+   "lines": {
+    "morning": [
+     "Extra! Extra! Mostly the same news!",
+     "Read all about it! Nobody reads."
+    ],
+    "day": [
+     "Seagull steals cannoli! Official!",
+     "Mayor says he isn't mayor!"
+    ],
+    "night": [
+     "Last copies. Buy three. I'll go home."
+    ]
+   },
+   "events": {
+    "death": "They put {name} in the paper. I didn't read it out loud."
+   }
+  },
+  {
+   "id": "fishmonger",
+   "name": "Old Tomas",
+   "role": "fishmonger",
+   "look": "Weathered, hip waders, hooks, lots of ice.",
+   "locations": [
+    "docks",
+    "market"
+   ],
+   "voice": "salty, gruff",
+   "quirk": "Brags about a fish he caught in 1974.",
+   "lines": {
+    "morning": [
+     "Fresh. Fresher than your jokes.",
+     "The tide was good."
+    ],
+    "day": [
+     "Smell that? Money.",
+     "The one that got away was named Gerald."
+    ],
+    "night": [
+     "I'm closing. The fish are sleeping."
+    ]
+   },
+   "events": {
+    "death": "The sea takes people, and the docks remember.",
+    "big_win": "A good catch. Even if it's not fish."
+   }
+  },
+  {
+   "id": "pigeon_lady",
+   "name": "Agnes",
+   "role": "pigeon lady",
+   "look": "Tiny, coat covered in bread crumbs, bag of seed.",
+   "locations": [
+    "park",
+    "alley"
+   ],
+   "voice": "soft, scattered",
+   "quirk": "Names every pigeon. All named Gary.",
+   "lines": {
+    "morning": [
+     "Good morning, Gary. And Gary. And Gary.",
+     "They are early today."
+    ],
+    "day": [
+     "That one is Gary. That one is Gary.",
+     "Pigeons see everything. Everything."
+    ],
+    "night": [
+     "Gary is asleep. Hush."
+    ]
+   },
+   "events": {
+    "betrayal": "Gary saw it. Gary does not forget.",
+    "favor_repaid": "Gary likes you. That's high praise."
+   }
+  },
+  {
+   "id": "lemonade",
+   "name": "Little Joey",
+   "role": "lemonade kid",
+   "look": "Ten years old, folding table, handwritten sign.",
+   "locations": [
+    "suburbs",
+    "park"
+   ],
+   "voice": "serious, small",
+   "quirk": "Charges more every hour.",
+   "lines": {
+    "morning": [
+     "Lemonade. Fifty cents. Cash only.",
+     "I'm a businessman."
+    ],
+    "day": [
+     "Now it's a dollar. Supply and demand.",
+     "I don't do refunds."
+    ],
+    "night": [
+     "Closed. Mom says dinner."
+    ]
+   },
+   "events": {
+    "big_win": "I sold forty cups today. Forty."
+   }
+  },
+  {
+   "id": "mechanic",
+   "name": "Rico Alvarado",
+   "role": "corner mechanic",
+   "look": "Greasy coveralls, rag in pocket, radio always on.",
+   "locations": [
+    "street",
+    "alley"
+   ],
+   "voice": "easy, technical",
+   "quirk": "Names every car after a relative.",
+   "lines": {
+    "morning": [
+     "Morning. Your car's making a noise. All cars make noise.",
+     "Rico's garage. We fix. We argue."
+    ],
+    "day": [
+     "I hear it. It's the carburetor. It's always the carburetor.",
+     "No, that isn't a feature."
+    ],
+    "night": [
+     "Closed. Back at eight. Maybe nine."
+    ]
+   },
+   "events": {
+    "favor_repaid": "I remember who paid on time.",
+    "job_botched": "Your car looks tired. So do you."
+   }
+  },
+  {
+   "id": "barmaid",
+   "name": "Jo Pruett",
+   "role": "barmaid",
+   "look": "Tough, apron, rag on shoulder, kind eyes.",
+   "locations": [
+    "bar",
+    "street"
+   ],
+   "voice": "dry, caring",
+   "quirk": "Knows every drink order and every secret.",
+   "lines": {
+    "morning": [
+     "Coffee? Not ready. Sit.",
+     "We open at noon. Sit anyway."
+    ],
+    "day": [
+     "What'll it be? You look like you need two.",
+     "Ask me nothing. I'll tell you nothing. I'll keep refilling."
+    ],
+    "night": [
+     "Closing time is a suggestion."
+    ]
+   },
+   "events": {
+    "death": "Drink's on me tonight. For {name}.",
+    "big_win": "Celebrating? On me. First one."
+   }
+  },
+  {
+   "id": "pawnbroker",
+   "name": "Mr. Feld",
+   "role": "pawnbroker",
+   "look": "Thin, round glasses, eyepiece on forehead, cat on counter.",
+   "locations": [
+    "rough",
+    "alley"
+   ],
+   "voice": "dry, patient",
+   "quirk": "Values everything at slightly less than it's worth.",
+   "lines": {
+    "morning": [
+     "Open. Mostly.",
+     "Watches, rings, regrets. I take all three."
+    ],
+    "day": [
+     "I'll give you ten. It's worth twenty. It's worth ten to me.",
+     "The cat's name is Appraisal."
+    ],
+    "night": [
+     "Closing. The cat bites after six."
+    ]
+   },
+   "events": {
+    "betrayal": "I buy things. I don't buy that.",
+    "favor_repaid": "You came back for your ring. Rare."
+   }
+  },
+  {
+   "id": "courier",
+   "name": "Mia Okoye",
+   "role": "bike courier",
+   "look": "Helmet, neon jacket, bag, always late and blaming traffic.",
+   "locations": [
+    "street",
+    "downtown"
+   ],
+   "voice": "quick, wry",
+   "quirk": "Delivers to every gang without taking a side.",
+   "lines": {
+    "morning": [
+     "Morning! Late! Sorry!",
+     "Package for you. Or for your neighbor."
+    ],
+    "day": [
+     "I cross all lines. Literally. It's a bike lane.",
+     "Don't ask what's in the bag."
+    ],
+    "night": [
+     "Night run. Red lights are suggestions."
+    ]
+   },
+   "events": {
+    "death": "I delivered a letter for {name}'s family. I'm still thinking about it."
+   }
+  },
+  {
+   "id": "grandpa_chess",
+   "name": "Old Misha",
+   "role": "chess hustler",
+   "look": "Shrunken, fur hat, tiny table, board always set.",
+   "locations": [
+    "park",
+    "brighton_row"
+   ],
+   "voice": "dry, slow",
+   "quirk": "Loses on purpose to bet higher next game.",
+   "lines": {
+    "morning": [
+     "Chess? Of course chess.",
+     "Morning. White moves first. So do I."
+    ],
+    "day": [
+     "I win, you buy tea. I lose, you buy tea. Either way, tea.",
+     "Sit. Queen sacrifice. You will like it."
+    ],
+    "night": [
+     "Late game. Don't tell Tal."
+    ]
+   },
+   "events": {
+    "favor_repaid": "You play fair. Tal would approve.",
+    "betrayal": "I remember who cheated. I cheat too. But I tell people."
+   }
+  },
+  {
+   "id": "tourist",
+   "name": "Doug and Carol",
+   "role": "lost tourists",
+   "look": "Hawaiian shirts, fanny packs, giant map, bright sunburn.",
+   "locations": [
+    "downtown",
+    "docks"
+   ],
+   "voice": "loud, cheerful",
+   "quirk": "Ask the wrong person for directions every time.",
+   "lines": {
+    "morning": [
+     "Is this the way to the museum?",
+     "We love your city! Is it always this exciting?"
+    ],
+    "day": [
+     "Excuse me, is that man a gangster? He's very friendly.",
+     "Is this a safe neighborhood? Great!"
+    ],
+    "night": [
+     "We're lost. Again. Can you recommend a bar?"
+    ]
+   },
+   "events": {
+    "big_win": "We don't know what you did, but good job!"
+   }
+  }
+ ]
+}
