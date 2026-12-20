@@ -36,6 +36,8 @@ const RANK_OF := {
 ## DEV FLAG: false = one hero (Rocco Santoro) in the Santoro family; Kim and Hernandez are rival NPC gangs.
 ## true brings back the family choice on the title screen and the Kim/Hernandez openings (code is kept, just gated).
 const MULTI_FAMILY := false
+## TEMPORARY testing aid: shows "[TEST] Skip to business" on the title screen. Set false (or delete dev_skip_to_business) to remove it.
+const DEV_SKIP := true
 ## The one named hero: look is Looks.CAST["player"], voice is voices.json "player".
 const HERO := {"id": "player", "name": "Rocco Santoro", "short": "Rocco"}
 
@@ -1130,6 +1132,28 @@ func heist_done(res: Dictionary) -> String:
 	_start_outfit(true)
 	wait_until(5.5)
 	return "\n".join(lines)
+
+
+## DEV_SKIP: a new game already in Part 2, as if Rocco left the family after chapter 4 (see DEV_SKIP).
+func dev_skip_to_business() -> void:
+	new_game("romano", "")
+	facts.intro_seen = true
+	story = 12
+	day = 30
+	_gain(0, RANK_RESPECT[3] - respect)
+	for id in ["lucia", "sal", "tony", "vince", "paulie"]:
+		meet(id)
+	crew = Crew.new()
+	for id in ["vince", "paulie"]:
+		crew.hire_known(id)
+	money = 6000
+	_start_outfit(false) # left the family: own hideout, the trailer
+	facts.biz.guide = 4 # first-day steps done, the guided first week is live
+	facts.biz.storage = 1 # the trailer has room for one production line (weed grow, $800)
+	FirstWeek.sync(facts.biz, self)
+	remember("Left the Santoro family and started your own outfit. (test start)")
+	player_tile = City.new().places.home.door
+	location = ""
 
 
 ## Part 2 begins: your own outfit. Leaving early = trailer and little cash; staying = warehouse and heist money.
