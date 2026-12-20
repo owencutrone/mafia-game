@@ -224,7 +224,7 @@ func _vehicle_mult() -> float:
 		return 1.0
 	if Game.vehicle in LENT_CARS:
 		return 0.3
-	return 0.8 if Game.vehicle == "beater" else 2.2
+	return Cars.speed(Game, Game.vehicle) # bought cars differ (scripts/world/cars.gd)
 
 
 ## WASD drives one road tile at a time; it cancels a click route at the next tile.
@@ -437,11 +437,30 @@ func _open_place(pid: String) -> void:
 				_menu.visible = false
 				_ride(pid, to_id))
 			col.add_child(rb)
+	if pid == "dealer":
+		any = true
+		for cid in Cars.CARS:
+			if cid == "beater":
+				continue
+			var c: Dictionary = Cars.CARS[cid]
+			var ccid: String = cid
+			var owned: bool = cid in Cars.garage(Game)
+			var cb := Retro.button(("Drive your " + c.name.to_lower()) if owned else "%s  $%d" % [c.name, int(c.price)], 280)
+			cb.tooltip_text = "%s\nSpeed %.1f  ·  Trunk %d  ·  Draws heat: %s" % [c.pitch, float(c.speed), int(c.trunk), ["none", "a little", "some", "a lot"][clampi(roundi(float(c.heat) * 2.0), 0, 3)]]
+			cb.pressed.connect(func():
+				_menu.visible = false
+				hud.show_news(Cars.buy(Game, ccid)))
+			col.add_child(cb)
+		var tb := Retro.button("Mechanic: tune-up ($%d)" % Cars.TUNE_PRICE, 280)
+		tb.pressed.connect(func():
+			_menu.visible = false
+			hud.show_news(Cars.tune(Game)))
+		col.add_child(tb)
 	if pid == "home" and Game.facts.has("hideout"):
 		any = true
 		var hb := Retro.button("Go inside the hideout", 280)
 		hb.pressed.connect(func():
-			Game.location = "hideout_" + str(Game.facts.hideout)
+			Game.location = "hideout_" + (str(Business.storage(Game.facts.biz).id) if Game.facts.has("biz") else str(Game.facts.hideout))
 			get_tree().change_scene_to_file(INTERIOR_SCENE))
 		col.add_child(hb)
 	if pid == "home" and not Hiring.roster(Game).is_empty():

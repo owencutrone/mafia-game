@@ -71,5 +71,8 @@ func _ready() -> void:
 	Game.pending_texts.clear()
 	Game.trigger_text("payday")
 	check(Game.pending_texts.size() <= 1, "payday text")
+	Game.facts.press = []
+	Game.press("casino")
+	check(Game.facts.press.size() == 1, "press headline queued")
 	print("BUSINESS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()

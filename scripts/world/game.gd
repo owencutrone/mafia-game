@@ -154,7 +154,7 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
-	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events"]:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 
@@ -297,6 +297,33 @@ func trigger_text(trigger: String, chance := 1.0, who_lost := "") -> void:
 		return
 	var t: Dictionary = pool[randi() % pool.size()]
 	send_text(t.from, str(t.text).replace("{name}", who_lost))
+
+
+# ---------- the morning paper: real headlines from what happened (scripts/ui/newspaper.gd shows facts.press) ----------
+func press(kind: String, fallback := "") -> void:
+	var pool: Array = content.get("headlines", {}).get("headlines", {}).get(kind, [])
+	var line: String = str(pool[randi() % pool.size()]) if not pool.is_empty() else fallback
+	if line == "":
+		return
+	if not facts.has("press"):
+		facts.press = []
+	if not line in facts.press:
+		facts.press.append(line)
+
+
+func _press_morning() -> void:
+	var y := "Day %d: " % (day - 1)
+	for m in memories.slice(-6):
+		var t := str(m)
+		if t.begins_with(y) and ("casino" in t.to_lower() or "horseshoe" in t.to_lower() or "Lou" in t):
+			press("casino", "Big Night at the Golden Horseshoe")
+			break
+	if facts.has("biz"):
+		var st := HeatCase.stage(facts.biz)
+		if st != int(facts.get("case_seen", 0)):
+			if st > int(facts.get("case_seen", 0)):
+				press("raid" if st >= 4 else "general", ["", "Detective Brennan Asks Questions Around the Docks", "Brennan: 'Somebody Is Getting Rich Down There'", "Phone Company Denies Any Wiretaps", "Police Plan 'Something Big', Says Source"][clampi(st, 0, 4)])
+			facts.case_seen = st
 
 
 func ultimate_info(id: String) -> Dictionary:
@@ -496,6 +523,7 @@ func sleep() -> String:
 		_set_job("See Sal", "Something has happened. Sal wants you at the Pier 9 Warehouse.", "docks", "sal")
 	if day % 7 == 0:
 		trigger_text("sunday", 0.5)
+	_press_morning()
 	var hires_line := Hiring.morning(self)
 	if hires_line != "":
 		msg += "\n" + hires_line
@@ -882,6 +910,8 @@ func _start_outfit(stayed: bool) -> void:
 	facts.hideout = "warehouse" if stayed else "trailer"
 	facts.start_score = money + respect * 10
 	vehicle = "sedan" if stayed else "beater"
+	if not vehicle in Cars.garage(self):
+		Cars.garage(self).append(vehicle)
 	_rep(gang, 20 if stayed else 5)
 	_set_chapter(5)
 	var hq := "a real warehouse" if stayed else "a rusty trailer in Cedar Flats"

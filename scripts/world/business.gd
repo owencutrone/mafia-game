@@ -176,7 +176,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		b.supply[k] = maxf(0.0, float(b.supply[k]) * 0.6 - 0.5) # markets recover
 	for d in MARKETS:
 		b.rep[d] = move_toward(float(b.rep[d]), 50.0, 1.0)
-	b.heat = maxf(0.0, float(b.heat) * 0.9 - 1.0)
+	b.heat = maxf(0.0, float(b.heat) * 0.9 - 1.0) + Cars.daily_heat(game)
 	var evs := _events(game)
 	var e: Array = evs[rng.randi() % evs.size()]
 	var d: String = MARKETS[rng.randi() % MARKETS.size()]
@@ -184,6 +184,8 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	b.news = "%s: %s (%s %s)" % [MARKET_NAMES[d], e[2], GOODS[e[0]].name, "UP" if float(e[1]) > 1.0 else "DOWN"]
 	if float(e[1]) > 1.0:
 		game.trigger_text("price_up", 0.3)
+	if rng.randf() < 0.5:
+		game.press("price", e[2])
 	# every few days, a problem lands on your desk (content/part2_events.json)
 	var evs2: Array = game.content.get("part2_events", {}).get("events", [])
 	if not evs2.is_empty() and not b.has("problem") and rng.randf() < 0.35:
@@ -213,6 +215,8 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		var settled := BizOptions.settle_week(b, game, rng)
 		if settled != "":
 			msg += "\n" + settled
+			if "took" in settled or "attack" in settled.to_lower():
+				game.press("turf", "Turf War Heats Up")
 	game.sync_territory()
 	if BizOptions.raid_warning(b):
 		msg += "\nWord from a friendly cop: a raid is coming. Move the stock, pay the captain, or let it ride."
@@ -250,6 +254,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 			b.floor_events = []
 		b.floor_events.append({"type": "raid", "day": game.day})
 		game.trigger_text("raid")
+		game.press("raid", "Police Raid on the Waterfront")
 	return msg
 
 

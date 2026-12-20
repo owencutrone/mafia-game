@@ -15,7 +15,8 @@ signal sfx(kind: String)
 
 const TS := 48.0
 const SPEED := 90.0
-const PRODUCT_COLOR := {"weed": "5aa05a", "guns": "3a3a42", "pills": "d8e0f0", "cash": "6aa86a"}
+const PRODUCT_COLOR := {"weed": "5aa05a", "guns": "4a4a54", "cutting": "f4f4f0", "pills": "d8e0f0", "smuggling": "a8774a", "cash": "6aa86a"}
+const FX_COLOR := {"weed": "5ab0e8", "guns": "ffd24a", "cutting": "f4f4f0", "pills": "bcd0ff", "smuggling": "d8c8a0"}
 
 var cfg: Dictionary
 var product := "weed"
@@ -164,8 +165,8 @@ func _fx_for(w: Dictionary, dt: float) -> void:
 	if _rng.randf() > dt * 14.0:
 		return
 	match w.task:
-		"water": _fx.append({"pos": w.pos + Vector2(0, -34), "vel": Vector2(_rng.randf_range(10, 30), 20), "life": 0.5, "col": Color("5ab0e8")})
-		"trim": _fx.append({"pos": w.pos + Vector2(10, -20), "vel": Vector2(_rng.randf_range(-30, 30), -50), "life": 0.5, "col": Color("4a9a4a")})
+		"water": _fx.append({"pos": w.pos + Vector2(0, -34), "vel": Vector2(_rng.randf_range(10, 30), 20), "life": 0.5, "col": Color(FX_COLOR.get(product, "5ab0e8"))})
+		"trim": _fx.append({"pos": w.pos + Vector2(10, -20), "vel": Vector2(_rng.randf_range(-30, 30), -50), "life": 0.5, "col": Color(PRODUCT_COLOR.get(product, "4a9a4a")).lightened(0.1)})
 		"cut": _fx.append({"pos": w.pos + Vector2(0, -24), "vel": Vector2(_rng.randf_range(-30, 30), -40), "life": 0.5, "col": Color("3a7a3a")})
 		"fix": _fx.append({"pos": w.pos + Vector2(0, -40), "vel": Vector2(_rng.randf_range(-40, 40), -60), "life": 0.4, "col": Color("ffd24a")})
 
@@ -316,6 +317,7 @@ func draw_under(ci: CanvasItem) -> void:
 		Pal.box(ci, Rect2(o, Vector2(20, 14)), Color("b08850"), 3.0, false)
 		ci.draw_rect(Rect2(o + Vector2(3, 3), Vector2(14, 3)), col)
 	_draw_aftermath(ci)
+	_draw_ambient(ci)
 	# the van
 	var vp := _c(Vector2i(cfg.van))
 	var away := van_t >= 0.0
@@ -327,6 +329,47 @@ func draw_under(ci: CanvasItem) -> void:
 		ci.draw_rect(Rect2(vr.position + Vector2(vr.size.x - 14, 6), Vector2(10, 16)), Color("bde0ff", a))
 		for i in mini(loaded, 6):
 			ci.draw_rect(Rect2(vr.position + Vector2(6 + i * 8, 6), Vector2(6, 8)), Color("b08850", a))
+
+
+func _draw_ambient(ci: CanvasItem) -> void:
+	var hr: float = Game.hour() if Game.has_method("hour") else 12.0
+	if cfg.has("clock"):
+		var c := _c(Vector2i(cfg.clock)) + Vector2(0, -6)
+		ci.draw_circle(c, 12, Color("2a1d14"))
+		ci.draw_circle(c, 10, Color("f4ead5"))
+		var ha := (fmod(hr, 12.0) / 12.0) * TAU - PI / 2.0
+		var ma := (fmod(hr, 1.0)) * TAU - PI / 2.0
+		ci.draw_line(c, c + Vector2(cos(ha), sin(ha)) * 5.0, Color("2a1d14"), 2.0)
+		ci.draw_line(c, c + Vector2(cos(ma), sin(ma)) * 8.0, Color("2a1d14"), 1.0)
+	if cfg.has("radio"):
+		var r := _c(Vector2i(cfg.radio))
+		ci.draw_rect(Rect2(r + Vector2(-12, -6), Vector2(24, 14)), Color("6a4a2a"))
+		ci.draw_rect(Rect2(r + Vector2(-9, -3), Vector2(10, 8)), Color("2a2a2e"))
+		ci.draw_circle(r + Vector2(6, 1), 3, Color("d8c8a0"))
+		var on := hr >= 7.0 and hr < 23.5
+		ci.draw_rect(Rect2(r + Vector2(8, -6), Vector2(2, 2)), Color("ff4a3a") if on or int(t) % 2 == 0 else Color("3a1a1a"))
+		if on:
+			ci.draw_rect(Rect2(r + Vector2(-6, 8), Vector2(10, 2)), Color("e9c46a", 0.5 + 0.4 * sin(t * 9.0)))
+			for i in 2:
+				var ph := fmod(t * 0.7 + i * 0.5, 1.0)
+				var q := r + Vector2(-4 + i * 9 + sin(t * 3.0 + i) * 4.0, -10 - ph * 26.0)
+				ci.draw_rect(Rect2(q, Vector2(3, 5)), Color("f4ead5", 1.0 - ph))
+				ci.draw_rect(Rect2(q + Vector2(3, 0), Vector2(3, 2)), Color("f4ead5", 1.0 - ph))
+	if cfg.has("coffee"):
+		var k := _c(Vector2i(cfg.coffee))
+		ci.draw_rect(Rect2(k + Vector2(-8, -4), Vector2(16, 14)), Color("3a3a42"))
+		ci.draw_rect(Rect2(k + Vector2(-6, -2), Vector2(12, 8)), Color("bde0ff", 0.55))
+		var brewed := (hr >= 5.0 and hr < 11.0) or (hr >= 14.0 and hr < 18.0)
+		if brewed:
+			ci.draw_rect(Rect2(k + Vector2(-6, 2), Vector2(12, 4)), Color("3a2210"))
+			for i in 3:
+				var ph2 := fmod(t * 0.5 + i * 0.33, 1.0)
+				ci.draw_rect(Rect2(k + Vector2(-3 + i * 3 + sin(t * 2.0 + i) * 2.0, -8 - ph2 * 22.0), Vector2(2, 3)), Color(1, 1, 1, 0.5 * (1.0 - ph2)))
+	if cfg.has("hatch"): # false floor: a hatch you can see, ajar while the crew is busy
+		var h := _c(Vector2i(cfg.hatch))
+		ci.draw_rect(Rect2(h + Vector2(-TS * 0.45, -TS * 0.45), Vector2(TS * 0.9, TS * 0.9)), Color("1a1410"))
+		ci.draw_rect(Rect2(h + Vector2(-TS * 0.45, -TS * 0.45), Vector2(TS * 0.9, TS * 0.2)), Color("5a4a3a"))
+		ci.draw_rect(Rect2(h + Vector2(-5, 8), Vector2(10, 4)), Color("c8ccd2"))
 
 
 func _draw_aftermath(ci: CanvasItem) -> void:
@@ -352,8 +395,55 @@ func _draw_aftermath(ci: CanvasItem) -> void:
 				ci.draw_rect(Rect2(Vector2(u, lerpf(a.y, b.y, i / 24.0)), Vector2(14, 5)), Color("ffd24a") if i % 2 == 0 else Color("1c1c20"))
 
 
+## Non-weed work stations: a bench per pot, drawn per product so each line reads differently.
+func _draw_station(ci: CanvasItem, p: Dictionary, col: Color, s: float, wilt: float) -> void:
+	var c: Vector2 = p.pos
+	ci.draw_rect(Rect2(c + Vector2(-22, -2), Vector2(44, 22)), Color("7a5a32"))
+	ci.draw_rect(Rect2(c + Vector2(-22, -2), Vector2(44, 4)), Color("a8814a"))
+	match product:
+		"guns":
+			if s < 0.4: # loose parts
+				for i in 4:
+					ci.draw_rect(Rect2(c + Vector2(-18 + i * 10, 2 + (i % 2) * 4), Vector2(7, 3)), Color("3a3a42"))
+			elif s < 0.8: # rifle taking shape, a muzzle flash at the test range stage
+				ci.draw_rect(Rect2(c + Vector2(-18, -2), Vector2(32, 4)), Color("2a2a30"))
+				ci.draw_rect(Rect2(c + Vector2(-6, 2), Vector2(8, 8)), Color("2a2a30"))
+				ci.draw_rect(Rect2(c + Vector2(-20, 0), Vector2(8, 6)), Color("6a4a2a"))
+				if int(t * 5.0 + c.x) % 9 == 0 and s > 0.6:
+					ci.draw_rect(Rect2(c + Vector2(14, -4), Vector2(6, 8)), Color("ffe080"))
+			else: # crated
+				Pal.box(ci, Rect2(c + Vector2(-16, -12), Vector2(32, 18)), Color("b08850"), 3.0, false)
+				ci.draw_rect(Rect2(c + Vector2(-12, -8), Vector2(24, 3)), Color("2a2a30"))
+		"cutting":
+			ci.draw_rect(Rect2(c + Vector2(-16, -8), Vector2(10, 10)), Color("8a8e94")) # scales
+			ci.draw_circle(c + Vector2(-11, -9), 5, Color("c8ccd2"))
+			var mound := 3.0 + s * 8.0
+			ci.draw_circle(c + Vector2(6, 2 - mound * 0.4), mound, Color("f4f4f0").darkened(wilt * 0.3))
+			for i in int(s * 4.0):
+				ci.draw_rect(Rect2(c + Vector2(-2 + i * 5, 10), Vector2(4, 5)), Color("e8eaf0"))
+		"pills":
+			ci.draw_rect(Rect2(c + Vector2(-16, -16), Vector2(24, 20)), Color("8a9098")) # the press
+			ci.draw_rect(Rect2(c + Vector2(-16, -16), Vector2(24, 4)), Color("c8ccd2"))
+			var pist := absf(sin(t * 3.0 + c.x)) * 6.0 * (1.0 if wilt < 0.5 else 0.0)
+			ci.draw_rect(Rect2(c + Vector2(-8, -14 + pist), Vector2(8, 10)), Color("5a5e66"))
+			var cols := [Color("e76f51"), Color("f4ead5"), Color("2a6a8a")]
+			for i in 1 + int(s * 5.0):
+				ci.draw_rect(Rect2(c + Vector2(10 + (i % 3) * 5, 4 + (i / 3) * 5), Vector2(4, 4)), cols[i % 3])
+		_:
+			for i in 1 + int(s * 3.0):
+				Pal.box(ci, Rect2(c + Vector2(-18 + i * 12, -10), Vector2(11, 12)), Color("a8774a"), 2.0, false)
+	if wilt > 0.5: # needs attention: a blinking red mark
+		if int(t * 3.0) % 2 == 0:
+			ci.draw_rect(Rect2(c + Vector2(-2, -30), Vector2(4, 10)), Color("e03030"))
+			ci.draw_rect(Rect2(c + Vector2(-2, -18), Vector2(4, 4)), Color("e03030"))
+
+
 func _draw_pot(ci: CanvasItem, p: Dictionary, col: Color) -> void:
 	var c: Vector2 = p.pos
+	if product != "weed":
+		var sc := clampf(growth / 0.85, 0.08, 1.0) if (p.planted and not p.cut) else 0.0
+		_draw_station(ci, p, col, sc, clampf(1.0 - p.wet / 0.2, 0.0, 1.0) if p.planted else 0.0)
+		return
 	ci.draw_rect(Rect2(c + Vector2(-13, 6), Vector2(26, 14)), Color("6a3a22"))
 	ci.draw_rect(Rect2(c + Vector2(-13, 6), Vector2(26, 4)), Color("8a4a2a"))
 	ci.draw_rect(Rect2(c + Vector2(-11, 8), Vector2(22, 3)), Color("3a2a1a").lerp(Color("2a1a10"), p.wet))
@@ -365,12 +455,6 @@ func _draw_pot(ci: CanvasItem, p: Dictionary, col: Color) -> void:
 		return
 	var wilt: float = clampf(1.0 - p.wet / 0.2, 0.0, 1.0)
 	var leaf := col.lerp(Color("8a7a3a"), wilt)
-	if product != "weed":
-		# generic output pile on a work-pot: grows with the batch
-		var ph := 4.0 + s * 18.0
-		ci.draw_rect(Rect2(c + Vector2(-9, 4 - ph), Vector2(18, ph)), col.lerp(Color("5a5a5a"), wilt))
-		ci.draw_rect(Rect2(c + Vector2(-9, 4 - ph), Vector2(18, 3)), col.lightened(0.25))
-		return
 	var h := 5.0 + s * 28.0
 	var sway := sin(t * 1.6 + c.x) * (1.5 + wilt * 3.0) * s
 	ci.draw_rect(Rect2(c + Vector2(-2 + sway * 0.5, 6 - h), Vector2(4, h)), leaf.darkened(0.2))
