@@ -11,7 +11,7 @@ signal closed
 var person := ""
 var _portrait := Portrait.new()
 var _bar: PanelContainer
-var _name := Retro.label("", 22, Retro.EDGE, true)
+var _name := Retro.label("", 32, Retro.CREAM, true)
 var _text := Retro.label("", 20)
 var _options := VBoxContainer.new()
 var _card: PanelContainer
@@ -33,17 +33,23 @@ func _ready() -> void:
 	root.add_child(_portrait)
 
 	_bar = PanelContainer.new()
-	var sb := Retro.box(Color(0.12, 0.08, 0.05, 0.95), Retro.EDGE, 0, 18)
+	var sb := Retro.box(Color(0.078, 0.063, 0.05, 0.96), Retro.CREAM, 0, 18)
 	sb.border_width_left = 0
 	sb.border_width_right = 0
 	sb.border_width_bottom = 0
-	sb.border_width_top = 3
+	sb.border_width_top = 4
+	sb.shadow_size = 0
 	_bar.add_theme_stylebox_override("panel", sb)
 	root.add_child(_bar)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	_bar.add_child(col)
-	col.add_child(_name)
+	var ribbon := Slab.new(Retro.HOT, Retro.CREAM, 16, 2) # red name ribbon, like the reference
+	ribbon.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_name.autowrap_mode = TextServer.AUTOWRAP_OFF
+	ribbon.add_child(_name)
+	col.add_child(ribbon)
+	_text.add_theme_font_size_override("font_size", 21)
 	col.add_child(_text)
 	_options.add_theme_constant_override("separation", 6)
 	col.add_child(_options)

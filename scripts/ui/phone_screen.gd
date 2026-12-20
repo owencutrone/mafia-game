@@ -30,11 +30,12 @@ func _ready() -> void:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color("0d0b0a")
 	sb.set_corner_radius_all(40)
-	sb.set_border_width_all(6)
-	sb.border_color = Color("2b2622")
+	sb.set_border_width_all(4)
+	sb.border_color = Retro.CREAM
 	sb.set_content_margin_all(18)
 	sb.shadow_color = Color(0, 0, 0, 0.7)
-	sb.shadow_size = 30
+	sb.shadow_size = 1
+	sb.shadow_offset = Vector2(10, 10)
 	body.add_theme_stylebox_override("panel", sb)
 	body.custom_minimum_size = Vector2(400, 700)
 	center.add_child(body)

@@ -33,42 +33,47 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
-	# top right, GTA style: big floating cash, clock under it, slim rank bar. No bar across the screen.
+	# top right: three stacked slabs. Cash (cream, big), clock (ink), rank (red ribbon with progress).
 	var right := VBoxContainer.new()
-	right.alignment = BoxContainer.ALIGNMENT_BEGIN
-	right.add_theme_constant_override("separation", 0)
+	right.add_theme_constant_override("separation", 2)
 	right.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	right.offset_right = -22
-	right.offset_top = 10
+	right.offset_right = -26
+	right.offset_top = 14
 	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(right)
 	for l in [_cash_lbl, _clock_lbl, _day_lbl, _rank_lbl, _extra_lbl]:
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
-		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-		l.add_theme_constant_override("outline_size", 5)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_cash_lbl.add_theme_font_size_override("font_size", 58)
-	_cash_lbl.add_theme_color_override("font_color", Color("7bd88f")) # money green
-	_cash_lbl.add_theme_constant_override("outline_size", 9)
-	_clock_lbl.add_theme_font_size_override("font_size", 24)
-	_day_lbl.add_theme_font_size_override("font_size", 15)
-	right.add_child(_cash_lbl)
-	var clock_row := _clock_box()
-	clock_row.alignment = BoxContainer.ALIGNMENT_END
-	right.add_child(clock_row)
-	_rank_lbl.add_theme_font_size_override("font_size", 14)
-	right.add_child(_rank_box())
+	var cash := Slab.new(Retro.CREAM, Retro.INK, 16, 4)
+	cash.accent = Retro.HOT
+	cash.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_cash_lbl.add_theme_font_size_override("font_size", 50)
+	_cash_lbl.add_theme_color_override("font_color", Retro.INK)
+	_cash_lbl.custom_minimum_size = Vector2(190, 0)
+	_cash_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	cash.add_child(_cash_lbl)
+	right.add_child(cash)
+	var clock := Slab.new(Retro.INK, Retro.CREAM, 12, 5)
+	clock.size_flags_horizontal = Control.SIZE_SHRINK_END
+	clock.add_child(_clock_box())
+	right.add_child(clock)
+	var rank := Slab.new(Retro.HOT.darkened(0.15), Retro.CREAM, 12, 5)
+	rank.size_flags_horizontal = Control.SIZE_SHRINK_END
+	rank.add_child(_rank_box())
+	right.add_child(rank)
+	_extra_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	_extra_lbl.add_theme_constant_override("outline_size", 4)
+	_extra_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(_extra_lbl)
 
-	# top left: three small buttons, then the job tracker with a gold bar on its edge
+	# top left: three small buttons, then the job as a paper index card, stuck on at an angle
 	var left := VBoxContainer.new()
-	left.position = Vector2(16, 14)
-	left.add_theme_constant_override("separation", 10)
+	left.position = Vector2(18, 16)
+	left.add_theme_constant_override("separation", 14)
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(left)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", 10)
 	left.add_child(row)
 	var people_b := Retro.button("People", 110)
 	people_b.pressed.connect(toggle_people)
@@ -80,21 +85,22 @@ func _ready() -> void:
 	menu_b.pressed.connect(func(): menu_pressed.emit())
 	row.add_child(menu_b)
 
-	var job := PanelContainer.new()
-	var jbox := Retro.box(Color(0.05, 0.04, 0.03, 0.72), Retro.EDGE, 4, 10)
-	jbox.border_width_top = 0
-	jbox.border_width_left = 4
-	jbox.shadow_size = 0
-	job.add_theme_stylebox_override("panel", jbox)
-	job.custom_minimum_size = Vector2(360, 0)
+	var job := Slab.new(Retro.CREAM, Color("b9a97f"), 0, 12)
+	job.accent = Retro.HOT
+	job.custom_minimum_size = Vector2(350, 0)
 	job.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	job.rotation_degrees = -1.2
 	left.add_child(job)
 	var jc := VBoxContainer.new()
 	jc.add_theme_constant_override("separation", 0)
-	jc.add_child(Retro.label("CURRENT JOB", 12, Retro.DIM))
+	var tag := Retro.label("CURRENT JOB", 12, Retro.HOT)
+	tag.add_theme_font_override("font", MenuStyle.font(MenuStyle.SANS, 800))
+	jc.add_child(tag)
+	_job_title.add_theme_color_override("font_color", Retro.INK)
 	jc.add_child(_job_title)
-	_job_text.custom_minimum_size = Vector2(330, 0)
+	_job_text.custom_minimum_size = Vector2(320, 0)
 	_job_text.add_theme_font_size_override("font_size", 14)
+	_job_text.add_theme_color_override("font_color", Color("3b2d22"))
 	jc.add_child(_job_text)
 	job.add_child(jc)
 
@@ -186,12 +192,12 @@ func _rank_box() -> VBoxContainer:
 	v.add_theme_constant_override("separation", 2)
 	_rank_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	v.add_child(_rank_lbl)
-	_rank_bar.custom_minimum_size = Vector2(200, 6)
+	_rank_bar.custom_minimum_size = Vector2(210, 5)
 	_rank_bar.show_percentage = false
 	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color("120c08")
+	bg.bg_color = Color(0, 0, 0, 0.45)
 	var fg := StyleBoxFlat.new()
-	fg.bg_color = Retro.EDGE
+	fg.bg_color = Retro.CREAM
 	_rank_bar.add_theme_stylebox_override("background", bg)
 	_rank_bar.add_theme_stylebox_override("fill", fg)
 	v.add_child(_rank_bar)
