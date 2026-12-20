@@ -89,7 +89,7 @@ static func report(game: Node, id: String) -> String:
 	var lines := ["%s  ·  %s" % [c.name, c.type], "Skill: %s   ·   Nerve: %s   ·   Charm: %s" % [_fuzzy(c.skill, c, n), _fuzzy(c.nerve, c, n), _word(c.charm)]]
 	if c.get("volatile", false) and n >= 1:
 		lines.append("Temper: red flag")
-	lines.append("Signing money $%d  ·  Ultimate: ??? (you find out once he's yours)" % int(c.fee))
+	lines.append(("Signing money $%d  ·  Ultimate: ??? (you find out once he's yours)" if Crew.ABILITIES else "Signing money $%d") % int(c.fee))
 	return "\n".join(lines)
 
 
@@ -126,6 +126,8 @@ static func hire(game: Node, id: String) -> String:
 		game.remember("Hired %s. Told you: \"%s\"" % [c.name, c.a[said[-1]]])
 	else:
 		game.remember("Hired %s without asking much." % c.name)
+	if not Crew.ABILITIES:
+		return "%s is yours." % c.name
 	return "%s is yours. Turns out: %s." % [c.name, Crew.ULTIMATES[c.ult].name if Crew.ULTIMATES.has(c.ult) else c.ult]
 
 

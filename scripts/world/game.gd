@@ -33,12 +33,18 @@ const RANK_OF := {
 	"rosa": 5, "walter": 5, "tal": 5,
 }
 
-## The 7 gangs. playable ones (Romano, Kim, Hernandez) appear at New Game; ready = intro is built.
+## DEV FLAG: false = one hero (Rocco Santoro) in the Santoro family; Kim and Hernandez are rival NPC gangs.
+## true brings back the family choice on the title screen and the Kim/Hernandez openings (code is kept, just gated).
+const MULTI_FAMILY := false
+## The one named hero: look is Looks.CAST["player"], voice is voices.json "player".
+const HERO := {"id": "player", "name": "Rocco Santoro", "short": "Rocco"}
+
+## The 7 gangs. playable ones (Santoro, Kim, Hernandez) appear at New Game; ready = intro is built.
 ## The rest live in the world as rivals and side characters (Ocampo is never playable).
-## rel = how this gang starts out feeling about a Romano recruit (rival -30, ally +20).
+## rel = how this gang starts out feeling about a Santoro recruit (rival -30, ally +20).
 const FACTIONS := {
-	"romano": {"name": "The Romano Family", "culture": "Italian", "leader": "Sal Romano", "boss": "sal", "color": "e76f51", "playable": true, "ready": true, "rel": 20,
-		"pitch": "You wash dishes at Nonna Lucia's in Little Harbor. One night she hands you a bakery box for Mr. Romano."},
+	"romano": {"name": "The Santoro Family", "culture": "Italian", "leader": "Sal Santoro", "boss": "sal", "color": "e76f51", "playable": true, "ready": true, "rel": 20,
+		"pitch": "You wash dishes at Nonna Lucia's in Little Harbor. One night she hands you a bakery box for Mr. Santoro."},
 	"hernandez": {"name": "The Hernandez Cartel", "culture": "Mexican", "leader": "Gabriel Hernandez", "boss": "gabriel", "color": "f4a261", "playable": true, "ready": true, "rel": -30,
 		"pitch": "You drive a produce truck in Southside. Gabriel's nephew needs one extra crate of very fresh limes moved."},
 	"kim": {"name": "The Kim Syndicate", "culture": "Korean", "leader": "Dooho Kim", "boss": "dooho", "color": "2a9d8f", "playable": true, "ready": true, "rel": 0,
@@ -58,7 +64,7 @@ const FACTIONS := {
 ## suit, skin, hat: how each person looks in the views. gang "" = nobody's.
 const PEOPLE := {
 	"lucia": {"name": "Nonna Lucia", "role": "Runs the restaurant. Knows all the gossip.", "faction": "romano", "suit": "2b2b2b", "skin": "e8c4a0", "hat": false},
-	"sal": {"name": "Sal Romano", "role": "Boss of the Romano family", "faction": "romano", "suit": "3b2f2a", "skin": "e0b48c", "hat": true},
+	"sal": {"name": "Sal Santoro", "role": "Boss of the Santoro family", "faction": "romano", "suit": "3b2f2a", "skin": "e0b48c", "hat": true},
 	"tony": {"name": "Tony \"Tone\" Marchetti", "role": "Sal's right-hand man", "faction": "romano", "suit": "264653", "skin": "d9a77e", "hat": false},
 	"paulie": {"name": "Paulie Esposito", "role": "Veteran grunt. Bad knee.", "faction": "romano", "suit": "6b5a45", "skin": "e4b890", "hat": true},
 	"vince": {"name": "Vince Ricci", "role": "Grunt. Your friend. Eager.", "faction": "romano", "suit": "8a4f3a", "skin": "f0c8a8", "hat": false},
@@ -355,9 +361,9 @@ func ultimate_info(id: String) -> Dictionary:
 	return {"id": id, "name": id.capitalize(), "desc": ""}
 
 
-func new_game(start_gang := "romano", ult := "") -> void:
-	gang = start_gang
-	ultimate = ult
+func new_game(start_gang := "romano", ult := "", keep_gang := false) -> void:
+	gang = start_gang if (MULTI_FAMILY or keep_gang) else "romano" # saves keep their family
+	ultimate = ult if Crew.ABILITIES else "" # player Ultimate is only live while Crew.ABILITIES
 	crew = null
 	vehicle = ""
 	owns_gang = false
@@ -397,7 +403,7 @@ func new_game(start_gang := "romano", ult := "") -> void:
 			location = ""
 			_set_job("Fourth stop of the day", "A man is waiting by Hernandez Produce. Click him on the street.", "produce", "mateo")
 			remember("Fourth stop of the day on the produce truck.")
-		_: # the Romano intro starts at the sink in Nonna Lucia's kitchen
+		_: # the Santoro intro starts at the sink in Nonna Lucia's kitchen
 			player_tile = c.places.lucia.door
 			location = "kitchen"
 			_set_job("Finish your shift", "You wash dishes at Nonna Lucia's. She wants a word. Walk over and click her.", "lucia", "lucia")
@@ -1133,7 +1139,7 @@ func _boss_work(r: Dictionary, c: String, boss: String) -> void:
 		return
 	var lines := {"sal": ["The Hernandez boys are quiet. I don't like it when they're quiet.", "To Nicky. He owed everybody, but he owed them with style.", "Business is business, kid."],
 		"dooho": ["Patience is a business plan.", "The Hernandez trucks were in Midtown again. Write that down. Actually, don't.", "Sing once a month. It keeps the voice honest."],
-		"gabriel": ["My nephew says you drive like a grandmother. That is a compliment. Grandmothers never get pulled over.", "The Romanos think the harbor is theirs. The harbor thinks otherwise.", "Eat something. You look like a man who skips breakfast."]}
+		"gabriel": ["My nephew says you drive like a grandmother. That is a compliment. Grandmothers never get pulled over.", "The Santoros think the harbor is theirs. The harbor thinks otherwise.", "Eat something. You look like a man who skips breakfast."]}
 	var ls: Array = lines.get(boss, ["Business is business."])
 	r.text = ls[randi() % ls.size()]
 	if not job.get("run", false) and not job.has("heist"):
@@ -1168,7 +1174,7 @@ func _talk_lucia(r: Dictionary, c: String, _first: bool) -> void:
 				vehicle = "pizza_car"
 				remember("Nonna Lucia lent you the pizza car and sent you to Sal with a crate of her sauce.")
 				r.text = "Go. And drive like a normal person, not like a person carrying sauce."
-				_set_job("Sauce run", "Drive Nonna Lucia's crate of tomato sauce to Mr. Romano inside the Pier 9 Warehouse.", "docks", "sal")
+				_set_job("Sauce run", "Drive Nonna Lucia's crate of tomato sauce to Mr. Santoro inside the Pier 9 Warehouse.", "docks", "sal")
 		return
 	for id in FAMILY:
 		if facts.has("letter_" + id):
@@ -1213,7 +1219,7 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			_rel("sal", 5)
 			_gain(10, 5)
 			story = 2
-			remember("Met Sal Romano. He gave you $10 and more work.")
+			remember("Met Sal Santoro. He gave you $10 and more work.")
 			r.text += "Lucia says you keep quiet. Quiet I can use. Here's ten. Tone, give the kid something to do. ($10, +5 respect)"
 			_set_job("Talk to Tony", "Tony Marchetti has a job for you, right here in the warehouse.", "docks", "tony")
 		2, 3, 4, 5, 6, 7:
@@ -1253,7 +1259,7 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			_rel("sal", 15)
 			_gain(0, 20)
 			story = 12
-			remember("Told Sal the Hernandez Cartel killed Nicky. The Romanos and the Hernandez Cartel are now at odds.")
+			remember("Told Sal the Hernandez Cartel killed Nicky. The Santoros and the Hernandez Cartel are now at odds.")
 			var aside := "\n\nAnd Gino says you gave him a week. Soft. But people remember soft." if facts.has("gino_spared") else ""
 			r.text = "Gabriel Hernandez. Over a gambling debt. I sent that man a ham at Christmas! A whole ham!\n\nYou did good, kid. From today you're one of us. Soon you'll have boys of your own, God help them. (+20 respect)" + aside
 			_set_job("Free runs", "Ask Sal at Pier 9 for more work, or explore the city and meet people.%s" % next_goal(), "docks", "sal")
@@ -1298,7 +1304,7 @@ func _talk_tony(r: Dictionary, c: String, first: bool) -> void:
 				r.text = "Stay out of trouble. Or get in the right kind."
 
 
-# ---------- crew (chapter two, Romano) ----------
+# ---------- crew (chapter two, Santoro) ----------
 static func danger_band(d: int) -> String:
 	if d <= 3: return "Low"
 	if d <= 5: return "Medium"
@@ -1595,7 +1601,8 @@ func _talk_crew(r: Dictionary, id: String, first: bool) -> void:
 	if first or r.text == "":
 		r.text = CREW_INTRO.get(id, "...")
 	if crew != null and crew.members.has(id) and crew.members[id].alive:
-		r.text += "\n\n(%s: %s, skill %.0f)" % [Crew.rank(crew.members[id].skill), crew.members[id].ultimate_id.capitalize().replace("_", " "), crew.members[id].skill]
+		var ult_txt: String = (crew.members[id].ultimate_id.capitalize().replace("_", " ") + ", ") if Crew.ABILITIES else ""
+		r.text += "\n\n(%s: %sskill %.0f)" % [Crew.rank(crew.members[id].skill), ult_txt, crew.members[id].skill]
 
 
 func _talk_han(r: Dictionary, c: String, _first: bool) -> void:
@@ -1697,12 +1704,12 @@ func _talk_rosa(r: Dictionary, _c: String, _first: bool) -> void:
 
 func _talk_walter(r: Dictionary, _c: String, _first: bool) -> void:
 	_boss_line(r, "jackson", ["Son, I've buried men who walked in here like that. Sit down or walk out, but do it slowly.",
-		"Sal Romano's new runner. Sit. The debate today is the best sandwich in the city. Wrong answers get swept out with the hair.", "Good to see you. Nobody hurries in my shop, so sit, get a trim, and tell me what you heard."])
+		"Sal Santoro's new runner. Sit. The debate today is the best sandwich in the city. Wrong answers get swept out with the hair.", "Good to see you. Nobody hurries in my shop, so sit, get a trim, and tell me what you heard."])
 
 
 func _talk_tal(r: Dictionary, _c: String, _first: bool) -> void:
 	_boss_line(r, "pastel", ["You owe me nothing yet. Let us keep it that way.",
-		"Sit. Tea? You play chess? No? Pity. Nobody plays chess anymore.", "Romano's quiet one. I like quiet. Have some tea, it is very hot. Like the bathhouse."])
+		"Sit. Tea? You play chess? No? Pity. Nobody plays chess anymore.", "Santoro's quiet one. I like quiet. Have some tea, it is very hot. Like the bathhouse."])
 
 
 func _talk_gabriel(r: Dictionary, _c: String, _first: bool) -> void:
@@ -1710,7 +1717,7 @@ func _talk_gabriel(r: Dictionary, _c: String, _first: bool) -> void:
 		r.text = "You look at me like I owe you something. Nicky owed ME. Remember that."
 		r.text += "\n\n(%s: %s)" % [FACTIONS.hernandez.name, stance(reps.hernandez)]
 		return
-	_boss_line(r, "hernandez", ["A Romano kid in my store. Buy something or leave. Preferably leave.",
+	_boss_line(r, "hernandez", ["A Santoro kid in my store. Buy something or leave. Preferably leave.",
 		"Limes are fresh today. Very fresh. You want a crate?", "Amigo! Take a mango. On the house."])
 
 
@@ -1818,7 +1825,7 @@ func load_game(slot := 0) -> bool:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(slot_path(slot)))
 	if typeof(d) != TYPE_DICTIONARY:
 		return false
-	new_game(d.get("gang", "romano"), d.get("ultimate", ""))
+	new_game(d.get("gang", "romano"), d.get("ultimate", ""), true)
 	vehicle = d.get("vehicle", "")
 	owns_gang = d.get("owns_gang", false)
 	if not d.get("crew", {}).is_empty():

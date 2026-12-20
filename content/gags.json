@@ -9,7 +9,7 @@
  "dixon": ["Everything involves a truck, one way or another.","Biscuit gets a vote. He voted against you.","Earl says 'varmints' politely while loading something heavy.","The Dixons know a guy for everything. Including pickles."],
  "jackson": ["The barbershop is a parliament. It never adjourns.","Mr. Jackson's hat is on trial again today.","Sunday service ran long. The supper club food will arrive right when it matters.","The church ladies already know. They knew yesterday."],
  "cross": [
-  {"gangs":["romano","kim"],"line":"Romano and Kim argue over whose family dinner is bigger. Both have photographs."},
+  {"gangs":["romano","kim"],"line":"Santoro and Kim argue over whose family dinner is bigger. Both have photographs."},
   {"gangs":["hernandez","dixon"],"line":"Hernandez says his truck is faster. Dixon says his has a dog. Both are right."},
   {"gangs":["santos","ocampo"],"line":"Rosa and Rayven once tried to settle a feud with a duet. They are still singing."}
  ]

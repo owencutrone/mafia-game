@@ -13,11 +13,11 @@ Press **H** in the game at any time to see the full list (`scripts/ui/help.gd`).
 - **Anywhere:** **Esc** opens the pause menu (save, settings, People & Gangs), and **H** opens help.
 
 ## The story
-1. **Chapter 1, Errands:** small runs for your family. Romano, Kim and Hernandez each have their own intro.
+1. **Chapter 1, Errands:** small runs for your family. You play one hero, Rocco Santoro, in the Santoro family. Kim and Hernandez are rival gangs (their playable openings sit behind a flag, below).
 2. **Chapter 2, The City:** grittier jobs, more gangs, and the map opens up. Fog of war hides what you haven't seen yet.
 3. **Chapter 3, The Boss's Lessons:** the boss teaches you how to run an outfit. At the end you choose to **Leave** (a trailer and a little cash) or **Stay**.
 4. **Chapter 4, The Heist** (only if you stay): a playable gunfight heist. You have 3 HP, can be wounded or downed, and a downed friend bleeds out unless you stabilize them (E) or drag them (F).
-5. **Part 2, Your Outfit:** run the business until you reach one of five endings: Top of the City, Kingpin, The Quiet Life, Gone, or Taken Down. After finishing, the title screen offers "Play another family".
+5. **Part 2, Your Outfit:** run the business until you reach one of five endings: Top of the City, Kingpin, The Quiet Life, Gone, or Taken Down. After finishing, the title screen offers "Play another family" only when `Game.MULTI_FAMILY` is on.
 
 Ranks climb slowly with respect: four earned ranks per gang, then the right-hand and boss seats. Crew arrive as you rank up.
 
@@ -32,3 +32,7 @@ Ranks climb slowly with respect: four earned ranks per gang, then the right-hand
 
 ## Tests
 Each `tests/test_*.gd` runs headless. Most run as a `Driver` autoload in a copy of the project: add `Driver="*res://tests/test_x.gd"` under `[autoload]` and run `godot --headless`. A few (crew, crews, crew_life) run with `godot --headless -s tests/test_x.gd`. All GDScript must be explicitly typed, because Godot 4.8 treats Variant-inferred `:=` as an error.
+
+## Dev flags
+- `Game.MULTI_FAMILY` (scripts/world/game.gd, default false): true brings back the family choice and the Kim/Hernandez openings. Code is kept, only gated; their tests run only when it is on. Old saves still load.
+- `Crew.ABILITIES` (scripts/world/crew.gd, default false): special abilities (player and crew Ultimates) are off: no picker, no risk effects, no text. Data and saves are kept; their tests run only when it is on.

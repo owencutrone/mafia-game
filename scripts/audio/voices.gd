@@ -15,7 +15,7 @@ extends RefCounted
 const W := {"sin": 0, "tri": 1, "sq": 2, "saw": 3, "pul": 4, "fm": 5}
 
 const DATA := {
-	# Romano family
+	# Santoro family
 	"sal":     [92,  "saw", 95, -3.0, 0.8, 0.0, 0.30, 0.25, 2, [0, -2, 0, -4], 0.85],      # gruff old boss: low, slow, growling
 	"tony":    [122, "sq",  55, 0.0,  0.2, 0.0, 0.40, 0.00, 1, [0, 0, -1, 0],  0.70],      # dry deadpan: flat and even
 	"donna":   [270, "pul", 38, 0.5,  0.4, 0.0, 0.70, 0.00, 1, [0, 3, 0, 5],    0.75],      # clipped, numbers first
