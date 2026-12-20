@@ -166,6 +166,8 @@ func _process(delta: float) -> void:
 	if view.player_pos.distance_to(target) < 1.0:
 		Game.player_tile = path.pop_front()
 		Game.pass_time(0.03) # about two minutes a block
+		var tk: Vector2i = Game.player_tile
+		Game.explore(city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))))
 		_maybe_encounter()
 		if path.is_empty():
 			_arrive()

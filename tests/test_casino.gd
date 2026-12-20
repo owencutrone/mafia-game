@@ -1,0 +1,71 @@
+extends Node
+## Casino test: run as a Driver autoload in a copy of the repo.
+var ok := true
+
+func check(c: bool, what: String) -> void:
+	if not c:
+		ok = false
+		print("FAIL: ", what)
+
+func _ready() -> void:
+	await get_tree().process_frame
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	Game.new_game("romano", "")
+	Game.money = 100000
+	# slots pay back ~93% over many pulls
+	var paid := 0
+	for i in 100000:
+		paid += Casino.spin(1, rng).win
+	print("slots RTP: %.3f" % (paid / 100000.0))
+	check(paid > 88000 and paid < 98000, "slots RTP near 93%")
+	# roulette red loses ~2.7% over time
+	var start := Game.money
+	for i in 4000:
+		Casino.roulette(Game, 10, "red", 0, rng)
+	var edge := float(start - Game.money) / 40000.0
+	print("roulette house edge: %.3f" % edge)
+	check(edge > -0.03 and edge < 0.08, "roulette edge small and positive-ish")
+	# limits and back room
+	check(Casino.roulette(Game, 500, "red", 0, rng).begins_with("Table limit"), "floor limit")
+	Game.facts.casino.rel = 0; Game.respect = 0
+	check(Casino.bj_deal(Game, 500, rng, true).begins_with("The back room"), "back room closed")
+	Game.facts.casino.rel = 30
+	check(not Casino.bj_deal(Game, 500, rng, true).begins_with("The back room"), "back room opens for friends")
+	# blackjack plays to the end
+	for i in 200:
+		var m := Casino.bj_deal(Game, 10, rng)
+		while not Casino.hand(Game).done and Casino.total(Casino.hand(Game).player) < 17:
+			m = Casino.bj_hit(Game, rng)
+		if not Casino.hand(Game).done:
+			m = Casino.bj_stand(Game, rng)
+		check(Casino.hand(Game).done, "hand finishes")
+	# cheating eventually gets you caught and banned
+	var caught := false
+	for i in 200:
+		var m := Casino.roulette(Game, 10, "red", 0, rng, false, true)
+		if "Banned" in m:
+			caught = true
+			break
+	check(caught and Casino.banned(Game), "cheaters get caught")
+	check(Casino.slots(Game, 5, rng).begins_with("The doorman"), "banned means banned")
+	# laundering cools Part 2 heat
+	Game.facts.casino.banned_until = -1
+	Game._start_outfit(false)
+	Game.money = 5000
+	Game.facts.biz.heat = 40.0
+	print(Casino.launder_books(Game, 1000))
+	check(float(Game.facts.biz.heat) == 20.0 and Game.money == 4850, "books launder: 15% fee, heat -20")
+	print(Casino.launder_chips(Game, 500, rng))
+	check(float(Game.facts.biz.heat) <= 10.0, "chip wash cools heat")
+	check(JSON.parse_string(JSON.stringify(Game.facts)).has("casino"), "saves")
+	# the panel builds every tab
+	var layer := CanvasLayer.new(); add_child(layer)
+	var p := CasinoPanel.new(); layer.add_child(p)
+	p.open()
+	for t in ["floor", "back", "lou"]:
+		p.tab = t; p._build()
+	await get_tree().process_frame
+	check(p.get_child_count() > 0, "panel builds")
+	print("PASS: casino" if ok else "FAILED")
+	get_tree().quit(0 if ok else 1)

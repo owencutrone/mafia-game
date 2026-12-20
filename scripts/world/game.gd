@@ -672,6 +672,25 @@ func knows_district(key: String) -> bool:
 	return key in facts.known
 
 
+## Fog of war: 2 known, 1 rumored (next to somewhere you know), 0 unknown. nbrs = Territory.neighbors(city).
+func knowledge(key: String, nbrs: Dictionary) -> int:
+	if knows_district(key):
+		return 2
+	for n in nbrs.get(key, []):
+		if knows_district(n):
+			return 1
+	return 0
+
+
+## Driving into a district teaches it to you.
+func explore(key: String) -> void:
+	if knows_district(key):
+		return
+	facts.known.append(key)
+	news.emit("New ground: %s." % City.DISTRICTS[key].name if City.DISTRICTS.has(key) else "New ground.")
+	changed.emit()
+
+
 func _lessons() -> Array:
 	return _chap("ch%d" % chapter()) if chapter() in [2, 3] else []
 

@@ -1,0 +1,230 @@
+{
+ "_note": "Random street encounters. tone funny|tense. Two options each; result is the line shown. Effects not set: builder applies small rep/cash changes.",
+ "encounters": [
+  {
+   "id": "lost_dog",
+   "tone": "funny",
+   "text": "A small dog runs between your legs wearing a tiny bow tie. Its owner runs after it, yelling 'Biscuit Junior!'",
+   "options": [
+    {
+     "text": "Catch the dog",
+     "result": "+3 neighbor rep: 'You saved Biscuit Junior!'"
+    },
+    {
+     "text": "Ignore",
+     "result": "Dog escapes. Owner glares."
+    }
+   ]
+  },
+  {
+   "id": "pigeon_attack",
+   "tone": "funny",
+   "text": "A pigeon takes your sandwich. A second pigeon takes the first pigeon's.",
+   "options": [
+    {
+     "text": "Chase them",
+     "result": "You looked ridiculous. The pigeons won."
+    },
+    {
+     "text": "Laugh",
+     "result": "Pigeons applaud. Maybe."
+    }
+   ]
+  },
+  {
+   "id": "street_proposal",
+   "tone": "funny",
+   "text": "A man on one knee in the street asks a stranger to marry him. The stranger says no. A crowd gasps.",
+   "options": [
+    {
+     "text": "Offer comfort",
+     "result": "He cries. Nobody else helps."
+    },
+    {
+     "text": "Walk on",
+     "result": "The crowd claps for the 'no'."
+    }
+   ]
+  },
+  {
+   "id": "busker_request",
+   "tone": "funny",
+   "text": "A busker offers to play any song you request. You request one. He plays a different one.",
+   "options": [
+    {
+     "text": "Request again",
+     "result": "Same wrong song. Louder."
+    },
+    {
+     "text": "Tip anyway",
+     "result": "He bows. He's earned it."
+    }
+   ]
+  },
+  {
+   "id": "food_truck",
+   "tone": "funny",
+   "text": "A food truck owner is arguing with a seagull over a taco.",
+   "options": [
+    {
+     "text": "Help the owner",
+     "result": "+2 street rep: 'A hero!'"
+    },
+    {
+     "text": "Watch",
+     "result": "The seagull wins."
+    }
+   ]
+  },
+  {
+   "id": "tourist_photo",
+   "tone": "funny",
+   "text": "A tourist asks you to take a picture. The picture is of a gang boss in the background.",
+   "options": [
+    {
+     "text": "Take it",
+     "result": "You become an accidental witness."
+    },
+    {
+     "text": "Decline",
+     "result": "They find someone else. Awkward."
+    }
+   ]
+  },
+  {
+   "id": "wrong_number",
+   "tone": "funny",
+   "text": "Your phone rings. A stranger insists you owe them for a pizza.",
+   "options": [
+    {
+     "text": "Pay him $10",
+     "result": "+1 karma, -$10."
+    },
+    {
+     "text": "Hang up",
+     "result": "He calls three more times."
+    }
+   ]
+  },
+  {
+   "id": "pickpocket",
+   "tone": "tense",
+   "text": "A kid brushes past. Your wallet feels light.",
+   "options": [
+    {
+     "text": "Chase",
+     "result": "You catch the kid. He cries. He's twelve."
+    },
+    {
+     "text": "Let go",
+     "result": "You're $20 poorer."
+    }
+   ]
+  },
+  {
+   "id": "cop_stop",
+   "tone": "tense",
+   "text": "A patrol car slows and the officer rolls the window down.",
+   "options": [
+    {
+     "text": "Smile",
+     "result": "He nods and drives off."
+    },
+    {
+     "text": "Walk fast",
+     "result": "He follows you for a block."
+    }
+   ]
+  },
+  {
+   "id": "rival_stare",
+   "tone": "tense",
+   "text": "Three men in matching jackets lean on a wall. They don't blink.",
+   "options": [
+    {
+     "text": "Nod",
+     "result": "One nods back. Tension eases."
+    },
+    {
+     "text": "Stare back",
+     "result": "One steps forward. Hand on belt."
+    }
+   ]
+  },
+  {
+   "id": "beggar_plea",
+   "tone": "tense",
+   "text": "A man asks for change, then adds he used to work for a gang.",
+   "options": [
+    {
+     "text": "Give $5",
+     "result": "He whispers a rumor."
+    },
+    {
+     "text": "Walk past",
+     "result": "He mutters your name. You don't know how he knows."
+    }
+   ]
+  },
+  {
+   "id": "argument",
+   "tone": "tense",
+   "text": "Two men argue over a parking spot. One reaches into his coat.",
+   "options": [
+    {
+     "text": "Intervene",
+     "result": "You defuse it. They both owe you."
+    },
+    {
+     "text": "Back away",
+     "result": "Somebody shouts. You hear it from three blocks."
+    }
+   ]
+  },
+  {
+   "id": "shadow",
+   "tone": "tense",
+   "text": "Someone has been following you for three blocks.",
+   "options": [
+    {
+     "text": "Turn and face them",
+     "result": "It's a nervous kid with a message."
+    },
+    {
+     "text": "Duck into a shop",
+     "result": "They wait outside. For a long time."
+    }
+   ]
+  },
+  {
+   "id": "charity_drive",
+   "tone": "funny",
+   "text": "A man with a clipboard collects donations for the 'Seagull Rescue Fund'.",
+   "options": [
+    {
+     "text": "Donate $5",
+     "result": "He gives you a pin. The pin is a seagull."
+    },
+    {
+     "text": "Decline",
+     "result": "He follows you for half a block."
+    }
+   ]
+  },
+  {
+   "id": "fire_hydrant",
+   "tone": "funny",
+   "text": "A fire hydrant opens on a hot day. The whole block cheers. A cop pretends not to see.",
+   "options": [
+    {
+     "text": "Join in",
+     "result": "You get wet. You make a friend."
+    },
+    {
+     "text": "Stay dry",
+     "result": "You stay dry. You feel older."
+    }
+   ]
+  }
+ ]
+}
