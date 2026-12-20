@@ -8,12 +8,16 @@ const APPS := [
 	["jobs", "Jobs", Color("e76f51")], ["notes", "Notes", Color("8d6cab")],
 	["gangs", "Gangs", Color("4a7fb5")], ["cash", "Wallet", Color("5fbf7a")],
 	["cars", "Cars", Color("d9a441")], ["homes", "Homes", Color("c4604a")],
+	["services", "Services", Color("3d8c8c")], ["heists", "Heists", Color("b5483a")],
 ]
 
 var _screen := VBoxContainer.new()
 var _body := VBoxContainer.new()
 var _clock := Retro.label("", 14, Retro.TEXT)
 var _app := ""
+var _svc := "" # the service page open in Services
+var _msg := "" # what the last call or prep said
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
@@ -46,6 +50,8 @@ func _ready() -> void:
 
 func open() -> void:
 	_app = ""
+	_svc = ""
+	_msg = ""
 	_draw()
 	visible = true
 	get_tree().paused = true
@@ -92,6 +98,8 @@ func _home() -> void:
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_screen.add_child(grid)
 	for a in APPS:
+		if a[0] in ["services", "heists"] and not Services.available(Game):
+			continue # Part 2 only: you need a business first
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(92, 92)
 		for k in ["normal", "hover", "pressed", "focus"]:
@@ -127,7 +135,11 @@ func _page() -> void:
 	var head := HBoxContainer.new()
 	var back := Retro.button("< Home", 110)
 	back.pressed.connect(func():
-		_app = ""
+		if _app == "services" and _svc != "":
+			_svc = ""
+		else:
+			_app = ""
+		_msg = ""
 		_draw())
 	head.add_child(back)
 	var name_: String = ""
@@ -154,6 +166,8 @@ func _page() -> void:
 		"notes": _notes(v)
 		"gangs": _gangs(v)
 		"cash": _wallet(v)
+		"services": _services(v)
+		"heists": _heists(v)
 
 
 func _bubble(title: String, text: String, hot := false) -> Control:
@@ -242,3 +256,86 @@ func _unhandled_input(event: InputEvent) -> void:
 
 static func is_key(event: InputEvent) -> bool:
 	return event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_P
+
+
+func _opt_row(v: VBoxContainer, d: Dictionary, f: Callable) -> void:
+	var risk: String = d.get("risk", "")
+	var head := "%s   $%d%s" % [d.name, int(d.cost), ("   ·   Risk: " + risk) if risk != "" else ""]
+	var b := Retro.button(head, 340)
+	b.disabled = not d.ok
+	b.tooltip_text = d.why if not d.ok else d.desc
+	b.pressed.connect(func():
+		f.call()
+		_draw())
+	v.add_child(b)
+	v.add_child(Retro.label(d.desc if d.ok else d.why, 12, Retro.DIM if d.ok else Retro.HOT))
+
+
+func _say(v: VBoxContainer) -> void:
+	if _msg != "":
+		v.add_child(_bubble("DONE", _msg, true))
+
+
+func _services(v: VBoxContainer) -> void:
+	_say(v)
+	if _svc == "":
+		for sid in Services.LIST:
+			var d: Dictionary = Services.LIST[sid]
+			var b := Retro.button("%s  ·  %s" % [d.name, d.who], 340)
+			b.pressed.connect(func():
+				_svc = sid
+				_msg = ""
+				_draw())
+			v.add_child(b)
+			v.add_child(Retro.label(d.blurb, 12, Retro.DIM))
+		return
+	v.add_child(Retro.label("%s  ·  $%d" % [Services.LIST[_svc].name, Game.money], 18, Retro.EDGE, true))
+	for d in Services.options(Game, _svc):
+		_opt_row(v, d, func():
+			_msg = Services.use(Game, _svc, d.id, _rng)
+			if Game.facts.has("taxi_to"):
+				close())
+
+
+func _heists(v: VBoxContainer) -> void:
+	_say(v)
+	var p := HeistJob.plan(Game)
+	if p.is_empty():
+		v.add_child(Retro.label("Pick a target. Prep is optional, but it changes everything.", 13, Retro.DIM))
+		for id in HeistJob.TARGETS:
+			var t: Dictionary = HeistJob.TARGETS[id]
+			var b := Retro.button("%s   ·   about $%d" % [t.name, int(t.pay)], 340)
+			b.pressed.connect(func():
+				_msg = HeistJob.start(Game, id)
+				_draw())
+			v.add_child(b)
+			v.add_child(Retro.label(t.blurb, 12, Retro.DIM))
+		return
+	var t: Dictionary = HeistJob.TARGETS[p.target]
+	v.add_child(_bubble(t.name.to_upper(), "Risk with your prep: %s\nScouting %d/2  ·  Getaway %d/3%s%s" % [HeistJob.risk_word(Game, p), int(p.intel), int(p.ride),
+		"  ·  safecracker" if p.safecracker != "" else "", "  ·  inside man" if p.insider else ""], true))
+	var gear: Array = Services.svc(Game).gear
+	if not gear.is_empty():
+		v.add_child(Retro.label("Gear: " + ", ".join(gear), 12, Retro.DIM))
+	var group := ""
+	for d in HeistJob.prep_options(Game):
+		if d.group != group:
+			group = d.group
+			v.add_child(Retro.label(group, 16, Retro.EDGE, true))
+		_opt_row(v, d, func(): _msg = HeistJob.prep(Game, d.id, _rng))
+	v.add_child(Retro.label("Gear (vests, drills, jammers) comes from the Services app.", 12, Retro.DIM))
+	var go := Retro.button("Go tonight", 340)
+	go.pressed.connect(func():
+		var why := HeistJob.launch(Game)
+		if why != "":
+			_msg = why
+			_draw()
+		else:
+			close())
+	v.add_child(go)
+	var drop := Retro.button("Call it off", 340)
+	drop.pressed.connect(func():
+		HeistJob.cancel(Game)
+		_msg = "Called off. The money you spent stays spent."
+		_draw())
+	v.add_child(drop)
