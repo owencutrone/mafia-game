@@ -12,7 +12,7 @@ const CONTROLS := [
 	["Tab", "Your desk: current job, rolodex, notebook"],
 	["Inside buildings", ""],
 	["WASD", "Walk"],
-	["E / Space / Enter", "Talk to the person next to you"],
+	["E / Space / Enter", "Talk to the person next to you, or use a bed, safe, coffin or front desk"],
 	["G", "Play the tables (in the Golden Horseshoe casino)"],
 	["Anywhere", ""],
 	["Esc", "Pause menu: save, load, settings, People & Gangs"],

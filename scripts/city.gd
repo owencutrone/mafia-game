@@ -456,6 +456,13 @@ func _open_place(pid: String) -> void:
 			_menu.visible = false
 			hud.show_news(Cars.tune(Game)))
 		col.add_child(tb)
+	if pid == "home":
+		any = true
+		var ab := Retro.button("Go up to your apartment", 280)
+		ab.pressed.connect(func():
+			Game.location = "apartment"
+			get_tree().change_scene_to_file(INTERIOR_SCENE))
+		col.add_child(ab)
 	if pid == "home" and Game.facts.has("hideout"):
 		any = true
 		var hb := Retro.button("Go inside the hideout", 280)
