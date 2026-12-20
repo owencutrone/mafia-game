@@ -4,6 +4,9 @@ extends CanvasLayer
 ##   {"bg": "car"|"city"|"black", "cast": ["tony", "cab"]}   set the backdrop / who is on screen (max 2)
 ##   {"say": "tony", "text": "..."}                           one spoken line ("" = narrator, "you" = the player)
 ##   {"ask": [{"text", "rel": {id: n}, "money": n, "fact": "x", "remember": "...", "reply": [{say, text}]}]}
+##   {"place": "lucia", "tod": "night", "caption": "Nonna Lucia's kitchen, Little Harbor", "stage": ["you","lucia","gino"]}
+##        staged scene: painted room (see CutStage), full-body sprites that walk in, camera push, letterbox. "who" on a line names who is
+##        speaking when "say" is empty (relatives without a Person entry); "tod" is day|dusk|night.
 ##   {"title": "BIG", "sub": "small"}  {"fade": "out"|"in"}  {"wait": 1.0}  {"time": hours}  {"sfx": "name"}
 ## Placeholders in text: {to} (destination), {fare}, plus anything in the `vars` passed to play().
 ## Usage: var res: Dictionary = await Cutscene.play(self, shots, {"to": "Pier 9"})
@@ -37,6 +40,18 @@ var _babble := Babble.new()
 var _typing := false
 var _asking := false
 var _portraits := {}
+# staged scenes (a "place" shot): sprites standing in a painted room
+var _place := ""
+var _tod := ""
+var _t := 0.0
+var _actors := {} # id -> {x, tx, y, phase, walking, face, look, dim}
+var _who := ""
+var _zoom := 1.0
+var _zoom_goal := 1.0
+var _cam_x := 0.0
+var _step_t := 0.0
+var _caption := Retro.label("", 26, Retro.EDGE, true)
+var _caption_sub := Retro.label("", 16, Retro.DIM)
 
 
 static func play(parent: Node, shots: Array, vars := {}) -> Dictionary:
@@ -81,6 +96,17 @@ func _ready() -> void:
 	_canvas.add_child(_ribbon)
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.add_child(_hint)
+	var cap := VBoxContainer.new()
+	cap.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	cap.custom_minimum_size.y = BAR
+	cap.alignment = BoxContainer.ALIGNMENT_CENTER
+	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for l: Label in [_caption, _caption_sub]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cap.add_child(l)
+	cap.modulate.a = 0.0
+	cap.name = "Caption"
+	_canvas.add_child(cap)
 	_title_box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_title_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_title_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -149,6 +175,9 @@ func _input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_scroll += delta * _speed
+	_t += delta
+	if _place != "":
+		_update_stage(delta)
 	var vp := get_viewport().get_visible_rect().size # the slab sits on the bottom bar and grows upward
 	_slab.position = Vector2(60, vp.y - BAR - 24 - _slab.size.y)
 	_ribbon.position = Vector2(84, _slab.position.y - 26)
@@ -187,10 +216,14 @@ func _fmt(s: String) -> String:
 func _shot(s: Dictionary) -> void:
 	if s.has("time"):
 		_hours += float(s.time)
+	if s.has("place"):
+		await _enter_place(s)
+	if s.has("stage"):
+		_set_stage(s.stage)
 	if s.has("bg"):
 		_bg = str(s.bg)
 		_speed = 260.0 if _bg == "car" else (30.0 if _bg == "city" else 0.0)
-	if s.has("cast"):
+	if s.has("cast") and _place == "":
 		_set_cast(s.cast)
 	if s.has("sfx"):
 		var sfx := str(s.sfx)
@@ -203,6 +236,7 @@ func _shot(s: Dictionary) -> void:
 	if s.has("title"):
 		await _show_title(_fmt(str(s.title)), _fmt(str(s.get("sub", ""))))
 	if s.has("say"):
+		_who = str(s.get("who", s.say))
 		await _say(str(s.say), _fmt(str(s.text)), str(s.get("name", "")))
 	if s.has("ask"):
 		await _ask(s.ask)
@@ -245,7 +279,7 @@ func _show_title(big: String, small: String) -> void:
 
 func _speaker_name(id: String) -> String:
 	if id == "you":
-		return "You"
+		return "ROCCO" if _place != "" else "You"
 	if id == "cab":
 		return "Driver"
 	if Game.PEOPLE.has(id):
@@ -304,6 +338,7 @@ func _ask(opts: Array) -> void:
 	for line: Dictionary in o.get("reply", []):
 		if _skipped:
 			break
+		_who = str(line.get("who", line.get("say", "")))
 		await _say(str(line.get("say", "")), _fmt(str(line.text)), str(line.get("name", "")))
 
 
@@ -369,6 +404,9 @@ func _draw_cabbie(c: Control) -> void:
 # ---------- backdrop ----------
 func _draw_bg() -> void:
 	var vp := get_viewport().get_visible_rect().size
+	if _place != "":
+		_draw_stage(vp)
+		return
 	if _bg == "black":
 		_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color("0b0807"))
 		return
@@ -413,3 +451,144 @@ func _draw_bg() -> void:
 		_canvas.draw_rect(Rect2(0, vp.y * 0.74, vp.x, 4), Color("e9c46a", 0.5))
 	if night:
 		_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.0, 0.02, 0.08, 0.18))
+
+
+# ---------- staged scenes ----------
+func _enter_place(s: Dictionary) -> void:
+	_place = str(s.place)
+	_tod = str(s.get("tod", ""))
+	_bg = "stage"
+	_speed = 0.0
+	_zoom = 1.18
+	_zoom_goal = 1.0
+	_cam_x = 0.0
+	_actors.clear()
+	_who = ""
+	if _place != "street" and _place != "harbor":
+		Audio.door_open()
+	var cap: Control = _canvas.get_node("Caption")
+	if s.get("caption", "") != "":
+		var parts := _fmt(str(s.caption)).split("\n", false, 1)
+		_caption.text = parts[0]
+		_caption_sub.text = parts[1] if parts.size() > 1 else ""
+		cap.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(cap, "modulate:a", 1.0, 0.8)
+		tw.tween_interval(5.5)
+		tw.tween_property(cap, "modulate:a", 0.0, 1.2) # fades itself; never gates the text
+	var fin := create_tween()
+	fin.tween_property(_fade, "color:a", 0.0, 0.8) # in case a previous scene faded out
+	await _wait(1.6) # the establishing shot: the room, the caption, slow push-out
+
+
+func _slots(n: int) -> Array:
+	var out: Array = []
+	for i in n:
+		out.append(0.62 if n == 1 else 0.14 + 0.72 * float(i) / float(n - 1))
+	return out
+
+
+func _set_stage(ids: Array) -> void:
+	var vp := get_viewport().get_visible_rect().size
+	var slots := _slots(ids.size())
+	var keep := {}
+	for i in ids.size():
+		var id: String = str(ids[i])
+		keep[id] = true
+		var tx: float = slots[i] * vp.x
+		if _actors.has(id):
+			_actors[id].tx = tx
+			continue
+		var look: Dictionary
+		if id == "you":
+			look = PixelPerson.look_for("player")
+		elif Looks.CAST.has(id) or Game.PEOPLE.has(id):
+			look = PixelPerson.look_for(id)
+		else:
+			look = PixelPerson.look_extra(Color.from_hsv(fmod(id.hash() * 0.001, 1.0), 0.5, 0.6), Color("d9a273"))
+		var from_left: bool = tx < vp.x * 0.5
+		_actors[id] = {"x": -90.0 if from_left else vp.x + 90.0, "tx": tx, "row": i % 2, "phase": randf() * 6.0, "walking": true,
+			"face": 3 if from_left else 2, "look": look, "dim": _dim(look), "delay": 0.25 * i}
+	for id: String in _actors.keys():
+		if not keep.has(id):
+			_actors[id].tx = -120.0 if _actors[id].x < vp.x * 0.5 else vp.x + 120.0
+			_actors[id].leaving = true
+
+
+func _dim(look: Dictionary) -> Dictionary:
+	var d := look.duplicate()
+	for k: String in ["suit", "skin", "hair", "tie", "hatc", "facec"]:
+		if d.has(k) and d[k] is Color:
+			d[k] = (d[k] as Color).lerp(Color(0.05, 0.04, 0.08), 0.42)
+	return d
+
+
+func _update_stage(delta: float) -> void:
+	var vp := get_viewport().get_visible_rect().size
+	var spd := 250.0 * vp.y / 720.0
+	var any_walk := false
+	for id: String in _actors.keys():
+		var a: Dictionary = _actors[id]
+		if a.get("delay", 0.0) > 0.0:
+			a.delay -= delta
+			continue
+		var dx: float = a.tx - a.x
+		if absf(dx) > 2.0:
+			a.x += signf(dx) * minf(absf(dx), spd * delta)
+			a.walking = true
+			a.phase += delta * 11.0
+			a.face = 3 if dx > 0.0 else 2
+			any_walk = true
+		else:
+			a.walking = false
+			if a.get("leaving", false):
+				_actors.erase(id)
+				continue
+			var sx: float = _actors[_who].x if _actors.has(_who) and _who != id else vp.x * 0.5
+			a.face = 3 if sx > a.x + 8.0 else (2 if sx < a.x - 8.0 else 0)
+	_step_t -= delta
+	if any_walk and _step_t <= 0.0:
+		Audio.step()
+		_step_t = 0.32
+	if _zoom > _zoom_goal:
+		_zoom = maxf(_zoom_goal, _zoom - delta * (0.1 if _zoom_goal == 1.0 else 0.006))
+		if _zoom <= 1.0 and _zoom_goal == 1.0:
+			_zoom_goal = 0.96 # then a slow push-in for the rest of the scene
+	var want := 0.0
+	if _actors.has(_who):
+		want = (_actors[_who].x - vp.x * 0.5) * 0.14
+	_cam_x = lerpf(_cam_x, want, minf(1.0, delta * 1.5))
+
+
+func _draw_stage(vp: Vector2) -> void:
+	var z := _zoom if _zoom >= 1.0 else 1.0 + (1.0 - _zoom) # push-in as _zoom falls below 1
+	var off := vp * 0.5 * (1.0 - z) - Vector2(_cam_x * z, 0)
+	_canvas.draw_set_transform(off, 0.0, Vector2(z, z))
+	CutStage.backdrop(_canvas, _place, vp, _t, _tod)
+	var u := vp.y / 720.0
+	var feet_y := vp.y * 0.655
+	var order: Array = _actors.keys()
+	order.sort_custom(func(a, b): return _row_y(_actors[a], feet_y, u) < _row_y(_actors[b], feet_y, u))
+	for id: String in order:
+		var a: Dictionary = _actors[id]
+		var speaking: bool = id == _who and _who != ""
+		var fy := _row_y(a, feet_y, u)
+		var bob := 0.0
+		if speaking and (_typing or a.walking):
+			bob = -absf(sin(_t * 10.0)) * 5.0 * u
+		if speaking:
+			_canvas.draw_set_transform(off + Vector2(a.x, fy) * z, 0.0, Vector2(z, z) * 1.0)
+			var r := 84.0 * u
+			_canvas.draw_colored_polygon(PackedVector2Array([Vector2(-r, 0), Vector2(0, -r * 0.2), Vector2(r, 0), Vector2(0, r * 0.2)]), Color(1.0, 0.9, 0.5, 0.2))
+		var sc := 3.0 * u * z
+		_canvas.draw_set_transform(off + Vector2(a.x, fy + bob) * z, 0.0, Vector2(sc, sc))
+		var look: Dictionary = a.look if (speaking or _who == "") else a.dim
+		PixelPerson.draw(_canvas, Vector2(0, -PixelPerson.FEET), look, a.face, a.phase, a.walking)
+		if speaking:
+			_canvas.draw_colored_polygon(PackedVector2Array([Vector2(-5, -92), Vector2(5, -92), Vector2(0, -84)]), Color("e9c46a"))
+	_canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	CutStage.vignette(_canvas, vp)
+
+
+func _row_y(a: Dictionary, base: float, u: float) -> float:
+	return base + float(a.get("row", 0)) * 22.0 * u
