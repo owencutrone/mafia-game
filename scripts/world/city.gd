@@ -51,6 +51,7 @@ const PLACE_DEFS := {
 	"home": {"name": "Your Apartment", "block": Vector2i(0, 5), "lot": 0, "faction": "", "people": [], "floors": 3},
 	"pizzeria": {"name": "Gino's Pizzeria", "block": Vector2i(1, 4), "lot": 3, "faction": "", "people": ["gino"], "floors": 1},
 	"cleaners": {"name": "Sunshine Cleaners", "block": Vector2i(2, 2), "lot": 0, "faction": "", "people": ["park"], "interior": "alley", "floors": 2},
+	"dealer": {"name": "Sunset Motors", "block": Vector2i(6, 1), "lot": 2, "faction": "", "people": [], "interior": "", "floors": 1},
 	"casino": {"name": "The Golden Horseshoe", "block": Vector2i(4, 3), "lot": 1, "faction": "", "people": [], "interior": "casino", "floors": 4},
 	"diner": {"name": "Rosie's Diner", "block": Vector2i(3, 3), "lot": 2, "faction": "", "people": ["ray"], "interior": "diner", "floors": 1},
 	"karaoke": {"name": "Seoul Garden Karaoke", "block": Vector2i(2, 0), "lot": 3, "faction": "kim", "people": ["dooho"], "interior": "karaoke", "floors": 3},

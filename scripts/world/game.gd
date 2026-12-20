@@ -882,6 +882,8 @@ func _start_outfit(stayed: bool) -> void:
 	facts.hideout = "warehouse" if stayed else "trailer"
 	facts.start_score = money + respect * 10
 	vehicle = "sedan" if stayed else "beater"
+	if not vehicle in Cars.garage(self):
+		Cars.garage(self).append(vehicle)
 	_rep(gang, 20 if stayed else 5)
 	_set_chapter(5)
 	var hq := "a real warehouse" if stayed else "a rusty trailer in Cedar Flats"

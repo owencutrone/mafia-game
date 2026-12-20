@@ -176,7 +176,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		b.supply[k] = maxf(0.0, float(b.supply[k]) * 0.6 - 0.5) # markets recover
 	for d in MARKETS:
 		b.rep[d] = move_toward(float(b.rep[d]), 50.0, 1.0)
-	b.heat = maxf(0.0, float(b.heat) * 0.9 - 1.0)
+	b.heat = maxf(0.0, float(b.heat) * 0.9 - 1.0) + Cars.daily_heat(game)
 	var evs := _events(game)
 	var e: Array = evs[rng.randi() % evs.size()]
 	var d: String = MARKETS[rng.randi() % MARKETS.size()]
