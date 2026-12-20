@@ -45,16 +45,24 @@ static func busy(b: Dictionary) -> Array:
 	return out
 
 
-static func setup(b: Dictionary, game: Node, product: String) -> String:
+static func at_site(b: Dictionary, site: String) -> Array:
+	return lines(b).filter(func(l): return str(l.get("site", "")) == site)
+
+
+static func floor_space(b: Dictionary, site: String) -> int:
+	return int(b.storage) if site == "" else int(Sites.SITES[site].floor)
+
+
+static func setup(b: Dictionary, game: Node, product: String, site := "") -> String:
 	var p: Dictionary = PRODUCTS[product]
-	if int(b.storage) < int(p.min_storage):
+	if site == "" and int(b.storage) < int(p.min_storage):
 		return "A %s needs a %s or bigger." % [p.name.to_lower(), Business.STORAGE[int(p.min_storage)].name.to_lower()]
-	if lines(b).size() >= int(b.storage) + Sites.extra_floor(b):
-		return "No floor space for another line. Move somewhere bigger."
+	if at_site(b, site).size() >= floor_space(b, site):
+		return "No floor space for another line there. Move somewhere bigger or buy another place."
 	if game.money < int(p.cost):
 		return "Setting up a %s costs $%d." % [p.name.to_lower(), int(p.cost)]
 	game._cash(-int(p.cost), "Set up: " + p.name)
-	lines(b).append({"id": "%s_%d" % [product, game.day], "product": product, "stage": 0, "progress": 0.0, "workers": [], "care": 0.5, "quality": 0, "supplies": 1.0, "equip": 0})
+	lines(b).append({"id": "%s_%d" % [product, game.day], "product": product, "stage": 0, "progress": 0.0, "workers": [], "care": 0.5, "quality": 0, "supplies": 1.0, "equip": 0, "site": site})
 	return "You set up a %s. Now put somebody on it." % p.name.to_lower()
 
 

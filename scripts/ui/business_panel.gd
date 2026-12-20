@@ -4,6 +4,7 @@ extends PanelContainer
 ## or from Your Apartment. Tabs: Sell, Buy, Hideout. "End the day" runs the sleep tick.
 
 var tab := "sell"
+var setup_site := ""
 var van_good := "cigarettes"
 var van_to := "D"
 var van_route := "main"
@@ -279,10 +280,15 @@ func _build() -> void:
 					_btn(rs, "Add a work station $%d" % Production.staff_cost(l), func(): msg = Production.add_station(b, Game, li), 230, "Room for one more person on this line.")
 				if int(l.get("equip", 0)) < Production.MAX_EQUIP:
 					_btn(rs, "%s $%d" % [Production.EQUIP_NAMES[int(l.get("equip", 0)) + 1], Production.equip_cost(l)], func(): msg = Production.equip(b, Game, li), 260, "Faster production and bigger yield.")
+			var where := HFlowContainer.new()
+			col.add_child(where)
+			for sk2 in [""] + Sites.owned(b):
+				var sk3: String = sk2
+				_btn(where, ("> " if setup_site == sk3 else "") + ("Main hideout" if sk3 == "" else Sites.SITES[sk3].name) + " (%d/%d lines)" % [Production.at_site(b, sk3).size(), Production.floor_space(b, sk3)], func(): setup_site = sk3, 420, "Pick where the next line goes.")
 			for pk in Production.PRODUCTS:
 				var pp: String = pk
 				var pd2: Dictionary = Production.PRODUCTS[pk]
-				_btn(col, "Set up a %s: $%d (needs a %s)" % [pd2.name.to_lower(), int(pd2.cost), Business.STORAGE[int(pd2.min_storage)].name.to_lower()], func(): msg = Production.setup(b, Game, pp), 700)
+				_btn(col, "Set up a %s: $%d (needs a %s)" % [pd2.name.to_lower(), int(pd2.cost), Business.STORAGE[int(pd2.min_storage)].name.to_lower()], func(): msg = Production.setup(b, Game, pp, setup_site), 700)
 			col.add_child(Retro.label("Workers make it grow. Their skill and your care decide the quality. Low quality can turn into a bad batch.", 14, Retro.DIM))
 		"hire":
 			col.add_child(Retro.label("This week's faces at the garage. You get a report, not the truth. Ask up to %d questions each: answers sharpen the report." % Hiring.MAX_ASKS, 15, Retro.DIM))
