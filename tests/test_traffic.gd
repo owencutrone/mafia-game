@@ -21,7 +21,7 @@ func _ready() -> void:
 			if ty >= City.H:
 				continue # open sea beyond the map
 			check(tx >= 0 and tx < City.W and city.tiles[ty][tx] == City.WATER, "boat on water at tile %d,%d (%s)" % [tx, ty, d.kind])
-	var view := CityView.new()
+	var view: Node2D = load("res://scripts/view/city_view.gd").new()
 	view.city = city
 	for sg in view._road_segments():
 		var a: float = maxf(sg.lo, 0.0)

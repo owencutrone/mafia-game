@@ -769,7 +769,7 @@ func talk(id: String, choice := "") -> Dictionary:
 				rd.append(facts.run_key)
 				facts.runs_done = rd
 				facts.erase("run_key")
-			r.text = "Pleasure doing business. Tell Sal I said hi. ($%d, +3 respect)" % pay
+			r.text = "Pleasure doing business. Tell %s I said hi. ($%d, +3 respect)" % [person_name(job.get("boss", "sal")), pay]
 			if job.has("lesson"):
 				facts["lesson_" + str(job.lesson)] = true
 				r.text += "\n\n(Practice done. Report back to your boss.)"
