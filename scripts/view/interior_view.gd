@@ -70,7 +70,7 @@ func _draw() -> void:
 			"f": _draw_furniture(it[2])
 			"e": PixelPerson.draw(self, tile_center(it[2][0]), PixelPerson.look_extra(Color(it[2][1]), Color(it[2][2])), _face_player(tile_center(it[2][0])))
 			"p": _draw_person(it[2])
-			"me": PixelPerson.draw(self, player_pos, {"suit": Pal.PLAYER, "skin": Color("e8c09a"), "hat": false, "hair": Color("2a1a10"), "long": false, "tie": Pal.RED}, _facing, _phase, _moving, true)
+			"me": PixelPerson.draw(self, player_pos, PixelPerson.look_for("player"), _facing, _phase, _moving, true)
 
 	InteriorStyle.lighting(self, room, _t, _night)
 

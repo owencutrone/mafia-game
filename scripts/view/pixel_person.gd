@@ -12,6 +12,15 @@ const LONG := ["lucia", "rosa"]
 
 
 static func look_for(id: String) -> Dictionary:
+	if Looks.CAST.has(id):
+		var c: Dictionary = Looks.CAST[id]
+		var skin := Color(Looks.SKIN[c.skin])
+		var kind: String = c.get("hat", "none")
+		var hc := Color(c.get("hatc", "")) if c.has("hatc") else Color(c.outfit).darkened(0.55)
+		return {"suit": Color(c.outfit), "skin": skin, "hat": kind != "none", "hatk": kind, "hatc": hc,
+			"hair": skin if c.style == "bald" else Color(c.hair), "style": c.style,
+			"long": c.style == "long" or c.collar == "blouse", "tie": Color(c.accent), "collar": c.collar,
+			"face": c.face, "facec": Color(c.hair), "glasses": "glasses" in c.extras, "apron": "apron" in c.extras}
 	var d: Dictionary = Game.PEOPLE[id]
 	return {"suit": Color(d.suit), "skin": Color(d.skin), "hat": d.hat, "hair": Color(HAIRS.get(id, "2a1a10")),
 		"long": id in LONG, "tie": Color("e76f51") if d.suit != "f1ede4" else Color("2a9d8f")}
@@ -62,9 +71,20 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 	# torso, shirt and tie
 	_r(ci, o, -4, -11 + by, 8, 6, suit)
 	_r(ci, o, -4, -6 + by, 8, 1, suit.darkened(0.2))
+	var collar: String = look.get("collar", "tie")
 	if facing != 1:
-		_r(ci, o, -1, -11 + by, 2, 2, Color("f1ede4"))
-		_r(ci, o, 0, -10 + by, 1, 4, look.tie)
+		if collar == "tie":
+			_r(ci, o, -1, -11 + by, 2, 2, Color("f1ede4"))
+			_r(ci, o, 0, -10 + by, 1, 4, look.tie)
+		elif collar == "priest":
+			_r(ci, o, -1, -11 + by, 2, 1, Color("f5f5f0"))
+		elif collar == "blouse":
+			_r(ci, o, -1, -11 + by, 2, 1, look.tie)
+		else:
+			_r(ci, o, -1, -11 + by, 2, 1, skin)
+		if look.get("apron", false):
+			_r(ci, o, -3, -9 + by, 6, 5, look.tie)
+			_r(ci, o, -3, -9 + by, 6, 1, (look.tie as Color).lightened(0.3))
 	# head
 	_r(ci, o, -3, -17 + by, 6, 6, skin)
 	match facing:
@@ -82,16 +102,41 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 			_r(ci, o, -3, -17 + by, 6, 2, hair)
 			_r(ci, o, -2, -14 + by, 1, 1, Color("0a0806"))
 			_r(ci, o, 1, -14 + by, 1, 1, Color("0a0806"))
+			var fc: Color = look.get("facec", hair)
+			match look.get("face", "none"):
+				"stache": _r(ci, o, -2, -12 + by, 4, 1, fc)
+				"goatee": _r(ci, o, -1, -12 + by, 2, 2, fc)
+				"beard":
+					_r(ci, o, -3, -12 + by, 6, 2, fc)
+					_r(ci, o, -3, -13 + by, 1, 1, fc)
+					_r(ci, o, 2, -13 + by, 1, 1, fc)
+				"stubble": _r(ci, o, -2, -12 + by, 4, 1, skin.darkened(0.25))
+			if look.get("glasses", false):
+				var gc := Color("2a1d14")
+				_r(ci, o, -3, -15 + by, 6, 1, gc)
+				_r(ci, o, -3, -13 + by, 2, 1, gc)
+				_r(ci, o, 1, -13 + by, 2, 1, gc)
 	if look.long and facing != 0:
 		_r(ci, o, -3, -15 + by, 6, 6, hair) if facing == 1 else null
 	elif look.long:
 		_r(ci, o, -4, -16 + by, 1, 6, hair)
 		_r(ci, o, 3, -16 + by, 1, 6, hair)
 	if look.hat:
-		var hc := suit.darkened(0.55)
-		_r(ci, o, -5, -17 + by, 10, 1, hc)
-		_r(ci, o, -3, -20 + by, 6, 3, hc.lightened(0.08))
-		_r(ci, o, -3, -18 + by, 6, 1, Pal.RED.darkened(0.3))
+		var hk: String = look.get("hatk", "fedora")
+		var hc: Color = look.get("hatc", suit.darkened(0.55))
+		match hk:
+			"cap":
+				_r(ci, o, -3, -19 + by, 6, 3, hc)
+				if facing == 0: _r(ci, o, -3, -16 + by, 6, 1, hc.darkened(0.2))
+			"flat":
+				_r(ci, o, -5, -18 + by, 10, 1, hc)
+				_r(ci, o, -4, -19 + by, 8, 1, hc.lightened(0.08))
+			"scarf":
+				_r(ci, o, -4, -18 + by, 8, 3, hc)
+			_:
+				_r(ci, o, -5, -17 + by, 10, 1, hc)
+				_r(ci, o, -3, -20 + by, 6, 3, hc.lightened(0.08))
+				_r(ci, o, -3, -18 + by, 6, 1, Pal.RED.darkened(0.3))
 	if marker:
 		pass
 
@@ -108,7 +153,8 @@ static func draw_combat(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 
 	var lk := look
 	if flash > 0.0:
 		lk = look.duplicate()
-		for k in ["suit", "skin", "hair", "tie"]:
+		for k in ["suit", "skin", "hair", "tie", "hatc", "facec"]:
+			if not look.has(k): continue
 			lk[k] = (look[k] as Color).lerp(Color.WHITE, flash)
 	var tip := p
 	match state:

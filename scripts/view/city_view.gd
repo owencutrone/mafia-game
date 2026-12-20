@@ -346,7 +346,7 @@ func _draw_player() -> void:
 		draw_set_transform(Vector2.ZERO)
 		return
 	var fc := 3 if player_dir.x > 0.5 else (2 if player_dir.x < -0.5 else (0 if player_dir.y > 0 else 1))
-	CityLife.person(self, player_pos + Vector2(0, 14), {"suit": Pal.PLAYER, "skin": Color("e8c09a"), "hat": false, "hair": Color("2a1a10"), "long": false, "tie": Pal.RED}, fc, _t * 8.0, false, 0.5, true)
+	CityLife.person(self, player_pos + Vector2(0, 14), PixelPerson.look_for("player"), fc, _t * 8.0, false, 0.5, true)
 
 
 ## Front face details under a rooftop: shop awnings, window rows (some lit at night), garage doors.
