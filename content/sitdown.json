@@ -1,0 +1,182 @@
+{
+ "_note": "Rival boss lines for sit-downs and truce talks. stage: open|demand|offer|accept|refuse|threat. Speak in each boss's voice. {name} = player, {amount} = money.",
+ "sal": {
+  "open": [
+   "Sit. We eat first. Then we talk. Then we eat again.",
+   "You came. That's the first smart thing."
+  ],
+  "demand": [
+   "I want the harbor back. Not the whole harbor. Mostly the harbor.",
+   "Pay what you owe, and we don't have an argument."
+  ],
+  "offer": [
+   "Fifty-fifty. And you bring the wine.",
+   "A truce. Dinner on Sunday, my house."
+  ],
+  "accept": [
+   "Done. My mother will cook. Don't say no."
+  ],
+  "refuse": [
+   "Then we don't have anything to discuss. Good night."
+  ],
+  "threat": [
+   "I'm old. I'm not slow. Remember it."
+  ]
+ },
+ "gabriel": {
+  "open": [
+   "Amigo. Sit. A drink, a lime, a conversation.",
+   "I have time. You do not."
+  ],
+  "demand": [
+   "The route is mine. The routes have always been mine.",
+   "A fee. A small one. Like a toll."
+  ],
+  "offer": [
+   "We share. You drive, I pay. My cousin keeps the cooler.",
+   "A truce, with music."
+  ],
+  "accept": [
+   "Trato hecho. A toast."
+  ],
+  "refuse": [
+   "I thought you were smarter. I was kind."
+  ],
+  "threat": [
+   "I do not shout. My uncle shouts. I do other things."
+  ]
+ },
+ "dooho": {
+  "open": [
+   "Sit. Tea. Then business.",
+   "You are exactly on time. Thank you."
+  ],
+  "demand": [
+   "I require an apology and an invoice.",
+   "Three streets. No more. Do not ask for four."
+  ],
+  "offer": [
+   "Respectful distance. Written down.",
+   "Shared cost, shared silence."
+  ],
+  "accept": [
+   "Agreed. Precisely."
+  ],
+  "refuse": [
+   "Then this meeting is over. It was a short meeting."
+  ],
+  "threat": [
+   "I do not threaten. I schedule."
+  ]
+ },
+ "rosa": {
+  "open": [
+   "Mi amor, sit! Coffee? It will kill you. Sit.",
+   "Let's talk. After the song."
+  ],
+  "demand": [
+   "Respect. And a table. Near the stage.",
+   "You owe me a dance. A real one."
+  ],
+  "offer": [
+   "Friends. And the band stays."
+  ],
+  "accept": [
+   "Perfect! Now we celebrate."
+  ],
+  "refuse": [
+   "Oh no. That's disappointing. And rude."
+  ],
+  "threat": [
+   "I'm warm. I'm also a mother. Remember."
+  ]
+ },
+ "rayven": {
+  "open": [
+   "Welcome! Have you eaten? Eat, then argue!",
+   "Karaoke first. Peace talks second."
+  ],
+  "demand": [
+   "Fair share of the harbor, plus lumpia.",
+   "A big apology. With a song."
+  ],
+  "offer": [
+   "Truce! With cake!"
+  ],
+  "accept": [
+   "Yes! Parrot, bring the confetti!"
+  ],
+  "refuse": [
+   "Oh. No party then. Very sad."
+  ],
+  "threat": [
+   "I smile. I also remember."
+  ]
+ },
+ "tal": {
+  "open": [
+   "Sit. Tea. We have time. You may not.",
+   "Chess or conversation. I will win both."
+  ],
+  "demand": [
+   "What you owe. In full. By Friday.",
+   "A favor. Not now. Later."
+  ],
+  "offer": [
+   "We forget this. For a price."
+  ],
+  "accept": [
+   "Acceptable. I remember."
+  ],
+  "refuse": [
+   "Then we are done. And I remember that too."
+  ],
+  "threat": [
+   "I do not raise my voice. I raise the price."
+  ]
+ },
+ "earl": {
+  "open": [
+   "Have a seat. Biscuit won't bite. Probably.",
+   "Sweet tea? It's the law."
+  ],
+  "demand": [
+   "Stay off my road. And off my pickles.",
+   "Pay the toll. It's a fair toll."
+  ],
+  "offer": [
+   "Handshake. Biscuit approves."
+  ],
+  "accept": [
+   "Deal. Don't tell the sheriff."
+  ],
+  "refuse": [
+   "Then git. Slowly."
+  ],
+  "threat": [
+   "I'm polite. I'm also loading something."
+  ]
+ },
+ "walter": {
+  "open": [
+   "Sit. We have time. We always have time.",
+   "A haircut first. Then a conversation."
+  ],
+  "demand": [
+   "Show up. That's what I ask. Show up.",
+   "Respect the block. That's all."
+  ],
+  "offer": [
+   "Truce. The kind that lasts a whole season."
+  ],
+  "accept": [
+   "Good. Sunday service will be long."
+  ],
+  "refuse": [
+   "Then we'll talk again. When you're ready. I'll wait."
+  ],
+  "threat": [
+   "I'm patient. Not forever."
+  ]
+ }
+}

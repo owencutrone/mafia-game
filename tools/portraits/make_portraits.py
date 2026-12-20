@@ -57,6 +57,30 @@ CAST = {
  "grunt_4": dict(skin="olive", hair="#2a1d14", style="slick", face="goatee", outfit="#1d3557", accent="#e76f51", collar="tie", extras=["glasses"]),
 }
 
+# --- street people (content/street_people.json) ---
+CAST.update({
+ "hotdog":   dict(skin="light", hair="#7a4a22", style="short", face="stache", outfit="#f1ede4", accent="#c0392b", collar="open", extras=["apron"], hat="paper"),
+ "preacher": dict(skin="dark", hair="#1c1c1c", style="short", face="stubble", outfit="#f4f0e4", accent="#15151c", collar="tie", extras=["book"], brow=1),
+ "boxer":    dict(skin="brown", hair="#9a9a9a", style="short", face="none", outfit="#4a5a6a", accent="#e9c46a", collar="open", extras=["towel","scar"], brow=1),
+ "neighbor": dict(skin="olive", hair="#d8d8d8", style="bun", face="none", outfit="#d98aa0", accent="#f4ead0", collar="blouse", extras=["glasses","binoculars"]),
+ "bookie":   dict(skin="light", hair="#6b4a2a", style="messy", face="none", outfit="#8a7a4a", accent="#f4ead0", collar="tie", extras=["pencil"], bags=1),
+ "busker":   dict(skin="pale", hair="#1c1c1c", style="messy", face="none", outfit="#5a4a6a", accent="#e9c46a", collar="open", extras=["guitar"], hat="beanie", eye="almond"),
+ "cabbie":   dict(skin="light", hair="#8a8a8a", style="short", face="stubble", outfit="#7a6a3a", accent="#e9c46a", collar="open", extras=[], hat="flatcap", bags=1),
+ "beatcop":  dict(skin="light", hair="#5a3a1f", style="short", face="stache", outfit="#2f3e66", accent="#e9c46a", collar="tie", extras=["donut","badge"], hat="copcap"),
+ "florist":  dict(skin="olive", hair="#3a2314", style="bun", face="none", outfit="#4a8a5a", accent="#e76f51", collar="blouse", extras=["lips","flowers"], hat="wide"),
+ "shoeshine":dict(skin="dark", hair="#9a9a9a", style="short", face="stache", outfit="#3a3a4a", accent="#c0392b", collar="bowtie", extras=[]),
+ "newsie":   dict(skin="light", hair="#7a4a22", style="messy", face="none", outfit="#8a7a5a", accent="#e9c46a", collar="open", extras=["papers"], hat="flatcap", kid=1),
+ "fishmonger":dict(skin="tan", hair="#d0d0d0", style="bald", face="beard", outfit="#e6a23a", accent="#2a6a8a", collar="open", extras=["apron"], brow=1),
+ "pigeon_lady":dict(skin="pale", hair="#e8e8e8", style="bun", face="none", outfit="#8a7a6a", accent="#d9c89a", collar="blouse", extras=["crumbs"]),
+ "lemonade": dict(skin="tan", hair="#3a2314", style="messy", face="none", outfit="#e9d44a", accent="#e76f51", collar="open", extras=[], kid=1),
+ "mechanic": dict(skin="olive", hair="#1c1c1c", style="short", face="stache", outfit="#3a5a8a", accent="#e9c46a", collar="open", extras=["grease"]),
+ "barmaid":  dict(skin="light", hair="#a0522d", style="long", face="none", outfit="#6a3a3a", accent="#e9c46a", collar="blouse", extras=["lips","rag"]),
+ "pawnbroker":dict(skin="pale", hair="#bdbdbd", style="side", face="none", outfit="#4a4a3a", accent="#d9c89a", collar="tie", extras=["glasses","loupe"]),
+ "courier":  dict(skin="dark", hair="#1c1c1c", style="short", face="none", outfit="#c8f03a", accent="#e76f51", collar="open", extras=["lips"], hat="helmet"),
+ "grandpa_chess":dict(skin="pale", hair="#e0e0e0", style="bald", face="beard", outfit="#5a4a3a", accent="#d9c89a", collar="tie", extras=["glasses"], hat="furhat"),
+ "tourist":  dict(skin="light", hair="#c9a24a", style="short", face="none", outfit="#2a9d8f", accent="#e76f51", collar="open", extras=["hawaiian","sunburn"]),
+})
+
 def face_svg(c, ex):
     s = SKIN[c["skin"]]; sd = dk(s, .82); hair = c["hair"]; o = []
     st = c["style"]; hat = c.get("hat", "none")
@@ -75,11 +99,24 @@ def face_svg(c, ex):
         o.append(f'<path d="M100 178 L128 216 L156 178 L146 176 L128 198 L110 176Z" fill="{dk(out,.8)}"/><path d="M110 178 L128 204 L146 178Z" fill="{s}"/>')
     elif col == "blouse":
         o.append(f'<path d="M104 178 Q128 206 152 178Z" fill="{sd}"/><path d="M96 180 L128 212 L160 180 L152 176 L128 198 L104 176Z" fill="{c["accent"]}"/>')
+    elif col == "bowtie":
+        o.append('<path d="M98 178 L128 214 L112 190Z M158 178 L128 214 L144 190Z" fill="#f2efe4"/><path d="M112 184 L128 192 L112 200Z M144 184 L128 192 L144 200Z" fill="#c0392b"/>')
     elif col == "priest":
         o.append(f'<rect x="120" y="176" width="16" height="12" fill="#f5f5f0"/>')
     X = c.get("extras", [])
     if "apron" in X: o.append('<path d="M70 256 L84 196 L172 196 L186 256Z" fill="#c0392b" opacity=".9"/><path d="M84 196 L100 184 M172 196 L156 184" stroke="#c0392b" stroke-width="5"/>')
     if "watch" in X: o.append('<path d="M150 200 Q170 230 182 256" stroke="#e9c46a" stroke-width="3" fill="none"/><circle cx="182" cy="236" r="5" fill="#e9c46a"/>')
+    if "hawaiian" in X: o.append(''.join(f'<circle cx="{x}" cy="{y}" r="5" fill="#f4d94a"/>' for x,y in ((60,214),(90,236),(70,248),(170,216),(196,238),(150,244),(210,252))))
+    if "grease" in X: o.append('<path d="M70 216 l14 -8 M170 230 l20 6" stroke="#15151c" stroke-width="5" opacity=".6"/>')
+    if "towel" in X: o.append('<path d="M52 196 Q96 186 118 196 L124 256 L58 256Z" fill="#e9e2cf"/>')
+    if "papers" in X: o.append('<path d="M150 214 L210 206 L218 256 L156 256Z" fill="#e6e0cc"/><path d="M162 224 h40 M164 236 h40" stroke="#555" stroke-width="3"/>')
+    if "guitar" in X: o.append('<path d="M168 256 L220 196" stroke="#6a4a2a" stroke-width="9"/><ellipse cx="170" cy="240" rx="26" ry="20" fill="#c98a3a"/>')
+    if "flowers" in X: o.append(''.join(f'<circle cx="{x}" cy="{y}" r="9" fill="{c}"/>' for x,y,c in ((70,240,"#e76f51"),(94,228,"#f4d94a"),(176,230,"#d9558a"),(200,244,"#fff"))))
+    if "book" in X: o.append('<rect x="170" y="212" width="40" height="30" rx="3" fill="#2a1d14"/><rect x="176" y="218" width="28" height="4" fill="#e9c46a"/>')
+    if "binoculars" in X: o.append('<path d="M100 178 Q128 236 156 178" stroke="#2a1d14" stroke-width="3" fill="none"/><rect x="112" y="214" width="14" height="18" rx="4" fill="#2a1d14"/><rect x="130" y="214" width="14" height="18" rx="4" fill="#2a1d14"/>')
+    if "crumbs" in X: o.append(''.join(f'<circle cx="{x}" cy="{y}" r="3" fill="#e0c07a"/>' for x,y in ((70,224),(96,244),(150,232),(180,248),(120,238),(200,226))))
+    if "badge" in X: o.append('<path d="M158 204 l8 -2 l4 8 l-10 6z" fill="#e9c46a"/>')
+    if "rag" in X: o.append('<path d="M60 196 Q70 190 92 200 L84 240 L58 232Z" fill="#d8d0c0"/>')
     if "pinstripe" in X: o.append(''.join(f'<path d="M{x} 182 L{x-8+ (x-128)//4} 256" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>' for x in range(52,210,16)))
     if "guayabera" in X: o.append('<path d="M92 190 V256 M164 190 V256" stroke="#d9c89a" stroke-width="3"/><path d="M82 220 h18 M156 220 h18" stroke="#d9c89a" stroke-width="3"/>')
     if "barong" in X: o.append('<path d="M128 200 V256 M100 192 V256 M156 192 V256" stroke="#b08d4a" stroke-width="3" opacity=".6"/>')
@@ -105,6 +142,13 @@ def face_svg(c, ex):
     if hat == "cap": o.append(f'<path d="M78 92 Q80 42 128 42 Q176 42 178 92Z" fill="{c["accent"] if c["outfit"]!=c["accent"] else "#888"}"/><path d="M74 90 L178 90 Q200 90 206 100 L100 100Z" fill="{dk(c["accent"],.7)}"/>')
     if hat == "flat": o.append(f'<path d="M76 90 Q80 54 128 52 Q180 54 180 90 Q130 80 76 90Z" fill="#3b3b3b"/><path d="M78 88 Q140 74 190 92 L182 98 Q130 86 78 96Z" fill="#2a2a2a"/>')
     if hat == "fedora": o.append(f'<ellipse cx="128" cy="78" rx="72" ry="13" fill="#15151c"/><path d="M88 78 Q88 36 128 36 Q168 36 168 78Z" fill="#1f1f2b"/><rect x="88" y="62" width="80" height="9" fill="#e76f51"/>')
+    if hat == "paper": o.append('<path d="M92 76 L98 46 L158 46 L164 76Z" fill="#f4f0e4"/><rect x="92" y="70" width="72" height="8" fill="#c0392b"/>')
+    if hat == "beanie": o.append('<path d="M78 90 Q80 40 128 40 Q176 40 178 90Z" fill="#b0453a"/><rect x="76" y="82" width="104" height="12" rx="4" fill="#8a3028"/><circle cx="128" cy="38" r="7" fill="#b0453a"/>')
+    if hat == "flatcap": o.append('<path d="M80 88 Q84 52 130 50 Q178 52 178 88Z" fill="#6a6258"/><path d="M80 86 Q130 72 192 90 L184 96 Q130 84 80 94Z" fill="#4a443c"/>')
+    if hat == "copcap": o.append('<path d="M84 84 Q86 46 128 46 Q170 46 172 84Z" fill="#22303a"/><rect x="80" y="78" width="96" height="10" rx="3" fill="#15151c"/><circle cx="128" cy="66" r="6" fill="#e9c46a"/>')
+    if hat == "wide": o.append('<ellipse cx="128" cy="76" rx="84" ry="16" fill="#e0c07a"/><path d="M92 78 Q92 40 128 40 Q164 40 164 78Z" fill="#d4b06a"/><rect x="92" y="64" width="72" height="9" fill="#e76f51"/>')
+    if hat == "helmet": o.append('<path d="M78 94 Q76 40 128 40 Q180 40 178 94 Q150 80 128 80 Q106 80 78 94Z" fill="#f0f0f0"/><path d="M110 44 V70 M146 44 V70" stroke="#2a9d8f" stroke-width="6"/>')
+    if hat == "furhat": o.append('<path d="M76 90 Q76 38 128 38 Q180 38 180 90Q128 78 76 90Z" fill="#7a5a3a"/><rect x="74" y="82" width="108" height="14" rx="6" fill="#5a4028"/>')
     # eyes
     return "".join(o)
 
@@ -141,6 +185,9 @@ def feat_svg(c, ex):
     # extras
     if "lips" in X: o.append(f'<path d="M110 156 Q128 150 146 156 Q128 170 110 156Z" fill="#b0283a"/>')
     if "glasses" in X: o.append(f'<rect x="90" y="100" width="32" height="22" rx="6" fill="none" stroke="{INK}" stroke-width="3.5"/><rect x="134" y="100" width="32" height="22" rx="6" fill="none" stroke="{INK}" stroke-width="3.5"/><path d="M122 108 H134" stroke="{INK}" stroke-width="3"/>')
+    if "sunburn" in X: o.append('<ellipse cx="104" cy="130" rx="14" ry="9" fill="#e0453a" opacity=".45"/><ellipse cx="152" cy="130" rx="14" ry="9" fill="#e0453a" opacity=".45"/><ellipse cx="128" cy="124" rx="9" ry="6" fill="#e0453a" opacity=".5"/>')
+    if "loupe" in X: o.append('<circle cx="150" cy="86" r="9" fill="none" stroke="#e9c46a" stroke-width="4"/>')
+    if "pencil" in X: o.append('<path d="M168 100 L186 94" stroke="#e9c46a" stroke-width="5" stroke-linecap="round"/>')
     if "scar" in X: o.append(f'<path d="M150 90 L162 128" stroke="#a44" stroke-width="3" opacity=".7"/>')
     if "earring" in X: o.append(f'<circle cx="82" cy="132" r="4" fill="#e9c46a"/>')
     if "hoops" in X: o.append(f'<circle cx="80" cy="134" r="8" fill="none" stroke="#e9c46a" stroke-width="3"/><circle cx="176" cy="134" r="8" fill="none" stroke="#e9c46a" stroke-width="3"/>')
@@ -155,6 +202,7 @@ def feat_svg(c, ex):
 def svg(cid, ex):
     c = CAST[cid]
     body = face_svg(c, ex) + feat_svg(c, ex)
+    if c.get("kid"): body = f'<g transform="translate(128 256) scale(.78) translate(-128 -256)">{body}</g>'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 0 192 256" width="192" height="256">'
             f'{body}</svg>')
 

@@ -4,7 +4,7 @@ extends Node2D
 ## Reads City data and a few fields set by the scene; it never changes game state.
 
 const TS := 48.0 # pixels per tile
-const NEON_PLACES := ["karaoke", "starbar", "club", "diner", "taqueria", "pizzeria", "grocery", "barbershop"]
+const NEON_PLACES := ["karaoke", "starbar", "club", "diner", "taqueria", "pizzeria", "grocery", "barbershop", "casino"]
 const OUT_ROAD := 20 # tiles the streets keep running past the map edge
 const OUT_PAD := 2600.0 # how far the countryside and sea are drawn around the map
 
@@ -19,6 +19,7 @@ var label_alpha := 1.0 # district names fade in when zoomed out
 var night := 0.45 # 0 = day, 1 = full night: dims the city and turns on lamps and lit windows
 var _lights: Array = [] # [{p: Vector2, r: float}] lamps and {rect: Rect2} windows, drawn after the night tint
 var _centers := {}
+var _nbrs := {}
 var _t := 0.0
 var _outside: Node2D
 var _cars: Array = [] # {pos, dir, color, lane_axis}
@@ -109,14 +110,24 @@ func _draw() -> void:
 		for b in city.buildings:
 			if NEON_PLACES.has(b.place):
 				CityLife.neon(self, _brect(b), Color(CityLife.NEON[b.place]), night, _t)
+	# fog of war: unknown blocks are dark, rumored ones hazy (Game.knowledge)
+	if _nbrs.is_empty():
+		_nbrs = Territory.neighbors(city)
+	for by in City.BH:
+		for bx in City.BW:
+			var kn := Game.knowledge(city.district_key(Vector2i(bx, by)), _nbrs)
+			if kn < 2:
+				draw_rect(Rect2(Vector2(bx, by) * City.BLOCK * TS, Vector2(City.BLOCK, City.BLOCK) * TS), Color(0.07, 0.06, 0.05, 0.78 if kn == 0 else 0.4))
 	for k in _centers:
-		var dn: String = City.DISTRICTS[k].name.to_upper()
+		var kk := Game.knowledge(k, _nbrs)
+		var dn: String = City.DISTRICTS[k].name.to_upper() if kk == 2 else (City.DISTRICTS[k].name.to_upper() + "?" if kk == 1 else "???")
 		var fs := 30
 		var w := _font.get_string_size(dn, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string(_font, _centers[k] * TS + Vector2(-w / 2 + 2, 2), dn, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.35 * label_alpha))
 		draw_string(_font, _centers[k] * TS + Vector2(-w / 2, 0), dn, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 0.95, 0.85, 0.55 * label_alpha))
 	for id in city.places:
-		_draw_sign(id)
+		if id == target_place or Game.knowledge(city.district_key(Vector2i(city.places[id].rect.position) / City.BLOCK), _nbrs) == 2:
+			_draw_sign(id)
 
 
 func _brect(b: Dictionary) -> Rect2:
@@ -346,7 +357,7 @@ func _draw_player() -> void:
 		draw_set_transform(Vector2.ZERO)
 		return
 	var fc := 3 if player_dir.x > 0.5 else (2 if player_dir.x < -0.5 else (0 if player_dir.y > 0 else 1))
-	CityLife.person(self, player_pos + Vector2(0, 14), {"suit": Pal.PLAYER, "skin": Color("e8c09a"), "hat": false, "hair": Color("2a1a10"), "long": false, "tie": Pal.RED}, fc, _t * 8.0, false, 0.5, true)
+	CityLife.person(self, player_pos + Vector2(0, 14), PixelPerson.look_for("player"), fc, _t * 8.0, false, 0.5, true)
 
 
 ## Front face details under a rooftop: shop awnings, window rows (some lit at night), garage doors.

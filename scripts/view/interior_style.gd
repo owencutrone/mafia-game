@@ -398,6 +398,15 @@ static func prop(ci: CanvasItem, kind: String, r: Rect2i, t: float) -> bool:
 					ci.draw_rect(Rect2(o, Vector2(21, 12)), Color("a89460").darkened(0.12 * row))
 					ci.draw_rect(Rect2(o, Vector2(21, 3)), Color("c8b47a"))
 			return true
+		"slots":
+			var sw := R.size.x
+			ci.draw_rect(Rect2(R.position + Vector2(4, 2), Vector2(sw - 8, R.size.y - 4)), Color("7a1c24"))
+			ci.draw_rect(Rect2(R.position + Vector2(8, 6), Vector2(sw - 16, 14)), Color("1c1c24"))
+			for i in 3:
+				var on := int(t * 4.0 + i * 2 + R.position.x) % 5 == 0
+				ci.draw_rect(Rect2(R.position + Vector2(10 + i * ((sw - 24) / 3.0 + 1), 8), Vector2((sw - 24) / 3.0 - 1, 10)), Color("ffe080") if on else Color("f4ead5"))
+			ci.draw_rect(Rect2(R.position + Vector2(sw / 2.0 - 3, 24), Vector2(6, 6)), Color("e9c46a"))
+			return true
 		"pokertable":
 			var c := R.get_center() + Vector2(0, 3)
 			ci.draw_circle(c + Vector2(6, 9), R.size.x * 0.46, Pal.SHADOW)

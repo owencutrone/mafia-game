@@ -1,0 +1,46 @@
+{
+ "_note": "Newspaper headlines keyed by Part 2 event kind (raid, price, turf, casino, general). Add to barks.json newspaper list or use directly.",
+ "headlines": {
+  "raid": [
+   "Police Raid Warehouse; Find Only Wedding Cake",
+   "Warehouse Raid Nets 400 Lbs of Suspiciously Heavy Sauce",
+   "Cops Seize Warehouse; Owner Claims It Was for 'Storage'",
+   "Raid on Pier 9: Police Find Cannoli, Confiscate Cannoli",
+   "Anonymous Tip Leads to Empty Warehouse and Full Fridge"
+  ],
+  "price": [
+   "Ube Prices Soar After Festival; Nobody Knows Why",
+   "Sunglasses Market Crashes; Experts Squint",
+   "Parrot Prices Plunge After Radio Incident",
+   "Karaoke Machine Shortage Reaches Crisis Levels",
+   "Whiskey Stills Found; Boonies Declares Mourning",
+   "Watch Counterfeits Flood Uptown, Wrists Confused"
+  ],
+  "turf": [
+   "Gang Tension Rises on Southside; Cooler Dispute Cited",
+   "Truce Held in Little Harbor, Barely",
+   "Midtown Quiet Tonight. Too Quiet.",
+   "Rival Crews Argue Over Parking Spot; Parking Spot Wins",
+   "Peace Talks Held at Dinner; Nobody Ate",
+   "Turf War Declared; Both Sides Order Takeout"
+  ],
+  "casino": [
+   "Local Man Wins Big at Casino, Disappears",
+   "Casino Owner Denies Rigging, Smiles Anyway",
+   "Pit Boss Fired After Parrot Counts Cards",
+   "Lucky Streak Ends in Tears, Sandwich",
+   "Casino Win Prompts Questions, Then Dinner"
+  ],
+  "general": [
+   "Mayor Unveils Plan to Fix Potholes; Potholes Unmoved",
+   "Hot Dog Prices Hit All-Time High",
+   "Seagull Arrested; Charges Dropped",
+   "Funeral Home Hosts Record Crowd",
+   "Barbershop Hat Debate Reaches Court",
+   "Local Priest Denies Being Seen at Casino",
+   "Cab Driver Wins Lottery, Keeps Driving",
+   "Man Trapped Inside Ube Truck, Reports Happiness",
+   "Free Lumpia Sparks Citywide Debate"
+  ]
+ }
+}
