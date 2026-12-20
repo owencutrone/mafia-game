@@ -31,6 +31,7 @@ func _process(delta: float) -> void:
 		prod.sfx.connect(func(k: String): if Audio.has_method("production_sfx"): Audio.production_sfx(k))
 	if prod != null:
 		prod.set_state(ProductionFloor.from_biz(Game.facts.get("biz", {})), Game.facts.get("hires", {}))
+		prod.set_events(Game.facts.get("biz", {}).get("floor_events", []), int(Game.day))
 		prod.step(delta)
 	# time-of-day mood from the builder's clock (guarded so rooms still work without it)
 	if Game.has_method("light"):
