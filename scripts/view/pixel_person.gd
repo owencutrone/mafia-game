@@ -12,6 +12,12 @@ const LONG := ["lucia", "rosa"]
 
 
 static func look_for(id: String) -> Dictionary:
+	if id == "player":
+		return Shops.player_look(Game, _base_look(id))
+	return _base_look(id)
+
+
+static func _base_look(id: String) -> Dictionary:
 	if Looks.CAST.has(id):
 		var c: Dictionary = Looks.CAST[id]
 		var skin := Color(Looks.SKIN[c.skin])

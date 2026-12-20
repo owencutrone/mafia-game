@@ -130,7 +130,7 @@ func _guard(p: Vector2, q: Vector2, alert := false, tier := 0) -> Dictionary:
 func _from_room(r: Dictionary) -> void:
 	TS = 48.0
 	room = r.duplicate()
-	player = {"pos": _tc(r.heist.player[0]), "hp": 3, "down": false, "bleed": BLEED, "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.UP}
+	player = {"pos": _tc(r.heist.player[0]), "hp": Shops.heist_hp(Game), "down": false, "bleed": BLEED, "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.UP}
 	for i in 3:
 		floors.append(_build_floor(r, i))
 	view = load("res://scripts/view/interior_view.gd").new()
@@ -285,7 +285,7 @@ func _default_level() -> void:
 	reinf_at = [BACK_DOOR * TS]
 	panel_pos = Vector2(3, 3) * TS
 	back_rect = Rect2(Vector2(40, 22) * TS, Vector2(3, 3) * TS)
-	player = {"pos": Vector2(3, 12) * TS, "hp": 3, "down": false, "bleed": BLEED, "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.RIGHT}
+	player = {"pos": Vector2(3, 12) * TS, "hp": Shops.heist_hp(Game), "down": false, "bleed": BLEED, "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.RIGHT}
 	for g in [[[14, 3], [14, 22]], [[19, 8], [29, 8]], [[24, 14], [24, 23]], [[29, 15], [18, 15]], [[35, 10], [41, 10]], [[38, 6], [34, 2]]]:
 		guards.append(_guard(Vector2(g[0][0], g[0][1]) * TS, Vector2(g[1][0], g[1][1]) * TS))
 
@@ -464,7 +464,7 @@ func stabilize(i: int) -> void:
 ## Player shot: hitscan to the first guard on the line, or the wall.
 func shoot(at: Vector2) -> void:
 	_shot_cd = 0.22
-	var dir: Vector2 = (at - player.pos).normalized().rotated(rng.randf_range(-0.04, 0.04) * (1.0 if player.hp >= 3 else 3.0))
+	var dir: Vector2 = (at - player.pos).normalized().rotated(rng.randf_range(-0.04, 0.04) * Shops.aim_spread(Game) * (1.0 if player.hp >= 3 else 3.0))
 	var end := _ray_end(player.pos, dir)
 	var hit := -1
 	var best: float = player.pos.distance_to(end)

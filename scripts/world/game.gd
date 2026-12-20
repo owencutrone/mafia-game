@@ -558,6 +558,9 @@ func sleep() -> String:
 	if day % 7 == 0:
 		trigger_text("sunday", 0.5)
 	_press_morning()
+	var rent_line := Property.morning(self)
+	if rent_line != "":
+		msg += "\n" + rent_line
 	var hires_line := Hiring.morning(self)
 	if hires_line != "":
 		msg += "\n" + hires_line
@@ -840,6 +843,10 @@ func _set_chapter(n: int) -> void:
 	facts.chapter = n
 	news.emit("Chapter %d: %s" % [n, chapter_name()])
 	remember("Chapter %d began: %s." % [n, chapter_name()])
+	if n == 2:
+		var back := Cars.take_back(self)
+		if back != "":
+			news.emit(back)
 	changed.emit()
 
 

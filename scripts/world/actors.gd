@@ -16,7 +16,7 @@ const USE := {"sink": "wash", "stove": "cook", "counter": "prep", "table": "eat"
 	"bar": "drink", "stage": "sing", "booth": "talk", "couch": "talk", "desk": "paperwork",
 	"workbench": "work", "conveyor": "work", "machine": "work", "crates": "check", "shelf": "stock",
 	"slots": "play", "pokertable": "play", "jukebox": "music", "dumpster": "smoke", "barrels": "smoke",
-	"fence": "smoke", "safe": "count"}
+	"fence": "smoke", "safe": "count", "register": "count"}
 
 var room: Dictionary
 var astar: AStarGrid2D

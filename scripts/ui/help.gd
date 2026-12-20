@@ -7,6 +7,7 @@ const CONTROLS := [
 	["Click a place", "Drive there along the roads"],
 	["Shift + click", "Take a taxi: pay by distance, get there fast"],
 	["Arrow keys / right-drag", "Move the camera.  Mouse wheel: zoom"],
+	["K", "Phone: buy cars and buildings from anywhere on the map"],
 	["T", "Territory map: who holds what, heat, disputes, unexplored areas"],
 	["B", "Your business (once you run your own outfit)"],
 	["Tab", "Your desk: current job, rolodex, notebook"],
