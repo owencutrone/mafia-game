@@ -913,17 +913,41 @@
    ],
    "beats": [
     {
+     "speaker": "Narrator",
+     "text": "After the offer you walk the pier with Vince. You are not sure what you are going to do. You are sure who you want next to you."
+    },
+    {
      "speaker": "Vince",
      "text": "Buddy, I don't have a plan. I have a feeling. The feeling is: whatever you do, I'm in. Even if it's a bad plan."
     },
     {
+     "speaker": "Rocco",
+     "text": "Someday I might build something of my own. Nobody from the family. New people. Just me.",
+     "choices": [
+      {
+       "text": "Would you come?",
+       "tone": "humble",
+       "reply": "Vince grins so hard his bandage peels. 'Obviously.'"
+      },
+      {
+       "text": "It might get dangerous.",
+       "tone": "sharp",
+       "reply": "Vince nods fast. 'I know. I brought snacks.'"
+      }
+     ]
+    },
+    {
      "speaker": "Vince",
-     "text": "It's usually a bad plan. But I'm fast. And I believe in you. And I brought snacks."
+     "text": "I'm not family, buddy. I'm Santoro-adjacent. I'll ask Sal. He'll say no. Then he'll say yes. He always does that. It's called love."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "You do not say it, but you decide: of everyone in this family, Vince is the one you would trust with your back."
     }
    ],
    "location": "Little Harbor streets",
    "time": "Night",
-   "caption": "LITTLE HARBOR · NIGHT",
+   "caption": "THE PIER · NIGHT",
    "staging": "Rocco and Vince walking on the pier."
   },
   "c4_planning": {
@@ -1193,6 +1217,94 @@
     {
      "speaker": "Narrator",
      "text": "PART TWO: YOUR OWN TABLE."
+    }
+   ]
+  },
+  "p2_vince_arrives": {
+   "chapter": 5,
+   "place": "home",
+   "cast": [
+    "vince"
+   ],
+   "location": "Your new hideout",
+   "time": "First morning of Part Two",
+   "caption": "YOUR OWN TABLE · THE FIRST MORNING",
+   "staging": "The new hideout, boxes unpacked, Vince at the door with a casserole dish.",
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "The first morning of your own outfit. The hideout smells like paint, damp and something wonderful."
+    },
+    {
+     "speaker": "Vince",
+     "text": "Buddy! I told Sal I was leaving. He said 'Take the casserole.' That's all. He just said 'take the casserole.' I think that was him crying."
+    },
+    {
+     "speaker": "Vince",
+     "text": "So here's the deal: I'm your first guy. The rest you hire. New faces, from the Hiring tab. Don't let them touch the casserole.",
+     "choices": [
+      {
+       "text": "You're my best friend, Vince.",
+       "tone": "humble",
+       "reply": "I know. It's weird. I'm basically a puppy. Okay."
+      },
+      {
+       "text": "Don't die on me.",
+       "tone": "sharp",
+       "reply": "I'll try. I'm... basically very hard to kill. Basically."
+      }
+     ]
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Sal's call comes before noon. 'The kid. Look after him.' Then he hangs up before you can say you will."
+    }
+   ]
+  },
+  "p2_vince_funeral": {
+   "chapter": 5,
+   "place": "lucia",
+   "cast": [
+    "sal",
+    "donna",
+    "lucia"
+   ],
+   "location": "Nonna Lucia's Restaurant",
+   "time": "The night after",
+   "caption": "NONNA'S · THE NIGHT AFTER",
+   "staging": "Nonna's kitchen, a single casserole dish on the table, Sal in the doorway.",
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "The family heard about Vince. You go to Nonna's because Donna said it was not a request."
+    },
+    {
+     "speaker": "Nonna Lucia",
+     "text": "I made the lasagna. The one he liked. He used to bring me his casserole, and I never told him it was salty. Eat."
+    },
+    {
+     "speaker": "Donna Santoro",
+     "text": "Sal sat in the car for an hour. He did not drive. I want you to know that."
+    },
+    {
+     "speaker": "Sal",
+     "text": "I told you: look after him. I am not angry. I know what it costs to lead men. It costs the ones who bring casseroles.",
+     "choices": [
+      {
+       "text": "I should have kept him safe.",
+       "tone": "sad",
+       "reply": "Sal puts a hand on your shoulder. It is heavier than the crate."
+      },
+      {
+       "text": "He chose to come.",
+       "tone": "sharp",
+       "reply": "He did. That is the worst part. Eat."
+      }
+     ]
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Nobody makes a joke for a long time. Then Nonna says Vince would have wanted seconds, and the whole table laughs and cries at once."
     }
    ]
   }
