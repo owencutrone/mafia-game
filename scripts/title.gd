@@ -25,6 +25,13 @@ func _ready() -> void:
 	cam.position = Vector2(500, 500)
 	add_child(cam)
 	_build_ui()
+	var bl := Label.new()
+	var bf := FileAccess.open("res://launcher/build.txt", FileAccess.READ)
+	bl.text = "Build: " + (bf.get_as_text().strip_edges() if bf else "unknown (not started from the launcher)")
+	bl.add_theme_font_size_override("font_size", 14)
+	bl.modulate = Color(1, 1, 1, 0.7)
+	bl.position = Vector2(12, 8)
+	add_child(bl)
 	var fade := create_tween()
 	_ui_root.modulate.a = 0.0
 	fade.tween_property(_ui_root, "modulate:a", 1.0, 1.2)
