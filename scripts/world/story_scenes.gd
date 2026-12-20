@@ -9,7 +9,7 @@ const ORDER := [
 	"c1_dish_pit", "c1_pier9_handoff", "c1_meet_nicky", "c1_vince_and_paulie", "c1_dom_envelope", "c1_last_run", "c1_alley",
 	"c2_napkin_map", "c2_ray_diner", "c2_rosa", "c2_pastel_bathhouse", "c2_mateo_border", "c2_sal_fight", "c2_nonna_night",
 	"c2_uncle_frankie", "c2_cousin_joey", "c2_cousin_angie",
-	"c3_donna_books", "c3_tony_risk", "c3_sitdown_dooho", "c3_sunday_dinner", "c3_offer", "c3_night_walk", "c3_leave_goodbye",
+	"c3_donna_books", "c3_tony_risk", "c3_sitdown_dooho", "c3_gun_range", "c3_sunday_dinner", "c3_offer", "c3_night_walk", "c3_leave_goodbye",
 	"c4_planning", "c4_ray_tip", "c4_gino_gear", "c4_briefing_watch", "c4_heist_crash", "c4_dawn_ending"]
 ## Scenes played by other hooks, not by the map check.
 const HOOKED := ["c4_briefing_watch"]
@@ -17,7 +17,7 @@ const HOOKED := ["c4_briefing_watch"]
 const IDS := {"Tony": "tony", "Vince": "vince", "Paulie": "paulie", "Gino": "gino", "Nicky": "nicky", "Sal": "sal", "Donna": "donna",
 	"Donna Santoro": "donna", "Father Dom": "dom", "Nonna Lucia": "lucia", "Detective Ray Walsh": "ray", "Rosa Santos": "rosa",
 	"Tal Pastel": "tal", "Dooho Kim": "dooho", "Mateo Hernandez": "mateo", "Rocco": "you", "Narrator": "",
-	"Uncle Frankie": "frankie", "Cousin Joey": "joey", "Cousin Angie": "angie"}
+	"Uncle Frankie": "frankie", "Sarge": "sarge", "Cousin Joey": "joey", "Cousin Angie": "angie"}
 const LABELS := {"frankie": "FRANKIE", "joey": "JOEY", "angie": "ANGIE"} # relatives without a portrait yet: name only
 
 
@@ -117,6 +117,8 @@ static func play(parent: Node, id: String) -> bool:
 	Game.facts.get_or_add("scenes_seen", {})["story_" + id] = true
 	Game.facts["story_day"] = Game.day
 	var res: Dictionary = await Cutscene.play(parent, shots(id), {"hero": "Rocco", "quirk": ""})
+	if id == "c3_gun_range":
+		await GunRange.run(parent) # the lanes, Sarge, Frankie's talk, the gun (scripts/world/gun_range.gd)
 	if not res.skipped:
 		for p: String in scenes()[id].get("cast", []):
 			if Game.people.has(p):
@@ -156,7 +158,8 @@ static func ready(id: String) -> bool:
 		"c3_donna_books": return ch >= 3
 		"c3_tony_risk": return ch >= 3 and _lesson(3, 0)
 		"c3_sitdown_dooho": return ch >= 3 and _lesson(3, 1)
-		"c3_sunday_dinner": return ch >= 3 and _lesson(3, 2)
+		"c3_gun_range": return ch >= 3 and seen("c3_sitdown_dooho") # before the offer, the heist and every gun
+		"c3_sunday_dinner": return ch >= 3 and _lesson(3, 2) and seen("c3_gun_range")
 		"c3_offer": return f.has("choice_ready") or ch >= 4
 		"c3_night_walk": return ch >= 4
 		"c4_planning": return ch == 4 or (ch >= 5 and stayed)

@@ -32,7 +32,7 @@ func _ready() -> void:
 		var f := func(): holder.ok = await StoryScenes.play(self, id)
 		f.call()
 		await _drive()
-		check(holder.get("ok", false), "plays: " + id)
+		check(holder.get("ok", false), "plays: " + id + " gun=" + str(Game.facts.get("first_gun")) + " seen=" + str(StoryScenes.seen(id)))
 		check(StoryScenes.seen(id), "marked seen: " + id)
 		var again: bool = await StoryScenes.play(self, id)
 		check(not again, "plays once: " + id)
@@ -66,11 +66,11 @@ func _ready() -> void:
 	get_tree().quit(0 if ok else 1)
 
 func _drive() -> void:
-	for i in 600:
+	for i in 3000:
 		await get_tree().process_frame
 		var cs: Cutscene = get_tree().get_first_node_in_group("cutscene")
 		if cs == null:
-			if i > 5: return
+			if i > 5 and not (StoryScenes.seen("c3_gun_range") and not Game.facts.get("first_gun", false)): return
 			continue
 		if cs._asking:
 			cs.pick(0)

@@ -21,6 +21,9 @@ Press **H** in the game at any time to see the full list (`scripts/ui/help.gd`).
 
 Ranks climb slowly with respect: four earned ranks per gang, then the right-hand and boss seats. Crew arrive as you rank up.
 
+## Gun range (Chapter 3 side mission)
+After the Dooho sit-down, Uncle Frankie asks Rocco "you ever shot a gun?" and drives him to Sarge's range (`story_scenes.json` c3_gun_range, `content/range.json`, `scripts/world/gun_range.gd`, lanes in `scripts/ui/range_game.gd`). Four lanes teach aim, reload and jams, hit locations and cover. Rocco leaves with the Hand-Me-Down (spread x1.5, 9% jam); the Tidy .38 (Harbor Arms or the Services app) fixes it. No gun shop, heist or Sal's leave/stay offer before this scene.
+
 ## Systems (files under `scripts/world/`, rules only, no drawing)
 - `game.gd` (autoload Game): gangs, people, story, chapters, ranks, clock, fog of war, phone texts, newspaper, and save/load (3 slots plus a separate replay file).
 - `crew.gd`, `crew_life.gd`, `hiring.gd`: crew risk (shown only as risk words, with death capped at 40%), paydays, moods, skimming, and hiring with interviews and locked Ultimates.
