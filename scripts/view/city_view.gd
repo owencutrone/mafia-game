@@ -35,6 +35,8 @@ var _sites: Array = [] # [{rect: Rect2}] buildings that get scaffolding on their
 var _vr := Rect2(-1e6, -1e6, 2e6, 2e6)
 var _cars: Array = [] # {pos, dir, color, lane_axis}
 var _life := CityLife.new()
+var _traffic := CityTraffic.new()
+var _gawk_t := 0.0
 var _font: Font = load("res://assets/fonts/BebasNeue.ttf")
 
 
@@ -45,13 +47,14 @@ func set_city(c: City) -> void:
 	rng.seed = 7
 	_cars.clear()
 	var segs := _road_segments()
-	for i in 34:
+	for i in 48:
 		var sg: Dictionary = segs[rng.randi() % segs.size()]
 		var dir := 1.0 if rng.randf() < 0.5 else -1.0
 		var along := rng.randf_range(maxf(sg.lo, 0.0), minf(sg.hi, (City.W if sg.h else City.H) * TS))
 		_cars.append({"h": sg.h, "line": sg.line, "at": along, "dir": dir, "lo": sg.lo, "hi": sg.hi, "speed": rng.randf_range(40, 95) * (1.6 if sg.hwy else 1.0),
 			"color": Color(CityLife.CAR_COLORS[rng.randi() % CityLife.CAR_COLORS.size()]), "kind": CityLife.KINDS[rng.randi() % CityLife.KINDS.size()]})
 	_life.setup(c)
+	_traffic.setup(segs)
 	_pick_sites()
 	_build_outside()
 	queue_redraw()
@@ -80,7 +83,15 @@ func _process(delta: float) -> void:
 	parade_on = Weather.parade(dy, hr)
 	market_on = Weather.market(dy, hr)
 	crews = Weather.crew_working(dy, hr)
+	var stars_n := CityTraffic.stars(wanted_heat())
+	_traffic.update(delta, player_pos, stars_n, _vr)
+	_gawk_t -= delta
+	if _gawk_t <= 0.0:
+		_gawk_t = 1.0
+		_life.gawk(_traffic.focus_points(), 140.0)   # walkers stop to watch crashes and arrests
 	for car in _cars:
+		if _traffic.blocks(car.h, car.line, car.at, car.dir):
+			continue   # stuck behind a fender bender, an arrest, a tow truck
 		car.at += car.dir * car.speed * delta
 		if car.at > car.hi:
 			car.at = car.hi
@@ -405,12 +416,21 @@ func _draw_sign(id: String) -> void:
 		draw_rect(r.grow(4 + absf(bob) * 0.5), Pal.LINE, false, 3.0)
 
 
+## Business heat (0-100) drives how many cops patrol and whether they chase.
+func wanted_heat() -> float:
+	var f: Dictionary = Game.facts
+	return float(f.biz.get("heat", 0.0)) if f.has("biz") else 0.0
+
+
 func _draw_cars() -> void:
+	_traffic.draw(self, _vr, _t, night, CityTraffic.stars(wanted_heat()), _lights)
 	for car in _cars:
 		if parade_on and car.h and car.line == CityWeather.PARADE_ROW: # the parade street is closed to traffic
 			continue
 		var lane: float = car.line * TS + TS / 2 + (8.0 if car.dir > 0 else -8.0)
 		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
+		if not _vr.has_point(p):
+			continue
 		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night)
 		if night > 0.3:
 			_lights.append({"p": front, "r": 34.0})

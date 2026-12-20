@@ -43,7 +43,7 @@ func setup(c: City) -> void:
 				for k in group:
 					var hair := ["1c1410", "3a2418", "6a4a2a", "8a8a8a", "a0642a"][rng.randi() % 5] as String
 					peds.append({"block": b, "s": s0 + k * 22.0, "dir": dir, "speed": 0.0 if stand else spd, "pause": rng.randf_range(0.0, 6.0),
-						"look": {"suit": Color(["ffcf33", "ff6f91", "3cd4c4", "ff9a3c", "9be564"][rng.randi() % 5]) if tourists else Color(suits[rng.randi() % suits.size()]), "skin": Color(skins[rng.randi() % skins.size()]), "hat": tourists or rng.randf() < 0.18,
+						"dest": s0 + k * 22.0 + dir * rng.randf_range(3.0, 8.0) * TS, "inside": false, "look": {"suit": Color(["ffcf33", "ff6f91", "3cd4c4", "ff9a3c", "9be564"][rng.randi() % 5]) if tourists else Color(suits[rng.randi() % suits.size()]), "skin": Color(skins[rng.randi() % skins.size()]), "hat": tourists or rng.randf() < 0.18,
 							"hair": Color(hair), "long": rng.randf() < 0.3, "tie": Pal.RED}, "facing": rng.randi() % 4, "phase": rng.randf() * 6.0})
 			# street props on the corners and mid-sides of the sidewalk loop
 			var o := Vector2(bx * City.BLOCK + 1, by * City.BLOCK + 1) * TS
@@ -98,12 +98,33 @@ func update(delta: float) -> void:
 		p.phase += delta * 8.0
 		if p.speed <= 0.0:
 			continue
-		p.pause -= delta
 		if p.pause > 0.0:
+			p.pause -= delta
+			if p.pause <= 0.0:
+				p.inside = false
+				p.dest = p.s + (randf_range(3.0, 9.0) * (1.0 if randf() < 0.5 else -1.0)) * TS   # leaves the shop, heads for the next errand
 			continue
-		if randf() < delta * 0.05:
-			p.pause = randf_range(1.5, 4.0)   # stops to look around
-		p.s += p.dir * p.speed * delta
+		var diff: float = p.dest - p.s
+		if absf(diff) < 3.0:   # arrived: goes inside, or stops to check the phone
+			p.pause = randf_range(3.0, 9.0)
+			p.inside = randf() < 0.55
+			continue
+		p.dir = signf(diff)
+		p.s += p.dir * minf(p.speed * delta, absf(diff))
+
+
+## Walkers within `radius` of a point (a crash, an arrest) stop and watch for a while.
+func gawk(points: Array, radius: float) -> void:
+	for p in peds:
+		if p.speed <= 0.0 or p.pause > 0.0:
+			continue
+		var pos := _perimeter(_o(p.block), p.s, 3.0)
+		for q in points:
+			if pos.distance_to(q) < radius:
+				p.pause = randf_range(4.0, 9.0)
+				p.inside = false
+				p.dest = p.s
+				break
 
 
 func _o(b: Vector2i) -> Vector2:
@@ -145,6 +166,8 @@ func draw_peds(ci: CanvasItem, vr: Rect2, zoom: float) -> void:
 	if zoom < 0.4:
 		return
 	for p in peds:
+		if p.inside:
+			continue
 		var o := _o(p.block)
 		var pos := _perimeter(o, p.s, 3.0)
 		if not vr.grow(40).has_point(pos):
