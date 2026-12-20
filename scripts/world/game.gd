@@ -483,6 +483,9 @@ func sleep() -> String:
 			{"key": "what", "label": "What happened?", "reply": "Harbor. That's all I got. Pick up the phone."}])
 		send_call("sal", "Kid. It's Sal. You see the paper? It's Nicky. Get down to Pier 9. Now. And don't stop for cannoli.")
 		_set_job("See Sal", "Something has happened. Sal wants you at the Pier 9 Warehouse.", "docks", "sal")
+	var hires_line := Hiring.morning(self)
+	if hires_line != "":
+		msg += "\n" + hires_line
 	var side := _side_morning()
 	if side != "":
 		msg += "\n" + side
