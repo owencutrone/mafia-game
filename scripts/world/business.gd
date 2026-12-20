@@ -11,6 +11,8 @@ const GOODS := {
 	"booze": {"name": "Bootleg whiskey", "base": 22, "heat": 0.5},
 	"stereos": {"name": "Car stereos (warm)", "base": 35, "heat": 1.0},
 	"powder": {"name": "The powder", "base": 90, "heat": 3.0}, # heavy, optional: big money, big heat
+	"weed": {"name": "Weed", "base": 30, "heat": 0.8}, # grown in-house (scripts/world/production.gd)
+	"guns": {"name": "Guns (no serials)", "base": 120, "heat": 2.5}, # built in-house
 }
 ## Where you can sell. Prices differ per district.
 const MARKETS := ["H", "X", "D", "B"]
@@ -148,7 +150,7 @@ static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> Str
 		b.rep[d] = maxf(0.0, float(b.rep[d]) - 15.0)
 		b.heat = float(b.heat) + 3.0
 		msg += "\n\"%s\"" % _line(game, ["customer_reactions", "bad_batch", "street"], "That was garbage, man.")
-		msg += "\nBAD BATCH: buyers in %s are furious. That lot from %s was garbage. Your name took a hit there (reputation -15)." % [MARKET_NAMES[d], SUPPLIERS[bad_sup].name]
+		msg += "\nBAD BATCH: buyers in %s are furious. That lot from %s was garbage. Your name took a hit there (reputation -15)." % [MARKET_NAMES[d], SUPPLIERS.get(bad_sup, {"name": "your own line"}).name]
 	return msg
 
 
@@ -178,6 +180,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	b.event = {"good": e[0], "mult": e[1], "district": d}
 	b.news = "%s: %s (%s %s)" % [MARKET_NAMES[d], e[2], GOODS[e[0]].name, "UP" if float(e[1]) > 1.0 else "DOWN"]
 	var msg: String = b.news
+	var made := Production.tick(b, game)
+	if made != "":
+		msg += "\n" + made
 	var extra := BizOptions.end_day(b, game, rng) # stashes, runners (scripts/world/biz_options.gd)
 	if extra != "":
 		msg += "\n" + extra
