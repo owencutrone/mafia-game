@@ -52,3 +52,12 @@ static func button(text: String, wide := 0) -> Button:
 	for k in ["normal", "hover", "pressed", "disabled", "focus"]:
 		(b.get_theme_stylebox(k) as StyleBoxFlat).shadow_size = 0
 	return b
+
+
+## A label for use inside a row of buttons: never wraps into a tall sliver.
+static func row_label(text: String, size := 15, min_w := 140, color := TEXT) -> Label:
+	var l := MenuStyle.label(text, size, color, false)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.custom_minimum_size = Vector2(min_w, 40)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l

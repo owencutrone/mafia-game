@@ -89,7 +89,11 @@ func _build() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	col.custom_minimum_size = Vector2(760, 0)
-	add_child(col)
+	# Scrollable so the screen always fits the window, whatever its size.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	scroll.add_child(col)
 	var st: Dictionary = Business.storage(b)
 	col.add_child(Retro.label("Your outfit  ·  Day %d" % Game.day, 26, Retro.EDGE, true))
 	var info := "Cash $%d   ·   %s %d/%d boxes   ·   Heat %d   ·   Bills last %.1f weeks" % [Game.money, st.name, Business.stock(b), int(st.cap), roundi(float(b.heat)), Business.runway(b, Game)]
@@ -101,7 +105,7 @@ func _build() -> void:
 	var prob := Business.problem(b, Game)
 	if not prob.is_empty():
 		col.add_child(Retro.label("PROBLEM: %s. %s" % [prob.title, prob.text], 16, Retro.HOT))
-		var prow := HBoxContainer.new()
+		var prow := HFlowContainer.new()
 		col.add_child(prow)
 		for oi in prob.options.size():
 			var o: Dictionary = prob.options[oi]
@@ -111,14 +115,14 @@ func _build() -> void:
 	var gs := _guide_step(b)
 	if gs < GUIDE.size():
 		col.add_child(Retro.label(GUIDE[gs][0], 17, Retro.HOT))
-	var tabs := HBoxContainer.new()
+	var tabs := HFlowContainer.new()
 	col.add_child(tabs)
 	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["van", "Deliveries"], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
 		_btn(tabs, ("> " if tab == tid else "") + t[1], func(): tab = tid; msg = "", 180)
 	match tab:
 		"sell":
-			var mk := HBoxContainer.new()
+			var mk := HFlowContainer.new()
 			col.add_child(mk)
 			for d in Business.MARKETS:
 				var dd: String = d
@@ -129,7 +133,7 @@ func _build() -> void:
 				if n == 0:
 					continue
 				var gg: String = g
-				var row := HBoxContainer.new()
+				var row := HFlowContainer.new()
 				col.add_child(row)
 				_btn(row, "Sell %s: $%d here (have %d)" % [Business.GOODS[g].name, Business.price(b, market, g), n],
 					func(): msg = Business.sell(b, Game, market, gg, 3), 440, _tip("sell", "street"))
@@ -139,9 +143,9 @@ func _build() -> void:
 				col.add_child(Retro.label("Nothing in stock. Buy some first.", 15, Retro.DIM))
 		"buy":
 			for g in Business.GOODS:
-				var row := HBoxContainer.new()
+				var row := HFlowContainer.new()
 				col.add_child(row)
-				row.add_child(Retro.label(Business.GOODS[g].name, 15))
+				row.add_child(Retro.row_label(Business.GOODS[g].name, 16, 130))
 				for s in Business.SUPPLIERS:
 					var gg: String = g
 					var ss: String = s
@@ -161,7 +165,7 @@ func _build() -> void:
 				if Business.stock_of(b, g) > 0:
 					top = g
 					break
-			var stash := HBoxContainer.new()
+			var stash := HFlowContainer.new()
 			col.add_child(stash)
 			if top != "":
 				_btn(stash, "Stash 5 at a friend's", func(): msg = BizOptions.stash(b, top, 5, "friend"), 230, _tip("store", "friend"))
@@ -170,19 +174,19 @@ func _build() -> void:
 				var sn: String = sname
 				if BizOptions.stash_count(b, sn) > 0:
 					_btn(stash, "Bring back (%s)" % sn, func(): msg = BizOptions.unstash(b, sn), 200)
-			var cop := HBoxContainer.new()
+			var cop := HFlowContainer.new()
 			col.add_child(cop)
 			if top != "":
 				_btn(cop, "Pay the sergeant in boxes", func(): msg = BizOptions.bribe_in_goods(b, Game, top), 300, _tip("bribe", "goods"))
 			_btn(cop, "Skip the sergeant this week", func(): msg = BizOptions.skip_bribe(b), 300, _tip("bribe", "skip"))
 			if BizOptions.raid_warning(b):
 				col.add_child(Retro.label("A raid is coming:", 16, Retro.HOT))
-				var raid := HBoxContainer.new()
+				var raid := HFlowContainer.new()
 				col.add_child(raid)
 				_btn(raid, "Move the stock tonight", func(): msg = BizOptions.move_before_raid(b, Game, _man(), rng), 260, _tip("raid", "move"))
 				_btn(raid, "Pay off the captain", func(): msg = BizOptions.payoff_captain(b, Game), 230, _tip("raid", "payoff"))
 			if int(b.debt) > 0:
-				var loan := HBoxContainer.new()
+				var loan := HFlowContainer.new()
 				col.add_child(loan)
 				_btn(loan, "Pay back Fat Benny", func(): msg = Business.repay(b, Game), 230, _tip("loan", "repay"))
 				_btn(loan, "Work it off", func(): msg = BizOptions.work_off_debt(b, Game, _man(), rng), 180, _tip("loan", "work"))
@@ -197,18 +201,18 @@ func _build() -> void:
 				col.add_child(Retro.label("The van is out: %d boxes to %s. Watch it on the map." % [int(b.van.qty), Business.MARKET_NAMES.get(b.van.to, "")], 16))
 			else:
 				col.add_child(Retro.label("Load up to %d boxes of one thing. Bulk sells at 90%% of street price, with no daily limit." % Delivery.VAN_CAP, 15, Retro.DIM))
-				var gr := HBoxContainer.new()
+				var gr := HFlowContainer.new()
 				col.add_child(gr)
 				for g in Business.GOODS:
 					if Business.stock_of(b, g) > 0:
 						var gg: String = g
 						_btn(gr, ("> " if van_good == gg else "") + "%s (%d)" % [Business.GOODS[g].name.get_slice(" ", 0), Business.stock_of(b, g)], func(): van_good = gg, 150)
-				var dr := HBoxContainer.new()
+				var dr := HFlowContainer.new()
 				col.add_child(dr)
 				for d in Business.MARKETS:
 					var dd: String = d
 					_btn(dr, ("> " if van_to == dd else "") + Business.MARKET_NAMES[d], func(): van_to = dd, 170)
-				var rr := HBoxContainer.new()
+				var rr := HFlowContainer.new()
 				col.add_child(rr)
 				for rk in Delivery.ROUTES:
 					var rkk: String = rk
@@ -223,7 +227,7 @@ func _build() -> void:
 				var pd: Dictionary = Production.PRODUCTS[l.product]
 				var who := ", ".join(l.workers.map(func(w): return Game._short(w))) if not l.workers.is_empty() else "nobody (it barely moves)"
 				col.add_child(Retro.label("%s: %s, %d%%  ·  Working: %s  ·  Care %d%%" % [pd.name, pd.stages[int(l.stage)], roundi(float(l.progress) * 100.0), who, roundi(float(l.care) * 100.0)], 16))
-				var row := HBoxContainer.new()
+				var row := HFlowContainer.new()
 				col.add_child(row)
 				var li: int = i
 				var free := ""
@@ -246,7 +250,7 @@ func _build() -> void:
 			for cid in Hiring.pool(Game):
 				var id: String = cid
 				col.add_child(Retro.label(Hiring.report(Game, id), 16))
-				var row := HBoxContainer.new()
+				var row := HFlowContainer.new()
 				col.add_child(row)
 				for pk in Hiring.PROMPTS:
 					var pr: String = pk
@@ -261,7 +265,7 @@ func _build() -> void:
 			TurfPanel.build(self, col, b, tab, rng)
 	if msg != "":
 		col.add_child(Retro.label(msg, 16, Retro.EDGE))
-	var bottom := HBoxContainer.new()
+	var bottom := HFlowContainer.new()
 	col.add_child(bottom)
 	_btn(bottom, "End the day", func():
 		if int(b.get("guide", 0)) == 3:
@@ -270,8 +274,17 @@ func _build() -> void:
 	var close := Retro.button("Close (B)", 200)
 	close.pressed.connect(func(): visible = false)
 	bottom.add_child(close)
+	var vp := get_viewport().get_visible_rect().size
+	var maxw := vp.x * 0.94 - 40
+	var maxh := vp.y * 0.92 - 40
+	col.custom_minimum_size = Vector2(minf(760, maxw), 0)
+	size = Vector2.ZERO
+	await get_tree().process_frame
+	if not is_instance_valid(col):
+		return
+	var cm := col.get_combined_minimum_size()
+	scroll.custom_minimum_size = Vector2(minf(cm.x, maxw), minf(cm.y, maxh))
 	size = Vector2.ZERO
 	await get_tree().process_frame
 	size = get_combined_minimum_size()
-	var vp := get_viewport().get_visible_rect().size
-	position = (vp - size) / 2
+	position = ((vp - size) / 2).max(Vector2.ZERO)
