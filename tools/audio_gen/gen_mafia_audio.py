@@ -370,6 +370,23 @@ def ambience():
     _loop(b, "street")
 
 
+def railyard():
+    """Train yard: diesel idle, a freight train clacking past, brake hiss, distant horn and bell."""
+    b = _canvas(); n = int(AL * SR); tr = tt(AL)
+    b[:n] += (np.sin(2 * np.pi * 48 * tr) + 0.4 * np.sin(2 * np.pi * 96 * tr)) * 0.07 + filt(noise(n), 30, 200) * 0.35
+    # a freight train passes: wheel clacks speed up, peak, then fade
+    for k, at in enumerate(np.arange(2.0, 11.0, 0.32 - 0.0)):
+        amp = 0.10 * np.sin(np.pi * (at - 2.0) / 9.0) ** 1.2
+        _clank(b, float(at), amp)
+        _clank(b, float(at) + 0.11, amp * 0.7)
+    _whoosh(b, 3.0, 7.0, 60, 400, 0.35)
+    for at in (12.5, 14.6): _whoosh(b, at, 1.6, 2500, 6000, 0.10)   # air brakes hiss
+    _horn(b, 1.0, 1.4, 196, 247, 0.07)
+    _horn(b, 13.0, 0.6, 196, 247, 0.05)
+    for at in np.arange(12.0, 16.0, 0.55): add(b, bell(84, 0.5, 0.05), float(at))  # crossing bell
+    _loop(b, "railyard", 1.2, 0.2)
+
+
 def previews():
     os.makedirs(PREVIEW, exist_ok=True)
     for f, src in (("title", "music/title.ogg"), ("city_ambient", "music/city_ambient.ogg"), ("chase", "music/chase.ogg")):
@@ -390,5 +407,8 @@ def previews():
 
 
 if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["railyard"]:
+        railyard(); print("done"); sys.exit(0)
     sfx(); title(); chase(); city_ambient(); ambience(); previews()
     print("done")

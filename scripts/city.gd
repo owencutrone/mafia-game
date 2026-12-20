@@ -149,7 +149,10 @@ func _process(delta: float) -> void:
 	view.label_alpha = clampf((1.0 - cam.zoom.x) * 2.5 + 0.25, 0.0, 1.0)
 	var ct: Vector2i = view.tile_at(cam.get_screen_center_position())
 	if ct.x >= 0 and ct.y >= 0 and ct.x < City.W and ct.y < City.BH * City.BLOCK:
-		Audio.set_district(city.district_key(Vector2i(ct.x / City.BLOCK, ct.y / City.BLOCK))) # ambience follows the camera
+		var amb := city.district_key(Vector2i(ct.x / City.BLOCK, ct.y / City.BLOCK))
+		if amb == "E" and Vector2(ct).distance_to(Vector2(city.places.railyard.rect.get_center())) < 16.0:
+			amb = "RAIL" # trains, brakes and horns near the yard
+		Audio.set_district(amb) # ambience follows the camera
 	_bark_t -= delta
 	if _bark_t <= 0.0 and not _busy():
 		_bark_t = randf_range(18.0, 30.0)
@@ -292,6 +295,38 @@ func _arrive() -> void:
 		_open_place(a.substr(6))
 
 
+## Subway or bus: pay, fade out, come up at the other stop with the clock moved on. Your car stays put.
+func _ride(from_id: String, to_id: String) -> void:
+	var q: Dictionary = city.ride_cost(from_id, to_id)
+	var line: String = "bus" if city.places[to_id].station == "bus" or city.places[from_id].station == "bus" else "subway"
+	Game._cash(-int(q.fare), "Fare (%s)" % line)
+	path.clear()
+	arrive_action = ""
+	var layer := CanvasLayer.new()
+	layer.layer = 60
+	add_child(layer)
+	var fade := ColorRect.new()
+	fade.color = Color(0, 0, 0, 0)
+	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(fade)
+	var tw := create_tween()
+	tw.tween_property(fade, "color:a", 1.0, 0.5)
+	await tw.finished
+	var door: Vector2i = city.places[to_id].door
+	Game.pass_time(float(q.hours))
+	Game.player_tile = door
+	view.player_pos = view.tile_center(door)
+	Game.explore(city.district_key(Vector2i(door.x / City.BLOCK, door.y / City.BLOCK)))
+	cam.position = view.player_pos
+	await get_tree().create_timer(0.5).timeout
+	var tw2 := create_tween()
+	tw2.tween_property(fade, "color:a", 0.0, 0.5)
+	await tw2.finished
+	layer.queue_free()
+	hud.show_news("You rode the %s to %s (%d min, $%d)." % [line, city.places[to_id].name, int(q.hours * 60), int(q.fare)])
+
+
 func _open_place(pid: String) -> void:
 	var p: Dictionary = city.places[pid]
 	for c in _menu.get_children():
@@ -334,6 +369,21 @@ func _open_place(pid: String) -> void:
 			Game.location = room_id
 			get_tree().change_scene_to_file(INTERIOR_SCENE))
 		col.add_child(b)
+	if p.station != "":
+		any = true
+		col.add_child(Retro.label("%s. Pick a stop." % ("The bus" if p.station == "bus" else "The subway"), 15, Retro.DIM))
+		for other in city.stations():
+			var dk: String = city.district_key(Vector2i(city.places[other].rect.position) / City.BLOCK)
+			if other == pid or not Game.knows_district(dk):
+				continue
+			var q: Dictionary = city.ride_cost(pid, other)
+			var rb := Retro.button("%s  ($%d, %d min)" % [city.places[other].name, q.fare, int(q.hours * 60)], 280)
+			rb.disabled = Game.money < q.fare
+			var to_id: String = other
+			rb.pressed.connect(func():
+				_menu.visible = false
+				_ride(pid, to_id))
+			col.add_child(rb)
 	if pid == "home" and not Hiring.roster(Game).is_empty():
 		col.add_child(Retro.label("Your people:\n" + "\n".join(Hiring.roster(Game)), 15, Retro.DIM))
 	if pid == "home" and Game.facts.has("biz"):

@@ -84,6 +84,7 @@ func _draw() -> void:
 	_life.draw_props(self, vr)
 	_life.draw_parked(self, vr, night)
 	_draw_cars()
+	_draw_skyline_extras()
 	var sorted := city.buildings
 	for b in sorted: # all shadows first, so no shadow lands on a neighbour's roof
 		if b.place == "" and (b.style == "house" or b.style == "trailer"):
@@ -259,6 +260,16 @@ func _draw_park(r: Rect2) -> void:
 
 
 func _draw_building(b: Dictionary) -> void:
+	var pid: String = b.place
+	if pid == "stadium":
+		_draw_stadium(_brect(b))
+		return
+	_draw_building_body(b)
+	if pid != "" and city.places[pid].station != "":
+		_draw_station_sign(_brect(b), city.places[pid].station)
+
+
+func _draw_building_body(b: Dictionary) -> void:
 	var r := _brect(b)
 	var h := _height(b)
 	var c: Color = Pal.BUILDINGS[int(b.tint * 97) % Pal.BUILDINGS.size()]
@@ -602,3 +613,82 @@ func _road_segments() -> Array:
 						out.append({"h": h, "line": line, "lo": lo, "hi": hi, "hwy": (h and line == City.HWY_Y) or (not h and line == City.HWY_X)})
 					start = -1
 	return out
+
+
+## Pixel ellipse (scanlines snapped to the 3px grid).
+func _pxe(c: Vector2, rx: float, ry: float, col: Color) -> void:
+	var step := 3.0
+	var y := -ry
+	while y < ry:
+		var cy := (y + step / 2) / ry
+		var hw := rx * sqrt(maxf(1.0 - cy * cy, 0.0))
+		var x0 := snappedf(c.x - hw, step)
+		var x1 := snappedf(c.x + hw, step)
+		if x1 > x0:
+			draw_rect(Rect2(x0, snappedf(c.y + y, step), x1 - x0, step), col)
+		y += step
+
+
+func _draw_stadium(r: Rect2) -> void:
+	var c := r.get_center()
+	_pxe(c + Vector2(8, 18), 88, 82, Pal.SHADOW)
+	_pxe(c + Vector2(0, 10), 86, 80, Color("55606a").darkened(0.35)) # outer wall, the 2.5D side
+	_pxe(c, 86, 80, Color("8a949c")) # concrete bowl
+	_pxe(c, 74, 68, Color("c0392b").darkened(0.1)) # stands
+	_pxe(c, 62, 56, Color("55606a"))
+	_pxe(c, 56, 50, Color("5a8f3a")) # pitch
+	for k in 5:
+		draw_rect(Rect2(c.x - 42 + k * 17, c.y - 34, 8, 68), Color("6aa044") if k % 2 == 0 else Color("5a8f3a"))
+	draw_rect(Rect2(c.x - 40, c.y - 32, 80, 2), Color(1, 1, 1, 0.8))
+	draw_rect(Rect2(c.x - 40, c.y + 30, 80, 2), Color(1, 1, 1, 0.8))
+	draw_rect(Rect2(c.x - 1, c.y - 32, 2, 64), Color(1, 1, 1, 0.8))
+	_pxc(c, 9, Color(1, 1, 1, 0.5))
+	for corner in [Vector2(-80, -70), Vector2(80, -70), Vector2(-80, 70), Vector2(80, 70)]: # floodlight towers
+		var tp: Vector2 = c + corner * 0.9
+		Pal.box(self, Rect2(tp - Vector2(4, 4), Vector2(8, 8)), Color("c9b79c"), 22, false)
+		_lights.append({"p": tp + Vector2(0, -6), "r": 64.0})
+
+
+func _draw_station_sign(r: Rect2, kind: String) -> void:
+	var col := Color("2a6fd6") if kind == "subway" else Color("2f9d57")
+	var pos := r.position + Vector2(r.size.x - 22, 4)
+	draw_rect(Rect2(pos + Vector2(2, 3), Vector2(18, 18)), Pal.SHADOW)
+	draw_rect(Rect2(pos, Vector2(18, 18)), col)
+	draw_rect(Rect2(pos, Vector2(18, 18)), Color("f4ead5"), false, 2.0)
+	draw_string(_font, pos + Vector2(4, 15), "M" if kind == "subway" else "B", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("f4ead5"))
+	_lights.append({"p": pos + Vector2(9, 9), "r": 40.0})
+
+
+## Things you notice from far away: harbor cranes along the boardwalk and the Harbor Bridge, which is
+## the ring road carried out over the water on a causeway.
+func _draw_skyline_extras() -> void:
+	var py := City.BH * City.BLOCK * TS
+	for cx in [5, 9, 38, 43, 50, 56]: # tile columns along the boardwalk
+		var p := Vector2(cx * TS + TS / 2, py + 8)
+		if not Rect2(p - Vector2(60, 160), Vector2(120, 260)).intersects(_vr):
+			continue
+		draw_rect(Rect2(p + Vector2(8, 6), Vector2(14, 14)), Pal.SHADOW)
+		Pal.box(self, Rect2(p + Vector2(-9, -9), Vector2(18, 18)), Color("e9a23b"), 44, false) # tower
+		draw_rect(Rect2(p + Vector2(-3, -12), Vector2(6, 90)), Color("c0392b")) # boom over the water
+		draw_rect(Rect2(p + Vector2(-3, -12 + 90), Vector2(6, 4)), Color("7a1f14"))
+		Pal.box(self, Rect2(p + Vector2(-8, 58), Vector2(16, 10)), Color("2a9d8f") if cx % 2 == 0 else Color("e76f51"), 6) # container on the hook
+	var hx := City.HWY_X * TS + TS / 2
+	var y0 := py + TS
+	var y1 := (City.H + 34) * TS
+	if Rect2(hx - 60, y0, 120, y1 - y0).intersects(_vr):
+		var seg := 96.0
+		var y := y0
+		while y < y1:
+			var a := clampf((y1 - y) / (seg * 6.0), 0.0, 1.0) # fades into the haze at the far end
+			if Rect2(hx - 40, y, 80, seg).intersects(_vr):
+				draw_rect(Rect2(hx - 20, y + 14, 44, seg), Color(0, 0, 0, 0.18 * a)) # shadow on the water
+				draw_rect(Rect2(hx - 22, y + 8, 44, seg), Color(Pal.side(Pal.ROAD), a)) # underside
+				draw_rect(Rect2(hx - 22, y, 44, seg), Color(Pal.ROAD, a))
+				draw_rect(Rect2(hx - 2, y, 4, seg), Color(Pal.LINE, a))
+				draw_rect(Rect2(hx - 22, y, 3, seg), Color(1, 1, 1, 0.5 * a))
+				draw_rect(Rect2(hx + 19, y, 3, seg), Color(1, 1, 1, 0.5 * a))
+				draw_rect(Rect2(hx - 26, y + 20, 8, 12), Color(Pal.WALK.darkened(0.2), a)) # pier
+				draw_rect(Rect2(hx + 18, y + 20, 8, 12), Color(Pal.WALK.darkened(0.2), a))
+				_lights.append({"p": Vector2(hx - 22, y + 4), "r": 40.0})
+				_lights.append({"p": Vector2(hx + 22, y + 4), "r": 40.0})
+			y += seg
