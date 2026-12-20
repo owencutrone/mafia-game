@@ -87,7 +87,7 @@ func part2() -> void:
 
 func _ready() -> void:
 	await get_tree().process_frame
-	for g in ["romano", "kim", "hernandez"]:
+	for g in (["romano", "kim", "hernandez"] if Game.MULTI_FAMILY else ["romano"]):
 		crawl(g)
 	part2()
 	print("PASS: playthrough" if ok else "FAILED")

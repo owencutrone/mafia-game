@@ -264,6 +264,7 @@ func _unhandled_input_stairs() -> void:
 
 func _goto_floor(n: int) -> void:
 	var from := fl
+	Audio.play_sfx("stairs")
 	_load_floor(n)
 	var at: Rect2 = floors[n].down if n > from else floors[n].up
 	player.pos = _free_near(at.get_center() + Vector2(0, TS * 1.4))
@@ -753,8 +754,7 @@ func _hit(t: Dictionary) -> void:
 	t.hit_t = 0.0
 	fx.add_blood(t.pos, Vector2.DOWN, 3)
 	Audio.hit()
-	if t == player:
-		trauma = 1.0
+	trauma = 1.0 if t == player else maxf(trauma, 0.3)
 	if t.hp <= 0:
 		t.down = true
 		t.bleed = BLEED

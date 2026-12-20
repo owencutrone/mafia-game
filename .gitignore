@@ -6,3 +6,4 @@ export_presets.cfg
 .import/
 .DS_Store
 __pycache__/
+launcher/build.txt

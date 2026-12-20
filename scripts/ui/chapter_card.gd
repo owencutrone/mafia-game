@@ -34,6 +34,12 @@ func _run(chapter: int) -> void:
 	box.add_theme_constant_override("separation", 14)
 	center.add_child(box)
 	var part2 := chapter >= 5
+	if part2:
+		var rule := ColorRect.new()
+		rule.color = Retro.EDGE
+		rule.custom_minimum_size = Vector2(420, 3)
+		rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		box.add_child(rule)
 	var top := Retro.label("PART TWO" if part2 else "CHAPTER " + NUMBERS[clampi(chapter, 0, NUMBERS.size() - 1)], 56 if part2 else 44, Retro.EDGE, true)
 	top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -57,6 +63,12 @@ func _run(chapter: int) -> void:
 			l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l2.autowrap_mode = TextServer.AUTOWRAP_OFF
 			box.add_child(l2)
+		var dawn: String = Game.content.get("chapters", {}).get(Game.gang, {}).get("part2", {}).get("dawn", "")
+		if dawn != "":
+			var dl := Retro.label(dawn, 16, Retro.DIM)
+			dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			dl.custom_minimum_size = Vector2(640, 0)
+			box.add_child(dl)
 		var l3 := Retro.label("No more bosses. No more story. Just you and the business.", 20, Retro.HOT, true)
 		l3.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l3.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -65,7 +77,7 @@ func _run(chapter: int) -> void:
 	tw.tween_property(dim, "modulate:a", 1.0, 0.7)
 	await tw.finished
 	var t := 0.0
-	while t < (4.5 if part2 else 2.4) and not _skipped:
+	while t < (7.0 if part2 else 2.4) and not _skipped:
 		await get_tree().process_frame
 		t += get_process_delta_time()
 	var out := create_tween()

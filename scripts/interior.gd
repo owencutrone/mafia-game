@@ -284,6 +284,7 @@ func _process(delta: float) -> void:
 
 func _leave() -> void:
 	_leaving = true
+	Audio.door_close()
 	Game.location = ""
 	Game.player_tile = City.new().places[room.place].door
 	get_tree().change_scene_to_file(CITY_SCENE)

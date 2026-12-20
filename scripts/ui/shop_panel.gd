@@ -14,7 +14,8 @@ var buy: Callable = func(_id: String) -> String: return ""
 var extras: Array = [] # [label, Callable() -> String]
 var _list: VBoxContainer
 var _msg: Label
-var _cash: Label
+var _cash: HBoxContainer
+var bought_sfx := "register" # played when a purchase takes money (homes use "keys")
 var _was_paused := false
 
 
@@ -37,11 +38,11 @@ func _ready() -> void:
 	panel.add_child(col)
 	var head := HBoxContainer.new()
 	col.add_child(head)
-	var t := Retro.label(title, 28, Retro.EDGE, true)
+	var t := Retro.label(title.to_upper(), 38, Retro.EDGE, true)
+	t.autowrap_mode = TextServer.AUTOWRAP_OFF
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
-	_cash = Retro.label("", 26, Retro.GREEN, true)
-	_cash.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_cash = HBoxContainer.new()
 	head.add_child(_cash)
 	if blurb != "":
 		var b := Retro.label(blurb, 16, Retro.DIM)
@@ -85,27 +86,34 @@ func _close() -> void:
 
 
 func _refresh() -> void:
-	_cash.text = "$%d" % Game.money
+	for c in _cash.get_children():
+		c.queue_free()
+	_cash.add_child(Retro.money(Game.money, 28))
 	for c in _list.get_children():
 		c.queue_free()
 	for r in rows.call():
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
-		_list.add_child(row)
+		var card := Retro.card(Retro.GREEN if str(r.state) in ["worn", "driving", "owned"] else Retro.EDGE)
+		_list.add_child(card)
+		card.get_child(0).add_child(row)
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(info)
-		info.add_child(Retro.label(str(r.name), 20, Retro.TEXT))
+		info.add_child(Retro.label(str(r.name).to_upper(), 26, Retro.TEXT, true))
 		var d := Retro.label(str(r.desc), 14, Retro.DIM)
 		d.custom_minimum_size = Vector2(440, 0)
 		info.add_child(d)
 		var st: String = r.state
-		var label: String = {"wear": "Wear", "drive": "Drive", "worn": "Wearing", "driving": "Driving", "owned": "Owned"}.get(st, "$%d" % int(r.price))
+		var label: String = {"wear": "Wear", "drive": "Drive", "worn": "Wearing", "driving": "Driving", "owned": "Owned"}.get(st, "$" + Retro.fmt(int(r.price)))
 		var b := Retro.button(label, 150)
 		b.disabled = st in ["worn", "driving", "owned"] or (st == "buy" and Game.money < int(r.price))
 		var id: String = r.id
 		b.pressed.connect(func() -> void:
+			var before: int = Game.money
 			_msg.text = buy.call(id)
+			if Game.money < before:
+				Audio.call(bought_sfx)
 			_refresh())
 		row.add_child(b)
 
@@ -122,6 +130,7 @@ static func open_store(parent: Node, store: String) -> ShopPanel:
 	p.blurb = Shops.STORES[store].blurb
 	p.rows = func() -> Array: return Shops.rows(Game, store)
 	p.buy = func(id: String) -> String: return Shops.buy(Game, store, id)
+	Audio.shop_bell()
 	return _open(parent, p)
 
 
@@ -156,6 +165,7 @@ static func open_cars(parent: Node, remote: bool) -> ShopPanel:
 static func open_homes(parent: Node) -> ShopPanel:
 	var p := ShopPanel.new()
 	p.title = "Homes app"
+	p.bought_sfx = "keys"
 	p.blurb = "Buy a building, collect rent every morning. Currently earning $%d a day." % Property.daily_rent(Game)
 	p.rows = func() -> Array:
 		var out: Array = []

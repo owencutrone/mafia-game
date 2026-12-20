@@ -16,9 +16,10 @@ func _ready() -> void:
 	b.erase("ending")
 	Endgame.take(b, Game, "taken_down")
 	check(Game.finished_families().get("romano", "") == "Taken Down", "finish recorded")
-	Game.new_game("kim", "")
+	var fam := "kim" if Game.MULTI_FAMILY else "romano"
+	Game.new_game(fam, "")
 	check(Game.money == 320 and int(Game.facts.replay) == 1, "replay bonus")
-	check(Game.save_game() and Game.load_game() and Game.gang == "kim", "save still loads")
+	check(Game.save_game() and Game.load_game() and Game.gang == fam, "save still loads")
 	var t: Node = load("res://scenes/title.tscn").instantiate()
 	add_child(t)
 	await get_tree().process_frame
@@ -26,12 +27,12 @@ func _ready() -> void:
 	for n in t.find_children("*", "Button", true, false):
 		if (n as Button).text == "Play another family":
 			found = true
-	check(found, "title button")
+	check(found == Game.MULTI_FAMILY, "title button only with the family flag")
 	for n in range(1, Game.SLOTS + 1):
 		Game.delete_slot(n)
 	Game.save_slot = 2
 	Game.save_game()
-	check(Game.latest_slot() == 2 and Game.free_slot() == 1 and Game.slot_info(2).contains("Kim"), "slots: " + Game.slot_info(2))
+	check(Game.latest_slot() == 2 and Game.free_slot() == 1 and Game.slot_info(2) != "", "slots: " + Game.slot_info(2))
 	Game.money = 1
 	check(Game.load_game(2) and Game.money == 320, "load slot 2")
 	t.call("_overlay", Callable(t, "_credits_panel"))

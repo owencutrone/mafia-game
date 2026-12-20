@@ -1,0 +1,1894 @@
+{
+ "_rules": "Cutscene shots, see scripts/ui/cutscene.gd. rides[id] = list of conversations told in order; cab and transit are random filler; moments are special scenes.",
+ "rides": {
+  "tony": [
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "tony"
+     ]
+    },
+    {
+     "say": "tony",
+     "text": "Get in. Seatbelt."
+    },
+    {
+     "say": "tony",
+     "text": "You eat today, kid?"
+    },
+    {
+     "ask": [
+      {
+       "text": "Nonna's soup.",
+       "rel": {
+        "tony": 2
+       },
+       "reply": [
+        {
+         "say": "tony",
+         "text": "Good. Soup is fine. Soup is a plan."
+        }
+       ]
+      },
+      {
+       "text": "Not yet.",
+       "rel": {
+        "tony": 3
+       },
+       "reply": [
+        {
+         "say": "tony",
+         "text": "Sure. We stop after. Fine. I know a guy with a cart."
+        }
+       ]
+      },
+      {
+       "text": "Why do you care?",
+       "rel": {
+        "tony": -2
+       },
+       "reply": [
+        {
+         "say": "tony",
+         "text": "I don't. Eat anyway."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "tony"
+     ]
+    },
+    {
+     "say": "tony",
+     "text": "Sal pulled me out of a trunk in '98. Long story. Short trunk."
+    },
+    {
+     "say": "tony",
+     "text": "Been driving his problems ever since."
+    },
+    {
+     "ask": [
+      {
+       "text": "What happened?",
+       "rel": {
+        "tony": 4
+       },
+       "reply": [
+        {
+         "say": "tony",
+         "text": "Wrong crowd. Right friend. That's the whole story. Fine."
+        },
+        {
+         "say": "tony",
+         "text": "You ask good questions. Don't do it near Sal."
+        }
+       ],
+       "remember": "Tony told you how Sal pulled him out of a trunk in '98."
+      },
+      {
+       "text": "I'm sorry.",
+       "rel": {
+        "tony": -2
+       },
+       "reply": [
+        {
+         "say": "tony",
+         "text": "Don't."
+        }
+       ]
+      },
+      {
+       "text": "Say nothing.",
+       "rel": {
+        "tony": 2
+       },
+       "reply": [
+        {
+         "say": "tony",
+         "text": "...Sure. Good instinct, kid."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ],
+  "vince": [
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "vince"
+     ]
+    },
+    {
+     "say": "vince",
+     "text": "Buddy! Okay, okay, basically I have a plan. A pizza place. Not a pizzeria. A *plan* place."
+    },
+    {
+     "say": "vince",
+     "text": "Sorry, that made no sense. Basically: pizza, but loyal."
+    },
+    {
+     "ask": [
+      {
+       "text": "I'd eat there.",
+       "rel": {
+        "vince": 4
+       },
+       "reply": [
+        {
+         "say": "vince",
+         "text": "You would?! Sorry. I mean, yes. Obviously. Buddy."
+        }
+       ]
+      },
+      {
+       "text": "That's a terrible plan.",
+       "rel": {
+        "vince": -2
+       },
+       "reply": [
+        {
+         "say": "vince",
+         "text": "Basically... you're not wrong. Sorry. Sorry."
+        }
+       ]
+      },
+      {
+       "text": "Who runs the oven?",
+       "rel": {
+        "vince": 2
+       },
+       "reply": [
+        {
+         "say": "vince",
+         "text": "That's the flaw. Basically the whole plan is the flaw."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "vince"
+     ]
+    },
+    {
+     "say": "vince",
+     "text": "Can I ask something? Sorry. Do you ever get, like, a feeling? Before a job?"
+    },
+    {
+     "ask": [
+      {
+       "text": "Every time. It passes.",
+       "rel": {
+        "vince": 4
+       },
+       "reply": [
+        {
+         "say": "vince",
+         "text": "Oh thank God. Basically I thought it was just me."
+        }
+       ]
+      },
+      {
+       "text": "Never. Stay sharp.",
+       "rel": {
+        "vince": -1
+       },
+       "reply": [
+        {
+         "say": "vince",
+         "text": "Right. Sharp. Basically I'm a spoon. Sorry."
+        }
+       ]
+      },
+      {
+       "text": "Let's get tacos first.",
+       "rel": {
+        "vince": 3
+       },
+       "reply": [
+        {
+         "say": "vince",
+         "text": "That's the best plan anyone's ever had."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ],
+  "paulie": [
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "paulie"
+     ]
+    },
+    {
+     "say": "paulie",
+     "text": "My knee says rain. In my day, the weatherman didn't need a satellite. He had a knee."
+    },
+    {
+     "say": "paulie",
+     "text": "Kids today drive like they're mad at the road."
+    },
+    {
+     "ask": [
+      {
+       "text": "I'll take it slow.",
+       "rel": {
+        "paulie": 3
+       },
+       "reply": [
+        {
+         "say": "paulie",
+         "text": "Hmph. Respect. First kid in ten years."
+        }
+       ]
+      },
+      {
+       "text": "Time to retire, Paulie.",
+       "rel": {
+        "paulie": -3
+       },
+       "reply": [
+        {
+         "say": "paulie",
+         "text": "Retire. Hah. Drive."
+        }
+       ]
+      },
+      {
+       "text": "What was it like back then?",
+       "rel": {
+        "paulie": 4
+       },
+       "reply": [
+        {
+         "say": "paulie",
+         "text": "Back then we had rules. And better hats."
+        },
+        {
+         "say": "paulie",
+         "text": "Ask me again sometime. I'll tell the one about the lobster."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "paulie"
+     ]
+    },
+    {
+     "say": "paulie",
+     "text": "My sister Carla keeps calling. I don't pick up. In my day you could ignore your family properly."
+    },
+    {
+     "ask": [
+      {
+       "text": "Call her back.",
+       "rel": {
+        "paulie": 3
+       },
+       "reply": [
+        {
+         "say": "paulie",
+         "text": "Complaining first: you're right. Hmph. Tomorrow."
+        }
+       ],
+       "remember": "You told Paulie to call his sister Carla."
+      },
+      {
+       "text": "Don't. Peace is nice.",
+       "rel": {
+        "paulie": 1
+       },
+       "reply": [
+        {
+         "say": "paulie",
+         "text": "Now THAT is wisdom. Don't tell Carla."
+        }
+       ]
+      },
+      {
+       "text": "I'll answer for you.",
+       "rel": {
+        "paulie": -1
+       },
+       "reply": [
+        {
+         "say": "paulie",
+         "text": "Absolutely not. My knee would hear about it."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ],
+  "sal": [
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "sal"
+     ]
+    },
+    {
+     "say": "sal",
+     "text": "You know my cousin Benny, may he rest, he said to me once, back in the day, never trust a man who orders a salad at a wedding."
+    },
+    {
+     "say": "sal",
+     "text": "I laughed. Then the man ordered the salad. You see my point."
+    },
+    {
+     "ask": [
+      {
+       "text": "What was the point?",
+       "rel": {
+        "sal": 4
+       },
+       "reply": [
+        {
+         "say": "sal",
+         "text": "Pay attention to the small things. That's the point. Now eat something."
+        }
+       ]
+      },
+      {
+       "text": "Did you trust him?",
+       "rel": {
+        "sal": 2
+       },
+       "reply": [
+        {
+         "say": "sal",
+         "text": "I did not. Good boy. You're listening."
+        }
+       ]
+      },
+      {
+       "text": "Ha. Good one.",
+       "rel": {
+        "sal": 0
+       },
+       "reply": [
+        {
+         "say": "sal",
+         "text": "It was not a joke. But I enjoy your enthusiasm."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "sal"
+     ]
+    },
+    {
+     "say": "sal",
+     "text": "People ask me what the secret is. There is no secret. You show up, you remember a birthday, you feed people."
+    },
+    {
+     "say": "sal",
+     "text": "The rest is just who you let walk out of the room."
+    },
+    {
+     "ask": [
+      {
+       "text": "Remember birthdays. Got it.",
+       "rel": {
+        "sal": 4
+       },
+       "reply": [
+        {
+         "say": "sal",
+         "text": "Write it down. Don't tell me you wrote it down."
+        }
+       ]
+      },
+      {
+       "text": "And who walks out?",
+       "rel": {
+        "sal": 2
+       },
+       "reply": [
+        {
+         "say": "sal",
+         "text": "Whoever stops being family. Eat."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ],
+  "han": [
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "han"
+     ]
+    },
+    {
+     "say": "han",
+     "text": "You adjusted the mirror before sitting. Careful people live longer."
+    },
+    {
+     "say": "han",
+     "text": "Do you tip?"
+    },
+    {
+     "ask": [
+      {
+       "text": "Always.",
+       "rel": {
+        "han": 3
+       },
+       "reply": [
+        {
+         "say": "han",
+         "text": "Noted. Staff remember. Everyone remembers."
+        }
+       ]
+      },
+      {
+       "text": "Depends on the service.",
+       "rel": {
+        "han": 1
+       },
+       "reply": [
+        {
+         "say": "han",
+         "text": "Honest. I can work with honest."
+        }
+       ]
+      },
+      {
+       "text": "I don't carry cash.",
+       "rel": {
+        "han": -2
+       },
+       "reply": [
+        {
+         "say": "han",
+         "text": "You will learn to."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "han"
+     ]
+    },
+    {
+     "say": "han",
+     "text": "Last week a man ordered the same dish three nights. I watched. He was learning the kitchen's timing."
+    },
+    {
+     "say": "han",
+     "text": "He is not coming back. I like to see things before they happen."
+    },
+    {
+     "ask": [
+      {
+       "text": "Teach me to watch.",
+       "rel": {
+        "han": 4
+       },
+       "reply": [
+        {
+         "say": "han",
+         "text": "Start with hands. Faces lie. Hands rarely do."
+        }
+       ]
+      },
+      {
+       "text": "Did you call the cops?",
+       "rel": {
+        "han": -1
+       },
+       "reply": [
+        {
+         "say": "han",
+         "text": "We do not call anyone. We watch."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ],
+  "joon": [
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "joon"
+     ]
+    },
+    {
+     "say": "joon",
+     "text": "I'm humming. Sorry. I'm told it's... a lot."
+    },
+    {
+     "say": "joon",
+     "text": "Do you sing? Everyone sings in this city. Nobody should."
+    },
+    {
+     "ask": [
+      {
+       "text": "Hum something.",
+       "rel": {
+        "joon": 4
+       },
+       "reply": [
+        {
+         "say": "joon",
+         "text": "Okay. Okay! This one's about a bus. It's mostly sad."
+        }
+       ]
+      },
+      {
+       "text": "Please don't.",
+       "rel": {
+        "joon": -1
+       },
+       "reply": [
+        {
+         "say": "joon",
+         "text": "Understood. Internal singing only. Wow, that hurt."
+        }
+       ]
+      },
+      {
+       "text": "I can't sing either.",
+       "rel": {
+        "joon": 3
+       },
+       "reply": [
+        {
+         "say": "joon",
+         "text": "Then we are a duet of crimes."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "joon"
+     ]
+    },
+    {
+     "say": "joon",
+     "text": "Bartending teaches you two things. Everyone has a story, and nobody has the whole one."
+    },
+    {
+     "ask": [
+      {
+       "text": "What's your story?",
+       "rel": {
+        "joon": 4
+       },
+       "reply": [
+        {
+         "say": "joon",
+         "text": "Left home to be a singer. Now I pour drinks for people who weep to my songs. Great career."
+        }
+       ],
+       "remember": "Joon told you he moved here to be a singer."
+      },
+      {
+       "text": "Mine's worse.",
+       "rel": {
+        "joon": 2
+       },
+       "reply": [
+        {
+         "say": "joon",
+         "text": "Next round's on me. Not literally. Management would notice."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ],
+  "minjun": [
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "minjun"
+     ]
+    },
+    {
+     "say": "minjun",
+     "text": "Eleven minutes. On time."
+    },
+    {
+     "say": "minjun",
+     "text": "You may speak. I will answer what you ask."
+    },
+    {
+     "ask": [
+      {
+       "text": "Why did Han assign you?",
+       "rel": {
+        "minjun": 3
+       },
+       "reply": [
+        {
+         "say": "minjun",
+         "text": "Because I do not talk. Understood."
+        }
+       ]
+      },
+      {
+       "text": "Do you have family?",
+       "rel": {
+        "minjun": 4
+       },
+       "reply": [
+        {
+         "say": "minjun",
+         "text": "A daughter. Seven. She thinks I sell insurance. Noted that you asked."
+        }
+       ]
+      },
+      {
+       "text": "Just driving.",
+       "rel": {
+        "minjun": 1
+       },
+       "reply": [
+        {
+         "say": "minjun",
+         "text": "Noted."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "minjun"
+     ]
+    },
+    {
+     "say": "minjun",
+     "text": "Yesterday you waited for the crossing guard. Nobody told you to."
+    },
+    {
+     "ask": [
+      {
+       "text": "Seemed polite.",
+       "rel": {
+        "minjun": 3
+       },
+       "reply": [
+        {
+         "say": "minjun",
+         "text": "Understood. Polite men survive. Rarely."
+        }
+       ]
+      },
+      {
+       "text": "Was that a test?",
+       "rel": {
+        "minjun": 2
+       },
+       "reply": [
+        {
+         "say": "minjun",
+         "text": "No. Observation. Noted."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ],
+  "sujin": [
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "sujin"
+     ]
+    },
+    {
+     "say": "sujin",
+     "text": "You keep your receipts. I noticed. Not many do."
+    },
+    {
+     "say": "sujin",
+     "text": "You like quiet. You hold your breath at red lights."
+    },
+    {
+     "ask": [
+      {
+       "text": "Guilty.",
+       "rel": {
+        "sujin": 3
+       },
+       "reply": [
+        {
+         "say": "sujin",
+         "text": "I noticed that too. You smile when you say it."
+        }
+       ]
+      },
+      {
+       "text": "You notice a lot.",
+       "rel": {
+        "sujin": 4
+       },
+       "reply": [
+        {
+         "say": "sujin",
+         "text": "It's what I'm for. Nobody remembers my face. I remember everyone's."
+        }
+       ]
+      },
+      {
+       "text": "Stop staring.",
+       "rel": {
+        "sujin": -2
+       },
+       "reply": [
+        {
+         "say": "sujin",
+         "text": "Sorry. You tapped the wheel twice just now."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "sujin"
+     ]
+    },
+    {
+     "say": "sujin",
+     "text": "People walk through me like a door. At first it hurt."
+    },
+    {
+     "say": "sujin",
+     "text": "Now it's useful. You are the first to hold a door open for me."
+    },
+    {
+     "ask": [
+      {
+       "text": "Doors are free.",
+       "rel": {
+        "sujin": 4
+       },
+       "reply": [
+        {
+         "say": "sujin",
+         "text": "Noticed. I'll remember it."
+        }
+       ],
+       "remember": "You held the door for Sujin and she noticed."
+      },
+      {
+       "text": "Just habit.",
+       "rel": {
+        "sujin": 2
+       },
+       "reply": [
+        {
+         "say": "sujin",
+         "text": "Good habits are rare."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ],
+  "danny": [
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "danny"
+     ]
+    },
+    {
+     "say": "danny",
+     "text": "Bro, honestly, no way you drive this smooth. I'd have hit like three mailboxes. Hah. Hah. Sorry."
+    },
+    {
+     "ask": [
+      {
+       "text": "Years of practice.",
+       "rel": {
+        "danny": 2
+       },
+       "reply": [
+        {
+         "say": "danny",
+         "text": "Bro. No way. Teach me. Honestly."
+        }
+       ]
+      },
+      {
+       "text": "Relax, Danny.",
+       "rel": {
+        "danny": 3
+       },
+       "reply": [
+        {
+         "say": "danny",
+         "text": "Relaxing. I'm relaxing. Is this relaxing? My leg won't stop."
+        }
+       ]
+      },
+      {
+       "text": "Mailboxes have it coming.",
+       "rel": {
+        "danny": 4
+       },
+       "reply": [
+        {
+         "say": "danny",
+         "text": "HAH! Okay yes. Honestly yes."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "danny"
+     ]
+    },
+    {
+     "say": "danny",
+     "text": "Han says I talk too much. But if I stop I get quiet and then I think. Thinking's worse. Hah."
+    },
+    {
+     "ask": [
+      {
+       "text": "Talk, then.",
+       "rel": {
+        "danny": 4
+       },
+       "reply": [
+        {
+         "say": "danny",
+         "text": "Bro. Honestly. That's the nicest thing anyone said all week."
+        }
+       ]
+      },
+      {
+       "text": "Think about what?",
+       "rel": {
+        "danny": 3
+       },
+       "reply": [
+        {
+         "say": "danny",
+         "text": "Nothing. Everything. Jobs. Whether I come home. Moving on! Radio?"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ],
+  "mateo": [
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "mateo"
+     ]
+    },
+    {
+     "say": "mateo",
+     "text": "Primo, listen. My uncle says family first. Then business. Then football. I say football second."
+    },
+    {
+     "ask": [
+      {
+       "text": "Football second. Agreed.",
+       "rel": {
+        "mateo": 3
+       },
+       "reply": [
+        {
+         "say": "mateo",
+         "text": "Finally! Someone with taste."
+        }
+       ]
+      },
+      {
+       "text": "Don't say that around Gabriel.",
+       "rel": {
+        "mateo": 1
+       },
+       "reply": [
+        {
+         "say": "mateo",
+         "text": "Ha. Fair. He's got ears like a bat."
+        }
+       ]
+      },
+      {
+       "text": "Is that a joke?",
+       "rel": {
+        "mateo": -1
+       },
+       "reply": [
+        {
+         "say": "mateo",
+         "text": "Football is never a joke, primo."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "mateo"
+     ]
+    },
+    {
+     "say": "mateo",
+     "text": "It's hard being the nephew. Everyone's waiting for me to be him. I'm barely me."
+    },
+    {
+     "ask": [
+      {
+       "text": "Be you. It's enough.",
+       "rel": {
+        "mateo": 4
+       },
+       "reply": [
+        {
+         "say": "mateo",
+         "text": "Maybe. You'd say that. You're not family-family."
+        }
+       ],
+       "remember": "You told Mateo to be himself."
+      },
+      {
+       "text": "Be him, then.",
+       "rel": {
+        "mateo": -2
+       },
+       "reply": [
+        {
+         "say": "mateo",
+         "text": "Wow. Okay. Thanks, primo."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ],
+  "hector": [
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "hector"
+     ]
+    },
+    {
+     "say": "hector",
+     "text": "Jefe, the road is like a woman. You don't tell her what to do. You ask politely and hope for the best."
+    },
+    {
+     "say": "hector",
+     "text": "Don't say that around Carmen."
+    },
+    {
+     "ask": [
+      {
+       "text": "Is that your road advice?",
+       "rel": {
+        "hector": 3
+       },
+       "reply": [
+        {
+         "say": "hector",
+         "text": "Twenty years diesel. One piece of advice. It's a good one."
+        }
+       ]
+      },
+      {
+       "text": "Got a GPS for that?",
+       "rel": {
+        "hector": -3
+       },
+       "reply": [
+        {
+         "say": "hector",
+         "text": "...No. Never say that word in my truck."
+        }
+       ]
+      },
+      {
+       "text": "Where have you driven?",
+       "rel": {
+        "hector": 4
+       },
+       "reply": [
+        {
+         "say": "hector",
+         "text": "Everywhere, jefe. I once drove to Tijuana for tamales and back before they cooled."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "hector"
+     ]
+    },
+    {
+     "say": "hector",
+     "text": "I never got lost. Once I was uncertain. For six hours. In a field."
+    },
+    {
+     "ask": [
+      {
+       "text": "What did you do?",
+       "rel": {
+        "hector": 4
+       },
+       "reply": [
+        {
+         "say": "hector",
+         "text": "Asked a cow. The cow knew."
+        }
+       ]
+      },
+      {
+       "text": "Never lost?",
+       "rel": {
+        "hector": 1
+       },
+       "reply": [
+        {
+         "say": "hector",
+         "text": "Never lost. Occasionally visiting."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ],
+  "carmen": [
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "carmen"
+     ]
+    },
+    {
+     "say": "carmen",
+     "text": "Sit down. Drink water. You look tired, mijo."
+    },
+    {
+     "say": "carmen",
+     "text": "You sleep? You eat? Don't lie, I'll check your eyes."
+    },
+    {
+     "ask": [
+      {
+       "text": "Honestly? Not enough.",
+       "rel": {
+        "carmen": 4
+       },
+       "reply": [
+        {
+         "say": "carmen",
+         "text": "Thank you for the truth. Water. Sleep. Then work."
+        }
+       ]
+      },
+      {
+       "text": "I'm fine.",
+       "rel": {
+        "carmen": -1
+       },
+       "reply": [
+        {
+         "say": "carmen",
+         "text": "You're a bad liar. Drink water."
+        }
+       ]
+      },
+      {
+       "text": "You sound like my nonna.",
+       "rel": {
+        "carmen": 3
+       },
+       "reply": [
+        {
+         "say": "carmen",
+         "text": "Then she was smart."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "carmen"
+     ]
+    },
+    {
+     "say": "carmen",
+     "text": "Everyone I stitched up asks me the same thing. 'Will it scar?' Nobody asks 'will I be careful.'"
+    },
+    {
+     "ask": [
+      {
+       "text": "Will I be careful?",
+       "rel": {
+        "carmen": 4
+       },
+       "reply": [
+        {
+         "say": "carmen",
+         "text": "Now THAT'S a good patient."
+        }
+       ]
+      },
+      {
+       "text": "Scars are cool.",
+       "rel": {
+        "carmen": 1
+       },
+       "reply": [
+        {
+         "say": "carmen",
+         "text": "Scars are paperwork, mijo."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  ],
+  "lalo": [
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "lalo"
+     ]
+    },
+    {
+     "say": "lalo",
+     "text": "Sorry, I'm in the front seat. The seat's squeaky. Sorry."
+    },
+    {
+     "say": "lalo",
+     "text": "Sorry. No problem. Hermano."
+    },
+    {
+     "ask": [
+      {
+       "text": "Seat's fine, Lalo.",
+       "rel": {
+        "lalo": 3
+       },
+       "reply": [
+        {
+         "say": "lalo",
+         "text": "Thank you. Sorry. Thank you."
+        }
+       ]
+      },
+      {
+       "text": "You're a big guy.",
+       "rel": {
+        "lalo": 1
+       },
+       "reply": [
+        {
+         "say": "lalo",
+         "text": "I know. Sorry. I try to be less."
+        }
+       ]
+      },
+      {
+       "text": "Who's your favorite?",
+       "rel": {
+        "lalo": 4
+       },
+       "reply": [
+        {
+         "say": "lalo",
+         "text": "My abuela. She calls me 'little one.' Sorry, that's silly."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "bg": "car",
+     "cast": [
+      "lalo"
+     ]
+    },
+    {
+     "say": "lalo",
+     "text": "I don't like fighting. Sorry. But when I do, I close my eyes. Sorry in advance."
+    },
+    {
+     "ask": [
+      {
+       "text": "Eyes open next time.",
+       "rel": {
+        "lalo": 2
+       },
+       "reply": [
+        {
+         "say": "lalo",
+         "text": "Sorry. I'll try. No problem."
+        }
+       ]
+      },
+      {
+       "text": "I'll stand behind you.",
+       "rel": {
+        "lalo": 4
+       },
+       "reply": [
+        {
+         "say": "lalo",
+         "text": "Hermano. Sorry. Thank you. That's... thank you."
+        }
+       ],
+       "remember": "You told Lalo you'd stand behind him."
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "cab": [
+  [
+   {
+    "bg": "car",
+    "cast": [
+     "cab"
+    ]
+   },
+   {
+    "say": "cab",
+    "text": "Where to? ...{to}. Great. That's where my ex-wife's lawyer works."
+   },
+   {
+    "say": "cab",
+    "text": "Kidding. Ha. Half kidding."
+   },
+   {
+    "say": "cab",
+    "text": "Nobody tips anymore. I tip. To the church. You think God notices?"
+   }
+  ],
+  [
+   {
+    "bg": "car",
+    "cast": [
+     "cab"
+    ]
+   },
+   {
+    "say": "cab",
+    "text": "You look like a guy who has a lot of dry cleaning."
+   },
+   {
+    "say": "cab",
+    "text": "Pier road's closed, I'm taking Eighth. Don't touch the meter, it bites."
+   }
+  ],
+  [
+   {
+    "bg": "car",
+    "cast": [
+     "cab"
+    ]
+   },
+   {
+    "say": "cab",
+    "text": "Twelve years driving. You know what I learned? People cry in the back seat or they laugh. Never both."
+   },
+   {
+    "ask": [
+     {
+      "text": "I might do both.",
+      "reply": [
+       {
+        "say": "cab",
+        "text": "Then you're my favorite fare. Cry first, laugh later."
+       }
+      ]
+     },
+     {
+      "text": "Just drive.",
+      "reply": [
+       {
+        "say": "cab",
+        "text": "Good. Silence is free."
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "bg": "car",
+    "cast": [
+     "cab"
+    ]
+   },
+   {
+    "say": "cab",
+    "text": "Radio says rain. Radio's been saying rain since Tuesday. I trust it like I trust my cousin."
+   },
+   {
+    "say": "cab",
+    "text": "That is, not at all. But I like the sound."
+   }
+  ]
+ ],
+ "transit": [
+  [
+   {
+    "bg": "city"
+   },
+   {
+    "say": "",
+    "text": "The train rocks. A man across from you is eating a whole rotisserie chicken with great dignity."
+   }
+  ],
+  [
+   {
+    "bg": "city"
+   },
+   {
+    "say": "",
+    "text": "A busker plays the same four chords. A kid in the corner is asleep on his own backpack."
+   }
+  ],
+  [
+   {
+    "bg": "city"
+   },
+   {
+    "say": "",
+    "text": "The doors open at the wrong stop. Everyone looks at the doors like they've disappointed them."
+   }
+  ],
+  [
+   {
+    "bg": "city"
+   },
+   {
+    "say": "",
+    "text": "A woman reads a newspaper with a headline about you. She doesn't know it's you. You don't tell her."
+   }
+  ]
+ ],
+ "moments": {
+  "heist_start": {
+   "romano": [
+    {
+     "bg": "car",
+     "cast": [
+      "tony",
+      "vince"
+     ]
+    },
+    {
+     "title": "TONIGHT",
+     "sub": "The job"
+    },
+    {
+     "time": 0.3
+    },
+    {
+     "say": "tony",
+     "text": "Three minutes out. Masks on at the corner."
+    },
+    {
+     "say": "vince",
+     "text": "Okay. Okay, basically I've done this in my head forty times."
+    },
+    {
+     "ask": [
+      {
+       "text": "Stay calm. We've got this.",
+       "rel": {
+        "tony": 3,
+        "vince": 2
+       },
+       "reply": [
+        {
+         "say": "vince",
+         "text": "Forty times in your head, you win. Forty-one, we go."
+        }
+       ]
+      },
+      {
+       "text": "Make a joke.",
+       "rel": {
+        "tony": 1,
+        "vince": 3
+       },
+       "reply": [
+        {
+         "say": "vince",
+         "text": "Buddy. That helped. A little. Sorry."
+        }
+       ]
+      },
+      {
+       "text": "Say nothing. Eyes forward.",
+       "rel": {
+        "tony": 2
+       },
+       "reply": [
+        {
+         "say": "tony",
+         "text": "Good. Silence is fine. That's the whole job."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "kim": [
+    {
+     "bg": "car",
+     "cast": [
+      "minjun",
+      "danny"
+     ]
+    },
+    {
+     "title": "TONIGHT",
+     "sub": "The job"
+    },
+    {
+     "time": 0.3
+    },
+    {
+     "say": "minjun",
+     "text": "Four minutes. Noted."
+    },
+    {
+     "say": "danny",
+     "text": "Bro, honestly, my leg is doing the thing again."
+    },
+    {
+     "ask": [
+      {
+       "text": "Stay calm. We've got this.",
+       "rel": {
+        "minjun": 3,
+        "danny": 2
+       },
+       "reply": [
+        {
+         "say": "danny",
+         "text": "Okay. Okay. Breathing. Honestly, bro, that helped."
+        }
+       ]
+      },
+      {
+       "text": "Make a joke.",
+       "rel": {
+        "minjun": 1,
+        "danny": 3
+       },
+       "reply": [
+        {
+         "say": "danny",
+         "text": "Hah! Honestly, that's funny. Minjun did not laugh. Hah."
+        }
+       ]
+      },
+      {
+       "text": "Say nothing. Eyes forward.",
+       "rel": {
+        "minjun": 2
+       },
+       "reply": [
+        {
+         "say": "minjun",
+         "text": "Noted. Good."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "hernandez": [
+    {
+     "bg": "car",
+     "cast": [
+      "hector",
+      "mateo"
+     ]
+    },
+    {
+     "title": "TONIGHT",
+     "sub": "The job"
+    },
+    {
+     "time": 0.3
+    },
+    {
+     "say": "hector",
+     "text": "Easy now, jefe. The road is quiet. Too quiet, like a church on Monday."
+    },
+    {
+     "say": "mateo",
+     "text": "Primo, if this goes bad, I'm blaming Hector's driving."
+    },
+    {
+     "ask": [
+      {
+       "text": "Stay calm. We've got this.",
+       "rel": {
+        "hector": 3,
+        "mateo": 2
+       },
+       "reply": [
+        {
+         "say": "mateo",
+         "text": "Easy, primo. Calm like Sunday."
+        }
+       ]
+      },
+      {
+       "text": "Make a joke.",
+       "rel": {
+        "hector": 1,
+        "mateo": 3
+       },
+       "reply": [
+        {
+         "say": "mateo",
+         "text": "Hah! Okay okay, primo. I'm calm."
+        }
+       ]
+      },
+      {
+       "text": "Say nothing. Eyes forward.",
+       "rel": {
+        "hector": 2
+       },
+       "reply": [
+        {
+         "say": "hector",
+         "text": "Quiet is fine. The road likes it."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "boss_intro": {
+   "sal": [
+    {
+     "bg": "black",
+     "cast": [
+      "sal"
+     ]
+    },
+    {
+     "title": "SAL SANTORO",
+     "sub": "Boss of the Santoro family"
+    },
+    {
+     "bg": "city"
+    },
+    {
+     "say": "",
+     "text": "They say he's never raised his voice. He never needed to."
+    },
+    {
+     "say": "sal",
+     "text": "So. You're the new one. Sit. Eat something first, then we'll see what you are."
+    }
+   ],
+   "dooho": [
+    {
+     "bg": "black",
+     "cast": [
+      "dooho"
+     ]
+    },
+    {
+     "title": "DOOHO KIM",
+     "sub": "Head of the Kim Syndicate"
+    },
+    {
+     "say": "",
+     "text": "He sings at the karaoke bar once a month. Nobody has ever interrupted."
+    },
+    {
+     "say": "dooho",
+     "text": "You are early. That is a good first sentence."
+    }
+   ],
+   "gabriel": [
+    {
+     "bg": "black",
+     "cast": [
+      "gabriel"
+     ]
+    },
+    {
+     "title": "GABRIEL HERNANDEZ",
+     "sub": "Head of the Hernandez Cartel"
+    },
+    {
+     "say": "",
+     "text": "He greets everyone like family. Everyone who disagrees stops being invited."
+    },
+    {
+     "say": "gabriel",
+     "text": "Amigo. Sit. You are our guest until you are family. Or until you are not."
+    }
+   ],
+   "rosa": [
+    {
+     "bg": "black",
+     "cast": [
+      "rosa"
+     ]
+    },
+    {
+     "title": "ROSA SANTOS",
+     "sub": "Head of the Santos Outfit"
+    },
+    {
+     "say": "",
+     "text": "She is dancing at her own party. Nobody is sure how she knows what everyone owes."
+    },
+    {
+     "say": "rosa",
+     "text": "Mi amor! You came! Dance, then we'll talk."
+    }
+   ],
+   "tal": [
+    {
+     "bg": "black",
+     "cast": [
+      "tal"
+     ]
+    },
+    {
+     "title": "TAL PASTEL",
+     "sub": "Head of the Pastel Bratva"
+    },
+    {
+     "say": "",
+     "text": "He is playing chess against himself and winning."
+    },
+    {
+     "say": "tal",
+     "text": "You are new. Sit down. Black or white? Choose carefully. It's rarely about the game."
+    }
+   ],
+   "walter": [
+    {
+     "bg": "black",
+     "cast": [
+      "walter"
+     ]
+    },
+    {
+     "title": "WALTER JACKSON",
+     "sub": "Head of the Jackson Crew"
+    },
+    {
+     "say": "",
+     "text": "He cuts hair in the morning and buries people in the afternoon. He treats both as a craft."
+    },
+    {
+     "say": "walter",
+     "text": "Son. Sit. A man who shows up is already halfway to respect."
+    }
+   ]
+  },
+  "ending": {
+   "top_family": [
+    {
+     "bg": "city"
+    },
+    {
+     "say": "",
+     "text": "The other bosses arrive one by one, hats in hand, and take the chairs you point to."
+    },
+    {
+     "say": "",
+     "text": "Nobody mentions the borrowed pizza car. You do, quietly, in your head."
+    },
+    {
+     "title": "TOP OF THE CITY",
+     "sub": "The end"
+    }
+   ],
+   "kingpin": [
+    {
+     "bg": "city"
+    },
+    {
+     "say": "",
+     "text": "Six districts. From the roof you can see every one of them, and every one can see you."
+    },
+    {
+     "say": "",
+     "text": "Down on the street, a kid stops and stares. You wave. He doesn't wave back. Smart kid."
+    },
+    {
+     "title": "KINGPIN",
+     "sub": "The end"
+    }
+   ],
+   "retire": [
+    {
+     "bg": "car",
+     "cast": []
+    },
+    {
+     "say": "",
+     "text": "The papers are signed on a Tuesday. Nobody throws a party. Somebody leaves a cannoli on your doorstep."
+    },
+    {
+     "say": "",
+     "text": "Years later you still wake at 5 a.m. and listen for the phone. It doesn't ring. That's the point."
+    },
+    {
+     "title": "THE QUIET LIFE",
+     "sub": "The end"
+    }
+   ],
+   "escape": [
+    {
+     "bg": "car",
+     "cast": []
+    },
+    {
+     "say": "",
+     "text": "Airport lights. A passport with a name you'll have to practice."
+    },
+    {
+     "say": "",
+     "text": "You don't look back. Looking back is how you get found."
+    },
+    {
+     "title": "GONE",
+     "sub": "The end"
+    }
+   ]
+  },
+  "chapter_open": {
+   "2": [
+    {
+     "bg": "city"
+    },
+    {
+     "time": 0.0
+    },
+    {
+     "say": "",
+     "text": "The streets know you now. A few of them nod. A few of them watch."
+    }
+   ],
+   "3": [
+    {
+     "bg": "city"
+    },
+    {
+     "say": "",
+     "text": "The boss starts teaching. You are not sure if it's a favor. It never is."
+    }
+   ],
+   "4": [
+    {
+     "bg": "black"
+    },
+    {
+     "say": "",
+     "text": "One night. One chance. The kind of job nobody walks away from the same."
+    }
+   ]
+  }
+ }
+}

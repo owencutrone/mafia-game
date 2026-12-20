@@ -73,6 +73,12 @@ func open() -> void:
 	visible = true
 	get_tree().paused = true
 	Audio.ui_open()
+	_dim.modulate.a = 0.0
+	_card.pivot_offset = _card.size / 2.0
+	_card.scale = Vector2(0.94, 0.94)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(_dim, "modulate:a", 1.0, 0.15)
+	tw.tween_property(_card, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func close() -> void:

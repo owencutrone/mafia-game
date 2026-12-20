@@ -41,20 +41,165 @@ static func panel() -> PanelContainer:
 
 static func button(text: String, wide := 0) -> Button:
 	var b := Button.new()
+	var active := text.begins_with("> ")
+	if active:
+		text = text.substr(2)
 	b.text = text.to_upper() if wide > 0 and text.length() <= 20 else text
 	b.custom_minimum_size = Vector2(wide, 42)
 	b.add_theme_font_override("font", MenuStyle.font(MenuStyle.SERIF if wide > 0 else MenuStyle.SANS, 600))
 	b.add_theme_font_size_override("font_size", 21 if wide > 0 else 17)
-	b.add_theme_color_override("font_color", CREAM)
+	var fg := CREAM
+	var accent := 0
+	var edge := CREAM
+	var base := INK
+	var rc := risk_color(text)
+	if rc.a > 0.0:
+		fg = rc.lightened(0.25)
+		accent = 8
+		edge = rc
+	if active: # the chosen tab / option: red slab
+		base = HOT
+		fg = Color.WHITE
+		accent = 8
+		edge = EDGE
+	elif text.begins_with("$") and text.length() < 10: # price button: money green
+		base = GREEN.darkened(0.15)
+		fg = INK
+	b.add_theme_color_override("font_color", fg)
 	b.add_theme_color_override("font_hover_color", Color.WHITE)
 	b.add_theme_color_override("font_pressed_color", Color.WHITE)
 	b.add_theme_color_override("font_disabled_color", Color(DIM, 0.5))
-	b.add_theme_stylebox_override("normal", _btn(INK, CREAM, 0))
+	b.add_theme_stylebox_override("normal", _btn(base, edge, accent))
 	b.add_theme_stylebox_override("hover", _btn(HOT, CREAM, 6))
 	b.add_theme_stylebox_override("pressed", _btn(HOT.darkened(0.25), CREAM, 6))
-	b.add_theme_stylebox_override("focus", _btn(INK, EDGE, 6))
+	b.add_theme_stylebox_override("focus", _btn(base, EDGE, 6))
 	b.add_theme_stylebox_override("disabled", _btn(Color(INK, 0.6), Color(CREAM, 0.25), 0))
 	return b
+
+
+## Colour for a risk word found in text ("risk Low", "[Risk: Very high]"), else transparent.
+static func risk_color(text: String) -> Color:
+	var t := text.to_lower()
+	var i := t.find("risk")
+	if i < 0:
+		return Color(0, 0, 0, 0)
+	var w := t.substr(i + 4).strip_edges().trim_prefix(":").strip_edges()
+	if w.begins_with("very"):
+		return Color("ff3b30")
+	if w.begins_with("high"):
+		return Color("f2762e")
+	if w.begins_with("med"):
+		return Color("e0a526")
+	if w.begins_with("low"):
+		return GREEN
+	return Color(0, 0, 0, 0)
+
+
+static func fmt(n: int) -> String:
+	var s := str(absi(n))
+	var out := ""
+	while s.length() > 3:
+		out = "," + s.substr(s.length() - 3) + out
+		s = s.substr(0, s.length() - 3)
+	return ("-" if n < 0 else "") + s + out
+
+
+## A small slanted plate with bold text: the building block for money, chips and badges.
+static func plate(text: String, fill: Color, fg: Color, size := 18, pad := 3) -> Slab:
+	var s := Slab.new(fill, INK, 7, pad, 3.0)
+	s.edge_width = 2.0
+	var l := MenuStyle.label(text, size, fg, true)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	s.add_child(l)
+	return s
+
+
+## Cash in the green plate.
+static func money(n: int, size := 24) -> Slab:
+	return plate("$" + fmt(n), GREEN, INK, size)
+
+
+## A coloured word chip, e.g. chip("HEAT 12", HOT) or chip("Low", GREEN).
+static func chip(text: String, color: Color, size := 17) -> Slab:
+	var dark := color.get_luminance() < 0.45
+	return plate(text.to_upper(), color, CREAM if dark else INK, size, 2)
+
+
+## A chip row from [[label, value, colour]...].
+static func chips(items: Array) -> HFlowContainer:
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 14)
+	f.add_theme_constant_override("v_separation", 8)
+	for it in items:
+		f.add_child(chip("%s %s" % [it[0], it[1]], it[2]))
+	return f
+
+
+## Screen heading: big Bebas title, optional dim subtitle, cash plate at the right.
+static func header(title: String, cash := -1, sub := "") -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(box)
+	var t := MenuStyle.label(title.to_upper(), 36, EDGE, true)
+	t.autowrap_mode = TextServer.AUTOWRAP_OFF
+	box.add_child(t)
+	if sub != "":
+		box.add_child(label(sub, 14, DIM))
+	if cash >= 0:
+		var m := money(cash, 28)
+		m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(m)
+	return h
+
+
+## Section heading with a rule under it.
+static func section(text: String) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	var l := MenuStyle.label(text.to_upper(), 22, EDGE, true)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	v.add_child(l)
+	var r := ColorRect.new()
+	r.color = Color(EDGE, 0.5)
+	r.custom_minimum_size = Vector2(0, 2)
+	v.add_child(r)
+	return v
+
+
+## A flat card to group one thing (a production line, a hire): gold bar on the left.
+static func card(color := EDGE) -> PanelContainer:
+	var pc := PanelContainer.new()
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(1, 1, 1, 0.06)
+	s.border_color = color
+	s.border_width_left = 5
+	s.content_margin_left = 14
+	s.content_margin_right = 10
+	s.content_margin_top = 8
+	s.content_margin_bottom = 8
+	pc.add_theme_stylebox_override("panel", s)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	pc.add_child(v)
+	return pc
+
+
+## A one-line banner: red for problems, gold for news.
+static func banner(text: String, color := HOT, size := 16) -> Control:
+	var pc := PanelContainer.new()
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(color, 0.18)
+	s.border_color = color
+	s.border_width_left = 6
+	s.content_margin_left = 12
+	s.content_margin_right = 10
+	s.content_margin_top = 6
+	s.content_margin_bottom = 6
+	pc.add_theme_stylebox_override("panel", s)
+	pc.add_child(label(text, size, CREAM))
+	return pc
 
 
 static func _btn(bg: Color, edge: Color, accent: int) -> StyleBoxFlat:
@@ -75,8 +220,8 @@ static func _btn(bg: Color, edge: Color, accent: int) -> StyleBoxFlat:
 
 
 ## A label for use inside a row of buttons: never wraps into a tall sliver.
-static func row_label(text: String, size := 15, min_w := 140, color := TEXT) -> Label:
-	var l := MenuStyle.label(text, size, color, false)
+static func row_label(text: String, size := 15, min_w := 140, color := TEXT, serif := false) -> Label:
+	var l := MenuStyle.label(text, size, color, serif)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.custom_minimum_size = Vector2(min_w, 40)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

@@ -8,26 +8,28 @@ extends RefCounted
 ## The production-floor art reads exactly these fields (plus PRODUCTS[product].stages names).
 
 const PRODUCTS := {
-	"weed": {"name": "Weed grow", "good": "weed", "cost": 800, "min_storage": 1, "days": 6, "yield": 10, "heat": 0.6,
+	"weed": {"name": "Weed grow", "good": "weed", "cost": 800, "tank": 120, "min_storage": 1, "days": 6, "yield": 12, "heat": 0.3,
 		"stages": ["Seedlings", "Growing", "Flowering", "Drying", "Ready to harvest"],
 		"lines": ["%s waters the plants and talks to them. Says it helps.", "%s trims the leaves with nail scissors. Very focused.", "%s moves the lamps an inch to the left. Then back."]},
-	"guns": {"name": "Gun workshop", "good": "guns", "cost": 2500, "min_storage": 2, "days": 4, "yield": 4, "heat": 1.5,
+	"guns": {"name": "Gun workshop", "good": "guns", "cost": 2500, "tank": 240, "min_storage": 2, "days": 4, "yield": 5, "heat": 0.75,
 		"stages": ["Parts in", "Assembly", "Test fire", "Crated", "Ready to move"],
 		"lines": ["%s files serial numbers off. Whistling.", "%s test-fires into a mattress. The neighbors think it's a car.", "%s packs the crates with straw like they're eggs."]},
-	"cutting": {"name": "Cutting house", "good": "powder", "cost": 3000, "min_storage": 2, "days": 3, "yield": 4, "heat": 2.5,
+	"cutting": {"name": "Cutting house", "good": "powder", "cost": 3000, "tank": 180, "min_storage": 2, "days": 3, "yield": 5, "heat": 1.25,
 		"stages": ["Bricks in", "Cutting", "Weighing", "Bagging", "Ready to move"],
 		"lines": ["%s works in a mask and goggles, like a very nervous chef.", "%s weighs everything twice. Writes it down three times.", "%s sneezes. Everyone freezes."]},
-	"pills": {"name": "Pill press", "good": "pills", "cost": 1800, "min_storage": 1, "days": 4, "yield": 8, "heat": 1.2,
+	"pills": {"name": "Pill press", "good": "pills", "cost": 1800, "tank": 200, "min_storage": 1, "days": 4, "yield": 10, "heat": 0.6,
 		"stages": ["Powder in", "Mixing", "Pressing", "Counting", "Ready to move"],
 		"lines": ["%s feeds the press. It goes ka-chunk. Every time.", "%s counts pills into jars by the hundred.", "%s stamps a little horseshoe on each one. Branding."]},
-	"smuggling": {"name": "Smuggling run", "good": "cigarettes", "alt_good": "booze", "cost": 1200, "min_storage": 1, "days": 5, "yield": 15, "heat": 0.3, "seize": 0.15,
+	"smuggling": {"name": "Smuggling run", "good": "cigarettes", "alt_good": "booze", "cost": 1200, "tank": 120, "min_storage": 1, "days": 5, "yield": 18, "heat": 0.15, "seize": 0.15,
 		"stages": ["Boat booked", "At sea", "Unloading", "Hiding it", "Ready"],
 		"lines": ["%s waits at the pier with a flashlight and a thermos.", "%s bribes the harbor guy with a fruit basket.", "%s repaints the crates as 'MACHINE PARTS'."]},
 }
 const MAX_WORKERS := 2
 const MAX_EQUIP := 3
 const SUPPLY_RUNS := 2.0   # a full tank makes two runs (GTA: supplies burn as product is made)
-const SUPPLY_FRAC := 0.4   # buying a full tank costs this share of the line's setup price
+const SUPPLY_FRAC := 0.4   # fallback: a full tank costs this share of the setup price (each product sets its own "tank")
+const EQUIP_FRAC := 0.35   # gear: this share of the setup price per level
+const STATION_FRAC := 0.3  # work station: this share of the setup price per station
 const STEAL_DANGER := {"weed": 3, "guns": 6, "cutting": 8, "pills": 5, "smuggling": 4}
 const EQUIP_NAMES := ["Basic gear", "Better gear", "Pro gear", "Top-shelf gear"]
 
@@ -164,11 +166,12 @@ static func harvest(b: Dictionary, game: Node, i: int, rng: RandomNumberGenerato
 # ---------- GTA-style loop: supplies, resupply options, equipment ----------
 
 static func supply_cost(l: Dictionary) -> int:
-	return roundi(float(PRODUCTS[l.product].cost) * SUPPLY_FRAC * (1.0 - float(l.get("supplies", 1.0))))
+	var tank: float = float(PRODUCTS[l.product].get("tank", float(PRODUCTS[l.product].cost) * SUPPLY_FRAC))
+	return roundi(tank * (1.0 - float(l.get("supplies", 1.0))))
 
 
 static func equip_cost(l: Dictionary) -> int:
-	return roundi(float(PRODUCTS[l.product].cost) * 0.6 * (int(l.get("equip", 0)) + 1))
+	return roundi(float(PRODUCTS[l.product].cost) * EQUIP_FRAC * (int(l.get("equip", 0)) + 1))
 
 
 ## Three ways to restock, like GTA's buy / steal: BUY (cash, safe), CREDIT (Marco, 30% more next week), STEAL (send a man).
@@ -183,6 +186,7 @@ static func resupply(b: Dictionary, game: Node, i: int, how: String, id: String,
 			if game.money < cost:
 				return "Supplies for the %s cost $%d." % [p.name.to_lower(), cost]
 			game._cash(-cost, "Supplies: " + p.name)
+			Audio.play_sfx("supplies_in")
 			b.resupplied = true
 			l.supplies = 1.0
 			return "A delivery pulls up. Boxes of supplies carried in. The %s is full again. ($%d)" % [p.name.to_lower(), cost]
@@ -231,7 +235,7 @@ static func equip(b: Dictionary, game: Node, i: int) -> String:
 
 
 static func staff_cost(l: Dictionary) -> int:
-	return roundi(float(PRODUCTS[l.product].cost) * 0.5 * (int(l.get("staff", 0)) + 1))
+	return roundi(float(PRODUCTS[l.product].cost) * STATION_FRAC * (int(l.get("staff", 0)) + 1))
 
 
 ## Staff upgrade: one more work station, so one more person on the line (workers speed it up).

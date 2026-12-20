@@ -1,10 +1,3 @@
-# One-click setup (Windows, one time only)
+# Setup (Windows, one time)
 
-1. Press the Windows key, type `cmd`, press Enter.
-2. Paste this whole line and press Enter:
-
-   `cd /d %USERPROFILE%\Desktop\AI && git clone https://github.com/owencutrone/mafia-game && mafia-game\launcher\setup.bat`
-
-3. A "Mafia Game" shortcut appears on your desktop. Double-click it any time: it grabs the latest version and starts the game.
-
-It uses the same Godot as the Stone Age game. If it says it cannot find Godot, tell Claude.
+Download `Mafia-Game-Setup.bat` from this repo's launcher folder (or the project files), double-click it, and wait. It installs Git if needed, downloads the game, and puts a "Mafia Game" shortcut on the desktop. Double-click that shortcut any time: it updates to the latest version and starts the game. The title screen shows "Build: <number>".

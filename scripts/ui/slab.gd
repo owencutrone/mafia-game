@@ -13,7 +13,8 @@ var edge_width := 2.0
 var accent := Color(0, 0, 0, 0) # optional colour block on the left edge
 
 
-func _init(bg := Color("14100d"), outline := Color("f2e8d0"), slant := 14.0, pad := 12) -> void:
+func _init(bg := Color("14100d"), outline := Color("f2e8d0"), slant := 14.0, pad := 12, drop := 6.0) -> void:
+	shadow = Vector2(drop, drop)
 	fill = bg
 	edge = outline
 	skew = slant

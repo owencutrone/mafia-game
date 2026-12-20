@@ -17,7 +17,7 @@ const STEAL_DANGER := {"cigarettes": 3, "fakes": 4, "booze": 5, "stereos": 6, "p
 const STEAL_HEAT := 6.0
 const CREDIT_MARKUP := 1.3         # fronted goods cost 30% more, due next week
 const RUNNER_CUT := 0.15
-const RUNNER_PER_DAY := 6
+const RUNNER_PER_DAY := 8
 const FENCE_RATE := 0.55           # of base price, no heat, no limit, no reputation
 const STASHES := {
 	"friend": {"name": "a friend's basement", "cap": 10, "risk": 0.05},   # free, the friend may get nervous
@@ -35,8 +35,8 @@ const CHOICES := {
 		["credit", "Take it on credit from Marco", "Nothing now, 30% more next week. Miss it and Marco cuts you off."],
 	],
 	"sell": [
-		["street", "Sell it yourself", "Best price, 6 boxes a day, builds heat."],
-		["runner", "Send a runner", "6 more boxes a day. He takes 15%, might get pinched, and might skim."],
+		["street", "Sell it yourself", "Best price, 8 boxes a day, builds heat."],
+		["runner", "Send a runner", "8 more boxes a day. He takes 15%, might get pinched, and might skim."],
 		["fence", "Dump it on a fence", "Instant, any amount, no heat. About half price."],
 	],
 	"store": [
@@ -136,6 +136,8 @@ static func runner(b: Dictionary, game: Node, d: String, g: String, n: int, id: 
 	var why := _crew_ok(game, id)
 	if why != "":
 		return why
+	if HeatCase.laying_low(b, game):
+		return "You're lying low. The runners stay home."
 	n = mini(n, mini(Business.stock_of(b, g), RUNNER_PER_DAY - int(b.get("runner_today", 0))))
 	if n <= 0:
 		return "Nothing to send, or your runners are done for today."
@@ -272,7 +274,7 @@ static func settle_week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -
 ## Pay this week's envelope in boxes instead of cash: lowers heat as if paid,
 ## but he wants 1.3x the value.
 static func bribe_in_goods(b: Dictionary, game: Node, g: String) -> String:
-	var want := roundi(float(b.heat)) * 3
+	var want := roundi(float(b.heat)) * Business.BRIBE_PER_HEAT
 	if want <= 0:
 		return "The sergeant isn't asking for anything right now."
 	var boxes := ceili(want * 1.3 / float(Business.GOODS[g].base))

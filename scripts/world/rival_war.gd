@@ -121,11 +121,13 @@ static func _push_offer(b: Dictionary, game: Node, gang: String, kind: String, a
 	o.merge(extra)
 	w.next_id = int(w.next_id) + 1
 	w.offers.append(o)
+	Audio.play_sfx("offer_in")
 	return o
 
 static func _van(b: Dictionary, game: Node, gang: String, district: String, kind: String) -> void:
 	var w: Dictionary = war(b)
 	w.vans.append({"gang": gang, "district": district, "kind": kind, "until": game.day + VAN_DAYS})
+	Audio.play_sfx("arson_fire" if kind == "arson" else "van_arrive", 0.0, -4.0)
 
 static func _shield(b: Dictionary, game: Node, gang: String) -> bool:
 	return Turf.has_deal(b, game, gang, "truce") or Turf.has_deal(b, game, gang, "partnership") or Turf.has_deal(b, game, gang, "protection")

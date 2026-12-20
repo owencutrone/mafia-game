@@ -4,17 +4,25 @@ setlocal
 set "REPO=%~dp0.."
 cd /d "%REPO%"
 
-echo Getting the latest version...
-git pull --ff-only origin main
-if errorlevel 1 (
-  rem Godot can rewrite its own settings and import files on this PC; drop those and try once more.
-  git checkout -- project.godot "*.import" 2>nul
-  git pull --ff-only origin main
-  if errorlevel 1 (
-    echo.
-    echo Could not update. Starting the version you already have.
-  )
+call "%~dp0findgit.bat"
+if not defined GIT (
+  echo.
+  echo Could not find or install Git. Starting the version you already have.
+  goto skipupdate
 )
+echo Getting the latest version...
+"%GIT%" fetch origin main
+if errorlevel 1 (
+  echo.
+  echo Could not reach GitHub. Starting the version you already have.
+) else (
+  "%GIT%" checkout -f -B main origin/main
+  "%GIT%" reset --hard origin/main
+  "%GIT%" clean -fd -e .godot
+)
+:skipupdate
+if defined GIT "%GIT%" rev-parse --short HEAD > "%REPO%\launcher\build.txt"
+echo Build: & type "%REPO%\launcher\build.txt"
 
 rem Find Godot: GODOT env var, PATH, then common folders.
 set "GD=%GODOT%"
@@ -45,5 +53,6 @@ if not exist "%REPO%\project.godot" (
 )
 
 echo Starting the game...
+"%GD%" --headless --path "%REPO%" --import >nul 2>nul
 start "" "%GD%" --path "%REPO%"
 endlocal
