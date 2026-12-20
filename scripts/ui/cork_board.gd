@@ -185,6 +185,7 @@ func _pin(id: String, center: Vector2, slot_label: String) -> void:
 	card.add_child(col)
 	if known:
 		var face := Portrait.new()
+		face.frame = Portrait.Frame.POLAROID
 		face.person = id
 		face.custom_minimum_size = Vector2(0, 110)
 		col.add_child(face)
