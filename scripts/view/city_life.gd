@@ -7,7 +7,7 @@ const TS := 48.0
 const PED_SCALE := 0.36
 const KINDS := ["sedan", "sedan", "hatch", "van", "pickup", "taxi"]
 const CAR_COLORS := ["e76f51", "2a9d8f", "f4a261", "264653", "c9b79c", "a8432a", "5a7a3a", "3a3a46", "d8cfae", "8a5a8a"]
-const NEON := {"karaoke": "ff5aa8", "starbar": "5ad8ff", "club": "c070ff", "diner": "ff7a5a", "taqueria": "5aff8a", "pizzeria": "ff4a4a", "grocery": "ffe85a", "barbershop": "5ad8ff"}
+const NEON := {"karaoke": "ff5aa8", "starbar": "5ad8ff", "club": "c070ff", "diner": "ff7a5a", "taqueria": "5aff8a", "pizzeria": "ff4a4a", "grocery": "ffe85a", "barbershop": "5ad8ff", "casino": "ffd24a"}
 
 var peds: Array = []     # {block, s, dir, speed, pause, look, facing, phase}
 var parked: Array = []   # {pos, vertical, kind, color, dir}
