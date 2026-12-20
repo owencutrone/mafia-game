@@ -389,7 +389,7 @@ func new_game(start_gang := "romano", ult := "", keep_gang := false) -> void:
 		money += 300
 	people = {}
 	for id in PEOPLE:
-		people[id] = {"met": false, "alive": true, "rel": 0}
+		people[id] = {"met": false, "alive": true, "rel": 0, "know": 0}
 	reps = {}
 	for f in FACTIONS:
 		reps[f] = FACTIONS[f].rel
@@ -481,11 +481,46 @@ static func stance(v: int) -> String:
 	return "Allies"
 
 
-## Mark a known person as met (shows on the cork board). Safe for ids that are not in PEOPLE.
-func meet(id: String) -> void:
-	if people.has(id) and not people[id].met:
-		people[id].met = true
+## Mark a person as met (shows on the cork board). Safe for ids that are not in PEOPLE.
+## know: 1 = heard the name, 2 = met (role and gang known), 3 = met again on another day (rank and ties known).
+func meet(id: String, level := 2) -> void:
+	if not people.has(id):
+		return
+	var p: Dictionary = people[id]
+	var before := [p.met, int(p.get("know", 0))]
+	p.met = p.met or level >= 2
+	var k := int(p.get("know", 0))
+	if level > k:
+		p.know = level
+	elif level >= 2 and k == 2 and int(p.get("seen_day", day)) != day:
+		p.know = 3
+	if level >= 2:
+		p.seen_day = day
+	if before != [p.met, int(p.get("know", 0))]:
 		changed.emit()
+
+
+## Anyone named in a line of dialogue, narration, a text or a call is at least heard of ("Sal Santoro runs the docks").
+func mention(text: String) -> void:
+	if _name_re.is_empty():
+		for id in PEOPLE:
+			if id == "stranger":
+				continue
+			var toks: Array = []
+			for t in str(PEOPLE[id].name).replace("\"", "").split(" "):
+				if t.length() >= 3 and not t in ["Father", "Detective", "Nonna", "Uncle", "Cousin", "Mister"]:
+					toks.append(t)
+			if toks.is_empty():
+				continue
+			var re := RegEx.new()
+			re.compile("\\b(" + "|".join(toks) + ")\\b")
+			_name_re[id] = re
+	for id in _name_re:
+		if people.has(id) and int(people[id].get("know", 0)) < 1 and _name_re[id].search(text) != null:
+			meet(id, 1)
+
+
+var _name_re := {}
 
 
 ## Speakers named in scripted scenes ("TONY: ...") count as met. Matches first names in PEOPLE.
@@ -670,6 +705,7 @@ func _talk_street(r: Dictionary) -> void:
 	if not p.get("id", "") in met:
 		met.append(p.get("id", ""))
 		facts.street_met = met
+		changed.emit()
 		r.text = "(%s)\n\n%s" % [p.get("quirk", ""), r.text]
 	facts.erase("street")
 
@@ -725,6 +761,7 @@ func _talk_stranger(r: Dictionary, c: String, _first: bool) -> void:
 func send_text(id: String, text: String, options: Array = []) -> void:
 	pending_texts.append({"id": id, "text": text, "options": options})
 	text_log.append({"id": id, "text": text, "day": day})
+	mention(text)
 	if text_log.size() > 40:
 		text_log.pop_front()
 	text_received.emit()
@@ -739,7 +776,8 @@ func send_call(id: String, text: String) -> void:
 func call_text(id: String) -> Dictionary:
 	var t: String = pending_call.get("text", "...") if pending_call.get("id", "") == id else "..."
 	pending_call = {}
-	people[id].met = true
+	meet(id)
+	mention(t)
 	return {"name": person_name(id), "text": t, "options": []}
 
 
@@ -753,9 +791,7 @@ func ignore_call() -> void:
 ## Each person's lines check facts, so people bring up what you did and who died.
 func talk(id: String, choice := "") -> Dictionary:
 	var first: bool = not people[id].met
-	if first:
-		people[id].met = true
-		changed.emit()
+	meet(id)
 	var r := {"name": person_name(id), "text": "", "options": []}
 	# a delivery run to this person comes before small talk
 	if job.get("run", false) and job.person == id:
@@ -1873,11 +1909,11 @@ func load_game(slot := 0) -> bool:
 	text_log = d.get("text_log", [])
 	for id in d.people:
 		if people.has(id):
-			people[id] = {"met": bool(d.people[id].met), "alive": bool(d.people[id].alive), "rel": int(d.people[id].rel)}
+			people[id] = {"met": bool(d.people[id].met), "alive": bool(d.people[id].alive), "rel": int(d.people[id].rel), "know": int(d.people[id].get("know", 2 if d.people[id].met else 0))}
 	# saves from before this fix: anyone you have a relationship with, or who works for you, is met
 	for id in people:
 		if int(people[id].rel) != 0:
-			people[id].met = true
+			meet(id)
 	if crew != null:
 		for id in crew.members:
 			meet(id)

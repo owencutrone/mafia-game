@@ -16,6 +16,9 @@ func _run() -> void:
 	if not Game.people.tony.met or not Game.people.sal.met: return _fail("scripted speakers should be met")
 	Game._rel("paulie", 3)
 	if not Game.people.paulie.met: return _fail("relationship change should mark met")
+	if int(Game.people.gabriel.know) != 2: return _fail("meet gives know 2")
+	Game.mention("Rosa Santos runs Uptown")
+	if int(Game.people.rosa.know) != 1 or Game.people.rosa.met: return _fail("mention = heard of only")
 	Game.meet("not_a_person") # must not crash
 	print("PASS: met people")
 	get_tree().quit(0)

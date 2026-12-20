@@ -256,6 +256,7 @@ func _say(who: String, text: String, label := "") -> void:
 		_portraits[p].modulate = Color.WHITE if (p == who or who == "" or who == "you") else Color(0.5, 0.5, 0.55)
 	if who != "":
 		Game.meet(who)
+	Game.mention(text)
 	var cps: float = Settings.TEXT_SPEEDS[Settings.text_speed][1]
 	_typing = cps > 0.0 and text.length() > 0
 	_babble.speak(who, text, cps)
@@ -318,6 +319,7 @@ func _set_cast(ids: Array) -> void:
 	_portraits.clear()
 	_cast = ids.slice(0, 2)
 	for id: String in _cast:
+		Game.meet(id, 1) # on screen: you at least know who they are
 		if Game.PEOPLE.has(id):
 			var p := Portrait.new()
 			p.person = id
