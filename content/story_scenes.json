@@ -19,7 +19,7 @@
     },
     {
      "speaker": "Nonna Lucia",
-     "text": "Dishes boy, come. You eat? My son Salvatore owns half the harbor, a very important businessman, and still he forgets to eat.",
+     "text": "Come, come. You eat? My son Salvatore owns half the harbor, a very important businessman, and still he forgets to eat.",
      "choices": [
       {
        "text": "Just doing my job, Nonna.",
@@ -27,9 +27,9 @@
        "reply": "Humble. My late husband was humble. Then he was late."
       },
       {
-       "text": "Any chance of a raise?",
+       "text": "Nobody else washes them right, Nonna.",
        "tone": "joke",
-       "reply": "A raise! Ha! Maybe there is a way you make a little extra."
+       "reply": "Ha! True. Family does it right. Now eat, then you do me a favor."
       }
      ]
     },

@@ -206,15 +206,6 @@ func _shot(s: Dictionary) -> void:
 		await _say(str(s.say), _fmt(str(s.text)), str(s.get("name", "")))
 	if s.has("ask"):
 		await _ask(s.ask)
-	if s.has("wait"):
-		await _wait(float(s.wait))
-
-
-func _wait(t: float) -> void:
-	var left := t
-	while left > 0.0 and not _skipped:
-		await get_tree().process_frame
-		left -= get_process_delta_time()
 
 
 func _show_title(big: String, small: String) -> void:
@@ -233,7 +224,7 @@ func _show_title(big: String, small: String) -> void:
 	var tw := create_tween()
 	tw.tween_property(_title_box, "modulate:a", 1.0, 0.5)
 	await tw.finished
-	await _wait(2.0)
+	await _go # stays until the player clicks
 	var out := create_tween()
 	out.tween_property(_title_box, "modulate:a", 0.0, 0.4)
 	await out.finished
