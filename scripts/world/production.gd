@@ -49,7 +49,7 @@ static func setup(b: Dictionary, game: Node, product: String) -> String:
 	var p: Dictionary = PRODUCTS[product]
 	if int(b.storage) < int(p.min_storage):
 		return "A %s needs a %s or bigger." % [p.name.to_lower(), Business.STORAGE[int(p.min_storage)].name.to_lower()]
-	if lines(b).size() >= int(b.storage):
+	if lines(b).size() >= int(b.storage) + Sites.extra_floor(b):
 		return "No floor space for another line. Move somewhere bigger."
 	if game.money < int(p.cost):
 		return "Setting up a %s costs $%d." % [p.name.to_lower(), int(p.cost)]
@@ -64,8 +64,8 @@ static func assign(b: Dictionary, game: Node, i: int, id: String) -> String:
 		return "Nobody free to put on it. Hire someone."
 	if id in busy(b):
 		return "%s is already on a line." % game._short(id)
-	if l.workers.size() >= MAX_WORKERS:
-		return "Two people is plenty. Three is a party."
+	if l.workers.size() >= MAX_WORKERS + int(l.get("staff", 0)):
+		return "That line is full. Add a work station."
 	l.workers.append(id)
 	return "%s is on the %s now." % [game._short(id), PRODUCTS[l.product].name.to_lower()]
 
@@ -133,7 +133,7 @@ static func harvest(b: Dictionary, game: Node, i: int, rng: RandomNumberGenerato
 	if float(l.progress) < 1.0:
 		return "Not ready. %s, %d%% done." % [p.stages[int(l.stage)], roundi(float(l.progress) * 100.0)]
 	var yield_n: int = roundi(float(p.yield) * (1.0 + 0.15 * int(l.get("equip", 0))))
-	if Business.stock(b) + yield_n > int(Business.storage(b).cap):
+	if Business.stock(b) + yield_n > Business.capacity(b):
 		return "No room for %d boxes. Sell some first." % yield_n
 	var q := clampi(roundi(_skill(game, l) / 2.0 + float(l.care) * 2.0), 1, 5)
 	var bad: bool = rng.randf() < [0.0, 0.35, 0.15, 0.05, 0.02, 0.0][q]
@@ -215,3 +215,20 @@ static func equip(b: Dictionary, game: Node, i: int) -> String:
 	game._cash(-cost, "%s for the %s" % [EQUIP_NAMES[lvl + 1], PRODUCTS[l.product].name.to_lower()])
 	l.equip = lvl + 1
 	return "%s installed. The line runs %d%% faster and yields %d%% more." % [EQUIP_NAMES[lvl + 1], 20 * (lvl + 1), 15 * (lvl + 1)]
+
+
+static func staff_cost(l: Dictionary) -> int:
+	return roundi(float(PRODUCTS[l.product].cost) * 0.5 * (int(l.get("staff", 0)) + 1))
+
+
+## Staff upgrade: one more work station, so one more person on the line (workers speed it up).
+static func add_station(b: Dictionary, game: Node, i: int) -> String:
+	var l: Dictionary = lines(b)[i]
+	if int(l.get("staff", 0)) >= 2:
+		return "There's no room for another work station."
+	var cost := staff_cost(l)
+	if game.money < cost:
+		return "Another work station costs $%d." % cost
+	game._cash(-cost, "Work station: " + PRODUCTS[l.product].name)
+	l.staff = int(l.get("staff", 0)) + 1
+	return "A new work station goes in. Room for %d on the line." % (MAX_WORKERS + int(l.staff))
