@@ -1,0 +1,596 @@
+{
+ "_note": "Extra jobs. kind funny|tense|night. when day|night. chapter 1 or 2. choice[] is optional with rel changes. Same fields as jobs.json plus kind/when/chapter/choice.",
+ "romano": [
+  {
+   "id": "r_fish",
+   "title": "Fish for the harbor",
+   "giver": "lucia",
+   "kind": "funny",
+   "when": "day",
+   "chapter": 1,
+   "note": "Nonna (voicemail): 'Fish. Tuesday. Ask for Tomas. Don't smell it.'",
+   "brief": "Pick up a fresh fish order from Old Tomas and bring it to the restaurant.",
+   "success": "Nonna: 'Good fish. Nobody died. Good.'",
+   "fail": "Nonna: 'This fish is two days old. Two days!'",
+   "pay": 40
+  },
+  {
+   "id": "r_wedding_cake",
+   "title": "Wedding cake",
+   "giver": "donna",
+   "kind": "funny",
+   "when": "day",
+   "chapter": 1,
+   "note": "Donna (text): 'Cake at 2. Church at 3. If you drop it, we both leave town.'",
+   "brief": "Carry a three-tier wedding cake to Father Dom's church.",
+   "success": "Donna: 'Perfect. Don't mention the lean.'",
+   "fail": "Donna: 'The cake is a pancake. I'll fix it.'",
+   "pay": 45
+  },
+  {
+   "id": "r_parking",
+   "title": "Parking spot war",
+   "giver": "paulie",
+   "kind": "funny",
+   "when": "day",
+   "chapter": 1,
+   "note": "Paulie (voicemail): 'Somebody took my spot. I want it back. My knee wants it back.'",
+   "brief": "Convince a stranger to move his car without a fight.",
+   "success": "Paulie: 'Spot's back. Knee feels better.'",
+   "fail": "Paulie: 'He's still there. We lost to a Buick.'",
+   "pay": 40,
+   "choice": [
+    {
+     "text": "Politely ask",
+     "rel": {
+      "paulie": 3
+     },
+     "effect": "fair"
+    },
+    {
+     "text": "Park him in",
+     "rel": {
+      "paulie": 1
+     },
+     "effect": "risky"
+    }
+   ]
+  },
+  {
+   "id": "r_ledger_night",
+   "title": "Night ledger",
+   "giver": "donna",
+   "kind": "night",
+   "when": "night",
+   "chapter": 1,
+   "note": "Donna (text): 'Ledger to the cleaners. After midnight. Don't turn on the lights.'",
+   "brief": "Deliver the ledger to Mr. Park's back door in the dark.",
+   "success": "Donna: 'On time. And invisible.'",
+   "fail": "Donna: 'A cop saw you. A cop. Think.'",
+   "pay": 60
+  },
+  {
+   "id": "r_ray_dinner",
+   "title": "Dinner for Ray",
+   "giver": "tony",
+   "kind": "tense",
+   "when": "day",
+   "chapter": 2,
+   "note": "Tony (text): 'Ray needs a favor. Bring him dinner. He'll talk.'",
+   "brief": "Bring pie to Detective Ray and listen to what he says.",
+   "success": "Tony: 'Ray talked. The pie helped.'",
+   "fail": "Tony: 'Ray ate. Ray didn't talk. We owe him.'",
+   "pay": 40
+  },
+  {
+   "id": "r_hernandez_toll",
+   "title": "Toll check",
+   "giver": "sal",
+   "kind": "tense",
+   "when": "day",
+   "chapter": 2,
+   "note": "Sal (voicemail): 'Hernandez wants a toll on the bridge. Go. Don't pay. Don't fight. Smile.'",
+   "brief": "Pass the Hernandez checkpoint without paying or fighting.",
+   "success": "Sal: 'They let you through. Respect.'",
+   "fail": "Sal: 'You paid? You PAID?'",
+   "pay": 70,
+   "choice": [
+    {
+     "text": "Smile and talk",
+     "rel": {
+      "sal": 4
+     },
+     "effect": "+respect Hernandez"
+    },
+    {
+     "text": "Pay the toll",
+     "rel": {
+      "sal": -2
+     },
+     "effect": "-$100"
+    },
+    {
+     "text": "Go around",
+     "rel": {
+      "sal": 1
+     },
+     "effect": "+heat"
+    }
+   ]
+  },
+  {
+   "id": "r_funeral_flowers",
+   "title": "Flowers for Bruno",
+   "giver": "lucia",
+   "kind": "funny",
+   "when": "day",
+   "chapter": 1,
+   "note": "Nonna (voicemail): 'Flowers for Bruno. Not carnations. If you bring carnations, we start over.'",
+   "brief": "Pick up lilies and bring them to the funeral home.",
+   "success": "Nonna: 'Good. No carnations. Good.'",
+   "fail": "Nonna: 'Carnations! In my own funeral!'",
+   "pay": 20
+  },
+  {
+   "id": "r_vince_date",
+   "title": "Vince's date",
+   "giver": "vince",
+   "kind": "funny",
+   "when": "night",
+   "chapter": 1,
+   "note": "Vince (text): 'Dude. Date tonight. I need a ride. I need confidence. I need a car.'",
+   "brief": "Drive Vince to a date. Wait outside. Don't judge.",
+   "success": "Vince: 'It went great. Maybe. She laughed once.'",
+   "fail": "Vince: 'She left. I'm fine. I'm fine.'",
+   "pay": 25
+  },
+  {
+   "id": "r_truck_hijack",
+   "title": "Truck trouble",
+   "giver": "tony",
+   "kind": "tense",
+   "when": "night",
+   "chapter": 2,
+   "note": "Tony (text): 'Truck's late. Somebody took the long way. Find it.'",
+   "brief": "Find the overdue delivery truck on the highway at night.",
+   "success": "Tony: 'Truck's back. Driver's embarrassed.'",
+   "fail": "Tony: 'Truck's gone. We're not talking about it.'",
+   "pay": 90
+  },
+  {
+   "id": "r_priest_favor",
+   "title": "Father Dom's favor",
+   "giver": "dom",
+   "kind": "funny",
+   "when": "day",
+   "chapter": 1,
+   "note": "Father Dom (voicemail): 'I need a bell. An old one. Don't ask where it was.'",
+   "brief": "Fetch a stolen church bell and return it before Sunday.",
+   "success": "Dom: 'The bell rings. The parish forgives.'",
+   "fail": "Dom: 'The bell is cracked. Pray.'",
+   "pay": 35
+  },
+  {
+   "id": "r_double_cross",
+   "title": "The wrong envelope",
+   "giver": "donna",
+   "kind": "tense",
+   "when": "day",
+   "chapter": 2,
+   "note": "Donna (text): 'Two envelopes. One for Sal. One for Tal. Don't mix them up.'",
+   "brief": "Deliver two envelopes to two bosses. The right one to each.",
+   "success": "Donna: 'Perfect. Nobody noticed.'",
+   "fail": "Donna: 'You swapped them. Sal got Tal's. Run.'",
+   "pay": 80,
+   "choice": [
+    {
+     "text": "Check both",
+     "rel": {
+      "donna": 3
+     },
+     "effect": "safe"
+    },
+    {
+     "text": "Trust memory",
+     "rel": {
+      "donna": 0
+     },
+     "effect": "risky"
+    }
+   ]
+  },
+  {
+   "id": "r_midnight_cannoli",
+   "title": "Midnight cannoli",
+   "giver": "lucia",
+   "kind": "night",
+   "when": "night",
+   "chapter": 1,
+   "note": "Nonna (voicemail): 'Salvatore called. He wants cannoli. At midnight. Because he is a child.'",
+   "brief": "Deliver cannoli to Sal's house at midnight.",
+   "success": "Sal: 'Bless you. And don't tell my wife.'",
+   "fail": "Nonna: 'He ate it cold. Cold! What kind of son...'",
+   "pay": 30
+  }
+ ],
+ "kim": [
+  {
+   "id": "k_dumpling",
+   "title": "Dumpling emergency",
+   "giver": "han",
+   "kind": "funny",
+   "when": "night",
+   "chapter": 1,
+   "note": "Han (text): 'Three hundred dumplings for a wedding. Wrong address. Fix it. Quietly.'",
+   "brief": "Redirect a dumpling delivery to the right banquet hall.",
+   "success": "Han: 'Correct hall. The bride will eat.'",
+   "fail": "Han: 'Late by four minutes. Mr. Kim noticed.'",
+   "pay": 45
+  },
+  {
+   "id": "k_bar_message",
+   "title": "Message to the bar",
+   "giver": "han",
+   "kind": "tense",
+   "when": "night",
+   "chapter": 1,
+   "note": "Han (note): 'Bartender gets the folder. Nobody else. No eye contact with the man in the corner.'",
+   "brief": "Deliver a folder to a bartender without looking at a man in the corner.",
+   "success": "Han: 'The bartender sang. You survived.'",
+   "fail": "Han: 'The man in the corner looked back. Explain.'",
+   "pay": 60
+  },
+  {
+   "id": "k_cousin_dentist",
+   "title": "Cousin's clinic",
+   "giver": "han",
+   "kind": "funny",
+   "when": "day",
+   "chapter": 1,
+   "note": "Han (text): 'Cousin the dentist needs a box of X-rays. The box is heavy. The cousin is dramatic.'",
+   "brief": "Pick up a box of X-rays from the dentist cousin.",
+   "success": "Han: 'Good. He sent a thank-you card. A very long one.'",
+   "fail": "Han: 'The box is broken. The cousin is weeping.'",
+   "pay": 20
+  },
+  {
+   "id": "k_karaoke_lock",
+   "title": "Lock the karaoke",
+   "giver": "dooho",
+   "kind": "funny",
+   "when": "night",
+   "chapter": 1,
+   "note": "Dooho (note): 'After close, lock room three. The microphone goes in the safe. Not the cabinet.'",
+   "brief": "Lock up the karaoke room at closing.",
+   "success": "Dooho: 'Correct. Quietly correct.'",
+   "fail": "Dooho: 'The microphone is in the cabinet. A mistake.'",
+   "pay": 25
+  },
+  {
+   "id": "k_receipts",
+   "title": "Receipts",
+   "giver": "dooho",
+   "kind": "tense",
+   "when": "day",
+   "chapter": 2,
+   "note": "Dooho (note): 'Collect receipts from three restaurants. Don't talk. Don't take tea.'",
+   "brief": "Collect receipts from three Midtown restaurants.",
+   "success": "Dooho: 'Accurate. Efficient.'",
+   "fail": "Dooho: 'You took tea. You owe a favor.'",
+   "pay": 55,
+   "choice": [
+    {
+     "text": "Refuse tea",
+     "rel": {
+      "dooho": 3
+     },
+     "effect": "safe"
+    },
+    {
+     "text": "Accept tea",
+     "rel": {
+      "dooho": -2
+     },
+     "effect": "owe a favor"
+    }
+   ]
+  },
+  {
+   "id": "k_grill_gas",
+   "title": "Grill gas",
+   "giver": "han",
+   "kind": "funny",
+   "when": "day",
+   "chapter": 1,
+   "note": "Han (text): 'Grill needs propane. Do not touch the grill. Touch only the propane.'",
+   "brief": "Deliver a propane tank to the family grill.",
+   "success": "Han: 'Good. The grill thanks you.'",
+   "fail": "Han: 'You touched the grill. Why.'",
+   "pay": 20
+  },
+  {
+   "id": "k_night_ledger",
+   "title": "Night book",
+   "giver": "han",
+   "kind": "night",
+   "when": "night",
+   "chapter": 1,
+   "note": "Han (text): 'Book for Mr. Kim. His office. Midnight. Don't be seen.'",
+   "brief": "Deliver the nightly book to Dooho's office unseen.",
+   "success": "Han: 'Unseen. Excellent.'",
+   "fail": "Han: 'A guard saw you. Quietly saw you.'",
+   "pay": 70
+  },
+  {
+   "id": "k_stolen_stereo",
+   "title": "The stereo",
+   "giver": "han",
+   "kind": "tense",
+   "when": "day",
+   "chapter": 2,
+   "note": "Han (voicemail): 'Someone stole a karaoke stereo. We want it back. Not the thief. The stereo.'",
+   "brief": "Recover a stolen karaoke stereo from a pawn shop.",
+   "success": "Han: 'The stereo sings again.'",
+   "fail": "Han: 'It's gone. The pawn shop sold it. To a priest.'",
+   "pay": 70,
+   "choice": [
+    {
+     "text": "Pay the pawnbroker",
+     "rel": {
+      "han": 2
+     },
+     "effect": "-$80"
+    },
+    {
+     "text": "Persuade",
+     "rel": {
+      "han": 3
+     },
+     "effect": "+heat"
+    }
+   ]
+  },
+  {
+   "id": "k_funeral_gift",
+   "title": "White envelope",
+   "giver": "dooho",
+   "kind": "tense",
+   "when": "day",
+   "chapter": 1,
+   "note": "Dooho (note): 'White envelope for a funeral. Deliver it to the family. Say nothing.'",
+   "brief": "Deliver a condolence envelope to a grieving family.",
+   "success": "Dooho: 'Silence was correct.'",
+   "fail": "Dooho: 'You said something. A mistake.'",
+   "pay": 15
+  },
+  {
+   "id": "k_taxi",
+   "title": "Taxi trouble",
+   "giver": "han",
+   "kind": "funny",
+   "when": "night",
+   "chapter": 1,
+   "note": "Han (text): 'Mr. Kim's cousin is lost. In a taxi. In the wrong district. Find him.'",
+   "brief": "Find a lost relative who took the wrong taxi.",
+   "success": "Han: 'Found. He had a karaoke tape.'",
+   "fail": "Han: 'Lost. He's now in Boonies.'",
+   "pay": 50
+  },
+  {
+   "id": "k_clients_dinner",
+   "title": "Client dinner",
+   "giver": "dooho",
+   "kind": "funny",
+   "when": "day",
+   "chapter": 1,
+   "note": "Dooho (note): 'Client dinner. Seat them in order. Do not seat them wrong.'",
+   "brief": "Seat important guests at a dinner in the right order.",
+   "success": "Dooho: 'Order maintained. Peace maintained.'",
+   "fail": "Dooho: 'You seated Mr. Paik next to his ex-wife.'",
+   "pay": 30
+  },
+  {
+   "id": "k_anonymous",
+   "title": "Anonymous tip",
+   "giver": "han",
+   "kind": "tense",
+   "when": "night",
+   "chapter": 2,
+   "note": "Han (text): 'Someone is talking. A waiter. Find out who. Don't hurt him.'",
+   "brief": "Quietly find which waiter has been talking to the cops.",
+   "success": "Han: 'The waiter was crying. We fixed it.'",
+   "fail": "Han: 'You accused the wrong man. He quit.'",
+   "pay": 100,
+   "choice": [
+    {
+     "text": "Ask gently",
+     "rel": {
+      "han": 3
+     },
+     "effect": "safe"
+    },
+    {
+     "text": "Follow him",
+     "rel": {
+      "han": 1
+     },
+     "effect": "clue"
+    }
+   ]
+  }
+ ],
+ "hernandez": [
+  {
+   "id": "h_limes_two",
+   "title": "More limes",
+   "giver": "mateo",
+   "kind": "funny",
+   "when": "day",
+   "chapter": 1,
+   "note": "Mateo (text): 'Limes again. Same crate. Different cop. Different excuse.'",
+   "brief": "Drive another crate of 'limes' across town.",
+   "success": "Mateo: 'The cop bought a lime. We're good.'",
+   "fail": "Mateo: 'He wanted all of them. Eight crates. Eight!'",
+   "pay": 45
+  },
+  {
+   "id": "h_abuela_tamales",
+   "title": "Abuela's tamales",
+   "giver": "mateo",
+   "kind": "funny",
+   "when": "day",
+   "chapter": 1,
+   "note": "Mateo (voicemail): 'Abuela made tamales. Deliver fifty to the block. Do not eat them. She'll know.'",
+   "brief": "Deliver 50 tamales to the neighbors without eating any.",
+   "success": "Mateo: 'She knows you didn't. Respect.'",
+   "fail": "Mateo: 'She counted. You ate one.'",
+   "pay": 25
+  },
+  {
+   "id": "h_cooler",
+   "title": "The cooler",
+   "giver": "mateo",
+   "kind": "tense",
+   "when": "day",
+   "chapter": 1,
+   "note": "Mateo (text): 'The cooler's gone. The reunion is tomorrow. Find it.'",
+   "brief": "Find a missing party cooler before the reunion.",
+   "success": "Mateo: 'Cooler's back. Cousin Beto stole it.'",
+   "fail": "Mateo: 'No cooler. Eighty people. No drinks.'",
+   "pay": 40
+  },
+  {
+   "id": "h_truck_night",
+   "title": "Night haul",
+   "giver": "gabriel",
+   "kind": "night",
+   "when": "night",
+   "chapter": 2,
+   "note": "Gabriel (voicemail): 'A truck. A road. A night. Do not look in the back.'",
+   "brief": "Drive a truck across town at night without checking the load.",
+   "success": "Gabriel: 'You are trusted.'",
+   "fail": "Gabriel: 'A checkpoint. Explain.'",
+   "pay": 90
+  },
+  {
+   "id": "h_cousin_wedding",
+   "title": "Wedding duty",
+   "giver": "mateo",
+   "kind": "funny",
+   "when": "day",
+   "chapter": 1,
+   "note": "Mateo (text): 'Cousin's wedding. I need a driver for the bride. Do not speed. Do not stop.'",
+   "brief": "Drive the bride to the church on time.",
+   "success": "Mateo: 'On time. Abuela cried.'",
+   "fail": "Mateo: 'The bride's veil is in the road.'",
+   "pay": 35
+  },
+  {
+   "id": "h_toll",
+   "title": "The market toll",
+   "giver": "gabriel",
+   "kind": "tense",
+   "when": "day",
+   "chapter": 2,
+   "note": "Gabriel (voicemail): 'A stall pays the toll. Collect it. Do not raise your voice.'",
+   "brief": "Collect a toll from a market stall.",
+   "success": "Gabriel: 'Smooth. They paid.'",
+   "fail": "Gabriel: 'They didn't pay. You raised your voice.'",
+   "pay": 60,
+   "choice": [
+    {
+     "text": "Be friendly",
+     "rel": {
+      "gabriel": 3
+     },
+     "effect": "safe"
+    },
+    {
+     "text": "Be firm",
+     "rel": {
+      "gabriel": 1
+     },
+     "effect": "+heat"
+    }
+   ]
+  },
+  {
+   "id": "h_abuela_message",
+   "title": "Abuela's message",
+   "giver": "mateo",
+   "kind": "tense",
+   "when": "day",
+   "chapter": 2,
+   "note": "Mateo (text): 'Abuela wants a message delivered. It's a threat. In the nicest handwriting.'",
+   "brief": "Deliver a very polite threat to a rival.",
+   "success": "Mateo: 'He read it twice. Then he left town.'",
+   "fail": "Mateo: 'He laughed. Then he called the cops.'",
+   "pay": 70
+  },
+  {
+   "id": "h_songs",
+   "title": "The playlist",
+   "giver": "mateo",
+   "kind": "funny",
+   "when": "day",
+   "chapter": 1,
+   "note": "Mateo (text): 'Seventeen cousins, seventeen opinions. I need a playlist. By tonight.'",
+   "brief": "Find the song that won't start a fight.",
+   "success": "Mateo: 'Peace. For now.'",
+   "fail": "Mateo: 'A fight. The cooler is involved.'",
+   "pay": 20
+  },
+  {
+   "id": "h_border_note",
+   "title": "Border note",
+   "giver": "gabriel",
+   "kind": "night",
+   "when": "night",
+   "chapter": 2,
+   "note": "Gabriel (voicemail): 'A note to a man at the border. Tonight. He will wear a hat.'",
+   "brief": "Deliver a note at the border to a man in a hat.",
+   "success": "Gabriel: 'He wore the hat. All is well.'",
+   "fail": "Gabriel: 'Three men wore hats. You chose wrong.'",
+   "pay": 85
+  },
+  {
+   "id": "h_uncle_truck",
+   "title": "Uncle's truck",
+   "giver": "mateo",
+   "kind": "funny",
+   "when": "day",
+   "chapter": 1,
+   "note": "Mateo (text): 'Uncle Beto's truck won't start. He'll blame me. Fix it. Quietly.'",
+   "brief": "Fix Uncle Beto's truck before he notices.",
+   "success": "Mateo: 'Fixed. He thinks he did it.'",
+   "fail": "Mateo: 'Worse. It has a new noise.'",
+   "pay": 30
+  },
+  {
+   "id": "h_radio",
+   "title": "Radio hijack",
+   "giver": "gabriel",
+   "kind": "tense",
+   "when": "night",
+   "chapter": 2,
+   "note": "Gabriel (voicemail): 'Somebody is jamming our radios. Find the van. Do not hurt anyone.'",
+   "brief": "Find a van that is jamming radios at night.",
+   "success": "Gabriel: 'The van is gone. So is the problem.'",
+   "fail": "Gabriel: 'It moved. Try again.'",
+   "pay": 95
+  },
+  {
+   "id": "h_church_candles",
+   "title": "Candles",
+   "giver": "gabriel",
+   "kind": "funny",
+   "when": "day",
+   "chapter": 1,
+   "note": "Gabriel (voicemail): 'Candles for the church. Forty. Don't light them. Not even one.'",
+   "brief": "Bring 40 candles to the church without lighting any.",
+   "success": "Gabriel: 'No fire. Good.'",
+   "fail": "Gabriel: 'A small fire. Very small.'",
+   "pay": 20
+  }
+ ]
+}

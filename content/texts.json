@@ -1,0 +1,130 @@
+{
+ "_note": "Phone texts. trigger names: after_job_success, after_death, payday, payday_late, raid, price_up, bad_batch, threat, gift, tip, sunday, promotion. from is a person id or crew/rival. {name} fills the person lost.",
+ "texts": [
+  {
+   "from": "sal",
+   "trigger": "after_job_success",
+   "text": "Sal: 'Good work. Tell your mother. Don't tell mine.'"
+  },
+  {
+   "from": "tony",
+   "trigger": "after_job_success",
+   "text": "Tony: 'Clean. I'll buy lunch.'"
+  },
+  {
+   "from": "donna",
+   "trigger": "after_job_success",
+   "text": "Donna: 'Total up. We're ahead.'"
+  },
+  {
+   "from": "vince",
+   "trigger": "after_job_success",
+   "text": "Vince: 'Dude! Tonight you're a legend.'"
+  },
+  {
+   "from": "lucia",
+   "trigger": "after_job_success",
+   "text": "Nonna: 'Eat something. You earned it.'"
+  },
+  {
+   "from": "sal",
+   "trigger": "after_death",
+   "text": "Sal: 'We lost {name}. Come to dinner. Eat. We'll talk.'"
+  },
+  {
+   "from": "tony",
+   "trigger": "after_death",
+   "text": "Tony: 'Come by. Don't bring anything. Just come.'"
+  },
+  {
+   "from": "paulie",
+   "trigger": "after_death",
+   "text": "Paulie: 'My knee hurts. It always does. Today it's different.'"
+  },
+  {
+   "from": "lucia",
+   "trigger": "after_death",
+   "text": "Nonna: 'I made too much bread. {name} always ate the extra.'"
+  },
+  {
+   "from": "han",
+   "trigger": "after_job_success",
+   "text": "Han: 'On time. Mr. Kim noticed. Quietly.'"
+  },
+  {
+   "from": "dooho",
+   "trigger": "after_job_success",
+   "text": "Dooho: 'Acceptable. Continue.'"
+  },
+  {
+   "from": "han",
+   "trigger": "after_death",
+   "text": "Han: 'Mr. Kim will attend the wake. Be there. Be quiet.'"
+  },
+  {
+   "from": "mateo",
+   "trigger": "after_job_success",
+   "text": "Mateo: 'Primo! Limes for everyone!'"
+  },
+  {
+   "from": "gabriel",
+   "trigger": "after_job_success",
+   "text": "Gabriel: 'Well done. Eat with us tonight.'"
+  },
+  {
+   "from": "mateo",
+   "trigger": "after_death",
+   "text": "Mateo: 'We lost {name}. The music stays off tonight.'"
+  },
+  {
+   "from": "crew",
+   "trigger": "payday",
+   "text": "Crew: 'Payday! You're the best. For now.'"
+  },
+  {
+   "from": "crew",
+   "trigger": "payday_late",
+   "text": "Crew: 'Late again. We're not complaining. Out loud.'"
+  },
+  {
+   "from": "crew",
+   "trigger": "raid",
+   "text": "Crew: 'Cops at the warehouse. Run? Don't run? Help.'"
+  },
+  {
+   "from": "crew",
+   "trigger": "price_up",
+   "text": "Crew: 'Prices are up! Sell now or wait? Please decide.'"
+  },
+  {
+   "from": "crew",
+   "trigger": "bad_batch",
+   "text": "Crew: 'Customers are angry about the last batch. They're calling.'"
+  },
+  {
+   "from": "rival",
+   "trigger": "threat",
+   "text": "Unknown: 'We know where you live. And what you drive. And your cat.'"
+  },
+  {
+   "from": "rival",
+   "trigger": "gift",
+   "text": "Unknown: 'A gift. No strings. A few strings.'"
+  },
+  {
+   "from": "ray",
+   "trigger": "tip",
+   "text": "Ray: 'Off duty. Heard something. Meet me at the diner.'"
+  },
+  {
+   "from": "lucia",
+   "trigger": "sunday",
+   "text": "Nonna: 'Sunday dinner. Two o'clock. Bring appetite and shirt.'"
+  },
+  {
+   "from": "sal",
+   "trigger": "promotion",
+   "text": "Sal: 'Come see me. I have something. It's not a cannoli. It's better.'"
+  }
+ ]
+}
