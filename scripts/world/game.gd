@@ -1222,8 +1222,8 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			_rel("sal", 5)
 			_gain(10, 5)
 			story = 2
-			remember("Met Sal Santoro. He gave you $10 and more work.")
-			r.text += "Lucia says you keep quiet. Quiet I can use. Here's ten. Tone, give the kid something to do. ($10, +5 respect)"
+			remember("Your father Sal took the sauce crate, gave you $10 for gas and more work.")
+			r.text += "Your grandmother says you keep quiet. Quiet I can use. Here's ten for gas. Tone, give the kid something to do. ($10, +5 respect)"
 			_set_job("Talk to Tony", "Tony Marchetti has a job for you, right here in the warehouse.", "docks", "tony")
 		2, 3, 4, 5, 6, 7:
 			r.text = ["Do what Tone and Paulie tell you. Unless it's stupid. Then ask me.", "When I was your age I carried bread too. Real bread. Different times.", "You eat today? Thin men get pushed around."][randi() % 3]
@@ -1277,7 +1277,7 @@ func _talk_tony(r: Dictionary, c: String, first: bool) -> void:
 	match story:
 		2:
 			if c == "":
-				r.text = ("Tony Marchetti. Tone. " if first else "") + "Go to Sunshine Cleaners and pick up my suit. Ticket's under Marchetti. Navy blue. Don't wrinkle it."
+				r.text = ("Look who graduated from the sink. " if first else "") + "Go to Sunshine Cleaners and pick up my suit. Ticket's under Marchetti. Navy blue. Don't wrinkle it."
 				r.options = [["Navy, no wrinkles. Got it.", "go"]]
 			else:
 				story = 3

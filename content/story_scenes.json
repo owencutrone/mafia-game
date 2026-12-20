@@ -119,31 +119,31 @@
    "beats": [
     {
      "speaker": "Nicky",
-     "text": "Dishes! Hop in. I got a car, a radio, and a hot dog from a guy who swears it's beef."
+     "text": "Rocco! The dishes kid! Hop in. Hop in. I got a car, a radio, and a hot dog from a guy who swears it's beef. Swears it."
     },
     {
      "speaker": "Narrator",
-     "text": "Nicky Rossi drives with one hand and talks with both. You like him in under a block."
+     "text": "Nicky Rossi, everyone calls him Two-Times because he says everything twice. He drives with one hand and talks with both. You like him in under a block."
     },
     {
      "speaker": "Nicky",
-     "text": "Rule one: never trust a pizza guy who says it's his first week. Rule two: always tip the guy who sees your car. Rule three: eat first.",
+     "text": "Rule one: never trust a pizza guy who says it's his first week. First week. Rule two: tip the guy who watches your car. Rule three: eat first.",
      "choices": [
       {
        "text": "What's rule four?",
        "tone": "joke",
-       "reply": "Rule four is I make up more rules when I'm nervous."
+       "reply": "Rule four is I make up more rules when I'm nervous. Nervous."
       },
       {
        "text": "Why are you nervous?",
        "tone": "sharp",
-       "reply": "Nicky grins too fast. 'Not nervous. Stylish.'"
+       "reply": "Nicky grins too fast. 'Not nervous. Stylish. Stylish.'"
       }
      ]
     },
     {
      "speaker": "Nicky",
-     "text": "I'll tell you a secret, kid. You're the only person here who looks at me like I'm not a bad idea."
+     "text": "I'm going to tell you something, kid. Everybody here treats you like Sal's kid. I treat you like a guy. A guy. Don't ruin it."
     },
     {
      "speaker": "Narrator",
@@ -243,15 +243,15 @@
    "beats": [
     {
      "speaker": "Narrator",
-     "text": "Last run of the night. Nicky is not at his corner. His car is at the curb with the radio on. Nobody is in it."
+     "text": "End of a long day. You walk past the corner where Nicky always stands. He isn't there. His car is at the curb with the radio on and nobody in it."
     },
     {
      "speaker": "Narrator",
-     "text": "The radio plays a song you both liked. You turn it off. It feels wrong to leave it on."
+     "text": "The song is one you both liked. You turn it off. It feels wrong to leave it on."
     },
     {
      "speaker": "Narrator",
-     "text": "Four blocks later you find him in the alley behind Pier 9. The hot dog is still in his hand."
+     "text": "You tell yourself he went for a hot dog. You go home and sleep, and you do not sleep well."
     }
    ],
    "location": "Little Harbor streets",
@@ -269,12 +269,16 @@
    ],
    "beats": [
     {
+     "speaker": "Narrator",
+     "text": "Morning. Police tape across Pier 4. A crowd of fishermen and a van. They have pulled something out of the water."
+    },
+    {
      "speaker": "Detective Ray Walsh",
      "text": "Don't touch anything. Don't confess anything. Do you want a bite of this? It is blueberry."
     },
     {
      "speaker": "Narrator",
-     "text": "Ray tries to be gentle. He is bad at it. He is not bad at being sad."
+     "text": "Ray tries to be gentle. He is bad at it. He is not bad at being sad. Under the sheet, a hand, and a hot dog wrapper stuck to the cuff."
     },
     {
      "speaker": "Tony",
@@ -282,7 +286,7 @@
     },
     {
      "speaker": "Sal",
-     "text": "Nicky ate at my table. He drank my wine. He laughed at my jokes. That's family. Somebody will answer."
+     "text": "Nicky ate at my table. He drank my wine. He laughed at my jokes. That is family. Somebody will answer for it."
     },
     {
      "speaker": "Narrator",
@@ -328,16 +332,21 @@
    "beats": [
     {
      "speaker": "Detective Ray Walsh",
-     "text": "The envelope. Parking tickets. Of course. I love parking tickets. Nicky was into somebody for a lot of money. I did not say that. I want a cannoli."
+     "text": "Parking tickets. Of course. I love parking tickets. Sit. Eat. The file says Hernandez. The file says a lot of things."
     },
     {
      "speaker": "Detective Ray Walsh",
-     "text": "You didn't hear it from me. Go ask the woman with the shoes.",
+     "text": "But Gabriel Hernandez sends hams at Christmas. Hams. He does not drown people in my harbor. Ask who else Nicky owed. I did not say that. I want a cannoli.",
      "choices": [
       {
-       "text": "Which woman, which shoes?",
-       "tone": "joke",
-       "reply": "Rosa Santos. You'll know the shoes. The shoes know you."
+       "text": "Who else did Nicky owe?",
+       "tone": "sharp",
+       "reply": "Somebody with shoes. I'll say no more. Go ask the lady with the shoes."
+      },
+      {
+       "text": "Why tell me now?",
+       "tone": "humble",
+       "reply": "Because Nicky said you were alright. And because I'm tired."
       }
      ]
     }
@@ -372,11 +381,11 @@
     },
     {
      "speaker": "Rosa Santos",
-     "text": "Your friend Nicky owed Tal Pastel. Not a little. Nicky borrowed to buy a ring. Do you know what that means, sugar?"
+     "text": "Your friend Nicky owed Tal Pastel. Not a little. He borrowed for his mother's hospital in Palermo. Tal does not like late. Do you know what that means, sugar?"
     },
     {
      "speaker": "Narrator",
-     "text": "Nicky had a ring. Nobody found it. You do not say anything for a long time."
+     "text": "Nicky never said a word about his mother being sick. You think about the money he borrowed. You think about the twenty dollars Sal sent. You do not say anything for a long time."
     }
    ],
    "location": "Rosa Santos's Club",
@@ -413,7 +422,7 @@
     },
     {
      "speaker": "Narrator",
-     "text": "You leave the bathhouse with a clear answer and a cold feeling."
+     "text": "Tal never says it. He doesn't have to. You walk out with the answer and a cold feeling: Pastel's people did it, and everyone is blaming Hernandez."
     }
    ],
    "location": "Tal Pastel's Bathhouse",
@@ -430,11 +439,23 @@
    "beats": [
     {
      "speaker": "Mateo Hernandez",
-     "text": "Hey, Dishes, right? Your guy Vince told me. Listen, my uncle wants the docks. He will not say it, but he wants them."
+     "text": "Hey, Rocco. Your people say my uncle killed Nicky. He did not. We lost a friend too. We liked Nicky. Nicky owed us ten bucks and a joke."
     },
     {
      "speaker": "Mateo Hernandez",
-     "text": "Tell Sal the Hernandez family does not start fights. We finish them. But I like you, so, tonight, avoid Pier 12."
+     "text": "Somebody wants Santoros and Hernandez at each other's throats. Ask who gets the docks if we bleed. Tonight, avoid Pier 12.",
+     "choices": [
+      {
+       "text": "Who gets the docks?",
+       "tone": "sharp",
+       "reply": "Think about who lent Nicky money."
+      },
+      {
+       "text": "I believe you.",
+       "tone": "humble",
+       "reply": "Then you're smarter than your boss."
+      }
+     ]
     }
    ],
    "location": "Southside street",
@@ -452,14 +473,14 @@
    "beats": [
     {
      "speaker": "Rocco",
-     "text": "Tal's man killed Nicky. You knew."
+     "text": "Tal's people killed Nicky. Not Hernandez. You knew."
     },
     {
      "speaker": "Sal",
-     "text": "I knew. I could not afford to know. You think a man like me gets to cry in a church?",
+     "text": "I knew by the second day. Gabriel sends hams. Tal sends men in the night. But Tal's Bratva is twice our size. A war with Tal ends the Santoros. So I let Hernandez take the blame, and I hated myself while I did it.",
      "choices": [
       {
-       "text": "You let him die.",
+       "text": "You let him die for nothing.",
        "tone": "sharp",
        "reply": "Sal does not answer. Donna looks at the floor."
       },
@@ -471,12 +492,16 @@
      ]
     },
     {
-     "speaker": "Donna",
+     "speaker": "Donna Santoro",
      "text": "Dad. Stop. He's twenty-two. He lost his friend. Sit down, both of you. Eat."
     },
     {
+     "speaker": "Sal",
+     "text": "We can't touch Tal with guns. But a man like Tal keeps his money in a vault. We'll talk about the vault when you've learned enough not to die in it."
+    },
+    {
      "speaker": "Narrator",
-     "text": "You eat. Nobody speaks. It is the loudest dinner of your life."
+     "text": "You eat. Nobody speaks. It is the loudest dinner of your life. And somewhere in it, a plan starts."
     }
    ],
    "location": "Nonna Lucia's Restaurant",
@@ -654,7 +679,7 @@
     },
     {
      "speaker": "Narrator",
-     "text": "Nicky Rossi. A debt. A number. A line through it in your sister's own handwriting. She paid it, too late."
+     "text": "Nicky Rossi. A debt to Pastel. A number. A payment line in your sister's own handwriting, dated the day before he died. She tried to pay it quietly. Too late."
     },
     {
      "speaker": "Donna Santoro",
@@ -863,7 +888,7 @@
    "beats": [
     {
      "speaker": "Sal",
-     "text": "The Harbor Vault. Tal keeps cash and bonds in a freight warehouse at the docks. Tonight we borrow all of it. Forever."
+     "text": "The Harbor Vault. Tal keeps cash and bonds in a freight warehouse at the docks. Nicky is dead because Tal's money is slow and his patience is not. Tonight we borrow all of it. Forever."
     },
     {
      "speaker": "Tony",
@@ -912,7 +937,7 @@
     },
     {
      "speaker": "Detective Ray Walsh",
-     "text": "Rocco. For Nicky. I wish I'd done more. I want you to know that."
+     "text": "Rocco. I told you Hernandez because Tal leaned on me, and I let it stand. Nicky deserved better than my pension. Take his money. All of it."
     }
    ],
    "location": "Rosie's Diner",
@@ -971,19 +996,19 @@
    "beats": [
     {
      "speaker": "Mateo Hernandez",
-     "text": "Surprise! My uncle wants the same warehouse. Same night. Nothing personal. Please don't shoot me, Dishes."
+     "text": "Surprise! My uncle wants Tal's money too. Same night. Same warehouse. Tal took from us, you blamed us. We're going to be even."
     },
     {
      "speaker": "Rocco",
-     "text": "You told me to avoid Pier 12, not Pier 9.",
+     "text": "This is our job. Move.",
      "choices": [
       {
        "text": "Everybody out!",
        "tone": "sharp",
-       "reply": "Chaos erupts."
+       "reply": "Chaos erupts. Nobody is sure who is on which side."
       },
       {
-       "text": "Mateo, move.",
+       "text": "Mateo, we'll talk after.",
        "tone": "joke",
        "reply": "Mateo salutes, trips, and falls into a cannoli cart."
       }
@@ -1013,7 +1038,7 @@
    "beats": [
     {
      "speaker": "Narrator",
-     "text": "Dawn on the dock. The Cadillac idles at the curb. Sal finally drinks his coffee. It is cold. He drinks it anyway."
+     "text": "Dawn on the dock. The Harbor Vault is empty and Tal Pastel does not yet know. Sal's Cadillac idles at the curb. He finally drinks his coffee. It is cold. He drinks it anyway."
     },
     {
      "speaker": "Sal",
@@ -1029,7 +1054,7 @@
     },
     {
      "speaker": "Narrator",
-     "text": "Parked cars. The harbor, going gold. Sal does not look at you."
+     "text": "Parked cars. The harbor going gold. Sal does not look at you."
     },
     {
      "speaker": "Sal",
@@ -1037,11 +1062,11 @@
     },
     {
      "speaker": "Sal",
-     "text": "I kept you in the dish pit so nobody could use you against me. So Tal and Ray would not look at you. So you'd live. Now they'll look. Go be dangerous somewhere else."
+     "text": "I kept you at the sink so nobody could use you against me. So Tal and Ray would not look at you. So you would live. Now they'll look. Go be dangerous somewhere else."
     },
     {
      "speaker": "Sal",
-     "text": "Nonna's recipe card. Nicky's watch. Your cut. And a warning: if you come for my corners I will hurt you. That's love, in this family."
+     "text": "Nonna's recipe card. Nicky's watch. Your cut of the vault. And a warning: if you come for my corners I will hurt you. That is love, in this family."
     },
     {
      "speaker": "Rocco",
@@ -1076,6 +1101,45 @@
    "time": "Dawn",
    "caption": "DAWN · LITTLE HARBOR",
    "staging": "Sal's Cadillac on the dock, harbor going gold."
+  },
+  "c3_leave_goodbye": {
+   "chapter": 3,
+   "place": "lucia",
+   "cast": [
+    "sal",
+    "lucia",
+    "donna"
+   ],
+   "location": "Nonna Lucia's Restaurant",
+   "time": "Dawn after the sit-down",
+   "caption": "THE NEXT MORNING",
+   "staging": "Kitchen at dawn, Sal with his cold coffee, Nonna at the stove.",
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "You told Sal you are going out on your own. He does not argue. He sits in Nonna's kitchen with his coffee and does not drink it."
+    },
+    {
+     "speaker": "Sal",
+     "text": "You are not taking my chair. You are going to find your own chair. A man handed a table never learns where the legs go."
+    },
+    {
+     "speaker": "Sal",
+     "text": "I kept you at the sink so nobody could use you against me. Now go be dangerous somewhere else. And if you come for my corners, I will hurt you. That is love, in this family."
+    },
+    {
+     "speaker": "Nonna Lucia",
+     "text": "The recipe card. Do not lose it. And Rocco: eat."
+    },
+    {
+     "speaker": "Sal",
+     "text": "Rocco. Dishes. Go."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "PART TWO: YOUR OWN TABLE."
+    }
+   ]
   }
  }
 }
