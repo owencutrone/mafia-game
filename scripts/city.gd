@@ -54,7 +54,7 @@ func _ready() -> void:
 	mm.waypoint_requested.connect(func(t: Vector2i): _set_waypoint(t))
 	hud.objective = func(): return Waypoint.city_lines(city, _nbrs(), view.tile_at(view.player_pos))
 	hud.arrows.provider = _arrow_targets
-	hud.hint.text = "Click a building to walk there.   Ctrl-click or right-click the minimap: set a waypoint.   WASD or right-drag to look around, mouse wheel to zoom.   F12 = screenshot."
+	hud.hint.text = "Click a building to walk there.   Ctrl-click or right-click the minimap: set a waypoint.   WASD drives, wheel zooms, H = help."
 	hud.menu_pressed.connect(func(): pause.open())
 	hud.phone_pressed.connect(func(): pause.open_phone())
 	dialogue = DialogueBox.new()

@@ -79,7 +79,7 @@
   "ch3": [
    {
     "title": "The books and the cut",
-    "respect": 90,
+    "respect": 85,
     "text": "Lesson one. Money in, money out, and the family cut off the top. Donna does the books, I check them, God checks me. Take the week's ledger to Mr. Park. He 'cleans' it.",
     "task": {
      "person": "park",
@@ -90,7 +90,7 @@
    },
    {
     "title": "The right man for the job",
-    "respect": 110,
+    "respect": 100,
     "text": "Lesson two. You never send a man to a job, you send a job to a man. Vince is brave, Paulie is careful. Know which one you need before you need it. Run this to Gino and watch how he counts.",
     "task": {
      "person": "gino",
@@ -101,7 +101,7 @@
    },
    {
     "title": "The sit-down",
-    "respect": 130,
+    "respect": 112,
     "text": "Lesson three. A sit-down is a dinner where nobody eats. Watch hands, not mouths. Take this bottle to Dooho Kim. He'll read it as a message. It is one.",
     "task": {
      "person": "dooho",
@@ -112,7 +112,7 @@
    },
    {
     "title": "Who sits where",
-    "respect": 150,
+    "respect": 124,
     "text": "Lesson four. At my Sunday table, the seat tells you who I trust. Last week you sat by the bread. That's progress. Bring Nonna her good olive oil, and listen to what she says about everybody.",
     "task": {
      "person": "lucia",
