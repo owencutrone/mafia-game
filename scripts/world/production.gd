@@ -14,6 +14,15 @@ const PRODUCTS := {
 	"guns": {"name": "Gun workshop", "good": "guns", "cost": 2500, "min_storage": 2, "days": 4, "yield": 4, "heat": 1.5,
 		"stages": ["Parts in", "Assembly", "Test fire", "Crated", "Ready to move"],
 		"lines": ["%s files serial numbers off. Whistling.", "%s test-fires into a mattress. The neighbors think it's a car.", "%s packs the crates with straw like they're eggs."]},
+	"cutting": {"name": "Cutting house", "good": "powder", "cost": 3000, "min_storage": 2, "days": 3, "yield": 4, "heat": 2.5,
+		"stages": ["Bricks in", "Cutting", "Weighing", "Bagging", "Ready to move"],
+		"lines": ["%s works in a mask and goggles, like a very nervous chef.", "%s weighs everything twice. Writes it down three times.", "%s sneezes. Everyone freezes."]},
+	"pills": {"name": "Pill press", "good": "pills", "cost": 1800, "min_storage": 1, "days": 4, "yield": 8, "heat": 1.2,
+		"stages": ["Powder in", "Mixing", "Pressing", "Counting", "Ready to move"],
+		"lines": ["%s feeds the press. It goes ka-chunk. Every time.", "%s counts pills into jars by the hundred.", "%s stamps a little horseshoe on each one. Branding."]},
+	"smuggling": {"name": "Smuggling run", "good": "cigarettes", "alt_good": "booze", "cost": 1200, "min_storage": 1, "days": 5, "yield": 15, "heat": 0.3, "seize": 0.15,
+		"stages": ["Boat booked", "At sea", "Unloading", "Hiding it", "Ready"],
+		"lines": ["%s waits at the pier with a flashlight and a thermos.", "%s bribes the harbor guy with a fruit basket.", "%s repaints the crates as 'MACHINE PARTS'."]},
 }
 const MAX_WORKERS := 2
 
@@ -114,9 +123,15 @@ static func harvest(b: Dictionary, game: Node, i: int, rng: RandomNumberGenerato
 		return "No room for %d boxes. Sell some first." % yield_n
 	var q := clampi(roundi(_skill(game, l) / 2.0 + float(l.care) * 2.0), 1, 5)
 	var bad: bool = rng.randf() < [0.0, 0.35, 0.15, 0.05, 0.02, 0.0][q]
-	b.lots.append({"good": p.good, "qty": yield_n, "quality": q, "bad": bad, "sup": "own"})
-	l.quality = q
 	l.progress = 0.0
 	l.stage = 0
+	# smuggling: low heat, but customs can take the whole load
+	if rng.randf() < float(p.get("seize", 0.0)) * (1.0 - q * 0.1):
+		return "Customs got the boat. The whole load is gone. The line starts again."
+	var good: String = p.good
+	if p.has("alt_good") and rng.randf() < 0.5:
+		good = p.alt_good
+	b.lots.append({"good": good, "qty": yield_n, "quality": q, "bad": bad, "sup": "own"})
+	l.quality = q
 	game.remember("First harvest from the %s: %d boxes, quality %d of 5." % [p.name.to_lower(), yield_n, q])
 	return "Harvested %d boxes. Quality %d of 5. The line starts again." % [yield_n, q]

@@ -13,6 +13,7 @@ const GOODS := {
 	"powder": {"name": "The powder", "base": 90, "heat": 3.0}, # heavy, optional: big money, big heat
 	"weed": {"name": "Weed", "base": 30, "heat": 0.8}, # grown in-house (scripts/world/production.gd)
 	"guns": {"name": "Guns (no serials)", "base": 120, "heat": 2.5}, # built in-house
+	"pills": {"name": "Pills", "base": 50, "heat": 1.5}, # pressed in-house
 }
 ## Where you can sell. Prices differ per district.
 const MARKETS := ["H", "X", "D", "B"]
