@@ -58,6 +58,16 @@ func _ready() -> void:
 	var m0: int = Game.money
 	print(Contracts.fulfil(b, Game, "meet", "", rng))
 	check(Game.money > m0 and not b.has("contract"), "contract paid")
+	# sites, staff, lay low, guards
+	b.heat = 40.0
+	print(Sites.buy(b, Game, "cellar"))
+	check(Business.capacity(b) == int(Business.storage(b).cap) + 20, "site adds room")
+	print(Production.add_station(b, Game, 0))
+	check(int(Production.lines(b)[0].staff) == 1, "work station")
+	print(Sites.laylow(b, Game, "bribe", "", rng))
+	check(float(b.heat) == 25.0, "bribe lowers heat")
+	print(Sites.hire_guards(b, Game))
+	check(b.raid_guard, "guards posted")
 	var panel := BusinessPanel.new()
 	add_child(panel)
 	panel.open()

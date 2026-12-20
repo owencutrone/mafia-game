@@ -163,6 +163,21 @@ func _build() -> void:
 			var sl: int = int(b.get("security", 0))
 			if sl < Business.SECURITY.size() - 1:
 				_btn(col, "Security: %s $%d (now: %s)" % [Business.SECURITY[sl + 1][0], int(Business.SECURITY[sl + 1][1]), Business.SECURITY[sl][0]], func(): msg = Business.security_upgrade(b, Game), 700, "Cuts break-ins and raids by 25% a step.")
+			col.add_child(Retro.label("Other places: %d of %d owned. Each adds room, floor space and rent, and one more door for the cops." % [Sites.owned(b).size(), Sites.SITES.size()], 15, Retro.DIM))
+			var sr := HFlowContainer.new()
+			col.add_child(sr)
+			for sk in Sites.SITES:
+				if not sk in Sites.owned(b):
+					var sid: String = sk
+					var sd: Dictionary = Sites.SITES[sk]
+					_btn(sr, "%s $%d (+%d boxes, +%d line)" % [sd.name, int(sd.price), int(sd.cap), int(sd.floor)], func(): msg = Sites.buy(b, Game, sid), 520, "In %s. Rent $%d a week." % [Business.MARKET_NAMES[sd.district], int(sd.rent)])
+			col.add_child(Retro.label("Lay low (heat %d):" % roundi(float(b.heat)), 15, Retro.DIM))
+			var ll := HFlowContainer.new()
+			col.add_child(ll)
+			for lk in Sites.LAYLOW:
+				var lkk: String = lk
+				var lo: Dictionary = Sites.LAYLOW[lk]
+				_btn(ll, "%s%s (risk %s)" % [lo.name, " $%d" % int(lo.cost) if int(lo.cost) > 0 else "", Sites.laylow_risk(Game, lkk, _man())], func(): msg = Sites.laylow(b, Game, lkk, _man(), rng), 560, lo.blurb)
 			var top := ""
 			for g in Business.GOODS:
 				if Business.stock_of(b, g) > 0:
@@ -187,6 +202,8 @@ func _build() -> void:
 				var raid := HFlowContainer.new()
 				col.add_child(raid)
 				_btn(raid, "Move the stock tonight", func(): msg = BizOptions.move_before_raid(b, Game, _man(), rng), 260, _tip("raid", "move"))
+				_btn(raid, "Post guards $%d%s" % [Sites.GUARD_COST, " (posted)" if b.get("raid_guard", false) else ""], func(): msg = Sites.hire_guards(b, Game), 230, "Cash only. They hold the door against one raid.")
+				_btn(raid, "Hold the door yourself", func(): msg = Sites.defend(b, Game, _man(), rng), 230, "Free. A man stays up with a shotgun. He can get hurt.")
 				_btn(raid, "Pay off the captain", func(): msg = BizOptions.payoff_captain(b, Game), 230, _tip("raid", "payoff"))
 			if int(b.debt) > 0:
 				var loan := HFlowContainer.new()
@@ -258,6 +275,8 @@ func _build() -> void:
 				_btn(rs, "Buy supplies $%d" % scost, func(): msg = Production.resupply(b, Game, li, "buy", "", rng), 200, "Safe and instant.")
 				_btn(rs, "Steal a truck (risk %s)" % Contracts.risk(Game, "convoy", _man()).replace("Low", "Low").to_lower(), func(): msg = Production.resupply(b, Game, li, "steal", _man(), rng), 260, "Free supplies. A man goes out; he can get hurt or caught, and heat rises.")
 				_btn(rs, "Take it on credit", func(): msg = Production.resupply(b, Game, li, "credit", "", rng), 190, "Nothing now. Marco wants 30% more next week.")
+				if int(l.get("staff", 0)) < 2:
+					_btn(rs, "Add a work station $%d" % Production.staff_cost(l), func(): msg = Production.add_station(b, Game, li), 230, "Room for one more person on this line.")
 				if int(l.get("equip", 0)) < Production.MAX_EQUIP:
 					_btn(rs, "%s $%d" % [Production.EQUIP_NAMES[int(l.get("equip", 0)) + 1], Production.equip_cost(l)], func(): msg = Production.equip(b, Game, li), 260, "Faster production and bigger yield.")
 			for pk in Production.PRODUCTS:

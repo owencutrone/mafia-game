@@ -78,6 +78,10 @@ static func storage(b: Dictionary) -> Dictionary:
 	return STORAGE[int(b.storage)]
 
 
+static func capacity(b: Dictionary) -> int:
+	return int(storage(b).cap) + Sites.extra_cap(b)
+
+
 static func stock(b: Dictionary) -> int:
 	var n := 0
 	for l in b.lots:
@@ -114,8 +118,8 @@ static func buy(b: Dictionary, game: Node, g: String, sup: String, rng: RandomNu
 	var cost := buy_cost(g, sup)
 	if game.money < cost:
 		return "You can't afford that. ($%d)" % cost
-	if stock(b) + BUY_LOT > int(storage(b).cap):
-		return "No room. Your %s holds %d boxes." % [storage(b).name.to_lower(), int(storage(b).cap)]
+	if stock(b) + BUY_LOT > capacity(b):
+		return "No room. Your %s holds %d boxes." % [storage(b).name.to_lower(), capacity(b)]
 	game._cash(-cost, "Bought %s from %s" % [GOODS[g].name, SUPPLIERS[sup].name])
 	var s: Dictionary = SUPPLIERS[sup]
 	Audio.buy()
@@ -172,6 +176,7 @@ static func upgrade(b: Dictionary, game: Node) -> String:
 ## Daily tick. Returns the morning headline.
 static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
 	b.sold_today = 0
+	b.laylow_today = false
 	for k in b.supply:
 		b.supply[k] = maxf(0.0, float(b.supply[k]) * 0.6 - 0.5) # markets recover
 	for d in MARKETS:
@@ -232,6 +237,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 ## Weekly bills: rent, crew wages, the cop's envelope, loan interest. Short on cash = loan shark.
 static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
 	var lines := [["Rent: " + storage(b).name, int(storage(b).rent)]]
+	lines.append_array(Sites.rent_lines(b))
 	if game.crew != null:
 		lines.append(["Crew wages", 25 * game.crew.alive_ids().size()])
 	var bribe := roundi(float(b.heat)) * 3
@@ -252,7 +258,11 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		game._cash(need, "Loan from Fat Benny")
 		msg += " You came up short, so Fat Benny lent you $%d. He'll want it back with interest." % need
 	game._cash(-total, "Weekly bills")
-	if float(b.heat) >= 60.0 and not storage(b).hidden and rng.randf() < 0.5 * (1.0 - 0.25 * int(b.get("security", 0))):
+	if float(b.heat) >= 60.0 and not storage(b).hidden and rng.randf() < (0.5 + 0.1 * Sites.owned(b).size()) * (1.0 - 0.25 * int(b.get("security", 0))):
+		if b.get("raid_guard", false):
+			b.raid_guard = false
+			b.heat = maxf(0.0, float(b.heat) - 15.0)
+			return msg + " POLICE RAID: the guards you posted held the door. The cops left with nothing but a headache. (heat -15)"
 		b.lots = []
 		b.heat = 20.0
 		msg += " POLICE RAID: they cleared out your stock. A false floor would have hidden it."
@@ -275,7 +285,7 @@ static func repay(b: Dictionary, game: Node) -> String:
 
 ## Weeks of runway at the current bills, for the header.
 static func runway(b: Dictionary, game: Node) -> float:
-	var bills: int = int(storage(b).rent) + (25 * game.crew.alive_ids().size() if game.crew != null else 0) + roundi(float(b.heat)) * 3
+	var bills: int = int(storage(b).rent) + Sites.rent_total(b) + (25 * game.crew.alive_ids().size() if game.crew != null else 0) + roundi(float(b.heat)) * 3
 	return float(game.money) / maxf(1.0, float(bills))
 
 
