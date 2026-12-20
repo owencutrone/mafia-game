@@ -162,6 +162,11 @@ func _process(delta: float) -> void:
 		if amb == "E" and Vector2(ct).distance_to(Vector2(city.places.railyard.rect.get_center())) < 16.0:
 			amb = "RAIL" # trains, brakes and horns near the yard
 		Audio.set_district(amb) # ambience follows the camera
+	if Game.facts.has("taxi_to") and not _busy() and not get_tree().paused:
+		var to: String = Game.facts.taxi_to
+		Game.facts.erase("taxi_to")
+		if city.places.has(to):
+			_taxi(to)
 	_bark_t -= delta
 	if _bark_t <= 0.0 and not _busy():
 		_bark_t = randf_range(18.0, 30.0)
@@ -364,6 +369,17 @@ func _ride(from_id: String, to_id: String) -> void:
 	var q: Dictionary = city.ride_cost(from_id, to_id)
 	var line: String = "bus" if city.places[to_id].station == "bus" or city.places[from_id].station == "bus" else "subway"
 	Game._cash(-int(q.fare), "Fare (%s)" % line)
+	await _travel(to_id, float(q.hours), "You rode the %s to %s (%d min, $%d)." % [line, city.places[to_id].name, int(q.hours * 60), int(q.fare)])
+
+
+## Phone taxi (Services app): already paid, so just fade, move you, and show the line.
+func _taxi(to_id: String) -> void:
+	var d: float = Vector2(Game.player_tile).distance_to(Vector2(city.places[to_id].door))
+	var hours := 0.1 + d * 0.003
+	await _travel(to_id, hours, "The cab drops you at %s (%d min)." % [city.places[to_id].name, int(hours * 60)])
+
+
+func _travel(to_id: String, hours: float, news: String) -> void:
 	path.clear()
 	arrive_action = ""
 	var layer := CanvasLayer.new()
@@ -378,7 +394,7 @@ func _ride(from_id: String, to_id: String) -> void:
 	tw.tween_property(fade, "color:a", 1.0, 0.5)
 	await tw.finished
 	var door: Vector2i = city.places[to_id].door
-	Game.pass_time(float(q.hours))
+	Game.pass_time(hours)
 	Game.player_tile = door
 	view.player_pos = view.tile_center(door)
 	Game.explore(city.district_key(Vector2i(door.x / City.BLOCK, door.y / City.BLOCK)))
@@ -388,7 +404,7 @@ func _ride(from_id: String, to_id: String) -> void:
 	tw2.tween_property(fade, "color:a", 0.0, 0.5)
 	await tw2.finished
 	layer.queue_free()
-	hud.show_news("You rode the %s to %s (%d min, $%d)." % [line, city.places[to_id].name, int(q.hours * 60), int(q.fare)])
+	hud.show_news(news)
 
 
 func _open_place(pid: String) -> void:
