@@ -68,6 +68,12 @@ func _ready() -> void:
 	check(float(b.heat) == 25.0, "bribe lowers heat")
 	print(Sites.hire_guards(b, Game))
 	check(b.raid_guard, "guards posted")
+	print(Production.setup(b, Game, "weed", "cellar"))
+	check(Production.at_site(b, "cellar").size() == 1, "line at cellar")
+	check(ProductionFloor.from_biz(b, "cellar").product == "weed", "cellar floor state")
+	check(Production.at_site(b, "").size() == 1 and ProductionFloor.from_biz(b, "").workers.size() >= 0, "main unaffected")
+	for r in ["site_cellar", "site_garage", "site_farm", "site_penthouse"]:
+		check(Interiors.ROOMS.has(r) and Interiors.ROOMS[r].has("production"), r)
 	var panel := BusinessPanel.new()
 	add_child(panel)
 	panel.open()

@@ -27,13 +27,13 @@ func _process(delta: float) -> void:
 		_phase += delta * 12.0
 		_facing = (3 if d.x > 0 else 2) if absf(d.x) > absf(d.y) else (0 if d.y > 0 else 1)
 	_last_pos = player_pos
-	if prod == null and room.has("production") and not ProductionFloor.from_biz(Game.facts.get("biz", {})).is_empty():
+	if prod == null and room.has("production") and not ProductionFloor.from_biz(Game.facts.get("biz", {}), _site()).is_empty():
 		prod = ProductionFloor.new(room.production)
 		prod.sfx.connect(func(k: String):
 			var fn: String = {"water": "water_plants", "trim": "scissors", "cut": "scissors", "pack": "box_tape", "load": "van_load", "van": "van_drive_off", "spark": "light_flicker", "fix": "crate_stack"}.get(k, "")
 			if fn != "" and Audio.has_method(fn): Audio.call(fn))
 	if prod != null:
-		prod.set_state(ProductionFloor.from_biz(Game.facts.get("biz", {})), Game.facts.get("hires", {}))
+		prod.set_state(ProductionFloor.from_biz(Game.facts.get("biz", {}), _site()), Game.facts.get("hires", {}))
 		prod.set_events(Game.facts.get("biz", {}).get("floor_events", []), int(Game.day))
 		prod.step(delta)
 	# time-of-day mood from the builder's clock (guarded so rooms still work without it)
@@ -42,6 +42,10 @@ func _process(delta: float) -> void:
 		modulate = Color.WHITE.lerp(lc, 1.0 if room.get("outdoor", false) else 0.4)
 		_night = clampf(1.0 - lc.get_luminance() * 1.1, 0.0, 1.0)
 	queue_redraw()
+
+
+func _site() -> String:
+	return Game.location.substr(5) if Game.location.begins_with("site_") else ""
 
 
 func tile_center(t: Vector2i) -> Vector2:

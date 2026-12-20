@@ -454,6 +454,14 @@ func _open_place(pid: String) -> void:
 			Game.location = "hideout_" + (str(Business.storage(Game.facts.biz).id) if Game.facts.has("biz") else str(Game.facts.hideout))
 			get_tree().change_scene_to_file(INTERIOR_SCENE))
 		col.add_child(hb)
+	if pid == "home" and Game.facts.has("biz"):
+		for sid in Sites.owned(Game.facts.biz):
+			var sidd: String = sid
+			var sb := Retro.button("Visit the " + Sites.SITES[sid].name.to_lower(), 280)
+			sb.pressed.connect(func():
+				Game.location = "site_" + sidd
+				get_tree().change_scene_to_file(INTERIOR_SCENE))
+			col.add_child(sb)
 	if pid == "home" and not Hiring.roster(Game).is_empty():
 		col.add_child(Retro.label("Your people:\n" + "\n".join(Hiring.roster(Game)), 15, Retro.DIM))
 	if pid == "home" and Game.facts.has("biz"):
