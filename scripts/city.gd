@@ -154,6 +154,7 @@ func _process(delta: float) -> void:
 	if _bark_t <= 0.0 and not _busy():
 		_bark_t = randf_range(18.0, 30.0)
 		_street_bark()
+	_van_tick(delta)
 	_wasd_drive()
 	cam.set("follow_pos", view.player_pos)
 	if path.is_empty():
@@ -172,6 +173,44 @@ func _process(delta: float) -> void:
 		if path.is_empty():
 			_arrive()
 
+
+
+## Your delivery van drives from Your Apartment to the market district, then the run resolves.
+var _van_path: Array = []
+
+func _van_tick(delta: float) -> void:
+	var b: Dictionary = Game.facts.get("biz", {})
+	if not b.has("van"):
+		view.van_pos = Vector2.INF
+		_van_path = []
+		return
+	if _van_path.is_empty():
+		var home: Vector2i = city.places["home"].door
+		var c: Vector2 = city.district_centers().get(b.van.to, Vector2(home))
+		var target := home
+		var best := 9999.0
+		for y in range(int(c.y) - 4, int(c.y) + 5):
+			for x in range(int(c.x) - 4, int(c.x) + 5):
+				var t := Vector2i(x, y)
+				if city.is_road(t) and Vector2(t).distance_to(c) < best:
+					best = Vector2(t).distance_to(c)
+					target = t
+		_van_path = city.road_path(home, target)
+		if _van_path.is_empty():
+			_van_path = [home]
+		view.van_pos = view.tile_center(_van_path[0])
+	var goal: Vector2 = view.tile_center(_van_path[0])
+	if goal != view.van_pos:
+		view.van_dir = (goal - view.van_pos).normalized()
+	view.van_pos = view.van_pos.move_toward(goal, 48.0 * 5.0 * float(Delivery.ROUTES[b.van.route].speed) * delta)
+	if view.van_pos.distance_to(goal) < 1.0:
+		_van_path.pop_front()
+		if _van_path.is_empty():
+			var rng := RandomNumberGenerator.new()
+			rng.randomize()
+			hud.show_news(Delivery.resolve(b, Game, rng))
+			view.van_pos = Vector2.INF
+			Game.changed.emit()
 
 
 ## Lent starter cars (Nonna's pizza car, Han's van, Mateo's truck) crawl, so bought cars feel like upgrades.

@@ -4,6 +4,9 @@ extends PanelContainer
 ## or from Your Apartment. Tabs: Sell, Buy, Hideout. "End the day" runs the sleep tick.
 
 var tab := "sell"
+var van_good := "cigarettes"
+var van_to := "D"
+var van_route := "main"
 var market := "H"
 var msg := ""
 var rng := RandomNumberGenerator.new()
@@ -110,7 +113,7 @@ func _build() -> void:
 		col.add_child(Retro.label(GUIDE[gs][0], 17, Retro.HOT))
 	var tabs := HBoxContainer.new()
 	col.add_child(tabs)
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["heat", "Heat & hideout"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["van", "Deliveries"], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
 		_btn(tabs, ("> " if tab == tid else "") + t[1], func(): tab = tid; msg = "", 180)
 	match tab:
@@ -187,6 +190,32 @@ func _build() -> void:
 			col.add_child(Retro.label("Bills are due every 7 days (%d days to go): rent, crew wages, the sergeant's envelope (grows with heat), loan interest." % (7 - int(b.week_day)), 15, Retro.DIM))
 			for l in b.ledger:
 				col.add_child(Retro.label("  Last week: %s  $%d" % [l[0], int(l[1])], 14, Retro.DIM))
+		"van":
+			if not b.get("has_van", false):
+				_btn(col, "Buy a delivery van ($%d)" % Delivery.VAN_PRICE, func(): msg = Delivery.buy_van(b, Game), 400)
+			elif b.has("van"):
+				col.add_child(Retro.label("The van is out: %d boxes to %s. Watch it on the map." % [int(b.van.qty), Business.MARKET_NAMES.get(b.van.to, "")], 16))
+			else:
+				col.add_child(Retro.label("Load up to %d boxes of one thing. Bulk sells at 90%% of street price, with no daily limit." % Delivery.VAN_CAP, 15, Retro.DIM))
+				var gr := HBoxContainer.new()
+				col.add_child(gr)
+				for g in Business.GOODS:
+					if Business.stock_of(b, g) > 0:
+						var gg: String = g
+						_btn(gr, ("> " if van_good == gg else "") + "%s (%d)" % [Business.GOODS[g].name.get_slice(" ", 0), Business.stock_of(b, g)], func(): van_good = gg, 150)
+				var dr := HBoxContainer.new()
+				col.add_child(dr)
+				for d in Business.MARKETS:
+					var dd: String = d
+					_btn(dr, ("> " if van_to == dd else "") + Business.MARKET_NAMES[d], func(): van_to = dd, 170)
+				var rr := HBoxContainer.new()
+				col.add_child(rr)
+				for rk in Delivery.ROUTES:
+					var rkk: String = rk
+					_btn(rr, ("> " if van_route == rkk else "") + Delivery.ROUTES[rk].name, func(): van_route = rkk, 200,
+						"Faster, but cops stop vans here. Heat makes it worse." if rk == "main" else "Slower, and hijackers like dark alleys.")
+				var driver := _man()
+				_btn(col, "Send the van (%s driving)" % (Game._short(driver) if driver != "" else "you"), func(): msg = Delivery.start(b, Game, van_good, van_to, van_route, driver), 400)
 		"make":
 			var ls: Array = Production.lines(b)
 			for i in ls.size():

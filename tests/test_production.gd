@@ -31,10 +31,22 @@ func _ready() -> void:
 	print(Production.harvest(b, Game, 0, rng))
 	check(Business.stock_of(b, "weed") == before + 10, "harvest adds stock")
 	print(Business.sell(b, Game, "D", "weed", 3))
+	Game.money = 5000
+	print(Delivery.buy_van(b, Game))
+	b.lots.append({"good": "booze", "qty": 12, "quality": 3, "bad": false, "sup": "solid"})
+	print(Delivery.start(b, Game, "booze", "D", "main", ""))
+	check(b.has("van") and int(b.van.qty) == 12, "van loaded")
+	var vr := RandomNumberGenerator.new()
+	vr.seed = 11
+	print(Delivery.resolve(b, Game, vr))
+	check(not b.has("van"), "van run resolved")
 	var panel := BusinessPanel.new()
 	add_child(panel)
 	panel.open()
 	panel.tab = "make"
+	panel._build()
+	await get_tree().process_frame
+	panel.tab = "van"
 	panel._build()
 	await get_tree().process_frame
 	check(panel.get_child_count() > 0, "production tab builds")

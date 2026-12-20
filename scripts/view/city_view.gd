@@ -13,6 +13,8 @@ var hover_place := ""
 var target_place := ""
 var player_pos := Vector2.ZERO
 var player_dir := Vector2.RIGHT # the car faces where it drives
+var van_pos := Vector2.INF # your delivery van out on a run (city.gd moves it)
+var van_dir := Vector2.RIGHT
 var show_player := true
 var street_people := {} # id -> tile
 var label_alpha := 1.0 # district names fade in when zoomed out
@@ -101,6 +103,7 @@ func _draw() -> void:
 			continue
 		CityLife.person(self, tile_center(street_people[id]) + Vector2(0, 12), PixelPerson.look_for(id), 0, 0.0, false, 0.5)
 	_life.draw_peds(self, vr, zoom)
+	_draw_van()
 	if show_player:
 		_draw_player()
 	_draw_night()
@@ -362,6 +365,17 @@ func _draw_cars() -> void:
 		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night)
 		if night > 0.3:
 			_lights.append({"p": front, "r": 34.0})
+
+
+func _draw_van() -> void:
+	if van_pos == Vector2.INF:
+		return
+	draw_set_transform(van_pos, van_dir.angle())
+	draw_rect(Rect2(Vector2(-16, -9) + Vector2(3, 4), Vector2(32, 18)), Pal.SHADOW)
+	draw_rect(Rect2(Vector2(-16, -9), Vector2(32, 18)), Color("d9d4c0"))
+	draw_rect(Rect2(Vector2(6, -8), Vector2(9, 16)), Color("3a3a42"))
+	draw_rect(Rect2(Vector2(-12, -3), Vector2(14, 6)), Color("e76f51")) # FLOWERS
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_player() -> void:
