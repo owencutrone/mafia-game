@@ -63,5 +63,13 @@ func _ready() -> void:
 	check(panel.visible and panel.get_child_count() > 0, "business panel builds every tab")
 	Game.sync_territory()
 	check(Game.facts.has("territory") and Game.facts.territory.size() == City.DISTRICTS.size(), "territory feed")
+	Game.facts.biz.problem = Game.content.part2_events.events[0].id
+	check(not Business.problem(Game.facts.biz, Game).is_empty(), "problem on the desk")
+	Game.money = 1000
+	print(Business.solve(Game.facts.biz, Game, 0))
+	check(not Game.facts.biz.has("problem"), "problem solved")
+	Game.pending_texts.clear()
+	Game.trigger_text("payday")
+	check(Game.pending_texts.size() <= 1, "payday text")
 	print("BUSINESS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()

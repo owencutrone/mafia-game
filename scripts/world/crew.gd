@@ -130,14 +130,24 @@ static func rank(skill: float) -> String:
 	if skill <= 7.0: return "Seasoned"
 	return "Veteran"
 
-## p_die = clamp((D - skill) * 0.08 + (D - nerve) * 0.04, 0, 0.6); 0.02 if D <= skill.
+## p_die = clamp((D - skill) * 0.08 + (D - nerve) * 0.04, 0.02, MAX_DEATH 0.4); 0.02 if D <= skill.
 func death_chance(id: String, danger: int, day: int = -1, tags: Array = [], team: Array = []) -> float:
 	if not members.has(id):
 		return 0.0
 	var sk := job_skill(id, tags)
 	if danger <= sk:
 		return 0.02
-	return clampf((danger - sk) * 0.08 + (danger - nerve(id, day, team)) * 0.04, 0.02, 0.6)
+	return clampf((danger - sk) * 0.08 + (danger - nerve(id, day, team)) * 0.04, 0.02, MAX_DEATH)
+
+## Owen: nobody should be sent out to near-certain death. The hidden odds top out at 40%.
+const MAX_DEATH := 0.4
+
+## What the player sees instead of a number.
+static func risk_word(p: float) -> String:
+	if p < 0.08: return "Low"
+	if p < 0.2: return "Medium"
+	if p < 0.32: return "High"
+	return "Very high"
 
 ## Nerve, lowered while grieving a dead crewmate.
 func nerve(id: String, day: int = -1, team: Array = []) -> float:

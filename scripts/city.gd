@@ -252,7 +252,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not Game.knows_district(city.district_key(Vector2i(t.x / City.BLOCK, t.y / City.BLOCK))):
 				tip = "Unknown part of town"
 			if pid != "":
-				tip = city.places[pid].name + "  ·  " + tip
+				tip = city.places[pid].name + "  ·  " + tip + "  ·  shift-click: taxi"
 			for id in City.STREET_PEOPLE:
 				if City.STREET_PEOPLE[id] == t and Game.people[id].alive:
 					tip = Game.PEOPLE[id].name + "  ·  click to talk"
@@ -282,6 +282,20 @@ func _go(to: Vector2i, action: String) -> void:
 	if not path.is_empty() and path[0] == Game.player_tile:
 		path.pop_front()
 	arrive_action = action
+	# shift-click = taxi: pay by distance, the clock jumps, you're there (the lent car is slow on the big map)
+	if Input.is_key_pressed(KEY_SHIFT) and path.size() > 4:
+		var fare := 8 + path.size() / 3
+		if Game.money >= fare:
+			Game._cash(-fare, "Taxi")
+			Game.pass_time(path.size() * 0.01)
+			var last: Vector2i = path[-1]
+			path.clear()
+			Game.player_tile = last
+			view.player_pos = view.tile_center(last)
+			Game.explore(city.district_key(Vector2i(clampi(last.x / City.BLOCK, 0, City.BW - 1), clampi(last.y / City.BLOCK, 0, City.BH - 1))))
+			hud.show_news("Taxi: $%d. The driver talked about his ex-wife the whole way." % fare)
+		else:
+			hud.show_news("Not enough cash for a taxi ($%d). Driving it is." % fare)
 	if path.is_empty():
 		_arrive()
 
@@ -384,6 +398,13 @@ func _open_place(pid: String) -> void:
 				_menu.visible = false
 				_ride(pid, to_id))
 			col.add_child(rb)
+	if pid == "home" and Game.facts.has("hideout"):
+		any = true
+		var hb := Retro.button("Go inside the hideout", 280)
+		hb.pressed.connect(func():
+			Game.location = "hideout_" + str(Game.facts.hideout)
+			get_tree().change_scene_to_file(INTERIOR_SCENE))
+		col.add_child(hb)
 	if pid == "home" and not Hiring.roster(Game).is_empty():
 		col.add_child(Retro.label("Your people:\n" + "\n".join(Hiring.roster(Game)), 15, Retro.DIM))
 	if pid == "home" and Game.facts.has("biz"):

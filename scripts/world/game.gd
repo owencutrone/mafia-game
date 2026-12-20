@@ -154,7 +154,7 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
-	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people"]:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 
@@ -286,6 +286,17 @@ func sync_territory() -> void:
 		var stage := 2 if f <= -75 else (1 if f <= -55 else 0)
 		disputes.append({"a": "you", "b": g, "district": where, "stage": stage, "cause": "%s don't like you moving in." % FACTIONS[g].name})
 	facts.disputes = disputes
+
+
+# ---------- phone texts from content/texts.json, by trigger ----------
+func trigger_text(trigger: String, chance := 1.0, who_lost := "") -> void:
+	if randf() > chance:
+		return
+	var pool: Array = content.get("texts", {}).get("texts", []).filter(func(t): return t.trigger == trigger and PEOPLE.has(t.from) and people.has(t.from) and people[t.from].alive)
+	if pool.is_empty():
+		return
+	var t: Dictionary = pool[randi() % pool.size()]
+	send_text(t.from, str(t.text).replace("{name}", who_lost))
 
 
 func ultimate_info(id: String) -> Dictionary:
@@ -483,6 +494,8 @@ func sleep() -> String:
 			{"key": "what", "label": "What happened?", "reply": "Harbor. That's all I got. Pick up the phone."}])
 		send_call("sal", "Kid. It's Sal. You see the paper? It's Nicky. Get down to Pier 9. Now. And don't stop for cannoli.")
 		_set_job("See Sal", "Something has happened. Sal wants you at the Pier 9 Warehouse.", "docks", "sal")
+	if day % 7 == 0:
+		trigger_text("sunday", 0.5)
 	var hires_line := Hiring.morning(self)
 	if hires_line != "":
 		msg += "\n" + hires_line
@@ -501,7 +514,7 @@ func sleep() -> String:
 ## District letter -> the street_people.json areas you meet people in.
 const STREET_AREAS := {"D": ["downtown", "station"], "H": ["docks", "street", "church"], "R": ["rough", "alley", "bar"], "S": ["suburbs", "park"],
 	"Y": ["brighton_row", "bar"], "X": ["market", "street"], "M": ["street", "bar"], "U": ["downtown", "bar"], "E": ["docks", "station"],
-	"J": ["street", "church"], "F": ["market", "park"], "B": ["rough"]}
+	"J": ["street", "church"], "F": ["market", "park"], "B": ["rough"], "O": ["street", "church", "bar"], "C": ["market", "street"]}
 
 func start_encounter(district: String) -> void:
 	facts.erase("street")
@@ -611,6 +624,7 @@ func talk(id: String, choice := "") -> Dictionary:
 			var pay: int = job.pay
 			_gain(pay, 3, "Delivery: %s to %s" % [job.item, person_name(id)])
 			_envelope(job.title, pay, job.get("boss", "sal"))
+			trigger_text("after_job_success", 0.25)
 			_rel(id, 3)
 			var f: String = PEOPLE[id].faction
 			if f != "" and f != gang:
@@ -883,6 +897,7 @@ func _promoted_catchup() -> void: # already high enough when story 12 lands
 
 
 func _promoted(idx: int) -> void:
+	trigger_text("promotion")
 	news.emit("Promoted: you are now %s. %s" % [rank(), RANK_PERKS[idx]])
 	remember("Rose to %s." % rank())
 	if story < 12 or idx < 2 or not Crew.CREW_OF.has(gang):
@@ -1134,7 +1149,7 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 				continue
 			var p := crew.death_chance(id, cj.danger, day, cj.tags)
 			var who := _short(id) + (" (your right-hand)" if id == crew.right_hand else "")
-			r.options.append(["Send %s: %d%% chance of death" % [who, roundi(p * 100)], "send:" + id])
+			r.options.append(["Send %s (risk: %s)" % [who, Crew.risk_word(p)], "send:" + id])
 			r.options.append(["Send %s and go along yourself" % _short(id), "sendme:" + id])
 		r.options.append(["Something else?", "other"])
 		r.options.append(["Not today.", "back"])

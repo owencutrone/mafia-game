@@ -232,6 +232,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	if stash_count(b, "trunk") > 0 and rng.randf() < float(b.heat) / 200.0:
 		b.stash.trunk = []
 		msg += "Traffic stop. The cop popped your trunk. Those boxes are evidence now. "
+	var case_line := HeatCase.end_day(b, game, rng)   # detective's case (scripts/world/heat_case.gd)
+	if case_line != "":
+		msg += case_line
 	return msg.strip_edges()
 
 ## Call at the weekly bills, after Business.week. Pays Marco's credit (or cuts you off),
