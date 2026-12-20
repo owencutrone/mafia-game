@@ -84,9 +84,11 @@ func _ready() -> void:
 	Game.changed.connect(_refresh)
 	Game.changed.connect(_maybe_chapter_card)
 	Game.changed.connect(_maybe_mourn)
+	Game.changed.connect(_maybe_funeral)
 	Game.changed.connect(_maybe_story)
 	_maybe_story.call_deferred()
 	_maybe_mourn.call_deferred()
+	_maybe_funeral.call_deferred()
 	_maybe_chapter_card.call_deferred()
 	_refresh()
 	Audio.play_music("city")
@@ -216,6 +218,7 @@ func _process(delta: float) -> void:
 		_maybe_chapter_card()
 		_maybe_story()
 		_maybe_mourn()
+		_maybe_funeral()
 	view.label_alpha = clampf((1.0 - cam.zoom.x) * 2.5 + 0.25, 0.0, 1.0)
 	var ct: Vector2i = view.tile_at(cam.get_screen_center_position())
 	if ct.x >= 0 and ct.y >= 0 and ct.x < City.W and ct.y < City.BH * City.BLOCK:
@@ -402,6 +405,20 @@ func _maybe_mourn() -> void:
 			{"say": "", "text": "The job went wrong and %s didn't come home." % str(d.get("name", id)).split(" ")[0]},
 			{"say": "", "text": "Somebody has to tell %s. Your desk has the paper and the pen." % fam}]
 		await Cutscene.play(self, shots)
+	_card_busy = false
+
+
+## The day after someone close to you dies: the funeral (scripts/world/funeral.gd). Only once you have stopped, never mid-drive.
+func _maybe_funeral() -> void:
+	if _card_busy or not can_interrupt() or Game.location != "" or not Game.facts.get("mourn", []).is_empty():
+		return
+	var id := Funeral.due(Game)
+	if id == "":
+		return
+	_card_busy = true
+	_cutscene = true
+	await Funeral.play(self, Game, id)
+	_cutscene = false
 	_card_busy = false
 
 
