@@ -42,7 +42,10 @@ func _ready() -> void:
 	add_child(cam)
 	hud = Hud.new()
 	add_child(hud)
-	hud.hint.text = "Click a building to walk there.   WASD or right-drag to look around, mouse wheel to zoom."
+	var mm := Minimap.new()
+	mm.setup(city, cam, view)
+	hud.add_minimap(mm)
+	hud.hint.text = "Click a building to walk there.   WASD or right-drag to look around, mouse wheel to zoom.   F12 = screenshot."
 	hud.menu_pressed.connect(func(): pause.open())
 	dialogue = DialogueBox.new()
 	add_child(dialogue)
