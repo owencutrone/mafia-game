@@ -154,7 +154,7 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
-	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions"]:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 
@@ -495,12 +495,59 @@ func sleep() -> String:
 
 
 # ---------- street encounters ----------
+## District letter -> the street_people.json areas you meet people in.
+const STREET_AREAS := {"D": ["downtown", "station"], "H": ["docks", "street", "church"], "R": ["rough", "alley", "bar"], "S": ["suburbs", "park"],
+	"Y": ["brighton_row", "bar"], "X": ["market", "street"], "M": ["street", "bar"], "U": ["downtown", "bar"], "E": ["docks", "station"],
+	"J": ["street", "church"], "F": ["market", "park"], "B": ["rough"]}
+
 func start_encounter(district: String) -> void:
+	facts.erase("street")
+	# half the time it's one of the city's regulars (content/street_people.json) instead of a scenario
+	var areas: Array = STREET_AREAS.get(district, ["street"])
+	var regs: Array = content.get("street_people", {}).get("people", []).filter(func(p): return p.get("locations", []).any(func(l): return l in areas))
+	if not regs.is_empty() and randf() < 0.5:
+		facts.street = regs[randi() % regs.size()].id
+		return
 	var pool: Array = ENCOUNTERS.filter(func(e): return e[0] == "" or e[0] == district)
 	facts.enc = ENCOUNTERS.find(pool[randi() % pool.size()])
 
 
+## A city regular: a line for the time of day, or a reaction to your latest news. They remember you.
+func _talk_street(r: Dictionary) -> void:
+	var p: Dictionary = {}
+	for x in content.get("street_people", {}).get("people", []):
+		if x.id == facts.street:
+			p = x
+	r.name = "%s, %s" % [p.get("name", "Someone"), p.get("role", "")]
+	var h := hour()
+	var when := "night" if is_dark() else ("morning" if h < 11.0 else "day")
+	var ls: Array = p.get("lines", {}).get(when, [])
+	if ls.is_empty():
+		ls = p.get("lines", {}).get("day", ["..."])
+	r.text = str(ls[randi() % ls.size()])
+	# react to the last big thing that happened (deaths, wins), once
+	var ev: Array = Chatter._state(self).get("events", [])
+	if not ev.is_empty():
+		var last: Dictionary = ev[-1]
+		var line: String = p.get("events", {}).get(last.get("type", ""), "")
+		var seen: Array = facts.get("street_seen", [])
+		var tag := "%s:%s:%s" % [p.id, last.get("type", ""), last.get("who", "")]
+		if line != "" and not tag in seen:
+			r.text = line.replace("{name}", _short(str(last.get("who", "")))) if last.get("who", "") != "" and people.has(str(last.get("who", ""))) else line
+			seen.append(tag)
+			facts.street_seen = seen
+	var met: Array = facts.get("street_met", [])
+	if not p.get("id", "") in met:
+		met.append(p.get("id", ""))
+		facts.street_met = met
+		r.text = "(%s)\n\n%s" % [p.get("quirk", ""), r.text]
+	facts.erase("street")
+
+
 func _talk_stranger(r: Dictionary, c: String, _first: bool) -> void:
+	if facts.has("street"):
+		_talk_street(r)
+		return
 	var e: Array = ENCOUNTERS[int(facts.get("enc", 0))]
 	r.name = e[1]
 	if c == "":
