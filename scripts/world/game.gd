@@ -265,6 +265,9 @@ func _side_morning() -> String:
 
 
 func _side_reply(_id: String, key: String) -> void:
+	if key.begins_with("goal_") and facts.has("biz"):
+		Campaign.replied(facts.biz, self, key)
+		return
 	if not key.begins_with("side:"):
 		return
 	var mid := key.get_slice(":", 1)
@@ -1066,6 +1069,8 @@ func _start_outfit(stayed: bool) -> void:
 	news.emit("You're your own boss now, working out of %s." % hq)
 	remember("Started your own outfit, out of %s." % hq)
 	facts.biz = Business.start(stayed, money)
+	if not text_replied.is_connected(_side_reply):
+		text_replied.connect(_side_reply)
 	_set_job("Your own outfit", "Run your business from Your Apartment: buy stock, sell it on the street, pay the weekly bills. (Press B anywhere in the city.)", "home", "")
 
 

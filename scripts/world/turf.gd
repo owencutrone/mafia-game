@@ -258,6 +258,9 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	for line in RivalAI.week(b, game, rng):   # the other gangs' week (scripts/world/rival_ai.gd)
 		out.append(line)
 		_log(b, game, line)
+	for line in Campaign.week(b, game, rng):   # rank, objectives, weekly goal (scripts/world/campaign.gd)
+		out.append(line)
+		_log(b, game, line)
 	var end_line := Endgame.week(b, game)
 	if end_line != "":
 		out.append(end_line)

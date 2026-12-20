@@ -1,0 +1,223 @@
+class_name Campaign
+extends RefCounted
+## Part 2 campaign layer: rank ladder, long-term objectives, optional challenges, weekly goals.
+## Nothing here changes the economy; it only reads state and pays small cash bonuses.
+## State: biz.camp = {rank, done:[ids], cool_weeks, last_cash, week_gain, goal:{...}, goal_offer:{...}, goals_done, goals_missed}.
+## Called weekly from Turf.week (before Endgame). Weekly goals arrive as phone texts you can accept or pass.
+
+const RANKS := [
+	{"id": "associate", "name": "Associate", "need": {}},
+	{"id": "soldier", "name": "Soldier", "need": {"crew": 2, "cash": 3000}},
+	{"id": "capo", "name": "Capo", "need": {"crew": 3, "turf": 1, "props": 1}},
+	{"id": "underboss", "name": "Underboss", "need": {"crew": 4, "turf": 3, "cash": 20000}},
+	{"id": "boss", "name": "Boss", "need": {"turf": 4, "props": 2, "place": 3}},
+	{"id": "city_boss", "name": "Boss of the City", "need": {"turf": 5, "cash": 50000, "place": 1}},
+]
+const NEED_NAMES := {"crew": "crew", "cash": "cash", "turf": "districts", "props": "properties", "place": "standing (top N)"}
+
+## Long-term objectives. "path" ties an objective to one of the five endings.
+const OBJECTIVES := [
+	{"id": "corner", "title": "First Corner", "desc": "Hold 1 district.", "need": {"turf": 1}, "reward": 500},
+	{"id": "four_walls", "title": "Four Walls", "desc": "Own a property.", "need": {"props": 1}, "reward": 300},
+	{"id": "full_table", "title": "A Full Table", "desc": "Have 5 crew alive.", "need": {"crew": 5}, "reward": 600},
+	{"id": "handshake", "title": "Handshakes", "desc": "Make a deal with a rival gang.", "need": {"deals": 1}, "reward": 400},
+	{"id": "fat_wallet", "title": "Fat Wallet", "desc": "Hold $25,000 in cash.", "need": {"cash": 25000}, "reward": 1000},
+	{"id": "on_top", "title": "On Top", "desc": "Rank first among families for 4 weeks running.", "need": {"top_weeks": 4}, "reward": 0, "path": "top_family"},
+	{"id": "six_corners", "title": "Six Corners", "desc": "Control 6 districts.", "need": {"turf": 6}, "reward": 0, "path": "kingpin"},
+	{"id": "nest_egg", "title": "Nest Egg", "desc": "Have $100,000 and no open case.", "need": {"cash": 100000, "clean": 1}, "reward": 0, "path": "retire"},
+	{"id": "runaway", "title": "Runaway Fund", "desc": "Survive two raids and keep $40,000.", "need": {"raids": 2, "cash": 40000}, "reward": 0, "path": "escape"},
+]
+## Optional challenges (not needed for any ending). Checked as streaks or one-week results.
+const CHALLENGES := [
+	{"id": "ghost", "title": "Ghost Month", "desc": "Keep heat under 25 for 4 weeks running.", "need": {"cool_weeks": 4}, "reward": 1500},
+	{"id": "big_week", "title": "Big Week", "desc": "Gain $3,000 in cash in a single week.", "need": {"week_gain": 3000}, "reward": 800},
+	{"id": "iron_hand", "title": "Iron Hand", "desc": "Hold 3 districts with no open case.", "need": {"turf": 3, "clean": 1}, "reward": 1200},
+]
+## Weekly goals. contact = who texts you. kind: gain (cash up N), cool (heat under N at week end),
+## turf (hold N+ districts), crew (N+ crew), calm (no raid this week). risk is the word shown.
+const GOALS := [
+	{"contact": "tony", "kind": "gain", "n": 1500, "risk": "Medium", "reward": 400,
+		"ask": "Numbers, kid. Put $1,500 more in the till by next Sunday. How you do it is up to you.",
+		"win": "That's real money. The envelope's yours.", "lose": "Nothing? Next week then. Count better."},
+	{"contact": "tony", "kind": "gain", "n": 4000, "risk": "High", "reward": 1500,
+		"ask": "Big ask. $4,000 up this week. Hit the fence, run the contracts, whatever. The bigger the number, the louder the street.",
+		"win": "Four grand. Now I'm nervous about you. Good nervous.", "lose": "Too big a swing. No shame. Some shame."},
+	{"contact": "sal", "kind": "turf", "n": 2, "risk": "Medium", "reward": 600,
+		"ask": "I want to hear you hold 2 districts by Sunday. Buy a quiet corner or push in. Your call, but pick the cheap blood.",
+		"win": "Two corners. Your mother would be proud. Mine would've asked about the cannoli.", "lose": "Still two short? Patience is also a weapon."},
+	{"contact": "sal", "kind": "turf", "n": 4, "risk": "High", "reward": 2000,
+		"ask": "Four districts by Sunday. Don't make me sound like a prophet and then miss.",
+		"win": "Four. Say it out loud, it sounds like a country.", "lose": "Four was a lot. Try again when you've got the guys."},
+	{"contact": "frankie", "kind": "crew", "n": 3, "risk": "Low", "reward": 300,
+		"ask": "Nephew, I know a guy who knows a guy. Get 3 on your crew by Sunday. Then we do a hearse ride. Don't ask.",
+		"win": "THREE! I told everybody. Even the hearse is proud.", "lose": "Short a man? I volunteer. I'm very good at standing."},
+	{"contact": "frankie", "kind": "crew", "n": 5, "risk": "Medium", "reward": 900,
+		"ask": "Five guys at your table. A real crew. I'll bring the folding chairs.",
+		"win": "Five! That's a poker game and a funeral at the same time.", "lose": "Four's a good start. Five's a table. Hire carefully."},
+	{"contact": "joey", "kind": "cool", "n": 30, "risk": "Low", "reward": 500,
+		"ask": "Phone one says keep the heat under 30 by Sunday. Phone two says the same. We never agree, so it must be right.",
+		"win": "Cool as a freezer. I told both phones.", "lose": "Too hot. Go easy, or pay someone to lose a file."},
+	{"contact": "joey", "kind": "calm", "n": 0, "risk": "Medium", "reward": 700,
+		"ask": "No raids this week. Not a one. I've got a bad feeling and a second phone that agrees.",
+		"win": "Quiet week. Suspiciously quiet. Enjoy it.", "lose": "They raided. I'd say I told you, but I told the wrong phone."},
+	{"contact": "angie", "kind": "gain", "n": 2500, "risk": "Medium", "reward": 700,
+		"ask": "Hey. Make 2,500 this week and I'll let you drive my car. That is not a joke. Hug incoming either way.",
+		"win": "You did it! Brace yourself. (Hug.)", "lose": "Aww. Hug anyway?"},
+]
+
+
+# ---------- state ----------
+static func state(b: Dictionary) -> Dictionary:
+	if not b.has("camp"):
+		b.camp = {"rank": 0, "done": [], "cool_weeks": 0, "last_cash": -1, "week_gain": 0, "goal": {}, "goal_offer": {},
+			"goals_done": 0, "goals_missed": 0, "base": {}}
+	return b.camp
+
+## Everything the rules read, in one place.
+static func metrics(b: Dictionary, game: Node) -> Dictionary:
+	var c := state(b)
+	var place := 99
+	var st := RivalAI.standings(b, game)
+	for i in st.size():
+		if st[i][0] == "you":
+			place = i + 1
+	return {"crew": game.crew.alive_ids().size() if game.crew != null else 0, "cash": game.money,
+		"turf": Turf.yours(b).size(), "props": Property.owned(game).size(),
+		"deals": Turf.state(b).deals.size(), "top_weeks": int(b.get("top_weeks", 0)),
+		"raids": int(HeatCase.case(b).raids), "clean": 1 if HeatCase.stage(b) == 0 else 0,
+		"place": place, "heat": float(b.heat), "cool_weeks": int(c.cool_weeks), "week_gain": int(c.week_gain)}
+
+static func met(need: Dictionary, m: Dictionary) -> bool:
+	for k in need:
+		if k == "place":
+			if int(m.place) > int(need.place):
+				return false
+		elif int(m.get(k, 0)) < int(need[k]):
+			return false
+	return true
+
+## Short "have/need" text for one requirement list, e.g. ["crew 2/3", ...] (done ones marked).
+static func progress_lines(need: Dictionary, m: Dictionary) -> Array:
+	var out := []
+	for k in need:
+		var nm: String = NEED_NAMES.get(k, k.replace("_", " "))
+		if k == "place":
+			out.append("%s: #%d of top %d" % [nm, int(m.place), int(need.place)])
+		elif k == "clean":
+			out.append("no open case: %s" % ("yes" if int(m.clean) == 1 else "not yet"))
+		else:
+			out.append("%s: %d / %d" % [nm, mini(int(m.get(k, 0)), int(need[k])), int(need[k])])
+	return out
+
+static func rank_index(b: Dictionary) -> int:
+	return int(state(b).rank)
+
+static func rank_name(b: Dictionary) -> String:
+	return RANKS[rank_index(b)].name
+
+## The next rank's requirements, or {} at the top.
+static func next_rank(b: Dictionary) -> Dictionary:
+	var i := rank_index(b) + 1
+	return RANKS[i] if i < RANKS.size() else {}
+
+
+# ---------- weekly ----------
+## Returns lines for the weekly report. rng picks next week's goal.
+static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Array:
+	var out := []
+	var c := state(b)
+	var cash: int = game.money
+	c.week_gain = 0 if int(c.last_cash) < 0 else cash - int(c.last_cash)
+	c.last_cash = cash
+	c.cool_weeks = int(c.cool_weeks) + 1 if float(b.heat) < 25.0 else 0
+	var m := metrics(b, game)
+	# resolve this week's goal
+	var g: Dictionary = c.goal
+	if not g.is_empty():
+		var gd: Dictionary = GOALS[int(g.idx)]
+		if _goal_met(gd, g, m, b):
+			game._cash(int(gd.reward), "Bonus from %s" % game.person_name(gd.contact))
+			c.goals_done = int(c.goals_done) + 1
+			game.send_text(gd.contact, gd.win + " (+$%d)" % int(gd.reward))
+			out.append("Goal met: %s paid $%d." % [game.person_name(gd.contact), int(gd.reward)])
+		else:
+			c.goals_missed = int(c.goals_missed) + 1
+			game.send_text(gd.contact, gd.lose)
+			out.append("Goal missed for %s. No penalty." % game.person_name(gd.contact))
+		c.goal = {}
+	# objectives and challenges
+	for list in [OBJECTIVES, CHALLENGES]:
+		for o in list:
+			if o.id in c.done or not met(o.need, m):
+				continue
+			c.done.append(o.id)
+			var tag := "Challenge" if list == CHALLENGES else "Objective"
+			if int(o.reward) > 0:
+				game._cash(int(o.reward), "%s: %s" % [tag, o.title])
+			game.remember("%s done: %s." % [tag, o.title])
+			out.append("%s done: %s%s." % [tag, o.title, " (+$%d)" % int(o.reward) if int(o.reward) > 0 else ""])
+	# promotion (one step a week)
+	var ni := rank_index(b) + 1
+	if ni < RANKS.size() and met(RANKS[ni].need, metrics(b, game)):
+		c.rank = ni
+		game.remember("Promoted to %s." % RANKS[ni].name)
+		game.send_text("sal", "I hear they call you %s now. Don't let it go to your head. Let it go to your wallet." % RANKS[ni].name)
+		out.append("PROMOTED: %s." % RANKS[ni].name)
+	# next goal offer (picked by rank so asks fit the player)
+	_offer(b, game, rng)
+	return out
+
+static func _goal_met(gd: Dictionary, g: Dictionary, m: Dictionary, b: Dictionary) -> bool:
+	match gd.kind:
+		"gain": return int(m.cash) - int(g.base_cash) >= int(gd.n)
+		"cool": return float(m.heat) < float(gd.n)
+		"turf": return int(m.turf) >= int(gd.n)
+		"crew": return int(m.crew) >= int(gd.n)
+		"calm": return int(m.raids) == int(g.base_raids)
+	return false
+
+## Offer a goal that is not already satisfied and not far above the player's current level.
+static func _offer(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> void:
+	var c := state(b)
+	var m := metrics(b, game)
+	var pool := []
+	for i in GOALS.size():
+		var cand: Dictionary = GOALS[i]
+		var skip := false
+		if cand.kind in ["turf", "crew"]:
+			skip = int(m[cand.kind]) >= int(cand.n) or int(m[cand.kind]) + 2 < int(cand.n)
+		elif cand.kind == "cool":
+			skip = float(m.heat) < float(cand.n) - 10.0
+		var who: Dictionary = game.people.get(cand.contact, {})
+		if skip or not who.get("alive", true):
+			continue
+		pool.append(i)
+	if pool.is_empty():
+		c.goal_offer = {}
+		return
+	var idx: int = pool[rng.randi() % pool.size()]
+	c.goal_offer = {"idx": idx}
+	var gd: Dictionary = GOALS[idx]
+	game.send_text(gd.contact, "%s (Risk: %s, bonus $%d.)" % [gd.ask, gd.risk, int(gd.reward)], [
+		{"key": "goal_yes", "label": "I'm in.", "reply": "Good. Sunday I check."},
+		{"key": "goal_no", "label": "Not this week.", "reply": "Fine. The offer walks when I do."}])
+
+## Phone reply hook: Game.text_replied(id, key).
+static func replied(b: Dictionary, game: Node, key: String) -> void:
+	var c := state(b)
+	if key == "goal_yes" and not c.goal_offer.is_empty():
+		var m := metrics(b, game)
+		c.goal = {"idx": int(c.goal_offer.idx), "base_cash": int(m.cash), "base_raids": int(m.raids)}
+		c.goal_offer = {}
+	elif key == "goal_no":
+		c.goal_offer = {}
+
+## One-line text for the active or offered goal, for the dashboard.
+static func goal_line(b: Dictionary, game: Node) -> String:
+	var c := state(b)
+	if not c.goal.is_empty():
+		var gd: Dictionary = GOALS[int(c.goal.idx)]
+		return "%s wants: %s (%s risk, +$%d)" % [game.person_name(gd.contact), gd.ask.split(".")[0] + ".", gd.risk, int(gd.reward)]
+	if not c.goal_offer.is_empty():
+		return "Open offer from %s. Answer the text on your phone." % game.person_name(GOALS[int(c.goal_offer.idx)].contact)
+	return "No goal this week. Next one comes Sunday."
