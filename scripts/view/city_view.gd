@@ -96,6 +96,7 @@ func _draw() -> void:
 	_lights.clear()
 	var vr: Rect2 = get_canvas_transform().affine_inverse() * get_viewport_rect()
 	_vr = vr.grow(160.0) # everything off screen is skipped: the city is big now
+	_detail = get_canvas_transform().get_scale().x > 0.45 # zoomed far out: skip tiny ground details nobody can see
 	_draw_ground()
 	var zoom: float = get_canvas_transform().get_scale().x
 	_life.draw_props(self, vr)
@@ -165,6 +166,9 @@ func _height(b: Dictionary) -> float:
 	return 6.0 + b.floors * 4.0
 
 
+var _detail := true
+const WEAR := {"R": 0.14, "E": 0.09, "B": 0.10, "Y": 0.05}
+
 func _draw_ground() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size_px()), Pal.GROUND)
 	for by in City.BH:
@@ -184,11 +188,13 @@ func _draw_ground() -> void:
 			match t:
 				City.ROAD:
 					draw_rect(r, Pal.ROAD)
-					_speckle(r, x, y, Pal.ROAD.lightened(0.08), 3)
 					if city.is_highway(x, y):
 						draw_rect(r, Color(0, 0, 0, 0.14))
+					if not _detail:
+						continue
+					_speckle(r, x, y, Pal.ROAD.lightened(0.08), 3)
 					var wk: String = city.district_key(Vector2i(x / City.BLOCK, y / City.BLOCK))
-					CityWeather.road_wear(self, r, x, y, {"R": 0.14, "E": 0.09, "B": 0.10, "Y": 0.05}.get(wk, 0.025) as float)
+					CityWeather.road_wear(self, r, x, y, WEAR.get(wk, 0.025) as float)
 					if rain > 0.02:
 						CityWeather.puddles(self, r, x, y, rain)
 				City.WATER:
@@ -199,18 +205,19 @@ func _draw_ground() -> void:
 						_draw_boat(r.position + Vector2(TS / 2, TS / 2 + wob * 0.3), (x + y) % 2 == 0)
 				City.PIER:
 					draw_rect(r, Pal.PIER)
-					for i in 4:
+					for i in (4 if _detail else 0):
 						draw_line(r.position + Vector2(0, 12 * i), r.position + Vector2(TS, 12 * i), Pal.side(Pal.PIER), 1)
 				City.PARK:
 					draw_rect(r, Pal.GRASS)
-					_speckle(r, x, y, Pal.GRASS.lightened(0.12), 6)
-					_speckle(r, y, x, Pal.GRASS.darkened(0.15), 4)
+					if _detail:
+						_speckle(r, x, y, Pal.GRASS.lightened(0.12), 6)
+						_speckle(r, y, x, Pal.GRASS.darkened(0.15), 4)
 				City.DIRT:
 					draw_rect(r, Color("8a6a45"))
 				City.FIELD:
 					var fc := Color("a8984f") if (x / 3 + y / 4) % 2 == 0 else Color("8f9a48")
 					draw_rect(r, fc)
-					for i in 3:
+					for i in (3 if _detail else 0):
 						draw_line(r.position + Vector2(0, 8 + 16 * i), r.position + Vector2(TS, 8 + 16 * i), fc.darkened(0.12), 2)
 	# sidewalks around every block, then the street paint
 	for by in City.BH:

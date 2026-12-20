@@ -7,8 +7,13 @@ cd /d "%REPO%"
 echo Getting the latest version...
 git pull --ff-only origin main
 if errorlevel 1 (
-  echo.
-  echo Could not update. Starting the version you already have.
+  rem Godot can rewrite its own settings and import files on this PC; drop those and try once more.
+  git checkout -- project.godot "*.import" 2>nul
+  git pull --ff-only origin main
+  if errorlevel 1 (
+    echo.
+    echo Could not update. Starting the version you already have.
+  )
 )
 
 rem Find Godot: GODOT env var, PATH, then common folders.
