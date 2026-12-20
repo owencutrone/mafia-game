@@ -100,7 +100,7 @@ func _build() -> void:
 		col.add_child(Retro.label(GUIDE[gs][0], 17, Retro.HOT))
 	var tabs := HBoxContainer.new()
 	col.add_child(tabs)
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["report", "Weekly report"], ["hire", "Hire"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"]]:
 		var tid: String = t[0]
 		_btn(tabs, ("> " if tab == tid else "") + t[1], func(): tab = tid; msg = "", 180)
 	match tab:
@@ -134,7 +134,8 @@ func _build() -> void:
 					var ss: String = s
 					_btn(row, "%s $%d" % [Business.SUPPLIERS[s].name, Business.buy_cost(g, s)], func(): msg = Business.buy(b, Game, gg, ss, rng), 200, _tip("supply", "buy_" + ss))
 				var g2: String = g
-				_btn(row, "Hijack", func(): msg = BizOptions.steal(b, Game, g2, _man(), rng), 110, _tip("supply", "steal"))
+				if BizOptions.STEAL_DANGER.has(g2):
+					_btn(row, "Hijack", func(): msg = BizOptions.steal(b, Game, g2, _man(), rng), 110, _tip("supply", "steal"))
 				_btn(row, "Credit", func(): msg = BizOptions.credit(b, Game, g2), 110, _tip("supply", "credit"))
 			col.add_child(Retro.label("%d boxes a lot. Lenny is cheap, but his batches go bad more often. Old Marco costs more and almost never lets you down." % Business.BUY_LOT, 14, Retro.DIM))
 		"home":
@@ -176,6 +177,31 @@ func _build() -> void:
 			col.add_child(Retro.label("Bills are due every 7 days (%d days to go): rent, crew wages, the sergeant's envelope (grows with heat), loan interest." % (7 - int(b.week_day)), 15, Retro.DIM))
 			for l in b.ledger:
 				col.add_child(Retro.label("  Last week: %s  $%d" % [l[0], int(l[1])], 14, Retro.DIM))
+		"make":
+			var ls: Array = Production.lines(b)
+			for i in ls.size():
+				var l: Dictionary = ls[i]
+				var pd: Dictionary = Production.PRODUCTS[l.product]
+				var who := ", ".join(l.workers.map(func(w): return Game._short(w))) if not l.workers.is_empty() else "nobody (it barely moves)"
+				col.add_child(Retro.label("%s: %s, %d%%  ·  Working: %s  ·  Care %d%%" % [pd.name, pd.stages[int(l.stage)], roundi(float(l.progress) * 100.0), who, roundi(float(l.care) * 100.0)], 16))
+				var row := HBoxContainer.new()
+				col.add_child(row)
+				var li: int = i
+				var free := ""
+				if Game.crew != null:
+					for id in Game.crew.alive_ids():
+						if not id in Production.busy(b):
+							free = id
+							break
+				_btn(row, "Put %s on it" % (Game._short(free) if free != "" else "someone"), func(): msg = Production.assign(b, Game, li, free), 220)
+				_btn(row, "Take one off", func(): msg = Production.unassign(b, li), 160)
+				_btn(row, "Lend a hand (1 hour)", func(): msg = Production.tend(b, Game, li), 220)
+				_btn(row, "Harvest", func(): msg = Production.harvest(b, Game, li, rng), 130)
+			for pk in Production.PRODUCTS:
+				var pp: String = pk
+				var pd2: Dictionary = Production.PRODUCTS[pk]
+				_btn(col, "Set up a %s: $%d (needs a %s)" % [pd2.name.to_lower(), int(pd2.cost), Business.STORAGE[int(pd2.min_storage)].name.to_lower()], func(): msg = Production.setup(b, Game, pp), 700)
+			col.add_child(Retro.label("Workers make it grow. Their skill and your care decide the quality. Low quality can turn into a bad batch.", 14, Retro.DIM))
 		"hire":
 			col.add_child(Retro.label("This week's faces at the garage. You get a report, not the truth. Ask up to %d questions each: answers sharpen the report." % Hiring.MAX_ASKS, 15, Retro.DIM))
 			for cid in Hiring.pool(Game):

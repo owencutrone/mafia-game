@@ -1,0 +1,465 @@
+{
+ "_note": "Part 2 random events. Each option may change cash (cost, negative = pay) and has a result line. Builder applies small rep/heat effects.",
+ "events": [
+  {
+   "id": "rat",
+   "title": "A rat in the stock",
+   "text": "A rat the size of a cat is eating your stock. The crew refuses to chase it.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Hire an exterminator",
+     "cost": -80,
+     "result": "Rat gone. Stock saved."
+    },
+    {
+     "text": "Let the cat handle it",
+     "cost": 0,
+     "result": "Cat wins. Stock is chewed."
+    },
+    {
+     "text": "Name the rat",
+     "cost": 0,
+     "result": "The rat becomes a mascot. Crew morale up."
+    }
+   ]
+  },
+  {
+   "id": "inspection",
+   "title": "Surprise inspection",
+   "text": "A health inspector shows up with a clipboard. The place smells like bleach and fear.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Bribe him",
+     "cost": -120,
+     "result": "He leaves, whistling."
+    },
+    {
+     "text": "Be honest",
+     "cost": 0,
+     "result": "He finds a lot. A fine."
+    },
+    {
+     "text": "Offer a sandwich",
+     "cost": -5,
+     "result": "He eats. He forgets."
+    }
+   ]
+  },
+  {
+   "id": "rival_gift",
+   "title": "A rival's gift",
+   "text": "A box arrives from a rival. It's wrapped in ribbon. It ticks.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Open it",
+     "cost": 0,
+     "result": "A cake. And a note: 'Truce?'"
+    },
+    {
+     "text": "Return it",
+     "cost": 0,
+     "result": "The rival is insulted."
+    },
+    {
+     "text": "Call the crew",
+     "cost": 0,
+     "result": "False alarm. Cake for everyone."
+    }
+   ]
+  },
+  {
+   "id": "stolen_truck",
+   "title": "Stolen truck",
+   "text": "Your truck is gone. The keys are on the desk.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Report it",
+     "cost": 0,
+     "result": "The cops laugh."
+    },
+    {
+     "text": "Hunt it down",
+     "cost": -50,
+     "result": "You find it. It has a new paint job."
+    },
+    {
+     "text": "Let it go",
+     "cost": -200,
+     "result": "Truck gone. Insurance? Not covered."
+    }
+   ]
+  },
+  {
+   "id": "windfall",
+   "title": "Lucky windfall",
+   "text": "A stranger drops a briefcase of cash. 'Thanks for the other night,' he says. You don't remember.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Keep it",
+     "cost": 300,
+     "result": "Heat up slightly."
+    },
+    {
+     "text": "Ask who",
+     "cost": 0,
+     "result": "He vanishes."
+    },
+    {
+     "text": "Donate to church",
+     "cost": 0,
+     "result": "Reputation up."
+    }
+   ]
+  },
+  {
+   "id": "snitch",
+   "title": "A snitch in the crew",
+   "text": "Someone is talking to the cops. The stock counts don't match.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Investigate",
+     "cost": -30,
+     "result": "You find the culprit."
+    },
+    {
+     "text": "Ignore",
+     "cost": 0,
+     "result": "Heat up."
+    },
+    {
+     "text": "Shuffle the crew",
+     "cost": -60,
+     "result": "Problem reduced."
+    }
+   ]
+  },
+  {
+   "id": "power_cut",
+   "title": "Power cut",
+   "text": "The lights go out. The freezer starts to smell.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Pay for a generator",
+     "cost": -100,
+     "result": "Food saved."
+    },
+    {
+     "text": "Move stock",
+     "cost": -40,
+     "result": "Half saved."
+    },
+    {
+     "text": "Light candles",
+     "cost": 0,
+     "result": "Romantic. Wasteful."
+    }
+   ]
+  },
+  {
+   "id": "cousin_job",
+   "title": "A cousin needs a job",
+   "text": "A cousin you've never met asks for a job. He has a mustache and a plan.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Hire him",
+     "cost": -40,
+     "result": "He's terrible. He's loyal."
+    },
+    {
+     "text": "Refuse",
+     "cost": 0,
+     "result": "He sulks."
+    },
+    {
+     "text": "Give him a small task",
+     "cost": 0,
+     "result": "He does okay."
+    }
+   ]
+  },
+  {
+   "id": "bad_batch_tip",
+   "title": "A tip on a bad batch",
+   "text": "A friend warns: the last batch is cut. Customers will notice.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Recall it",
+     "cost": -150,
+     "result": "Rep saved."
+    },
+    {
+     "text": "Sell anyway",
+     "cost": 200,
+     "result": "Rep drops."
+    },
+    {
+     "text": "Mix with good stock",
+     "cost": -30,
+     "result": "Risky. Mostly fine."
+    }
+   ]
+  },
+  {
+   "id": "festival_demand",
+   "title": "Festival demand",
+   "text": "A festival opens next door. Everyone wants everything.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Open a stall",
+     "cost": -60,
+     "result": "Sales spike."
+    },
+    {
+     "text": "Raise prices",
+     "cost": 0,
+     "result": "Sales spike, rep dips."
+    },
+    {
+     "text": "Ignore it",
+     "cost": 0,
+     "result": "Missed chance."
+    }
+   ]
+  },
+  {
+   "id": "parrot",
+   "title": "The parrot",
+   "text": "A parrot you didn't order repeats your boss's name. Loudly.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Silence it",
+     "cost": 0,
+     "result": "Parrot sulks."
+    },
+    {
+     "text": "Sell it",
+     "cost": 120,
+     "result": "Buyer happy."
+    },
+    {
+     "text": "Keep it",
+     "cost": 0,
+     "result": "It tells the cops. Loudly."
+    }
+   ]
+  },
+  {
+   "id": "rival_undercut",
+   "title": "Rival undercut",
+   "text": "A rival undercuts you by ten percent. Customers notice.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Match the price",
+     "cost": -80,
+     "result": "Margin down."
+    },
+    {
+     "text": "Hold your price",
+     "cost": 0,
+     "result": "Sales dip."
+    },
+    {
+     "text": "Visit the rival",
+     "cost": 0,
+     "result": "A tense chat."
+    }
+   ]
+  },
+  {
+   "id": "fire_alarm",
+   "title": "Fire alarm",
+   "text": "The alarm goes off at 3 a.m. There is no fire. There is a raccoon.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Chase it",
+     "cost": 0,
+     "result": "You lose."
+    },
+    {
+     "text": "Call the fire dept",
+     "cost": -20,
+     "result": "They laugh."
+    },
+    {
+     "text": "Hire a raccoon trapper",
+     "cost": -40,
+     "result": "Raccoon relocated."
+    }
+   ]
+  },
+  {
+   "id": "lost_dealer",
+   "title": "Lost dealer",
+   "text": "One of your dealers didn't come back. No one knows why.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Search",
+     "cost": -30,
+     "result": "He's at his mother's."
+    },
+    {
+     "text": "Replace him",
+     "cost": -60,
+     "result": "New hire, new risk."
+    },
+    {
+     "text": "Wait",
+     "cost": 0,
+     "result": "He returns. Embarrassed."
+    }
+   ]
+  },
+  {
+   "id": "tax_audit",
+   "title": "Tax audit",
+   "text": "A woman with a briefcase wants to see your books.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Show them",
+     "cost": 0,
+     "result": "They find mistakes."
+    },
+    {
+     "text": "Bribe",
+     "cost": -200,
+     "result": "She leaves."
+    },
+    {
+     "text": "Call Donna-style fixer",
+     "cost": -100,
+     "result": "Fixed. You owe a favor."
+    }
+   ]
+  },
+  {
+   "id": "flat_tire",
+   "title": "Flat tire",
+   "text": "The van's tire blows on a big run.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Fix it",
+     "cost": -30,
+     "result": "Late. Fine."
+    },
+    {
+     "text": "Push on",
+     "cost": 0,
+     "result": "Van breaks. Worse."
+    },
+    {
+     "text": "Call a cousin",
+     "cost": 0,
+     "result": "He's on the way. Eventually."
+    }
+   ]
+  },
+  {
+   "id": "wedding_cash",
+   "title": "Wedding cash",
+   "text": "A cousin's wedding. The envelope is thick. You're expected to give.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Give generously",
+     "cost": -100,
+     "result": "Family loyal."
+    },
+    {
+     "text": "Give little",
+     "cost": -20,
+     "result": "Whispers."
+    },
+    {
+     "text": "Skip",
+     "cost": 0,
+     "result": "Grudge."
+    }
+   ]
+  },
+  {
+   "id": "pawn_surprise",
+   "title": "Pawn shop surprise",
+   "text": "A pawnbroker offers you a box he swears is 'worth more than it looks'.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Buy it",
+     "cost": -80,
+     "result": "It's a clock. A lovely clock."
+    },
+    {
+     "text": "Decline",
+     "cost": 0,
+     "result": "He sells it to a rival."
+    },
+    {
+     "text": "Haggle",
+     "cost": -40,
+     "result": "You get a better clock."
+    }
+   ]
+  },
+  {
+   "id": "neighbor_complaint",
+   "title": "Neighbor complaint",
+   "text": "Mrs. Delgado complains about the trucks. And the smell. And the noise. And you.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Bring flowers",
+     "cost": -15,
+     "result": "She forgives you."
+    },
+    {
+     "text": "Ignore",
+     "cost": 0,
+     "result": "She calls the cops."
+    },
+    {
+     "text": "Hire her as lookout",
+     "cost": -30,
+     "result": "She's terrifyingly good."
+    }
+   ]
+  },
+  {
+   "id": "lucky_find",
+   "title": "Lucky find",
+   "text": "A crew member finds an old safe in the warehouse. It's not locked.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Open it",
+     "cost": 120,
+     "result": "Cash and a clock."
+    },
+    {
+     "text": "Report it",
+     "cost": 0,
+     "result": "Heat up."
+    },
+    {
+     "text": "Sell it",
+     "cost": 60,
+     "result": "Okay money."
+    }
+   ]
+  }
+ ]
+}
