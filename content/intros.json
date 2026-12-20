@@ -1,25 +1,25 @@
 {
  "romano": {
-  "setting": "Little Harbor. You wash dishes at Nonna Lucia's restaurant. You have no car.",
-  "dramatic_irony": "Nonna Lucia is Sal Romano's mother. She believes her son is a wealthy businessman. She does not know the sauce cans hold cocaine. The player does not know either at first.",
+  "setting": "Little Harbor. You grew up washing dishes in the family restaurant, Nonna Lucia's. You have no car.",
+  "dramatic_irony": "Nonna Lucia is Sal Santoro's mother. She believes her son is a wealthy businessman. She does not know the sauce cans hold cocaine. The player does not know either at first.",
   "beats": [
    {
     "speaker": "Narrator",
-    "text": "Friday night, third stack of plates. Your hands have been pruney since Tuesday."
+    "text": "Friday night in Nonna Lucia's kitchen. Third stack of plates. Nobody ever asked you to wash them. You started at twelve on a milk crate and never stopped. That's how it works in this family."
    },
    {
     "speaker": "Nonna Lucia",
-    "text": "Dishes boy. Come here. You eat? My son Salvatore, he owns half the harbor, a very important businessman, and still he forgets to eat.",
+    "text": "Rocco, my dishes boy, come. Sit. Eat first. You have been at that sink since you were this tall and still you forget to eat. Like your father. My son Salvatore, a very important businessman, and still he forgets.",
     "choices": [
      {
-      "text": "Humble: just doing my job",
+      "text": "Warm: I like it here, Nonna",
       "trust": 3,
-      "reply": "Humble. My late husband was humble. Then he was late."
+      "reply": "Of course you do. It is warm and there is soup."
      },
      {
-      "text": "Joke: any chance of a raise?",
-      "trust": 0,
-      "reply": "A raise! Ha! Maybe. Maybe there's a way you make a little extra."
+      "text": "Joke: somebody has to do the dishes",
+      "trust": 2,
+      "reply": "Somebody! Always somebody. Today somebody eats first."
      }
     ]
    },

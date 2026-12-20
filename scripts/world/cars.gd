@@ -5,6 +5,7 @@ extends RefCounted
 ## (Game.facts.garage) holds them and Game.vehicle is the one you drive.
 
 const CARS := {
+	"clunker": {"name": "Used clunker", "price": 250, "speed": 1.3, "trunk": 4, "heat": 0.0, "color": "7a8a6a", "pitch": "Runs. Mostly. The salesman will not say more."},
 	"beater": {"name": "Rusty beater", "price": 0, "speed": 1.0, "trunk": 5, "heat": 0.0, "color": "8a6e4a", "pitch": "Came with the trailer. Doors open from the inside only."},
 	"hatch": {"name": "'71 Hatchback", "price": 700, "speed": 1.6, "trunk": 6, "heat": 0.0, "color": "c9a86a", "pitch": "Nobody looks twice at it. That's the point."},
 	"sedan": {"name": "Family sedan", "price": 1800, "speed": 2.2, "trunk": 10, "heat": 0.2, "color": "1e1e24", "pitch": "Big trunk, soft seats, looks like a dentist drives it."},
@@ -12,6 +13,8 @@ const CARS := {
 	"muscle": {"name": "Muscle car", "price": 5500, "speed": 3.0, "trunk": 4, "heat": 1.5, "color": "b0303a", "pitch": "Loud, red and fast. Every cop in town knows it by sound."},
 	"limo": {"name": "Black Cadillac", "price": 12000, "speed": 2.4, "trunk": 12, "heat": 1.0, "color": "15151c", "pitch": "When you pull up in this, people stand up."},
 }
+const LENT := ["pizza_car", "delivery_van", "produce_truck"]
+const DELIVERY_FEE := 40 # buying from the phone: the car is driven to your door
 const TUNE_PRICE := 300 # the mechanic: +15% speed, once per car
 
 
@@ -64,3 +67,25 @@ static func tune(game: Node) -> String:
 ## Flashy cars draw police attention each day you own and drive them.
 static func daily_heat(game: Node) -> float:
 	return float(CARS.get(game.vehicle, {}).get("heat", 0.0))
+
+
+## Chapter one ends: whoever lent you a car wants it back. Returns the news line, or "".
+static func take_back(game: Node) -> String:
+	if not game.vehicle in LENT:
+		return ""
+	var who: String = {"pizza_car": "Nonna Lucia", "delivery_van": "Manager Han", "produce_truck": "Mateo"}.get(game.vehicle, "The boss")
+	game.vehicle = ""
+	game.remember("%s took the borrowed car back. Time to buy my own." % who)
+	return "%s wants the car back. \"You're a made guy now, buy your own.\" Try Sunset Motors, or the Cars app on your phone." % who
+
+
+## Buy from the phone: no test drive, $40 delivery.
+static func buy_remote(game: Node, id: String) -> String:
+	var c: Dictionary = CARS[id]
+	if id in garage(game):
+		game.vehicle = id
+		return "You take the %s out of the garage." % str(c.name).to_lower()
+	if game.money < int(c.price) + DELIVERY_FEE:
+		return "The %s is $%d plus $%d delivery." % [str(c.name).to_lower(), int(c.price), DELIVERY_FEE]
+	game._cash(-DELIVERY_FEE, "Car delivery")
+	return buy(game, id)

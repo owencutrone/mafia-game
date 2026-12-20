@@ -10,7 +10,7 @@ var info := {}
 var hover := ""
 var _centers := {}
 var _t := 0.0
-var _font: Font = load("res://assets/fonts/Exo2.ttf")
+var _font: Font = load("res://assets/fonts/Inter.ttf")
 var _ui: CanvasLayer
 var _tip: PanelContainer
 var _tip_box: VBoxContainer

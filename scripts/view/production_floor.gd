@@ -33,14 +33,15 @@ var van_t := -1.0        # >=0 while the van is away
 var t := 0.0
 var breakin := false # a break-in in the last two days
 var raided := false  # a raid in the last three days
+var burned := false  # rival arson: stays until you repair (biz.burned)
 var _last_growth := 0.0
 var _rng := RandomNumberGenerator.new()
 var _fx: Array = []      # {pos, vel, life, col}
 
 
 ## Turn Production lines into one floor state: first line's product, its progress, everyone's workers, mean care.
-static func from_biz(b: Dictionary) -> Dictionary:
-	var ls: Array = b.get("lines", [])
+static func from_biz(b: Dictionary, site := "") -> Dictionary:
+	var ls: Array = b.get("lines", []).filter(func(l): return str(l.get("site", "")) == site)
 	if ls.is_empty():
 		return {}
 	var ids: Array = []
@@ -96,6 +97,7 @@ func set_state(state: Dictionary, hires: Dictionary) -> void:
 func set_events(evs: Array, today: int) -> void:
 	breakin = false
 	raided = false
+	burned = Game.facts.get("biz", {}).has("burned")
 	for e in evs:
 		var age: int = today - int(e.get("day", -99))
 		if e.get("type", "") == "break_in" and age <= 2:
@@ -384,6 +386,16 @@ func _draw_aftermath(ci: CanvasItem) -> void:
 		ci.draw_rect(Rect2(cr + Vector2(48, 30), Vector2(4, 8)), Color("5a5a62"))
 		for i in 5:
 			ci.draw_rect(Rect2(cr + Vector2(-20 + i * 9, 40 + (i % 2) * 4), Vector2(5, 2)), Color("a8774a"))
+	if burned:
+		# scorched floor, charred crates and a few flames
+		for i in 14:
+			var o := cr + Vector2(-90 + (i * 37) % 200, -30 + (i * 23) % 120)
+			ci.draw_rect(Rect2(o, Vector2(26 + i % 3 * 8, 14 + i % 4 * 6)), Color(0.05, 0.04, 0.04, 0.55))
+		for i in 6:
+			var f := cr + Vector2(-60 + i * 38, 20 + (i % 3) * 18)
+			var h := 10.0 + 6.0 * sin(t * 9.0 + i)
+			ci.draw_rect(Rect2(f + Vector2(0, -h), Vector2(8, h)), Color("e76f51"))
+			ci.draw_rect(Rect2(f + Vector2(2, -h * 0.6), Vector2(4, h * 0.6)), Color("ffd24a"))
 	if raided:
 		var ex := Vector2(cfg.get("tape_from", Vector2i(2, 1))) * TS
 		var ey := Vector2(cfg.get("tape_to", Vector2i(18, 7))) * TS

@@ -13,6 +13,8 @@ const BACK_MAX := 2000
 const BACK_ROOM_REL := 20          # owner's liking you need for the back room
 const BACK_ROOM_RESPECT := 80      # or this much street respect
 const BAN_DAYS := 7
+const CHEAT_ROULETTE := 0.55         # past-posting turns this share of losing spins into wins (paid at most 2:1)
+const CHEAT_SLOTS := 0.10            # the magnet trick: this share of losing spins pay Cherry x6
 const LAUNDER_FEE := 0.15          # Lou's books: safe, 15%
 const CHIP_FEE := 0.05             # chip washing: cheap, small amounts, raises suspicion
 const CHIP_MAX := 500
@@ -70,7 +72,7 @@ static func _cheat(game: Node, amount: float, rng: RandomNumberGenerator, bet: i
 		st.banned_until = game.day + BAN_DAYS
 		st.suspicion = 0.0
 		st.rel = maxi(-100, int(st.rel) - 30)
-		var fine := mini(game.money, bet * 2)
+		var fine := mini(game.money, bet)
 		if fine > 0:
 			game._cash(-fine, "Casino: caught cheating")
 		game.day += 1
@@ -91,9 +93,7 @@ static func roulette(game: Node, bet: int, kind: String, pick: int, rng: RandomN
 	if why != "":
 		return why
 	var n := rng.randi_range(0, 36)
-	if cheat and rng.randf() < 0.25:   # past-posting: slide your chip onto the winner after the ball drops
-		kind = "number"
-		pick = n
+	var flipped := false
 	var won := 0
 	match kind:
 		"red": won = bet if n in RED else -bet
@@ -106,11 +106,16 @@ static func roulette(game: Node, bet: int, kind: String, pick: int, rng: RandomN
 			var dz := int(kind.right(1))
 			won = bet * 2 if n >= 1 + (dz - 1) * 12 and n <= dz * 12 else -bet
 		"number": won = bet * 35 if n == pick else -bet
+	if cheat and won < 0 and rng.randf() < CHEAT_ROULETTE:   # past-posting: slide your chip onto the winner after the ball drops
+		won = bet if kind in ["red", "black", "odd", "even", "low", "high"] else bet * 2   # paid 2:1 at most, so a number bet can't be farmed
+		flipped = true
 	_settle(game, won, "roulette")
 	var msg := "The ball lands on %d %s. %s" % [n, "green" if n == 0 else ("red" if n in RED else "black"),
 		"You win $%d." % won if won > 0 else "You lose $%d." % -won]
+	if flipped:
+		msg += " (Your chip slid over after the ball dropped.)"
 	if cheat:
-		var caught := _cheat(game, 20.0, rng, bet)
+		var caught := _cheat(game, 10.0, rng, bet)
 		if caught != "":
 			return msg + "\n" + caught
 	return msg
@@ -143,12 +148,12 @@ static func slots(game: Node, bet: int, rng: RandomNumberGenerator, cheat := fal
 	if why != "":
 		return why
 	var s := spin(bet, rng)
-	if cheat and s.win == 0 and rng.randf() < 0.3:
-		s = {"reels": ["Bell", "Bell", "Bell"], "win": bet * 10}
+	if cheat and s.win == 0 and rng.randf() < CHEAT_SLOTS:
+		s = {"reels": ["Cherry", "Cherry", "Cherry"], "win": bet * 6}
 	_settle(game, s.win - bet, "slots")
 	var msg := "%s | %s | %s. %s" % [s.reels[0], s.reels[1], s.reels[2], "Pays $%d!" % s.win if s.win > 0 else "Nothing."]
 	if cheat:
-		var caught := _cheat(game, 15.0, rng, bet)
+		var caught := _cheat(game, 10.0, rng, bet)
 		if caught != "":
 			return msg + "\n" + caught
 	return msg

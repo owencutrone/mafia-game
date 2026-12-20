@@ -1,5 +1,5 @@
 class_name CasinoPanel
-extends PanelContainer
+extends Slab
 ## The Golden Horseshoe screen. Rules in scripts/world/casino.gd. Add as a child of a CanvasLayer
 ## and call open() when the player walks in (or clicks the casino on the map).
 
@@ -12,7 +12,6 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	rng.randomize()
-	add_theme_stylebox_override("panel", Retro.box())
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 
@@ -49,7 +48,7 @@ func _build() -> void:
 	add_child(col)
 	var back := tab == "back"
 	bet = mini(bet, Casino.limit(Game, back))
-	col.add_child(Retro.label("The Golden Horseshoe  ·  Cash $%d" % Game.money, 26, Retro.EDGE, true))
+	col.add_child(Retro.header("The Golden Horseshoe", Game.money, "Lou's place. House always wins, mostly."))
 	var tabs := _row(col)
 	_btn(tabs, ("> " if tab == "floor" else "") + "Main floor", func(): tab = "floor", 180)
 	_btn(tabs, ("> " if back else "") + "Back room", func(): tab = "back", 180, "High stakes, up to $%d. Lou has to like you." % Casino.BACK_MAX)
@@ -64,10 +63,14 @@ func _build() -> void:
 		_btn(col, "Wash $500 through the chips yourself (5% lost)", func(): msg = Casino.launder_chips(Game, 500, rng), 520, "Cheap, but the floor boss gets suspicious.")
 	else:
 		var br := _row(col)
-		br.add_child(Retro.label("Bet $%d (limit $%d)  " % [bet, Casino.limit(Game, back)], 16))
+		br.add_child(Retro.row_label("BET", 24, 50, Retro.EDGE, true))
+		var bm := Retro.money(bet, 22)
+		bm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		br.add_child(bm)
+		br.add_child(Retro.row_label("  limit $%s  " % Retro.fmt(Casino.limit(Game, back)), 14, 110, Retro.DIM))
 		for v in ([5, 25, 100, 200] if not back else [250, 500, 1000, 2000]):
 			var vv: int = v
-			_btn(br, "$%d" % vv, func(): bet = vv, 90)
+			_btn(br, ("> " if bet == vv else "") + "$%d" % vv, func(): bet = vv, 90)
 		_btn(br, ("[x] " if cheat else "[ ] ") + "Cheat", func(): cheat = not cheat, 130, "Better odds. The eye in the sky is watching.")
 		var h: Dictionary = Casino.hand(Game)
 		var bj := _row(col)
@@ -77,14 +80,14 @@ func _build() -> void:
 			_btn(bj, "Hit", func(): msg = Casino.bj_hit(Game, rng), 120)
 			_btn(bj, "Stand", func(): msg = Casino.bj_stand(Game, rng), 120)
 		var ro := _row(col)
-		ro.add_child(Retro.label("Roulette:", 15))
+		ro.add_child(Retro.row_label("ROULETTE", 24, 110, Retro.EDGE, true))
 		for k in [["red", "Red"], ["black", "Black"], ["odd", "Odd"], ["even", "Even"], ["dozen1", "1-12"], ["number", "On 17"]]:
 			var kk: String = k[0]
 			_btn(ro, k[1], func(): msg = Casino.roulette(Game, bet, kk, 17, rng, back, cheat), 100, "1:1, dozens 2:1, a single number 35:1. Cheat = past-posting.")
 		if not back:
 			_btn(col, "Pull the slot machine", func(): msg = Casino.slots(Game, mini(bet, 25), rng, cheat), 300, "Up to $25 a pull. Ace-Ace-Ace pays 250x. Cheat = magnet.")
 	if msg != "":
-		col.add_child(Retro.label(msg, 16, Retro.EDGE))
+		col.add_child(Retro.banner(msg, Retro.EDGE))
 	var close := Retro.button("Leave the casino", 240)
 	close.pressed.connect(func():
 		if not Poker.t(Game).is_empty() and Poker.t(Game).street == "done":

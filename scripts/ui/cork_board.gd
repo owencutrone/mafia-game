@@ -63,9 +63,11 @@ func _ready() -> void:
 	_board.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_board.draw.connect(_draw_strings)
 	bg.add_child(_board)
-	var bar := PanelContainer.new()
-	bar.add_theme_stylebox_override("panel", Retro.box(Retro.BG, Retro.EDGE, 0, 8))
+	var bar := Slab.new(Retro.INK, Retro.CREAM, 14, 6, 4.0)
 	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	bar.offset_left = 10
+	bar.offset_right = -10
+	bar.offset_top = 8
 	add_child(bar)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
@@ -106,9 +108,8 @@ func _open_ledger() -> void:
 
 
 func _tab(label: String, id: String) -> void:
-	var b := Retro.button(label, 0)
+	var b := Retro.button(("> " if id == gang_id else "") + label, 0)
 	b.add_theme_font_size_override("font_size", 15)
-	b.disabled = (id == gang_id)
 	b.pressed.connect(func():
 		gang_id = id
 		_rebuild())
@@ -130,9 +131,8 @@ func _rebuild() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var t := tiers(gang_id)
 	var title: String = Game.FACTIONS[gang_id].name if gang_id != "" else "Contacts and civilians"
-	var tl := Retro.label(title, 30, INK, true)
-	tl.position = Vector2(30, 64)
-	tl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var tl := Retro.plate(title.to_upper(), Retro.HOT, Retro.CREAM, 34, 4)
+	tl.position = Vector2(24, 64)
 	_board.add_child(tl)
 	var y0 := 110.0
 	var gap := (vp.y - y0 - CARD.y - 20) / 2.0
@@ -154,9 +154,8 @@ func _rebuild() -> void:
 	if gang_id == "":
 		_contact_grid(rest, vp)
 	if gang_id == Game.gang:
-		var me := Retro.label("You: %s" % Game.rank(), 18, INK, true)
-		me.position = Vector2(30, vp.y - 40)
-		me.autowrap_mode = TextServer.AUTOWRAP_OFF
+		var me := Retro.plate("YOU: %s" % str(Game.rank()).to_upper(), Retro.INK, Retro.EDGE, 22, 3)
+		me.position = Vector2(24, vp.y - 56)
 		_board.add_child(me)
 	_board.queue_redraw()
 
@@ -190,12 +189,12 @@ func _pin(id: String, center: Vector2, slot_label: String) -> void:
 		face.custom_minimum_size = Vector2(0, 110)
 		col.add_child(face)
 		var d: Dictionary = Game.PEOPLE[id]
-		col.add_child(Retro.label(d.name, 14, INK, true))
+		col.add_child(Retro.label(str(d.name).to_upper(), 20, INK, true))
 		var st: Dictionary = Game.people[id]
 		var line: String = "DECEASED" if not st.alive else (_title(id, d) if st.met else "Not met yet")
-		col.add_child(Retro.label(str(line), 12, Retro.HOT if not st.alive else INK.lightened(0.3)))
+		col.add_child(Retro.label(str(line), 13, Retro.HOT if not st.alive else INK.lightened(0.2)))
 		if st.met:
-			col.add_child(Retro.label(Game.feeling(st.rel) if st.alive else "", 12, INK.lightened(0.2)))
+			col.add_child(Retro.label(Game.feeling(st.rel) if st.alive else "", 13, INK.lightened(0.1)))
 			card.tooltip_text = d.role
 	else:
 		var q := Retro.label("?", 70, INK.lightened(0.5), true)
@@ -205,10 +204,10 @@ func _pin(id: String, center: Vector2, slot_label: String) -> void:
 	var pin := ColorRect.new()
 	pin.color = STRING
 	pin.size = Vector2(12, 12)
-	pin.position = Vector2(CARD.x / 2 - 6, -4)
-	card.add_child(pin)
+	pin.position = card.position + Vector2(CARD.x / 2 - 6, -4)
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	_board.add_child(card)
+	_board.add_child(pin) # a sibling: a PanelContainer would stretch it over the whole card
 
 
 func _draw_strings() -> void:

@@ -15,7 +15,11 @@ const UPGRADES := {
 	"safe": {"name": "A floor safe", "cost": 700, "tip": "A raid can't touch your cash."},
 }
 const STAGES := [[0, "Quiet"], [20, "Nosing around"], [45, "Wiretap"], [70, "Raid warning"], [100, "Raid"]]
-const PAYOFF := [0, 300, 800, 2000]
+const PAYOFF := [0, 250, 500, 900]
+const CASE_HEAT_DIV := 18.0     # case points per day = heat / this (+ per line): heat 55 and 3 lines is about 4 a day
+const CASE_PER_LINE := 0.4
+const RAID_CASH_SHARE := 0.25   # of your cash, without a safe
+const RAID_CASH_MAX := 2500
 const COMPARTMENT_BOXES := 20
 
 
@@ -60,7 +64,7 @@ static func add(b: Dictionary, amount: float) -> void:
 ## Called from BizOptions.end_day. Returns a line for the morning, or "".
 static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
 	var c := case(b)
-	var gain := float(b.heat) / 12.0 + float(b.get("lines", []).size()) * 0.6
+	var gain := float(b.heat) / CASE_HEAT_DIV + float(b.get("lines", []).size()) * CASE_PER_LINE
 	if has(b, "lookout"):
 		gain *= 0.75
 	if int(c.low_until) >= game.day:
@@ -82,7 +86,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		game._cash(-int(UPGRADES.lookout.weekly), "Lookout's pay")
 	return out
 
-## The raid: stock not in hidden compartments is seized, and 30% of cash unless you have a safe.
+## The raid: stock not in hidden compartments is seized, and a quarter of your cash (max $2500) unless you have a safe.
 static func raid(b: Dictionary, game: Node) -> String:
 	var c := case(b)
 	var keep := COMPARTMENT_BOXES if has(b, "compartments") else 0
@@ -100,7 +104,7 @@ static func raid(b: Dictionary, game: Node) -> String:
 	b.lots = kept
 	var took := 0
 	if not has(b, "safe"):
-		took = roundi(game.money * 0.3)
+		took = mini(RAID_CASH_MAX, roundi(game.money * RAID_CASH_SHARE))
 		if took > 0:
 			game._cash(-took, "Seized in the raid")
 	b.heat = 10.0
@@ -161,8 +165,10 @@ static func frame(b: Dictionary, game: Node, gang: String, id: String, rng: Rand
 
 ## Lay low for 3 days: the case cools 4 points a day instead of growing.
 static func lay_low(b: Dictionary, game: Node) -> String:
+	if laying_low(b, game):
+		return "You're already keeping your head down."
 	case(b).low_until = game.day + 3
-	return "You keep your head down for three days. The case goes cold, slowly."
+	return "You keep your head down for three days: no street sales, no runners, no contracts. The case goes cold."
 
 static func laying_low(b: Dictionary, game: Node) -> bool:
 	return int(case(b).get("low_until", -1)) >= game.day

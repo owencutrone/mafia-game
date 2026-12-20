@@ -15,6 +15,7 @@ var player_pos := Vector2.ZERO
 var player_dir := Vector2.RIGHT # the car faces where it drives
 var van_pos := Vector2.INF # your delivery van out on a run (city.gd moves it)
 var van_dir := Vector2.RIGHT
+var rival_vans: Array = []   # [{gang, district, kind, color}] set by city.gd from RivalWar.map_vans
 var show_player := true
 var street_people := {} # id -> tile
 var label_alpha := 1.0 # district names fade in when zoomed out
@@ -24,10 +25,20 @@ var _centers := {}
 var _nbrs := {}
 var _t := 0.0
 var _outside: Node2D
+const FLAG_PLACES := {"cityhall": Color("e9c46a"), "stadium": Color("c0392b"), "church": Color("f4ead5"), "docks": Color("2a9d8f"), "railyard": Color("e76f51")}
+var rain := 0.0 # 0..1, from Weather (set each frame in _process)
+var fog := 0.0
+var parade_on := false
+var market_on := false
+var crews := false
+var sites_on: Array = [] # which construction sites have a crew in this week
+var _sites: Array = [] # [{rect: Rect2}] buildings that get scaffolding on their days
 var _vr := Rect2(-1e6, -1e6, 2e6, 2e6)
 var _cars: Array = [] # {pos, dir, color, lane_axis}
 var _life := CityLife.new()
-var _font: Font = load("res://assets/fonts/Cinzel.ttf")
+var _traffic := CityTraffic.new()
+var _gawk_t := 0.0
+var _font: Font = load("res://assets/fonts/BebasNeue.ttf")
 
 
 func set_city(c: City) -> void:
@@ -37,13 +48,16 @@ func set_city(c: City) -> void:
 	rng.seed = 7
 	_cars.clear()
 	var segs := _road_segments()
-	for i in 34:
+	for i in 48:
 		var sg: Dictionary = segs[rng.randi() % segs.size()]
 		var dir := 1.0 if rng.randf() < 0.5 else -1.0
 		var along := rng.randf_range(maxf(sg.lo, 0.0), minf(sg.hi, (City.W if sg.h else City.H) * TS))
-		_cars.append({"h": sg.h, "line": sg.line, "at": along, "dir": dir, "lo": sg.lo, "hi": sg.hi, "speed": rng.randf_range(40, 95) * (1.6 if sg.hwy else 1.0),
-			"color": Color(CityLife.CAR_COLORS[rng.randi() % CityLife.CAR_COLORS.size()]), "kind": CityLife.KINDS[rng.randi() % CityLife.KINDS.size()]})
+		var kind: String = CityLife.KINDS[rng.randi() % CityLife.KINDS.size()]
+		_cars.append({"h": sg.h, "line": sg.line, "at": along, "dir": dir, "lo": sg.lo, "hi": sg.hi, "speed": rng.randf_range(40, 95) * (1.6 if sg.hwy else 1.0) * (0.7 if kind in ["delivery", "limo"] else 1.0),
+			"color": CityLife.paint(kind, rng.randi()), "kind": kind})
 	_life.setup(c)
+	_traffic.setup(segs)
+	_pick_sites()
 	_build_outside()
 	queue_redraw()
 
@@ -64,7 +78,22 @@ func _process(delta: float) -> void:
 	_t += delta
 	night = Clock.night(Game.hour()) # mood follows the clock (scripts/world/clock.gd)
 	_life.update(delta)
+	var dy: int = Game.day
+	var hr := Game.hour()
+	rain = Weather.rain(dy, hr)
+	fog = Weather.fog(dy, hr)
+	parade_on = Weather.parade(dy, hr)
+	market_on = Weather.market(dy, hr)
+	crews = Weather.crew_working(dy, hr)
+	var stars_n := CityTraffic.stars(wanted_heat())
+	_traffic.update(delta, player_pos, stars_n, _vr)
+	_gawk_t -= delta
+	if _gawk_t <= 0.0:
+		_gawk_t = 1.0
+		_life.gawk(_traffic.focus_points(), 140.0)   # walkers stop to watch crashes and arrests
 	for car in _cars:
+		if _traffic.blocks(car.h, car.line, car.at, car.dir):
+			continue   # stuck behind a fender bender, an arrest, a tow truck
 		car.at += car.dir * car.speed * delta
 		if car.at > car.hi:
 			car.at = car.hi
@@ -81,11 +110,13 @@ func _draw() -> void:
 	_lights.clear()
 	var vr: Rect2 = get_canvas_transform().affine_inverse() * get_viewport_rect()
 	_vr = vr.grow(160.0) # everything off screen is skipped: the city is big now
+	_detail = get_canvas_transform().get_scale().x > 0.45 # zoomed far out: skip tiny ground details nobody can see
 	_draw_ground()
 	var zoom: float = get_canvas_transform().get_scale().x
 	_life.draw_props(self, vr)
 	_life.draw_parked(self, vr, night)
 	_draw_cars()
+	CityAnim.boats(self, _vr, _t, City.W * TS, City.BH * City.BLOCK)
 	_draw_skyline_extras()
 	var sorted := city.buildings
 	for b in sorted: # all shadows first, so no shadow lands on a neighbour's roof
@@ -98,6 +129,14 @@ func _draw() -> void:
 	for b in sorted:
 		if _brect(b).grow(60.0).intersects(_vr):
 			_draw_building(b)
+	for i in _sites.size():
+		if Weather.site_active(Game.day, i) and _sites[i].rect.grow(160.0).intersects(_vr):
+			CityWeather.construction(self, _sites[i].rect, _t, crews, i)
+	_draw_life_details()
+	if market_on:
+		CityWeather.market(self, vr, _t)
+	if parade_on:
+		CityWeather.parade(self, vr, _t)
 	for id in street_people:
 		var d: Dictionary = Game.PEOPLE[id]
 		if Game.people.has(id) and not Game.people[id].alive:
@@ -105,6 +144,7 @@ func _draw() -> void:
 		CityLife.person(self, tile_center(street_people[id]) + Vector2(0, 12), PixelPerson.look_for(id), 0, 0.0, false, 0.5)
 	_life.draw_peds(self, vr, zoom)
 	_draw_van()
+	_draw_rival_vans()
 	if show_player:
 		_draw_player()
 	_draw_night()
@@ -143,6 +183,9 @@ func _height(b: Dictionary) -> float:
 	return 6.0 + b.floors * 4.0
 
 
+var _detail := true
+const WEAR := {"R": 0.14, "E": 0.09, "B": 0.10, "Y": 0.05}
+
 func _draw_ground() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size_px()), Pal.GROUND)
 	for by in City.BH:
@@ -162,9 +205,15 @@ func _draw_ground() -> void:
 			match t:
 				City.ROAD:
 					draw_rect(r, Pal.ROAD)
-					_speckle(r, x, y, Pal.ROAD.lightened(0.08), 3)
 					if city.is_highway(x, y):
 						draw_rect(r, Color(0, 0, 0, 0.14))
+					if not _detail:
+						continue
+					_speckle(r, x, y, Pal.ROAD.lightened(0.08), 3)
+					var wk: String = city.district_key(Vector2i(x / City.BLOCK, y / City.BLOCK))
+					CityWeather.road_wear(self, r, x, y, WEAR.get(wk, 0.025) as float)
+					if rain > 0.02:
+						CityWeather.puddles(self, r, x, y, rain)
 				City.WATER:
 					draw_rect(r, Pal.WATER)
 					var wob := sin(_t * 1.5 + x * 0.9 + y * 1.7) * 6.0
@@ -173,18 +222,19 @@ func _draw_ground() -> void:
 						_draw_boat(r.position + Vector2(TS / 2, TS / 2 + wob * 0.3), (x + y) % 2 == 0)
 				City.PIER:
 					draw_rect(r, Pal.PIER)
-					for i in 4:
+					for i in (4 if _detail else 0):
 						draw_line(r.position + Vector2(0, 12 * i), r.position + Vector2(TS, 12 * i), Pal.side(Pal.PIER), 1)
 				City.PARK:
 					draw_rect(r, Pal.GRASS)
-					_speckle(r, x, y, Pal.GRASS.lightened(0.12), 6)
-					_speckle(r, y, x, Pal.GRASS.darkened(0.15), 4)
+					if _detail:
+						_speckle(r, x, y, Pal.GRASS.lightened(0.12), 6)
+						_speckle(r, y, x, Pal.GRASS.darkened(0.15), 4)
 				City.DIRT:
 					draw_rect(r, Color("8a6a45"))
 				City.FIELD:
 					var fc := Color("a8984f") if (x / 3 + y / 4) % 2 == 0 else Color("8f9a48")
 					draw_rect(r, fc)
-					for i in 3:
+					for i in (3 if _detail else 0):
 						draw_line(r.position + Vector2(0, 8 + 16 * i), r.position + Vector2(TS, 8 + 16 * i), fc.darkened(0.12), 2)
 	# sidewalks around every block, then the street paint
 	for by in City.BH:
@@ -369,10 +419,21 @@ func _draw_sign(id: String) -> void:
 		draw_rect(r.grow(4 + absf(bob) * 0.5), Pal.LINE, false, 3.0)
 
 
+## Business heat (0-100) drives how many cops patrol and whether they chase.
+func wanted_heat() -> float:
+	var f: Dictionary = Game.facts
+	return float(f.biz.get("heat", 0.0)) if f.has("biz") else 0.0
+
+
 func _draw_cars() -> void:
+	_traffic.draw(self, _vr, _t, night, CityTraffic.stars(wanted_heat()), _lights)
 	for car in _cars:
+		if parade_on and car.h and car.line == CityWeather.PARADE_ROW: # the parade street is closed to traffic
+			continue
 		var lane: float = car.line * TS + TS / 2 + (8.0 if car.dir > 0 else -8.0)
 		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
+		if not _vr.has_point(p):
+			continue
 		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night)
 		if night > 0.3:
 			_lights.append({"p": front, "r": 34.0})
@@ -387,6 +448,31 @@ func _draw_van() -> void:
 	draw_rect(Rect2(Vector2(6, -8), Vector2(9, 16)), Color("3a3a42"))
 	draw_rect(Rect2(Vector2(-12, -3), Vector2(14, 6)), Color("e76f51")) # FLOWERS
 	draw_set_transform(Vector2.ZERO)
+
+
+## A rival gang's van circling its target district; burning ones leave smoke.
+func _draw_rival_vans() -> void:
+	var n := 0
+	for v in rival_vans:
+		if not _centers.has(v.district):
+			continue
+		var a: float = _t * 0.5 + n * 2.1
+		var c: Vector2 = _centers[v.district] * TS + Vector2(cos(a) * 3.0, sin(a) * 2.0) * TS
+		n += 1
+		if not _vr.grow(80.0).has_point(c):
+			continue
+		var dir := Vector2(-sin(a), cos(a))
+		draw_set_transform(c, dir.angle())
+		draw_rect(Rect2(Vector2(-16, -9) + Vector2(3, 4), Vector2(32, 18)), Pal.SHADOW)
+		draw_rect(Rect2(Vector2(-16, -9), Vector2(32, 18)), Color(v.color))
+		draw_rect(Rect2(Vector2(6, -8), Vector2(9, 16)), Color("1c1c20"))
+		draw_rect(Rect2(Vector2(-12, -2), Vector2(12, 4)), Color("1c1c20"))
+		draw_set_transform(Vector2.ZERO)
+		if v.kind == "arson" or v.kind == "muscle":
+			for i in 4:
+				var up: float = fmod(_t * 18.0 + i * 11.0, 44.0)
+				draw_circle(c + Vector2(sin(_t + i) * 6.0, -up - 8.0), 5.0 + up * 0.12, Color(0.2, 0.2, 0.22, 0.5 - up / 100.0))
+		draw_string(_font, c + Vector2(-26, -20), str(v.gang).capitalize(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.95, 0.85, 0.9))
 
 
 func _draw_player() -> void:
@@ -466,7 +552,12 @@ func _draw_boat(p: Vector2, horizontal: bool) -> void:
 
 ## Evening tint, then the warm lights on top so they glow: lamps, lit windows, shop fronts.
 func _draw_night() -> void:
+	if rain > 0.02:
+		for l in _lights:
+			if l.has("p") and l.r < 60.0 and _vr.has_point(l.p):
+				CityWeather.reflection(self, l.p, rain, maxf(night, 0.3))
 	if night <= 0.01:
+		_draw_weather_overlay()
 		return
 	var tc: Color = Clock.tint(Game.hour())
 	draw_rect(Rect2(Vector2(-OUT_PAD, -OUT_PAD), size_px() + Vector2(OUT_PAD, OUT_PAD) * 2), Color(tc.r, tc.g, tc.b, 0.6 * night))
@@ -476,6 +567,7 @@ func _draw_night() -> void:
 			draw_circle(l.p, l.r * 0.5, Color(1, 0.85, 0.45, 0.045 * night))
 		else:
 			draw_rect(l.rect, Color(1, 0.86, 0.5, 0.95 * night))
+	_draw_weather_overlay()
 
 
 ## Pixel-art circle: horizontal scanlines snapped to a 3px grid, so it reads as chunky pixels.
@@ -706,3 +798,61 @@ func _draw_skyline_extras() -> void:
 				_lights.append({"p": Vector2(hx - 22, y + 4), "r": 40.0})
 				_lights.append({"p": Vector2(hx + 22, y + 4), "r": 40.0})
 			y += seg
+
+
+func _draw_weather_overlay() -> void:
+	var zoom: float = get_canvas_transform().get_scale().x
+	if rain > 0.02:
+		CityWeather.rain(self, _vr, _t, zoom, rain)
+	if fog > 0.02:
+		CityWeather.fog(self, _vr, _t, fog)
+
+
+## Lot-sized buildings that get scaffolding and a crane on their construction days (six days in ten).
+func _pick_sites() -> void:
+	_sites.clear()
+	var n := 0
+	for b in city.buildings:
+		if b.place != "" or b.style in ["house", "trailer"] or b.floors < 2:
+			continue
+		n += 1
+		if n % 23 == 0:
+			_sites.append({"rect": _brect(b)})
+
+
+## Chimney smoke, steam from the street, flags, shop signs and birds (scripts/view/city_anim.gd).
+func _draw_life_details() -> void:
+	var n := 0
+	for b in city.buildings:
+		n += 1
+		var r := _brect(b)
+		if not r.grow(60.0).intersects(_vr):
+			continue
+		if b.place == "" and b.style == "house":
+			var lawn := Rect2(Vector2(b.rect.position) * TS + Vector2(4, 4), Vector2(b.rect.size) * TS - Vector2(8, 8))
+			var hr := Rect2(lawn.position + Vector2(10, 8), lawn.size * Vector2(0.6, 0.5))
+			if n % 3 != 0:
+				CityAnim.smoke(self, hr.end - Vector2(14, hr.size.y - 4) + Vector2(3.5, 0), _t, n)
+		elif b.place == "" and b.style == "shop" and b.floors >= 2 and fmod(b.tint * 97.0, 1.0) < 0.45 and (night > 0.15 or fog > 0.1):
+			CityAnim.open_sign(self, r, _height(b), fmod(b.tint * 13.0, 1.0), _t, night, _lights)
+		elif b.place == "" and b.style in ["brick", "warehouse"] and n % 4 == 0:
+			CityAnim.smoke(self, r.position + Vector2(r.size.x * 0.75, r.size.y * 0.3), _t, n)
+	for pid in FLAG_PLACES:
+		var pl: Dictionary = city.places[pid]
+		var fr := _brect({"rect": pl.rect})
+		if fr.grow(60.0).intersects(_vr):
+			CityAnim.flag(self, fr.position + Vector2(10, 12), FLAG_PLACES[pid], _t)
+			if pid == "cityhall" or pid == "stadium":
+				CityAnim.flag(self, fr.position + Vector2(fr.size.x - 14, 12), Color("2a6fd6"), _t + 1.0)
+	for by in City.BH: # steam from the manholes in the older, busier districts
+		for bx in City.BW:
+			if (bx * 7 + by * 3) % 4 != 0:
+				continue
+			var k := city.district_key(Vector2i(bx, by))
+			if not k in ["D", "E", "R", "O", "C"]:
+				continue
+			var vp := Vector2(bx * City.BLOCK + 2.5, by * City.BLOCK + 0.5) * TS
+			if _vr.has_point(vp):
+				CityAnim.steam(self, vp, _t, bx * 11 + by)
+	if night < 0.4 and rain < 0.1:
+		CityAnim.birds(self, _vr, _t, City.W * TS)

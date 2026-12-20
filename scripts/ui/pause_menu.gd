@@ -8,6 +8,7 @@ var _card: PanelContainer
 var _col := VBoxContainer.new()
 var _settings: SettingsPanel
 var _desk: Desk
+var _phone: PhoneScreen
 var _status := MenuStyle.label("", 16, MenuStyle.GOLD)
 
 
@@ -72,6 +73,12 @@ func open() -> void:
 	visible = true
 	get_tree().paused = true
 	Audio.ui_open()
+	_dim.modulate.a = 0.0
+	_card.pivot_offset = _card.size / 2.0
+	_card.scale = Vector2(0.94, 0.94)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(_dim, "modulate:a", 1.0, 0.15)
+	tw.tween_property(_card, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func close() -> void:
@@ -85,7 +92,18 @@ func _save() -> void:
 	_status.text = "Game saved." if ok else "Could not save."
 
 
+func open_phone() -> void:
+	if _phone == null:
+		_phone = PhoneScreen.new()
+		get_parent().add_child(_phone)
+	_phone.open()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if PhoneScreen.is_key(event) and not visible and (_phone == null or not _phone.visible) and (_desk == null or not _desk.visible):
+		open_phone()
+		get_viewport().set_input_as_handled()
+		return
 	if Desk._is_tab(event) and not visible and (_desk == null or not _desk.visible):
 		open_desk()
 		get_viewport().set_input_as_handled()

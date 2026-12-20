@@ -19,6 +19,8 @@ var _tip: Label
 var phone: Phone
 var _bark_t := 12.0
 var territory: TerritoryOverlay
+var waypoints: WaypointLayer
+var _nb := {}
 
 
 func _ready() -> void:
@@ -42,8 +44,19 @@ func _ready() -> void:
 	add_child(cam)
 	hud = Hud.new()
 	add_child(hud)
-	hud.hint.text = "Click a building to walk there.   WASD or right-drag to look around, mouse wheel to zoom."
+	var mm := Minimap.new()
+	mm.setup(city, cam, view)
+	hud.add_minimap(mm)
+	waypoints = WaypointLayer.new()
+	view.add_child(waypoints)
+	waypoints.setup(city, view)
+	mm.waypoints = waypoints
+	mm.waypoint_requested.connect(func(t: Vector2i): _set_waypoint(t))
+	hud.objective = func(): return Waypoint.city_lines(city, _nbrs(), view.tile_at(view.player_pos))
+	hud.arrows.provider = _arrow_targets
+	hud.hint.text = "Click a building to walk there.   Ctrl-click or right-click the minimap: set a waypoint.   WASD or right-drag to look around, mouse wheel to zoom.   F12 = screenshot."
 	hud.menu_pressed.connect(func(): pause.open())
+	hud.phone_pressed.connect(func(): pause.open_phone())
 	dialogue = DialogueBox.new()
 	add_child(dialogue)
 	dialogue.closed.connect(_refresh)
@@ -70,6 +83,10 @@ func _ready() -> void:
 	add_child(phone)
 	Game.changed.connect(_refresh)
 	Game.changed.connect(_maybe_chapter_card)
+	Game.changed.connect(_maybe_mourn)
+	Game.changed.connect(_maybe_story)
+	_maybe_story.call_deferred()
+	_maybe_mourn.call_deferred()
 	_maybe_chapter_card.call_deferred()
 	_refresh()
 	Audio.play_music("city")
@@ -117,8 +134,8 @@ func _maybe_encounter() -> void:
 		_enc_cool = 40.0
 		path.clear()
 		arrive_action = ""
-		Game.start_encounter(key)
-		dialogue.open("stranger")
+		if Game.start_encounter(key):
+			dialogue.open("stranger")
 
 
 ## Overheard on the street: a line from content/barks.json for whoever owns this district.
@@ -135,6 +152,11 @@ func _street_bark() -> void:
 			hud.show_news(sign_line)
 			return
 	var line = lines[randi() % lines.size()]
+	var dk := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
+	var hello := Reputation.greeting(Game, dk) if randf() < 0.4 else ""
+	if hello != "":
+		hud.show_news("%s: %s" % [dist.name, hello])
+		return
 	hud.show_news("Overheard in %s: \"%s\"" % [dist.name, str(line)])
 
 
@@ -142,12 +164,48 @@ func save_game() -> bool:
 	return Game.save_game()
 
 
+func _nbrs() -> Dictionary:
+	if _nb.is_empty():
+		_nb = Territory.neighbors(city)
+	return _nb
+
+
+## Targets for the edge-of-screen arrows (world pixels).
+func _arrow_targets() -> Array:
+	var out: Array = []
+	var me: Vector2i = view.tile_at(view.player_pos)
+	for t in waypoints.targets:
+		var tile: Vector2 = t.marker if t.known else t.area
+		var d := Vector2(me).distance_to(tile)
+		out.append({"world": tile * 48.0, "color": t.color, "label": "%s  %s" % [t.name if t.known else "???", Waypoint.fmt_dist(d)]})
+	return out
+
+
+## Set (or, on the same spot, clear) your own waypoint.
+func _set_waypoint(t: Vector2i, nm := "") -> void:
+	var w := Waypoint.click_target(city, t)
+	if nm != "":
+		w.name = nm
+	var cur := Waypoint.custom()
+	if not cur.is_empty() and cur.tile == w.tile:
+		Waypoint.clear_custom()
+		hud.show_news("Waypoint cleared.")
+		return
+	Waypoint.set_custom(w.tile, w.name)
+	Audio.ui_open()
+	var from: Vector2i = view.tile_at(view.player_pos)
+	var tg: Array = Waypoint.targets(city, _nbrs()).filter(func(x): return x.kind == "wp")
+	hud.show_news("Waypoint set: %s  ·  %s" % [w.name, Waypoint.how_far(city, from, tg[0])])
+
+
 func _refresh() -> void:
+	if Game.facts.has("biz"):
+		FirstWeek.sync(Game.facts.biz, Game)
 	view.target_place = Game.job.get("place", "")
 
 
 func _busy() -> bool:
-	return Game.facts.has("wait_to") or biz.visible or dialogue.visible or pause.visible or phone.ringing
+	return _cutscene or get_tree().get_first_node_in_group("cutscene") != null or Game.facts.has("wait_to") or biz.visible or dialogue.visible or pause.visible or phone.ringing
 
 
 func _process(delta: float) -> void:
@@ -158,11 +216,17 @@ func _process(delta: float) -> void:
 		if amb == "E" and Vector2(ct).distance_to(Vector2(city.places.railyard.rect.get_center())) < 16.0:
 			amb = "RAIL" # trains, brakes and horns near the yard
 		Audio.set_district(amb) # ambience follows the camera
+	if Game.facts.has("taxi_to") and not _busy() and not get_tree().paused:
+		var to: String = Game.facts.taxi_to
+		Game.facts.erase("taxi_to")
+		if city.places.has(to):
+			_taxi(to)
 	_bark_t -= delta
 	if _bark_t <= 0.0 and not _busy():
 		_bark_t = randf_range(18.0, 30.0)
 		_street_bark()
 	_van_tick(delta)
+	_check_waypoint_reached()
 	_wasd_drive()
 	cam.set("follow_pos", view.player_pos)
 	if path.is_empty():
@@ -183,11 +247,21 @@ func _process(delta: float) -> void:
 
 
 
+func _check_waypoint_reached() -> void:
+	var w := Waypoint.custom()
+	if w.is_empty():
+		return
+	if Vector2(w.tile).distance_to(view.player_pos / 48.0) < 1.6 or Vector2(Waypoint.snap_road(city, w.tile)).distance_to(view.player_pos / 48.0) < 0.8:
+		Waypoint.clear_custom()
+		hud.show_news("You've reached your waypoint: %s." % w.name)
+
+
 ## Your delivery van drives from Your Apartment to the market district, then the run resolves.
 var _van_path: Array = []
 
 func _van_tick(delta: float) -> void:
 	var b: Dictionary = Game.facts.get("biz", {})
+	view.rival_vans = RivalWar.map_vans(b, Game)
 	if not b.has("van"):
 		view.van_pos = Vector2.INF
 		_van_path = []
@@ -229,7 +303,8 @@ func _vehicle_mult() -> float:
 		return 1.0
 	if Game.vehicle in LENT_CARS:
 		return 0.3
-	return Cars.speed(Game, Game.vehicle) # bought cars differ (scripts/world/cars.gd)
+	var bad: bool = Weather.rain(Game.day, Game.hour()) > 0.5 or Weather.fog(Game.day, Game.hour()) > 0.5
+	return Cars.speed(Game, Game.vehicle) * (0.85 if bad else 1.0) # bought cars differ (scripts/world/cars.gd); rain and fog slow you
 
 
 ## WASD drives one road tile at a time; it cancels a click route at the next tile.
@@ -260,6 +335,7 @@ func _wasd_drive() -> void:
 
 ## One title card the first time each chapter starts.
 var _card_busy := false
+var _cutscene := false # a ride or story scene is playing
 
 
 func _maybe_chapter_card() -> void:
@@ -268,6 +344,39 @@ func _maybe_chapter_card() -> void:
 	_card_busy = true
 	Game.facts["card_shown"] = Game.chapter()
 	await ChapterCard.play(self, Game.chapter())
+	await Rides.play_moment(Game, self, "chapter_open", str(Game.chapter()), "chapter_%d" % Game.chapter())
+	_card_busy = false
+
+
+## Rocco's story scenes (content/story_scenes.json): the next due one plays on the map when nothing else is going on.
+func _maybe_story() -> void:
+	if _card_busy or _busy() or Game.location != "" or not path.is_empty() or not Game.facts.get("mourn", []).is_empty():
+		return
+	var id := StoryScenes.next()
+	if id == "":
+		return
+	_card_busy = true
+	_cutscene = true
+	await StoryScenes.play(self, id)
+	_cutscene = false
+	_card_busy = false
+	_maybe_story.call_deferred() # the next one in the chain, if due
+
+
+## Someone died on a job: a quiet "in memory" scene the next time you're on the map and not mid-talk.
+func _maybe_mourn() -> void:
+	var list: Array = Game.facts.get("mourn", [])
+	if list.is_empty() or _card_busy or dialogue.visible or get_tree().get_first_node_in_group("cutscene") != null:
+		return
+	Game.facts.erase("mourn")
+	_card_busy = true
+	for id: String in list:
+		var d: Dictionary = Game.PEOPLE.get(id, {})
+		var fam: String = Game.FAMILY.get(id, "their family")
+		var shots: Array = [{"bg": "black"}, {"title": str(d.get("name", id)).to_upper(), "sub": "Day %d" % Game.day},
+			{"say": "", "text": "The job went wrong and %s didn't come home." % str(d.get("name", id)).split(" ")[0]},
+			{"say": "", "text": "Somebody has to tell %s. Your desk has the paper and the pen." % fam}]
+		await Cutscene.play(self, shots)
 	_card_busy = false
 
 
@@ -305,6 +414,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_menu.visible = false
 		var t: Vector2i = view.tile_at(view.get_global_mouse_position())
+		if event.ctrl_pressed:
+			if t.x >= 0 and t.y >= 0 and t.x < City.W and t.y < City.H - 2:
+				_set_waypoint(t)
+			return
 		for id in City.STREET_PEOPLE:
 			if City.STREET_PEOPLE[id] == t and Game.people[id].alive:
 				_go(t + Vector2i.UP if city.is_road(t + Vector2i.UP) else t + Vector2i.DOWN, "talk:" + id)
@@ -331,9 +444,18 @@ func _go(to: Vector2i, action: String) -> void:
 		var fare := 8 + path.size() / 3
 		if Game.money >= fare:
 			Game._cash(-fare, "Taxi")
-			Game.pass_time(path.size() * 0.01)
+			Audio.play_sfx("taxi_fare")
+			var hours := path.size() * 0.01
 			var last: Vector2i = path[-1]
 			path.clear()
+			var dname := "downtown"
+			var near := city.place_at(last)
+			if near != "":
+				dname = city.places[near].name
+			_cutscene = true
+			await Rides.play_ride(Game, self, "taxi", dname) # skippable; the clock moves either way
+			_cutscene = false
+			Game.pass_time(hours)
 			Game.player_tile = last
 			view.player_pos = view.tile_center(last)
 			Game.explore(city.district_key(Vector2i(clampi(last.x / City.BLOCK, 0, City.BW - 1), clampi(last.y / City.BLOCK, 0, City.BH - 1))))
@@ -358,31 +480,43 @@ func _ride(from_id: String, to_id: String) -> void:
 	var q: Dictionary = city.ride_cost(from_id, to_id)
 	var line: String = "bus" if city.places[to_id].station == "bus" or city.places[from_id].station == "bus" else "subway"
 	Game._cash(-int(q.fare), "Fare (%s)" % line)
+	Audio.play_sfx("bus_travel" if line == "bus" else "taxi_fare")
+	await _travel(to_id, float(q.hours), "transit", "You rode the %s to %s (%d min, $%d)." % [line, city.places[to_id].name, int(q.hours * 60), int(q.fare)])
+
+
+## Phone taxi (Services app): already paid, so just fade, move you, and show the line.
+func _taxi(to_id: String) -> void:
+	var d: float = Vector2(Game.player_tile).distance_to(Vector2(city.places[to_id].door))
+	var hours := 0.1 + d * 0.003
+	await _travel(to_id, hours, "taxi", "The cab drops you at %s (%d min)." % [city.places[to_id].name, int(hours * 60)])
+
+
+func _travel(to_id: String, hours: float, kind: String, news: String) -> void:
 	path.clear()
 	arrive_action = ""
+	_cutscene = true
+	await Rides.play_ride(Game, self, kind, city.places[to_id].name) # cab, lift or train: skippable, ends on black
 	var layer := CanvasLayer.new()
 	layer.layer = 60
 	add_child(layer)
 	var fade := ColorRect.new()
-	fade.color = Color(0, 0, 0, 0)
+	fade.color = Color(0, 0, 0, 1)
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fade.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.add_child(fade)
-	var tw := create_tween()
-	tw.tween_property(fade, "color:a", 1.0, 0.5)
-	await tw.finished
 	var door: Vector2i = city.places[to_id].door
-	Game.pass_time(float(q.hours))
+	Game.pass_time(hours)
 	Game.player_tile = door
 	view.player_pos = view.tile_center(door)
 	Game.explore(city.district_key(Vector2i(door.x / City.BLOCK, door.y / City.BLOCK)))
 	cam.position = view.player_pos
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.3).timeout
 	var tw2 := create_tween()
 	tw2.tween_property(fade, "color:a", 0.0, 0.5)
 	await tw2.finished
 	layer.queue_free()
-	hud.show_news("You rode the %s to %s (%d min, $%d)." % [line, city.places[to_id].name, int(q.hours * 60), int(q.fare)])
+	_cutscene = false
+	hud.show_news(news)
 
 
 func _open_place(pid: String) -> void:
@@ -398,11 +532,17 @@ func _open_place(pid: String) -> void:
 		var f: Dictionary = Game.FACTIONS[p.faction]
 		col.add_child(Retro.label("%s turf  ·  %s" % [f.name, Game.stance(Game.reps[p.faction])], 15, Color(f.color).lightened(0.2)))
 	var any := false
+	var wpb := Retro.button("Set waypoint here", 280)
+	wpb.pressed.connect(func():
+		_menu.visible = false
+		_set_waypoint(p.door, p.name))
+	col.add_child(wpb)
 	if p.interior != "":
 		any = true
 		var b := Retro.button("Go inside", 280)
 		b.pressed.connect(func():
 			Game.location = p.interior
+			Audio.door_open()
 			get_tree().change_scene_to_file(INTERIOR_SCENE))
 		col.add_child(b)
 	for id in p.people:
@@ -425,6 +565,7 @@ func _open_place(pid: String) -> void:
 		var room_id: String = er[1]
 		b.pressed.connect(func():
 			Game.location = room_id
+			Audio.door_open()
 			get_tree().change_scene_to_file(INTERIOR_SCENE))
 		col.add_child(b)
 	if p.station != "":
@@ -442,32 +583,23 @@ func _open_place(pid: String) -> void:
 				_menu.visible = false
 				_ride(pid, to_id))
 			col.add_child(rb)
-	if pid == "dealer":
-		any = true
-		for cid in Cars.CARS:
-			if cid == "beater":
-				continue
-			var c: Dictionary = Cars.CARS[cid]
-			var ccid: String = cid
-			var owned: bool = cid in Cars.garage(Game)
-			var cb := Retro.button(("Drive your " + c.name.to_lower()) if owned else "%s  $%d" % [c.name, int(c.price)], 280)
-			cb.tooltip_text = "%s\nSpeed %.1f  ·  Trunk %d  ·  Draws heat: %s" % [c.pitch, float(c.speed), int(c.trunk), ["none", "a little", "some", "a lot"][clampi(roundi(float(c.heat) * 2.0), 0, 3)]]
-			cb.pressed.connect(func():
-				_menu.visible = false
-				hud.show_news(Cars.buy(Game, ccid)))
-			col.add_child(cb)
-		var tb := Retro.button("Mechanic: tune-up ($%d)" % Cars.TUNE_PRICE, 280)
-		tb.pressed.connect(func():
-			_menu.visible = false
-			hud.show_news(Cars.tune(Game)))
-		col.add_child(tb)
 	if pid == "home" and Game.facts.has("hideout"):
 		any = true
 		var hb := Retro.button("Go inside the hideout", 280)
 		hb.pressed.connect(func():
 			Game.location = "hideout_" + (str(Business.storage(Game.facts.biz).id) if Game.facts.has("biz") else str(Game.facts.hideout))
+			Audio.door_open()
 			get_tree().change_scene_to_file(INTERIOR_SCENE))
 		col.add_child(hb)
+	if pid == "home" and Game.facts.has("biz"):
+		for sid in Sites.owned(Game.facts.biz):
+			var sidd: String = sid
+			var sb := Retro.button("Visit the " + Sites.SITES[sid].name.to_lower(), 280)
+			sb.pressed.connect(func():
+				Game.location = "site_" + sidd
+				Audio.door_open()
+				get_tree().change_scene_to_file(INTERIOR_SCENE))
+			col.add_child(sb)
 	if pid == "home" and not Hiring.roster(Game).is_empty():
 		col.add_child(Retro.label("Your people:\n" + "\n".join(Hiring.roster(Game)), 15, Retro.DIM))
 	if pid == "home" and Game.facts.has("biz"):

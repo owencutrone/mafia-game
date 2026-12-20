@@ -9,7 +9,10 @@ signal news(text: String) # something happened that the player should hear about
 signal text_received # a text was queued in pending_texts: the phone UI shows it
 signal text_replied(id: String, key: String) # the player picked a reply option
 
-const SAVE_PATH := "user://save.json"
+const SAVE_PATH := "user://save.json" ## slot 1; slots 2 and 3 are save_2.json, save_3.json
+const SLOTS := 3
+var save_slot := 1
+const META_PATH := "user://made_man_meta.json" ## outlives saves: which families you finished
 ## Rank ladder. Index 0-3 are earned with respect; 4 (right hand) and 5 (boss) are seats, not promotions.
 ## Names follow each gang's culture. Gangs not listed use "default".
 const RANK_NAMES := {
@@ -30,12 +33,18 @@ const RANK_OF := {
 	"rosa": 5, "walter": 5, "tal": 5,
 }
 
-## The 7 gangs. playable ones (Romano, Kim, Hernandez) appear at New Game; ready = intro is built.
+## DEV FLAG: false = one hero (Rocco Santoro) in the Santoro family; Kim and Hernandez are rival NPC gangs.
+## true brings back the family choice on the title screen and the Kim/Hernandez openings (code is kept, just gated).
+const MULTI_FAMILY := false
+## The one named hero: look is Looks.CAST["player"], voice is voices.json "player".
+const HERO := {"id": "player", "name": "Rocco Santoro", "short": "Rocco"}
+
+## The 7 gangs. playable ones (Santoro, Kim, Hernandez) appear at New Game; ready = intro is built.
 ## The rest live in the world as rivals and side characters (Ocampo is never playable).
-## rel = how this gang starts out feeling about a Romano recruit (rival -30, ally +20).
+## rel = how this gang starts out feeling about a Santoro recruit (rival -30, ally +20).
 const FACTIONS := {
-	"romano": {"name": "The Romano Family", "culture": "Italian", "leader": "Sal Romano", "boss": "sal", "color": "e76f51", "playable": true, "ready": true, "rel": 20,
-		"pitch": "You wash dishes at Nonna Lucia's in Little Harbor. One night she hands you a bakery box for Mr. Romano."},
+	"romano": {"name": "The Santoro Family", "culture": "Italian", "leader": "Sal Santoro", "boss": "sal", "color": "e76f51", "playable": true, "ready": true, "rel": 20,
+		"pitch": "You wash dishes at Nonna Lucia's in Little Harbor. One night she hands you a bakery box for Mr. Santoro."},
 	"hernandez": {"name": "The Hernandez Cartel", "culture": "Mexican", "leader": "Gabriel Hernandez", "boss": "gabriel", "color": "f4a261", "playable": true, "ready": true, "rel": -30,
 		"pitch": "You drive a produce truck in Southside. Gabriel's nephew needs one extra crate of very fresh limes moved."},
 	"kim": {"name": "The Kim Syndicate", "culture": "Korean", "leader": "Dooho Kim", "boss": "dooho", "color": "2a9d8f", "playable": true, "ready": true, "rel": 0,
@@ -55,10 +64,15 @@ const FACTIONS := {
 ## suit, skin, hat: how each person looks in the views. gang "" = nobody's.
 const PEOPLE := {
 	"lucia": {"name": "Nonna Lucia", "role": "Runs the restaurant. Knows all the gossip.", "faction": "romano", "suit": "2b2b2b", "skin": "e8c4a0", "hat": false},
-	"sal": {"name": "Sal Romano", "role": "Boss of the Romano family", "faction": "romano", "suit": "3b2f2a", "skin": "e0b48c", "hat": true},
+	"sal": {"name": "Sal Santoro", "role": "Boss of the Santoro family", "faction": "romano", "suit": "3b2f2a", "skin": "e0b48c", "hat": true},
 	"tony": {"name": "Tony \"Tone\" Marchetti", "role": "Sal's right-hand man", "faction": "romano", "suit": "264653", "skin": "d9a77e", "hat": false},
 	"paulie": {"name": "Paulie Esposito", "role": "Veteran grunt. Bad knee.", "faction": "romano", "suit": "6b5a45", "skin": "e4b890", "hat": true},
 	"vince": {"name": "Vince Ricci", "role": "Grunt. Your friend. Eager.", "faction": "romano", "suit": "8a4f3a", "skin": "f0c8a8", "hat": false},
+	"donna": {"name": "Donna Santoro", "role": "Sal's daughter, Rocco's big sister. Keeps the books.", "faction": "romano", "suit": "8c2f39", "skin": "f1c9a5", "hat": false},
+	"dom": {"name": "Father Dom", "role": "Priest at St. Dom's. Hears everything, says nothing.", "faction": "", "suit": "15151c", "skin": "f1c9a5", "hat": false},
+	"frankie": {"name": "Uncle Frankie Santoro", "role": "Sal's kid brother. Drives a hearse taxi. Every war story gets bigger.", "faction": "romano", "suit": "b89a6a", "skin": "f1c9a5", "hat": false},
+	"joey": {"name": "Cousin Joey \"Two Phones\" Santoro", "role": "Schemer. Carries two phones, one for business and one for the people who think it is someone else's business, and answers neither.", "faction": "romano", "suit": "1d6fa5", "skin": "d9a273", "hat": false},
+	"angie": {"name": "Cousin Angie Santoro", "role": "Ex demolition derby. Fearless driver. Terrifying hugs.", "faction": "romano", "suit": "2a2220", "skin": "f1c9a5", "hat": false},
 	"park": {"name": "Mr. Park", "role": "Owns Sunshine Cleaners", "faction": "", "suit": "e9e2cf", "skin": "eccaa4", "hat": false},
 	"gino": {"name": "Gino Russo", "role": "Owns Gino's Pizzeria", "faction": "", "suit": "f1ede4", "skin": "e0b090", "hat": false},
 	"ray": {"name": "Detective Ray Walsh", "role": "A cop. Always \"off duty\".", "faction": "", "suit": "5a6e8a", "skin": "f0c8a8", "hat": true},
@@ -81,12 +95,19 @@ const PEOPLE := {
 	"dooho": {"name": "Dooho Kim", "role": "Head of the Kim Syndicate", "faction": "kim", "suit": "22303a", "skin": "eccaa4", "hat": false},
 }
 
-## Free runs after chapter one: [person, place, what you carry].
-const RUNS := [
-	["gino", "pizzeria", "a box of \"tomatoes\""], ["park", "cleaners", "a bag of \"laundry\""],
-	["tal", "bathhouse", "a sealed note"], ["ray", "diner", "an envelope of \"parking tickets\""],
-	["dooho", "karaoke", "a very polite fruit basket"],
+## Free runs after chapter one, by rank tier (0 = starting runs): [person, place, what you carry]. Each run is offered once;
+## finish a tier's runs and you are promoted to the next rank, with harder, better-paid work.
+const RUN_TIERS := [
+	[["gino", "pizzeria", "a box of \"tomatoes\""], ["park", "cleaners", "a bag of \"laundry\""], ["tal", "bathhouse", "a sealed note"],
+		["ray", "diner", "an envelope of \"parking tickets\""], ["dooho", "karaoke", "a very polite fruit basket"]],
+	[["joon", "starbar", "a case of \"mineral water\""], ["ernesto", "taqueria", "a cooler that hums"], ["rosa", "club", "a garment bag with a lot of weight in it"],
+		["walter", "barbershop", "a shoebox of \"receipts\""], ["gino", "pizzeria", "a stack of pizza boxes that are not pizza"], ["ray", "diner", "a thick envelope, no questions"]],
+	[["tal", "bathhouse", "a duffel that clinks"], ["rosa", "club", "a sealed ledger, handle with respect"], ["walter", "barbershop", "a tuxedo bag, do not unzip"],
+		["dooho", "karaoke", "a briefcase handcuffed shut"], ["ernesto", "taqueria", "a crate of \"limes\" with a false bottom"], ["park", "cleaners", "a suit with a bullet hole to \"fix\""]],
+	[["tal", "bathhouse", "a locked case, rival territory, watch your back"], ["rosa", "club", "a million-dollar secret in a lunchbox"], ["dooho", "karaoke", "a peace offering, and a warning"],
+		["gabriel", "produce", "an envelope the Hernandez will want back"], ["walter", "barbershop", "a bag that three crews would kill for"]],
 ]
+const RUN_PAY := [[10, 25], [25, 45], [45, 80], [80, 140]]
 
 ## The Ultimates a player can lock in at the start (all 10 are in content/ultimates.json).
 const PLAYER_ULTIMATES := ["silver_tongue", "wheelman", "iron_nerve"]
@@ -147,6 +168,7 @@ var facts := {}
 var people := {} # id -> {met, alive, rel}
 var reps := {} # gang id -> -100..100, how that gang feels about you
 var memories: Array = [] # "Day 2: ..." lines, newest last
+var text_log: Array = [] # {id, text, day} every text you got, newest last: the phone's Messages tab
 var player_tile := Vector2i(10, 14)
 var pending_call := {} # {id, text}: someone will phone you next time you're on the map
 var pending_texts: Array = [] # {id, text, options: [{key, label, reply}]}, shown by the phone UI
@@ -154,7 +176,7 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
-	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines", "family"]:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines", "cutscenes", "story_scenes", "family"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 
@@ -182,6 +204,16 @@ func pass_time(hours: float) -> void:
 
 
 ## "We wait for dawn": the clock runs fast (see _process) so the player watches the light change.
+## The crew drives you to the job (a skippable car scene), then the heist scene loads.
+func _launch_heist() -> void:
+	var sc := get_tree().current_scene
+	if sc != null:
+		if gang == "romano":
+			await StoryScenes.play(sc, "c4_briefing_watch")
+		await Rides.play_moment(self, sc, "heist_start", gang)
+	get_tree().change_scene_to_file("res://scenes/heist.tscn")
+
+
 func wait_until(h: float) -> void:
 	facts.wait_to = h
 
@@ -198,7 +230,7 @@ func _process(delta: float) -> void:
 		var talking := get_tree().current_scene.find_children("*", "DialogueBox", true, false).any(func(n): return n.visible)
 		if not talking:
 			facts.erase("go_heist")
-			get_tree().change_scene_to_file("res://scenes/heist.tscn")
+			_launch_heist()
 	if not facts.has("wait_to"):
 		return
 	var to := float(facts.wait_to)
@@ -235,6 +267,9 @@ func _side_morning() -> String:
 
 
 func _side_reply(_id: String, key: String) -> void:
+	if key.begins_with("goal_") and facts.has("biz"):
+		Campaign.replied(facts.biz, self, key)
+		return
 	if not key.begins_with("side:"):
 		return
 	var mid := key.get_slice(":", 1)
@@ -349,9 +384,9 @@ func ultimate_info(id: String) -> Dictionary:
 	return {"id": id, "name": id.capitalize(), "desc": ""}
 
 
-func new_game(start_gang := "romano", ult := "") -> void:
-	gang = start_gang
-	ultimate = ult
+func new_game(start_gang := "romano", ult := "", keep_gang := false) -> void:
+	gang = start_gang if (MULTI_FAMILY or keep_gang) else "romano" # saves keep their family
+	ultimate = ult if Crew.ABILITIES else "" # player Ultimate is only live while Crew.ABILITIES
 	crew = null
 	vehicle = ""
 	owns_gang = false
@@ -363,6 +398,11 @@ func new_game(start_gang := "romano", ult := "") -> void:
 	item = ""
 	facts = {}
 	memories = []
+	text_log = []
+	var done: Dictionary = finished_families()
+	if not done.is_empty(): # replay: a little set aside from the last life
+		facts.replay = done.size()
+		money += 300
 	people = {}
 	for id in PEOPLE:
 		people[id] = {"met": false, "alive": true, "rel": 0}
@@ -386,7 +426,7 @@ func new_game(start_gang := "romano", ult := "") -> void:
 			location = ""
 			_set_job("Fourth stop of the day", "A man is waiting by Hernandez Produce. Click him on the street.", "produce", "mateo")
 			remember("Fourth stop of the day on the produce truck.")
-		_: # the Romano intro starts at the sink in Nonna Lucia's kitchen
+		_: # the Santoro intro starts at the sink in Nonna Lucia's kitchen
 			player_tile = c.places.lucia.door
 			location = "kitchen"
 			_set_job("Finish your shift", "You wash dishes at Nonna Lucia's. She wants a word. Walk over and click her.", "lucia", "lucia")
@@ -457,6 +497,24 @@ static func stance(v: int) -> String:
 	return "Allies"
 
 
+## Mark a known person as met (shows on the cork board). Safe for ids that are not in PEOPLE.
+func meet(id: String) -> void:
+	if people.has(id) and not people[id].met:
+		people[id].met = true
+		changed.emit()
+
+
+## Speakers named in scripted scenes ("TONY: ...") count as met. Matches first names in PEOPLE.
+func meet_speakers(text: String) -> void:
+	for line in text.split("\n"):
+		var head := line.get_slice(":", 0).strip_edges()
+		if head == line or head.length() > 24 or head != head.to_upper():
+			continue
+		for id in PEOPLE:
+			if id != "stranger" and head == PEOPLE[id].name.get_slice(" ", 0).to_upper():
+				meet(id)
+
+
 func remember(text: String) -> void:
 	memories.append("Day %d: %s" % [day, text])
 	if memories.size() > 30:
@@ -507,6 +565,8 @@ func _gain(cash: int, resp: int, label := "") -> void:
 
 
 func _rel(id: String, n: int) -> void:
+	if n != 0:
+		meet(id) # any change in how someone feels about you means you have dealt with them
 	people[id].rel = clampi(people[id].rel + n, -100, 100)
 
 
@@ -541,6 +601,10 @@ func sleep() -> String:
 		trigger_text("sunday", 0.5)
 		FamilyTouches.sunday(self)
 	_press_morning()
+	var rent_line := Property.morning(self)
+	if rent_line != "":
+		msg += "\n" + rent_line
+	Casino.cool_down(self)
 	var hires_line := Hiring.morning(self)
 	if hires_line != "":
 		msg += "\n" + hires_line
@@ -561,16 +625,38 @@ const STREET_AREAS := {"D": ["downtown", "station"], "H": ["docks", "street", "c
 	"Y": ["brighton_row", "bar"], "X": ["market", "street"], "M": ["street", "bar"], "U": ["downtown", "bar"], "E": ["docks", "station"],
 	"J": ["street", "church"], "F": ["market", "park"], "B": ["rough"], "O": ["street", "church", "bar"], "C": ["market", "street"]}
 
-func start_encounter(district: String) -> void:
+func start_encounter(district: String) -> bool: # false = nobody new to meet
 	facts.erase("street")
+	facts.erase("gig")
+	facts.gig_dist = district
 	# half the time it's one of the city's regulars (content/street_people.json) instead of a scenario
 	var areas: Array = STREET_AREAS.get(district, ["street"])
-	var regs: Array = content.get("street_people", {}).get("people", []).filter(func(p): return p.get("locations", []).any(func(l): return l in areas))
+	var today: Array = facts.get("street_today", []).filter(func(k): return str(k).ends_with("@%d" % day)) # a regular shows up once a day
+	var regs: Array = content.get("street_people", {}).get("people", []).filter(func(p): return p.get("locations", []).any(func(l): return l in areas) and not ("%s@%d" % [p.id, day]) in today)
 	if not regs.is_empty() and randf() < 0.5:
 		facts.street = regs[randi() % regs.size()].id
-		return
-	var pool: Array = ENCOUNTERS.filter(func(e): return e[0] == "" or e[0] == district)
+		today.append("%s@%d" % [facts.street, day])
+		facts.street_today = today
+		return true
+	if randf() < 0.3: # a side activity: street race, taxi fare or tail a car (never repeats)
+		var gi := Gigs.pick(self, district)
+		if gi >= 0:
+			facts.gig = gi
+			Gigs.mark_seen(self, gi)
+			return true
+	var seen: Array = facts.get("enc_seen", [])
+	var pool: Array = ENCOUNTERS.filter(func(e): return (e[0] == "" or e[0] == district) and not ENCOUNTERS.find(e) in seen)
+	if pool.is_empty(): # you've seen them all here: meet a regular instead, or nobody
+		if regs.is_empty():
+			return false
+		facts.street = regs[randi() % regs.size()].id
+		today.append("%s@%d" % [facts.street, day])
+		facts.street_today = today
+		return true
 	facts.enc = ENCOUNTERS.find(pool[randi() % pool.size()])
+	seen.append(facts.enc)
+	facts.enc_seen = seen
+	return true
 
 
 ## A city regular: a line for the time of day, or a reaction to your latest news. They remember you.
@@ -605,9 +691,31 @@ func _talk_street(r: Dictionary) -> void:
 	facts.erase("street")
 
 
+## A street gig (scripts/world/gigs.gd): offer, then the result of the pick.
+func _talk_gig(r: Dictionary, c: String) -> void:
+	var g: Dictionary = Gigs.GIGS[int(facts.gig)]
+	r.name = g.who
+	if c == "":
+		r.text = g.text
+		var hello := Reputation.greeting(self, str(facts.get("gig_dist", "")))
+		if hello != "":
+			r.text += "\n\n(" + hello + ")"
+		for k in g.choices.size():
+			r.options.append([g.choices[k][0], "e%d" % k])
+		return
+	if int(g.choices[int(c.substr(1))][1]) > 0:   # a paying choice: race start, taxi meter or tail
+		Audio.play_sfx({"race": "race_start", "taxi": "taxi_fare"}.get(str(g.kind), "gig_done"))
+	var res := Gigs.resolve(self, int(facts.gig), int(c.substr(1)), randf())
+	r.text = res.text
+	facts.erase("gig")
+
+
 func _talk_stranger(r: Dictionary, c: String, _first: bool) -> void:
 	if facts.has("street"):
 		_talk_street(r)
+		return
+	if facts.has("gig"):
+		_talk_gig(r, c)
 		return
 	var e: Array = ENCOUNTERS[int(facts.get("enc", 0))]
 	r.name = e[1]
@@ -621,6 +729,9 @@ func _talk_stranger(r: Dictionary, c: String, _first: bool) -> void:
 		r.text = "You pat your pockets. Nothing. They look at you with pity, which is worse."
 		return
 	_gain(ch[1], ch[2], e[1] + ": " + ch[0])
+	var rn: String = Reputation.add(self, str(facts.get("gig_dist", "")), signi(ch[2]) * 2 if ch[2] != 0 else 0)
+	if rn != "":
+		news.emit(rn)
 	r.text = ch[3]
 	remember("On the street: " + e[1].to_lower() + ".")
 
@@ -630,6 +741,9 @@ func _talk_stranger(r: Dictionary, c: String, _first: bool) -> void:
 ## Listen for text_replied(id, key) to react to the pick.
 func send_text(id: String, text: String, options: Array = []) -> void:
 	pending_texts.append({"id": id, "text": text, "options": options})
+	text_log.append({"id": id, "text": text, "day": day})
+	if text_log.size() > 40:
+		text_log.pop_front()
 	text_received.emit()
 
 
@@ -675,13 +789,18 @@ func talk(id: String, choice := "") -> Dictionary:
 			if f != "" and f != gang:
 				_rep(f, 3)
 			item = ""
-			r.text = "Pleasure doing business. Tell Sal I said hi. ($%d, +3 respect)" % pay
+			if not job.has("lesson") and facts.has("run_key"):
+				var rd: Array = facts.get("runs_done", [])
+				rd.append(facts.run_key)
+				facts.runs_done = rd
+				facts.erase("run_key")
+			r.text = "Pleasure doing business. Tell %s I said hi. ($%d, +3 respect)" % [person_name(job.get("boss", "sal")), pay]
 			if job.has("lesson"):
 				facts["lesson_" + str(job.lesson)] = true
 				r.text += "\n\n(Practice done. Report back to your boss.)"
 			var boss: String = job.get("boss", "sal")
 			var bp: String = {"sal": "docks", "dooho": "karaoke", "gabriel": "produce"}.get(boss, "docks")
-			_set_job("Free runs", "Ask %s for more work, or explore the city and meet people. (End of the story so far: more coming soon.)" % person_name(boss), bp, boss)
+			_set_job("Free runs", "Ask %s for more work, or explore the city and meet people.%s" % [person_name(boss), next_goal()], bp, boss)
 		_check_chapter()
 		return r
 	if job.has("heist") and job.person == id:
@@ -768,10 +887,35 @@ func _lessons_done() -> bool:
 	return true
 
 
+## What the player should do to reach the next chapter, for the free-runs job text.
+func next_goal() -> String:
+	var ch := chapter()
+	var boss: String = {"romano": "Sal", "kim": "Dooho", "hernandez": "Gabriel"}.get(gang, "your boss")
+	if ch == 1:
+		return " Next chapter: keep doing jobs for %s." % boss
+	if ch in [2, 3]:
+		if not _lessons_done():
+			for i in _lessons().size():
+				if not facts.has("lesson_%d_%d" % [ch, i]):
+					var need := int(_lessons()[i].respect)
+					if respect < need:
+						return " Next: earn %d respect (you have %d), then ask %s to teach you." % [need, respect, boss]
+					return " Next: ask %s to teach you something." % boss
+		var rk: int = 2 if ch == 2 else 3
+		if rank_index() < rk:
+			return " Next: reach rank %d (%d respect, you have %d)." % [rk, RANK_RESPECT[rk], respect]
+		if ch == 3:
+			return " Next: talk to %s about your future." % boss
+	return ""
+
+
 func _check_chapter() -> void:
 	var ch := chapter()
 	if ch == 1 and story >= 12:
 		_set_chapter(2)
+	elif ch in [2, 3] and _lessons_done() and rank_index() < ch:
+		_gain(0, RANK_RESPECT[ch] - respect) # finishing a chapter's lessons earns the next rank
+		_check_chapter()
 	elif ch == 2 and _lessons_done() and rank_index() >= 2:
 		_set_chapter(3)
 	elif ch == 3 and _lessons_done() and rank_index() >= 3 and not facts.has("choice_ready"):
@@ -783,6 +927,10 @@ func _set_chapter(n: int) -> void:
 	facts.chapter = n
 	news.emit("Chapter %d: %s" % [n, chapter_name()])
 	remember("Chapter %d began: %s." % [n, chapter_name()])
+	if n == 2:
+		var back := Cars.take_back(self)
+		if back != "":
+			news.emit(back)
 	changed.emit()
 
 
@@ -878,6 +1026,7 @@ func _heist_step(r: Dictionary, c: String) -> void:
 		crew.members[who].alive = false
 		lost = "\n\n%s didn't make it out. You'll have to write to his family." % _short(who)
 		remember("%s died in %s." % [_short(who), h.title])
+		facts.get_or_add("mourn", []).append(who) # city.gd plays an in-memory scene
 	if c == "quiet":
 		pay = int(pay * 0.8)
 	r.text = ("Bullets, alarms, a car chase through the market. " if c == "loud" else "In and out. Mostly quiet. Somebody sneezed. ") + "You got away with it. (+$%d)" % pay + lost
@@ -899,6 +1048,7 @@ func heist_done(res: Dictionary) -> String:
 			if crew != null and crew.members.has(id):
 				crew.members[id].alive = false
 			remember("%s died in %s." % [_short(id), h.get("title", "the heist")])
+			facts.get_or_add("mourn", []).append(id)
 			lines.append("%s didn't make it." % _short(id))
 		elif st == "left":
 			remember("%s was left behind in %s. The cops have him." % [_short(id), h.get("title", "the heist")])
@@ -920,6 +1070,9 @@ func heist_done(res: Dictionary) -> String:
 	_gain(pay, 20, h.get("title", "The heist"))
 	remember("Pulled off %s." % h.get("title", "the heist"))
 	lines.append("Now nobody moves. You wait in the dark for dawn.")
+	var dawn: String = content.get("chapters", {}).get(gang, {}).get("part2", {}).get("dawn", "")
+	if dawn != "":
+		lines.append("\n" + dawn)
 	_start_outfit(true)
 	wait_until(5.5)
 	return "\n".join(lines)
@@ -939,6 +1092,8 @@ func _start_outfit(stayed: bool) -> void:
 	news.emit("You're your own boss now, working out of %s." % hq)
 	remember("Started your own outfit, out of %s." % hq)
 	facts.biz = Business.start(stayed, money)
+	if not text_replied.is_connected(_side_reply):
+		text_replied.connect(_side_reply)
 	_set_job("Your own outfit", "Run your business from Your Apartment: buy stock, sell it on the street, pay the weekly bills. (Press B anywhere in the city.)", "home", "")
 
 
@@ -975,7 +1130,7 @@ func _own_boss(r: Dictionary, c: String, id: String) -> void:
 		r.text = {"kim": "Han says you were early, quiet and you did not sing along. That is three good things.\n\nWelcome to the Syndicate. Come to me for work. (+$25, +10 respect)",
 			"hernandez": "The limes arrived, the policeman went home, and nobody wrote anything down. Perfect.\n\nYou work for the family now. Come see me for work. (+$25, +10 respect)"}[gang]
 		news.emit("Your story with %s continues in a later update. Free runs are open." % FACTIONS[gang].name)
-		_set_job("Free runs", "Ask %s for work, or explore the city. (End of the story so far: more coming soon.)" % person_name(id), place, id)
+		_set_job("Free runs", "Ask %s for work, or explore the city.%s" % [person_name(id), next_goal()], place, id)
 		return
 	_boss_work(r, c, id)
 
@@ -986,15 +1141,28 @@ func _boss_work(r: Dictionary, c: String, boss: String) -> void:
 		_chapter_talk(r, c.substr(3), boss)
 		return
 	if c == "work":
-		var options: Array = RUNS.filter(func(x): return x[0] != boss and alive(x[0]))
+		var done: Array = facts.get("runs_done", [])
+		var tier := mini(rank_index(), RUN_TIERS.size() - 1)
+		var options: Array = _runs_left(tier, boss, done)
+		if options.is_empty() and tier < RUN_TIERS.size() - 1 and rank_index() < RUN_TIERS.size() - 1:
+			# every run at this rank is done: you earn the next rank, and the next tier of work
+			var need: int = RANK_RESPECT[rank_index() + 1] - respect
+			_gain(0, maxi(need, 0))
+			r.text = "You've done everything I had at your level. Time you moved up.\n\n"
+			tier = mini(rank_index(), RUN_TIERS.size() - 1)
+			options = _runs_left(tier, boss, done)
+		if options.is_empty(): # top of the ladder and out of fresh runs: start over, dearer
+			done = done.filter(func(k): return not str(k).begins_with("%d:" % tier))
+			options = _runs_left(tier, boss, done)
+		if options.is_empty():
+			r.text += "Nothing right now. Check back tomorrow."
+			return
 		var pick: Array = options[randi() % options.size()]
-		var pay := randi_range(10, 25)
-		if is_dark():
-			pay = int(pay * 1.5) # night work pays better
-		if ultimate == "money_magnet":
-			pay = int(pay * 1.3)
+		facts.run_key = "%d:%s:%s" % [tier, pick[0], pick[2]]
+		facts.runs_done = done
+		var pay := randi_range(RUN_PAY[tier][0], RUN_PAY[tier][1])
 		item = pick[2]
-		r.text = "Take %s to %s. Don't drop it, don't shake it, don't ask." % [pick[2], person_name(pick[0])]
+		r.text += "Take %s to %s. Don't drop it, don't shake it, don't ask." % [pick[2], person_name(pick[0])]
 		if is_dark():
 			r.text += " Night work pays better. Headlights off on the last block."
 		_set_job("Run to %s" % person_name(pick[0]), "Deliver %s to %s at %s. Pays $%d." % [pick[2], person_name(pick[0]), place_name(pick[1]), pay],
@@ -1002,7 +1170,7 @@ func _boss_work(r: Dictionary, c: String, boss: String) -> void:
 		return
 	var lines := {"sal": ["The Hernandez boys are quiet. I don't like it when they're quiet.", "To Nicky. He owed everybody, but he owed them with style.", "Business is business, kid."],
 		"dooho": ["Patience is a business plan.", "The Hernandez trucks were in Midtown again. Write that down. Actually, don't.", "Sing once a month. It keeps the voice honest."],
-		"gabriel": ["My nephew says you drive like a grandmother. That is a compliment. Grandmothers never get pulled over.", "The Romanos think the harbor is theirs. The harbor thinks otherwise.", "Eat something. You look like a man who skips breakfast."]}
+		"gabriel": ["My nephew says you drive like a grandmother. That is a compliment. Grandmothers never get pulled over.", "The Santoros think the harbor is theirs. The harbor thinks otherwise.", "Eat something. You look like a man who skips breakfast."]}
 	var ls: Array = lines.get(boss, ["Business is business."])
 	r.text = ls[randi() % ls.size()]
 	if not job.get("run", false) and not job.has("heist"):
@@ -1010,18 +1178,22 @@ func _boss_work(r: Dictionary, c: String, boss: String) -> void:
 		r.options.append_array(_chapter_options())
 
 
+func _runs_left(tier: int, boss: String, done: Array) -> Array:
+	return RUN_TIERS[tier].filter(func(x): return x[0] != boss and alive(x[0]) and not ("%d:%s:%s" % [tier, x[0], x[2]]) in done)
+
+
 func _talk_lucia(r: Dictionary, c: String, _first: bool) -> void:
 	if story == 0:
 		match c:
 			"":
-				r.text = "Dishes done? Good boy. You know, you don't talk much. Two years at my sink and not one word to the customers. I like that."
-				r.options = [["Just doing my job, Nonna.", "humble"], ["Any chance of a raise?", "raise"]]
+				r.text = "Dishes done? Good boy. Since you were twelve at my sink and you never complain. Come, eat, then I have a favor for you."
+				r.options = [["I like it here, Nonna.", "humble"], ["Somebody has to do the dishes.", "raise"]]
 			"humble", "raise":
 				if c == "humble":
 					_rel("lucia", 5)
-					r.text = "Humble, too! My late husband was humble. Then he wasn't. Then he was late."
+					r.text = "Of course you do. It is warm and there is soup."
 				else:
-					r.text = "A raise! Ha! ...Maybe. Maybe there's a way you make a little extra."
+					r.text = "Somebody! Always somebody. Today somebody eats first."
 				r.text += "\n\nMy Salvatore, such a successful businessman, he imports the good tomatoes. Take this crate of my sauce to him at the docks. Pier 9. Don't open the cans, they're sealed fresh."
 				r.options = [["Sure, Nonna. How do I get there?", "car"]]
 			"car":
@@ -1033,7 +1205,7 @@ func _talk_lucia(r: Dictionary, c: String, _first: bool) -> void:
 				vehicle = "pizza_car"
 				remember("Nonna Lucia lent you the pizza car and sent you to Sal with a crate of her sauce.")
 				r.text = "Go. And drive like a normal person, not like a person carrying sauce."
-				_set_job("Sauce run", "Drive Nonna Lucia's crate of tomato sauce to Mr. Romano inside the Pier 9 Warehouse.", "docks", "sal")
+				_set_job("Sauce run", "Drive Nonna Lucia's crate of tomato sauce to Mr. Santoro inside the Pier 9 Warehouse.", "docks", "sal")
 		return
 	for id in FAMILY:
 		if facts.has("letter_" + id):
@@ -1060,10 +1232,10 @@ func _talk_lucia(r: Dictionary, c: String, _first: bool) -> void:
 func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 	match story:
 		0:
-			r.text = "Who are you? Go wash something."
+			r.text = "Rocco. Your grandmother is waiting on you. Go wash something, then go see her."
 		1:
 			if c == "":
-				r.text = "My cousin Carmine, you know he fell asleep at a funeral? His own brother's. Anyway. You're Lucia's dishwasher. What've you got?"
+				r.text = "My cousin Carmine, you know he fell asleep at a funeral? His own brother's. Anyway. Rocco. You brought the sauce? What've you got?"
 				r.options = [["Hand over the crate", "give"], ["Open a can to taste the sauce first", "eat"]]
 				return
 			item = ""
@@ -1078,8 +1250,8 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			_rel("sal", 5)
 			_gain(10, 5)
 			story = 2
-			remember("Met Sal Romano. He gave you $10 and more work.")
-			r.text += "Lucia says you keep quiet. Quiet I can use. Here's ten. Tone, give the kid something to do. ($10, +5 respect)"
+			remember("Your father Sal took the sauce crate, gave you $10 for gas and more work.")
+			r.text += "Your grandmother says you keep quiet. Quiet I can use. Here's ten for gas. Tone, give the kid something to do. ($10, +5 respect)"
 			_set_job("Talk to Tony", "Tony Marchetti has a job for you, right here in the warehouse.", "docks", "tony")
 		2, 3, 4, 5, 6, 7:
 			r.text = ["Do what Tone and Paulie tell you. Unless it's stupid. Then ask me.", "When I was your age I carried bread too. Real bread. Different times.", "You eat today? Thin men get pushed around."][randi() % 3]
@@ -1118,10 +1290,10 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			_rel("sal", 15)
 			_gain(0, 20)
 			story = 12
-			remember("Told Sal the Hernandez Cartel killed Nicky. The Romanos and the Hernandez Cartel are now at odds.")
+			remember("Told Sal the Hernandez Cartel killed Nicky. The Santoros and the Hernandez Cartel are now at odds.")
 			var aside := "\n\nAnd Gino says you gave him a week. Soft. But people remember soft." if facts.has("gino_spared") else ""
 			r.text = "Gabriel Hernandez. Over a gambling debt. I sent that man a ham at Christmas! A whole ham!\n\nYou did good, kid. From today you're one of us. Soon you'll have boys of your own, God help them. (+20 respect)" + aside
-			_set_job("Free runs", "Ask Sal at Pier 9 for more work, or explore the city and meet people. (End of the story so far: more coming soon.)", "docks", "sal")
+			_set_job("Free runs", "Ask Sal at Pier 9 for more work, or explore the city and meet people.%s" % next_goal(), "docks", "sal")
 			r.text += "\n\nBut don't get a big head. You're an %s. Do runs, earn respect. Make %s and I'll give you somebody to boss around." % [rank(), rank_title(gang, 2)]
 			news.emit("Chapter two: earn respect with runs to climb the ranks. Crew comes at %s." % rank_title(gang, 2))
 			_promoted_catchup()
@@ -1133,7 +1305,7 @@ func _talk_tony(r: Dictionary, c: String, first: bool) -> void:
 	match story:
 		2:
 			if c == "":
-				r.text = ("Tony Marchetti. Tone. " if first else "") + "Go to Sunshine Cleaners and pick up my suit. Ticket's under Marchetti. Navy blue. Don't wrinkle it."
+				r.text = ("Look who graduated from the sink. " if first else "") + "Go to Sunshine Cleaners and pick up my suit. Ticket's under Marchetti. Navy blue. Don't wrinkle it."
 				r.options = [["Navy, no wrinkles. Got it.", "go"]]
 			else:
 				story = 3
@@ -1163,7 +1335,7 @@ func _talk_tony(r: Dictionary, c: String, first: bool) -> void:
 				r.text = "Stay out of trouble. Or get in the right kind."
 
 
-# ---------- crew (chapter two, Romano) ----------
+# ---------- crew (chapter two, Santoro) ----------
 static func danger_band(d: int) -> String:
 	if d <= 3: return "Low"
 	if d <= 5: return "Medium"
@@ -1460,7 +1632,8 @@ func _talk_crew(r: Dictionary, id: String, first: bool) -> void:
 	if first or r.text == "":
 		r.text = CREW_INTRO.get(id, "...")
 	if crew != null and crew.members.has(id) and crew.members[id].alive:
-		r.text += "\n\n(%s: %s, skill %.0f)" % [Crew.rank(crew.members[id].skill), crew.members[id].ultimate_id.capitalize().replace("_", " "), crew.members[id].skill]
+		var ult_txt: String = (crew.members[id].ultimate_id.capitalize().replace("_", " ") + ", ") if Crew.ABILITIES else ""
+		r.text += "\n\n(%s: %sskill %.0f)" % [Crew.rank(crew.members[id].skill), ult_txt, crew.members[id].skill]
 
 
 func _talk_han(r: Dictionary, c: String, _first: bool) -> void:
@@ -1562,12 +1735,12 @@ func _talk_rosa(r: Dictionary, _c: String, _first: bool) -> void:
 
 func _talk_walter(r: Dictionary, _c: String, _first: bool) -> void:
 	_boss_line(r, "jackson", ["Son, I've buried men who walked in here like that. Sit down or walk out, but do it slowly.",
-		"Sal Romano's new runner. Sit. The debate today is the best sandwich in the city. Wrong answers get swept out with the hair.", "Good to see you. Nobody hurries in my shop, so sit, get a trim, and tell me what you heard."])
+		"Sal Santoro's new runner. Sit. The debate today is the best sandwich in the city. Wrong answers get swept out with the hair.", "Good to see you. Nobody hurries in my shop, so sit, get a trim, and tell me what you heard."])
 
 
 func _talk_tal(r: Dictionary, _c: String, _first: bool) -> void:
 	_boss_line(r, "pastel", ["You owe me nothing yet. Let us keep it that way.",
-		"Sit. Tea? You play chess? No? Pity. Nobody plays chess anymore.", "Romano's quiet one. I like quiet. Have some tea, it is very hot. Like the bathhouse."])
+		"Sit. Tea? You play chess? No? Pity. Nobody plays chess anymore.", "Santoro's quiet one. I like quiet. Have some tea, it is very hot. Like the bathhouse."])
 
 
 func _talk_gabriel(r: Dictionary, _c: String, _first: bool) -> void:
@@ -1575,7 +1748,7 @@ func _talk_gabriel(r: Dictionary, _c: String, _first: bool) -> void:
 		r.text = "You look at me like I owe you something. Nicky owed ME. Remember that."
 		r.text += "\n\n(%s: %s)" % [FACTIONS.hernandez.name, stance(reps.hernandez)]
 		return
-	_boss_line(r, "hernandez", ["A Romano kid in my store. Buy something or leave. Preferably leave.",
+	_boss_line(r, "hernandez", ["A Santoro kid in my store. Buy something or leave. Preferably leave.",
 		"Limes are fresh today. Very fresh. You want a crate?", "Amigo! Take a mango. On the house."])
 
 
@@ -1592,26 +1765,118 @@ func place_name(id: String) -> String:
 # ---------- save / load ----------
 func save_game() -> bool:
 	var data := {"gang": gang, "vehicle": vehicle, "owns_gang": owns_gang, "ultimate": ultimate, "crew": crew.to_dict() if crew != null else {}, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
-		"facts": facts, "people": people, "reps": reps, "memories": memories,
+		"facts": facts, "people": people, "reps": reps, "memories": memories, "text_log": text_log,
 		"tile": [player_tile.x, player_tile.y], "location": location, "call": pending_call}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(slot_path(save_slot), FileAccess.WRITE)
 	if f == null:
 		return false
 	f.store_string(JSON.stringify(data))
 	return true
 
 
+## Replay memory, kept apart from the save: {gang_id: ending title}.
+func finished_families() -> Dictionary:
+	if not FileAccess.file_exists(META_PATH):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(META_PATH))
+	if typeof(d) != TYPE_DICTIONARY:
+		return {}
+	return d.get("finished", {})
+
+
+func record_finish(ending_title: String) -> void:
+	var done: Dictionary = finished_families()
+	done[gang] = ending_title
+	var f := FileAccess.open(META_PATH, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"finished": done}))
+
+
+func slot_path(n: int) -> String:
+	return SAVE_PATH if n <= 1 else "user://save_%d.json" % n
+
+
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	for n in range(1, SLOTS + 1):
+		if FileAccess.file_exists(slot_path(n)):
+			return true
+	return false
 
 
-func load_game() -> bool:
-	if not has_save():
+## The slot saved most recently (0 if none).
+func latest_slot() -> int:
+	var best := 0
+	var t := -1
+	for n in range(1, SLOTS + 1):
+		if FileAccess.file_exists(slot_path(n)):
+			var m: int = FileAccess.get_modified_time(slot_path(n))
+			if m > t:
+				t = m
+				best = n
+	return best
+
+
+## Where a new game goes: the first empty slot, else the one played least recently.
+func free_slot() -> int:
+	var oldest := 1
+	var t := -1
+	for n in range(1, SLOTS + 1):
+		if not FileAccess.file_exists(slot_path(n)):
+			return n
+		var m: int = FileAccess.get_modified_time(slot_path(n))
+		if t < 0 or m < t:
+			t = m
+			oldest = n
+	return oldest
+
+
+## One line for the load menu, "" for an empty slot.
+func slot_info(n: int) -> String:
+	var d := slot_summary(n)
+	if d.is_empty():
+		return ""
+	if d.get("damaged", false):
+		return "Damaged save"
+	return "%s  ·  Week %d  ·  %s  ·  $%d" % [d.where, d.week, d.rank, d.money]
+
+
+## What a save slot shows: {} when empty, {damaged} when unreadable, else where you are in the story.
+func slot_summary(n: int) -> Dictionary:
+	if not FileAccess.file_exists(slot_path(n)):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(slot_path(n)))
+	if typeof(d) != TYPE_DICTIONARY:
+		return {"damaged": true}
+	var g: String = d.get("gang", "romano")
+	var ch: int = int(d.get("facts", {}).get("chapter", 1))
+	var names: Array = content.get("chapters", {}).get("names", [])
+	var day_n: int = int(d.get("day", 1))
+	var where := "Part Two" if ch >= 5 else "Chapter %d" % ch
+	if ch < names.size() and names[ch] != "":
+		where += ": " + str(names[ch])
+	var rk := 0
+	for i in RANK_RESPECT.size():
+		if int(d.get("respect", 0)) >= RANK_RESPECT[i]:
+			rk = i
+	return {"where": where, "chapter": ch, "day": day_n, "week": (day_n - 1) / 7 + 1, "money": int(d.get("money", 0)),
+		"rank": rank_title(g, rk), "part2": ch >= 5}
+
+
+func delete_slot(n: int) -> void:
+	if FileAccess.file_exists(slot_path(n)):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(slot_path(n)))
+
+
+func load_game(slot := 0) -> bool:
+	if slot <= 0:
+		slot = save_slot if FileAccess.file_exists(slot_path(save_slot)) else latest_slot()
+	if slot <= 0 or not FileAccess.file_exists(slot_path(slot)):
 		return false
-	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	save_slot = slot
+	var d = JSON.parse_string(FileAccess.get_file_as_string(slot_path(slot)))
 	if typeof(d) != TYPE_DICTIONARY:
 		return false
-	new_game(d.get("gang", "romano"), d.get("ultimate", ""))
+	new_game(d.get("gang", "romano"), d.get("ultimate", ""), true)
 	vehicle = d.get("vehicle", "")
 	owns_gang = d.get("owns_gang", false)
 	if not d.get("crew", {}).is_empty():
@@ -1626,9 +1891,17 @@ func load_game() -> bool:
 		job.pay = int(job.pay)
 	facts = d.facts
 	memories = d.memories
+	text_log = d.get("text_log", [])
 	for id in d.people:
 		if people.has(id):
 			people[id] = {"met": bool(d.people[id].met), "alive": bool(d.people[id].alive), "rel": int(d.people[id].rel)}
+	# saves from before this fix: anyone you have a relationship with, or who works for you, is met
+	for id in people:
+		if int(people[id].rel) != 0:
+			people[id].met = true
+	if crew != null:
+		for id in crew.members:
+			meet(id)
 	for f in d.reps:
 		if reps.has(f):
 			reps[f] = int(d.reps[f])
