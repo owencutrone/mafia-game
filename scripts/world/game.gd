@@ -514,7 +514,7 @@ func sleep() -> String:
 ## District letter -> the street_people.json areas you meet people in.
 const STREET_AREAS := {"D": ["downtown", "station"], "H": ["docks", "street", "church"], "R": ["rough", "alley", "bar"], "S": ["suburbs", "park"],
 	"Y": ["brighton_row", "bar"], "X": ["market", "street"], "M": ["street", "bar"], "U": ["downtown", "bar"], "E": ["docks", "station"],
-	"J": ["street", "church"], "F": ["market", "park"], "B": ["rough"]}
+	"J": ["street", "church"], "F": ["market", "park"], "B": ["rough"], "O": ["street", "church", "bar"], "C": ["market", "street"]}
 
 func start_encounter(district: String) -> void:
 	facts.erase("street")
