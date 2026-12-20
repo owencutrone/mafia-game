@@ -69,6 +69,16 @@ const PLACE_DEFS := {
 	"truckstop": {"name": "Highway Truck Stop", "block": Vector2i(13, 2), "lot": 2, "faction": "", "people": [], "floors": 1},
 	"gasstation": {"name": "Cedar Flats Gas", "block": Vector2i(14, 3), "lot": 1, "faction": "dixon", "people": [], "floors": 1},
 	"feedstore": {"name": "Cedar Flats Feed & Hardware", "block": Vector2i(16, 3), "lot": 0, "faction": "", "people": [], "floors": 1},
+	"stadium": {"name": "Eastside Stadium", "block": Vector2i(11, 4), "lot": -1, "faction": "", "people": [], "floors": 3},
+	"sub_harbor": {"name": "Harbor Street Station", "block": Vector2i(0, 5), "lot": 3, "faction": "", "people": [], "floors": 1, "station": "subway"},
+	"sub_downtown": {"name": "Downtown Central Station", "block": Vector2i(3, 3), "lot": 0, "faction": "", "people": [], "floors": 1, "station": "subway"},
+	"sub_midtown": {"name": "Midtown Station", "block": Vector2i(2, 1), "lot": 0, "faction": "", "people": [], "floors": 1, "station": "subway"},
+	"sub_uptown": {"name": "Uptown Station", "block": Vector2i(5, 0), "lot": 0, "faction": "", "people": [], "floors": 1, "station": "subway"},
+	"sub_southside": {"name": "Southside Station", "block": Vector2i(3, 5), "lot": 0, "faction": "", "people": [], "floors": 1, "station": "subway"},
+	"sub_eastside": {"name": "Eastside Station", "block": Vector2i(7, 2), "lot": 0, "faction": "", "people": [], "floors": 1, "station": "subway"},
+	"sub_oldtown": {"name": "Old Town Station", "block": Vector2i(8, 0), "lot": 0, "faction": "", "people": [], "floors": 1, "station": "subway"},
+	"sub_chinatown": {"name": "Chinatown Station", "block": Vector2i(10, 0), "lot": 0, "faction": "", "people": [], "floors": 1, "station": "subway"},
+	"bus_cedar": {"name": "Cedar Flats Bus Stop", "block": Vector2i(13, 2), "lot": 3, "faction": "", "people": [], "floors": 1, "station": "bus"},
 	"junkyard": {"name": "Dixon Junkyard", "block": Vector2i(15, 2), "lot": 0, "faction": "dixon", "people": [], "interior": "junkyard_lot", "floors": 1},
 }
 
@@ -109,7 +119,7 @@ func _init(seed_value := 1931) -> void:
 		var d: Dictionary = PLACE_DEFS[id]
 		var r := lot_rect(d.block, d.lot)
 		places[id] = {"name": d.name, "rect": r, "door": _door_for(r), "faction": d.faction,
-			"people": d.people, "interior": d.get("interior", "")}
+			"people": d.people, "interior": d.get("interior", ""), "station": d.get("station", "")}
 		var style: String = DISTRICTS[district_key(d.block)].style
 		if style == "house" or style == "trailer" or id == "docks":
 			style = "warehouse" if id in ["docks", "junkyard"] else "shop"
@@ -241,3 +251,16 @@ func district_centers() -> Dictionary:
 
 func is_highway(x: int, y: int) -> bool:
 	return (y == HWY_Y and x < W) or (x == HWY_X and y < BH * BLOCK)
+
+
+## Subway and bus stops: id -> kind. They are places like any other; the city scene offers rides between them.
+func stations() -> Array:
+	return places.keys().filter(func(id): return places[id].station != "")
+
+
+## Fare and clock hours for a ride between two stops (the bus out to Cedar Flats is the long, pricey one).
+func ride_cost(from_id: String, to_id: String) -> Dictionary:
+	var a: Vector2 = Vector2(places[from_id].door)
+	var b: Vector2 = Vector2(places[to_id].door)
+	var bus: bool = places[from_id].station == "bus" or places[to_id].station == "bus"
+	return {"fare": 6 if bus else 2, "hours": (0.25 if bus else 0.1) + a.distance_to(b) * 0.004}

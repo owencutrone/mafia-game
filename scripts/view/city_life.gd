@@ -28,17 +28,22 @@ func setup(c: City) -> void:
 			var dist: Dictionary = City.DISTRICTS[c.district_key(b)]
 			if dist.style == "trailer":
 				continue
-			var busy := {"tower": 3, "shop": 2, "brick": 2, "warehouse": 1, "house": 1, "rough": 1}.get(dist.style, 1) as int
+			var dkey := c.district_key(b)
+			var busy := maxi({"tower": 3, "shop": 2, "brick": 2, "warehouse": 1, "house": 1, "rough": 1}.get(dist.style, 1) as int, {"C": 3, "O": 3, "D": 3}.get(dkey, 0) as int)
+			var tourist_zone: bool = dkey in ["D", "O", "C", "H"]
 			for g in busy:
 				var group := 1 + (rng.randi() % 3 if rng.randf() < 0.45 else 0)
 				var s0 := rng.randf() * 16.0 * TS
 				var dir := 1.0 if rng.randf() < 0.5 else -1.0
 				var spd := rng.randf_range(14.0, 26.0)
 				var stand := rng.randf() < 0.3
+				var tourists: bool = tourist_zone and rng.randf() < 0.4 # sunhats, bright shirts, always stopping to look up
+				if tourists:
+					stand = rng.randf() < 0.5
 				for k in group:
 					var hair := ["1c1410", "3a2418", "6a4a2a", "8a8a8a", "a0642a"][rng.randi() % 5] as String
 					peds.append({"block": b, "s": s0 + k * 22.0, "dir": dir, "speed": 0.0 if stand else spd, "pause": rng.randf_range(0.0, 6.0),
-						"look": {"suit": Color(suits[rng.randi() % suits.size()]), "skin": Color(skins[rng.randi() % skins.size()]), "hat": rng.randf() < 0.18,
+						"look": {"suit": Color(["ffcf33", "ff6f91", "3cd4c4", "ff9a3c", "9be564"][rng.randi() % 5]) if tourists else Color(suits[rng.randi() % suits.size()]), "skin": Color(skins[rng.randi() % skins.size()]), "hat": tourists or rng.randf() < 0.18,
 							"hair": Color(hair), "long": rng.randf() < 0.3, "tie": Pal.RED}, "facing": rng.randi() % 4, "phase": rng.randf() * 6.0})
 			# street props on the corners and mid-sides of the sidewalk loop
 			var o := Vector2(bx * City.BLOCK + 1, by * City.BLOCK + 1) * TS

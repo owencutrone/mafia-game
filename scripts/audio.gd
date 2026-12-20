@@ -136,6 +136,7 @@ const AMBIENCE_DB := -14.0
 const DISTRICT_AMBIENCE := {
 	"D": "downtown", "M": "street", "U": "street", "Y": "street", "X": "street",
 	"H": "harbor", "F": "harbor", "E": "industrial", "S": "suburbs", "R": "rough", "B": "boonies",
+	"RAIL": "railyard", # the rail yard and its tracks (set by city.gd near the yard)
 }
 var _amb_a := AudioStreamPlayer.new()
 var _amb_b := AudioStreamPlayer.new()
