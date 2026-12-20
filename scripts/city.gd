@@ -271,9 +271,43 @@ func _maybe_chapter_card() -> void:
 	_card_busy = false
 
 
+## Phone shopping (K): the Cars and Homes apps. The handheld phone menu can call ShopPanel.open_cars / open_homes too.
+func _phone_shop() -> void:
+	_menu.visible = false
+	var cl := CanvasLayer.new()
+	cl.layer = 21
+	cl.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(cl)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cl.add_child(center)
+	var p := Retro.panel()
+	center.add_child(p)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	p.add_child(col)
+	col.add_child(Retro.label("Phone", 26, Retro.EDGE, true))
+	for app in [["Cars  (delivered to your door)", 0], ["Homes  (buy buildings, collect rent)", 1]]:
+		var b := Retro.button(str(app[0]), 380)
+		var which: int = app[1]
+		b.pressed.connect(func() -> void:
+			cl.queue_free()
+			if which == 0:
+				ShopPanel.open_cars(self, true)
+			else:
+				ShopPanel.open_homes(self))
+		col.add_child(b)
+	var close := Retro.button("Put the phone away", 380)
+	close.pressed.connect(func() -> void: cl.queue_free())
+	col.add_child(close)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T and not dialogue.visible:
 		territory.toggle()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_K and not dialogue.visible and not _busy():
+		_phone_shop()
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B and Game.facts.has("biz") and not dialogue.visible:
 		if biz.visible:
@@ -442,32 +476,6 @@ func _open_place(pid: String) -> void:
 				_menu.visible = false
 				_ride(pid, to_id))
 			col.add_child(rb)
-	if pid == "dealer":
-		any = true
-		for cid in Cars.CARS:
-			if cid == "beater":
-				continue
-			var c: Dictionary = Cars.CARS[cid]
-			var ccid: String = cid
-			var owned: bool = cid in Cars.garage(Game)
-			var cb := Retro.button(("Drive your " + c.name.to_lower()) if owned else "%s  $%d" % [c.name, int(c.price)], 280)
-			cb.tooltip_text = "%s\nSpeed %.1f  ·  Trunk %d  ·  Draws heat: %s" % [c.pitch, float(c.speed), int(c.trunk), ["none", "a little", "some", "a lot"][clampi(roundi(float(c.heat) * 2.0), 0, 3)]]
-			cb.pressed.connect(func():
-				_menu.visible = false
-				hud.show_news(Cars.buy(Game, ccid)))
-			col.add_child(cb)
-		var tb := Retro.button("Mechanic: tune-up ($%d)" % Cars.TUNE_PRICE, 280)
-		tb.pressed.connect(func():
-			_menu.visible = false
-			hud.show_news(Cars.tune(Game)))
-		col.add_child(tb)
-	if pid == "home":
-		any = true
-		var ab := Retro.button("Go up to your apartment", 280)
-		ab.pressed.connect(func():
-			Game.location = "apartment"
-			get_tree().change_scene_to_file(INTERIOR_SCENE))
-		col.add_child(ab)
 	if pid == "home" and Game.facts.has("hideout"):
 		any = true
 		var hb := Retro.button("Go inside the hideout", 280)

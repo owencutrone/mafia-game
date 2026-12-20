@@ -27,6 +27,10 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred(CITY_SCENE)
 		return
 	room = Interiors.ROOMS[Game.location].duplicate()
+	if Game.location == "apartment": # whatever you bought at Marconi's shows up here
+		room.furniture = room.furniture.duplicate()
+		for e in Shops.apartment_extras(Game):
+			room.furniture.append([e[0], e[1]])
 	room.people = Schedule.people_in(Game.location, Game) # who is here today (scripts/world/schedule.gd)
 	room.extras = Schedule.extras_in(Game.location, Game) # crowd depends on day and hour
 	if Game.location == "funeral_home" and not Rites.unburied(Game).is_empty(): # the photo by the coffin is whoever died last
@@ -149,7 +153,7 @@ func _prop_near() -> String:
 	var me := _tile_of(view.player_pos)
 	for f in room.furniture:
 		var r: Rect2i = f[0]
-		if not str(f[1]) in ["bed", "safe", "coffin", "altar", "counter"]:
+		if not str(f[1]) in ["bed", "safe", "coffin", "altar", "counter", "register"]:
 			continue
 		if r.grow(1).has_point(me):
 			return str(f[1])
@@ -157,6 +161,12 @@ func _prop_near() -> String:
 
 
 func _prop_menu(kind: String) -> void:
+	if kind == "register" and room.has("shop"):
+		if str(room.shop) == "cars":
+			ShopPanel.open_cars(self, false)
+		else:
+			ShopPanel.open_store(self, str(room.shop))
+		return
 	var acts: Array = Rites.actions(kind, Game.location, Game)
 	if acts.is_empty():
 		return
