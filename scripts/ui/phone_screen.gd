@@ -55,13 +55,13 @@ func open() -> void:
 	_draw()
 	visible = true
 	get_tree().paused = true
-	Audio.ui_open()
+	Audio.play_sfx("phone_unlock")
 
 
 func close() -> void:
 	visible = false
 	get_tree().paused = false
-	Audio.ui_close()
+	Audio.play_sfx("phone_lock")
 
 
 func _draw() -> void:
@@ -114,6 +114,7 @@ func _home() -> void:
 		b.add_child(ic)
 		var id: String = a[0]
 		b.pressed.connect(func():
+			Audio.play_sfx("phone_tap")
 			if id == "cars" or id == "homes": # shop windows pause the game themselves
 				close()
 				if id == "cars":

@@ -23,6 +23,7 @@ var _text: PanelContainer
 var _col: VBoxContainer
 var _redial_at := 0.0
 var _ring_tw: Tween
+var _ring_snd: Tween
 var _text_gen := 0
 
 
@@ -109,6 +110,7 @@ func _ring() -> void:
 	await get_tree().process_frame
 	_place()
 	Audio.popup()
+	_ring_loop()
 	if _ring_tw:
 		_ring_tw.kill()
 	_ring_tw = create_tween().set_loops()
@@ -118,7 +120,19 @@ func _ring() -> void:
 	_ring_tw.tween_interval(0.9)
 
 
+## Ring tone every 3.2 s while the call is up (stops with _stop_ring).
+func _ring_loop() -> void:
+	if _ring_snd:
+		_ring_snd.kill()
+	_ring_snd = create_tween().set_loops()
+	_ring_snd.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_ring_snd.tween_callback(Audio.phone_ring)
+	_ring_snd.tween_interval(3.2)
+
+
 func _stop_ring() -> void:
+	if _ring_snd:
+		_ring_snd.kill()
 	ringing = false
 	_call.visible = false
 	_call.rotation = 0.0

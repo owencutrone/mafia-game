@@ -264,6 +264,7 @@ func _unhandled_input_stairs() -> void:
 
 func _goto_floor(n: int) -> void:
 	var from := fl
+	Audio.play_sfx("stairs")
 	_load_floor(n)
 	var at: Rect2 = floors[n].down if n > from else floors[n].up
 	player.pos = _free_near(at.get_center() + Vector2(0, TS * 1.4))
