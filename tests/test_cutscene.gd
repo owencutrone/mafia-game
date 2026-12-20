@@ -64,7 +64,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	get_tree().get_first_node_in_group("cutscene").skip()
-	for i in 90:
+	var until := Time.get_ticks_msec() + 4000 # the fade-out is a timed tween, so wait in real time, not frames
+	while not holder.has("res") and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
 	check(holder.has("res") and holder.res.skipped, "skip ends the scene")
 	check(Game.people.tony.rel == rel0, "skipping applies no choice")

@@ -8,6 +8,7 @@ var room: Dictionary
 var player_pos := Vector2.ZERO
 var hover_person := ""
 var target_person := ""
+var exit_hint := false # the job is elsewhere: pulse the door
 var _t := 0.0
 var prod: ProductionFloor
 var actors: Actors # null in scripted rooms: people then stand on their tile
@@ -66,6 +67,8 @@ func _draw() -> void:
 	var ex: Vector2i = room.exit
 	draw_rect(Rect2(Vector2(ex) * TS, Vector2(TS, TS)), fc.darkened(0.25))
 	draw_rect(Rect2(Vector2(ex) * TS + Vector2(6, -6), Vector2(TS - 12, 10)), Pal.RED)
+	if exit_hint:
+		_draw_exit_hint()
 	# things to sort by their bottom edge (a room "tint" is laid over the floor for mood)
 	if room.has("tint"):
 		draw_rect(Rect2(Vector2(TS, TS), Vector2(size.x - 2, size.y - 2) * TS), Color(Color(room.tint), 0.28))
@@ -215,6 +218,14 @@ func _draw_activity(act: String, p: Vector2) -> void:
 			draw_rect(Rect2(p + Vector2(8, -24 + sin(_t * 3.0) * 2.0), Vector2(7, 10)), cream)
 
 
+func _draw_exit_hint() -> void:
+	var p := tile_center(room.exit)
+	var ph := fposmod(_t * 0.9, 1.0)
+	draw_arc(p, 12.0 + 26.0 * ph, 0.0, TAU, 28, Color(1, 0.82, 0.29, 1.0 - ph), 3.0, true)
+	draw_arc(p, 14.0, 0.0, TAU, 28, Color(1, 0.82, 0.29, 0.9), 3.0, true)
+	draw_string(_font, p + Vector2(-16, -22 - 3.0 * sin(_t * 4.0)), "EXIT", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.82, 0.29))
+
+
 func _draw_person(id: String) -> void:
 	var d: Dictionary = Game.PEOPLE[id]
 	var p := person_px(id)
@@ -227,6 +238,8 @@ func _draw_person(id: String) -> void:
 		draw_rect(Rect2(pos, Vector2(w, 20)), Color(0.1, 0.07, 0.05, 0.85))
 		draw_string(_font, pos + Vector2(6, 15), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.INK)
 	if id == target_person:
+		var pr := fposmod(_t * 0.9, 1.0)
+		draw_arc(p + Vector2(0, 6), 14.0 + 22.0 * pr, 0.0, TAU, 28, Color(1, 0.82, 0.29, 1.0 - pr), 3.0, true)
 		var bob := sin(_t * 4.0) * 3.0
 		var tip := p + Vector2(0, -74 + bob)
 		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-9, -13), tip + Vector2(9, -13)]), Pal.LINE)
