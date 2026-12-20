@@ -419,7 +419,7 @@ func new_game(start_gang := "romano", ult := "", keep_gang := false) -> void:
 		"kim": # waiting tables at Seoul Garden
 			player_tile = c.places.karaoke.door
 			location = "karaoke"
-			_set_job("Finish the late shift", "Manager Han wants a word before close. Walk over and click her.", "karaoke", "han")
+			_set_job("Finish the late shift", "Manager Han wants a word before close. Walk over (WASD) and press E next to her.", "karaoke", "han")
 			remember("Another late shift at Seoul Garden Karaoke.")
 		"hernandez": # driving the produce truck in Southside
 			player_tile = Vector2i(15, 23)
@@ -429,7 +429,7 @@ func new_game(start_gang := "romano", ult := "", keep_gang := false) -> void:
 		_: # the Santoro intro starts at the sink in Nonna Lucia's kitchen
 			player_tile = c.places.lucia.door
 			location = "kitchen"
-			_set_job("Finish your shift", "You wash dishes at Nonna Lucia's. She wants a word. Walk over and click her.", "lucia", "lucia")
+			_set_job("Finish your shift", "You wash dishes at Nonna Lucia's. She wants a word. Walk over (WASD) and press E next to her.", "lucia", "lucia")
 			remember("Another night at the sink in Nonna Lucia's kitchen.")
 
 
@@ -774,14 +774,19 @@ func talk(id: String, choice := "") -> Dictionary:
 		people[id].met = true
 		changed.emit()
 	var r := {"name": person_name(id), "text": "", "options": []}
+	if choice == "more_run" and facts.has("run_boss") and not job.get("run", false): # next run handed over on the spot, no trip back
+		r.text = "%s left word with me. " % _short(str(facts.run_boss))
+		_boss_work(r, "work", str(facts.run_boss))
+		return r
 	# a delivery run to this person comes before small talk
 	if job.get("run", false) and job.person == id:
 		if choice == "":
-			r.text = "That for me? Finally."
+			r.text = ["That for me? Finally.", "Right on time. Let's see it.", "Good. Put it there. Don't say what it is.", "You're the new runner? Sure. Hand it over.", "I was starting to worry. Give."][randi() % 5]
 			r.options = [["Hand over %s" % job.item, "deliver_run"]]
 		else:
 			var pay: int = job.pay
-			_gain(pay, 3, "Delivery: %s to %s" % [job.item, person_name(id)])
+			var gain_resp := 12 if job.has("lesson") else 3 # practice runs are the story; plain runs are filler
+			_gain(pay, gain_resp, "Delivery: %s to %s" % [job.item, person_name(id)])
 			_envelope(job.title, pay, job.get("boss", "sal"))
 			trigger_text("after_job_success", 0.25)
 			_rel(id, 3)
@@ -794,11 +799,15 @@ func talk(id: String, choice := "") -> Dictionary:
 				rd.append(facts.run_key)
 				facts.runs_done = rd
 				facts.erase("run_key")
-			r.text = "Pleasure doing business. Tell %s I said hi. ($%d, +3 respect)" % [person_name(job.get("boss", "sal")), pay]
+			var done_line: String = ["Pleasure doing business. Tell %s I said hi.", "Good. %s picks reliable people.", "Nobody saw anything. Tell %s thanks.", "Smooth. Say hello to %s."][randi() % 4]
+			r.text = done_line % person_name(job.get("boss", "sal")) + " ($%d, +%d respect)" % [pay, gain_resp]
 			if job.has("lesson"):
 				facts["lesson_" + str(job.lesson)] = true
 				r.text += "\n\n(Practice done. Report back to your boss.)"
 			var boss: String = job.get("boss", "sal")
+			if not job.has("lesson"):
+				facts.run_boss = boss
+				r.options = [["Anything else to carry? (no walk back)", "more_run"]]
 			var bp: String = {"sal": "docks", "dooho": "karaoke", "gabriel": "produce"}.get(boss, "docks")
 			_set_job("Free runs", "Ask %s for more work, or explore the city and meet people.%s" % [person_name(boss), next_goal()], bp, boss)
 		_check_chapter()
@@ -1175,8 +1184,8 @@ func _boss_work(r: Dictionary, c: String, boss: String) -> void:
 	var ls: Array = lines.get(boss, ["Business is business."])
 	r.text = ls[randi() % ls.size()]
 	if not job.get("run", false) and not job.has("heist"):
-		r.options = [["Got any work?", "work"]]
-		r.options.append_array(_chapter_options())
+		r.options = _chapter_options() # the story step first, then plain work
+		r.options.append(["Got any work?", "work"])
 
 
 func _runs_left(tier: int, boss: String, done: Array) -> Array:
@@ -1291,6 +1300,7 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			_rel("sal", 15)
 			_gain(0, 20)
 			story = 12
+			_check_chapter() # chapter 2 starts now, so the job hint below points at the right next step
 			remember("Told Sal the Hernandez Cartel killed Nicky. The Santoros and the Hernandez Cartel are now at odds.")
 			var aside := "\n\nAnd Gino says you gave him a week. Soft. But people remember soft." if facts.has("gino_spared") else ""
 			r.text = "Gabriel Hernandez. Over a gambling debt. I sent that man a ham at Christmas! A whole ham!\n\nYou did good, kid. From today you're one of us. Soon you'll have boys of your own, God help them. (+20 respect)" + aside

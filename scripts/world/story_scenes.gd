@@ -85,11 +85,11 @@ static func ready(id: String) -> bool:
 	var f: Dictionary = Game.facts
 	var stayed: bool = f.get("hideout", "") == "warehouse"
 	match id:
-		"c1_dish_pit": return ch == 1
-		"c1_pier9_handoff": return ch == 1 and Game.story >= 1
-		"c1_meet_nicky": return ch == 1 and Game.story >= 2
-		"c1_vince_and_paulie": return ch == 1 and Game.story >= 4
-		"c1_dom_envelope": return ch == 1 and Game.story >= 6
+		"c1_dish_pit": return false # replays the kitchen talk the player just had; skipped for now (see design/first-hour-review.md)
+		"c1_pier9_handoff": return ch == 1 and Game.story >= 2 # after the player has actually met Sal
+		"c1_meet_nicky": return ch == 1 and Game.story >= 3
+		"c1_vince_and_paulie": return ch == 1 and Game.story >= 6 # when Paulie sends you to the pizzeria
+		"c1_dom_envelope": return ch == 1 and Game.story >= 7
 		"c1_last_run": return ch == 1 and Game.story >= 8
 		"c1_alley": return ch == 1 and Game.story >= 9
 		"c2_napkin_map": return ch >= 2
@@ -120,7 +120,7 @@ static func next() -> String:
 	if Game.gang != "romano" or Game.facts.get("card_shown", 0) < Game.chapter():
 		return ""
 	for id: String in ORDER:
-		if seen(id) or id in HOOKED:
+		if seen(id) or id in HOOKED or id == "c1_dish_pit":
 			continue
 		if not ready(id):
 			if id.begins_with("c4_") and Game.chapter() >= 5 and Game.facts.get("hideout", "") != "warehouse":
