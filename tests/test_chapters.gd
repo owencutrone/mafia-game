@@ -40,7 +40,7 @@ func play(g: String, stay: bool) -> void:
 	lessons()
 	check(Game.facts.has("choice_ready"), g + " choice ready")
 	var r: Dictionary = Game.talk(boss(), "")
-	check(r.options[-1][1] == "ch:choice", g + " choice option")
+	check(r.options[0][1] == "ch:choice", g + " choice option comes first")
 	Game.talk(boss(), "ch:choice")
 	var before := Game.money
 	if not stay:

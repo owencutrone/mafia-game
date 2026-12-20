@@ -45,7 +45,7 @@ func _ready() -> void:
 	var mm := Minimap.new()
 	mm.setup(city, cam, view)
 	hud.add_minimap(mm)
-	hud.hint.text = "Click a building to walk there.   WASD or right-drag to look around, mouse wheel to zoom.   F12 = screenshot."
+	hud.hint.text = "Follow the gold marker: click it (or any building) to drive there.   WASD drives, wheel zooms, H = help."
 	hud.menu_pressed.connect(func(): pause.open())
 	hud.phone_pressed.connect(func(): pause.open_phone())
 	dialogue = DialogueBox.new()
