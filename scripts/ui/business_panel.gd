@@ -116,6 +116,13 @@ func _build() -> void:
 	var gs := _guide_step(b)
 	if gs < GUIDE.size():
 		col.add_child(Retro.label(GUIDE[gs][0], 17, Retro.HOT))
+	else:
+		if tab in ["heat", "turf"]:
+			FirstWeek.see(b, tab)
+		FirstWeek.sync(b, Game)
+		var wh := FirstWeek.hint(b, Game)
+		if wh != "":
+			col.add_child(Retro.label(wh, 17, Retro.HOT))
 	var tabs := HFlowContainer.new()
 	col.add_child(tabs)
 	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["van", "Deliveries"], ["heat", "Heat & hideout"]]:
