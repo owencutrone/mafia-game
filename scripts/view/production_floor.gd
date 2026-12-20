@@ -30,6 +30,8 @@ var boxes := 0
 var loaded := 0
 var van_t := -1.0        # >=0 while the van is away
 var t := 0.0
+var breakin := false # a break-in in the last two days
+var raided := false  # a raid in the last three days
 var _last_growth := 0.0
 var _rng := RandomNumberGenerator.new()
 var _fx: Array = []      # {pos, vel, life, col}
@@ -87,6 +89,18 @@ func set_state(state: Dictionary, hires: Dictionary) -> void:
 			workers.append({"id": id, "look": look, "pos": _c(Vector2i(cfg.crates)) + Vector2(0, 40), "task": "idle", "target": Vector2.ZERO,
 				"timer": 0.0, "carry": "", "face": 0, "walking": false, "ref": null})
 	workers = workers.filter(func(w): return w.id in ids)
+
+
+## floor_events from Game.facts.biz: [{type: "break_in"|"raid", day}], today = Game.day.
+func set_events(evs: Array, today: int) -> void:
+	breakin = false
+	raided = false
+	for e in evs:
+		var age: int = today - int(e.get("day", -99))
+		if e.get("type", "") == "break_in" and age <= 2:
+			breakin = true
+		elif e.get("type", "") == "raid" and age <= 3:
+			raided = true
 
 
 func wilted_count() -> int:
@@ -286,7 +300,7 @@ func draw_under(ci: CanvasItem) -> void:
 	# drying rack and bench / pack table / crate stack
 	var rk := _c(Vector2i(cfg.rack))
 	ci.draw_rect(Rect2(rk + Vector2(-TS * 0.9, -TS * 0.4), Vector2(TS * 1.8, 6)), Color("6a4a2a"))
-	for i in mini(rack_n, 8):
+	for i in mini(0 if raided else rack_n, 8):
 		ci.draw_rect(Rect2(rk + Vector2(-TS * 0.8 + i * 11, -TS * 0.4 + 6), Vector2(6, 16)), col.darkened(0.2))
 	var bn := _c(Vector2i(cfg.bench))
 	Pal.box(ci, Rect2(bn + Vector2(-TS * 0.9, -TS * 0.25), Vector2(TS * 1.8, TS * 0.5)), Color("8a6a3a"), 6.0)
@@ -297,10 +311,11 @@ func draw_under(ci: CanvasItem) -> void:
 	for i in mini(trimmed_n, 4):
 		ci.draw_rect(Rect2(pk + Vector2(-30 + i * 14, -8), Vector2(10, 8)), col)
 	var cs := _c(Vector2i(cfg.crates))
-	for i in mini(boxes, 9):
+	for i in mini(0 if raided else boxes, 9):
 		var o := cs + Vector2((i % 3) * 22 - 22, -(i / 3) * 14 - 4)
 		Pal.box(ci, Rect2(o, Vector2(20, 14)), Color("b08850"), 3.0, false)
 		ci.draw_rect(Rect2(o + Vector2(3, 3), Vector2(14, 3)), col)
+	_draw_aftermath(ci)
 	# the van
 	var vp := _c(Vector2i(cfg.van))
 	var away := van_t >= 0.0
@@ -312,6 +327,29 @@ func draw_under(ci: CanvasItem) -> void:
 		ci.draw_rect(Rect2(vr.position + Vector2(vr.size.x - 14, 6), Vector2(10, 16)), Color("bde0ff", a))
 		for i in mini(loaded, 6):
 			ci.draw_rect(Rect2(vr.position + Vector2(6 + i * 8, 6), Vector2(6, 8)), Color("b08850", a))
+
+
+func _draw_aftermath(ci: CanvasItem) -> void:
+	var door := _c(Vector2i(cfg.van)) + Vector2(0, -TS * 0.0)
+	var cr := _c(Vector2i(cfg.crates))
+	if breakin:
+		# drag marks from the crate spot toward the door, a crowbar and splintered lock
+		for i in 4:
+			var o := cr + Vector2(-6 + i * 5, 10 + i * 7)
+			ci.draw_rect(Rect2(o, Vector2(34, 3)), Color(0, 0, 0, 0.22))
+		ci.draw_rect(Rect2(cr + Vector2(26, 34), Vector2(26, 4)), Color("5a5a62"))
+		ci.draw_rect(Rect2(cr + Vector2(48, 30), Vector2(4, 8)), Color("5a5a62"))
+		for i in 5:
+			ci.draw_rect(Rect2(cr + Vector2(-20 + i * 9, 40 + (i % 2) * 4), Vector2(5, 2)), Color("a8774a"))
+	if raided:
+		var ex := Vector2(cfg.get("tape_from", Vector2i(2, 1))) * TS
+		var ey := Vector2(cfg.get("tape_to", Vector2i(18, 7))) * TS
+		for k in 2:
+			var a := ex + Vector2(0, k * TS * 3.2)
+			var b := Vector2(ey.x, a.y + 20)
+			for i in 24:
+				var u := lerpf(a.x, b.x, i / 24.0)
+				ci.draw_rect(Rect2(Vector2(u, lerpf(a.y, b.y, i / 24.0)), Vector2(14, 5)), Color("ffd24a") if i % 2 == 0 else Color("1c1c20"))
 
 
 func _draw_pot(ci: CanvasItem, p: Dictionary, col: Color) -> void:
