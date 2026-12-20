@@ -10,6 +10,7 @@ func check(c: bool, what: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	Game.new_game("romano", "")
+	Game.facts.first_gun = true   # the arms store wants proof you have held a gun (range quest)
 	Game.vehicle = "hatch"
 	Game.money = 5000
 	check(Cars.CARS.hatch.trunk == 6 and Inventory.cap(Game, "trunk") == 6, "trunk cap from car stats")

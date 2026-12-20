@@ -17,7 +17,7 @@ func _run() -> void:
 		get_window().content_scale_size = Vector2i.ZERO
 		for i in 3: await get_tree().process_frame
 		d.open("lucia")
-		for i in 6: await get_tree().process_frame
+		await get_tree().create_timer(0.5).timeout   # let the portrait slide-in finish
 		var vp := get_viewport().get_visible_rect().size
 		var r: Slab = d._ribbon
 		var rr := r.get_global_rect()
