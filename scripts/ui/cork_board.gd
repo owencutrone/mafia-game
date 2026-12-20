@@ -206,7 +206,12 @@ func _rebuild() -> void:
 			_pin(rest[i] if i < rest.size() else "", pos, "")
 			_links.append([right_pos, pos])
 	else:
-		_contact_grid(rest.filter(func(id): return is_pinned(id, "")), vp)
+		var pinned: Array = rest.filter(func(id): return is_pinned(id, ""))
+		_contact_grid(pinned, vp)
+		if pinned.is_empty() and street_contacts().is_empty():
+			var hint := Retro.plate("NOBODY PINNED YET. GO TALK TO PEOPLE.", Retro.CREAM, Retro.INK, 22, 3)
+			hint.position = Vector2(50, 170)
+			_board.add_child(hint)
 	_board.queue_redraw()
 
 
