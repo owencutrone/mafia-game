@@ -455,6 +455,24 @@ static func stance(v: int) -> String:
 	return "Allies"
 
 
+## Mark a known person as met (shows on the cork board). Safe for ids that are not in PEOPLE.
+func meet(id: String) -> void:
+	if people.has(id) and not people[id].met:
+		people[id].met = true
+		changed.emit()
+
+
+## Speakers named in scripted scenes ("TONY: ...") count as met. Matches first names in PEOPLE.
+func meet_speakers(text: String) -> void:
+	for line in text.split("\n"):
+		var head := line.get_slice(":", 0).strip_edges()
+		if head == line or head.length() > 24 or head != head.to_upper():
+			continue
+		for id in PEOPLE:
+			if id != "stranger" and head == PEOPLE[id].name.get_slice(" ", 0).to_upper():
+				meet(id)
+
+
 func remember(text: String) -> void:
 	memories.append("Day %d: %s" % [day, text])
 	if memories.size() > 30:
@@ -505,6 +523,8 @@ func _gain(cash: int, resp: int, label := "") -> void:
 
 
 func _rel(id: String, n: int) -> void:
+	if n != 0:
+		meet(id) # any change in how someone feels about you means you have dealt with them
 	people[id].rel = clampi(people[id].rel + n, -100, 100)
 
 
@@ -1733,6 +1753,13 @@ func load_game(slot := 0) -> bool:
 	for id in d.people:
 		if people.has(id):
 			people[id] = {"met": bool(d.people[id].met), "alive": bool(d.people[id].alive), "rel": int(d.people[id].rel)}
+	# saves from before this fix: anyone you have a relationship with, or who works for you, is met
+	for id in people:
+		if int(people[id].rel) != 0:
+			people[id].met = true
+	if crew != null:
+		for id in crew.members:
+			meet(id)
 	for f in d.reps:
 		if reps.has(f):
 			reps[f] = int(d.reps[f])
