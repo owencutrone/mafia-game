@@ -307,7 +307,7 @@ func _show_intro() -> void:
 	col.add_theme_constant_override("separation", 14)
 	p.add_child(col)
 	var head := "LITTLE HARBOR. FRIDAY, LATE."
-	var body := "For two years you've washed dishes at Nonna Lucia's. Good pasta, bad pay, and a back room where men in nice suits never wait for a table.\n\nTonight the last plate is clean, and Nonna is looking at you the way she looks at a tomato she's deciding to buy."
+	var body := "It's your family's restaurant, and you're family, so of course you wash the dishes. Nobody calls it a job. Good pasta, loud relatives, and a back room where men in nice suits never wait for a table.\n\nTonight the last plate is clean, and Nonna is looking at you the way she looks at a tomato she's deciding to buy."
 	if Game.gang != "romano":
 		var intro: Dictionary = Game.content.get("intros", {}).get(Game.gang, {})
 		head = {"kim": "MIDTOWN. MIDNIGHT.", "hernandez": "SOUTHSIDE. AFTERNOON."}.get(Game.gang, "")
