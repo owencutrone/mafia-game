@@ -13,7 +13,7 @@ Press **H** in the game at any time to see the full list (`scripts/ui/help.gd`).
 - **Anywhere:** **Esc** opens the pause menu (save, settings, People & Gangs), and **H** opens help.
 
 ## The story
-1. **Chapter 1, Errands:** small runs for your family. You play one hero, Nico Santoro, in the Santoro family. Kim and Hernandez are rival gangs (their playable openings sit behind a flag, below).
+1. **Chapter 1, Errands:** small runs for your family. You play one hero, Rocco Santoro, in the Santoro family. Kim and Hernandez are rival gangs (their playable openings sit behind a flag, below).
 2. **Chapter 2, The City:** grittier jobs, more gangs, and the map opens up. Fog of war hides what you haven't seen yet.
 3. **Chapter 3, The Boss's Lessons:** the boss teaches you how to run an outfit. At the end you choose to **Leave** (a trailer and a little cash) or **Stay**.
 4. **Chapter 4, The Heist** (only if you stay): a playable gunfight heist. You have 3 HP, can be wounded or downed, and a downed friend bleeds out unless you stabilize them (E) or drag them (F).

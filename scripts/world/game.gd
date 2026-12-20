@@ -33,11 +33,11 @@ const RANK_OF := {
 	"rosa": 5, "walter": 5, "tal": 5,
 }
 
-## DEV FLAG: false = one hero (Nico Santoro) in the Santoro family; Kim and Hernandez are rival NPC gangs.
+## DEV FLAG: false = one hero (Rocco Santoro) in the Santoro family; Kim and Hernandez are rival NPC gangs.
 ## true brings back the family choice on the title screen and the Kim/Hernandez openings (code is kept, just gated).
 const MULTI_FAMILY := false
 ## The one named hero: look is Looks.CAST["player"], voice is voices.json "player".
-const HERO := {"id": "player", "name": "Nico Santoro", "short": "Nico"}
+const HERO := {"id": "player", "name": "Rocco Santoro", "short": "Rocco"}
 
 ## The 7 gangs. playable ones (Santoro, Kim, Hernandez) appear at New Game; ready = intro is built.
 ## The rest live in the world as rivals and side characters (Ocampo is never playable).
