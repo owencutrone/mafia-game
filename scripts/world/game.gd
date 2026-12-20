@@ -68,6 +68,8 @@ const PEOPLE := {
 	"tony": {"name": "Tony \"Tone\" Marchetti", "role": "Sal's right-hand man", "faction": "romano", "suit": "264653", "skin": "d9a77e", "hat": false},
 	"paulie": {"name": "Paulie Esposito", "role": "Veteran grunt. Bad knee.", "faction": "romano", "suit": "6b5a45", "skin": "e4b890", "hat": true},
 	"vince": {"name": "Vince Ricci", "role": "Grunt. Your friend. Eager.", "faction": "romano", "suit": "8a4f3a", "skin": "f0c8a8", "hat": false},
+	"donna": {"name": "Donna Santoro", "role": "Sal's daughter, Rocco's big sister. Keeps the books.", "faction": "romano", "suit": "8c2f39", "skin": "f1c9a5", "hat": false},
+	"dom": {"name": "Father Dom", "role": "Priest at St. Dom's. Hears everything, says nothing.", "faction": "", "suit": "15151c", "skin": "f1c9a5", "hat": false},
 	"frankie": {"name": "Uncle Frankie Santoro", "role": "Sal's kid brother. Drives a hearse taxi. Every war story gets bigger.", "faction": "romano", "suit": "b89a6a", "skin": "f1c9a5", "hat": false},
 	"joey": {"name": "Cousin Joey \"Two Phones\" Santoro", "role": "Schemer. Carries two phones, one for business and one for the people who think it is someone else's business, and answers neither.", "faction": "romano", "suit": "1d6fa5", "skin": "d9a273", "hat": false},
 	"angie": {"name": "Cousin Angie Santoro", "role": "Ex demolition derby. Fearless driver. Terrifying hugs.", "faction": "romano", "suit": "2a2220", "skin": "f1c9a5", "hat": false},
