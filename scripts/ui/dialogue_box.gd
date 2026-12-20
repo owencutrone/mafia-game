@@ -80,6 +80,7 @@ func open(id: String, phone := false) -> void:
 	Audio.ui_open()
 	_fill_card()
 	_layout()
+	Game.meet(id)
 	_show(Game.call_text(id) if phone else Game.talk(id))
 
 
@@ -130,6 +131,7 @@ func _fill_card() -> void:
 
 
 func _show(r: Dictionary) -> void:
+	Game.meet_speakers(str(r.text))
 	_portrait.person = person
 	_name.text = r.name
 	_text.text = r.text

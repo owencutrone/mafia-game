@@ -72,3 +72,12 @@ static func _btn(bg: Color, edge: Color, accent: int) -> StyleBoxFlat:
 	s.shadow_size = 1
 	s.shadow_offset = Vector2(3, 3)
 	return s
+
+
+## A label for use inside a row of buttons: never wraps into a tall sliver.
+static func row_label(text: String, size := 15, min_w := 140, color := TEXT) -> Label:
+	var l := MenuStyle.label(text, size, color, false)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.custom_minimum_size = Vector2(min_w, 40)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
