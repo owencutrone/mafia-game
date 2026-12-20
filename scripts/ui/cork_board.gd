@@ -267,6 +267,7 @@ func _pin(id: String, center: Vector2, slot_label: String) -> void:
 	if lvl >= 1:
 		var face_ok: bool = lvl >= 2 and Game.PEOPLE.has(id)
 		var face := Portrait.new()
+		face.frame = Portrait.Frame.POLAROID
 		face.person = id if face_ok else ""
 		face.custom_minimum_size = Vector2(0, 110)
 		col.add_child(face)

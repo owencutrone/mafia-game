@@ -138,7 +138,17 @@ func _fill_card() -> void:
 func _show(r: Dictionary) -> void:
 	Game.meet_speakers(str(r.text))
 	Game.mention(str(r.text))
+	var same: bool = _portrait.person == person
+	_portrait.frame = Portrait.Frame.NONE if _phone else Portrait.Frame.SPOTLIGHT
+	_portrait.mood = str(r.get("mood", "neutral"))
 	_portrait.person = person
+	if not same and not _phone: # the portrait slides in before the words print
+		var home := _portrait.position
+		_portrait.position = home + Vector2(120, 0)
+		_portrait.modulate.a = 0.0
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(_portrait, "position", home, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_portrait, "modulate:a", 1.0, 0.18)
 	_name.text = r.name
 	_text.text = r.text
 	var cps: float = Settings.TEXT_SPEEDS[Settings.text_speed][1]   # text speed from Settings

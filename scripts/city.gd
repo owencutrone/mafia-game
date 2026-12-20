@@ -146,6 +146,11 @@ func _street_bark() -> void:
 	var lines: Array = barks.get(key, barks.get("street_neutral", []))
 	if lines.is_empty():
 		return
+	if randf() < 0.3:
+		var sign_line := FamilyTouches.sign(Game)
+		if sign_line != "":
+			hud.show_news(sign_line)
+			return
 	var line = lines[randi() % lines.size()]
 	var dk := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
 	var hello := Reputation.greeting(Game, dk) if randf() < 0.4 else ""
