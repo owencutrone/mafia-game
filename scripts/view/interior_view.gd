@@ -28,7 +28,9 @@ func _process(delta: float) -> void:
 	_last_pos = player_pos
 	if prod == null and room.has("production") and not ProductionFloor.from_biz(Game.facts.get("biz", {})).is_empty():
 		prod = ProductionFloor.new(room.production)
-		prod.sfx.connect(func(k: String): if Audio.has_method("production_sfx"): Audio.production_sfx(k))
+		prod.sfx.connect(func(k: String):
+			var fn: String = {"water": "water_plants", "trim": "scissors", "cut": "scissors", "pack": "box_tape", "load": "van_load", "van": "van_drive_off", "spark": "light_flicker", "fix": "crate_stack"}.get(k, "")
+			if fn != "" and Audio.has_method(fn): Audio.call(fn))
 	if prod != null:
 		prod.set_state(ProductionFloor.from_biz(Game.facts.get("biz", {})), Game.facts.get("hires", {}))
 		prod.set_events(Game.facts.get("biz", {}).get("floor_events", []), int(Game.day))
