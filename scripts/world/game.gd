@@ -38,6 +38,8 @@ const RANK_OF := {
 const MULTI_FAMILY := false
 ## DEV FLAG (temporary): true shows the "[TEST] Arena" combat test on the title screen (scripts/dev/). Remove with the arena.
 const DEV_ARENA := true
+## TEMPORARY testing aid: shows "[TEST] Skip to business" on the title screen. Set false (or delete dev_skip_to_business) to remove it.
+const DEV_SKIP := true
 ## The one named hero: look is Looks.CAST["player"], voice is voices.json "player".
 const HERO := {"id": "player", "name": "Rocco Santoro", "short": "Rocco"}
 
@@ -624,6 +626,10 @@ func sleep() -> String:
 	facts.hour = 8.0
 	facts.erase("wait_to")
 	var msg := "You sleep. It is now day %d." % day
+	if facts.get("vince_comes", false) and not people.vince.alive and not facts.get("vince_mourned", false):
+		facts.vince_mourned = true
+		send_text("donna", "Rocco. Dad heard about Vince. He sat in the car for an hour and did not drive. Nonna is cooking for his mother. Come to Sunday dinner. That is not a request.")
+		send_text("sal", "Vince. The kid with the casserole. I told you take care of him. I am not angry. I am a man who knows what it costs. Come home when you can.")
 	if story == 8:
 		people.nicky.alive = false
 		story = 9
@@ -1134,6 +1140,26 @@ func heist_done(res: Dictionary) -> String:
 	return "\n".join(lines)
 
 
+## DEV_SKIP: a new game already in Part 2, as if Rocco left the family after chapter 4 (see DEV_SKIP).
+func dev_skip_to_business() -> void:
+	new_game("romano", "")
+	facts.intro_seen = true
+	story = 12
+	day = 30
+	_gain(0, RANK_RESPECT[3] - respect)
+	for id in ["lucia", "sal", "tony"]:
+		meet(id)
+	crew = Crew.new() # your own outfit starts empty: hire fresh people from the Hiring tab, none of the Santoro crew
+	money = 6500
+	_start_outfit(false) # left the family: own hideout, the trailer
+	facts.biz.guide = 4 # first-day steps done, the guided first week is live
+	facts.biz.storage = 1 # the trailer has room for one production line (weed grow, $800)
+	FirstWeek.sync(facts.biz, self)
+	remember("Left the Santoro family and started your own outfit. (test start)")
+	player_tile = City.new().places.home.door
+	location = ""
+
+
 ## Part 2 begins: your own outfit. Leaving early = trailer and little cash; staying = warehouse and heist money.
 func _start_outfit(stayed: bool) -> void:
 	owns_gang = true
@@ -1148,9 +1174,21 @@ func _start_outfit(stayed: bool) -> void:
 	news.emit("You're your own boss now, working out of %s." % hq)
 	remember("Started your own outfit, out of %s." % hq)
 	facts.biz = Business.start(stayed, money)
+	_bring_friend()
 	if not text_replied.is_connected(_side_reply):
 		text_replied.connect(_side_reply)
 	_set_job("Your own outfit", "Run your business from Your Apartment: buy stock, sell it on the street, pay the weekly bills. (Press B anywhere in the city.)", "home", "")
+
+
+## Rocco's best friend Vince is the one Santoro who comes along. The rest of your crew is all new (Hiring tab).
+func _bring_friend() -> void:
+	if gang != "romano" or not people.vince.alive:
+		return
+	crew = Crew.new()
+	crew.hire_known("vince")
+	facts.vince_comes = true
+	remember("Vince left the Santoros to follow you. Your first guy.")
+	send_text("vince", "Buddy! It's Vince. I'm basically your first employee. I brought a casserole. Hire the rest from the Hiring tab but I'm the original. Don't let me die. Joke! Mostly!")
 
 
 func _promoted_catchup() -> void: # already high enough when story 12 lands

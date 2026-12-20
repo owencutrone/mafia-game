@@ -9,6 +9,7 @@ func check(cond: bool, msg: String) -> void:
 		print("FAIL: ", msg)
 
 func _ready() -> void:
+	await get_tree().process_frame
 	Game.new_game("romano", "wheelman")
 	Game.payout.connect(func(t, l): got = l)
 	Game._gain(30, 3, "Test job")
