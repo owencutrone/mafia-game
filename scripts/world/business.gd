@@ -97,7 +97,7 @@ static func stock_of(b: Dictionary, g: String) -> int:
 static func price(b: Dictionary, d: String, g: String) -> int:
 	var base: float = GOODS[g].base
 	var mult: float = 1.0 + float({"D": 0.25, "B": -0.15}.get(d, 0.0)) # downtown pays more, the boonies less
-	mult -= float(b.supply.get(d + ":" + g, 0.0)) * 0.06 # dumping stock crashes your own price
+	mult -= float(b.supply.get(d + ":" + g, 0.0)) * 0.03 # dumping stock crashes your own price
 	var ev: Dictionary = b.event
 	if ev.get("good", "") == g and ev.get("district", "") == d:
 		mult *= float(ev.mult)

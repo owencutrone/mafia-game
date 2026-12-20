@@ -20,6 +20,7 @@ const DEALS := {
 		"tip": "Only with friends: sell in their turf, they get a cut. Their rivals hear about it."},
 }
 const BUY_IN_PER_HOLD := 15       # buy a neutral corner instead of fighting for it
+const TRIBUTE := 200               # weekly protection money from the shops in each district you hold
 
 
 static func state(b: Dictionary) -> Dictionary:
@@ -211,6 +212,11 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		elif int(dl.until) < game.day:
 			state(b).deals.erase(gang)
 			out.append("Your %s with %s ran out." % [dl.kind, gang])
+	var mine_now := yours(b)
+	if not mine_now.is_empty():
+		var pay := TRIBUTE * mine_now.size()
+		game._cash(pay, "Protection money from your turf")
+		out.append("The shops in your %d district%s paid $%d in protection." % [mine_now.size(), "" if mine_now.size() == 1 else "s", pay])
 	var guard := 0.0
 	if game.crew != null:
 		for id in game.crew.alive_ids():
@@ -244,6 +250,12 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		else:
 			continue
 		_log(b, game, out[-1])
+	for line in RivalAI.week(b, game, rng):   # the other gangs' week (scripts/world/rival_ai.gd)
+		out.append(line)
+		_log(b, game, line)
+	var end_line := Endgame.week(b, game)
+	if end_line != "":
+		out.append(end_line)
 	return " ".join(out)
 
 ## Lines for the weekly report screen: money, crew moods, heat, turf and disputes.

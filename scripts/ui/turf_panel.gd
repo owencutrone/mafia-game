@@ -7,6 +7,24 @@ static func _man(p) -> String:
 
 static func build(p, col: VBoxContainer, b: Dictionary, tab: String, rng: RandomNumberGenerator) -> void:
 	if tab == "report":
+		if b.has("ending") and not b.get("ending_seen", false):
+			var e: Dictionary = Endgame.PATHS[b.ending]
+			col.add_child(Retro.label("THE END: " + e.title, 34, Retro.EDGE, true))
+			var txt := Retro.label(e.text, 18)
+			txt.autowrap_mode = TextServer.AUTOWRAP_WORD
+			txt.custom_minimum_size = Vector2(720, 0)
+			col.add_child(txt)
+			var er := HBoxContainer.new()
+			col.add_child(er)
+			if b.ending != "taken_down":
+				p._btn(er, "Keep playing", func(): b.ending_seen = true, 220)
+			p._btn(er, "Back to the title screen", func(): Game.get_tree().change_scene_to_file("res://scenes/title.tscn"), 300)
+			return
+		for line in Endgame.progress(b, Game):
+			col.add_child(Retro.label(line, 15, Retro.EDGE))
+		for path in Endgame.available(b, Game):
+			var pp: String = path
+			p._btn(col, "End it: %s" % Endgame.PATHS[pp].title, func(): p.msg = Endgame.take(b, Game, pp), 400, Endgame.PATHS[pp].need)
 		for line in Turf.report(b, Game):
 			col.add_child(Retro.label(line, 15, Retro.EDGE if line.begins_with("WEEK") else Retro.DIM))
 		return
