@@ -143,7 +143,7 @@ static func _church(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) -
 		var x := vp.x * (0.12 + i * 0.3)
 		_r(ci, x, h * 0.06, 90 * u, h * 0.6, Color("2a1a30"))
 		for j in 6:
-			var c := [Color("c0392b"), Color("e9c46a"), Color("2a6aa0"), Color("3a8a5a")][(i + j) % 4]
+			var c: Color = [Color("c0392b"), Color("e9c46a"), Color("2a6aa0"), Color("3a8a5a")][(i + j) % 4]
 			_r(ci, x + 6 * u + (j % 2) * 40 * u, h * 0.08 + (j / 2) * 70 * u, 38 * u, 62 * u, c.darkened(0.15))
 	_r(ci, vp.x * 0.42, h * 0.5, 160 * u, 16 * u, Color("e8e0d0")) # altar
 	_r(ci, vp.x * 0.42 + 10 * u, h * 0.5 + 16 * u, 140 * u, 90 * u, Color("a89878"))
@@ -179,7 +179,7 @@ static func _club(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, kar
 			_r(ci, vp.x * 0.34, h * 0.37 + i * 30 * u, (120 + 60 * ((int(t * 2) + i) % 3)) * u, 10 * u, Color("f2e8d0"))
 	for i in 5: # light beams swinging
 		var a := sin(t * 1.4 + i * 1.3)
-		var col := [Color("ff70c0"), Color("70c8ff"), Color("ffd070")][i % 3]
+		var col: Color = [Color("ff70c0"), Color("70c8ff"), Color("ffd070")][i % 3]
 		ci.draw_colored_polygon(PackedVector2Array([Vector2(vp.x * (0.15 + i * 0.17), 0), Vector2(vp.x * (0.15 + i * 0.17) - 50 * u + a * 80 * u, h), Vector2(vp.x * (0.15 + i * 0.17) + 50 * u + a * 80 * u, h)]), Color(col, 0.13))
 	_r(ci, vp.x * 0.04, h * 0.45, vp.x * 0.2, 14 * u, Color("5a3a22")) # bar top
 	_r(ci, vp.x * 0.04, h * 0.45 + 14 * u, vp.x * 0.2, 110 * u, Color("2a1a10"))
@@ -202,7 +202,7 @@ static func _warehouse(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float
 	_r(ci, vp.x * 0.31, h * 0.14, vp.x * 0.38, h * 0.74, Color("14203a") if night else Color("e0b070"))
 	_r(ci, vp.x * 0.31, h * 0.58, vp.x * 0.38, h * 0.3, Color("1c3a5a") if night else Color("4a7a9a"))
 	for i in 6:
-		_r(ci, vp.x * 0.32 + ((i * 70 + t * 14) % (vp.x * 0.36)), h * 0.62 + i * 14 * u, 36 * u, 3 * u, Color(1, 1, 1, 0.25))
+		_r(ci, vp.x * 0.32 + fposmod(i * 70.0 + t * 14.0, vp.x * 0.36), h * 0.62 + i * 14 * u, 36 * u, 3 * u, Color(1, 1, 1, 0.25))
 	for i in 3: # crates, barrels
 		_r(ci, vp.x * 0.04 + i * 80 * u, h - 80 * u - (i % 2) * 50 * u, 74 * u, 74 * u + (i % 2) * 50 * u, Color("8a6a3a").darkened(0.1 * i))
 		_r(ci, vp.x * 0.04 + i * 80 * u, h - 80 * u - (i % 2) * 50 * u, 74 * u, 5 * u, Color("5a3a1a"))

@@ -91,7 +91,7 @@ static func caption_of(sc: Dictionary) -> String:
 		cap = str(PLACE_NAMES.get(sc.get("place", ""), ""))
 		if sc.get("time", "") != "":
 			cap += "\n" + str(sc.time)
-	elif sc.get("time", "") != "" and not str(sc.time) in cap:
+	elif sc.get("time", "") != "" and not str(sc.time).to_lower() in cap.to_lower():
 		cap += "\n" + str(sc.time)
 	return cap
 

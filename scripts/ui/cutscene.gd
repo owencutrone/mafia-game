@@ -92,6 +92,8 @@ func _ready() -> void:
 	_choices.add_theme_constant_override("separation", 6)
 	_ribbon = Slab.new(Retro.HOT, Color("f2e8d0"), 14, 2)
 	_ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_name.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_hint.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_ribbon.add_child(_name)
 	_canvas.add_child(_ribbon)
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -130,7 +132,7 @@ func _layout() -> void:
 	_bars[1].position = Vector2(0, vp.y - BAR)
 	_bars[1].size = Vector2(vp.x, BAR)
 	_text.custom_minimum_size.x = maxf(vp.x - 260, 300.0)
-	_hint.position = Vector2(vp.x - 260, vp.y - 30)
+	_hint.position = Vector2(vp.x - 260, vp.y - 56)
 	_place_cast()
 
 
@@ -293,6 +295,7 @@ func _say(who: String, text: String, label := "") -> void:
 	_hint.visible = true
 	_ribbon.visible = who != "" or label != ""
 	_name.text = label if label != "" else _speaker_name(who)
+	_ribbon.size = Vector2.ZERO # a Slab only grows; let it shrink back to this name
 	_text.text = text
 	_text.modulate = Retro.DIM if (who == "" and label == "") else Color.WHITE
 	for p: String in _portraits:
