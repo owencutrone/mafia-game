@@ -147,6 +147,8 @@ func save_game() -> bool:
 
 
 func _refresh() -> void:
+	if Game.facts.has("biz"):
+		FirstWeek.sync(Game.facts.biz, Game)
 	view.target_place = Game.job.get("place", "")
 
 

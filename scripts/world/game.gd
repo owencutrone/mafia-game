@@ -1020,6 +1020,9 @@ func heist_done(res: Dictionary) -> String:
 	_gain(pay, 20, h.get("title", "The heist"))
 	remember("Pulled off %s." % h.get("title", "the heist"))
 	lines.append("Now nobody moves. You wait in the dark for dawn.")
+	var dawn: String = content.get("chapters", {}).get(gang, {}).get("part2", {}).get("dawn", "")
+	if dawn != "":
+		lines.append("\n" + dawn)
 	_start_outfit(true)
 	wait_until(5.5)
 	return "\n".join(lines)
