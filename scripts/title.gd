@@ -240,9 +240,13 @@ func _pick_ultimate(gang_id: String) -> void:
 
 
 func _start(id: String, ult := "") -> void:
-	await IntroCard.play(self)
 	Game.save_slot = Game.free_slot() # never write over a story you're still playing, unless all slots are full
 	Game.new_game(id, ult)
+	if Game.gang == "romano": # the opening is a real scene: harbor, the restaurant kitchen, who Rocco is and why tonight matters
+		await StoryScenes.play(self, "c1_dish_pit")
+		Game.facts.intro_seen = true
+	else:
+		await IntroCard.play(self)
 	if Game.location == "":
 		get_tree().change_scene_to_file("res://scenes/city.tscn")
 		return

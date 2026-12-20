@@ -32,17 +32,34 @@ static func seen(id: String) -> bool:
 ## Turns a scene's beats into Cutscene shots.
 static func shots(id: String) -> Array:
 	var sc: Dictionary = scenes().get(id, {})
-	var out: Array = [{"bg": {"street": "city", "car": "car"}.get(sc.get("place", ""), "black")}]
-	var cast: Array = []
-	for b: Dictionary in sc.get("beats", []):
+	var place: String = sc.get("place", "street")
+	var stage: Array = ["you"]
+	for p: String in sc.get("cast", []):
+		if (Game.PEOPLE.has(p) or Looks.CAST.has(p)) and not p in stage:
+			stage.append(p)
+	for b: Dictionary in sc.get("beats", []): # anyone who speaks is in the room
+		var w: String = IDS.get(b.speaker, "")
+		if w != "" and Game.PEOPLE.has(w) and not w in stage:
+			stage.append(w)
+	var beats: Array = sc.get("beats", [])
+	var wide: int = OPEN_WIDE.get(id, 0)
+	var out: Array = []
+	if wide > 0: # open on the harbor at dusk with the first narration, then cut inside
+		out.append({"place": "harbor", "tod": "dusk", "caption": caption_of(sc), "stage": []})
+		for b: Dictionary in beats.slice(0, wide):
+			out.append({"say": "", "text": b.text})
+		beats = beats.slice(wide)
+	out.append({"place": place if place in CutStage.PLACES else "street", "tod": tod_of(str(sc.get("time", ""))),
+		"caption": str(sc.get("location", "")) if wide > 0 else caption_of(sc), "stage": stage})
+	for b: Dictionary in beats:
 		var who: String = IDS.get(b.speaker, "")
-		if who != "" and who != "you" and Game.PEOPLE.has(who) and not who in cast:
-			cast.push_front(who)
-			cast = cast.slice(0, 2)
-			out.append({"cast": cast.duplicate()})
 		var line := {"say": who if (Game.PEOPLE.has(who) or who in ["", "you"]) else "", "text": b.text}
+		if who == "you":
+			line["name"] = "ROCCO"
 		if LABELS.has(who):
 			line["name"] = LABELS[who]
+		if who != "":
+			line["who"] = who
 		out.append(line)
 		if b.has("choices"):
 			var opts: Array = []
@@ -50,12 +67,47 @@ static func shots(id: String) -> Array:
 				var reply := {"say": line.say, "text": c.reply}
 				if line.has("name"):
 					reply["name"] = line.name
+				if line.has("who"):
+					reply["who"] = line.who
 				var o := {"text": c.text, "fact": "tone_%s_%s" % [id, c.get("tone", "")], "reply": [reply]}
 				if Game.PEOPLE.has(who):
 					o["rel"] = {who: 1}
 				opts.append(o)
 			out.append({"ask": opts})
 	return out
+
+
+## "Friday night, late" -> "night". Anything unclear follows the game clock.
+static func tod_of(t: String) -> String:
+	t = t.to_lower()
+	for k: String in ["night", "midnight", "late"]:
+		if t.contains(k):
+			return "night"
+	for k: String in ["dusk", "evening", "sunset", "dawn"]:
+		if t.contains(k):
+			return "dusk"
+	for k: String in ["morning", "afternoon", "noon", "day"]:
+		if t.contains(k):
+			return "day"
+	return ""
+
+
+## The establishing caption: the writer's own line, else a plain place name. "\n" splits it into a title and a smaller line.
+static func caption_of(sc: Dictionary) -> String:
+	var cap: String = str(sc.get("caption", ""))
+	if cap == "":
+		cap = str(PLACE_NAMES.get(sc.get("place", ""), ""))
+		if sc.get("time", "") != "":
+			cap += "\n" + str(sc.time)
+	elif sc.get("time", "") != "" and not str(sc.time).to_lower() in cap.to_lower():
+		cap += "\n" + str(sc.time)
+	return cap
+
+
+## Scenes that open on the wide harbor shot over their first N narrator beats (the opening of the game).
+const OPEN_WIDE := {"c1_dish_pit": 1}
+const PLACE_NAMES := {"lucia": "Nonna Lucia's, Little Harbor", "warehouse": "Pier 9", "street": "Little Harbor", "pizzeria": "Santoro's Pizza",
+	"church": "St. Anthony's", "diner": "The diner", "club": "Club Santos", "bathhouse": "The bathhouse", "karaoke": "Kim's karaoke bar"}
 
 
 ## Plays a scene once. Skipping still counts as seen. Finishing warms the cast a little.
