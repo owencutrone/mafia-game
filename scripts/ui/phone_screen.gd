@@ -229,6 +229,37 @@ func _jobs(v: VBoxContainer) -> void:
 	v.add_child(_bubble("CURRENT JOB  ·  " + word, "%s\n%s" % [Game.job.get("title", "Nothing on the books"), Game.job.get("text", "Enjoy the quiet. It won't last.")]))
 	var done: int = (Game.facts.get("side_done", []) as Array).size()
 	v.add_child(Retro.label("Favours and errands done: %d" % done, 14, Retro.DIM))
+	_waypoint_section(v)
+
+
+## Waypoint: mark the job, or any place in a part of town you know, and see how far it is.
+func _waypoint_section(v: VBoxContainer) -> void:
+	var c := Waypoint.shared_city()
+	var nb := Territory.neighbors(c)
+	var from: Vector2i = Game.player_tile
+	v.add_child(Retro.label("WAYPOINT", 12, Retro.HOT))
+	var cur := Waypoint.custom()
+	if not cur.is_empty():
+		var tg: Array = Waypoint.targets(c, nb).filter(func(x): return x.kind == "wp")
+		v.add_child(_bubble("YOUR WAYPOINT", "%s\n%s" % [cur.name, Waypoint.how_far(c, from, tg[0])], true))
+		var clr := Retro.button("Clear waypoint", 0)
+		clr.pressed.connect(func():
+			Waypoint.clear_custom()
+			_draw())
+		v.add_child(clr)
+	else:
+		v.add_child(Retro.label("None set. Pick a place, or Ctrl-click the map.", 14, Retro.DIM))
+	var ids: Array = c.places.keys().filter(func(id): return Game.knows_district(c.district_key(Vector2i(c.places[id].rect.position) / City.BLOCK)))
+	ids.sort_custom(func(a, b): return Vector2(from).distance_to(Vector2(c.places[a].door)) < Vector2(from).distance_to(Vector2(c.places[b].door)))
+	for id in ids.slice(0, 14):
+		var pid: String = id
+		var pl: Dictionary = c.places[pid]
+		var d := Waypoint.fmt_dist(Vector2(from).distance_to(Vector2(pl.door)))
+		var b := Retro.button("%s  ·  %s" % [pl.name, d], 0)
+		b.pressed.connect(func():
+			Waypoint.set_custom(pl.door, pl.name)
+			_draw())
+		v.add_child(b)
 
 
 func _notes(v: VBoxContainer) -> void:
