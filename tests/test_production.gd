@@ -29,7 +29,7 @@ func _ready() -> void:
 	check(float(Production.lines(b)[0].progress) >= 1.0, "grown in 6 days with a worker")
 	var before := Business.stock_of(b, "weed")
 	print(Production.harvest(b, Game, 0, rng))
-	check(Business.stock_of(b, "weed") == before + 10, "harvest adds stock")
+	check(Business.stock_of(b, "weed") == before + int(Production.PRODUCTS.weed.yield), "harvest adds stock")
 	print(Business.sell(b, Game, "D", "weed", 3))
 	Game.money = 5000
 	print(Delivery.buy_van(b, Game))

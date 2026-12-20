@@ -12,10 +12,13 @@ const METHODS := {
 	"meet": {"name": "Buyer collects at your door", "danger": 0, "pay": 0.85, "heat": 0.25, "ambush": 0.0, "blurb": "Nobody leaves the building. Lower price, and the neighbors notice."},
 }
 const MIN_STOCK := 8
+const MAX_QTY := 15
+const MULT := 1.25          # buyers pay this times base price (street is about 1.0, fence 0.55)
+const ROLL_CHANCE := 0.12   # chance a day brings a contract when you have the stock
 
 
 static func roll(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
-	if b.has("contract") or Business.stock(b) < MIN_STOCK or rng.randf() > 0.3:
+	if b.has("contract") or Business.stock(b) < MIN_STOCK or rng.randf() > ROLL_CHANCE:
 		return ""
 	var g := ""
 	var best := 0
@@ -26,8 +29,8 @@ static func roll(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	if best < MIN_STOCK:
 		return ""
 	var who: String = BUYERS[rng.randi() % BUYERS.size()]
-	b.contract = {"good": g, "qty": mini(best, 20), "mult": 1.5, "days": 3, "buyer": who}
-	return "A CONTRACT: %s wants %d boxes of %s at 1.5x street price. You have 3 days." % [who, int(b.contract.qty), Business.GOODS[g].name]
+	b.contract = {"good": g, "qty": mini(best, MAX_QTY), "mult": MULT, "days": 3, "buyer": who}
+	return "A CONTRACT: %s wants %d boxes of %s at %.2fx street price. You have 3 days." % [who, int(b.contract.qty), Business.GOODS[g].name, MULT]
 
 
 static func tick(b: Dictionary) -> String:
@@ -55,6 +58,8 @@ static func risk(game: Node, method: String, id: String) -> String:
 static func fulfil(b: Dictionary, game: Node, method: String, id: String, rng: RandomNumberGenerator) -> String:
 	if not b.has("contract"):
 		return "No contract on the table."
+	if HeatCase.laying_low(b, game):
+		return "You're lying low. The buyer will have to wait."
 	var c: Dictionary = b.contract
 	var m: Dictionary = METHODS[method]
 	if Business.stock_of(b, c.good) < int(c.qty):

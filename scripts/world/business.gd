@@ -21,7 +21,7 @@ const MARKET_NAMES := {"H": "Little Harbor", "X": "Southside", "D": "Downtown", 
 ## Suppliers: the one decision when buying. Cheap means more bad batches.
 const SUPPLIERS := {
 	"cheap": {"name": "Lenny's Discount", "cost": 0.45, "quality": 2, "bad": 0.18},
-	"solid": {"name": "Old Marco", "cost": 0.65, "quality": 4, "bad": 0.03},
+	"solid": {"name": "Old Marco", "cost": 0.6, "quality": 4, "bad": 0.03},
 }
 const STORAGE := [
 	{"id": "trailer", "name": "Rusty trailer", "cap": 10, "rent": 15, "price": 0, "hidden": false},
@@ -29,8 +29,11 @@ const STORAGE := [
 	{"id": "warehouse", "name": "Warehouse", "cap": 80, "rent": 140, "price": 3000, "hidden": false},
 	{"id": "hidden", "name": "Warehouse with a false floor", "cap": 120, "rent": 220, "price": 9000, "hidden": true},
 ]
-const STREET_PER_DAY := 6 # boxes you can sell yourself per day
+const STREET_PER_DAY := 8 # boxes you can sell yourself per day
 const BUY_LOT := 5 # boxes per purchase
+const HEAT_KEEP := 0.85 # heat left after a day (a steady 8 a day settles around 45; raids start at 60)
+const HEAT_FADE := 1.5
+const BRIBE_PER_HEAT := 2 # weekly envelope for the sergeant, per point of heat
 ## Headlines that move a market, with a named cause (rule: every number needs a story).
 const EVENTS := [
 	["cigarettes", 1.6, "Cigarette tax went up again. Everybody wants smokes with no stamp."],
@@ -129,6 +132,8 @@ static func buy(b: Dictionary, game: Node, g: String, sup: String, rng: RandomNu
 
 ## Sell up to n boxes of g in district d yourself. Bad batches anger buyers and cut reputation.
 static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> String:
+	if HeatCase.laying_low(b, game):
+		return "You're lying low. No street sales until it blows over (the fence will still take boxes)."
 	n = mini(n, mini(stock_of(b, g), STREET_PER_DAY - int(b.sold_today)))
 	if n <= 0:
 		return "Nothing to sell, or you've done all the selling one person can do today."
@@ -181,7 +186,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		b.supply[k] = maxf(0.0, float(b.supply[k]) * 0.6 - 0.5) # markets recover
 	for d in MARKETS:
 		b.rep[d] = move_toward(float(b.rep[d]), 50.0, 1.0)
-	b.heat = maxf(0.0, float(b.heat) * 0.9 - 1.0) + Cars.daily_heat(game)
+	b.heat = maxf(0.0, float(b.heat) * HEAT_KEEP - HEAT_FADE) + Cars.daily_heat(game)
 	var evs := _events(game)
 	var e: Array = evs[rng.randi() % evs.size()]
 	var d: String = MARKETS[rng.randi() % MARKETS.size()]
@@ -240,7 +245,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	lines.append_array(Sites.rent_lines(b))
 	if game.crew != null:
 		lines.append(["Crew wages", 25 * game.crew.alive_ids().size()])
-	var bribe := roundi(float(b.heat)) * 3
+	var bribe := roundi(float(b.heat)) * BRIBE_PER_HEAT
 	if bribe > 0:
 		lines.append(["Envelope for the sergeant", bribe])
 	if int(b.debt) > 0:
@@ -285,7 +290,7 @@ static func repay(b: Dictionary, game: Node) -> String:
 
 ## Weeks of runway at the current bills, for the header.
 static func runway(b: Dictionary, game: Node) -> float:
-	var bills: int = int(storage(b).rent) + Sites.rent_total(b) + (25 * game.crew.alive_ids().size() if game.crew != null else 0) + roundi(float(b.heat)) * 3
+	var bills: int = int(storage(b).rent) + Sites.rent_total(b) + (25 * game.crew.alive_ids().size() if game.crew != null else 0) + roundi(float(b.heat)) * BRIBE_PER_HEAT
 	return float(game.money) / maxf(1.0, float(bills))
 
 
