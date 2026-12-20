@@ -15,6 +15,7 @@ var player_pos := Vector2.ZERO
 var player_dir := Vector2.RIGHT # the car faces where it drives
 var van_pos := Vector2.INF # your delivery van out on a run (city.gd moves it)
 var van_dir := Vector2.RIGHT
+var rival_vans: Array = []   # [{gang, district, kind, color}] set by city.gd from RivalWar.map_vans
 var show_player := true
 var street_people := {} # id -> tile
 var label_alpha := 1.0 # district names fade in when zoomed out
@@ -142,6 +143,7 @@ func _draw() -> void:
 		CityLife.person(self, tile_center(street_people[id]) + Vector2(0, 12), PixelPerson.look_for(id), 0, 0.0, false, 0.5)
 	_life.draw_peds(self, vr, zoom)
 	_draw_van()
+	_draw_rival_vans()
 	if show_player:
 		_draw_player()
 	_draw_night()
@@ -445,6 +447,31 @@ func _draw_van() -> void:
 	draw_rect(Rect2(Vector2(6, -8), Vector2(9, 16)), Color("3a3a42"))
 	draw_rect(Rect2(Vector2(-12, -3), Vector2(14, 6)), Color("e76f51")) # FLOWERS
 	draw_set_transform(Vector2.ZERO)
+
+
+## A rival gang's van circling its target district; burning ones leave smoke.
+func _draw_rival_vans() -> void:
+	var n := 0
+	for v in rival_vans:
+		if not _centers.has(v.district):
+			continue
+		var a: float = _t * 0.5 + n * 2.1
+		var c: Vector2 = _centers[v.district] * TS + Vector2(cos(a) * 3.0, sin(a) * 2.0) * TS
+		n += 1
+		if not _vr.grow(80.0).has_point(c):
+			continue
+		var dir := Vector2(-sin(a), cos(a))
+		draw_set_transform(c, dir.angle())
+		draw_rect(Rect2(Vector2(-16, -9) + Vector2(3, 4), Vector2(32, 18)), Pal.SHADOW)
+		draw_rect(Rect2(Vector2(-16, -9), Vector2(32, 18)), Color(v.color))
+		draw_rect(Rect2(Vector2(6, -8), Vector2(9, 16)), Color("1c1c20"))
+		draw_rect(Rect2(Vector2(-12, -2), Vector2(12, 4)), Color("1c1c20"))
+		draw_set_transform(Vector2.ZERO)
+		if v.kind == "arson" or v.kind == "muscle":
+			for i in 4:
+				var up: float = fmod(_t * 18.0 + i * 11.0, 44.0)
+				draw_circle(c + Vector2(sin(_t + i) * 6.0, -up - 8.0), 5.0 + up * 0.12, Color(0.2, 0.2, 0.22, 0.5 - up / 100.0))
+		draw_string(_font, c + Vector2(-26, -20), str(v.gang).capitalize(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.95, 0.85, 0.9))
 
 
 func _draw_player() -> void:

@@ -192,6 +192,7 @@ var _van_path: Array = []
 
 func _van_tick(delta: float) -> void:
 	var b: Dictionary = Game.facts.get("biz", {})
+	view.rival_vans = RivalWar.map_vans(b, Game)
 	if not b.has("van"):
 		view.van_pos = Vector2.INF
 		_van_path = []

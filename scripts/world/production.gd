@@ -104,6 +104,8 @@ static func _skill(game: Node, l: Dictionary) -> float:
 
 ## Daily tick: progress depends on workers (none = it barely moves), care decays, heat rises.
 static func tick(b: Dictionary, game: Node) -> String:
+	if RivalWar.burned(b):
+		return "The hideout is burned out. Production is stopped until you repair it (Turf & rivals tab)."
 	var out := []
 	for l in lines(b):
 		var p: Dictionary = PRODUCTS[l.product]
