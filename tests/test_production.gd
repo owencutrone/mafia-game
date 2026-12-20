@@ -20,9 +20,9 @@ func _ready() -> void:
 	print(Production.setup(b, Game, "weed"))
 	check(Production.lines(b).size() == 1, "line set up")
 	Game.money = 10000
-	Hiring.hire(Game, "frankie")
-	print(Production.assign(b, Game, 0, "frankie"))
-	check(Production.busy(b) == ["frankie"], "worker assigned")
+	Hiring.hire(Game, "bruno")
+	print(Production.assign(b, Game, 0, "bruno"))
+	check(Production.busy(b) == ["bruno"], "worker assigned")
 	Production.tend(b, Game, 0)
 	for d in 6:
 		print(Game.sleep().split("\n")[-1])
