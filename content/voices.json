@@ -22,6 +22,7 @@
  "hector":{"sentences":"slow, folksy, road metaphors","likes":["jefe","the road","diesel"],"taboo":["hurry","GPS"]},
  "carmen":{"sentences":"calm, practical, checks you over while talking","likes":["sit down","drink water","mijo"],"taboo":["panic"]},
  "lalo":{"sentences":"gentle, few words, apologizes before he hits you","likes":["sorry","no problem","hermano"],"taboo":["fight"]},
+ "sarge":{"sentences":"short, barked, assumes you are deaf too","likes":["WHAT","muzzle","range is cold"],"taboo":["whatever","relax"]},
  "frankie":{"sentences":"loud, theatrical, stories that grow, ends with God rest him","likes":["God rest him","the third time","for the room"],"taboo":["boring"]},
  "joey":{"sentences":"fast, hustling, pitches everything","likes":["hear me out","premium","partner"],"taboo":["refund","can't"]},
  "angie":{"sentences":"deadpan, then suddenly loud","likes":["come here","ribs","brakes are optional"],"taboo":["gentle"]}

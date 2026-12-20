@@ -39,6 +39,7 @@ CAST = {
  "park":    dict(skin="pale", hair="#9a9a9a", style="side", face="none", outfit="#e9e2cf", accent="#2a9d8f", collar="tie", extras=["glasses"], eye="almond"),
  "walter":  dict(skin="dark", hair="#9a9a9a", style="short", face="beard", outfit="#2e3a5a", accent="#e9c46a", collar="tie", extras=["glasses","watch"], hat="fedora", hatc="#5b4a3a"),
  "bruno": dict(skin="light", hair="#2a1d14", style="slick", face="stubble", outfit="#3a3a40", accent="#e9c46a", collar="tie", extras=[], brow=1),
+ "sarge":   dict(skin="light", hair="#9a9a9a", style="short", face="stache", outfit="#5a6a3a", accent="#c9a45a", collar="open", extras=["scar"], hat="cap", hatc="#3e4a2a", brow=1),
  "frankie": dict(skin="light", hair="#c4c4c4", style="messy", face="stubble", outfit="#b89a6a", accent="#c0392b", collar="tie", extras=["shades_up","crow"], brow=1),
  "joey":    dict(skin="tan", hair="#1c1c1c", style="slick", face="none", outfit="#1d6fa5", accent="#e9c46a", collar="open", extras=["chain","phones"]),
  "angie":   dict(skin="light", hair="#5a3a1f", style="long", face="none", outfit="#2a2220", accent="#c0392b", collar="open", extras=["braid","grease"], brow=1),

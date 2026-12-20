@@ -34,6 +34,8 @@ func _ready() -> void:
 	Services.use(Game, "dealer", "drill", rng)
 	check(Services.has_gear(Game, "drill"), "drill delivered")
 	cash = Game.money
+	check(not Services.options(Game, "dealer")[1].ok, "no gun yet, no vest")
+	Game.facts.first_gun = true
 	Services.use(Game, "dealer", "vest", rng)
 	check(Shops.heist_hp(Game) == 4 and Game.money == cash - 250, "vest bought once, charged once")
 	Services.use(Game, "taxi", "cab:docks", rng)

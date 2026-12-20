@@ -40,10 +40,15 @@ func _ready() -> void:
 	check(Game.people.sal.rel > rel0, "gift helps")
 	check(Shops.buy(Game, "deli", "cigars").contains("already"), "one gift a day")
 	# arms hooks
-	check(Shops.heist_hp(Game) == 3 and Shops.aim_spread(Game) == 1.0, "no gear yet")
+	check(Shops.buy(Game, "arms", "vest").contains("Frankie"), "no gun, no gun shop")
+	Game.facts.first_gun = true
+	check(Shops.heist_hp(Game) == 3 and Shops.aim_spread(Game) == 1.5, "no gear yet: the Hand-Me-Down is loose")
 	Shops.buy(Game, "arms", "vest")
 	Shops.buy(Game, "arms", "sights")
 	check(Shops.heist_hp(Game) == 4 and Shops.aim_spread(Game) < 1.0, "gear counts")
+	Game.money += 220
+	Shops.buy(Game, "arms", "tidy")
+	check(GunRange.upgraded(Game) and Shops.aim_spread(Game) == 0.5, "Tidy .38 makes the pistol true")
 	# furniture shows up in the apartment
 	Shops.buy(Game, "furniture", "f_tv")
 	check(Shops.apartment_extras(Game).size() == 1, "tv in apartment")
