@@ -95,7 +95,7 @@ const CREW_JOBS := [
 	{"title": "Envelope to Father Dom", "danger": 2, "tags": [], "pay": 30, "comic": "Father Dom counts it twice and blesses it once."},
 	{"title": "Collect from a bookie in the Rough", "danger": 4, "tags": ["fight"], "pay": 50, "comic": "The bookie offers odds on whether your guy makes it back."},
 	{"title": "Move a crate past the Hernandez yard", "danger": 5, "tags": ["driving"], "pay": 70, "comic": "The crate rattles, and sometimes clucks. Nobody explains."},
-	{"title": "Pick up a package out in the Boonies", "danger": 6, "tags": ["driving"], "pay": 90, "comic": "Earl Dixon's dog Biscuit escorts the car off the property. Slowly."},
+	{"title": "Pick up a package out in Cedar Flats", "danger": 6, "tags": ["driving"], "pay": 90, "comic": "Earl Dixon's dog Biscuit escorts the car off the property. Slowly."},
 	{"title": "Lean on a Hernandez debtor", "danger": 7, "tags": ["fight"], "pay": 120, "comic": "He owes everybody. The last three collectors are still in the hospital."},
 ]
 const CREW_INTRO := {
@@ -884,7 +884,7 @@ func _start_outfit(stayed: bool) -> void:
 	vehicle = "sedan" if stayed else "beater"
 	_rep(gang, 20 if stayed else 5)
 	_set_chapter(5)
-	var hq := "a real warehouse" if stayed else "a rusty trailer in the Boonies"
+	var hq := "a real warehouse" if stayed else "a rusty trailer in Cedar Flats"
 	news.emit("You're your own boss now, working out of %s." % hq)
 	remember("Started your own outfit, out of %s." % hq)
 	facts.biz = Business.start(stayed, money)

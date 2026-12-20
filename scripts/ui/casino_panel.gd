@@ -53,9 +53,12 @@ func _build() -> void:
 	var tabs := _row(col)
 	_btn(tabs, ("> " if tab == "floor" else "") + "Main floor", func(): tab = "floor", 180)
 	_btn(tabs, ("> " if back else "") + "Back room", func(): tab = "back", 180, "High stakes, up to $%d. Lou has to like you." % Casino.BACK_MAX)
+	_btn(tabs, ("> " if tab == "poker" else "") + "Poker room", func(): tab = "poker", 180, "Texas hold'em against four regulars.")
 	_btn(tabs, ("> " if tab == "lou" else "") + "Lou's office", func(): tab = "lou"; msg = Casino.owner_line(Game), 180)
 	if tab == "back" and not Casino.back_room_open(Game):
 		col.add_child(Retro.label("A big man at the curtain: \"Friends of Lou only.\" (Lose some money here, or earn respect on the street.)", 15, Retro.DIM))
+	elif tab == "poker":
+		PokerView.build(self, col, rng)
 	elif tab == "lou":
 		_btn(col, "Launder $1,000 through Lou's books (15% fee)", func(): msg = Casino.launder_books(Game, 1000), 520, "Safe. Weekly limit. Cools business heat.")
 		_btn(col, "Wash $500 through the chips yourself (5% lost)", func(): msg = Casino.launder_chips(Game, 500, rng), 520, "Cheap, but the floor boss gets suspicious.")
@@ -83,7 +86,10 @@ func _build() -> void:
 	if msg != "":
 		col.add_child(Retro.label(msg, 16, Retro.EDGE))
 	var close := Retro.button("Leave the casino", 240)
-	close.pressed.connect(func(): visible = false)
+	close.pressed.connect(func():
+		if not Poker.t(Game).is_empty() and Poker.t(Game).street == "done":
+			msg = Poker.leave(Game)   # never walk out with chips on the table
+		visible = false)
 	col.add_child(close)
 	size = Vector2.ZERO
 	await get_tree().process_frame

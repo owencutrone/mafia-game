@@ -7,19 +7,22 @@ extends RefCounted
 enum { ROAD, LOT, PARK, WATER, PIER, DIRT, FIELD }
 
 const BLOCK := 5 # a road every 5 tiles, so blocks are 4x4 tiles
-const BW := 9 # blocks across
+const BW := 18 # blocks across: 13 of city, then the countryside
+const PAVED_W := 13 * BLOCK # tiles; east of this is Cedar Flats, the far-off countryside
+const HWY_Y := 15 # the county highway runs east-west along this tile row, out to Cedar Flats
+const HWY_X := 60 # the ring road runs north-south along this tile column
 const BH := 6 # blocks down
 const W := BW * BLOCK + 1
 const H := BH * BLOCK + 3 # + 2 rows of harbor water
 
 ## One letter per block. Edit this to reshape the city.
 const LAYOUT := [
-	"SSMMUUSBB",
-	"RRMMUUEBB",
-	"RRDDJJEBB",
-	"FRDDDDEBB",
-	"FHRXXRYBB",
-	"HHSXXYYBB",
+	"SSMMUUSSOOCCSBBBBB",
+	"RRMMUUESOOCCSBBBBB",
+	"RRDDJJEEDDCSSBBBBB",
+	"FRDDDDEEDDSSSBBBBB",
+	"FHRXXRYYRSSEEBBBBB",
+	"HHSXXYYYSSEEEBBBBB",
 ]
 ## style: how buildings look. floors: [min, max]. faction "" = nobody's turf.
 const DISTRICTS := {
@@ -34,9 +37,11 @@ const DISTRICTS := {
 	"U": {"name": "Uptown", "faction": "santos", "style": "shop", "floors": [2, 5], "ground": "7a6a3a"},
 	"S": {"name": "Suburbs", "faction": "", "style": "house", "floors": [1, 1], "ground": "6f8a3a"},
 	"R": {"name": "The Rough", "faction": "", "style": "rough", "floors": [1, 2], "ground": "5e5238"},
-	"B": {"name": "The Boonies", "faction": "dixon", "style": "trailer", "floors": [1, 1], "ground": "9a8a4a"},
+	"O": {"name": "Old Town", "faction": "", "style": "brick", "floors": [2, 4], "ground": "76603a"},
+	"C": {"name": "Chinatown", "faction": "", "style": "shop", "floors": [2, 3], "ground": "7a6232"},
+	"B": {"name": "Cedar Flats", "faction": "dixon", "style": "trailer", "floors": [1, 1], "ground": "9a8a4a"},
 }
-const PARKS := [Vector2i(1, 0), Vector2i(4, 2), Vector2i(6, 5)]
+const PARKS := [Vector2i(1, 0), Vector2i(4, 2), Vector2i(6, 5), Vector2i(9, 1), Vector2i(10, 3), Vector2i(8, 5), Vector2i(11, 0)]
 
 ## Named places. block = which block, lot = 0..3 (2x2 corner lots) or -1 for the whole block.
 ## faction = whose place it is (see Game.FACTIONS). interior = a walkable room in Interiors.ROOMS.
@@ -56,7 +61,15 @@ const PLACE_DEFS := {
 	"barbershop": {"name": "Jackson's Barbershop", "block": Vector2i(5, 2), "lot": 0, "faction": "jackson", "people": ["walter"], "floors": 2},
 	"bathhouse": {"name": "Brighton Bathhouse", "block": Vector2i(6, 4), "lot": 0, "faction": "pastel", "people": ["tal"], "floors": 2},
 	"club": {"name": "Club Santos", "block": Vector2i(4, 1), "lot": 2, "faction": "santos", "people": ["rosa"], "interior": "nightclub", "floors": 2},
-	"junkyard": {"name": "Dixon Junkyard", "block": Vector2i(7, 2), "lot": 0, "faction": "dixon", "people": [], "interior": "junkyard_lot", "floors": 1},
+	"pub": {"name": "The Anchor Pub", "block": Vector2i(8, 1), "lot": 0, "faction": "", "people": [], "floors": 2},
+	"church": {"name": "St. Dom's Church", "block": Vector2i(9, 0), "lot": 3, "faction": "", "people": [], "floors": 3},
+	"dragon": {"name": "Golden Dragon Restaurant", "block": Vector2i(11, 1), "lot": 1, "faction": "", "people": [], "floors": 2},
+	"cityhall": {"name": "City Hall", "block": Vector2i(8, 2), "lot": 0, "faction": "", "people": [], "floors": 7},
+	"railyard": {"name": "Eastside Rail Yard", "block": Vector2i(7, 3), "lot": -1, "faction": "", "people": [], "floors": 1},
+	"truckstop": {"name": "Highway Truck Stop", "block": Vector2i(13, 2), "lot": 2, "faction": "", "people": [], "floors": 1},
+	"gasstation": {"name": "Cedar Flats Gas", "block": Vector2i(14, 3), "lot": 1, "faction": "dixon", "people": [], "floors": 1},
+	"feedstore": {"name": "Cedar Flats Feed & Hardware", "block": Vector2i(16, 3), "lot": 0, "faction": "", "people": [], "floors": 1},
+	"junkyard": {"name": "Dixon Junkyard", "block": Vector2i(15, 2), "lot": 0, "faction": "dixon", "people": [], "interior": "junkyard_lot", "floors": 1},
 }
 
 ## People who hang around on the street rather than in a building.
@@ -74,17 +87,19 @@ func _init(seed_value := 1931) -> void:
 		var row: Array = []
 		for x in W:
 			var t := LOT
-			var boonies := x > 6 * BLOCK + 1
+			var boonies := x > PAVED_W
 			if y > BH * BLOCK:
 				t = WATER
 			elif y == BH * BLOCK:
 				t = PIER # the boardwalk along the harbor
 			elif x % BLOCK == 0 or y % BLOCK == 0:
 				t = ROAD
-				if boonies and y != 15 and x != 40:
-					t = FIELD # out in the Boonies only a couple of dirt roads run
+				if boonies and y == HWY_Y:
+					t = ROAD # the county highway runs on out to Cedar Flats
+				elif boonies and (x == 75 or x == 85 or y == 25):
+					t = DIRT # out in Cedar Flats only a few dirt roads run
 				elif boonies:
-					t = DIRT
+					t = FIELD
 			elif boonies:
 				t = FIELD
 			row.append(t)
@@ -162,7 +177,7 @@ func _door_for(r: Rect2i) -> Vector2i:
 	for p in options:
 		if is_road(p):
 			return p
-	# out in the Boonies: lay a dirt driveway straight down to the nearest road
+	# out in Cedar Flats: lay a dirt driveway straight down to the nearest road
 	var d := Vector2i(r.position.x, r.end.y)
 	while d.y < H and not is_road(d):
 		tiles[d.y][d.x] = DIRT
@@ -222,3 +237,7 @@ func district_centers() -> Dictionary:
 	for k in sums:
 		out[k] = sums[k][0] / sums[k][1]
 	return out
+
+
+func is_highway(x: int, y: int) -> bool:
+	return (y == HWY_Y and x < W) or (x == HWY_X and y < BH * BLOCK)
