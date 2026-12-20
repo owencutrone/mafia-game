@@ -231,6 +231,7 @@ func send(ids: Array, danger: int, rng: RandomNumberGenerator, day: int, with_pl
 			m["alive"] = false
 			out["dead"].append(id)
 			if id == right_hand:
+				m["was_rh"] = true
 				right_hand = ""
 				out["right_hand_lost"] = true
 				out["loyalty_hit"] = RIGHT_HAND_LOYALTY_HIT
