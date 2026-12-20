@@ -35,6 +35,11 @@ const CAST := {
 	"grunt_2": {"skin": "brown", "hair": "#1c1c1c", "style": "bald", "face": "stubble", "outfit": "#5c3d2e", "accent": "#e9c46a", "collar": "open", "extras": [], "hat": "none"},
 	"grunt_3": {"skin": "light", "hair": "#a0522d", "style": "messy", "face": "none", "outfit": "#3a5a40", "accent": "#e9c46a", "collar": "open", "extras": [], "hat": "cap"},
 	"grunt_4": {"skin": "olive", "hair": "#2a1d14", "style": "slick", "face": "goatee", "outfit": "#1d3557", "accent": "#e76f51", "collar": "tie", "extras": ["glasses"], "hat": "none"},
+	"han": {"skin": "pale", "hair": "#1c1c1c", "style": "bun", "face": "none", "outfit": "#1c1c1c", "accent": "#f4f0e4", "collar": "blouse", "extras": ["lips"], "hat": "none"},
+	"joon": {"skin": "pale", "hair": "#1c1c1c", "style": "messy", "face": "none", "outfit": "#e9e2cf", "accent": "#e76f51", "collar": "tie", "extras": ["mic"], "hat": "none"},
+	"mateo": {"skin": "olive", "hair": "#1c1c1c", "style": "short", "face": "none", "outfit": "#c9a86a", "accent": "#9acd32", "collar": "open", "extras": [], "hat": "cap", "hatc": "#9acd32"},
+	"ernesto": {"skin": "brown", "hair": "#a8a8a8", "style": "short", "face": "stache", "outfit": "#f1ede4", "accent": "#c0392b", "collar": "open", "extras": ["apron"], "hat": "none"},
+	"denise": {"skin": "dark", "hair": "#1c1c1c", "style": "messy", "face": "none", "outfit": "#5a2a3a", "accent": "#e9c46a", "collar": "blouse", "extras": ["lips", "glasses"], "hat": "none"}
 }
 
 
