@@ -63,7 +63,7 @@ const PLACE_DEFS := {
 	"bathhouse": {"name": "Brighton Bathhouse", "block": Vector2i(6, 4), "lot": 0, "faction": "pastel", "people": ["tal"], "floors": 2},
 	"club": {"name": "Club Santos", "block": Vector2i(4, 1), "lot": 2, "faction": "santos", "people": ["rosa"], "interior": "nightclub", "floors": 2},
 	"pub": {"name": "The Anchor Pub", "block": Vector2i(8, 1), "lot": 0, "faction": "", "people": [], "floors": 2},
-	"church": {"name": "St. Dom's Church", "block": Vector2i(9, 0), "lot": 3, "faction": "", "people": [], "floors": 3},
+	"church": {"name": "St. Dom's Church", "block": Vector2i(9, 0), "lot": 3, "faction": "", "people": [], "interior": "church", "floors": 3},
 	"dragon": {"name": "Golden Dragon Restaurant", "block": Vector2i(11, 1), "lot": 1, "faction": "", "people": [], "floors": 2},
 	"cityhall": {"name": "City Hall", "block": Vector2i(8, 2), "lot": 0, "faction": "", "people": [], "floors": 7},
 	"railyard": {"name": "Eastside Rail Yard", "block": Vector2i(7, 3), "lot": -1, "faction": "", "people": [], "floors": 1},
