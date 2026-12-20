@@ -1,7 +1,7 @@
 class_name ChapterCard
 extends CanvasLayer
 ## Full-screen title card between chapters: "CHAPTER ONE" with the chapter's name and a one-line tagline.
-## Usage: await ChapterCard.play(self, Game.chapter()). Any key or click skips after the fade-in.
+## Usage: await ChapterCard.play(self, Game.chapter()). Waits for a key or click after the fade-in.
 
 const NUMBERS := ["", "ONE", "TWO", "THREE", "FOUR", "FIVE"]
 const TAGLINES := {
@@ -76,10 +76,13 @@ func _run(chapter: int) -> void:
 	var tw := create_tween()
 	tw.tween_property(dim, "modulate:a", 1.0, 0.7)
 	await tw.finished
-	var t := 0.0
-	while t < (7.0 if part2 else 2.4) and not _skipped:
+	var hint := Retro.label("Click to continue", 16, Retro.DIM)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	box.add_child(hint)
+	_skipped = false # a click during the fade-in should not skip the card
+	while not _skipped: # never cut away on a timer: wait for a click or key
 		await get_tree().process_frame
-		t += get_process_delta_time()
 	var out := create_tween()
 	out.tween_property(dim, "modulate:a", 0.0, 0.7)
 	await out.finished
