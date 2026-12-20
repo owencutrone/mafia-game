@@ -74,6 +74,8 @@ func _ready() -> void:
 	add_child(phone)
 	Game.changed.connect(_refresh)
 	Game.changed.connect(_maybe_chapter_card)
+	Game.changed.connect(_maybe_mourn)
+	_maybe_mourn.call_deferred()
 	_maybe_chapter_card.call_deferred()
 	_refresh()
 	Audio.play_music("city")
@@ -147,11 +149,13 @@ func save_game() -> bool:
 
 
 func _refresh() -> void:
+	if Game.facts.has("biz"):
+		FirstWeek.sync(Game.facts.biz, Game)
 	view.target_place = Game.job.get("place", "")
 
 
 func _busy() -> bool:
-	return Game.facts.has("wait_to") or biz.visible or dialogue.visible or pause.visible or phone.ringing
+	return _cutscene or get_tree().get_first_node_in_group("cutscene") != null or Game.facts.has("wait_to") or biz.visible or dialogue.visible or pause.visible or phone.ringing
 
 
 func _process(delta: float) -> void:
@@ -162,6 +166,11 @@ func _process(delta: float) -> void:
 		if amb == "E" and Vector2(ct).distance_to(Vector2(city.places.railyard.rect.get_center())) < 16.0:
 			amb = "RAIL" # trains, brakes and horns near the yard
 		Audio.set_district(amb) # ambience follows the camera
+	if Game.facts.has("taxi_to") and not _busy() and not get_tree().paused:
+		var to: String = Game.facts.taxi_to
+		Game.facts.erase("taxi_to")
+		if city.places.has(to):
+			_taxi(to)
 	_bark_t -= delta
 	if _bark_t <= 0.0 and not _busy():
 		_bark_t = randf_range(18.0, 30.0)
@@ -266,6 +275,7 @@ func _wasd_drive() -> void:
 
 ## One title card the first time each chapter starts.
 var _card_busy := false
+var _cutscene := false # a ride or story scene is playing
 
 
 func _maybe_chapter_card() -> void:
@@ -274,6 +284,24 @@ func _maybe_chapter_card() -> void:
 	_card_busy = true
 	Game.facts["card_shown"] = Game.chapter()
 	await ChapterCard.play(self, Game.chapter())
+	await Rides.play_moment(Game, self, "chapter_open", str(Game.chapter()), "chapter_%d" % Game.chapter())
+	_card_busy = false
+
+
+## Someone died on a job: a quiet "in memory" scene the next time you're on the map and not mid-talk.
+func _maybe_mourn() -> void:
+	var list: Array = Game.facts.get("mourn", [])
+	if list.is_empty() or _card_busy or dialogue.visible or get_tree().get_first_node_in_group("cutscene") != null:
+		return
+	Game.facts.erase("mourn")
+	_card_busy = true
+	for id: String in list:
+		var d: Dictionary = Game.PEOPLE.get(id, {})
+		var fam: String = Game.FAMILY.get(id, "their family")
+		var shots: Array = [{"bg": "black"}, {"title": str(d.get("name", id)).to_upper(), "sub": "Day %d" % Game.day},
+			{"say": "", "text": "The job went wrong and %s didn't come home." % str(d.get("name", id)).split(" ")[0]},
+			{"say": "", "text": "Somebody has to tell %s. Your desk has the paper and the pen." % fam}]
+		await Cutscene.play(self, shots)
 	_card_busy = false
 
 
@@ -338,9 +366,17 @@ func _go(to: Vector2i, action: String) -> void:
 		if Game.money >= fare:
 			Game._cash(-fare, "Taxi")
 			Audio.play_sfx("taxi_fare")
-			Game.pass_time(path.size() * 0.01)
+			var hours := path.size() * 0.01
 			var last: Vector2i = path[-1]
 			path.clear()
+			var dname := "downtown"
+			var near := city.place_at(last)
+			if near != "":
+				dname = city.places[near].name
+			_cutscene = true
+			await Rides.play_ride(Game, self, "taxi", dname) # skippable; the clock moves either way
+			_cutscene = false
+			Game.pass_time(hours)
 			Game.player_tile = last
 			view.player_pos = view.tile_center(last)
 			Game.explore(city.district_key(Vector2i(clampi(last.x / City.BLOCK, 0, City.BW - 1), clampi(last.y / City.BLOCK, 0, City.BH - 1))))
@@ -366,31 +402,42 @@ func _ride(from_id: String, to_id: String) -> void:
 	var line: String = "bus" if city.places[to_id].station == "bus" or city.places[from_id].station == "bus" else "subway"
 	Game._cash(-int(q.fare), "Fare (%s)" % line)
 	Audio.play_sfx("bus_travel" if line == "bus" else "taxi_fare")
+	await _travel(to_id, float(q.hours), "transit", "You rode the %s to %s (%d min, $%d)." % [line, city.places[to_id].name, int(q.hours * 60), int(q.fare)])
+
+
+## Phone taxi (Services app): already paid, so just fade, move you, and show the line.
+func _taxi(to_id: String) -> void:
+	var d: float = Vector2(Game.player_tile).distance_to(Vector2(city.places[to_id].door))
+	var hours := 0.1 + d * 0.003
+	await _travel(to_id, hours, "taxi", "The cab drops you at %s (%d min)." % [city.places[to_id].name, int(hours * 60)])
+
+
+func _travel(to_id: String, hours: float, kind: String, news: String) -> void:
 	path.clear()
 	arrive_action = ""
+	_cutscene = true
+	await Rides.play_ride(Game, self, kind, city.places[to_id].name) # cab, lift or train: skippable, ends on black
 	var layer := CanvasLayer.new()
 	layer.layer = 60
 	add_child(layer)
 	var fade := ColorRect.new()
-	fade.color = Color(0, 0, 0, 0)
+	fade.color = Color(0, 0, 0, 1)
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fade.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.add_child(fade)
-	var tw := create_tween()
-	tw.tween_property(fade, "color:a", 1.0, 0.5)
-	await tw.finished
 	var door: Vector2i = city.places[to_id].door
-	Game.pass_time(float(q.hours))
+	Game.pass_time(hours)
 	Game.player_tile = door
 	view.player_pos = view.tile_center(door)
 	Game.explore(city.district_key(Vector2i(door.x / City.BLOCK, door.y / City.BLOCK)))
 	cam.position = view.player_pos
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.3).timeout
 	var tw2 := create_tween()
 	tw2.tween_property(fade, "color:a", 0.0, 0.5)
 	await tw2.finished
 	layer.queue_free()
-	hud.show_news("You rode the %s to %s (%d min, $%d)." % [line, city.places[to_id].name, int(q.hours * 60), int(q.fare)])
+	_cutscene = false
+	hud.show_news(news)
 
 
 func _open_place(pid: String) -> void:

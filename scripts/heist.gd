@@ -14,8 +14,8 @@ const H := 26
 const BLEED := 30.0
 const GUARD_HP := 2
 const SAVE_KEY := "heist_result"
-const CRACK := 50.0 # seconds of holding E on the safe (the vault is slow on purpose)
-const PANEL_TIME := 6.0 # seconds to cut the alarm panel (the stealth option)
+const CRACK_BASE := 50.0 # seconds of holding E on the safe (the vault is slow on purpose)
+const PANEL_BASE := 6.0 # seconds to cut the alarm panel (the stealth option)
 const NOWHERE := Vector2(-9999, -9999)
 const TIER_HP := [2, 3, 4] # 0 security, 1 police, 2 SWAT
 const TIER_NAME := ["Security", "Police", "SWAT"]
@@ -72,6 +72,10 @@ var hud: Label
 var hh: HeistHud
 var banner: Label
 var title := "The Heist"
+var job := false # a Part 2 optional heist (scripts/world/heist_job.gd)
+var CRACK := CRACK_BASE
+var PANEL_TIME := PANEL_BASE
+var noise_scale := 1.0
 var rng := RandomNumberGenerator.new()
 
 
@@ -79,11 +83,20 @@ func _ready() -> void:
 	rng.randomize()
 	var h: Dictionary = Game._chap("heist") if Game.has_method("_chap") else {}
 	title = h.get("title", "The Heist")
+	job = HeistJob.active(Game)
+	if job:
+		title = HeistJob.TARGETS[HeistJob.plan(Game).target].name
+		CRACK = CRACK_BASE * HeistJob.crack_scale(Game)
+		PANEL_TIME = HeistJob.panel_time(Game)
+		noise_scale = HeistJob.noise_scale(Game)
 	var rid: String = ROOM_FOR.get(Game.gang, "")
 	if Interiors.ROOMS.has(rid) and Interiors.ROOMS[rid].has("heist"):
 		_from_room(Interiors.ROOMS[rid])
 	else:
 		_default_level()
+	if job and not floors.is_empty():
+		HeistJob.tune_guards(Game, floors, TIER_HP)
+		guards = floors[0].guards
 	for id in _crew_ids():
 		var cp: Vector2 = player.pos + Vector2(-30, 30 * crew.size() + 30)
 		if not room.is_empty() and crew.size() < room.heist.crew.size():
@@ -300,6 +313,8 @@ func _look(id: String) -> Dictionary:
 
 func _crew_ids() -> Array:
 	var out := []
+	if job:
+		return HeistJob.plan(Game).crew.duplicate()
 	if Game.crew != null:
 		for id in Game.crew.alive_ids():
 			if out.size() < 2:
@@ -502,6 +517,7 @@ func _hurt_guard(i: int) -> void:
 
 
 func _noise(p: Vector2, radius: float) -> void:
+	radius *= noise_scale
 	alarm = minf(100.0, alarm + 4.0)
 	for g in guards:
 		if not g.dead and g.pos.distance_to(p) < radius:
@@ -808,7 +824,7 @@ func _end(ok: bool, why: String) -> void:
 	result = {"ok": ok, "alarm": alarm_on, "crew": cr}
 	Audio.alarm_stop()
 	Audio.heist_end()
-	var msg: String = Game.heist_done(result)
+	var msg: String = HeistJob.finish(Game, result, rng) if job else Game.heist_done(result)
 	banner.modulate.a = 1.0
 	banner.text = (why + "\n" if why != "" else "") + msg
 	await get_tree().create_timer(4.0).timeout

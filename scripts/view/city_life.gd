@@ -5,7 +5,18 @@ extends RefCounted
 
 const TS := 48.0
 const PED_SCALE := 0.36
-const KINDS := ["sedan", "sedan", "hatch", "van", "pickup", "taxi"]
+const KINDS := ["sedan", "sedan", "sedan", "hatch", "hatch", "van", "pickup", "taxi", "suv", "suv", "delivery", "limo"]
+const TAXI_YELLOW := Color("f2c230")
+const DELIVERY_STRIPES := [Color("c1432a"), Color("2a5a9a"), Color("2a8a5a")]
+
+
+## Paint for a kind: taxis are always yellow, delivery vans white, limos black, the rest pick from the palette.
+static func paint(kind: String, idx: int) -> Color:
+	match kind:
+		"taxi": return TAXI_YELLOW
+		"delivery": return Color("ecebe4")
+		"limo": return Color("17171c")
+	return Color(CAR_COLORS[idx % CAR_COLORS.size()])
 const CAR_COLORS := ["e76f51", "2a9d8f", "f4a261", "264653", "c9b79c", "a8432a", "5a7a3a", "3a3a46", "d8cfae", "8a5a8a"]
 const NEON := {"karaoke": "ff5aa8", "starbar": "5ad8ff", "club": "c070ff", "diner": "ff7a5a", "taqueria": "5aff8a", "pizzeria": "ff4a4a", "grocery": "ffe85a", "barbershop": "5ad8ff", "casino": "ffd24a"}
 
@@ -71,7 +82,8 @@ func setup(c: City) -> void:
 
 
 func _parked_car(pos: Vector2, vertical: bool, rng: RandomNumberGenerator) -> Dictionary:
-	return {"pos": pos, "vertical": vertical, "kind": KINDS[rng.randi() % KINDS.size()], "color": Color(CAR_COLORS[rng.randi() % CAR_COLORS.size()]), "dir": 1.0 if rng.randf() < 0.5 else -1.0}
+	var kind: String = KINDS[rng.randi() % KINDS.size()]
+	return {"pos": pos, "vertical": vertical, "kind": kind, "color": paint(kind, rng.randi()), "dir": 1.0 if rng.randf() < 0.5 else -1.0}
 
 
 ## Point on the sidewalk loop of a block, s = distance clockwise from the top-left corner.
@@ -199,6 +211,9 @@ static func car(ci: CanvasItem, p: Vector2, vertical: bool, dir: float, kind: St
 		"van": L = 28.0; W = 14.0
 		"pickup": L = 27.0
 		"hatch": L = 21.0
+		"suv": L = 25.0; W = 14.0
+		"delivery": L = 30.0; W = 14.0
+		"limo": L = 34.0
 	var ang := (PI * 0.5 if dir > 0 else -PI * 0.5) if vertical else (0.0 if dir > 0 else PI)
 	# shadow stays unrotated
 	var sz := Vector2(W, L) if vertical else Vector2(L, W)
@@ -220,11 +235,25 @@ static func car(ci: CanvasItem, p: Vector2, vertical: bool, dir: float, kind: St
 			ci.draw_rect(Rect2(-L / 2 + 2, -W / 2 + 2, L * 0.42, W - 4), color.darkened(0.3))      # open bed
 			ci.draw_rect(Rect2(-L * 0.02, -W / 2 + 2, L * 0.28, W - 4), Color("2c3a46"))
 			ci.draw_rect(Rect2(L * 0.02, -W / 2 + 3, L * 0.14, W - 6), color.lightened(0.1))
+		"delivery":
+			ci.draw_rect(Rect2(-L / 2 + 2, -W / 2 + 2, L * 0.64, W - 4), color.darkened(0.06))     # box roof
+			ci.draw_rect(Rect2(-L / 2 + 2, -1, L * 0.64, 2), DELIVERY_STRIPES[int(L + W + dir + 5.0) % 3])  # livery stripe
+			ci.draw_rect(Rect2(L * 0.2, -W / 2 + 2, L * 0.16, W - 4), Color("2c3a46"))
+		"suv":
+			ci.draw_rect(Rect2(-L * 0.3, -W / 2 + 2, L * 0.6, W - 4), Color("2c3a46"))
+			ci.draw_rect(Rect2(-L * 0.26, -W / 2 + 3, L * 0.42, W - 6), color.lightened(0.1))
+			ci.draw_rect(Rect2(-L * 0.26, -W / 2 + 3, L * 0.42, 1), color.darkened(0.25))           # roof rack
+			ci.draw_rect(Rect2(-L * 0.26, W / 2 - 4, L * 0.42, 1), color.darkened(0.25))
+		"limo":
+			ci.draw_rect(Rect2(-L * 0.36, -W / 2 + 2, L * 0.7, W - 4), Color("2c3a46"))
+			ci.draw_rect(Rect2(-L * 0.32, -W / 2 + 3, L * 0.62, W - 6), color.lightened(0.08))
+			ci.draw_rect(Rect2(-L * 0.1, -W / 2 + 2, 1, W - 4), Color("2c3a46"))                   # split between cabins
 		_:
 			ci.draw_rect(Rect2(-L * 0.2, -W / 2 + 2, L * 0.46, W - 4), Color("2c3a46"))             # glass
 			ci.draw_rect(Rect2(-L * 0.12, -W / 2 + 3, L * 0.28, W - 6), color.lightened(0.12))      # roof
 			if kind == "taxi":
-				ci.draw_rect(Rect2(-L * 0.04, -2, 5, 4), Color("fff3b0"))
+				ci.draw_rect(Rect2(-L * 0.04, -2, 5, 4), Color("fff3b0"))   # roof sign
+				ci.draw_rect(Rect2(-L * 0.2, -W / 2 + 2, L * 0.46, 1), Color("1c1c20"))       # checker band
 	# lights: yellow front, red rear (brighter at night)
 	var lit := Color("ffe9a0") if night > 0.3 or moving else Color("c8b878")
 	ci.draw_rect(Rect2(L / 2 - 2, -W / 2 + 1, 2, 3), lit)

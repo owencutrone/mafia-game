@@ -52,8 +52,9 @@ func set_city(c: City) -> void:
 		var sg: Dictionary = segs[rng.randi() % segs.size()]
 		var dir := 1.0 if rng.randf() < 0.5 else -1.0
 		var along := rng.randf_range(maxf(sg.lo, 0.0), minf(sg.hi, (City.W if sg.h else City.H) * TS))
-		_cars.append({"h": sg.h, "line": sg.line, "at": along, "dir": dir, "lo": sg.lo, "hi": sg.hi, "speed": rng.randf_range(40, 95) * (1.6 if sg.hwy else 1.0),
-			"color": Color(CityLife.CAR_COLORS[rng.randi() % CityLife.CAR_COLORS.size()]), "kind": CityLife.KINDS[rng.randi() % CityLife.KINDS.size()]})
+		var kind: String = CityLife.KINDS[rng.randi() % CityLife.KINDS.size()]
+		_cars.append({"h": sg.h, "line": sg.line, "at": along, "dir": dir, "lo": sg.lo, "hi": sg.hi, "speed": rng.randf_range(40, 95) * (1.6 if sg.hwy else 1.0) * (0.7 if kind in ["delivery", "limo"] else 1.0),
+			"color": CityLife.paint(kind, rng.randi()), "kind": kind})
 	_life.setup(c)
 	_traffic.setup(segs)
 	_pick_sites()

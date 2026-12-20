@@ -78,6 +78,8 @@ func _ready() -> void:
 func open(id: String, phone := false) -> void:
 	person = id
 	_phone = phone
+	if not phone and not Game.people[id].met:
+		await Rides.play_moment(Game, get_parent(), "boss_intro", id, "intro_" + id) # first meeting with a boss
 	visible = true
 	Audio.ui_open()
 	_fill_card()

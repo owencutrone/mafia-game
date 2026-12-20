@@ -184,6 +184,7 @@ static func resupply(b: Dictionary, game: Node, i: int, how: String, id: String,
 				return "Supplies for the %s cost $%d." % [p.name.to_lower(), cost]
 			game._cash(-cost, "Supplies: " + p.name)
 			Audio.play_sfx("supplies_in")
+			b.resupplied = true
 			l.supplies = 1.0
 			return "A delivery pulls up. Boxes of supplies carried in. The %s is full again. ($%d)" % [p.name.to_lower(), cost]
 		"credit":
@@ -191,6 +192,7 @@ static func resupply(b: Dictionary, game: Node, i: int, how: String, id: String,
 				return "Old Marco doesn't front you anymore."
 			b.owed_marco = int(b.get("owed_marco", 0)) + roundi(cost * BizOptions.CREDIT_MARKUP)
 			l.supplies = 1.0
+			b.resupplied = true
 			return "Marco fronts the supplies. You owe him $%d by the end of the week." % roundi(cost * BizOptions.CREDIT_MARKUP)
 		"steal":
 			var why := BizOptions._crew_ok(game, id)
@@ -201,6 +203,7 @@ static func resupply(b: Dictionary, game: Node, i: int, how: String, id: String,
 			match res:
 				"success":
 					l.supplies = 1.0
+					b.resupplied = true
 					b.heat = float(b.heat) + 2.0
 					return "%s backs a stolen truck up to the door. Supplies for free. The %s is full." % [nm, p.name.to_lower()]
 				"partial":
