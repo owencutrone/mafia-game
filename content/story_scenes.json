@@ -1,5 +1,5 @@
 {
- "_note": "Rocco Santoro story scenes. Same beat shape as scenes.json plus chapter/place/cast. Placeholders: {hero}. New ids frankie, joey, angie need looks and voices (see story-bible.md).",
+ "_note": "Rocco Santoro story scenes. Same beat shape as scenes.json plus chapter/place/cast. Each scene also has location, time, caption (title-card line shown on entry) and staging (what the shot should look like) for the cutscene staging. Placeholders: {hero}.",
  "scenes": {
   "c1_dish_pit": {
    "chapter": 1,
@@ -11,11 +11,11 @@
    "beats": [
     {
      "speaker": "Narrator",
-     "text": "Friday night in Nonna Lucia's kitchen. Third stack of plates. The whole family eats here on Fridays, which means the whole family leaves plates."
+     "text": "Little Harbor. A port city of docks, diners and old grudges. For forty years, one family has run the docks: the Santoros."
     },
     {
      "speaker": "Narrator",
-     "text": "Nobody ever asked you to wash them. You started at twelve, standing on a milk crate, and you just never stopped. That's how it works in this family."
+     "text": "You are Rocco Santoro, twenty-two. Your father, Sal, is the boss. Your grandmother, Nonna Lucia, runs the family restaurant. You have washed her dishes since you were twelve, because in this family you start at the sink."
     },
     {
      "speaker": "Gino",
@@ -23,23 +23,23 @@
     },
     {
      "speaker": "Nonna Lucia",
-     "text": "Rocco, my dishes boy, come. Sit. Eat first. You have been at that sink since you were this tall, and still you forget to eat. Like your father.",
+     "text": "Rocco, my dishes boy. Come. Sit. Eat first. Then listen: your father called. He asked for you. By name. In thirty years that man has asked for nobody.",
      "choices": [
       {
-       "text": "I like it here, Nonna.",
+       "text": "He asked for me?",
        "tone": "humble",
-       "reply": "Of course you do. It is warm and there is soup."
+       "reply": "He did. Don't make that face. Make a face like you expected it."
       },
       {
-       "text": "Somebody has to do the dishes.",
+       "text": "What did I do?",
        "tone": "joke",
-       "reply": "Somebody. Always somebody. Today, somebody eats first."
+       "reply": "Nothing yet. That is what scares me."
       }
      ]
     },
     {
      "speaker": "Nonna Lucia",
-     "text": "Your father forgot his tomato sauce again. Twelve cans, in the crate by the back door. Take them to Pier 9. Don't drop them. Family recipe."
+     "text": "Twelve cans of my tomato sauce, in the crate by the back door. Take them to him at Pier 9. Don't drop them. Family recipe."
     },
     {
      "speaker": "Narrator",
@@ -47,9 +47,17 @@
     },
     {
      "speaker": "Nonna Lucia",
-     "text": "No car? Walking with a crate like a mule? Take the pizza car. The keys are in the sugar bowl. Bring it back with gas in it. And say hello to your father. He will say nothing back. That means he loves you."
+     "text": "The pizza car is out back. Keys in the sugar bowl. Bring it back with gas in it. And Rocco: your father will say almost nothing. That means he loves you."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "It is the first time Sal has ever sent for you. Tonight your life in the family begins."
     }
-   ]
+   ],
+   "location": "Nonna Lucia's Restaurant, Little Harbor",
+   "time": "Friday night",
+   "caption": "LITTLE HARBOR · FRIDAY NIGHT",
+   "staging": "Restaurant kitchen: sink, steam, Nonna at stove, Gino at the counter. Open on a wide shot of the harbor at dusk, then cut inside. Rocco at the sink."
   },
   "c1_pier9_handoff": {
    "chapter": 1,
@@ -96,7 +104,11 @@
      "speaker": "Narrator",
      "text": "Sal never says he is proud. He says 'go.' You have learned to hear the difference."
     }
-   ]
+   ],
+   "location": "Pier 9 Warehouse",
+   "time": "Friday, late",
+   "caption": "PIER 9 · LATE",
+   "staging": "Dim warehouse, crates, a coffee cup on a barrel. Sal, Tony, Paulie."
   },
   "c1_meet_nicky": {
    "chapter": 1,
@@ -137,7 +149,11 @@
      "speaker": "Narrator",
      "text": "He drops you at the curb and waves like he is leaving a parade."
     }
-   ]
+   ],
+   "location": "Little Harbor streets",
+   "time": "Saturday morning",
+   "caption": "LITTLE HARBOR · SATURDAY",
+   "staging": "Nicky's car at the curb, daylight street."
   },
   "c1_vince_and_paulie": {
    "chapter": 1,
@@ -180,7 +196,11 @@
      "speaker": "Narrator",
      "text": "You leave with a pizza box and a friend you did not ask for."
     }
-   ]
+   ],
+   "location": "Gino's Pizzeria",
+   "time": "Saturday afternoon",
+   "caption": "GINO'S PIZZERIA",
+   "staging": "Pizzeria interior, ovens, counter."
   },
   "c1_dom_envelope": {
    "chapter": 1,
@@ -208,7 +228,11 @@
       }
      ]
     }
-   ]
+   ],
+   "location": "St. Anthony's Church",
+   "time": "Sunday morning",
+   "caption": "ST. ANTHONY'S · SUNDAY",
+   "staging": "Church interior, a saint statue, Dom."
   },
   "c1_last_run": {
    "chapter": 1,
@@ -229,7 +253,11 @@
      "speaker": "Narrator",
      "text": "Four blocks later you find him in the alley behind Pier 9. The hot dog is still in his hand."
     }
-   ]
+   ],
+   "location": "Little Harbor streets",
+   "time": "Night",
+   "caption": "LITTLE HARBOR · NIGHT",
+   "staging": "Empty street, Nicky's parked car, radio glow."
   },
   "c1_alley": {
    "chapter": 1,
@@ -260,7 +288,11 @@
      "speaker": "Narrator",
      "text": "For once, nobody makes a joke. The harbor goes quiet around you."
     }
-   ]
+   ],
+   "location": "Alley behind Pier 9",
+   "time": "Night",
+   "caption": "BEHIND PIER 9",
+   "staging": "Alley, police lights, Ray, Sal, Tony. Serious tone, no music jokes."
   },
   "c2_napkin_map": {
    "chapter": 2,
@@ -281,7 +313,11 @@
      "speaker": "Narrator",
      "text": "He slides you the napkin. It is the first time he has handed you anything without a lecture."
     }
-   ]
+   ],
+   "location": "Pier 9 Warehouse",
+   "time": "A few days later",
+   "caption": "A FEW DAYS LATER",
+   "staging": "Sal at a table drawing on a napkin."
   },
   "c2_ray_diner": {
    "chapter": 2,
@@ -305,7 +341,11 @@
       }
      ]
     }
-   ]
+   ],
+   "location": "Rosie's Diner",
+   "time": "Day",
+   "caption": "ROSIE'S DINER",
+   "staging": "Diner booth, Ray with pie."
   },
   "c2_rosa": {
    "chapter": 2,
@@ -338,7 +378,11 @@
      "speaker": "Narrator",
      "text": "Nicky had a ring. Nobody found it. You do not say anything for a long time."
     }
-   ]
+   ],
+   "location": "Rosa Santos's Club",
+   "time": "Evening",
+   "caption": "UPTOWN · THE SANTOS CLUB",
+   "staging": "Elegant club, Rosa's shoes."
   },
   "c2_pastel_bathhouse": {
    "chapter": 2,
@@ -371,7 +415,11 @@
      "speaker": "Narrator",
      "text": "You leave the bathhouse with a clear answer and a cold feeling."
     }
-   ]
+   ],
+   "location": "Tal Pastel's Bathhouse",
+   "time": "Day",
+   "caption": "BRIGHTON ROW · THE BATHHOUSE",
+   "staging": "Steam, tea, towels."
   },
   "c2_mateo_border": {
    "chapter": 2,
@@ -388,7 +436,11 @@
      "speaker": "Mateo Hernandez",
      "text": "Tell Sal the Hernandez family does not start fights. We finish them. But I like you, so, tonight, avoid Pier 12."
     }
-   ]
+   ],
+   "location": "Southside street",
+   "time": "Day",
+   "caption": "SOUTHSIDE",
+   "staging": "Street, Mateo leaning on a truck."
   },
   "c2_sal_fight": {
    "chapter": 2,
@@ -426,7 +478,11 @@
      "speaker": "Narrator",
      "text": "You eat. Nobody speaks. It is the loudest dinner of your life."
     }
-   ]
+   ],
+   "location": "Nonna Lucia's Restaurant",
+   "time": "Night",
+   "caption": "NONNA'S · NIGHT",
+   "staging": "Family dinner table after hours, tense."
   },
   "c2_nonna_night": {
    "chapter": 2,
@@ -450,7 +506,11 @@
       }
      ]
     }
-   ]
+   ],
+   "location": "Nonna Lucia's Kitchen",
+   "time": "Late night",
+   "caption": "NONNA'S KITCHEN",
+   "staging": "Warm kitchen, one pot, Nonna and Rocco."
   },
   "c2_uncle_frankie": {
    "chapter": 2,
@@ -484,7 +544,11 @@
       }
      ]
     }
-   ]
+   ],
+   "location": "Nonna Lucia's Restaurant",
+   "time": "Day",
+   "caption": "NONNA'S",
+   "staging": "Frankie arrives in a hearse, sunglasses on his head."
   },
   "c2_cousin_joey": {
    "chapter": 2,
@@ -525,7 +589,11 @@
      "speaker": "Cousin Joey",
      "text": "Everyone calls me Two Phones. I didn't pick it. I just have two phones. And you know what? I never answered either."
     }
-   ]
+   ],
+   "location": "Little Harbor streets",
+   "time": "Day",
+   "caption": "LITTLE HARBOR",
+   "staging": "Joey with two phones, both ringing, ice-sculpture sketch."
   },
   "c2_cousin_angie": {
    "chapter": 2,
@@ -563,7 +631,11 @@
      "speaker": "Vince",
      "text": "She hugged me yesterday. I have a new hobby: breathing."
     }
-   ]
+   ],
+   "location": "Little Harbor streets",
+   "time": "Day",
+   "caption": "LITTLE HARBOR",
+   "staging": "Angie's beat-up derby car, hugging."
   },
   "c3_donna_books": {
    "chapter": 3,
@@ -588,7 +660,11 @@
      "speaker": "Donna Santoro",
      "text": "I kept the receipt. It is all I could do. Rocco. Don't tell Dad I told you. Don't tell him I cried."
     }
-   ]
+   ],
+   "location": "Santoro Back Office",
+   "time": "Day",
+   "caption": "THE BACK OFFICE",
+   "staging": "Donna at a desk of ledgers."
   },
   "c3_tony_risk": {
    "chapter": 3,
@@ -623,7 +699,11 @@
      "speaker": "Narrator",
      "text": "Tony stares at the street for a long time. He is writing a poem in his head. You will never know."
     }
-   ]
+   ],
+   "location": "Gino's Pizzeria",
+   "time": "Day",
+   "caption": "GINO'S PIZZERIA",
+   "staging": "Tony at a table, Vince and Paulie waiting."
   },
   "c3_sitdown_dooho": {
    "chapter": 3,
@@ -652,7 +732,11 @@
       }
      ]
     }
-   ]
+   ],
+   "location": "Seoul Garden Karaoke",
+   "time": "Evening",
+   "caption": "MIDTOWN · SEOUL GARDEN",
+   "staging": "Private room, wine bottle, Dooho."
   },
   "c3_sunday_dinner": {
    "chapter": 3,
@@ -697,7 +781,11 @@
      "speaker": "Narrator",
      "text": "Sal laughs, a real one, for the first time in your memory. Everyone pretends not to notice."
     }
-   ]
+   ],
+   "location": "Nonna Lucia's Restaurant",
+   "time": "Sunday dinner",
+   "caption": "SUNDAY DINNER",
+   "staging": "Long table, the whole family, fourteen chairs."
   },
   "c3_offer": {
    "chapter": 3,
@@ -731,7 +819,11 @@
       }
      ]
     }
-   ]
+   ],
+   "location": "Nonna Lucia's Restaurant",
+   "time": "After dinner",
+   "caption": "AFTER DINNER",
+   "staging": "Sal alone with Rocco at the emptied table."
   },
   "c3_night_walk": {
    "chapter": 3,
@@ -748,7 +840,11 @@
      "speaker": "Vince",
      "text": "It's usually a bad plan. But I'm fast. And I believe in you. And I brought snacks."
     }
-   ]
+   ],
+   "location": "Little Harbor streets",
+   "time": "Night",
+   "caption": "LITTLE HARBOR · NIGHT",
+   "staging": "Rocco and Vince walking on the pier."
   },
   "c4_planning": {
    "chapter": 4,
@@ -797,7 +893,11 @@
      "speaker": "Donna Santoro",
      "text": "Total: forty-five thousand. Family cut: ten percent. Joey's cut: none."
     }
-   ]
+   ],
+   "location": "Pier 9 Warehouse",
+   "time": "Night",
+   "caption": "THE PLAN",
+   "staging": "Map on the barrel table, whole family around it."
   },
   "c4_ray_tip": {
    "chapter": 4,
@@ -814,7 +914,11 @@
      "speaker": "Detective Ray Walsh",
      "text": "Rocco. For Nicky. I wish I'd done more. I want you to know that."
     }
-   ]
+   ],
+   "location": "Rosie's Diner",
+   "time": "Night",
+   "caption": "ROSIE'S DINER",
+   "staging": "Ray in a booth, empty pie plate."
   },
   "c4_gino_gear": {
    "chapter": 4,
@@ -831,7 +935,11 @@
      "speaker": "Gino",
      "text": "Also a free pizza. For luck. And for me, if you die."
     }
-   ]
+   ],
+   "location": "Gino's Pizzeria",
+   "time": "Night",
+   "caption": "GINO'S PIZZERIA",
+   "staging": "Gear hidden in an oven."
   },
   "c4_briefing_watch": {
    "chapter": 4,
@@ -848,7 +956,11 @@
      "speaker": "Sal",
      "text": "I don't say much, I know. A man who says everything is a man with nothing to hide, and I have a lot to hide. But I want you to know. Never mind. Go."
     }
-   ]
+   ],
+   "location": "Pier 9 Warehouse",
+   "time": "Before the job",
+   "caption": "PIER 9 · BEFORE THE JOB",
+   "staging": "Sal hands over Nicky's watch."
   },
   "c4_heist_crash": {
    "chapter": 4,
@@ -877,7 +989,11 @@
       }
      ]
     }
-   ]
+   ],
+   "location": "Harbor Vault Warehouse",
+   "time": "Night",
+   "caption": "THE HARBOR VAULT",
+   "staging": "Mateo bursts in at the vault door."
   },
   "c4_dawn_ending": {
    "chapter": 4,
@@ -955,7 +1071,11 @@
      "speaker": "Narrator",
      "text": "PART TWO: YOUR OWN TABLE."
     }
-   ]
+   ],
+   "location": "Little Harbor docks",
+   "time": "Dawn",
+   "caption": "DAWN · LITTLE HARBOR",
+   "staging": "Sal's Cadillac on the dock, harbor going gold."
   }
  }
 }
