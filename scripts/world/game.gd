@@ -174,7 +174,7 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
-	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines", "cutscenes"]:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines", "cutscenes", "story_scenes"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 
@@ -206,6 +206,8 @@ func pass_time(hours: float) -> void:
 func _launch_heist() -> void:
 	var sc := get_tree().current_scene
 	if sc != null:
+		if gang == "romano":
+			await StoryScenes.play(sc, "c4_briefing_watch")
 		await Rides.play_moment(self, sc, "heist_start", gang)
 	get_tree().change_scene_to_file("res://scenes/heist.tscn")
 

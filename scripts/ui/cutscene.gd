@@ -203,7 +203,7 @@ func _shot(s: Dictionary) -> void:
 	if s.has("title"):
 		await _show_title(_fmt(str(s.title)), _fmt(str(s.get("sub", ""))))
 	if s.has("say"):
-		await _say(str(s.say), _fmt(str(s.text)))
+		await _say(str(s.say), _fmt(str(s.text)), str(s.get("name", "")))
 	if s.has("ask"):
 		await _ask(s.ask)
 	if s.has("wait"):
@@ -249,14 +249,14 @@ func _speaker_name(id: String) -> String:
 	return ""
 
 
-func _say(who: String, text: String) -> void:
+func _say(who: String, text: String, label := "") -> void:
 	_title_box.modulate.a = 0.0
 	_slab.visible = true
 	_hint.visible = true
-	_ribbon.visible = who != ""
-	_name.text = _speaker_name(who)
+	_ribbon.visible = who != "" or label != ""
+	_name.text = label if label != "" else _speaker_name(who)
 	_text.text = text
-	_text.modulate = Retro.DIM if who == "" else Color.WHITE
+	_text.modulate = Retro.DIM if (who == "" and label == "") else Color.WHITE
 	for p: String in _portraits:
 		_portraits[p].modulate = Color.WHITE if (p == who or who == "" or who == "you") else Color(0.5, 0.5, 0.55)
 	if who != "":
@@ -300,7 +300,7 @@ func _ask(opts: Array) -> void:
 	for line: Dictionary in o.get("reply", []):
 		if _skipped:
 			break
-		await _say(str(line.get("say", "")), _fmt(str(line.text)))
+		await _say(str(line.get("say", "")), _fmt(str(line.text)), str(line.get("name", "")))
 
 
 func _apply(o: Dictionary) -> void:
