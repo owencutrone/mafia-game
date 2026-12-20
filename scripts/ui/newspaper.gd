@@ -46,6 +46,12 @@ func _ready() -> void:
 	layer = 18
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var h: Dictionary = headlines(Game.day, Game.memories, load_pool())
+	# yesterday's real news from your business, the casino and the detective go on top (Game.press)
+	var press: Array = Game.facts.get("press", [])
+	if not press.is_empty():
+		var rest: Array = press.slice(1) + h.rest
+		h = {"lead": str(press[0]).to_upper(), "rest": rest.slice(0, 3)}
+		Game.facts.press = []
 	var dim := ColorRect.new()
 	dim.color = Color(0.05, 0.03, 0.02, 0.8)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
