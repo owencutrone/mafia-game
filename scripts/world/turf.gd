@@ -219,7 +219,8 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		if gang == game.gang or feeling(b, gang) > -40 or has_deal(b, game, gang, "truce") \
 				or has_deal(b, game, gang, "partnership") or gang == protected_by:
 			continue
-		var chance := clampf(0.35 - guard / 100.0, 0.05, 0.35) * (0.5 if protected_by != "" else 1.0)
+		var chance := clampf(0.35 - guard / 100.0, 0.05, 0.35) * (0.5 if protected_by != "" else 1.0) \
+			* (0.5 if HeatCase.has(b, "security") else 1.0)
 		if rng.randf() >= chance:
 			continue
 		var gname: String = game.FACTIONS[gang].name
@@ -261,7 +262,8 @@ static func report(b: Dictionary, game: Node) -> Array:
 			if life != null:
 				line += ": %s. %s" % [life.band(game.crew, id, game.day), ", ".join(life.reasons(id, game.day).slice(0, 2))]
 			lines.append(line)
-	lines.append("Heat: %d%s" % [roundi(float(b.heat)), "  (raid risk)" if float(b.heat) >= 45.0 else ""])
+	lines.append("Heat: %d%s.  %s's case: %s." % [roundi(float(b.heat)), "  (raid risk)" if float(b.heat) >= 45.0 else "",
+		HeatCase.DETECTIVE, HeatCase.stage_name(b)])
 	var mine := yours(b)
 	lines.append("Your turf: %s" % (", ".join(mine.map(func(d): return City.DISTRICTS[d].name)) if not mine.is_empty() else "none yet"))
 	for gang in game.FACTIONS:
