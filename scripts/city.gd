@@ -47,6 +47,7 @@ func _ready() -> void:
 	hud.add_minimap(mm)
 	hud.hint.text = "Click a building to walk there.   WASD or right-drag to look around, mouse wheel to zoom.   F12 = screenshot."
 	hud.menu_pressed.connect(func(): pause.open())
+	hud.phone_pressed.connect(func(): pause.open_phone())
 	dialogue = DialogueBox.new()
 	add_child(dialogue)
 	dialogue.closed.connect(_refresh)
@@ -270,43 +271,9 @@ func _maybe_chapter_card() -> void:
 	_card_busy = false
 
 
-## Phone shopping (K): the Cars and Homes apps. The handheld phone menu can call ShopPanel.open_cars / open_homes too.
-func _phone_shop() -> void:
-	_menu.visible = false
-	var cl := CanvasLayer.new()
-	cl.layer = 21
-	cl.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(cl)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cl.add_child(center)
-	var p := Retro.panel()
-	center.add_child(p)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	p.add_child(col)
-	col.add_child(Retro.label("Phone", 26, Retro.EDGE, true))
-	for app in [["Cars  (delivered to your door)", 0], ["Homes  (buy buildings, collect rent)", 1]]:
-		var b := Retro.button(str(app[0]), 380)
-		var which: int = app[1]
-		b.pressed.connect(func() -> void:
-			cl.queue_free()
-			if which == 0:
-				ShopPanel.open_cars(self, true)
-			else:
-				ShopPanel.open_homes(self))
-		col.add_child(b)
-	var close := Retro.button("Put the phone away", 380)
-	close.pressed.connect(func() -> void: cl.queue_free())
-	col.add_child(close)
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T and not dialogue.visible:
 		territory.toggle()
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_K and not dialogue.visible and not _busy():
-		_phone_shop()
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B and Game.facts.has("biz") and not dialogue.visible:
 		if biz.visible:

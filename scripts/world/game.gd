@@ -157,6 +157,7 @@ var facts := {}
 var people := {} # id -> {met, alive, rel}
 var reps := {} # gang id -> -100..100, how that gang feels about you
 var memories: Array = [] # "Day 2: ..." lines, newest last
+var text_log: Array = [] # {id, text, day} every text you got, newest last: the phone's Messages tab
 var player_tile := Vector2i(10, 14)
 var pending_call := {} # {id, text}: someone will phone you next time you're on the map
 var pending_texts: Array = [] # {id, text, options: [{key, label, reply}]}, shown by the phone UI
@@ -357,6 +358,7 @@ func new_game(start_gang := "romano", ult := "") -> void:
 	item = ""
 	facts = {}
 	memories = []
+	text_log = []
 	var done: Dictionary = finished_families()
 	if not done.is_empty(): # replay: a little set aside from the last life
 		facts.replay = done.size()
@@ -664,6 +666,9 @@ func _talk_stranger(r: Dictionary, c: String, _first: bool) -> void:
 ## Listen for text_replied(id, key) to react to the pick.
 func send_text(id: String, text: String, options: Array = []) -> void:
 	pending_texts.append({"id": id, "text": text, "options": options})
+	text_log.append({"id": id, "text": text, "day": day})
+	if text_log.size() > 40:
+		text_log.pop_front()
 	text_received.emit()
 
 
@@ -1673,7 +1678,7 @@ func place_name(id: String) -> String:
 # ---------- save / load ----------
 func save_game() -> bool:
 	var data := {"gang": gang, "vehicle": vehicle, "owns_gang": owns_gang, "ultimate": ultimate, "crew": crew.to_dict() if crew != null else {}, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
-		"facts": facts, "people": people, "reps": reps, "memories": memories,
+		"facts": facts, "people": people, "reps": reps, "memories": memories, "text_log": text_log,
 		"tile": [player_tile.x, player_tile.y], "location": location, "call": pending_call}
 	var f := FileAccess.open(slot_path(save_slot), FileAccess.WRITE)
 	if f == null:
@@ -1779,6 +1784,7 @@ func load_game(slot := 0) -> bool:
 		job.pay = int(job.pay)
 	facts = d.facts
 	memories = d.memories
+	text_log = d.get("text_log", [])
 	for id in d.people:
 		if people.has(id):
 			people[id] = {"met": bool(d.people[id].met), "alive": bool(d.people[id].alive), "rel": int(d.people[id].rel)}

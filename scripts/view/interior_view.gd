@@ -16,7 +16,7 @@ var _facing := 0
 var _phase := 0.0
 var _moving := false
 var _night := 0.0
-var _font: Font = load("res://assets/fonts/Exo2.ttf")
+var _font: Font = load("res://assets/fonts/Inter.ttf")
 
 
 func _process(delta: float) -> void:
