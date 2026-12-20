@@ -40,7 +40,7 @@ func _ready() -> void:
 	for sz in [Vector2i(1280, 720), Vector2i(1024, 576)]:
 		get_window().size = sz
 		await get_tree().process_frame
-		for t in ["sell", "buy", "home", "make", "van", "hire", "turf", "heat", "report"]:
+		for t in ["turf", "sell", "buy", "home", "make", "van", "hire", "turf", "heat", "report"]:
 			biz.tab = t
 			biz.open()
 			await _snap("biz_" + t)

@@ -19,6 +19,8 @@ var _tip: Label
 var phone: Phone
 var _bark_t := 12.0
 var territory: TerritoryOverlay
+var waypoints: WaypointLayer
+var _nb := {}
 
 
 func _ready() -> void:
@@ -45,7 +47,14 @@ func _ready() -> void:
 	var mm := Minimap.new()
 	mm.setup(city, cam, view)
 	hud.add_minimap(mm)
-	hud.hint.text = "Follow the gold marker: click it (or any building) to drive there.   WASD drives, wheel zooms, H = help."
+	waypoints = WaypointLayer.new()
+	view.add_child(waypoints)
+	waypoints.setup(city, view)
+	mm.waypoints = waypoints
+	mm.waypoint_requested.connect(func(t: Vector2i): _set_waypoint(t))
+	hud.objective = func(): return Waypoint.city_lines(city, _nbrs(), view.tile_at(view.player_pos))
+	hud.arrows.provider = _arrow_targets
+	hud.hint.text = "Click a building to walk there.   Ctrl-click or right-click the minimap: set a waypoint.   WASD drives, wheel zooms, H = help."
 	hud.menu_pressed.connect(func(): pause.open())
 	hud.phone_pressed.connect(func(): pause.open_phone())
 	dialogue = DialogueBox.new()
@@ -137,6 +146,11 @@ func _street_bark() -> void:
 	var lines: Array = barks.get(key, barks.get("street_neutral", []))
 	if lines.is_empty():
 		return
+	if randf() < 0.3:
+		var sign_line := FamilyTouches.sign(Game)
+		if sign_line != "":
+			hud.show_news(sign_line)
+			return
 	var line = lines[randi() % lines.size()]
 	var dk := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
 	var hello := Reputation.greeting(Game, dk) if randf() < 0.4 else ""
@@ -148,6 +162,40 @@ func _street_bark() -> void:
 
 func save_game() -> bool:
 	return Game.save_game()
+
+
+func _nbrs() -> Dictionary:
+	if _nb.is_empty():
+		_nb = Territory.neighbors(city)
+	return _nb
+
+
+## Targets for the edge-of-screen arrows (world pixels).
+func _arrow_targets() -> Array:
+	var out: Array = []
+	var me: Vector2i = view.tile_at(view.player_pos)
+	for t in waypoints.targets:
+		var tile: Vector2 = t.marker if t.known else t.area
+		var d := Vector2(me).distance_to(tile)
+		out.append({"world": tile * 48.0, "color": t.color, "label": "%s  %s" % [t.name if t.known else "???", Waypoint.fmt_dist(d)]})
+	return out
+
+
+## Set (or, on the same spot, clear) your own waypoint.
+func _set_waypoint(t: Vector2i, nm := "") -> void:
+	var w := Waypoint.click_target(city, t)
+	if nm != "":
+		w.name = nm
+	var cur := Waypoint.custom()
+	if not cur.is_empty() and cur.tile == w.tile:
+		Waypoint.clear_custom()
+		hud.show_news("Waypoint cleared.")
+		return
+	Waypoint.set_custom(w.tile, w.name)
+	Audio.ui_open()
+	var from: Vector2i = view.tile_at(view.player_pos)
+	var tg: Array = Waypoint.targets(city, _nbrs()).filter(func(x): return x.kind == "wp")
+	hud.show_news("Waypoint set: %s  ·  %s" % [w.name, Waypoint.how_far(city, from, tg[0])])
 
 
 func _refresh() -> void:
@@ -178,6 +226,7 @@ func _process(delta: float) -> void:
 		_bark_t = randf_range(18.0, 30.0)
 		_street_bark()
 	_van_tick(delta)
+	_check_waypoint_reached()
 	_wasd_drive()
 	cam.set("follow_pos", view.player_pos)
 	if path.is_empty():
@@ -196,6 +245,15 @@ func _process(delta: float) -> void:
 		if path.is_empty():
 			_arrive()
 
+
+
+func _check_waypoint_reached() -> void:
+	var w := Waypoint.custom()
+	if w.is_empty():
+		return
+	if Vector2(w.tile).distance_to(view.player_pos / 48.0) < 1.6 or Vector2(Waypoint.snap_road(city, w.tile)).distance_to(view.player_pos / 48.0) < 0.8:
+		Waypoint.clear_custom()
+		hud.show_news("You've reached your waypoint: %s." % w.name)
 
 
 ## Your delivery van drives from Your Apartment to the market district, then the run resolves.
@@ -356,6 +414,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_menu.visible = false
 		var t: Vector2i = view.tile_at(view.get_global_mouse_position())
+		if event.ctrl_pressed:
+			if t.x >= 0 and t.y >= 0 and t.x < City.W and t.y < City.H - 2:
+				_set_waypoint(t)
+			return
 		for id in City.STREET_PEOPLE:
 			if City.STREET_PEOPLE[id] == t and Game.people[id].alive:
 				_go(t + Vector2i.UP if city.is_road(t + Vector2i.UP) else t + Vector2i.DOWN, "talk:" + id)
@@ -470,6 +532,11 @@ func _open_place(pid: String) -> void:
 		var f: Dictionary = Game.FACTIONS[p.faction]
 		col.add_child(Retro.label("%s turf  ·  %s" % [f.name, Game.stance(Game.reps[p.faction])], 15, Color(f.color).lightened(0.2)))
 	var any := false
+	var wpb := Retro.button("Set waypoint here", 280)
+	wpb.pressed.connect(func():
+		_menu.visible = false
+		_set_waypoint(p.door, p.name))
+	col.add_child(wpb)
 	if p.interior != "":
 		any = true
 		var b := Retro.button("Go inside", 280)

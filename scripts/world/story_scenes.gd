@@ -9,7 +9,7 @@ const ORDER := [
 	"c1_dish_pit", "c1_pier9_handoff", "c1_meet_nicky", "c1_vince_and_paulie", "c1_dom_envelope", "c1_last_run", "c1_alley",
 	"c2_napkin_map", "c2_ray_diner", "c2_rosa", "c2_pastel_bathhouse", "c2_mateo_border", "c2_sal_fight", "c2_nonna_night",
 	"c2_uncle_frankie", "c2_cousin_joey", "c2_cousin_angie",
-	"c3_donna_books", "c3_tony_risk", "c3_sitdown_dooho", "c3_sunday_dinner", "c3_offer", "c3_night_walk",
+	"c3_donna_books", "c3_tony_risk", "c3_sitdown_dooho", "c3_sunday_dinner", "c3_offer", "c3_night_walk", "c3_leave_goodbye",
 	"c4_planning", "c4_ray_tip", "c4_gino_gear", "c4_briefing_watch", "c4_heist_crash", "c4_dawn_ending"]
 ## Scenes played by other hooks, not by the map check.
 const HOOKED := ["c4_briefing_watch"]
@@ -90,8 +90,8 @@ static func ready(id: String) -> bool:
 		"c1_meet_nicky": return ch == 1 and Game.story >= 3
 		"c1_vince_and_paulie": return ch == 1 and Game.story >= 6 # when Paulie sends you to the pizzeria
 		"c1_dom_envelope": return ch == 1 and Game.story >= 7
-		"c1_last_run": return ch == 1 and Game.story >= 9
-		"c1_alley": return ch == 1 and Game.story >= 11
+		"c1_last_run": return ch == 1 and Game.story >= 8
+		"c1_alley": return ch == 1 and Game.story >= 9
 		"c2_napkin_map": return ch >= 2
 		"c2_ray_diner": return ch >= 2 and _lesson(2, 0)
 		"c2_rosa": return ch >= 2 and _lesson(2, 1)
@@ -110,7 +110,8 @@ static func ready(id: String) -> bool:
 		"c4_planning": return ch == 4 or (ch >= 5 and stayed)
 		"c4_ray_tip", "c4_gino_gear": return ch == 4 or (ch >= 5 and stayed)
 		"c4_heist_crash": return ch >= 5 and stayed
-		"c4_dawn_ending": return ch >= 5
+		"c4_dawn_ending": return ch >= 5 and stayed
+		"c3_leave_goodbye": return ch >= 5 and not stayed
 	return false
 
 
@@ -122,6 +123,8 @@ static func next() -> String:
 		if seen(id) or id in HOOKED or id == "c1_dish_pit":
 			continue
 		if not ready(id):
+			if id.begins_with("c4_") and Game.chapter() >= 5 and Game.facts.get("hideout", "") != "warehouse":
+				continue # you left before the big job: its scenes never happen
 			return ""
 		if not id.begins_with("c1_") and Game.facts.get("story_day", -1) == Game.day:
 			return ""

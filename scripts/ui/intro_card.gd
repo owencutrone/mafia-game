@@ -1,15 +1,16 @@
 class_name IntroCard
 extends CanvasLayer
-## Short tone-setting intro before a new game: three lines fade in over black. Any key or click skips.
+## Short tone-setting intro before a new game: three lines fade in over black. Click or Space continues; Esc skips. Nothing leaves on its own.
 
 const LINES := [
 	["Every family has a table.", 22, false],
-	["Yours has a Nonna, a crazy uncle, two cousins with too many phones, and a debt.", 20, false],
-	["ROCCO SANTORO starts at the bottom. Carrying things.", 26, true],
+	["Yours has a Nonna who feeds everyone, a crazy uncle, loud cousins, and a few secrets.", 20, false],
+	["ROCCO SANTORO is the boss's son. So naturally he washes the dishes.", 26, true],
 ]
 const HOLD := 1.7
 
 var _skipped := false
+var _next := false
 
 
 static func play(parent: Node) -> void:
@@ -47,18 +48,30 @@ func _run() -> void:
 		if _skipped:
 			break
 		create_tween().tween_property(lb, "modulate:a", 1.0, 0.7)
-		await _wait(HOLD)
-	await _wait(0.8)
+		_next = false
+		await _wait(HOLD) # lines appear on their own, but a click reveals the next one sooner
+	_next = false
+	while not _next and not _skipped: # then it stays until the player is done reading
+		await get_tree().process_frame
 
 
 func _wait(sec: float) -> void:
 	var t := 0.0
-	while t < sec and not _skipped:
+	while t < sec and not _skipped and not _next:
 		await get_tree().process_frame
 		t += get_process_delta_time()
 
 
 func _input(event: InputEvent) -> void:
-	if (event is InputEventKey or event is InputEventMouseButton) and event.pressed:
-		_skipped = true
+	if event is InputEventKey and event.pressed and not event.echo:
+		var k: int = event.physical_keycode
+		if k == KEY_ESCAPE or k == KEY_TAB:
+			_skipped = true
+		elif k == KEY_SPACE or k == KEY_ENTER or k == KEY_E:
+			_next = true
+		else:
+			return
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_next = true
 		get_viewport().set_input_as_handled()

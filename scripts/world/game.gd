@@ -68,6 +68,8 @@ const PEOPLE := {
 	"tony": {"name": "Tony \"Tone\" Marchetti", "role": "Sal's right-hand man", "faction": "romano", "suit": "264653", "skin": "d9a77e", "hat": false},
 	"paulie": {"name": "Paulie Esposito", "role": "Veteran grunt. Bad knee.", "faction": "romano", "suit": "6b5a45", "skin": "e4b890", "hat": true},
 	"vince": {"name": "Vince Ricci", "role": "Grunt. Your friend. Eager.", "faction": "romano", "suit": "8a4f3a", "skin": "f0c8a8", "hat": false},
+	"donna": {"name": "Donna Santoro", "role": "Sal's daughter, Rocco's big sister. Keeps the books.", "faction": "romano", "suit": "8c2f39", "skin": "f1c9a5", "hat": false},
+	"dom": {"name": "Father Dom", "role": "Priest at St. Dom's. Hears everything, says nothing.", "faction": "", "suit": "15151c", "skin": "f1c9a5", "hat": false},
 	"frankie": {"name": "Uncle Frankie Santoro", "role": "Sal's kid brother. Drives a hearse taxi. Every war story gets bigger.", "faction": "romano", "suit": "b89a6a", "skin": "f1c9a5", "hat": false},
 	"joey": {"name": "Cousin Joey \"Two Phones\" Santoro", "role": "Schemer. Carries two phones, one for business and one for the people who think it is someone else's business, and answers neither.", "faction": "romano", "suit": "1d6fa5", "skin": "d9a273", "hat": false},
 	"angie": {"name": "Cousin Angie Santoro", "role": "Ex demolition derby. Fearless driver. Terrifying hugs.", "faction": "romano", "suit": "2a2220", "skin": "f1c9a5", "hat": false},
@@ -174,7 +176,7 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
-	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines", "cutscenes", "story_scenes"]:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines", "cutscenes", "story_scenes", "family"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 
@@ -265,6 +267,9 @@ func _side_morning() -> String:
 
 
 func _side_reply(_id: String, key: String) -> void:
+	if key.begins_with("goal_") and facts.has("biz"):
+		Campaign.replied(facts.biz, self, key)
+		return
 	if not key.begins_with("side:"):
 		return
 	var mid := key.get_slice(":", 1)
@@ -327,6 +332,8 @@ func trigger_text(trigger: String, chance := 1.0, who_lost := "") -> void:
 		return
 	var t: Dictionary = pool[randi() % pool.size()]
 	send_text(t.from, str(t.text).replace("{name}", who_lost))
+	if randf() < 0.5:
+		FamilyTouches.react(self, trigger, who_lost)
 
 
 # ---------- the morning paper: real headlines from what happened (scripts/ui/newspaper.gd shows facts.press) ----------
@@ -341,7 +348,21 @@ func press(kind: String, fallback := "") -> void:
 		facts.press.append(line)
 
 
+func _add_press(line: String) -> void:
+	if not facts.has("press"):
+		facts.press = []
+	if not line in facts.press:
+		facts.press.append(line)
+
+
 func _press_morning() -> void:
+	_press_news()
+	var fam := FamilyTouches.press_line(self)
+	if fam != "" and not facts.get("press", []).is_empty():
+		_add_press(fam) # family headlines ride along, never replace a real lead
+
+
+func _press_news() -> void:
 	var y := "Day %d: " % (day - 1)
 	for m in memories.slice(-6):
 		var t := str(m)
@@ -578,6 +599,7 @@ func sleep() -> String:
 		_set_job("See Sal", "Something has happened. Sal wants you at the Pier 9 Warehouse.", "docks", "sal")
 	if day % 7 == 0:
 		trigger_text("sunday", 0.5)
+		FamilyTouches.sunday(self)
 	_press_morning()
 	var rent_line := Property.morning(self)
 	if rent_line != "":
@@ -812,6 +834,10 @@ func talk(id: String, choice := "") -> Dictionary:
 		var news_line := Chatter.react(id, self)
 		if news_line != "" and not news_line in r.text:
 			r.text += "\n\n" + news_line
+	if choice == "" and id == "lucia" and not first and randf() < 0.5:
+		var photo := FamilyTouches.photo_line(self)
+		if photo != "":
+			r.text += "\n\n" + photo
 	return r
 
 
@@ -1075,6 +1101,8 @@ func _start_outfit(stayed: bool) -> void:
 	news.emit("You're your own boss now, working out of %s." % hq)
 	remember("Started your own outfit, out of %s." % hq)
 	facts.biz = Business.start(stayed, money)
+	if not text_replied.is_connected(_side_reply):
+		text_replied.connect(_side_reply)
 	_set_job("Your own outfit", "Run your business from Your Apartment: buy stock, sell it on the street, pay the weekly bills. (Press B anywhere in the city.)", "home", "")
 
 
@@ -1231,8 +1259,8 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			_rel("sal", 5)
 			_gain(10, 5)
 			story = 2
-			remember("Met Sal Santoro. He gave you $10 and more work.")
-			r.text += "Lucia says you keep quiet. Quiet I can use. Here's ten. Tone, give the kid something to do. ($10, +5 respect)"
+			remember("Your father Sal took the sauce crate, gave you $10 for gas and more work.")
+			r.text += "Your grandmother says you keep quiet. Quiet I can use. Here's ten for gas. Tone, give the kid something to do. ($10, +5 respect)"
 			_set_job("Talk to Tony", "Tony Marchetti has a job for you, right here in the warehouse.", "docks", "tony")
 		2, 3, 4, 5, 6, 7:
 			r.text = ["Do what Tone and Paulie tell you. Unless it's stupid. Then ask me.", "When I was your age I carried bread too. Real bread. Different times.", "You eat today? Thin men get pushed around."][randi() % 3]
@@ -1287,7 +1315,7 @@ func _talk_tony(r: Dictionary, c: String, first: bool) -> void:
 	match story:
 		2:
 			if c == "":
-				r.text = ("Tony Marchetti. Tone. " if first else "") + "Go to Sunshine Cleaners and pick up my suit. Ticket's under Marchetti. Navy blue. Don't wrinkle it."
+				r.text = ("Look who graduated from the sink. " if first else "") + "Go to Sunshine Cleaners and pick up my suit. Ticket's under Marchetti. Navy blue. Don't wrinkle it."
 				r.options = [["Navy, no wrinkles. Got it.", "go"]]
 			else:
 				story = 3
