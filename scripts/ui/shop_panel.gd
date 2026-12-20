@@ -40,7 +40,8 @@ func _ready() -> void:
 	var t := Retro.label(title, 28, Retro.EDGE, true)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
-	_cash = Retro.label("", 22, Retro.TEXT)
+	_cash = Retro.label("", 26, Retro.GREEN, true)
+	_cash.autowrap_mode = TextServer.AUTOWRAP_OFF
 	head.add_child(_cash)
 	if blurb != "":
 		var b := Retro.label(blurb, 16, Retro.DIM)

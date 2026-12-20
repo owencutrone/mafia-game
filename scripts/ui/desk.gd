@@ -5,7 +5,7 @@ extends CanvasLayer
 
 const PAPER := Color("e8dcc0")
 const INK := Color("2a1d14")
-const WOOD := Color("4a2e1c")
+const WOOD := Color("1b1511")
 var _body := VBoxContainer.new()
 var _tab := "desk" # "desk" or "phone"
 
