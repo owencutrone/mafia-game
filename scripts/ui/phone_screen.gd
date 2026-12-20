@@ -7,6 +7,7 @@ const APPS := [
 	["messages", "Messages", Color("2a9d8f")], ["contacts", "Contacts", Color("e9c46a")],
 	["jobs", "Jobs", Color("e76f51")], ["notes", "Notes", Color("8d6cab")],
 	["gangs", "Gangs", Color("4a7fb5")], ["cash", "Wallet", Color("5fbf7a")],
+	["cars", "Cars", Color("d9a441")], ["homes", "Homes", Color("c4604a")],
 ]
 
 var _screen := VBoxContainer.new()
@@ -104,6 +105,13 @@ func _home() -> void:
 		b.add_theme_color_override("font_color", Color("1a1410"))
 		var id: String = a[0]
 		b.pressed.connect(func():
+			if id == "cars" or id == "homes": # shop windows pause the game themselves
+				close()
+				if id == "cars":
+					ShopPanel.open_cars(get_parent(), true)
+				else:
+					ShopPanel.open_homes(get_parent())
+				return
 			_app = id
 			_draw())
 		var cell := VBoxContainer.new()
