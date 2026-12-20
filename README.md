@@ -27,6 +27,7 @@ Ranks climb slowly with respect: four earned ranks per gang, then the right-hand
 - `business.gd`, `biz_options.gd`, `production.gd`, `delivery.gd`: buying and selling goods, prices with named causes, storage, bills, the loan shark, production lines, and the delivery van. Every action has options with their own risks.
 - `turf.gd`, `rival_ai.gd`, `heat_case.gd`, `endgame.gd`: territory, rival gangs' moves, the detective's case against you, and the endings.
 - `shops.gd`, `property.gd`: six stores (deli gifts, tailor suits, barber, tattoo, gun shop, furniture) and phone-bought buildings that pay rent. `ShopPanel` (`scripts/ui/shop_panel.gd`) is the one list window for all of them, the car lot and the phone's Cars/Homes apps.
+- `inventory.gd` (+ `ui/inventory_panel.gd`, key I): guns and vests on you, in the car trunk (size from car stats), in the hideout stash, and on crewmen (lowers their job risk words). Traffic stops can seize trunk guns. Other systems hand out guns with `Inventory.add(game, "pistol")`.
 - `casino.gd`, `poker.gd`, `cars.gd`, `rites.gd`, `weather.gd`, `schedule.gd`, `chatter.gd`: the casino and poker, cars and the garage, apartment/funerals/police desk, weather, and a living cast.
 - `scripts/view/`: all drawing. `scripts/ui/`: HUD, panels, dialogue, phone. All writing lives in `content/*.json`.
 

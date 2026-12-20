@@ -615,6 +615,9 @@ func sleep() -> String:
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
 		msg += "\n" + Business.end_day(facts.biz, self, rng)
+		var cops := Inventory.end_day(self, rng)
+		if cops != "":
+			msg += "\n" + cops
 	changed.emit()
 	return msg
 
