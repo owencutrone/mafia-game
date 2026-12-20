@@ -149,6 +149,9 @@ func _show_gangs() -> void:
 
 ## Pick your one locked Ultimate (X-Factor) before the story starts.
 func _pick_ultimate(gang_id: String) -> void:
+	if not Crew.ABILITIES:
+		_start(gang_id)
+		return
 	_gangs.visible = false
 	_menu.get_parent().get_parent().visible = false
 	var center := CenterContainer.new()

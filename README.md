@@ -18,3 +18,4 @@ Open `project.godot` in Godot 4 (4.3 or newer) and press F5.
 - `scripts/view/`: drawing only (`city_view.gd`, `interior_view.gd`, `palette.gd` Retro 70s colors). A 3D view could replace this folder later.
 - `scripts/city.gd`, `scripts/interior.gd`, `scripts/title.gd`: the three scenes.
 - `scripts/ui/`: HUD, dialogue box, menus. Design docs live in the project's shared folder (`design/mafia/`).
+- Dev flag `Crew.ABILITIES` (scripts/world/crew.gd, default false): special abilities (player and crew Ultimates) are off in play: no picker, no risk effects, no text. Data and saves are kept; tests for them run only when it is on.

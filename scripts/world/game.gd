@@ -341,7 +341,7 @@ func ultimate_info(id: String) -> Dictionary:
 
 func new_game(start_gang := "romano", ult := "", keep_gang := false) -> void:
 	gang = start_gang if (MULTI_FAMILY or keep_gang) else "romano" # saves keep their family
-	ultimate = ult
+	ultimate = ult if Crew.ABILITIES else "" # player Ultimate is only live while Crew.ABILITIES
 	crew = null
 	vehicle = ""
 	owns_gang = false
@@ -1445,7 +1445,8 @@ func _talk_crew(r: Dictionary, id: String, first: bool) -> void:
 	if first or r.text == "":
 		r.text = CREW_INTRO.get(id, "...")
 	if crew != null and crew.members.has(id) and crew.members[id].alive:
-		r.text += "\n\n(%s: %s, skill %.0f)" % [Crew.rank(crew.members[id].skill), crew.members[id].ultimate_id.capitalize().replace("_", " "), crew.members[id].skill]
+		var ult_txt: String = (crew.members[id].ultimate_id.capitalize().replace("_", " ") + ", ") if Crew.ABILITIES else ""
+		r.text += "\n\n(%s: %sskill %.0f)" % [Crew.rank(crew.members[id].skill), ult_txt, crew.members[id].skill]
 
 
 func _talk_han(r: Dictionary, c: String, _first: bool) -> void:

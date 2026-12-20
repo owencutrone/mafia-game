@@ -51,9 +51,10 @@ func _initialize() -> void:
 		check(t.text != "", g + " crew member talks")
 		check(game.hierarchy(g).size() >= 6, g + " ladder lists crew")
 	# Ultimates actually change the numbers
-	var c := Crew.new(); c.hire_known("minjun"); c.hire_known("sujin"); c.hire_known("hector")
-	check(c.job_skill("minjun", ["fight"]) == 8.0, "dead eye on fights")
-	check(c.job_skill("sujin", ["stealth"]) == 6.0 and c.job_skill("sujin") == 3.5, "ghost edge and weakness")
-	check(c.job_skill("hector", ["driving"]) == 6.0, "wheelman")
+	if Crew.ABILITIES: # skipped while special abilities are off
+		var c := Crew.new(); c.hire_known("minjun"); c.hire_known("sujin"); c.hire_known("hector")
+		check(c.job_skill("minjun", ["fight"]) == 8.0, "dead eye on fights")
+		check(c.job_skill("sujin", ["stealth"]) == 6.0 and c.job_skill("sujin") == 3.5, "ghost edge and weakness")
+		check(c.job_skill("hector", ["driving"]) == 6.0, "wheelman")
 	print("test_crews: ", "ok" if fails == 0 else "%d FAILED" % fails)
 	quit(1 if fails > 0 else 0)
