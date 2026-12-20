@@ -129,6 +129,11 @@ func _street_bark() -> void:
 	var lines: Array = barks.get(key, barks.get("street_neutral", []))
 	if lines.is_empty():
 		return
+	if randf() < 0.3:
+		var sign_line := FamilyTouches.sign(Game)
+		if sign_line != "":
+			hud.show_news(sign_line)
+			return
 	var line = lines[randi() % lines.size()]
 	hud.show_news("Overheard in %s: \"%s\"" % [dist.name, str(line)])
 
