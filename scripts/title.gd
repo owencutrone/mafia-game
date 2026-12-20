@@ -3,6 +3,7 @@ extends Node2D
 ## New game opens the gang choice (Santoro, Kim, Hernandez); picking one starts its intro.
 
 const DRIFT := Vector2(14, 6) # pixels per second
+const FAMILY := ["player", "sal", "lucia", "frankie", "joey", "angie"]
 
 var view: Node2D
 var cam := Camera2D.new()
@@ -10,6 +11,7 @@ var _menu := VBoxContainer.new()
 var _gangs: Control
 var _settings: SettingsPanel
 var _city := City.new()
+var _ui_root: Control
 
 
 func _ready() -> void:
@@ -23,6 +25,9 @@ func _ready() -> void:
 	cam.position = Vector2(500, 500)
 	add_child(cam)
 	_build_ui()
+	var fade := create_tween()
+	_ui_root.modulate.a = 0.0
+	fade.tween_property(_ui_root, "modulate:a", 1.0, 1.2)
 	Audio.play_music("title")
 	Audio.set_district("")
 
@@ -46,6 +51,7 @@ func _build_ui() -> void:
 	for side in ["left", "top", "right", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 80 if side == "left" else 48)
 	layer.add_child(margin)
+	_ui_root = margin
 	var holder := VBoxContainer.new()
 	holder.alignment = BoxContainer.ALIGNMENT_CENTER
 	margin.add_child(holder)
@@ -59,6 +65,7 @@ func _build_ui() -> void:
 	_menu.add_child(Retro.label("MAN", 64, Retro.HOT, true))
 	_menu.add_child(Retro.label("From the bottom of the family to the top.", 16, Retro.DIM))
 	_menu.add_child(Retro.label("A city. A family. A debt.", 14, Retro.HOT))
+	_menu.add_child(_family_strip())
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 10)
 	_menu.add_child(spacer)
@@ -109,6 +116,18 @@ func _build_ui() -> void:
 	_gangs = _gang_picker()
 	_gangs.visible = false
 	layer.add_child(_gangs)
+
+
+## Rocco and the Santoros, small, under the title: the family is the point.
+func _family_strip() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	for id in FAMILY:
+		var p := Portrait.new()
+		p.person = id
+		p.custom_minimum_size = Vector2(52, 52)
+		row.add_child(p)
+	return row
 
 
 func _gang_picker() -> Control:
@@ -214,6 +233,7 @@ func _pick_ultimate(gang_id: String) -> void:
 
 
 func _start(id: String, ult := "") -> void:
+	await IntroCard.play(self)
 	Game.save_slot = Game.free_slot() # never write over a story you're still playing, unless all slots are full
 	Game.new_game(id, ult)
 	if Game.location == "":
@@ -247,19 +267,36 @@ func _overlay(build: Callable) -> void:
 func _slots_panel(col: VBoxContainer, close: Callable) -> void:
 	col.add_child(Retro.label("LOAD GAME", 36, Retro.EDGE, true))
 	for n in range(1, Game.SLOTS + 1):
-		var info: String = Game.slot_info(n)
+		var d: Dictionary = Game.slot_summary(n)
+		var slot: int = n
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		col.add_child(row)
-		var slot: int = n
-		var lb := Retro.button("Slot %d:  %s" % [n, info if info != "" else "empty"], 520)
-		lb.disabled = info == ""
-		lb.pressed.connect(func():
-			if Game.load_game(slot):
-				get_tree().change_scene_to_file("res://scenes/interior.tscn" if Game.location != "" else "res://scenes/city.tscn"))
-		row.add_child(lb)
-		if info != "":
-			var del := Retro.button("Delete", 120)
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", Retro.box(Color("3a2618"), Retro.EDGE if n == Game.latest_slot() else Retro.DIM, 4, 10))
+		card.custom_minimum_size = Vector2(600, 0)
+		row.add_child(card)
+		var inner := HBoxContainer.new()
+		inner.add_theme_constant_override("separation", 14)
+		card.add_child(inner)
+		if d.is_empty() or d.get("damaged", false):
+			inner.add_child(Retro.label("Slot %d:  %s" % [n, "empty" if d.is_empty() else "damaged save"], 18, Retro.DIM))
+		else:
+			inner.add_child(_photo(int(d.chapter)))
+			var v := VBoxContainer.new()
+			v.add_theme_constant_override("separation", 2)
+			v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			inner.add_child(v)
+			v.add_child(Retro.label("SLOT %d  ·  %s" % [n, str(d.where).to_upper()], 20, Retro.EDGE, true))
+			v.add_child(Retro.label("Rocco Santoro, %s" % d.rank, 16))
+			v.add_child(Retro.label("Week %d   ·   $%d" % [d.week, d.money], 16, Retro.DIM))
+			var load_b := Retro.button("Load", 120)
+			load_b.pressed.connect(func():
+				if Game.load_game(slot):
+					get_tree().change_scene_to_file("res://scenes/interior.tscn" if Game.location != "" else "res://scenes/city.tscn"))
+			inner.add_child(load_b)
+		if not d.is_empty():
+			var del := Retro.button("Delete", 110)
 			del.pressed.connect(func():
 				if del.text == "Delete":
 					del.text = "Sure?"
@@ -270,22 +307,61 @@ func _slots_panel(col: VBoxContainer, close: Callable) -> void:
 			row.add_child(del)
 
 
+## The family photo on a save card: the more story you have lived, the more of the table is in it.
+func _photo(chapter: int) -> Control:
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", Retro.box(Color("f2e8d0"), Color("14100d"), 2, 4))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
+	frame.add_child(row)
+	for i in clampi(chapter + 1, 2, FAMILY.size()):
+		var p := Portrait.new()
+		p.person = FAMILY[i]
+		p.custom_minimum_size = Vector2(40, 40)
+		row.add_child(p)
+	return frame
+
+
 func _credits_panel(col: VBoxContainer, _close: Callable) -> void:
-	col.add_child(Retro.label("MADE MAN", 40, Retro.EDGE, true))
+	col.add_child(Retro.label("MADE MAN", 44, Retro.EDGE, true))
+	col.add_child(Retro.label("The Santoro family thanks you for coming to dinner.", 15, Retro.DIM))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(620, 380)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 4)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var pad := Control.new()
+	pad.custom_minimum_size = Vector2(0, 380)
+	list.add_child(pad)
 	for line in [
 		["Created by", "Owen"],
 		["Built with", "Claude (Anthropic)"],
+		["Starring", "Rocco Santoro, Sal, Nonna Lucia, Uncle Frankie, Cousin Joey and Cousin Angie"],
 		["Engine", "Godot Engine, godotengine.org (MIT license)"],
 		["Fonts", "Bebas Neue and Inter (SIL Open Font License)"],
 		["Music and sound", "Made for this game (CC0)"],
 		["Thanks", "Everyone who washed a dish and dreamed bigger."],
 	]:
-		col.add_child(Retro.label(line[0].to_upper(), 15, Retro.HOT))
-		col.add_child(Retro.label(line[1], 18))
+		list.add_child(Retro.label(String(line[0]).to_upper(), 15, Retro.HOT))
+		list.add_child(Retro.label(line[1], 20))
+		var gap := Control.new()
+		gap.custom_minimum_size = Vector2(0, 14)
+		list.add_child(gap)
 	var lic := Retro.label("Godot Engine: Copyright (c) 2014-present Godot Engine contributors; (c) 2007-2014 Juan Linietsky, Ariel Manzur. Licensed under the MIT license.", 12, Retro.DIM)
-	lic.autowrap_mode = TextServer.AUTOWRAP_WORD
 	lic.custom_minimum_size = Vector2(560, 0)
-	col.add_child(lic)
+	list.add_child(lic)
+	var end := Control.new()
+	end.custom_minimum_size = Vector2(0, 300)
+	list.add_child(end)
+	# slow auto-roll; scrolling by hand or the wheel takes over
+	var tw := scroll.create_tween()
+	tw.tween_method(func(v: float): scroll.scroll_vertical = int(v), 0.0, 1400.0, 40.0)
+	scroll.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton:
+			tw.kill())
 
 
 func _continue() -> void:
