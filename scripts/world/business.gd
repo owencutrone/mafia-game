@@ -165,6 +165,7 @@ static func upgrade(b: Dictionary, game: Node) -> String:
 		return "%s costs $%d. You have $%d." % [s.name, int(s.price), game.money]
 	game._cash(-int(s.price), "Moved into: " + s.name)
 	b.storage = i
+	game.facts.hideout = "trailer" if i == 0 else "warehouse" # which hideout room you walk into
 	return "You moved into a %s. Room for %d boxes. Rent $%d a week." % [s.name.to_lower(), int(s.cap), int(s.rent)]
 
 
@@ -188,6 +189,17 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	if not evs2.is_empty() and not b.has("problem") and rng.randf() < 0.35:
 		b.problem = evs2[rng.randi() % evs2.size()].id
 	var msg: String = b.news
+	# break-ins: a thief takes a few boxes; the hideout floor shows it (biz.floor_events)
+	if stock(b) > 0 and rng.randf() < 0.06 + float(b.heat) / 500.0:
+		var lot: Dictionary = b.lots[rng.randi() % b.lots.size()]
+		var n := mini(int(lot.qty), rng.randi_range(1, 4))
+		lot.qty = int(lot.qty) - n
+		b.lots = b.lots.filter(func(l): return int(l.qty) > 0)
+		if not b.has("floor_events"):
+			b.floor_events = []
+		b.floor_events.append({"type": "break_in", "day": game.day, "good": lot.good, "qty": n})
+		b.floor_events = b.floor_events.slice(-5)
+		msg += "\nBREAK-IN: somebody jimmied the back door. %d boxes of %s are gone. The crate marks are still on the floor." % [n, GOODS[lot.good].name]
 	var made := Production.tick(b, game)
 	if made != "":
 		msg += "\n" + made
@@ -234,6 +246,9 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		b.lots = []
 		b.heat = 20.0
 		msg += " POLICE RAID: they cleared out your stock. A false floor would have hidden it."
+		if not b.has("floor_events"):
+			b.floor_events = []
+		b.floor_events.append({"type": "raid", "day": game.day})
 		game.trigger_text("raid")
 	return msg
 

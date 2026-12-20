@@ -9,6 +9,7 @@ var player_pos := Vector2.ZERO
 var hover_person := ""
 var target_person := ""
 var _t := 0.0
+var prod: ProductionFloor
 var _last_pos := Vector2.ZERO
 var _facing := 0
 var _phase := 0.0
@@ -25,6 +26,13 @@ func _process(delta: float) -> void:
 		_phase += delta * 12.0
 		_facing = (3 if d.x > 0 else 2) if absf(d.x) > absf(d.y) else (0 if d.y > 0 else 1)
 	_last_pos = player_pos
+	if prod == null and room.has("production") and not ProductionFloor.from_biz(Game.facts.get("biz", {})).is_empty():
+		prod = ProductionFloor.new(room.production)
+		prod.sfx.connect(func(k: String): if Audio.has_method("production_sfx"): Audio.production_sfx(k))
+	if prod != null:
+		prod.set_state(ProductionFloor.from_biz(Game.facts.get("biz", {})), Game.facts.get("hires", {}))
+		prod.set_events(Game.facts.get("biz", {}).get("floor_events", []), int(Game.day))
+		prod.step(delta)
 	# time-of-day mood from the builder's clock (guarded so rooms still work without it)
 	if Game.has_method("light"):
 		var lc: Color = Game.light()
@@ -55,6 +63,10 @@ func _draw() -> void:
 	if room.has("tint"):
 		draw_rect(Rect2(Vector2(TS, TS), Vector2(size.x - 2, size.y - 2) * TS), Color(Color(room.tint), 0.28))
 	var items: Array = []
+	if prod != null:
+		prod.draw_under(self)
+		for w in prod.sorted_workers():
+			items.append([w[0], "w", w[1]])
 	for f in room.furniture:
 		var r: Rect2i = f[0]
 		items.append([float(r.end.y) * TS, "f", f])
@@ -70,8 +82,11 @@ func _draw() -> void:
 			"f": _draw_furniture(it[2])
 			"e": PixelPerson.draw(self, tile_center(it[2][0]), PixelPerson.look_extra(Color(it[2][1]), Color(it[2][2])), _face_player(tile_center(it[2][0])))
 			"p": _draw_person(it[2])
+			"w": prod.draw_worker(self, it[2])
 			"me": PixelPerson.draw(self, player_pos, PixelPerson.look_for("player"), _facing, _phase, _moving, true)
 
+	if prod != null:
+		prod.draw_fx(self)
 	InteriorStyle.lighting(self, room, _t, _night)
 
 func _draw_furniture(f: Array) -> void:

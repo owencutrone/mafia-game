@@ -154,6 +154,7 @@ func _process(delta: float) -> void:
 	if _bark_t <= 0.0 and not _busy():
 		_bark_t = randf_range(18.0, 30.0)
 		_street_bark()
+	_van_tick(delta)
 	_wasd_drive()
 	cam.set("follow_pos", view.player_pos)
 	if path.is_empty():
@@ -172,6 +173,44 @@ func _process(delta: float) -> void:
 		if path.is_empty():
 			_arrive()
 
+
+
+## Your delivery van drives from Your Apartment to the market district, then the run resolves.
+var _van_path: Array = []
+
+func _van_tick(delta: float) -> void:
+	var b: Dictionary = Game.facts.get("biz", {})
+	if not b.has("van"):
+		view.van_pos = Vector2.INF
+		_van_path = []
+		return
+	if _van_path.is_empty():
+		var home: Vector2i = city.places["home"].door
+		var c: Vector2 = city.district_centers().get(b.van.to, Vector2(home))
+		var target := home
+		var best := 9999.0
+		for y in range(int(c.y) - 4, int(c.y) + 5):
+			for x in range(int(c.x) - 4, int(c.x) + 5):
+				var t := Vector2i(x, y)
+				if city.is_road(t) and Vector2(t).distance_to(c) < best:
+					best = Vector2(t).distance_to(c)
+					target = t
+		_van_path = city.road_path(home, target)
+		if _van_path.is_empty():
+			_van_path = [home]
+		view.van_pos = view.tile_center(_van_path[0])
+	var goal: Vector2 = view.tile_center(_van_path[0])
+	if goal != view.van_pos:
+		view.van_dir = (goal - view.van_pos).normalized()
+	view.van_pos = view.van_pos.move_toward(goal, 48.0 * 5.0 * float(Delivery.ROUTES[b.van.route].speed) * delta)
+	if view.van_pos.distance_to(goal) < 1.0:
+		_van_path.pop_front()
+		if _van_path.is_empty():
+			var rng := RandomNumberGenerator.new()
+			rng.randomize()
+			hud.show_news(Delivery.resolve(b, Game, rng))
+			view.van_pos = Vector2.INF
+			Game.changed.emit()
 
 
 ## Lent starter cars (Nonna's pizza car, Han's van, Mateo's truck) crawl, so bought cars feel like upgrades.
@@ -249,7 +288,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not Game.knows_district(city.district_key(Vector2i(t.x / City.BLOCK, t.y / City.BLOCK))):
 				tip = "Unknown part of town"
 			if pid != "":
-				tip = city.places[pid].name + "  ·  " + tip
+				tip = city.places[pid].name + "  ·  " + tip + "  ·  shift-click: taxi"
 			for id in City.STREET_PEOPLE:
 				if City.STREET_PEOPLE[id] == t and Game.people[id].alive:
 					tip = Game.PEOPLE[id].name + "  ·  click to talk"
@@ -279,6 +318,20 @@ func _go(to: Vector2i, action: String) -> void:
 	if not path.is_empty() and path[0] == Game.player_tile:
 		path.pop_front()
 	arrive_action = action
+	# shift-click = taxi: pay by distance, the clock jumps, you're there (the lent car is slow on the big map)
+	if Input.is_key_pressed(KEY_SHIFT) and path.size() > 4:
+		var fare := 8 + path.size() / 3
+		if Game.money >= fare:
+			Game._cash(-fare, "Taxi")
+			Game.pass_time(path.size() * 0.01)
+			var last: Vector2i = path[-1]
+			path.clear()
+			Game.player_tile = last
+			view.player_pos = view.tile_center(last)
+			Game.explore(city.district_key(Vector2i(clampi(last.x / City.BLOCK, 0, City.BW - 1), clampi(last.y / City.BLOCK, 0, City.BH - 1))))
+			hud.show_news("Taxi: $%d. The driver talked about his ex-wife the whole way." % fare)
+		else:
+			hud.show_news("Not enough cash for a taxi ($%d). Driving it is." % fare)
 	if path.is_empty():
 		_arrive()
 
@@ -334,6 +387,13 @@ func _open_place(pid: String) -> void:
 			Game.location = room_id
 			get_tree().change_scene_to_file(INTERIOR_SCENE))
 		col.add_child(b)
+	if pid == "home" and Game.facts.has("hideout"):
+		any = true
+		var hb := Retro.button("Go inside the hideout", 280)
+		hb.pressed.connect(func():
+			Game.location = "hideout_" + str(Game.facts.hideout)
+			get_tree().change_scene_to_file(INTERIOR_SCENE))
+		col.add_child(hb)
 	if pid == "home" and not Hiring.roster(Game).is_empty():
 		col.add_child(Retro.label("Your people:\n" + "\n".join(Hiring.roster(Game)), 15, Retro.DIM))
 	if pid == "home" and Game.facts.has("biz"):
