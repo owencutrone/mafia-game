@@ -36,6 +36,7 @@ const STORES := {
 		{"id": "tat_skull", "name": "Skull with a cigar", "price": 140, "desc": "Makes the new guys nervous.", "respect": 2},
 		{"id": "tat_sleeve", "name": "Full sleeve", "price": 320, "desc": "Three sessions. Many questions from your mother.", "respect": 3}]},
 	"arms": {"name": "Harbor Arms", "blurb": "No questions. Receipt optional.", "items": [
+		{"id": "tidy", "name": "Tidy .38", "price": 220, "desc": "A real pistol. Pulls true, rarely jams. Sarge would nod.", "kind": "sidearm"},
 		{"id": "sights", "name": "Tuned sights", "price": 160, "desc": "Your shots in a firefight land twice as true.", "kind": "sights"},
 		{"id": "vest", "name": "Kevlar vest", "price": 250, "desc": "Soaks up one bullet in a heist. Heavy. Worth it.", "kind": "vest"},
 		{"id": "engraved", "name": "Engraved pistol", "price": 300, "desc": "Pearl grip. Doesn't shoot better. Looks incredible.", "respect": 2}]},
@@ -89,6 +90,8 @@ static func buy(game: Node, store: String, id: String) -> String:
 	var it: Dictionary = item(store, id)
 	if it.is_empty():
 		return ""
+	if store == "arms" and not GunRange.has_gun(game):
+		return "The clerk squints. \"You ever even held one, kid? Go see Frankie. Sarge's range. Then come back.\""
 	var st: Dictionary = state(game)
 	if it.has("color") and id in st.owned: # already own it: wear it again for free
 		st.outfit = it.color
@@ -154,7 +157,8 @@ static func heist_hp(game: Node) -> int:
 
 
 static func aim_spread(game: Node) -> float:
-	return SIGHT_SPREAD if "sights" in game.facts.get("shop", {}).get("owned", []) else 1.0
+	var base: float = GunRange.looseness(game) # the Hand-Me-Down is loose until you buy a real pistol
+	return base * (SIGHT_SPREAD if "sights" in game.facts.get("shop", {}).get("owned", []) else 1.0)
 
 
 ## Furniture you bought, as extra room furniture for the apartment.

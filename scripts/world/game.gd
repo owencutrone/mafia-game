@@ -72,6 +72,7 @@ const PEOPLE := {
 	"joey": {"name": "Cousin Joey \"Two Phones\" Santoro", "role": "Schemer. Carries two phones, one for business and one for the people who think it is someone else's business, and answers neither.", "faction": "romano", "suit": "1d6fa5", "skin": "d9a273", "hat": false},
 	"angie": {"name": "Cousin Angie Santoro", "role": "Ex demolition derby. Fearless driver. Terrifying hugs.", "faction": "romano", "suit": "2a2220", "skin": "f1c9a5", "hat": false},
 	"park": {"name": "Mr. Park", "role": "Owns Sunshine Cleaners", "faction": "", "suit": "e9e2cf", "skin": "eccaa4", "hat": false},
+	"sarge": {"name": "Sarge Beaumont", "role": "Runs the gun range. Half deaf, fully loud.", "faction": "", "suit": "5a6a3a", "skin": "e4b890", "hat": true},
 	"gino": {"name": "Gino Russo", "role": "Owns Gino's Pizzeria", "faction": "", "suit": "f1ede4", "skin": "e0b090", "hat": false},
 	"ray": {"name": "Detective Ray Walsh", "role": "A cop. Always \"off duty\".", "faction": "", "suit": "5a6e8a", "skin": "f0c8a8", "hat": true},
 	"nicky": {"name": "Nicky \"Two-Times\" Rossi", "role": "Street hustler. Knows everybody, twice.", "faction": "", "suit": "a07a3a", "skin": "e4b890", "hat": true},
@@ -174,7 +175,7 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
-	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines", "cutscenes", "story_scenes"]:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines", "cutscenes", "story_scenes", "range"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 
@@ -892,9 +893,14 @@ func _check_chapter() -> void:
 		_check_chapter()
 	elif ch == 2 and _lessons_done() and rank_index() >= 2:
 		_set_chapter(3)
-	elif ch == 3 and _lessons_done() and rank_index() >= 3 and not facts.has("choice_ready"):
+	elif ch == 3 and _lessons_done() and rank_index() >= 3 and not facts.has("choice_ready") and not _range_pending():
 		facts.choice_ready = true
 		news.emit("Your boss wants a word. A big one.")
+
+
+## Santoro story: once Frankie's sit-down is behind you, the gun range comes before Sal's big offer (and any gun).
+func _range_pending() -> bool:
+	return gang == "romano" and StoryScenes.seen("c3_sitdown_dooho") and not StoryScenes.seen("c3_gun_range")
 
 
 func _set_chapter(n: int) -> void:

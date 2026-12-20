@@ -209,5 +209,12 @@
   "culture": "Italian-American",
   "age": "28",
   "look": "Leather jacket, long braid, grease on her cheek, arms already open for a hug."
+ },
+ "sarge": {
+  "name": "Sarge Beaumont",
+  "gang": "",
+  "culture": "American",
+  "age": "60s",
+  "look": "Olive jacket, gray buzz cut under a cap, scar through one eyebrow, ear protectors around his neck, shouts because he cannot hear."
  }
 }

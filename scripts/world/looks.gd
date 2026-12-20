@@ -27,6 +27,7 @@ const CAST := {
 	"hector": {"skin": "brown", "hair": "#2a1d14", "style": "short", "face": "stache", "outfit": "#9a8f6a", "accent": "#f4a261", "collar": "open", "extras": [], "hat": "flat", "hatc": "#c9a86a"},
 	"carmen": {"skin": "olive", "hair": "#1c1c1c", "style": "bun", "face": "none", "outfit": "#2f6a4f", "accent": "#e76f51", "collar": "blouse", "extras": ["lips"], "hat": "none"},
 	"lalo": {"skin": "brown", "hair": "#1c1c1c", "style": "bald", "face": "stubble", "outfit": "#f1ede4", "accent": "#e9c46a", "collar": "open", "extras": ["chain"], "hat": "none"},
+	"sarge": {"skin": "light", "hair": "#9a9a9a", "style": "short", "face": "stache", "outfit": "#5a6a3a", "accent": "#c9a45a", "collar": "open", "extras": ["scar"], "hat": "cap", "hatc": "#3e4a2a"},
 	"nicky": {"skin": "tan", "hair": "#2a1d14", "style": "slick", "face": "stache", "outfit": "#a07a3a", "accent": "#e9c46a", "collar": "tie", "extras": ["pinstripe"], "hat": "fedora", "hatc": "#6b4f2a"},
 	"gino": {"skin": "tan", "hair": "#5a5a5a", "style": "bald", "face": "stache", "outfit": "#f1ede4", "accent": "#c0392b", "collar": "open", "extras": ["apron"], "hat": "none"},
 	"park": {"skin": "pale", "hair": "#9a9a9a", "style": "side", "face": "none", "outfit": "#e9e2cf", "accent": "#2a9d8f", "collar": "tie", "extras": ["glasses"], "hat": "none"},
