@@ -84,12 +84,19 @@ const PEOPLE := {
 	"dooho": {"name": "Dooho Kim", "role": "Head of the Kim Syndicate", "faction": "kim", "suit": "22303a", "skin": "eccaa4", "hat": false},
 }
 
-## Free runs after chapter one: [person, place, what you carry].
-const RUNS := [
-	["gino", "pizzeria", "a box of \"tomatoes\""], ["park", "cleaners", "a bag of \"laundry\""],
-	["tal", "bathhouse", "a sealed note"], ["ray", "diner", "an envelope of \"parking tickets\""],
-	["dooho", "karaoke", "a very polite fruit basket"],
+## Free runs after chapter one, by rank tier (0 = starting runs): [person, place, what you carry]. Each run is offered once;
+## finish a tier's runs and you are promoted to the next rank, with harder, better-paid work.
+const RUN_TIERS := [
+	[["gino", "pizzeria", "a box of \"tomatoes\""], ["park", "cleaners", "a bag of \"laundry\""], ["tal", "bathhouse", "a sealed note"],
+		["ray", "diner", "an envelope of \"parking tickets\""], ["dooho", "karaoke", "a very polite fruit basket"]],
+	[["joon", "starbar", "a case of \"mineral water\""], ["ernesto", "taqueria", "a cooler that hums"], ["rosa", "club", "a garment bag with a lot of weight in it"],
+		["walter", "barbershop", "a shoebox of \"receipts\""], ["gino", "pizzeria", "a stack of pizza boxes that are not pizza"], ["ray", "diner", "a thick envelope, no questions"]],
+	[["tal", "bathhouse", "a duffel that clinks"], ["rosa", "club", "a sealed ledger, handle with respect"], ["walter", "barbershop", "a tuxedo bag, do not unzip"],
+		["dooho", "karaoke", "a briefcase handcuffed shut"], ["ernesto", "taqueria", "a crate of \"limes\" with a false bottom"], ["park", "cleaners", "a suit with a bullet hole to \"fix\""]],
+	[["tal", "bathhouse", "a locked case, rival territory, watch your back"], ["rosa", "club", "a million-dollar secret in a lunchbox"], ["dooho", "karaoke", "a peace offering, and a warning"],
+		["gabriel", "produce", "an envelope the Hernandez will want back"], ["walter", "barbershop", "a bag that three crews would kill for"]],
 ]
+const RUN_PAY := [[10, 25], [25, 45], [45, 80], [80, 140]]
 
 ## The Ultimates a player can lock in at the start (all 10 are in content/ultimates.json).
 const PLAYER_ULTIMATES := ["silver_tongue", "wheelman", "iron_nerve"]
@@ -448,6 +455,24 @@ static func stance(v: int) -> String:
 	return "Allies"
 
 
+## Mark a known person as met (shows on the cork board). Safe for ids that are not in PEOPLE.
+func meet(id: String) -> void:
+	if people.has(id) and not people[id].met:
+		people[id].met = true
+		changed.emit()
+
+
+## Speakers named in scripted scenes ("TONY: ...") count as met. Matches first names in PEOPLE.
+func meet_speakers(text: String) -> void:
+	for line in text.split("\n"):
+		var head := line.get_slice(":", 0).strip_edges()
+		if head == line or head.length() > 24 or head != head.to_upper():
+			continue
+		for id in PEOPLE:
+			if id != "stranger" and head == PEOPLE[id].name.get_slice(" ", 0).to_upper():
+				meet(id)
+
+
 func remember(text: String) -> void:
 	memories.append("Day %d: %s" % [day, text])
 	if memories.size() > 30:
@@ -498,6 +523,8 @@ func _gain(cash: int, resp: int, label := "") -> void:
 
 
 func _rel(id: String, n: int) -> void:
+	if n != 0:
+		meet(id) # any change in how someone feels about you means you have dealt with them
 	people[id].rel = clampi(people[id].rel + n, -100, 100)
 
 
@@ -554,16 +581,30 @@ const STREET_AREAS := {"D": ["downtown", "station"], "H": ["docks", "street", "c
 	"Y": ["brighton_row", "bar"], "X": ["market", "street"], "M": ["street", "bar"], "U": ["downtown", "bar"], "E": ["docks", "station"],
 	"J": ["street", "church"], "F": ["market", "park"], "B": ["rough"], "O": ["street", "church", "bar"], "C": ["market", "street"]}
 
-func start_encounter(district: String) -> void:
+func start_encounter(district: String) -> bool: # false = nobody new to meet
 	facts.erase("street")
 	# half the time it's one of the city's regulars (content/street_people.json) instead of a scenario
 	var areas: Array = STREET_AREAS.get(district, ["street"])
-	var regs: Array = content.get("street_people", {}).get("people", []).filter(func(p): return p.get("locations", []).any(func(l): return l in areas))
+	var today: Array = facts.get("street_today", []).filter(func(k): return str(k).ends_with("@%d" % day)) # a regular shows up once a day
+	var regs: Array = content.get("street_people", {}).get("people", []).filter(func(p): return p.get("locations", []).any(func(l): return l in areas) and not ("%s@%d" % [p.id, day]) in today)
 	if not regs.is_empty() and randf() < 0.5:
 		facts.street = regs[randi() % regs.size()].id
-		return
-	var pool: Array = ENCOUNTERS.filter(func(e): return e[0] == "" or e[0] == district)
+		today.append("%s@%d" % [facts.street, day])
+		facts.street_today = today
+		return true
+	var seen: Array = facts.get("enc_seen", [])
+	var pool: Array = ENCOUNTERS.filter(func(e): return (e[0] == "" or e[0] == district) and not ENCOUNTERS.find(e) in seen)
+	if pool.is_empty(): # you've seen them all here: meet a regular instead, or nobody
+		if regs.is_empty():
+			return false
+		facts.street = regs[randi() % regs.size()].id
+		today.append("%s@%d" % [facts.street, day])
+		facts.street_today = today
+		return true
 	facts.enc = ENCOUNTERS.find(pool[randi() % pool.size()])
+	seen.append(facts.enc)
+	facts.enc_seen = seen
+	return true
 
 
 ## A city regular: a line for the time of day, or a reaction to your latest news. They remember you.
@@ -668,13 +709,18 @@ func talk(id: String, choice := "") -> Dictionary:
 			if f != "" and f != gang:
 				_rep(f, 3)
 			item = ""
+			if not job.has("lesson") and facts.has("run_key"):
+				var rd: Array = facts.get("runs_done", [])
+				rd.append(facts.run_key)
+				facts.runs_done = rd
+				facts.erase("run_key")
 			r.text = "Pleasure doing business. Tell Sal I said hi. ($%d, +3 respect)" % pay
 			if job.has("lesson"):
 				facts["lesson_" + str(job.lesson)] = true
 				r.text += "\n\n(Practice done. Report back to your boss.)"
 			var boss: String = job.get("boss", "sal")
 			var bp: String = {"sal": "docks", "dooho": "karaoke", "gabriel": "produce"}.get(boss, "docks")
-			_set_job("Free runs", "Ask %s for more work, or explore the city and meet people. (End of the story so far: more coming soon.)" % person_name(boss), bp, boss)
+			_set_job("Free runs", "Ask %s for more work, or explore the city and meet people." % person_name(boss), bp, boss)
 		_check_chapter()
 		return r
 	if job.has("heist") and job.person == id:
@@ -761,6 +807,9 @@ func _check_chapter() -> void:
 	var ch := chapter()
 	if ch == 1 and story >= 12:
 		_set_chapter(2)
+	elif ch in [2, 3] and _lessons_done() and rank_index() < ch:
+		_gain(0, RANK_RESPECT[ch] - respect) # finishing a chapter's lessons earns the next rank
+		_check_chapter()
 	elif ch == 2 and _lessons_done() and rank_index() >= 2:
 		_set_chapter(3)
 	elif ch == 3 and _lessons_done() and rank_index() >= 3 and not facts.has("choice_ready"):
@@ -968,7 +1017,7 @@ func _own_boss(r: Dictionary, c: String, id: String) -> void:
 		r.text = {"kim": "Han says you were early, quiet and you did not sing along. That is three good things.\n\nWelcome to the Syndicate. Come to me for work. (+$25, +10 respect)",
 			"hernandez": "The limes arrived, the policeman went home, and nobody wrote anything down. Perfect.\n\nYou work for the family now. Come see me for work. (+$25, +10 respect)"}[gang]
 		news.emit("Your story with %s continues in a later update. Free runs are open." % FACTIONS[gang].name)
-		_set_job("Free runs", "Ask %s for work, or explore the city. (End of the story so far: more coming soon.)" % person_name(id), place, id)
+		_set_job("Free runs", "Ask %s for work, or explore the city." % person_name(id), place, id)
 		return
 	_boss_work(r, c, id)
 
@@ -979,15 +1028,28 @@ func _boss_work(r: Dictionary, c: String, boss: String) -> void:
 		_chapter_talk(r, c.substr(3), boss)
 		return
 	if c == "work":
-		var options: Array = RUNS.filter(func(x): return x[0] != boss and alive(x[0]))
+		var done: Array = facts.get("runs_done", [])
+		var tier := mini(rank_index(), RUN_TIERS.size() - 1)
+		var options: Array = _runs_left(tier, boss, done)
+		if options.is_empty() and tier < RUN_TIERS.size() - 1 and rank_index() < RUN_TIERS.size() - 1:
+			# every run at this rank is done: you earn the next rank, and the next tier of work
+			var need: int = RANK_RESPECT[rank_index() + 1] - respect
+			_gain(0, maxi(need, 0))
+			r.text = "You've done everything I had at your level. Time you moved up.\n\n"
+			tier = mini(rank_index(), RUN_TIERS.size() - 1)
+			options = _runs_left(tier, boss, done)
+		if options.is_empty(): # top of the ladder and out of fresh runs: start over, dearer
+			done = done.filter(func(k): return not str(k).begins_with("%d:" % tier))
+			options = _runs_left(tier, boss, done)
+		if options.is_empty():
+			r.text += "Nothing right now. Check back tomorrow."
+			return
 		var pick: Array = options[randi() % options.size()]
-		var pay := randi_range(10, 25)
-		if is_dark():
-			pay = int(pay * 1.5) # night work pays better
-		if ultimate == "money_magnet":
-			pay = int(pay * 1.3)
+		facts.run_key = "%d:%s:%s" % [tier, pick[0], pick[2]]
+		facts.runs_done = done
+		var pay := randi_range(RUN_PAY[tier][0], RUN_PAY[tier][1])
 		item = pick[2]
-		r.text = "Take %s to %s. Don't drop it, don't shake it, don't ask." % [pick[2], person_name(pick[0])]
+		r.text += "Take %s to %s. Don't drop it, don't shake it, don't ask." % [pick[2], person_name(pick[0])]
 		if is_dark():
 			r.text += " Night work pays better. Headlights off on the last block."
 		_set_job("Run to %s" % person_name(pick[0]), "Deliver %s to %s at %s. Pays $%d." % [pick[2], person_name(pick[0]), place_name(pick[1]), pay],
@@ -1001,6 +1063,10 @@ func _boss_work(r: Dictionary, c: String, boss: String) -> void:
 	if not job.get("run", false) and not job.has("heist"):
 		r.options = [["Got any work?", "work"]]
 		r.options.append_array(_chapter_options())
+
+
+func _runs_left(tier: int, boss: String, done: Array) -> Array:
+	return RUN_TIERS[tier].filter(func(x): return x[0] != boss and alive(x[0]) and not ("%d:%s:%s" % [tier, x[0], x[2]]) in done)
 
 
 func _talk_lucia(r: Dictionary, c: String, _first: bool) -> void:
@@ -1114,7 +1180,7 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			remember("Told Sal the Hernandez Cartel killed Nicky. The Romanos and the Hernandez Cartel are now at odds.")
 			var aside := "\n\nAnd Gino says you gave him a week. Soft. But people remember soft." if facts.has("gino_spared") else ""
 			r.text = "Gabriel Hernandez. Over a gambling debt. I sent that man a ham at Christmas! A whole ham!\n\nYou did good, kid. From today you're one of us. Soon you'll have boys of your own, God help them. (+20 respect)" + aside
-			_set_job("Free runs", "Ask Sal at Pier 9 for more work, or explore the city and meet people. (End of the story so far: more coming soon.)", "docks", "sal")
+			_set_job("Free runs", "Ask Sal at Pier 9 for more work, or explore the city and meet people.", "docks", "sal")
 			r.text += "\n\nBut don't get a big head. You're an %s. Do runs, earn respect. Make %s and I'll give you somebody to boss around." % [rank(), rank_title(gang, 2)]
 			news.emit("Chapter two: earn respect with runs to climb the ranks. Crew comes at %s." % rank_title(gang, 2))
 			_promoted_catchup()
@@ -1694,6 +1760,13 @@ func load_game(slot := 0) -> bool:
 	for id in d.people:
 		if people.has(id):
 			people[id] = {"met": bool(d.people[id].met), "alive": bool(d.people[id].alive), "rel": int(d.people[id].rel)}
+	# saves from before this fix: anyone you have a relationship with, or who works for you, is met
+	for id in people:
+		if int(people[id].rel) != 0:
+			people[id].met = true
+	if crew != null:
+		for id in crew.members:
+			meet(id)
 	for f in d.reps:
 		if reps.has(f):
 			reps[f] = int(d.reps[f])

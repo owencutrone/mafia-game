@@ -61,22 +61,45 @@ static func birds(ci: CanvasItem, vr: Rect2, t: float, world_w: float) -> void:
 			ci.draw_line(p, p + Vector2(7, -3 + w), Color("2a2420"), 2)
 
 
-## Moving boats on the bay: a ferry, a tug and a sailboat, each with a wake.
-static func boats(ci: CanvasItem, vr: Rect2, t: float, world_w: float, land_h: float) -> void:
-	var span := world_w + 700.0
-	var defs := [
+## Where a boat in lane `d` sits at time `t`. Lanes inside the map's two harbor rows (y < land+3 tiles)
+## ping-pong between the map's own water edges so they never sail over the meadow either side; the
+## deeper lanes lie beyond the map, in open sea, and may cross the whole width.
+static func boat_pos(d: Dictionary, t: float, world_w: float, land_h: float) -> Vector2:
+	var y: float = d.y * TS + sin(t * 1.1 + d.off) * 3.0
+	if d.y < land_h + 3.0:
+		var lo := 60.0
+		var len := world_w - 120.0
+		var u := fposmod(absf(d.v) * t + d.off, len * 2.0)
+		var x := lo + (u if u < len else len * 2.0 - u)
+		return Vector2(x, y)
+	return Vector2(fposmod(t * d.v + d.off, world_w + 700.0) - 350.0, y)
+
+
+static func boat_dir(d: Dictionary, t: float, world_w: float, land_h: float) -> float:
+	if d.y < land_h + 3.0:
+		var len := world_w - 120.0
+		var u := fposmod(absf(d.v) * t + d.off, len * 2.0)
+		return 1.0 if (u < len) == (d.v > 0) else -1.0
+	return 1.0 if d.v > 0 else -1.0
+
+
+static func lanes(land_h: float) -> Array:
+	return [
 		{"kind": "ferry", "y": land_h + 1.5, "v": 26.0, "off": 200.0},
 		{"kind": "tug", "y": land_h + 2.2, "v": -20.0, "off": 1800.0},
 		{"kind": "sail", "y": land_h + 5.0, "v": 14.0, "off": 900.0},
 		{"kind": "ferry", "y": land_h + 8.5, "v": -17.0, "off": 3000.0},
 		{"kind": "sail", "y": land_h + 11.0, "v": -11.0, "off": 500.0},
 	]
-	for d in defs:
-		var x := fposmod(t * d.v + d.off, span) - 350.0
-		var p := Vector2(x, d.y * TS + sin(t * 1.1 + d.off) * 3.0)
+
+
+## Moving boats on the bay: a ferry, a tug and a sailboat, each with a wake.
+static func boats(ci: CanvasItem, vr: Rect2, t: float, world_w: float, land_h: float) -> void:
+	for d in lanes(land_h):
+		var p := boat_pos(d, t, world_w, land_h)
 		if not vr.grow(120).has_point(p):
 			continue
-		var dir: float = 1.0 if d.v > 0 else -1.0
+		var dir := boat_dir(d, t, world_w, land_h)
 		for k in 4: # wake
 			ci.draw_rect(Rect2(p + Vector2(-dir * (26 + k * 14), -3 + k * 1.5 * (1 if k % 2 == 0 else -1)), Vector2(10, 2)), Color(1, 1, 1, 0.45 - k * 0.1))
 		match d.kind:

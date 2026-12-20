@@ -120,8 +120,8 @@ func _maybe_encounter() -> void:
 		_enc_cool = 40.0
 		path.clear()
 		arrive_action = ""
-		Game.start_encounter(key)
-		dialogue.open("stranger")
+		if Game.start_encounter(key):
+			dialogue.open("stranger")
 
 
 ## Overheard on the street: a line from content/barks.json for whoever owns this district.

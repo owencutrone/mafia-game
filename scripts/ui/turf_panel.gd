@@ -18,7 +18,7 @@ static func build(p, col: VBoxContainer, b: Dictionary, tab: String, rng: Random
 			txt.autowrap_mode = TextServer.AUTOWRAP_WORD
 			txt.custom_minimum_size = Vector2(720, 0)
 			col.add_child(txt)
-			var er := HBoxContainer.new()
+			var er := HFlowContainer.new()
 			col.add_child(er)
 			if b.ending != "taken_down":
 				p._btn(er, "Keep playing", func(): b.ending_seen = true, 220)
@@ -36,9 +36,9 @@ static func build(p, col: VBoxContainer, b: Dictionary, tab: String, rng: Random
 	for d in City.DISTRICTS:
 		var t: Dictionary = Turf.state(b).districts[d]
 		var who: String = "you" if t.owner == "you" else (Game.FACTIONS[t.owner].name if Game.FACTIONS.has(t.owner) else "nobody")
-		var row := HBoxContainer.new()
+		var row := HFlowContainer.new()
 		col.add_child(row)
-		row.add_child(Retro.label("%s: %s (hold %d)" % [City.DISTRICTS[d].name, who, int(t.hold)], 14))
+		row.add_child(Retro.row_label("%s: %s (hold %d)" % [City.DISTRICTS[d].name, who, int(t.hold)], 14))
 		if t.owner == "you":
 			continue
 		var dd: String = d
@@ -50,10 +50,10 @@ static func build(p, col: VBoxContainer, b: Dictionary, tab: String, rng: Random
 		if gang == Game.gang:
 			continue
 		var gg: String = gang
-		var row := HBoxContainer.new()
+		var row := HFlowContainer.new()
 		col.add_child(row)
 		var dl: Dictionary = Turf.state(b).deals.get(gang, {})
-		row.add_child(Retro.label("%s: %s%s" % [Game.FACTIONS[gang].name, Game.stance(Turf.feeling(b, gang)),
+		row.add_child(Retro.row_label("%s: %s%s" % [Game.FACTIONS[gang].name, Game.stance(Turf.feeling(b, gang)),
 			" [%s]" % dl.kind if not dl.is_empty() else ""], 14))
 		for target in Turf.HIT_DANGER:
 			var tt: String = target
