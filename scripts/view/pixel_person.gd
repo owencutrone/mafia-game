@@ -133,6 +133,15 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 				_r(ci, o, -4, -19 + by, 8, 1, hc.lightened(0.08))
 			"scarf":
 				_r(ci, o, -4, -18 + by, 8, 3, hc)
+			"beanie", "helmet", "furhat", "paper":
+				_r(ci, o, -3, -20 + by, 6, 4, hc)
+				_r(ci, o, -4, -17 + by, 8, 1, hc.darkened(0.2))
+			"flatcap", "copcap":
+				_r(ci, o, -4, -19 + by, 8, 2, hc)
+				_r(ci, o, -5, -17 + by, 10, 1, hc.darkened(0.25))
+			"wide":
+				_r(ci, o, -6, -18 + by, 12, 1, hc)
+				_r(ci, o, -3, -20 + by, 6, 2, hc.lightened(0.05))
 			_:
 				_r(ci, o, -5, -17 + by, 10, 1, hc)
 				_r(ci, o, -3, -20 + by, 6, 3, hc.lightened(0.08))
