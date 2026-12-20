@@ -97,6 +97,7 @@ func job_skill(id: String, tags: Array = []) -> float:
 func hire_known(id: String) -> void:
 	var s: Array = STARTERS.get(id, [2.0, 4.0, 50, ""])
 	hire(id, s[0], s[1], s[2], s[3])
+	Game.meet(id)
 
 func fire(id: String) -> void:
 	members.erase(id)

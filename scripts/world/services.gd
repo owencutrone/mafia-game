@@ -1,0 +1,188 @@
+class_name Services
+extends RefCounted
+## Part 2 phone services (Services app in the phone): call a mechanic, lawyer, fixer, taxi, cleaner or gun dealer.
+## Every service has several options with a cost and a Low/Medium/High risk word (real odds hidden).
+## State in Game.facts.svc: {last: {"svc/opt": day}, gear: [ids], bail: bool}.
+## Gear (drill, jammer, suppressors) is kept until the next heist uses it (scripts/world/heist_job.gd).
+
+const LIST := {
+	"mechanic": {"name": "Mechanic", "who": "Rocco's Garage", "blurb": "Keeps the cars quiet and fast."},
+	"lawyer": {"name": "Lawyer", "who": "Abe Feldman, Esq.", "blurb": "Makes the detective's life harder."},
+	"fixer": {"name": "Fixer", "who": "Benny's cousin", "blurb": "Knows a guy. Always."},
+	"taxi": {"name": "Taxi", "who": "Yellow Cab", "blurb": "Be anywhere in a few minutes."},
+	"cleaner": {"name": "Cleaner", "who": "Mr. Wolf", "blurb": "Nothing happened here."},
+	"dealer": {"name": "Gun dealer", "who": "Harbor Arms, after hours", "blurb": "No questions. Delivered to you."},
+}
+
+## opt = {id, name, desc, cost, risk ("" none | Low | Medium | High), cd (days between uses)}
+const OPTS := {
+	"mechanic": [
+		{"id": "tune", "name": "Tune up the car", "desc": "Faster, once per car.", "cost": 300, "risk": "", "cd": 0},
+		{"id": "plates", "name": "Swap the plates", "desc": "Heat on the car drops a little.", "cost": 150, "risk": "Low", "cd": 2},
+		{"id": "respray", "name": "Respray it", "desc": "New colour, new car. Heat drops a lot.", "cost": 400, "risk": "Low", "cd": 4},
+	],
+	"lawyer": [
+		{"id": "retainer", "name": "Pay the retainer", "desc": "Quietly chips away at the case.", "cost": 250, "risk": "", "cd": 3},
+		{"id": "motion", "name": "Challenge the wiretap", "desc": "Big dent in the case. Needs a wiretap to challenge. The judge may say no.", "cost": 700, "risk": "Medium", "cd": 5},
+		{"id": "bail", "name": "Set up a bail fund", "desc": "If a man is left behind on a job, he is out by morning.", "cost": 400, "risk": "", "cd": 0},
+	],
+	"fixer": [
+		{"id": "cop", "name": "Grease a beat cop", "desc": "Heat drops. He remembers your face.", "cost": 200, "risk": "Low", "cd": 2},
+		{"id": "smooth", "name": "Smooth things over", "desc": "Rival gangs feel a bit warmer about you.", "cost": 350, "risk": "Low", "cd": 4},
+		{"id": "jammer", "name": "Get an alarm jammer", "desc": "Heist gear: the alarm panel cuts in a flash. The gear may be a dud.", "cost": 600, "risk": "Medium", "cd": 0},
+	],
+	"cleaner": [
+		{"id": "quick", "name": "Quick wipe-down", "desc": "A little heat gone.", "cost": 150, "risk": "", "cd": 1},
+		{"id": "deep", "name": "Deep clean", "desc": "Heat and the case both drop.", "cost": 500, "risk": "Low", "cd": 3},
+		{"id": "torch", "name": "Torch the evidence", "desc": "Almost everything goes away. Fire has a mind of its own.", "cost": 900, "risk": "High", "cd": 6},
+	],
+	"dealer": [
+		{"id": "vest", "name": "Kevlar vest", "desc": "One more bullet survived in a heist.", "cost": 250, "risk": "", "cd": 0},
+		{"id": "sights", "name": "Tuned sights", "desc": "Your shots land truer.", "cost": 160, "risk": "", "cd": 0},
+		{"id": "suppressors", "name": "Suppressed pistols", "desc": "Heist gear: shots carry half as far.", "cost": 500, "risk": "", "cd": 0},
+		{"id": "drill", "name": "Cutting drill", "desc": "Heist gear: the safe opens much faster.", "cost": 700, "risk": "", "cd": 0},
+	],
+}
+const TAXI_STOPS := {"home": "Your apartment", "docks": "Pier 9 Warehouse", "casino": "The Golden Horseshoe", "cleaners": "Sunshine Cleaners", "arms": "Harbor Arms"}
+
+
+static func svc(game: Node) -> Dictionary:
+	if not game.facts.has("svc"):
+		game.facts.svc = {"last": {}, "gear": [], "bail": false}
+	return game.facts.svc
+
+
+static func available(game: Node) -> bool:
+	return game.facts.has("biz")
+
+
+static func has_gear(game: Node, id: String) -> bool:
+	return id in svc(game).gear
+
+
+static func options(game: Node, sid: String) -> Array:
+	var out: Array = []
+	var s := svc(game)
+	if sid == "taxi":
+		for pid in TAXI_STOPS:
+			out.append({"id": "cab:" + pid, "name": "Cab to " + TAXI_STOPS[pid], "desc": "Straight there.", "cost": 20, "risk": "", "cd": 0, "ok": true, "why": ""})
+		out.append({"id": "loop:home", "name": "Shake a tail, then home", "desc": "The driver loops the block. Heat drops, and it takes a while.", "cost": 60, "risk": "", "cd": 1, "ok": true, "why": ""})
+	else:
+		for o in OPTS[sid]:
+			var d: Dictionary = o.duplicate()
+			d.ok = true
+			d.why = ""
+			out.append(d)
+	for d in out:
+		var last: int = int(s.last.get(sid + "/" + d.id, -99))
+		if int(d.cd) > 0 and game.day - last < int(d.cd):
+			d.ok = false
+			d.why = "Wait %d more day(s)." % (int(d.cd) - (game.day - last))
+		elif game.money < int(d.cost):
+			d.ok = false
+			d.why = "Costs $%d." % int(d.cost)
+		elif d.id in ["suppressors", "drill", "jammer"] and has_gear(game, d.id):
+			d.ok = false
+			d.why = "You already have one."
+		elif d.id == "vest" and Shops.heist_hp(game) > 3:
+			d.ok = false
+			d.why = "You already own one."
+		elif d.id == "sights" and Shops.aim_spread(game) < 1.0:
+			d.ok = false
+			d.why = "You already own them."
+		elif d.id == "bail" and bool(s.bail):
+			d.ok = false
+			d.why = "The fund is already set up."
+		elif d.id == "motion" and HeatCase.stage(game.facts.biz) < 2:
+			d.ok = false
+			d.why = "No wiretap to challenge yet."
+		elif d.id == "tune" and (not Cars.CARS.has(game.vehicle) or game.vehicle in game.facts.get("tuned", [])):
+			d.ok = false
+			d.why = "No car of yours that needs it."
+	return out
+
+
+static func _lower_heat(game: Node, n: float) -> void:
+	game.facts.biz.heat = maxf(0.0, float(game.facts.biz.heat) - n)
+
+
+## Use an option. Returns the message to show.
+static func use(game: Node, sid: String, oid: String, rng: RandomNumberGenerator) -> String:
+	var found := {}
+	for o in options(game, sid):
+		if o.id == oid:
+			found = o
+	if found.is_empty():
+		return ""
+	if not found.ok:
+		return found.why
+	var b: Dictionary = game.facts.biz
+	var s := svc(game)
+	s.last[sid + "/" + oid] = game.day
+	if oid == "tune": # these three take their own payment
+		return Cars.tune(game)
+	if oid == "vest" or oid == "sights":
+		return Shops.buy(game, "arms", oid)
+	game._cash(-int(found.cost), "%s: %s" % [LIST[sid].name, found.name])
+	match oid:
+		"plates":
+			if rng.randf() < 0.12:
+				b.heat = float(b.heat) + 4.0
+				return "The plates were on a hot list. Rocco swears it's news to him. Heat up."
+			_lower_heat(game, 6.0)
+			return "New plates, same car. The patrol cars look right past you."
+		"respray":
+			_lower_heat(game, 12.0)
+			return "Midnight blue is the new you. The old car doesn't exist anymore."
+		"retainer":
+			HeatCase.add(b, -12.0)
+			return "Feldman bills the hours and files something. The case loses weight."
+		"motion":
+			if rng.randf() < 0.3:
+				HeatCase.add(b, -5.0)
+				return "The judge reads it twice and says no. Feldman keeps the fee. The case barely moves."
+			HeatCase.add(b, -30.0)
+			return "Thrown out on a technicality. The wire comes off. Detective Brennan is not smiling."
+		"bail":
+			s.bail = true
+			return "Bail fund set. Any man left behind on a job is out by morning."
+		"cop":
+			_lower_heat(game, 8.0)
+			return "The patrolman takes the envelope without looking at it. Heat drops."
+		"smooth":
+			for f in game.FACTIONS:
+				if f != game.gang:
+					game._rep(f, 5)
+			return "Phone calls, a few gifts, a lunch. The other families soften a little."
+		"jammer":
+			if rng.randf() < 0.2:
+				return "The jammer arrives in a cereal box. It lights up, then dies. Benny's cousin shrugs. Money gone."
+			s.gear.append("jammer")
+			return "You get an alarm jammer. It'll cut a heist panel in a heartbeat."
+		"quick":
+			_lower_heat(game, 5.0)
+			return "Mr. Wolf's boys come, mop, and leave. Smells like lemon."
+		"deep":
+			_lower_heat(game, 15.0)
+			HeatCase.add(b, -8.0)
+			return "Floors, walls, phones, records. Whatever they had, they have less."
+		"torch":
+			if rng.randf() < 0.25:
+				_lower_heat(game, 8.0)
+				b.heat = float(b.heat) + 12.0
+				game.respect = maxi(0, game.respect - 2)
+				return "The fire spreads to the next building. The papers print your name. Some of it burned, some of it you."
+			b.heat = 0.0
+			HeatCase.add(b, -25.0)
+			return "A very bright night in the old lot. By morning there is nothing to find."
+		"suppressors", "drill":
+			s.gear.append(oid)
+			return "Delivered in a flower box. %s: yours for the next job." % found.name
+	if oid.begins_with("cab:") or oid.begins_with("loop:"):
+		var to := oid.get_slice(":", 1)
+		if oid.begins_with("loop:"):
+			_lower_heat(game, 4.0)
+			game.pass_time(1.0)
+		game.facts.taxi_to = to # city.gd picks this up and drives you there
+		return "Your cab is outside."
+	return ""

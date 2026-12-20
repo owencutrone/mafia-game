@@ -37,6 +37,7 @@ static func week(b: Dictionary, game: Node) -> String:
 	b.top_weeks = int(b.get("top_weeks", 0)) + 1 if st[0][0] == "you" else 0
 	if int(HeatCase.case(b).raids) >= 3 and not b.has("ending"):
 		b.ending = "taken_down"
+		game.record_finish(PATHS.taken_down.title)
 		return "ENDING: Taken Down."
 	var av := available(b, game)
 	if not av.is_empty() and not b.get("ending_told", false):
@@ -48,6 +49,7 @@ static func take(b: Dictionary, game: Node, path: String) -> String:
 	if path != "taken_down" and not path in available(b, game):
 		return "Not yet. " + PATHS[path].need
 	b.ending = path
+	game.record_finish(PATHS[path].title)
 	game.remember("The end: " + PATHS[path].title + ".")
 	return PATHS[path].title
 

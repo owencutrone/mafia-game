@@ -155,6 +155,11 @@
      "final": true
     }
    ]
+  },
+  "part2": {
+   "dawn": "Sal's Cadillac idles at the curb at first light. He doesn't say well done. He says, 'Sunday, you sit at the table.' Then, quieter: 'After that, the table is yours.'",
+   "stay": "Sal's blessing, the Harbor Vault money, and a warehouse with your name on the lease.",
+   "leave": "Nonna's recipe card, fifteen hundred dollars, and a trailer in Cedar Flats."
   }
  },
  "kim": {
@@ -291,6 +296,11 @@
      "final": true
     }
    ]
+  },
+  "part2": {
+   "dawn": "Han folds the cash into a tray under the noodles. 'Chairman Kim says you are no longer a runner,' he says. 'He says the street is yours to feed.'",
+   "stay": "Dooho's quiet nod, the Midnight Menu cash, and a warehouse with your name on the lease.",
+   "leave": "A box of Dooho's best tea, fifteen hundred dollars, and a trailer in Cedar Flats."
   }
  },
  "hernandez": {
@@ -426,6 +436,11 @@
      "final": true
     }
    ]
+  },
+  "part2": {
+   "dawn": "Gabriel waits at the produce stand as the sun comes up. He hands you a peach. 'Border's behind us, primo,' he says. 'From here, you grow your own orchard.'",
+   "stay": "Gabriel's respect, the Border Crossing money, and a warehouse with your name on the lease.",
+   "leave": "Abuela's rosary, fifteen hundred dollars, and a trailer in Cedar Flats."
   }
  }
 }

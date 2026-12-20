@@ -1,0 +1,168 @@
+class_name ShopPanel
+extends CanvasLayer
+## One list window for every place you spend money: stores, the car lot, the Cars and Homes phone apps.
+## It only uses Retro (scripts/ui/retro.gd) for looks, so it follows the game's UI style automatically.
+## rows: Callable -> Array of {id, name, desc, price, state}; buy: Callable(id) -> message.
+## state: "buy" (button shows the price), "wear" / "drive" (free action), "worn" / "driving" / "owned" (disabled).
+
+signal closed
+
+var title := ""
+var blurb := ""
+var rows: Callable = func() -> Array: return []
+var buy: Callable = func(_id: String) -> String: return ""
+var extras: Array = [] # [label, Callable() -> String]
+var _list: VBoxContainer
+var _msg: Label
+var _cash: Label
+var _was_paused := false
+
+
+func _ready() -> void:
+	layer = 22
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_was_paused = get_tree().paused
+	get_tree().paused = true
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.add_child(center)
+	var panel := Retro.panel()
+	center.add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	panel.add_child(col)
+	var head := HBoxContainer.new()
+	col.add_child(head)
+	var t := Retro.label(title, 28, Retro.EDGE, true)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	_cash = Retro.label("", 26, Retro.GREEN, true)
+	_cash.autowrap_mode = TextServer.AUTOWRAP_OFF
+	head.add_child(_cash)
+	if blurb != "":
+		var b := Retro.label(blurb, 16, Retro.DIM)
+		b.custom_minimum_size = Vector2(620, 0)
+		col.add_child(b)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(640, 400)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scroll)
+	_list = VBoxContainer.new()
+	_list.add_theme_constant_override("separation", 6)
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_list)
+	_msg = Retro.label("", 17, Retro.HOT)
+	_msg.custom_minimum_size = Vector2(620, 0)
+	col.add_child(_msg)
+	for e in extras:
+		var eb := Retro.button(str(e[0]), 640)
+		var fn: Callable = e[1]
+		eb.pressed.connect(func() -> void:
+			_msg.text = fn.call()
+			_refresh())
+		col.add_child(eb)
+	var close := Retro.button("Leave", 640)
+	close.pressed.connect(_close)
+	col.add_child(close)
+	_refresh()
+	Audio.ui_open()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_close()
+
+
+func _close() -> void:
+	get_tree().paused = _was_paused
+	closed.emit()
+	queue_free()
+
+
+func _refresh() -> void:
+	_cash.text = "$%d" % Game.money
+	for c in _list.get_children():
+		c.queue_free()
+	for r in rows.call():
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		_list.add_child(row)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
+		info.add_child(Retro.label(str(r.name), 20, Retro.TEXT))
+		var d := Retro.label(str(r.desc), 14, Retro.DIM)
+		d.custom_minimum_size = Vector2(440, 0)
+		info.add_child(d)
+		var st: String = r.state
+		var label: String = {"wear": "Wear", "drive": "Drive", "worn": "Wearing", "driving": "Driving", "owned": "Owned"}.get(st, "$%d" % int(r.price))
+		var b := Retro.button(label, 150)
+		b.disabled = st in ["worn", "driving", "owned"] or (st == "buy" and Game.money < int(r.price))
+		var id: String = r.id
+		b.pressed.connect(func() -> void:
+			_msg.text = buy.call(id)
+			_refresh())
+		row.add_child(b)
+
+
+# ---------- ready-made windows ----------
+static func _open(parent: Node, panel: ShopPanel) -> ShopPanel:
+	parent.add_child(panel)
+	return panel
+
+
+static func open_store(parent: Node, store: String) -> ShopPanel:
+	var p := ShopPanel.new()
+	p.title = Shops.STORES[store].name
+	p.blurb = Shops.STORES[store].blurb
+	p.rows = func() -> Array: return Shops.rows(Game, store)
+	p.buy = func(id: String) -> String: return Shops.buy(Game, store, id)
+	return _open(parent, p)
+
+
+## The car lot (in person) or the Cars app (remote = true: $40 delivery, no test drive).
+static func open_cars(parent: Node, remote: bool) -> ShopPanel:
+	var p := ShopPanel.new()
+	p.title = "Cars app" if remote else "Sunset Motors"
+	p.blurb = "Delivered to your door for $%d extra. Or visit the lot and kick the tires." % Cars.DELIVERY_FEE if remote else "Walk the lot. Pick one. Sal the mechanic (no relation) is out back."
+	p.rows = func() -> Array:
+		var out: Array = []
+		for cid in Cars.CARS:
+			if cid == "beater":
+				continue
+			var c: Dictionary = Cars.CARS[cid]
+			var heat: String = ["no heat", "a little heat", "some heat", "a lot of heat"][clampi(roundi(float(c.heat) * 2.0), 0, 3)]
+			var st := "buy"
+			if cid == Game.vehicle:
+				st = "driving"
+			elif cid in Cars.garage(Game):
+				st = "drive"
+			out.append({"id": cid, "name": str(c.name), "price": int(c.price) + (Cars.DELIVERY_FEE if remote else 0),
+				"desc": "%s  Speed %.1f, trunk %d, %s." % [str(c.pitch), float(c.speed), int(c.trunk), heat], "state": st})
+		return out
+	p.buy = func(id: String) -> String:
+		return Cars.buy_remote(Game, id) if remote else Cars.buy(Game, id)
+	if not remote:
+		p.extras.append(["Mechanic: tune-up ($%d)" % Cars.TUNE_PRICE, func() -> String: return Cars.tune(Game)])
+	return _open(parent, p)
+
+
+## The Homes app: buy buildings that pay rent every morning.
+static func open_homes(parent: Node) -> ShopPanel:
+	var p := ShopPanel.new()
+	p.title = "Homes app"
+	p.blurb = "Buy a building, collect rent every morning. Currently earning $%d a day." % Property.daily_rent(Game)
+	p.rows = func() -> Array:
+		var out: Array = []
+		for pid in Property.PROPS:
+			var d: Dictionary = Property.PROPS[pid]
+			out.append({"id": pid, "name": str(d.name), "price": int(d.price),
+				"desc": "%s Rent $%d a day." % [str(d.desc), int(d.rent)], "state": "owned" if pid in Property.owned(Game) else "buy"})
+		return out
+	p.buy = func(id: String) -> String: return Property.buy(Game, id)
+	return _open(parent, p)

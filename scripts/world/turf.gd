@@ -50,6 +50,8 @@ static func _change(b: Dictionary, gang: String, amount: int) -> void:
 	var g := rel(b)
 	g.change("you", gang, amount)
 	_save_rel(b, g)
+	if amount < 0:
+		RivalWar.wrong(b, gang, -amount)   # bosses remember (scripts/world/rival_war.gd)
 
 static func owner(b: Dictionary, d: String) -> String:
 	return str(state(b).districts.get(d, {}).get("owner", ""))
@@ -250,6 +252,9 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		else:
 			continue
 		_log(b, game, out[-1])
+	for line in RivalWar.week(b, game, rng):   # rackets, offers, retaliation (scripts/world/rival_war.gd)
+		out.append(line)
+		_log(b, game, line)
 	for line in RivalAI.week(b, game, rng):   # the other gangs' week (scripts/world/rival_ai.gd)
 		out.append(line)
 		_log(b, game, line)

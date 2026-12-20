@@ -42,8 +42,12 @@ func _ready() -> void:
 	add_child(cam)
 	hud = Hud.new()
 	add_child(hud)
-	hud.hint.text = "Click a building to walk there.   WASD or right-drag to look around, mouse wheel to zoom."
+	var mm := Minimap.new()
+	mm.setup(city, cam, view)
+	hud.add_minimap(mm)
+	hud.hint.text = "Click a building to walk there.   WASD or right-drag to look around, mouse wheel to zoom.   F12 = screenshot."
 	hud.menu_pressed.connect(func(): pause.open())
+	hud.phone_pressed.connect(func(): pause.open_phone())
 	dialogue = DialogueBox.new()
 	add_child(dialogue)
 	dialogue.closed.connect(_refresh)
@@ -117,8 +121,8 @@ func _maybe_encounter() -> void:
 		_enc_cool = 40.0
 		path.clear()
 		arrive_action = ""
-		Game.start_encounter(key)
-		dialogue.open("stranger")
+		if Game.start_encounter(key):
+			dialogue.open("stranger")
 
 
 ## Overheard on the street: a line from content/barks.json for whoever owns this district.
@@ -130,6 +134,11 @@ func _street_bark() -> void:
 	if lines.is_empty():
 		return
 	var line = lines[randi() % lines.size()]
+	var dk := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
+	var hello := Reputation.greeting(Game, dk) if randf() < 0.4 else ""
+	if hello != "":
+		hud.show_news("%s: %s" % [dist.name, hello])
+		return
 	hud.show_news("Overheard in %s: \"%s\"" % [dist.name, str(line)])
 
 
@@ -138,6 +147,8 @@ func save_game() -> bool:
 
 
 func _refresh() -> void:
+	if Game.facts.has("biz"):
+		FirstWeek.sync(Game.facts.biz, Game)
 	view.target_place = Game.job.get("place", "")
 
 
@@ -153,6 +164,11 @@ func _process(delta: float) -> void:
 		if amb == "E" and Vector2(ct).distance_to(Vector2(city.places.railyard.rect.get_center())) < 16.0:
 			amb = "RAIL" # trains, brakes and horns near the yard
 		Audio.set_district(amb) # ambience follows the camera
+	if Game.facts.has("taxi_to") and not _busy() and not get_tree().paused:
+		var to: String = Game.facts.taxi_to
+		Game.facts.erase("taxi_to")
+		if city.places.has(to):
+			_taxi(to)
 	_bark_t -= delta
 	if _bark_t <= 0.0 and not _busy():
 		_bark_t = randf_range(18.0, 30.0)
@@ -183,6 +199,7 @@ var _van_path: Array = []
 
 func _van_tick(delta: float) -> void:
 	var b: Dictionary = Game.facts.get("biz", {})
+	view.rival_vans = RivalWar.map_vans(b, Game)
 	if not b.has("van"):
 		view.van_pos = Vector2.INF
 		_van_path = []
@@ -224,7 +241,8 @@ func _vehicle_mult() -> float:
 		return 1.0
 	if Game.vehicle in LENT_CARS:
 		return 0.3
-	return Cars.speed(Game, Game.vehicle) # bought cars differ (scripts/world/cars.gd)
+	var bad: bool = Weather.rain(Game.day, Game.hour()) > 0.5 or Weather.fog(Game.day, Game.hour()) > 0.5
+	return Cars.speed(Game, Game.vehicle) * (0.85 if bad else 1.0) # bought cars differ (scripts/world/cars.gd); rain and fog slow you
 
 
 ## WASD drives one road tile at a time; it cancels a click route at the next tile.
@@ -353,6 +371,17 @@ func _ride(from_id: String, to_id: String) -> void:
 	var q: Dictionary = city.ride_cost(from_id, to_id)
 	var line: String = "bus" if city.places[to_id].station == "bus" or city.places[from_id].station == "bus" else "subway"
 	Game._cash(-int(q.fare), "Fare (%s)" % line)
+	await _travel(to_id, float(q.hours), "You rode the %s to %s (%d min, $%d)." % [line, city.places[to_id].name, int(q.hours * 60), int(q.fare)])
+
+
+## Phone taxi (Services app): already paid, so just fade, move you, and show the line.
+func _taxi(to_id: String) -> void:
+	var d: float = Vector2(Game.player_tile).distance_to(Vector2(city.places[to_id].door))
+	var hours := 0.1 + d * 0.003
+	await _travel(to_id, hours, "The cab drops you at %s (%d min)." % [city.places[to_id].name, int(hours * 60)])
+
+
+func _travel(to_id: String, hours: float, news: String) -> void:
 	path.clear()
 	arrive_action = ""
 	var layer := CanvasLayer.new()
@@ -367,7 +396,7 @@ func _ride(from_id: String, to_id: String) -> void:
 	tw.tween_property(fade, "color:a", 1.0, 0.5)
 	await tw.finished
 	var door: Vector2i = city.places[to_id].door
-	Game.pass_time(float(q.hours))
+	Game.pass_time(hours)
 	Game.player_tile = door
 	view.player_pos = view.tile_center(door)
 	Game.explore(city.district_key(Vector2i(door.x / City.BLOCK, door.y / City.BLOCK)))
@@ -377,7 +406,7 @@ func _ride(from_id: String, to_id: String) -> void:
 	tw2.tween_property(fade, "color:a", 0.0, 0.5)
 	await tw2.finished
 	layer.queue_free()
-	hud.show_news("You rode the %s to %s (%d min, $%d)." % [line, city.places[to_id].name, int(q.hours * 60), int(q.fare)])
+	hud.show_news(news)
 
 
 func _open_place(pid: String) -> void:
@@ -437,25 +466,6 @@ func _open_place(pid: String) -> void:
 				_menu.visible = false
 				_ride(pid, to_id))
 			col.add_child(rb)
-	if pid == "dealer":
-		any = true
-		for cid in Cars.CARS:
-			if cid == "beater":
-				continue
-			var c: Dictionary = Cars.CARS[cid]
-			var ccid: String = cid
-			var owned: bool = cid in Cars.garage(Game)
-			var cb := Retro.button(("Drive your " + c.name.to_lower()) if owned else "%s  $%d" % [c.name, int(c.price)], 280)
-			cb.tooltip_text = "%s\nSpeed %.1f  ·  Trunk %d  ·  Draws heat: %s" % [c.pitch, float(c.speed), int(c.trunk), ["none", "a little", "some", "a lot"][clampi(roundi(float(c.heat) * 2.0), 0, 3)]]
-			cb.pressed.connect(func():
-				_menu.visible = false
-				hud.show_news(Cars.buy(Game, ccid)))
-			col.add_child(cb)
-		var tb := Retro.button("Mechanic: tune-up ($%d)" % Cars.TUNE_PRICE, 280)
-		tb.pressed.connect(func():
-			_menu.visible = false
-			hud.show_news(Cars.tune(Game)))
-		col.add_child(tb)
 	if pid == "home" and Game.facts.has("hideout"):
 		any = true
 		var hb := Retro.button("Go inside the hideout", 280)
@@ -463,6 +473,14 @@ func _open_place(pid: String) -> void:
 			Game.location = "hideout_" + (str(Business.storage(Game.facts.biz).id) if Game.facts.has("biz") else str(Game.facts.hideout))
 			get_tree().change_scene_to_file(INTERIOR_SCENE))
 		col.add_child(hb)
+	if pid == "home" and Game.facts.has("biz"):
+		for sid in Sites.owned(Game.facts.biz):
+			var sidd: String = sid
+			var sb := Retro.button("Visit the " + Sites.SITES[sid].name.to_lower(), 280)
+			sb.pressed.connect(func():
+				Game.location = "site_" + sidd
+				get_tree().change_scene_to_file(INTERIOR_SCENE))
+			col.add_child(sb)
 	if pid == "home" and not Hiring.roster(Game).is_empty():
 		col.add_child(Retro.label("Your people:\n" + "\n".join(Hiring.roster(Game)), 15, Retro.DIM))
 	if pid == "home" and Game.facts.has("biz"):

@@ -87,7 +87,7 @@ static func steal(b: Dictionary, game: Node, g: String, id: String, rng: RandomN
 	var why := _crew_ok(game, id)
 	if why != "":
 		return why
-	var room: int = int(Business.storage(b).cap) - Business.stock(b)
+	var room: int = Business.capacity(b) - Business.stock(b)
 	if room <= 0:
 		return "No room to put stolen boxes anywhere."
 	var nm: String = game._short(id)
@@ -120,7 +120,7 @@ static func steal(b: Dictionary, game: Node, g: String, id: String, rng: RandomN
 static func credit(b: Dictionary, game: Node, g: String) -> String:
 	if b.get("cut_off", false):
 		return "Old Marco doesn't front you anymore. You burned that bridge."
-	if Business.stock(b) + Business.BUY_LOT > int(Business.storage(b).cap):
+	if Business.stock(b) + Business.BUY_LOT > Business.capacity(b):
 		return "No room for another lot."
 	var owe := roundi(Business.buy_cost(g, "solid") * CREDIT_MARKUP)
 	b.owed_marco = int(b.get("owed_marco", 0)) + owe
@@ -208,7 +208,7 @@ static func unstash(b: Dictionary, s: String) -> String:
 	var moved := 0
 	var keep := []
 	for l in b.get("stash", {}).get(s, []):
-		var room: int = int(Business.storage(b).cap) - Business.stock(b)
+		var room: int = Business.capacity(b) - Business.stock(b)
 		var k := mini(room, int(l.qty))
 		if k > 0:
 			b.lots.append({"good": l.good, "qty": k, "quality": 3, "bad": false, "sup": "stash"})

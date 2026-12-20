@@ -8,6 +8,7 @@ const BUSES := ["Master", "Music", "Effects", "Ambience"]
 const TEXT_SPEEDS := [["Instant", 0.0], ["Fast", 90.0], ["Normal", 45.0], ["Slow", 22.0]] # letters per second, 0 = all at once
 
 var volumes := {"Master": 0.8, "Music": 0.7, "Effects": 0.8, "Ambience": 0.6} # linear 0..1
+var babble := true # little voiced blips while dialogue types out
 var text_speed := 0 # index into TEXT_SPEEDS
 var load_on_start := false # set by the title screen's Continue, read once by the city scene
 var look := 0 # which art style (see Look.STYLES), picked in Settings
@@ -15,6 +16,7 @@ var look := 0 # which art style (see Look.STYLES), picked in Settings
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_fit_window()
 	for n in ["Music", "Effects", "Ambience"]:
 		if AudioServer.get_bus_index(n) == -1:
 			AudioServer.add_bus()
@@ -37,6 +39,7 @@ func save() -> void:
 		cfg.set_value("volume", b, volumes[b])
 	cfg.set_value("video", "look", look)
 	cfg.set_value("text", "speed", text_speed)
+	cfg.set_value("text", "babble", babble)
 	cfg.save(PATH)
 
 
@@ -47,6 +50,7 @@ func _load() -> void:
 	for b in BUSES:
 		volumes[b] = clampf(float(cfg.get_value("volume", b, volumes[b])), 0.0, 1.0)
 	look = int(cfg.get_value("video", "look", 0))
+	babble = bool(cfg.get_value("text", "babble", true))
 	text_speed = clampi(int(cfg.get_value("text", "speed", 0)), 0, TEXT_SPEEDS.size() - 1)
 
 
@@ -57,3 +61,16 @@ func _apply(bus: String) -> void:
 	var v: float = volumes[bus]
 	AudioServer.set_bus_mute(i, v < 0.005)
 	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.0001)))
+
+
+## The project asks for a 1600x900 window; on a smaller screen that hangs off the bottom
+## (taskbar and all) and hides the dialogue bar. Shrink it to fit and center it.
+func _fit_window() -> void:
+	if DisplayServer.get_name() == "headless" or DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
+		return
+	var usable := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
+	var want := DisplayServer.window_get_size()
+	var fit := Vector2i(mini(want.x, usable.size.x - 40), mini(want.y, usable.size.y - 80))
+	if fit != want:
+		DisplayServer.window_set_size(fit)
+	DisplayServer.window_set_position(usable.position + (usable.size - fit) / 2)
