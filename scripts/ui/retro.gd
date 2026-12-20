@@ -114,6 +114,16 @@ static func plate(text: String, fill: Color, fg: Color, size := 18, pad := 3) ->
 	return s
 
 
+## Put text in a label that lives in a Slab/ribbon: never wraps, and its minimum width is the text's
+## real width, so the slab can never collapse into a thin strip with one letter per line.
+static func set_plate_text(l: Label, text: String) -> void:
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.text = text
+	var f: Font = l.get_theme_font("font")
+	var fs: int = l.get_theme_font_size("font_size")
+	l.custom_minimum_size.x = ceilf(f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x) + 4.0
+
+
 ## Cash in the green plate.
 static func money(n: int, size := 24) -> Slab:
 	return plate("$" + fmt(n), GREEN, INK, size)
