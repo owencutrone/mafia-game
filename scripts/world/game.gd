@@ -10,6 +10,7 @@ signal text_received # a text was queued in pending_texts: the phone UI shows it
 signal text_replied(id: String, key: String) # the player picked a reply option
 
 const SAVE_PATH := "user://save.json"
+const META_PATH := "user://made_man_meta.json" ## outlives saves: which families you finished
 ## Rank ladder. Index 0-3 are earned with respect; 4 (right hand) and 5 (boss) are seats, not promotions.
 ## Names follow each gang's culture. Gangs not listed use "default".
 const RANK_NAMES := {
@@ -347,6 +348,10 @@ func new_game(start_gang := "romano", ult := "") -> void:
 	item = ""
 	facts = {}
 	memories = []
+	var done: Dictionary = finished_families()
+	if not done.is_empty(): # replay: a little set aside from the last life
+		facts.replay = done.size()
+		money += 300
 	people = {}
 	for id in PEOPLE:
 		people[id] = {"met": false, "alive": true, "rel": 0}
@@ -1578,6 +1583,24 @@ func save_game() -> bool:
 		return false
 	f.store_string(JSON.stringify(data))
 	return true
+
+
+## Replay memory, kept apart from the save: {gang_id: ending title}.
+func finished_families() -> Dictionary:
+	if not FileAccess.file_exists(META_PATH):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(META_PATH))
+	if typeof(d) != TYPE_DICTIONARY:
+		return {}
+	return d.get("finished", {})
+
+
+func record_finish(ending_title: String) -> void:
+	var done: Dictionary = finished_families()
+	done[gang] = ending_title
+	var f := FileAccess.open(META_PATH, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"finished": done}))
 
 
 func has_save() -> bool:
