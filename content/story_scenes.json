@@ -1,0 +1,945 @@
+{
+ "_note": "Rocco Santoro story scenes. Same beat shape as scenes.json plus chapter/place/cast. Placeholders: {hero}. New ids frankie, joey, angie need looks and voices (see story-bible.md).",
+ "scenes": {
+  "c1_dish_pit": {
+   "chapter": 1,
+   "place": "lucia",
+   "cast": [
+    "lucia",
+    "gino"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Friday night, third stack of plates. Your hands have been pruney since Tuesday. Nobody here calls you {hero}."
+    },
+    {
+     "speaker": "Gino",
+     "text": "Dishes! Faster! The plates are not going to wash themselves. I tried. They didn't."
+    },
+    {
+     "speaker": "Nonna Lucia",
+     "text": "Dishes boy, come. You eat? My son Salvatore owns half the harbor, a very important businessman, and still he forgets to eat.",
+     "choices": [
+      {
+       "text": "Just doing my job, Nonna.",
+       "tone": "humble",
+       "reply": "Humble. My late husband was humble. Then he was late."
+      },
+      {
+       "text": "Any chance of a raise?",
+       "tone": "joke",
+       "reply": "A raise! Ha! Maybe there is a way you make a little extra."
+      }
+     ]
+    },
+    {
+     "speaker": "Nonna Lucia",
+     "text": "Twelve cans of my tomato sauce, in the crate by the back door. Take them to Salvatore at Pier 9. Don't drop them. Family recipe."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "You lift the crate. It is much heavier than tomatoes should be. Nonna hums and does not look at you."
+    }
+   ]
+  },
+  "c1_pier9_handoff": {
+   "chapter": 1,
+   "place": "warehouse",
+   "cast": [
+    "sal",
+    "tony",
+    "paulie"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Pier 9. Three men stand around a coffee cup nobody is drinking."
+    },
+    {
+     "speaker": "Sal",
+     "text": "The kid with the sauce. Tony, who's this kid? Wait, I know this kid. Put it by the wall, kid, gently, like it's a sleeping cousin."
+    },
+    {
+     "speaker": "Paulie",
+     "text": "My knee says something is wrong. My knee is never wrong. It is also always wrong."
+    },
+    {
+     "speaker": "Tony",
+     "text": "Sure. Kid, dry cleaning is next. Mr. Park. Don't talk, don't ask, don't iron."
+    },
+    {
+     "speaker": "Sal",
+     "text": "He's learning. Maybe. Go eat something. And {hero}, wash your hands. You smell like a dish pit.",
+     "choices": [
+      {
+       "text": "You told Nonna to put me there.",
+       "tone": "sharp",
+       "reply": "Sal looks at his cup. 'Did I? Hm. Good dish pit.'"
+      },
+      {
+       "text": "Yes, Mr. Santoro.",
+       "tone": "humble",
+       "reply": "Mr. Santoro. Ha. Tony, did you hear?"
+      }
+     ]
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Nobody says the word son. It hangs in the air like steam off the water."
+    }
+   ]
+  },
+  "c1_meet_nicky": {
+   "chapter": 1,
+   "place": "street",
+   "cast": [
+    "nicky"
+   ],
+   "beats": [
+    {
+     "speaker": "Nicky",
+     "text": "Dishes! Hop in. I got a car, a radio, and a hot dog from a guy who swears it's beef."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Nicky Rossi drives with one hand and talks with both. You like him in under a block."
+    },
+    {
+     "speaker": "Nicky",
+     "text": "Rule one: never trust a pizza guy who says it's his first week. Rule two: always tip the guy who sees your car. Rule three: eat first.",
+     "choices": [
+      {
+       "text": "What's rule four?",
+       "tone": "joke",
+       "reply": "Rule four is I make up more rules when I'm nervous."
+      },
+      {
+       "text": "Why are you nervous?",
+       "tone": "sharp",
+       "reply": "Nicky grins too fast. 'Not nervous. Stylish.'"
+      }
+     ]
+    },
+    {
+     "speaker": "Nicky",
+     "text": "I'll tell you a secret, kid. You're the only person here who looks at me like I'm not a bad idea."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "He drops you at the curb and waves like he is leaving a parade."
+    }
+   ]
+  },
+  "c1_vince_and_paulie": {
+   "chapter": 1,
+   "place": "pizzeria",
+   "cast": [
+    "vince",
+    "paulie",
+    "gino"
+   ],
+   "beats": [
+    {
+     "speaker": "Vince",
+     "text": "Buddy! You're the new guy! Basically the newest guy! I brought a casserole. It's for the job. It's lasagna. I mean it's for after the job."
+    },
+    {
+     "speaker": "Paulie",
+     "text": "Casserole to a delivery. He brought a casserole. I need to sit down. My knee."
+    },
+    {
+     "speaker": "Gino",
+     "text": "Nobody sits in my pizzeria unless they order. Order a pizza. Order two.",
+     "choices": [
+      {
+       "text": "Two pizzas, please.",
+       "tone": "humble",
+       "reply": "Good boy. Eat. Both."
+      },
+      {
+       "text": "Is there a cheaper pizza?",
+       "tone": "joke",
+       "reply": "The cheaper pizza is called 'walk to the next block.'"
+      }
+     ]
+    },
+    {
+     "speaker": "Vince",
+     "text": "Hey, if you ever need a guy, I'm a guy. I'm very much a guy. I've got a plan. It's mostly a plan about lunch."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "You leave with a pizza box and a friend you did not ask for."
+    }
+   ]
+  },
+  "c1_dom_envelope": {
+   "chapter": 1,
+   "place": "church",
+   "cast": [
+    "dom"
+   ],
+   "beats": [
+    {
+     "speaker": "Father Dom",
+     "text": "My son, you are carrying an envelope. I am carrying an envelope. This is a coincidence and also very unholy."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "You swap envelopes behind a statue of a saint who looks like he has seen it all."
+    },
+    {
+     "speaker": "Father Dom",
+     "text": "Confession is Saturday. Come Saturday. Bring doughnuts. The Lord will forgive you, and I will have a doughnut.",
+     "choices": [
+      {
+       "text": "What if I have nothing to confess?",
+       "tone": "joke",
+       "reply": "Then you have not been paying attention."
+      }
+     ]
+    }
+   ]
+  },
+  "c1_last_run": {
+   "chapter": 1,
+   "place": "street",
+   "cast": [
+    "nicky"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Last run of the night. Nicky is not at his corner. His car is at the curb with the radio on. Nobody is in it."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The radio plays a song you both liked. You turn it off. It feels wrong to leave it on."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Four blocks later you find him in the alley behind Pier 9. The hot dog is still in his hand."
+    }
+   ]
+  },
+  "c1_alley": {
+   "chapter": 1,
+   "place": "warehouse",
+   "cast": [
+    "ray",
+    "sal",
+    "tony"
+   ],
+   "beats": [
+    {
+     "speaker": "Detective Ray Walsh",
+     "text": "Don't touch anything. Don't confess anything. Do you want a bite of this? It is blueberry."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Ray tries to be gentle. He is bad at it. He is not bad at being sad."
+    },
+    {
+     "speaker": "Tony",
+     "text": "Nicky owed somebody. Everybody owes somebody. This is how it ends when nobody tells the truth."
+    },
+    {
+     "speaker": "Sal",
+     "text": "Nicky ate at my table. He drank my wine. He laughed at my jokes. That's family. Somebody will answer."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "For once, nobody makes a joke. The harbor goes quiet around you."
+    }
+   ]
+  },
+  "c2_napkin_map": {
+   "chapter": 2,
+   "place": "warehouse",
+   "cast": [
+    "sal"
+   ],
+   "beats": [
+    {
+     "speaker": "Sal",
+     "text": "Sit. I draw you the city. This is Little Harbor. This is the docks. This is where the money sleeps. This is where Nicky died. And this stain is coffee."
+    },
+    {
+     "speaker": "Sal",
+     "text": "Everybody owes somebody. Tal owes me. I owe Donna. Donna owes nobody. Remember that."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "He slides you the napkin. It is the first time he has handed you anything without a lecture."
+    }
+   ]
+  },
+  "c2_ray_diner": {
+   "chapter": 2,
+   "place": "diner",
+   "cast": [
+    "ray"
+   ],
+   "beats": [
+    {
+     "speaker": "Detective Ray Walsh",
+     "text": "The envelope. Parking tickets. Of course. I love parking tickets. Nicky was into somebody for a lot of money. I did not say that. I want a cannoli."
+    },
+    {
+     "speaker": "Detective Ray Walsh",
+     "text": "You didn't hear it from me. Go ask the woman with the shoes.",
+     "choices": [
+      {
+       "text": "Which woman, which shoes?",
+       "tone": "joke",
+       "reply": "Rosa Santos. You'll know the shoes. The shoes know you."
+      }
+     ]
+    }
+   ]
+  },
+  "c2_rosa": {
+   "chapter": 2,
+   "place": "club",
+   "cast": [
+    "rosa"
+   ],
+   "beats": [
+    {
+     "speaker": "Rosa Santos",
+     "text": "Flowers. Not carnations? A man who listens. Look at my shoes. Not at the floor, at the shoes.",
+     "choices": [
+      {
+       "text": "Beautiful shoes.",
+       "tone": "humble",
+       "reply": "Correct."
+      },
+      {
+       "text": "Do they come in my size?",
+       "tone": "joke",
+       "reply": "They do not. But I like your nerve."
+      }
+     ]
+    },
+    {
+     "speaker": "Rosa Santos",
+     "text": "Your friend Nicky owed Tal Pastel. Not a little. Nicky borrowed to buy a ring. Do you know what that means, sugar?"
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Nicky had a ring. Nobody found it. You do not say anything for a long time."
+    }
+   ]
+  },
+  "c2_pastel_bathhouse": {
+   "chapter": 2,
+   "place": "bathhouse",
+   "cast": [
+    "tal"
+   ],
+   "beats": [
+    {
+     "speaker": "Tal Pastel",
+     "text": "Steam is honest. Sit. Tea? A good tea is the opposite of a threat. And a good threat is a tea you did not ask for."
+    },
+    {
+     "speaker": "Tal Pastel",
+     "text": "I did not kill your friend. I told someone he was late. It is not my fault the word 'late' has so many meanings.",
+     "choices": [
+      {
+       "text": "Say it plainly.",
+       "tone": "sharp",
+       "reply": "I am not a plain man. Your father is plain. That is why he is tired."
+      },
+      {
+       "text": "I'll tell Sal you were polite.",
+       "tone": "humble",
+       "reply": "Tell him I was warm. He will know what that means."
+      }
+     ]
+    },
+    {
+     "speaker": "Narrator",
+     "text": "You leave the bathhouse with a clear answer and a cold feeling."
+    }
+   ]
+  },
+  "c2_mateo_border": {
+   "chapter": 2,
+   "place": "street",
+   "cast": [
+    "mateo"
+   ],
+   "beats": [
+    {
+     "speaker": "Mateo Hernandez",
+     "text": "Hey, Dishes, right? Your guy Vince told me. Listen, my uncle wants the docks. He will not say it, but he wants them."
+    },
+    {
+     "speaker": "Mateo Hernandez",
+     "text": "Tell Sal the Hernandez family does not start fights. We finish them. But I like you, so, tonight, avoid Pier 12."
+    }
+   ]
+  },
+  "c2_sal_fight": {
+   "chapter": 2,
+   "place": "lucia",
+   "cast": [
+    "sal",
+    "donna"
+   ],
+   "beats": [
+    {
+     "speaker": "Rocco",
+     "text": "Tal's man killed Nicky. You knew."
+    },
+    {
+     "speaker": "Sal",
+     "text": "I knew. I could not afford to know. You think a man like me gets to cry in a church?",
+     "choices": [
+      {
+       "text": "You let him die.",
+       "tone": "sharp",
+       "reply": "Sal does not answer. Donna looks at the floor."
+      },
+      {
+       "text": "Why didn't you tell me?",
+       "tone": "sad",
+       "reply": "Because you would have done something stupid. Like me."
+      }
+     ]
+    },
+    {
+     "speaker": "Donna",
+     "text": "Dad. Stop. He's twenty-two. He lost his friend. Sit down, both of you. Eat."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "You eat. Nobody speaks. It is the loudest dinner of your life."
+    }
+   ]
+  },
+  "c2_nonna_night": {
+   "chapter": 2,
+   "place": "lucia",
+   "cast": [
+    "lucia"
+   ],
+   "beats": [
+    {
+     "speaker": "Nonna Lucia",
+     "text": "Come. I show you the real recipe. Tomato, basil, garlic, patience. Mostly patience. Stir. Don't hurry. The sauce does not care about your feelings."
+    },
+    {
+     "speaker": "Nonna Lucia",
+     "text": "My son thinks I do not know. A mother knows what is in the cans. A mother also knows when to say nothing. You learn both.",
+     "choices": [
+      {
+       "text": "What's in the cans, Nonna?",
+       "tone": "joke",
+       "reply": "Tomatoes, sweetheart. Tomatoes and regrets."
+      }
+     ]
+    }
+   ]
+  },
+  "c2_uncle_frankie": {
+   "chapter": 2,
+   "place": "lucia",
+   "cast": [
+    "frankie",
+    "sal"
+   ],
+   "beats": [
+    {
+     "speaker": "Uncle Frankie",
+     "text": "Salvatore! My brother! Is this the kid? He has the face. Did I ever tell you the time I was shot in Naples? Twice? Three times? Doesn't matter. God rest him."
+    },
+    {
+     "speaker": "Sal",
+     "text": "You were never in Naples."
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "I was in a Naples. A different one. In New Jersey. The point is, kid, the Santoros survive. Eat. Cry. Eat again.",
+     "choices": [
+      {
+       "text": "What happened in Naples?",
+       "tone": "joke",
+       "reply": "I will tell you tomorrow, with more shots."
+      },
+      {
+       "text": "Welcome back, Uncle.",
+       "tone": "humble",
+       "reply": "Come here. Don't look at my sunglasses, they are on my head for a reason."
+      }
+     ]
+    }
+   ]
+  },
+  "c2_cousin_joey": {
+   "chapter": 2,
+   "place": "street",
+   "cast": [
+    "joey"
+   ],
+   "beats": [
+    {
+     "speaker": "Cousin Joey",
+     "text": "Rocco! Hear me out. Ice sculptures. The rich love ice. It melts, so they must buy more. Genius. I need three thousand dollars and a truck."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Both of Joey's phones ring. He answers neither."
+    },
+    {
+     "speaker": "Cousin Joey",
+     "text": "That's my accountant. And my other accountant. I have two accountants. This is why I need a truck.",
+     "choices": [
+      {
+       "text": "Joey, no.",
+       "tone": "sharp",
+       "reply": "Hear me out. Okay, it's a boat. Boats are better."
+      },
+      {
+       "text": "What kind of ice?",
+       "tone": "joke",
+       "reply": "Swans. Dolphins. Possibly Sal. Does he hold still?"
+      }
+     ]
+    }
+   ]
+  },
+  "c2_cousin_angie": {
+   "chapter": 2,
+   "place": "street",
+   "cast": [
+    "angie",
+    "vince"
+   ],
+   "beats": [
+    {
+     "speaker": "Cousin Angie",
+     "text": "ROCCO. Come here. Not hugging yet. Prepare. Okay, now."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Something in your rib makes a sound you have never heard before."
+    },
+    {
+     "speaker": "Cousin Angie",
+     "text": "I drove a demolition derby car for six years. I have never lost. I have never won either. I just stay alive.",
+     "choices": [
+      {
+       "text": "Please don't hug me again.",
+       "tone": "joke",
+       "reply": "I'm going to hug you again."
+      },
+      {
+       "text": "I might need a driver.",
+       "tone": "humble",
+       "reply": "I'm in. Whatever it is. I'm in."
+      }
+     ]
+    },
+    {
+     "speaker": "Vince",
+     "text": "She hugged me yesterday. I have a new hobby: breathing."
+    }
+   ]
+  },
+  "c3_donna_books": {
+   "chapter": 3,
+   "place": "warehouse",
+   "cast": [
+    "donna"
+   ],
+   "beats": [
+    {
+     "speaker": "Donna Santoro",
+     "text": "Money in, money out, family cut off the top. By Friday. Every Friday. Do you understand Friday?"
+    },
+    {
+     "speaker": "Donna Santoro",
+     "text": "Here is the ledger. Here is the page nobody reads. Page nine. Look at the name."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Nicky Rossi. A debt. A number. A line through it in your sister's own handwriting. She paid it, too late."
+    },
+    {
+     "speaker": "Donna Santoro",
+     "text": "I kept the receipt. It is all I could do. Rocco. Don't tell Dad I told you. Don't tell him I cried."
+    }
+   ]
+  },
+  "c3_tony_risk": {
+   "chapter": 3,
+   "place": "pizzeria",
+   "cast": [
+    "tony",
+    "vince",
+    "paulie"
+   ],
+   "beats": [
+    {
+     "speaker": "Tony",
+     "text": "You never send a man to a job. You send a job to a man. Vince is brave. Paulie is careful. Pick."
+    },
+    {
+     "speaker": "Tony",
+     "text": "Kid. Fine. Sure. One more thing: when you send a man into the dark, you owe him a light.",
+     "choices": [
+      {
+       "text": "Vince, he's eager.",
+       "tone": "joke",
+       "reply": "Vince faints, then wakes up eager. It works out."
+      },
+      {
+       "text": "Paulie, he's steady.",
+       "tone": "humble",
+       "reply": "Paulie complains the whole way. It works out."
+      }
+     ]
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Tony stares at the street for a long time. He is writing a poem in his head. You will never know."
+    }
+   ]
+  },
+  "c3_sitdown_dooho": {
+   "chapter": 3,
+   "place": "karaoke",
+   "cast": [
+    "dooho"
+   ],
+   "beats": [
+    {
+     "speaker": "Dooho Kim",
+     "text": "A sit-down is a dinner where nobody eats. Watch hands, not mouths. Mine are still. Yours are not."
+    },
+    {
+     "speaker": "Dooho Kim",
+     "text": "You pour wine as if it might bite. Good. Respect the bottle. Respect the room.",
+     "choices": [
+      {
+       "text": "What do the hands say?",
+       "tone": "sharp",
+       "reply": "That you are afraid. That is not a shame."
+      },
+      {
+       "text": "Karaoke afterward?",
+       "tone": "joke",
+       "reply": "Sing one song. Only one. I will tell no one."
+      }
+     ]
+    }
+   ]
+  },
+  "c3_sunday_dinner": {
+   "chapter": 3,
+   "place": "lucia",
+   "cast": [
+    "sal",
+    "donna",
+    "tony",
+    "vince",
+    "paulie",
+    "lucia",
+    "frankie",
+    "joey",
+    "angie"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Sunday. Fourteen chairs. One table. You sit three seats closer to the head than last time."
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "A toast! To the dead, to the living, to the cannoli, to the Wrong Hymn, to my brother's coffee that he never drinks! God rest the coffee."
+    },
+    {
+     "speaker": "Cousin Joey",
+     "text": "Quick pitch. Ice sculpture of Nonna. Hear me out."
+    },
+    {
+     "speaker": "Nonna Lucia",
+     "text": "Joseph. Sit. Eat. You are too skinny and too stupid."
+    },
+    {
+     "speaker": "Cousin Angie",
+     "text": "Rocco, pass the bread. No. Passing the bread is a hug. That's the rule."
+    },
+    {
+     "speaker": "Sal",
+     "text": "I never said it was a rule."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Sal laughs, a real one, for the first time in your memory. Everyone pretends not to notice."
+    }
+   ]
+  },
+  "c3_offer": {
+   "chapter": 3,
+   "place": "lucia",
+   "cast": [
+    "sal"
+   ],
+   "beats": [
+    {
+     "speaker": "Sal",
+     "text": "I've watched you. You could run a corner of this. Or go build your own table. A man who leaves early starts with a trailer and a name. A man who stays for the big one starts with a house."
+    },
+    {
+     "speaker": "Sal",
+     "text": "So. What do you want?",
+     "choices": [
+      {
+       "text": "I'm staying for the job.",
+       "tone": "stay",
+       "reply": "Good. The Harbor Vault."
+      },
+      {
+       "text": "I'm going out on my own.",
+       "tone": "leave",
+       "reply": "Then go with my blessing and without my money."
+      },
+      {
+       "text": "What would you do?",
+       "tone": "ask",
+       "reply": "I stayed. I'm still not sure I made the right call."
+      }
+     ]
+    }
+   ]
+  },
+  "c3_night_walk": {
+   "chapter": 3,
+   "place": "street",
+   "cast": [
+    "vince"
+   ],
+   "beats": [
+    {
+     "speaker": "Vince",
+     "text": "Buddy, I don't have a plan. I have a feeling. The feeling is: whatever you do, I'm in. Even if it's a bad plan."
+    },
+    {
+     "speaker": "Vince",
+     "text": "It's usually a bad plan. But I'm fast. And I believe in you. And I brought snacks."
+    }
+   ]
+  },
+  "c4_planning": {
+   "chapter": 4,
+   "place": "warehouse",
+   "cast": [
+    "sal",
+    "tony",
+    "vince",
+    "paulie",
+    "donna",
+    "angie",
+    "joey",
+    "frankie",
+    "lucia"
+   ],
+   "beats": [
+    {
+     "speaker": "Sal",
+     "text": "The Harbor Vault. Tal keeps cash and bonds in a freight warehouse at the docks. Tonight we borrow all of it. Forever."
+    },
+    {
+     "speaker": "Tony",
+     "text": "Vince does the distraction. Paulie does the door. I drive."
+    },
+    {
+     "speaker": "Cousin Angie",
+     "text": "I drive the cannoli cart."
+    },
+    {
+     "speaker": "Tony",
+     "text": "Nobody asked you to drive the cannoli cart."
+    },
+    {
+     "speaker": "Cousin Angie",
+     "text": "Nonna did."
+    },
+    {
+     "speaker": "Cousin Joey",
+     "text": "Plan B: ice swans. Plan C: bigger ice swans."
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "In 1983 I robbed a vault in my sleep. I was asleep. It was a dream. I got so much money, God rest it."
+    },
+    {
+     "speaker": "Donna Santoro",
+     "text": "Total: forty-five thousand. Family cut: ten percent. Joey's cut: none."
+    }
+   ]
+  },
+  "c4_ray_tip": {
+   "chapter": 4,
+   "place": "diner",
+   "cast": [
+    "ray"
+   ],
+   "beats": [
+    {
+     "speaker": "Detective Ray Walsh",
+     "text": "Guards change at two. One of them sleeps, one doesn't. I never said this. I want a cannoli."
+    },
+    {
+     "speaker": "Detective Ray Walsh",
+     "text": "Rocco. For Nicky. I wish I'd done more. I want you to know that."
+    }
+   ]
+  },
+  "c4_gino_gear": {
+   "chapter": 4,
+   "place": "pizzeria",
+   "cast": [
+    "gino"
+   ],
+   "beats": [
+    {
+     "speaker": "Gino",
+     "text": "Bolt cutters, gloves, four ski masks. I baked them at a low heat. They smell like oregano now. That is your problem."
+    },
+    {
+     "speaker": "Gino",
+     "text": "Also a free pizza. For luck. And for me, if you die."
+    }
+   ]
+  },
+  "c4_briefing_watch": {
+   "chapter": 4,
+   "place": "warehouse",
+   "cast": [
+    "sal"
+   ],
+   "beats": [
+    {
+     "speaker": "Sal",
+     "text": "Nicky's watch. I held on to it. I want you to wear it. When you look at it, you'll know what time it is, and why."
+    },
+    {
+     "speaker": "Sal",
+     "text": "I don't say much, I know. A man who says everything is a man with nothing to hide, and I have a lot to hide. But I want you to know. Never mind. Go."
+    }
+   ]
+  },
+  "c4_heist_crash": {
+   "chapter": 4,
+   "place": "warehouse",
+   "cast": [
+    "mateo"
+   ],
+   "beats": [
+    {
+     "speaker": "Mateo Hernandez",
+     "text": "Surprise! My uncle wants the same warehouse. Same night. Nothing personal. Please don't shoot me, Dishes."
+    },
+    {
+     "speaker": "Rocco",
+     "text": "You told me to avoid Pier 12, not Pier 9.",
+     "choices": [
+      {
+       "text": "Everybody out!",
+       "tone": "sharp",
+       "reply": "Chaos erupts."
+      },
+      {
+       "text": "Mateo, move.",
+       "tone": "joke",
+       "reply": "Mateo salutes, trips, and falls into a cannoli cart."
+      }
+     ]
+    }
+   ]
+  },
+  "c4_dawn_ending": {
+   "chapter": 4,
+   "place": "warehouse",
+   "cast": [
+    "sal",
+    "donna",
+    "tony",
+    "lucia",
+    "vince",
+    "paulie",
+    "frankie",
+    "joey",
+    "angie",
+    "ray"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Dawn on the dock. The Cadillac idles at the curb. Sal finally drinks his coffee. It is cold. He drinks it anyway."
+    },
+    {
+     "speaker": "Sal",
+     "text": "Family. Come close. From today Donna and Tony run the table, clean, careful. Nobody argues."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "You wait for your name. It does not come. Donna looks at you and mouths 'sorry.' Tony stares at the street."
+    },
+    {
+     "speaker": "Sal",
+     "text": "Rocco. Walk with me."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Parked cars. The harbor, going gold. Sal does not look at you."
+    },
+    {
+     "speaker": "Sal",
+     "text": "You are not taking my chair. You are going to find your own chair. A man handed a table never learns where the legs go."
+    },
+    {
+     "speaker": "Sal",
+     "text": "I kept you in the dish pit so nobody could use you against me. So Tal and Ray would not look at you. So you'd live. Now they'll look. Go be dangerous somewhere else."
+    },
+    {
+     "speaker": "Sal",
+     "text": "Nonna's recipe card. Nicky's watch. Your cut. And a warning: if you come for my corners I will hurt you. That's love, in this family."
+    },
+    {
+     "speaker": "Rocco",
+     "text": "Dad.",
+     "choices": [
+      {
+       "text": "I'll make you proud.",
+       "tone": "humble",
+       "reply": "I know. That's the problem."
+      },
+      {
+       "text": "I'll beat you.",
+       "tone": "sharp",
+       "reply": "Good. Try."
+      }
+     ]
+    },
+    {
+     "speaker": "Sal",
+     "text": "Rocco. Dishes. Go."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Ray gets his cannoli. Joey tries to sell him a swan. Angie hugs you until something cracks. In the window, Nonna lifts a wooden spoon. She always knew."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "PART TWO: YOUR OWN TABLE."
+    }
+   ]
+  }
+ }
+}
