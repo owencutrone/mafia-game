@@ -10,7 +10,7 @@ const ORDER := [
 	"c2_napkin_map", "c2_ray_diner", "c2_rosa", "c2_pastel_bathhouse", "c2_mateo_border", "c2_sal_fight", "c2_nonna_night",
 	"c2_uncle_frankie", "c2_cousin_joey", "c2_cousin_angie",
 	"c3_donna_books", "c3_tony_risk", "c3_sitdown_dooho", "c3_gun_range", "c3_sunday_dinner", "c3_offer", "c3_night_walk", "c3_leave_goodbye",
-	"c4_planning", "c4_ray_tip", "c4_gino_gear", "c4_briefing_watch", "c4_heist_crash", "c4_dawn_ending"]
+	"c4_planning", "c4_ray_tip", "c4_gino_gear", "c4_briefing_watch", "c4_heist_crash", "c4_dawn_ending", "p2_vince_arrives", "p2_vince_funeral"]
 ## Scenes played by other hooks, not by the map check.
 const HOOKED := ["c4_briefing_watch"]
 
@@ -160,6 +160,8 @@ static func ready(id: String) -> bool:
 		"c3_sitdown_dooho": return ch >= 3 and _lesson(3, 1)
 		"c3_gun_range": return ch >= 3 and seen("c3_sitdown_dooho") # before the offer, the heist and every gun
 		"c3_sunday_dinner": return ch >= 3 and _lesson(3, 2) and seen("c3_gun_range")
+		"p2_vince_arrives": return ch >= 5 and Game.facts.get("vince_comes", false) and Game.people.vince.alive
+		"p2_vince_funeral": return Game.facts.get("vince_mourned", false)
 		"c3_offer": return f.has("choice_ready") or ch >= 4
 		"c3_night_walk": return ch >= 4
 		"c4_planning": return ch == 4 or (ch >= 5 and stayed)
@@ -178,6 +180,8 @@ static func next() -> String:
 		if seen(id) or id in HOOKED or id == "c1_dish_pit":
 			continue
 		if not ready(id):
+			if id.begins_with("p2_"):
+				continue # only when its moment comes
 			if id.begins_with("c4_") and Game.chapter() >= 5 and Game.facts.get("hideout", "") != "warehouse":
 				continue # you left before the big job: its scenes never happen
 			return ""
