@@ -56,7 +56,7 @@ const PLACE_DEFS := {
 	"diner": {"name": "Rosie's Diner", "block": Vector2i(3, 3), "lot": 2, "faction": "", "people": ["ray"], "interior": "diner", "floors": 1},
 	"karaoke": {"name": "Seoul Garden Karaoke", "block": Vector2i(2, 0), "lot": 3, "faction": "kim", "people": ["dooho"], "interior": "karaoke", "floors": 3},
 	"produce": {"name": "Hernandez Produce", "block": Vector2i(3, 4), "lot": 0, "faction": "hernandez", "people": ["gabriel"], "interior": "truck_yard", "floors": 1},
-	"grocery": {"name": "Ocampo Grocery", "block": Vector2i(0, 3), "lot": 3, "faction": "ocampo", "people": [], "interior": "back_lot", "floors": 2},
+	"grocery": {"name": "Ocampo Grocery", "block": Vector2i(0, 3), "lot": 3, "faction": "ocampo", "people": [], "interior": "ocampo_store", "floors": 2},
 	"starbar": {"name": "Lucky Star Bar", "block": Vector2i(3, 0), "lot": 2, "faction": "kim", "people": ["joon"], "floors": 2},
 	"taqueria": {"name": "El Farolito Taqueria", "block": Vector2i(4, 5), "lot": 1, "faction": "hernandez", "people": ["ernesto"], "floors": 1},
 	"barbershop": {"name": "Jackson's Barbershop", "block": Vector2i(5, 2), "lot": 0, "faction": "jackson", "people": ["walter"], "floors": 2},
