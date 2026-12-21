@@ -26,10 +26,21 @@ func _ready() -> void:
 		h._process(0.016)
 		await get_tree().process_frame
 	h.set_process(false)
+	# silent takedown: from the front it fails, from behind it works and makes no noise
+	var tg: Dictionary = h.guards[h.guards.size() - 1]
+	tg.alert = false
+	tg.face = Vector2.RIGHT
+	h.player.pos = tg.pos + Vector2(20, 0)
+	check(not h.takedown(), "no takedown from the front")
+	h.player.pos = tg.pos + Vector2(-20, 0)
+	var al: float = h.alarm
+	check(h.takedown() and tg.dead, "takedown from behind")
+	check(h.alarm == al, "takedown is silent")
 	# shoot the first guard twice from point blank
 	var g: Dictionary = h.guards[0]
 	h.player.pos = g.pos + Vector2(-40, 0)
 	h.shoot(g.pos)
+	h.bloom = 0.0
 	h.shoot(g.pos)
 	check(g.dead, "two hits drop a guard")
 	check(h.alarm > 0.0, "gunshots raise the alarm")
