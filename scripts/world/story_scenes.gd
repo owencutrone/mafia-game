@@ -116,6 +116,9 @@ static func play(parent: Node, id: String) -> bool:
 		return false
 	Game.facts.get_or_add("scenes_seen", {})["story_" + id] = true
 	Game.facts["story_day"] = Game.day
+	var h0 := start_hour(str(scenes()[id].get("time", ""))) # the game clock matches the scene's time of day
+	if h0 >= 0.0 and Game.hour() != h0 and (tod_of(str(scenes()[id].get("time", ""))) != "night" or not Game.is_dark()):
+		Game.facts.hour = h0
 	var res: Dictionary = await Cutscene.play(parent, shots(id), {"hero": "Rocco", "quirk": ""})
 	if id == "c3_gun_range":
 		await GunRange.run(parent) # the lanes, Sarge, Frankie's talk, the gun (scripts/world/gun_range.gd)
@@ -123,6 +126,9 @@ static func play(parent: Node, id: String) -> bool:
 		for p: String in scenes()[id].get("cast", []):
 			if Game.people.has(p):
 				Game._rel(p, 1)
+	Game.pass_time(float(res.get("hours", 0.0))) # time that passes inside a scene passes in the game
+	if id in SLEEPS:
+		Game.sleep() # went to bed: wake up next morning
 	Game.remember("Story: %s." % id)
 	Game.facts["story_" + id] = true
 	Game.changed.emit()
@@ -131,6 +137,40 @@ static func play(parent: Node, id: String) -> bool:
 
 static func _lesson(ch: int, i: int) -> bool:
 	return Game.facts.has("lesson_%d_%d" % [ch, i])
+
+
+## TRIGGERS: where the player must be standing (still, within NEAR tiles of that place's door) for a scene to fire,
+## on top of the story conditions in ready(). Every scene has one; see design/cutscene-triggers.md.
+const NEAR := 7
+const AT := {
+	"c1_pier9_handoff": "docks", "c1_meet_nicky": "lucia", "c1_vince_and_paulie": "pizzeria", "c1_dom_envelope": "church",
+	"c1_last_run": "docks", "c1_alley": "docks", "c2_napkin_map": "docks", "c2_ray_diner": "diner", "c2_rosa": "club",
+	"c2_pastel_bathhouse": "bathhouse", "c2_mateo_border": "produce", "c2_sal_fight": "lucia", "c2_vince_casserole": "docks",
+	"c2_nonna_night": "lucia", "c2_uncle_frankie": "lucia", "c2_cousin_joey": "lucia", "c2_cousin_angie": "lucia",
+	"c3_donna_books": "docks", "c3_tony_risk": "pizzeria", "c3_sitdown_dooho": "karaoke", "c3_gun_range": "lucia",
+	"c3_sunday_dinner": "lucia", "c3_offer": "lucia", "c3_night_walk": "home", "c3_leave_goodbye": "lucia",
+	"c4_planning": "docks", "c4_ray_tip": "diner", "c4_gino_gear": "pizzeria", "c4_vince_before_heist": "docks",
+	"c4_heist_crash": "docks", "c4_dawn_ending": "docks", "p2_vince_arrives": "home", "p2_vince_funeral": "lucia"}
+## Scenes that end with Rocco going to bed: the clock runs to the next morning when they finish.
+const SLEEPS := ["c1_last_run"]
+
+
+## The game clock hour a scene starts at, from its "time" line (-1 = leave the clock alone).
+static func start_hour(t: String) -> float:
+	match tod_of(t):
+		"night": return 22.0 if not t.to_lower().contains("late") else 23.5
+		"dusk": return 5.5 if t.to_lower().contains("dawn") else 18.5
+		"day": return 8.5 if t.to_lower().contains("morning") else (14.0 if t.to_lower().contains("afternoon") else 12.0)
+	return -1.0
+
+
+## Is the player standing where this scene is set? tile = player tile, c = City.
+static func here(id: String, tile: Vector2i, c) -> bool:
+	var pid: String = AT.get(id, "")
+	if pid == "" or not c.places.has(pid):
+		return true
+	var d: Vector2i = c.places[pid].door
+	return absi(tile.x - d.x) + absi(tile.y - d.y) <= NEAR
 
 
 ## Is this scene's moment reached?
@@ -175,7 +215,7 @@ static func ready(id: String) -> bool:
 
 
 ## The next scene due now, or "" (one per day after chapter 1, always in ORDER).
-static func next() -> String:
+static func next(tile := Vector2i(-1, -1), c = null) -> String:
 	if Game.gang != "romano" or Game.facts.get("card_shown", 0) < Game.chapter():
 		return ""
 	for id: String in ORDER:
@@ -191,5 +231,7 @@ static func next() -> String:
 			return ""
 		if not id.begins_with("c1_") and Game.facts.get("story_day", -1) == Game.day:
 			return ""
+		if c != null and not here(id, tile, c):
+			return "" # due, but waits until the player is at its place
 		return id
 	return ""

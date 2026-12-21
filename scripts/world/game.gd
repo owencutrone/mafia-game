@@ -636,9 +636,9 @@ func sleep() -> String:
 		remember("Nicky \"Two-Times\" Rossi was found dead by Pier 4.")
 		msg = "Morning paper: LOCAL MAN FOUND IN HARBOR. It's Nicky Rossi. Two-Times."
 		Audio.bad()
-		send_text("tony", "Kid, check the paper. Nicky's dead. Sal's about to call you. Pick up.", [
+		send_text("tony", "Kid, check the paper. Nicky's dead.", [
 			{"key": "ok", "label": "Understood.", "reply": "Good. Pier 9 after."},
-			{"key": "what", "label": "What happened?", "reply": "Harbor. That's all I got. Pick up the phone."}])
+			{"key": "what", "label": "What happened?", "reply": "Harbor. That's all I got."}])
 		send_call("sal", "Kid. It's Sal. You see the paper? It's Nicky. Get down to Pier 9. Now. And don't stop for cannoli.")
 		_set_job("See Sal", "Something has happened. Sal wants you at the Pier 9 Warehouse.", "docks", "sal")
 	if day % 7 == 0:

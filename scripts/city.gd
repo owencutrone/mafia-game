@@ -380,7 +380,7 @@ func _maybe_chapter_card() -> void:
 func _maybe_story() -> void:
 	if _card_busy or not can_interrupt() or Game.location != "" or not Game.facts.get("mourn", []).is_empty():
 		return
-	var id := StoryScenes.next()
+	var id := StoryScenes.next(view.tile_at(view.player_pos), city)
 	if id == "":
 		return
 	_card_busy = true
