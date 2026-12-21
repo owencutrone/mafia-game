@@ -18,6 +18,7 @@ var biz: BusinessPanel
 var _tip: Label
 var phone: Phone
 var _bark_t := 12.0
+var _radio_t := 15.0
 var territory: TerritoryOverlay
 var waypoints: WaypointLayer
 var _nb := {}
@@ -235,6 +236,13 @@ func _process(delta: float) -> void:
 	if _bark_t <= 0.0 and not _busy():
 		_bark_t = randf_range(18.0, 30.0)
 		_street_bark()
+	_radio_t -= delta
+	if _radio_t <= 0.0:
+		_radio_t = randf_range(25.0, 40.0)
+		if Game.vehicle != "" and not _busy():
+			var rl := Radio.line(Game, RandomNumberGenerator.new())
+			if rl != "":
+				Game.news.emit(rl)
 	_van_tick(delta)
 	_check_waypoint_reached()
 	_wasd_drive()
@@ -432,6 +440,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_menu.visible = false
 			biz.open()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R and Game.vehicle != "" and not _busy() and not dialogue.visible:
+		var rt := Radio.tune(Game)
+		if rt != "":
+			Game.news.emit(rt)
+			_radio_t = 3.0
 		return
 	if _busy():
 		return
