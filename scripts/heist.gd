@@ -48,6 +48,7 @@ var panel_pos := Vector2.ZERO
 var panel_t := 0.0
 var back_rect := Rect2() # the service exit: quiet way out
 var sneaking := false
+var coins := 4 # thrown with C to lure guards
 var drill_t := 0.0
 var fx := CombatFx.new()
 var actors: Node2D
@@ -461,6 +462,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_unhandled_input_stairs()
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_Q and result.is_empty():
 		takedown()
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_C and result.is_empty():
+		throw_coin(get_global_mouse_position())
 
 
 ## Silent takedown (Q): a guard who hasn't noticed you and has his back to you goes down with no shot and no noise.
@@ -483,6 +486,21 @@ func takedown() -> bool:
 		_flash("Silent takedown")
 		return true
 	return false
+
+
+## Coin throw (C): a clink at the mouse that pulls unaware guards near it over to look for a few seconds.
+## It makes no alarm. You carry 4. Returns true if thrown.
+func throw_coin(at: Vector2) -> bool:
+	if over or coins <= 0 or at.distance_to(player.pos) > 360.0:
+		return false
+	coins -= 1
+	tracers.append({"a": player.pos, "b": at, "t": 0.25, "col": Color(0.95, 0.85, 0.3)})
+	for g in guards:
+		if not g.dead and not g.alert and g.pos.distance_to(at) < 260.0:
+			g.lure = at
+			g.lure_t = 5.0
+	_flash("Clink. Coins left: %d" % coins)
+	return true
 
 
 func _near_downed() -> int:
@@ -793,6 +811,12 @@ func _guards(delta: float) -> void:
 			if to.length() > 12.0:
 				g.face = to.normalized()
 				_move(g, g.face * 110.0 * delta)
+		elif float(g.get("lure_t", 0.0)) > 0.0:
+			g.lure_t -= delta # a coin clinked: go and look, then wait a moment, then back to the patrol
+			var lp: Vector2 = g.lure
+			if g.pos.distance_to(lp) > 12.0:
+				g.face = (lp - g.pos).normalized()
+				_move(g, g.face * 70.0 * delta)
 		else:
 			g.sus = maxf(0.0, float(g.get("sus", 0.0)) - delta * 0.6)
 			var goal: Vector2 = g.b if g.to_b else g.a
