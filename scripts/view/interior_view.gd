@@ -97,7 +97,36 @@ func _draw() -> void:
 
 	if prod != null:
 		prod.draw_fx(self)
+		_draw_prod_status(Vector2(size.x - 1, 1) * TS)
 	InteriorStyle.lighting(self, room, _t, _night)
+
+## Room status badge (top-right): green tick = ready, clock = growing, red ! = nobody working or trouble.
+func _draw_prod_status(corner: Vector2) -> void:
+	var col := Color("5ac878")
+	var txt := "Cooking %d%%" % roundi(prod.growth * 100.0)
+	var icon := "clock"
+	if prod.burned or prod.raided or prod.breakin:
+		col = Color("d84a3a"); txt = "Trouble: check the desk"; icon = "bang"
+	elif prod.workers.is_empty():
+		col = Color("d84a3a"); txt = "No workers: hire in the Hiring tab"; icon = "bang"
+	elif prod.growth >= 0.95:
+		txt = "Batch ready"; icon = "tick"
+	var w := 40.0 + _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var r := Rect2(corner + Vector2(-w - 8, 6), Vector2(w, 24))
+	draw_rect(r, Color(0.05, 0.05, 0.06, 0.82))
+	draw_rect(r, col, false, 2.0)
+	var c := r.position + Vector2(13, 12)
+	draw_circle(c, 8, col)
+	match icon:
+		"tick":
+			draw_polyline(PackedVector2Array([c + Vector2(-4, 0), c + Vector2(-1, 3), c + Vector2(4, -3)]), Color.BLACK, 2.0)
+		"bang":
+			draw_rect(Rect2(c + Vector2(-1, -5), Vector2(2, 6)), Color.BLACK)
+			draw_rect(Rect2(c + Vector2(-1, 3), Vector2(2, 2)), Color.BLACK)
+		_:
+			draw_polyline(PackedVector2Array([c + Vector2(0, -5), c, c + Vector2(4, 2)]), Color.BLACK, 2.0)
+	draw_string(_font, r.position + Vector2(25, 17), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("f0e8d8"))
+
 
 func _draw_furniture(f: Array) -> void:
 	var r: Rect2i = f[0]

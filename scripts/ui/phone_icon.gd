@@ -46,6 +46,17 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([o + Vector2(50, 18) * u, o + Vector2(90, 50) * u, o + Vector2(10, 50) * u]), ink)
 			draw_rect(Rect2(o + Vector2(20, 50) * u, Vector2(60, 34) * u), ink)
 			draw_rect(Rect2(o + Vector2(43, 62) * u, Vector2(14, 22) * u), Retro.CREAM)
+		"services": # a bell on a desk: ring for help
+			draw_colored_polygon(_arc(o + Vector2(50, 62) * u, 28 * u, PI, TAU), ink)
+			draw_rect(Rect2(o + Vector2(18, 62) * u, Vector2(64, 8) * u), ink)
+			draw_circle(o + Vector2(50, 28) * u, 5 * u, ink)
+			draw_rect(Rect2(o + Vector2(30, 76) * u, Vector2(40, 7) * u), ink)
+		"heists": # a money bag
+			draw_circle(o + Vector2(50, 62) * u, 28 * u, ink)
+			draw_colored_polygon(PackedVector2Array([o + Vector2(38, 24) * u, o + Vector2(62, 24) * u, o + Vector2(56, 40) * u, o + Vector2(44, 40) * u]), ink)
+			draw_rect(Rect2(o + Vector2(40, 38) * u, Vector2(20, 5) * u), Retro.CREAM)
+			draw_rect(Rect2(o + Vector2(47, 50) * u, Vector2(6, 24) * u), Retro.CREAM)
+			draw_rect(Rect2(o + Vector2(40, 56) * u, Vector2(20, 5) * u), Retro.CREAM)
 
 
 func _round(o: Vector2, x: float, y: float, w: float, h: float, r: float, col: Color, u: float) -> void:
