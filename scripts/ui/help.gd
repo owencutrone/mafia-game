@@ -21,6 +21,7 @@ const CONTROLS := [
 	["Mouse + click / Space", "Aim and shoot. Firing fast spreads your aim"],
 	["Red line from a guard", "He is about to fire: move or take cover"],
 	["E", "Take stairs; hold at the safe, the alarm panel or a downed friend"],
+	["Q", "Silent takedown: sneak up behind a guard who hasn't spotted you"],
 	["F", "Drag a downed friend to the car or back door"],
 	["Anywhere", ""],
 	["Esc", "Pause menu: save, load, settings, People & Gangs"],

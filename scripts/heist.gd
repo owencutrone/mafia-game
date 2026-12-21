@@ -459,6 +459,30 @@ func _unhandled_input(ev: InputEvent) -> void:
 		toggle_drag()
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_E:
 		_unhandled_input_stairs()
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_Q and result.is_empty():
+		takedown()
+
+
+## Silent takedown (Q): a guard who hasn't noticed you and has his back to you goes down with no shot and no noise.
+## Returns true on success. Crouching (Shift) isn't needed, but walking up from the front won't work.
+func takedown() -> bool:
+	if over or dragging >= 0:
+		return false
+	for g in guards:
+		if g.dead or g.alert or g.pos.distance_to(player.pos) > 34.0:
+			continue
+		var to_player: Vector2 = (player.pos - g.pos).normalized()
+		if g.face.dot(to_player) > -0.1:
+			continue # he is facing you
+		g.dead = true
+		g.hp = 0
+		g.hit_t = 0.0
+		player.face = -to_player
+		Audio.body_fall()
+		fx.add_blood(g.pos, to_player * -1.0, 1)
+		_flash("Silent takedown")
+		return true
+	return false
 
 
 func _near_downed() -> int:
