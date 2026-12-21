@@ -297,7 +297,7 @@ func _set_stats() -> void:
 		_rank_lbl.text = "%s  ·  %d / %d for %s" % [Game.rank(), Game.respect, nr[0], nr[1]]
 		_rank_bar.max_value = nr[0]
 		_rank_bar.value = clampi(Game.respect, 0, nr[0])
-	_extra_lbl.text = "Ch %d%s" % [Game.chapter(), carry]
+	_extra_lbl.text = ("%s%s" % ["Part 2" if Game.chapter() >= 5 else "Ch %d" % Game.chapter(), carry])
 
 
 ## Counted envelope: lines appear one by one with a tick, the cut in red, the total last.
