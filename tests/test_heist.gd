@@ -36,6 +36,15 @@ func _ready() -> void:
 	var al: float = h.alarm
 	check(h.takedown() and tg.dead, "takedown from behind")
 	check(h.alarm == al, "takedown is silent")
+	# coin lure: an unaware guard walks toward the clink, no alarm
+	var lg: Dictionary = h.guards[0]
+	lg.alert = false
+	h.player.pos = lg.pos + Vector2(-100, 0)
+	var spot: Vector2 = lg.pos + Vector2(-60, 0)
+	var al2: float = h.alarm
+	check(h.throw_coin(spot) and lg.lure_t > 0.0, "coin lures a guard")
+	check(h.alarm == al2 and h.coins == 3, "coin is silent and counted")
+	lg.lure_t = 0.0
 	# shoot the first guard twice from point blank
 	var g: Dictionary = h.guards[0]
 	h.player.pos = g.pos + Vector2(-40, 0)
