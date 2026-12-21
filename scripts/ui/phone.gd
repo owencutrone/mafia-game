@@ -137,6 +137,7 @@ func _stop_ring() -> void:
 	_call.rotation = 0.0
 	if _ring_tw:
 		_ring_tw.kill()
+	_next_text.call_deferred()
 
 
 func accept_call() -> void:
@@ -155,8 +156,8 @@ func decline_call() -> void:
 
 # ---------- texts ----------
 func _next_text() -> void:
-	if texting or Game.pending_texts.is_empty():
-		return
+	if texting or ringing or Game.pending_texts.is_empty():
+		return # a text never pops up over a ringing call; it waits for the call to end
 	var m: Dictionary = Game.pending_texts.pop_front()
 	texting = true
 	_text_gen += 1
