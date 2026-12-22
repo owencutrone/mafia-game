@@ -27,5 +27,9 @@ func _ready() -> void:
 	Game.money = 100000
 	check(Shops.buy(Game, "armory", "lmg").contains("Bought"), "capo buys an LMG")
 	check(Arms.price("rpg", "black") <= 125000 and Arms.price("pistol") == 1200, "prices on the modern scale")
+	Game.money = 100000
+	check(Shops.buy(Game, "blackmarket", "scope").contains("Bought") and "scope" in Game.facts.shop.owned, "buy a scope")
+	check(Inventory.best_gun(Game) == "lmg", "best carried gun is what a fight uses")
+	check(Inventory.best_gun(Game) != "", "best_gun never empty")
 	print("ARMS SHOP TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)

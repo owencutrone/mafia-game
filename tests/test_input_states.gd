@@ -55,5 +55,31 @@ func _ready() -> void:
 	check(pause._desk != null and pause._desk.visible, "Tab opens desk")
 	await key(KEY_TAB)
 	check(not pause._desk.visible and not get_tree().paused, "Tab closes desk")
+	# inventory (pauses the game): P and Tab must not open phone/desk behind it, I/Esc closes it
+	await key(KEY_I)
+	check(get_tree().paused and city.get_children().any(func(n): return n is InventoryPanel), "I opens inventory")
+	await key(KEY_P)
+	check(not pause._phone.visible, "P ignored while inventory open")
+	await key(KEY_TAB)
+	check(not pause._desk.visible, "Tab ignored while inventory open")
+	await key(KEY_ESCAPE)
+	await get_tree().process_frame
+	check(not get_tree().paused and not pause.visible, "Esc closes inventory only, game unpaused")
+	# phone open: Tab must not stack the desk on it
+	await key(KEY_P)
+	await key(KEY_TAB)
+	check(not pause._desk.visible, "Tab ignored while phone open")
+	await key(KEY_P)
+	check(not pause._phone.visible and not get_tree().paused, "P closes phone")
+	# key mashing: after any storm, closing everything must leave the game unpaused
+	var storm := [KEY_ESCAPE, KEY_H, KEY_P, KEY_TAB, KEY_I, KEY_ESCAPE, KEY_ESCAPE, KEY_H, KEY_I, KEY_P, KEY_TAB, KEY_TAB, KEY_ESCAPE, KEY_P, KEY_H, KEY_ESCAPE, KEY_I, KEY_I]
+	for round in 3:
+		for k in storm:
+			await key(k)
+		for i in 5: # unwind: Esc closes whatever is on top
+			if get_tree().paused:
+				await key(KEY_ESCAPE)
+		check(not get_tree().paused, "storm round %d leaves the game unpaused" % round)
+		check(not Help.panel.visible and not pause.visible and not pause._phone.visible and not pause._desk.visible, "storm round %d leaves no panel open" % round)
 	print("PASS: input states" if ok else "FAILED")
 	get_tree().quit(0 if ok else 1)

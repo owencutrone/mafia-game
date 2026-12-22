@@ -92,6 +92,17 @@ static func guns_in(game: Node, loc: String) -> int:
 	return n
 
 
+## The best gun on you, as an Arms id (the one a street fight or raid puts in your hand). "pistol" when you carry none.
+static func best_gun(game: Node) -> String:
+	var best := "pistol"
+	var edge := -1.0
+	for id in items_in(game, "carry"):
+		if ITEMS[id].kind == "gun" and float(ITEMS[id].edge) > edge:
+			edge = float(ITEMS[id].edge)
+			best = id
+	return str(Arms.ALIAS.get(best, best))
+
+
 ## Hand the player an item: pockets first, then the hideout stash. Returns where it went ("" = nowhere).
 static func add(game: Node, id: String, n: int = 1) -> String:
 	for loc in ["carry", "stash"]:
