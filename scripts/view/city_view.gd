@@ -113,12 +113,27 @@ func _process(delta: float) -> void:
 		elif car.at < car.lo:
 			car.at = car.lo
 			car.dir = 1.0
-	queue_redraw()
+	# Slow machines: when rebuilding the whole city drawing costs more than ~10ms, redraw at 30Hz instead of every
+	# frame (the camera still moves smoothly because it is a transform; only cars and people step at 30Hz).
+	_redraw_t += delta
+	if _draw_ms < 10.0 or _redraw_t >= 1.0 / 30.0:
+		_redraw_t = 0.0
+		queue_redraw()
+
+
+var _draw_ms := 0.0 # script cost of the last _draw, smoothed
+var _redraw_t := 0.0
 
 
 func _draw() -> void:
 	if city == null:
 		return
+	var t_start := Time.get_ticks_usec()
+	_draw_all()
+	_draw_ms = lerpf(_draw_ms, (Time.get_ticks_usec() - t_start) / 1000.0, 0.2)
+
+
+func _draw_all() -> void:
 	_lights.clear()
 	_beams.clear()
 	var vr: Rect2 = get_canvas_transform().affine_inverse() * get_viewport_rect()

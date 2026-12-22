@@ -288,7 +288,7 @@ func _process(delta: float) -> void:
 	_check_waypoint_reached()
 	_wasd_drive()
 	cam.set("follow_pos", view.player_pos)
-	if path.is_empty():
+	if path.is_empty() or _busy(): # never autopilot through a dialogue, menu, call or scene
 		_throttle = 0.4
 		return
 	var target: Vector2 = view.tile_center(path[0])
