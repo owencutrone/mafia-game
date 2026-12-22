@@ -907,6 +907,9 @@ func talk(id: String, choice := "") -> Dictionary:
 		var news_line := Chatter.react(id, self)
 		if news_line != "" and not news_line in r.text:
 			r.text += "\n\n" + news_line
+		var gossip_line := Gossip.line(id, self)   # rumors that reached them (scripts/world/gossip.gd)
+		if gossip_line != "":
+			r.text += "\n\n" + gossip_line
 	if choice == "" and id == "lucia" and not first and randf() < 0.5:
 		var photo := FamilyTouches.photo_line(self)
 		if photo != "":
