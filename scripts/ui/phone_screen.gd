@@ -551,9 +551,6 @@ func _services(v: VBoxContainer) -> void:
 	if _svc == "van":
 		_van(v)
 		return
-	if _svc == "election":
-		_election(v)
-		return
 	for d in Services.options(Game, _svc):
 		_opt_row(v, d, func():
 			_msg = Services.use(Game, _svc, d.id, _rng)
@@ -578,28 +575,6 @@ func _evidence(v: VBoxContainer) -> void:
 				_msg = Evidence.remove(Game, idx, cl, _rng)
 				_draw())
 			v.add_child(b)
-
-
-func _election(v: VBoxContainer) -> void:
-	var m := Mayor.st(Game)
-	v.add_child(Retro.label("Mayor: %s  ·  police strictness %d%%  ·  next vote day %d%s" % [m.name, roundi(Mayor.strict(Game) * 100.0), int(m.next_vote),
-		"  ·  the precinct holds a grudge" if bool(m.grudge) else ""], 13, Retro.DIM))
-	if not Mayor.campaigning(Game):
-		v.add_child(Retro.label("The campaign opens a week before the vote.", 13, Retro.DIM))
-		return
-	for cid in Mayor.CANDIDATES:
-		var c: Dictionary = Mayor.CANDIDATES[cid]
-		v.add_child(Retro.label("%s: %s (backed: $%d)" % [c.name, c.tag, int(m.pot.get(cid, 0))], 13, Retro.TEXT))
-		var row := HFlowContainer.new()
-		v.add_child(row)
-		for a in Mayor.BACK_AMOUNTS:
-			var amt: int = a
-			var id: String = cid
-			var b := Retro.button("Back $%d" % amt, 150)
-			b.pressed.connect(func():
-				_msg = Mayor.back(Game, id, amt)
-				_draw())
-			row.add_child(b)
 
 
 func _van(v: VBoxContainer) -> void:
