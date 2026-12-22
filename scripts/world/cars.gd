@@ -20,6 +20,10 @@ const REPAIR_PER_POINT := 6   # dollars per damage point at Sal's
 const JACK_HEAT := 6.0
 ## Handling: how fast a car reaches top speed (higher = snappier). Vans and limos wallow.
 const ACCEL := {"van": 0.9, "limo": 0.8, "muscle": 1.8, "sedan": 1.2, "clunker": 0.7, "boat": 0.8}
+## Personality: how long a car takes to stop (1 = normal, higher = floaty boat) and how easily it chirps its tires.
+## Limo = the Boat, sedan = DeLuca Sedan, muscle = Lowrider, van = Stingrays Van, hatch = Hatchback.
+const BRAKE := {"limo": 1.8, "boat": 1.8, "van": 1.5, "sedan": 1.2, "clunker": 1.3, "muscle": 0.7, "hatch": 0.8, "scooter": 0.6, "bike": 0.6}
+const SKIDDY := {"muscle": 1.6, "hatch": 1.1, "bike": 1.3, "scooter": 0.5, "limo": 0.4, "boat": 0.4, "van": 0.6}
 const LENT := ["pizza_car", "delivery_van", "produce_truck"]
 const DELIVERY_FEE := 400 # buying from the phone: the car is driven to your door
 const TUNE_PRICE := 3000 # the mechanic: +15% speed, once per car
@@ -122,6 +126,16 @@ static func install(game: Node, mod: String) -> String:
 		game.facts.mods[id] = []
 	game.facts.mods[id].append(mod)
 	return "Sal bolts on the %s. Sal charges for the bolts too." % MODS[mod].name.to_lower()
+
+
+## Stopping distance factor (see BRAKE).
+static func brake(id: String) -> float:
+	return float(BRAKE.get(id, 1.0))
+
+
+## How much the car skids and smokes on hard stops and sharp corners, 0..2.
+static func skiddy(id: String) -> float:
+	return float(SKIDDY.get(id, 1.0))
 
 
 static func accel(id: String, game: Node = null) -> float:

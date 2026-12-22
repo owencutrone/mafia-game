@@ -602,7 +602,37 @@ func _draw_parked() -> void:
 	draw_rect(Rect2(c + Vector2(-6, -6), Vector2(12, 12)), Color("3a3a42"))
 
 
+## Tire marks and smoke puffs left behind by hard stops and sharp corners. Each: {p, a, t, smoke}.
+var _skids: Array = []
+const MAX_SKIDS := 80
+
+
+func add_skid(at: Vector2, dir: Vector2, strength: float, smoke: bool) -> void:
+	if strength <= 0.0:
+		return
+	var n: int = 2 + int(strength * 3.0)
+	for i in n:
+		_skids.append({"p": at - dir * float(i) * 5.0, "a": dir.angle(), "t": 0.0, "smoke": smoke and i < 2, "life": 6.0 + strength * 3.0})
+	while _skids.size() > MAX_SKIDS:
+		_skids.pop_front()
+
+
+func _draw_skids(delta: float) -> void:
+	for s in _skids:
+		s.t += delta
+	_skids = _skids.filter(func(s: Dictionary) -> bool: return s.t < s.life)
+	for s in _skids:
+		var fade: float = 1.0 - s.t / s.life
+		draw_set_transform(s.p, s.a)
+		draw_rect(Rect2(Vector2(-4, -7), Vector2(8, 2)), Color(0.05, 0.05, 0.06, 0.45 * fade))
+		draw_rect(Rect2(Vector2(-4, 5), Vector2(8, 2)), Color(0.05, 0.05, 0.06, 0.45 * fade))
+		draw_set_transform(Vector2.ZERO)
+		if s.smoke and s.t < 1.2:
+			draw_circle(s.p + Vector2(0, -s.t * 14.0), 6.0 + s.t * 10.0, Color(0.85, 0.85, 0.85, 0.35 * (1.0 - s.t / 1.2)))
+
+
 func _draw_player() -> void:
+	_draw_skids(get_process_delta_time())
 	_draw_parked()
 	if Game.vehicle != "": # the borrowed starter vehicle: Nonna's pizza car, Han's van, the yard's truck
 		draw_arc(player_pos, 20, 0, TAU, 24, Pal.RED, 3)
