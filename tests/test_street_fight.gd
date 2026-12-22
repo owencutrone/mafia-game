@@ -24,6 +24,17 @@ func _ready() -> void:
 	check(EnemyAI.wants_backup(2, 4, false) and not EnemyAI.wants_backup(2, 4, true), "backup once")
 	check(f.foes[0].kind == 'thug' and f.foes[2].kind == 'gang_soldier', 'enemy mix comes from Arms')
 	check(f.foes[2].armor == 'vest', 'soldier wears a vest')
+	var rf := StreetFight.new()
+	rf.raid = true
+	rf.rng.seed = 5
+	Game.facts["biz"] = {"heat": 90.0}
+	var rk := {}
+	for i in 30:
+		rk[rf._kind_for(i)] = true
+	check(rk.has("swat") and rk.has("swat_heavy"), "high-heat raid brings SWAT: %s" % str(rk.keys()))
+	Game.facts["biz"] = {"heat": 5.0}
+	check(rf._kind_for(0) == "beat_cop", "low heat: beat cops")
+	Game.facts.erase("biz")
 	# kill two of four: backup is called
 	f.foes[0].dead = true
 	f.foes[1].dead = true
