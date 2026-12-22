@@ -14,6 +14,26 @@ static func has(pid: String) -> bool:
 	return pid in ["casino", "church", "police", "cityhall", "dragon", "barbershop", "dealer", "pizzeria", "funeral", "club", "bathhouse", "arms", "tattoo", "pub", "starbar", "karaoke", "diner", "docks", "taqueria"]
 
 
+## Every enterable place gets this: cream cornice, striped awning, a lit door with a stoop and a roof
+## sign plate, so it reads as a "cool" building next to the plain filler blocks.
+static func base(ci: CanvasItem, r: Rect2, h: float, c: Color, t: float) -> void:
+	ci.draw_rect(r.grow(-1), CREAM, false, 2.0)
+	ci.draw_rect(Rect2(r.position + Vector2(3, 3), Vector2(r.size.x - 6, 2)), CREAM.darkened(0.1))
+	var cx := r.get_center().x
+	var fy := r.end.y
+	var ac := c.lightened(0.1).darkened(0.25)
+	var x := r.position.x + 6
+	var k := 0
+	while x < r.end.x - 10:
+		ci.draw_rect(Rect2(x, fy + 1, 7, 5), ac if k % 2 == 0 else CREAM)
+		x += 7
+		k += 1
+	if h > 12:
+		ci.draw_rect(Rect2(cx - 4, fy + 7, 8, h - 7), Color("3a2418")) # door
+		ci.draw_rect(Rect2(cx - 3, fy + 8, 6, 3), Color("f4c76a")) # lit door window
+		ci.draw_rect(Rect2(cx - 7, fy + h - 2, 14, 2), CREAM.darkened(0.2)) # stoop
+
+
 static func draw(ci: CanvasItem, pid: String, r: Rect2, h: float, t: float, night: float) -> void:
 	match pid:
 		"casino": _casino(ci, r, h, t, night)

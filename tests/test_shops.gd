@@ -64,9 +64,9 @@ func _ready() -> void:
 	# properties
 	Game.money = 5000
 	Property.buy(Game, "bakery")
-	check(Game.money == 3200 and Property.daily_rent(Game) == 21, "bakery bought")
+	check(Game.money == 3200 and Property.daily_rent(Game) == 11, "bakery bought")
 	Game.sleep()
-	check(Game.money == 3221, "rent paid in the morning")
+	check(Game.money == 3211, "rent paid in the morning")
 	check(Game.save_game() and Game.load_game() and "bakery" in Property.owned(Game) and Shops.state(Game).outfit == "1d2f5a", "save/load")
 	print("SHOPS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)

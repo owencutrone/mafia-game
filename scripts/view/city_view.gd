@@ -5,6 +5,10 @@ extends Node2D
 
 const TS := 48.0 # pixels per tile
 const NEON_PLACES := ["karaoke", "starbar", "club", "diner", "taqueria", "pizzeria", "grocery", "barbershop", "casino"]
+## District mood: a faint colour wash per district so each part of town reads differently at a glance.
+const MOOD := {"D": Color(0.55, 0.7, 1.0, 0.07), "U": Color(1.0, 0.85, 0.5, 0.08), "R": Color(0.45, 0.55, 0.3, 0.13),
+	"E": Color(0.5, 0.55, 0.65, 0.1), "O": Color(0.9, 0.6, 0.35, 0.08), "C": Color(1.0, 0.3, 0.25, 0.07),
+	"B": Color(0.85, 0.75, 0.4, 0.09), "X": Color(1.0, 0.6, 0.2, 0.07), "S": Color(0.7, 1.0, 0.6, 0.05)}
 const OUT_ROAD := 20 # tiles the streets keep running past the map edge
 const OUT_PAD := 2600.0 # how far the countryside and sea are drawn around the map
 
@@ -83,7 +87,7 @@ func _process(delta: float) -> void:
 	if _glow.get_parent() == null:
 		add_child(_glow)
 		add_child(_grade)
-	_grade.update(Game.hour(), night, Weather.rain(Game.day, Game.hour()))
+	_grade.update(Game.hour(), night, Weather.rain(Game.day, Game.hour()), delta)
 	_life.update(delta)
 	var dy: int = Game.day
 	var hr := Game.hour()
@@ -156,6 +160,13 @@ func _draw() -> void:
 	_draw_rival_vans()
 	if show_player:
 		_draw_player()
+	for by in City.BH:
+		for bx in City.BW:
+			var mk: String = city.district_key(Vector2i(bx, by))
+			if MOOD.has(mk):
+				var mr := Rect2(Vector2(bx, by) * City.BLOCK * TS, Vector2.ONE * City.BLOCK * TS)
+				if mr.intersects(_vr):
+					draw_rect(mr, MOOD[mk])
 	_draw_night()
 	if night > 0.2:
 		for b in city.buildings:
@@ -327,6 +338,8 @@ func _draw_building(b: Dictionary) -> void:
 		_draw_stadium(_brect(b))
 		return
 	_draw_building_body(b)
+	if pid != "" and city.places[pid].station == "" and city.places[pid].faction != "dixon":
+		Landmarks.base(self, _brect(b), _height(b), Pal.BUILDINGS[int(b.tint * 97) % Pal.BUILDINGS.size()], _t)
 	if pid != "" and Landmarks.has(pid):
 		Landmarks.draw(self, pid, _brect(b), _height(b), _t, night)
 	if pid != "" and city.places[pid].station != "":
