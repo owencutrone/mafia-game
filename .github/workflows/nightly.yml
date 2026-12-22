@@ -15,4 +15,4 @@ jobs:
         run: BOT_DAYS=60 TEST_TIMEOUT=5000 GODOT=godot tools/run_tests.sh "bot_mechanics"
       - name: Campaign bot (advisory)
         continue-on-error: true
-        run: TEST_TIMEOUT=3000 GODOT=godot tools/run_tests.sh "bot_campaign"
+        run: TEST_TIMEOUT=3000 GODOT=godot tools/run_tests.sh "bot_perro"

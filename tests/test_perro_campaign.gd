@@ -3,7 +3,7 @@ extends Node
 ## order the runner hands them out, for every kind of player (Force, Finesse, Heart, random), losing every fight/chase/stealth
 ## once first (the retry card), saving and reloading between steps, until the story ends. Then each of the four endings is picked
 ## in a Heart run and hands over to Part 2. Fails on: a stuck step, a mission that never ends, an objective that points nowhere,
-## a step that changes after a reload, a missing ending. The real-screen version is tests/test_bot_campaign.gd.
+## a step that changes after a reload, a missing ending. The real-screen version is tests/test_bot_perro.gd (BOT_ENDING=A to D).
 ## Run: tools/run_tests.sh perro_campaign
 const LETTER := {"A": "the_terrace_saint", "B": "the_king_of_the_perro", "C": "the_ghost", "D": "the_bookkeeper"}
 var ok := true
