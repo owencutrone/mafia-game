@@ -45,6 +45,16 @@ func _ready() -> void:
 	check(h.throw_coin(spot) and lg.lure_t > 0.0, "coin lures a guard")
 	check(h.alarm == al2 and h.coins == 3, "coin is silent and counted")
 	lg.lure_t = 0.0
+	# flashbang: blinds a guard in range, takedown works from the front on him
+	var fg: Dictionary = h.guards[1]
+	fg.alert = false
+	fg.face = Vector2.RIGHT
+	h.player.pos = fg.pos + Vector2(60, 0)
+	check(h.throw_flashbang(fg.pos) and fg.stun_t > 0.0 and h.flashbangs == 1, "flashbang stuns")
+	h.player.pos = fg.pos + Vector2(20, 0)
+	check(h.takedown() and fg.dead, "stunned guard taken from the front")
+	check(h.hitstop > 0.0 and h.focus <= 1.0, "kill hitstop")
+	h.hitstop = 0.0
 	# shoot the first guard twice from point blank
 	var g: Dictionary = h.guards[0]
 	h.player.pos = g.pos + Vector2(-40, 0)
