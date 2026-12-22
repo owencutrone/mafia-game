@@ -14,6 +14,13 @@ const H := 26
 const BLEED := 30.0
 const GUARD_HP := 2
 const SAVE_KEY := "heist_result"
+## Santo Perro story job. Live when Missions.cfg() is not empty (or a test sets `story` before adding the node). cfg keys, all optional:
+##   room "id" (an Interiors.ROOMS room with a heist; default: the gang's), floors 1..3, title "text",
+##   goal "crack" (crack the safe, then get out; default) | "reach_vault" (win on stepping into the vault) | "reach" (just get out) | "escort" (get out with the escort alive),
+##   loadout {armed: false = no gun, ammo: spare mags, coins, flash, smoke, hp}, noise_scale (0.5 = quiet shots),
+##   escort {name, id, hp}, guards (max per floor), tier (-1..+1 shift), alert (true: they start alerted), crew [ids], crack_secs, why_fail "text".
+## Result goes back through Missions.finish_action(ok, {why, flags: {alarm, escort_ok}}) then Missions.leave.
+const PERRO := true
 const CRACK_BASE := 50.0 # seconds of holding E on the safe (the vault is slow on purpose)
 const PANEL_BASE := 6.0 # seconds to cut the alarm panel (the stealth option)
 const NOWHERE := Vector2(-9999, -9999)
@@ -104,6 +111,9 @@ var job := false # a Part 2 optional heist (scripts/world/heist_job.gd)
 var CRACK := CRACK_BASE
 var PANEL_TIME := PANEL_BASE
 var noise_scale := 1.0
+var story := {} # the mission cfg, {} for the old modes
+var armed := true
+var escort_i := -1 # index in crew of the person you are bringing out
 var rng := RandomNumberGenerator.new()
 
 
@@ -112,12 +122,29 @@ func _ready() -> void:
 	var h: Dictionary = Game._chap("heist") if Game.has_method("_chap") else {}
 	title = h.get("title", "The Heist")
 	job = HeistJob.active(Game)
-	if job:
+	if story.is_empty():
+		story = FightCfg.read()
+		if FightCfg.auto_win(get_tree(), not story.is_empty(), story):
+			set_process(false)
+			set_process_unhandled_input(false)
+			return
+	if not story.is_empty():
+		job = false
+		title = str(story.get("title", "The Job"))
+		noise_scale = float(story.get("noise_scale", 1.0))
+		CRACK = float(story.get("crack_secs", CRACK_BASE))
+		var lo: Dictionary = story.get("loadout", {})
+		armed = bool(lo.get("armed", true))
+		coins = int(lo.get("coins", coins))
+		flashbangs = int(lo.get("flash", flashbangs))
+		smokes_left = int(lo.get("smoke", smokes_left))
+		spare = int(lo.get("ammo", spare))
+	elif job:
 		title = HeistJob.TARGETS[HeistJob.plan(Game).target].name
 		CRACK = CRACK_BASE * HeistJob.crack_scale(Game)
 		PANEL_TIME = HeistJob.panel_time(Game)
 		noise_scale = HeistJob.noise_scale(Game)
-	var rid: String = ROOM_FOR.get(Game.gang, "")
+	var rid: String = str(story.get("room", ROOM_FOR.get(Game.gang, "")))
 	if Interiors.ROOMS.has(rid) and Interiors.ROOMS[rid].has("heist"):
 		_from_room(Interiors.ROOMS[rid])
 	else:
@@ -125,11 +152,14 @@ func _ready() -> void:
 	if job and not floors.is_empty():
 		HeistJob.tune_guards(Game, floors, TIER_HP)
 		guards = floors[0].guards
+	if not story.is_empty():
+		_story_setup()
 	for id in _crew_ids():
 		var cp: Vector2 = player.pos + Vector2(-30, 30 * crew.size() + 30)
 		if not room.is_empty() and crew.size() < room.heist.crew.size():
 			cp = _tc(room.heist.crew[crew.size()])
 		crew.append({"id": id, "name": Game.person_name(id).get_slice(" ", 0), "pos": cp, "hp": 3, "down": false, "bleed": BLEED, "cd": 1.0, "state": "fine", "look": _look(id), "floor": 0, "cover": Vector2.ZERO, "has_cover": false, "ct": 0.0, "peek": 0.0, "peek_vec": Vector2.ZERO, "fired": false, "said": false, "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.UP})
+	_add_escort()
 	actors = Node2D.new()
 	add_child(actors)
 	actors.draw.connect(_draw_actors)
@@ -155,7 +185,7 @@ func _ready() -> void:
 	layer.add_child(banner)
 	_flash("%s\nWASD move, mouse aim, click to shoot" % title)
 	Audio.heist_start()
-	if DisplayServer.get_name() != "headless" and not job:
+	if story.is_empty() and DisplayServer.get_name() != "headless" and not job:
 		planning = true
 		var pp := Retro.panel() # the plan board: a real panel, centred
 		pp.set_anchors_preset(Control.PRESET_CENTER)
@@ -191,8 +221,9 @@ func _from_room(r: Dictionary) -> void:
 	TS = 48.0
 	room = r.duplicate()
 	player = {"pos": _tc(r.heist.player[0]), "hp": Shops.heist_hp(Game), "down": false, "bleed": BLEED, "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.UP}
-	for i in 3:
-		floors.append(_build_floor(r, i))
+	var nfl := clampi(int(story.get("floors", 3)), 1, 3)
+	for i in nfl:
+		floors.append(_build_floor(r, i, nfl))
 	view = load("res://scripts/view/interior_view.gd").new()
 	view.player_pos = Vector2(-9999, -9999) # we draw the fighters ourselves
 	add_child(view)
@@ -224,7 +255,9 @@ func _filler(i: int, sz: Vector2i) -> Array:
 
 
 ## One storey: its walls, cover, guards (tougher higher up) and the pieces that live there.
-func _build_floor(base: Dictionary, i: int) -> Dictionary:
+func _build_floor(base: Dictionary, idx: int, count := 3) -> Dictionary:
+	var i := 2 if idx == count - 1 else (0 if idx == 0 else 1) # layout kind: lobby, offices, vault floor. A one-floor job is a vault floor with a way out
+	var solo := count == 1
 	var rm: Dictionary = base.duplicate(true)
 	rm.people = {}
 	rm.extras = []
@@ -233,7 +266,7 @@ func _build_floor(base: Dictionary, i: int) -> Dictionary:
 	if i < 2:
 		rm.furniture = _filler(i, sz)
 	var w: Array[Rect2] = [Rect2(0, 0, sz.x * TS, TS), Rect2(0, 0, TS, sz.y * TS), Rect2((sz.x - 1) * TS, 0, TS, sz.y * TS)]
-	if i == 0:
+	if i == 0 or solo:
 		w.append(Rect2(0, (sz.y - 1) * TS, ex.x * TS, TS))
 		w.append(Rect2((ex.x + 1) * TS, (sz.y - 1) * TS, (sz.x - ex.x - 1) * TS, TS))
 	else:
@@ -256,7 +289,13 @@ func _build_floor(base: Dictionary, i: int) -> Dictionary:
 		d.up = _stair_rect(u2)
 		d.panel = _free_near(_tc(Vector2i(2, sz.y - 3)))
 	else:
-		d.down = _stair_rect(u2)
+		if solo:
+			d.exit = Rect2(Vector2(ex) * TS + Vector2(-TS, -TS * 0.3), Vector2(TS * 3, TS * 1.3))
+			d.back = Rect2(_free_near(_tc(Vector2i(1, sz.y / 2))) - Vector2(TS, TS * 1.2), Vector2(TS * 2, TS * 2.4))
+		elif count == 2:
+			d.down = _stair_rect(u1) # two storeys: the stairs meet where the lobby's stairs go up
+		else:
+			d.down = _stair_rect(u2)
 		d.safe = _tc(base.heist.loot)
 		d.vault = Rect2(d.safe - Vector2(TS * 3, TS * 2), Vector2(TS * 6, TS * 4.5))
 	var spots: Array = []
@@ -362,6 +401,49 @@ func _default_level() -> void:
 		guards.append(_guard(Vector2(g[0][0], g[0][1]) * TS, Vector2(g[1][0], g[1][1]) * TS))
 
 
+## Story job: thin or toughen the guards, start alert, set the player's hp, add the escort (after the crew is built).
+func _story_setup() -> void:
+	var lo: Dictionary = story.get("loadout", {})
+	if lo.has("hp"):
+		player.hp = int(lo.hp)
+	var shift: int = int(story.get("tier", 0))
+	for d in floors:
+		var gs: Array = d.guards
+		if story.has("guards"):
+			while gs.size() > maxi(int(story.guards), 0):
+				gs.pop_back()
+		for g in gs:
+			g.tier = clampi(int(g.tier) + shift, 0, 2)
+			g.hp = float(TIER_HP[g.tier]) if g.kind in ENEMY_FOR_TIER else g.hp
+			if story.get("alert", false):
+				g.alert = true
+	if story.get("alert", false):
+		for g in guards:
+			g.alert = true
+	if str(story.get("goal", "crack")) in ["reach", "escort"]:
+		step = 2
+	var left := FightCfg.MAX_ARMED # never more than 16 armed people in the building
+	for d in floors if not floors.is_empty() else [{"guards": guards}]:
+		var gs: Array = d.guards
+		while gs.size() > left:
+			gs.pop_back()
+		left -= gs.size()
+
+
+func _add_escort() -> void:
+	var e: Dictionary = story.get("escort", {})
+	if e.is_empty() and str(story.get("goal", "")) != "escort":
+		return
+	var id := str(e.get("id", "escort"))
+	var cp: Vector2 = player.pos + Vector2(-30, 30)
+	crew.append({"id": id, "name": str(e.get("name", "Your man")), "pos": cp, "hp": int(e.get("hp", 3)), "down": false, "bleed": BLEED, "cd": 1.0, "state": "fine", "look": _look(id), "floor": 0, "cover": Vector2.ZERO, "has_cover": false, "ct": 0.0, "peek": 0.0, "peek_vec": Vector2.ZERO, "fired": false, "said": false, "shot_t": 9.0, "hit_t": 9.0, "face": Vector2.UP, "escort": true})
+	escort_i = crew.size() - 1
+
+
+func _escort_ok() -> bool:
+	return escort_i < 0 or crew[escort_i].state == "saved" or (crew[escort_i].state == "fine" and not crew[escort_i].down and (exit_rect.has_point(crew[escort_i].pos) or back_rect.has_point(crew[escort_i].pos)))
+
+
 func _look(id: String) -> Dictionary:
 	if Game.PEOPLE.has(id):
 		return PixelPerson.look_for(id)
@@ -371,6 +453,8 @@ func _look(id: String) -> Dictionary:
 
 func _crew_ids() -> Array:
 	var out := []
+	if not story.is_empty():
+		return story.get("crew", []).duplicate()
 	if job:
 		return HeistJob.plan(Game).crew.duplicate()
 	if Game.crew != null:
@@ -819,6 +903,10 @@ func stabilize(i: int) -> void:
 
 ## Player shot: hitscan to the first guard on the line, or the wall.
 func shoot(at: Vector2) -> void:
+	if not armed:
+		_shot_cd = 0.6
+		_flash("No gun on this job.")
+		return
 	if reload_t >= 0.0:
 		return
 	if ammo <= 0:
@@ -933,7 +1021,7 @@ func _crew_ai(delta: float) -> void:
 					c.cd = 1.0
 					_flash("%s drags you up. \"Not tonight.\"" % c.name)
 			continue
-		var threat := _threat_for(c)
+		var threat := {} if c.get("escort", false) else _threat_for(c)
 		if threat.is_empty():
 			c.has_cover = false
 			c.peek = 0.0
@@ -1185,9 +1273,14 @@ func _hit(t: Dictionary, from := Vector2.ZERO) -> void:
 
 func _objective(delta: float) -> void:
 	_panel(delta)
+	if escort_i >= 0 and crew[escort_i].state == "dead" and not over:
+		_end(false, "%s didn't make it." % crew[escort_i].name)
+		return
 	match step:
 		0:
-			if vault_rect.has_point(player.pos):
+			if vault_rect.has_point(player.pos) and str(story.get("goal", "")) == "reach_vault":
+				_end(true, "")
+			elif vault_rect.has_point(player.pos):
 				step = 1
 				_flash("The safe. Hold E to crack it.")
 		1:
@@ -1196,7 +1289,7 @@ func _objective(delta: float) -> void:
 			else:
 				crack = maxf(0.0, crack - delta * 0.4)
 		2:
-			if (exit_rect.has_point(player.pos) or back_rect.has_point(player.pos)) and not player.down:
+			if (exit_rect.has_point(player.pos) or back_rect.has_point(player.pos)) and not player.down and _escort_ok():
 				_end(true, "")
 
 
@@ -1241,13 +1334,19 @@ func _end(ok: bool, why: String) -> void:
 	result = {"ok": ok, "alarm": alarm_on, "crew": cr, "plan_b": plan_b_used}
 	Audio.alarm_stop()
 	Audio.heist_end()
-	var msg: String = HeistJob.finish(Game, result, rng) if job else Game.heist_done(result)
+	result["escort_ok"] = escort_i < 0 or crew[escort_i].state != "dead"
+	var msg: String = "" if not story.is_empty() else (HeistJob.finish(Game, result, rng) if job else Game.heist_done(result))
+	if not story.is_empty():
+		msg = "Clean. You're out." if ok else str(story.get("why_fail", why if why != "" else "It went wrong."))
 	banner.modulate.a = 1.0
 	banner.text = (why + "\n" if why != "" else "") + msg
 	banner.text += "\n\n(click or press a key to continue)"
 	await get_tree().create_timer(0.6).timeout # only so a stray click from the action doesn't skip the result
 	while not _leave_pressed:
 		await get_tree().process_frame
+	if not story.is_empty():
+		FightCfg.finish(get_tree(), ok, why if why != "" else msg, {"alarm": alarm_on, "escort_ok": bool(result.escort_ok), "quiet": ok and not alarm_on})
+		return
 	if ok and alarm_on and not job:
 		Game.facts["chase_pay"] = int(Game._chap("heist").get("pay", 450000)) # the cops follow you out: a short getaway chase
 		get_tree().change_scene_to_file("res://scenes/chase.tscn")
@@ -1261,7 +1360,7 @@ var _leave_pressed := false
 func _hud() -> void:
 	var goal: String = ((["Climb up to the vault floor: stairs up (E). Offices have an alarm panel (hold E). Shift sneaks.", "Hold E at the safe. Stay alive.", "Back down to the lobby and out: front door car, or the back door."] if not floors.is_empty() else ["Find the money.", "Hold E at the money.", "Get out the door!"]) if not room.is_empty() else ["Get into the vault (far right).", "Hold E at the safe.", "Get to the car (far left)!"])[step]
 	if not floors.is_empty():
-		goal = "FLOOR %d/3   " % (fl + 1) + goal
+		goal = "FLOOR %d/%d   " % [fl + 1, floors.size()] + goal
 	goal += "   %d:%02d" % [int(elapsed) / 60, int(elapsed) % 60]
 	if sneaking:
 		goal += "   (sneaking)"
@@ -1309,6 +1408,20 @@ func _fighter(e: Dictionary, look: Dictionary) -> void:
 		CombatFx.muzzle_flash(actors, tip, f, float(e.shot_t))
 
 
+## A guard's field of view: a faint wedge with a dotted edge, so you can read where he can see you (dots dim while he is unaware).
+func _cone(cv: CanvasItem, pos: Vector2, face: Vector2, len: float, fill: float) -> void:
+	var l: Vector2 = face.rotated(0.5) * len
+	var r: Vector2 = face.rotated(-0.5) * len
+	cv.draw_colored_polygon(PackedVector2Array([pos, pos + l, pos + r]), Color(1, 1, 0.7, fill))
+	var dot := Color(1, 0.95, 0.6, 0.55)
+	for k in range(1, 9):
+		var t := k / 8.0
+		cv.draw_circle(pos + l * t, 1.6, dot)
+		cv.draw_circle(pos + r * t, 1.6, dot)
+	for k in range(0, 9): # the far arc
+		cv.draw_circle(pos + face.rotated(0.5 - k * 0.125) * len, 1.6, dot)
+
+
 func _draw_actors() -> void:
 	if room.is_empty():
 		return
@@ -1329,7 +1442,7 @@ func _draw_actors() -> void:
 	for it in items:
 		var e: Dictionary = it[1]
 		if e.has("alert") and not e.dead and not e.alert:
-			actors.draw_colored_polygon(PackedVector2Array([e.pos, e.pos + e.face.rotated(0.5) * 160.0, e.pos + e.face.rotated(-0.5) * 160.0]), Color(1, 1, 0.7, 0.06))
+			_cone(actors, e.pos, e.face, 160.0, 0.06)
 		_fighter(e, it[2])
 		if e.has("alert") and not e.dead and not e.alert and float(e.get("sus", 0.0)) > 0.05:
 			actors.draw_string(ThemeDB.fallback_font, e.pos + Vector2(-4, -58), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 16 + int(e.sus * 8.0), Color(1, 0.85, 0.3))
@@ -1380,7 +1493,7 @@ func _draw() -> void:
 		if not g.dead:
 			draw_line(g.pos, g.pos + g.face * 18.0, Color.BLACK, 3.0)
 			if not g.alert:
-				draw_colored_polygon(PackedVector2Array([g.pos, g.pos + g.face.rotated(0.5) * 120.0, g.pos + g.face.rotated(-0.5) * 120.0]), Color(1, 1, 0.7, 0.05))
+				_cone(self, g.pos, g.face, 120.0, 0.05)
 	for c in crew:
 		if c.state == "saved":
 			continue
