@@ -79,6 +79,8 @@ static func button(label: String, kind := "") -> Button:
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(0, 44)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.clip_text = false
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART # long labels wrap instead of running off the phone
 	b.add_theme_font_override("font", MenuStyle.font(MenuStyle.SANS, 600))
 	b.add_theme_font_size_override("font_size", 15)
 	var base := GLASS

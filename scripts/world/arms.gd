@@ -53,25 +53,25 @@ const WEAPONS := {
 ## pen == rating, none if pen > rating). head: share of a head hit soaked (helmets). speed: move multiplier.
 const ARMOR := {
 	"none": {"name": "No armor", "rating": 0, "absorb": 0.0, "head": 0.0, "speed": 1.0, "price": 0, "sold": []},
-	"vest": {"name": "Kevlar vest", "rating": 1, "absorb": 0.5, "head": 0.0, "speed": 0.98, "price": 250, "sold": ["gunshop", "pawn", "black"]},
-	"heavy_vest": {"name": "Heavy vest", "rating": 2, "absorb": 0.7, "head": 0.0, "speed": 0.93, "price": 900, "sold": ["black", "armory"]},
-	"helmet": {"name": "Helmet", "rating": 2, "absorb": 0.0, "head": 0.6, "speed": 1.0, "price": 350, "sold": ["black", "armory"]},
-	"riot_gear": {"name": "SWAT riot gear", "rating": 3, "absorb": 0.75, "head": 0.6, "speed": 0.85, "price": 3500, "sold": ["armory"]},
+	"vest": {"name": "Kevlar vest", "rating": 1, "absorb": 0.3, "head": 0.0, "speed": 0.98, "price": 250, "sold": ["gunshop", "pawn", "black"]},
+	"heavy_vest": {"name": "Heavy vest", "rating": 2, "absorb": 0.5, "head": 0.0, "speed": 0.93, "price": 900, "sold": ["black", "armory"]},
+	"helmet": {"name": "Helmet", "rating": 2, "absorb": 0.0, "head": 0.4, "speed": 1.0, "price": 350, "sold": ["black", "armory"]},
+	"riot_gear": {"name": "SWAT riot gear", "rating": 3, "absorb": 0.55, "head": 0.4, "speed": 0.85, "price": 3500, "sold": ["armory"]},
 }
 
 ## hp: HP before down (ordinary man 2). armor: key in ARMOR (heavy_vest + helmet pairs use armor + helmet fields).
 ## speed: move multiplier. acc: aim skill 0-1. sight: px. heat: lowest city heat (0-100) it shows up at.
 const ENEMIES := {
 	"thug": {"name": "Street thug", "hp": 2.0, "armor": "none", "helmet": false, "speed": 1.0, "acc": 0.35, "weapon": "knife", "sight": 260.0, "heat": 0, "tier": 0},
-	"gang_soldier": {"name": "Gang soldier", "hp": 2.5, "armor": "vest", "helmet": false, "speed": 1.0, "acc": 0.5, "weapon": "smg", "sight": 320.0, "heat": 0, "tier": 0},
-	"gang_lieutenant": {"name": "Gang lieutenant", "hp": 3.5, "armor": "heavy_vest", "helmet": false, "speed": 0.95, "acc": 0.65, "weapon": "ak", "sight": 380.0, "heat": 0, "tier": 1},
+	"gang_soldier": {"name": "Gang soldier", "hp": 2.0, "armor": "vest", "helmet": false, "speed": 1.0, "acc": 0.5, "weapon": "smg", "sight": 320.0, "heat": 0, "tier": 0},
+	"gang_lieutenant": {"name": "Gang lieutenant", "hp": 3.0, "armor": "heavy_vest", "helmet": false, "speed": 0.95, "acc": 0.65, "weapon": "ak", "sight": 380.0, "heat": 0, "tier": 1},
 	"guard": {"name": "Security guard", "hp": 2.0, "armor": "none", "helmet": false, "speed": 0.9, "acc": 0.4, "weapon": "pistol", "sight": 300.0, "heat": 0, "tier": 0},
-	"beat_cop": {"name": "Beat cop", "hp": 3.0, "armor": "vest", "helmet": false, "speed": 0.95, "acc": 0.5, "weapon": "revolver", "sight": 340.0, "heat": 10, "tier": 1},
+	"beat_cop": {"name": "Beat cop", "hp": 2.5, "armor": "vest", "helmet": false, "speed": 0.95, "acc": 0.5, "weapon": "revolver", "sight": 340.0, "heat": 10, "tier": 1},
 	"detective": {"name": "Detective", "hp": 3.0, "armor": "none", "helmet": false, "speed": 1.0, "acc": 0.75, "weapon": "magnum", "sight": 420.0, "heat": 30, "tier": 1},
-	"swat": {"name": "SWAT officer", "hp": 4.0, "armor": "vest", "helmet": true, "speed": 0.95, "acc": 0.7, "weapon": "smg", "sight": 440.0, "heat": 50, "tier": 2},
-	"swat_heavy": {"name": "SWAT heavy", "hp": 5.0, "armor": "riot_gear", "helmet": true, "speed": 0.8, "acc": 0.65, "weapon": "lmg", "sight": 440.0, "heat": 75, "tier": 2},
-	"swat_sniper": {"name": "SWAT marksman", "hp": 3.5, "armor": "vest", "helmet": true, "speed": 0.9, "acc": 0.85, "weapon": "marksman_rifle", "sight": 700.0, "heat": 85, "tier": 2},
-	"boss": {"name": "Rival boss", "hp": 6.0, "armor": "heavy_vest", "helmet": true, "speed": 0.9, "acc": 0.8, "weapon": "deagle", "sight": 460.0, "heat": 0, "tier": 3},
+	"swat": {"name": "SWAT officer", "hp": 3.5, "armor": "vest", "helmet": true, "speed": 0.95, "acc": 0.7, "weapon": "smg", "sight": 440.0, "heat": 50, "tier": 2},
+	"swat_heavy": {"name": "SWAT heavy", "hp": 4.0, "armor": "riot_gear", "helmet": true, "speed": 0.8, "acc": 0.65, "weapon": "lmg", "sight": 440.0, "heat": 75, "tier": 2},
+	"swat_sniper": {"name": "SWAT marksman", "hp": 3.0, "armor": "vest", "helmet": true, "speed": 0.9, "acc": 0.85, "weapon": "marksman_rifle", "sight": 700.0, "heat": 85, "tier": 2},
+	"boss": {"name": "Rival boss", "hp": 5.0, "armor": "heavy_vest", "helmet": true, "speed": 0.9, "acc": 0.8, "weapon": "deagle", "sight": 460.0, "heat": 0, "tier": 3},
 }
 
 const DEFAULT_WEAPON := {"name": "?", "class": "pistol", "dmg": 1.0, "rate": 3.0, "mag": 8, "reload": 1.4, "range": 450.0, "spread": 0.06, "jam": 0.02, "pen": 0, "noise": 2, "price": 120, "size": 1, "pellets": 1, "sold": []}

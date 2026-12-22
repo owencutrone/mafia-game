@@ -27,7 +27,8 @@ func _init() -> void:
 	check(Arms.hit_damage("bolt_sniper", "chest", "riot_gear", true) == 3.0, "sniper beats riot gear")
 	# time-to-kill sanity
 	check(Arms.shots_to_down("pistol", "thug") == 2, "pistol downs a thug in 2")
-	check(Arms.shots_to_down("pistol", "swat_heavy") > 6, "pistol is bad against heavy SWAT")
+	check(Arms.shots_to_down("pistol", "swat_heavy") > 6 and Arms.shots_to_down("pistol", "swat_heavy") <= 10, "pistol is bad but not hopeless against heavy SWAT")
+	check(Arms.shots_to_down("pistol", "swat") <= 6 and Arms.shots_to_down("pistol", "gang_lieutenant") <= 7, "pistol can win against SWAT and lieutenants")
 	check(Arms.shots_to_down("bolt_sniper", "swat_heavy") <= 2, "sniper answers heavy SWAT")
 	check(Arms.shots_to_down("deagle", "swat") < Arms.shots_to_down("pistol", "swat"), "deagle beats pistol on SWAT")
 	check(Arms.police_for_heat(0.0) == "beat_cop" and Arms.police_for_heat(90.0, 0.5) == "swat_heavy", "heat escalation")

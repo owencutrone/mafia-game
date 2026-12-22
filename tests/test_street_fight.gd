@@ -30,8 +30,9 @@ func _ready() -> void:
 	Game.facts["biz"] = {"heat": 90.0}
 	var rk := {}
 	for i in 30:
-		rk[rf._kind_for(i)] = true
-	check(rk.has("swat") and rk.has("swat_heavy"), "high-heat raid brings SWAT: %s" % str(rk.keys()))
+		rk[rf._kind_for(0)] = true
+	check(rk.has("swat") and not rk.has("swat_heavy") and not rk.has("swat_sniper"), "high-heat raid leads with SWAT, never a heavy: %s" % str(rk.keys()))
+	check(rf._kind_for(1) in ["beat_cop", "detective"], "raid backups are ordinary cops")
 	Game.facts["biz"] = {"heat": 5.0}
 	check(rf._kind_for(0) == "beat_cop", "low heat: beat cops")
 	Game.facts.erase("biz")
