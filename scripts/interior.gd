@@ -22,6 +22,7 @@ var actors: Actors
 
 
 func _ready() -> void:
+	Game.autosave() # a calm moment: you just arrived
 	if not Interiors.ROOMS.has(Game.location): # opened directly, or a bad save: go to the city
 		Game.location = ""
 		get_tree().change_scene_to_file.call_deferred(CITY_SCENE)
