@@ -474,6 +474,12 @@ If the alarm trips you can switch to Plan B (B): the opposite kit, 10% less pay.
 
 
 func _process(delta: float) -> void:
+	if planning: # the plan board shows the whole room, centred, instead of the empty corner
+		var box := Rect2()
+		for w in walls:
+			box = w if box.size == Vector2.ZERO else box.merge(w)
+		if box.size != Vector2.ZERO:
+			cam.position = box.get_center()
 	if over or planning:
 		return
 	if hitstop > 0.0: # a kill freezes the world for a heartbeat
