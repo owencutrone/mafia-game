@@ -156,10 +156,14 @@ func _ready() -> void:
 	Audio.heist_start()
 	if DisplayServer.get_name() != "headless" and not job:
 		planning = true
-		plan_label = Retro.label(_plan_text(), 26, Retro.EDGE, true)
-		plan_label.position = Vector2(260, 220)
-		plan_label.size = Vector2(1100, 400)
-		layer.add_child(plan_label)
+		var pp := Retro.panel() # the plan board: a real panel, centred
+		pp.set_anchors_preset(Control.PRESET_CENTER)
+		pp.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		pp.grow_vertical = Control.GROW_DIRECTION_BOTH
+		plan_label = Retro.label(_plan_text(), 24, Retro.TEXT, true)
+		plan_label.custom_minimum_size = Vector2(760, 0)
+		pp.add_child(plan_label)
+		layer.add_child(pp)
 
 
 func _tc(t: Vector2i) -> Vector2:
@@ -544,7 +548,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode in [KEY_1, KEY_2, KEY_3]:
 			apply_plan(["quiet", "balanced", "loud"][ev.physical_keycode - KEY_1])
 			planning = false
-			plan_label.queue_free()
+			plan_label.get_parent().queue_free()
 		return
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_B:
 		plan_b()
