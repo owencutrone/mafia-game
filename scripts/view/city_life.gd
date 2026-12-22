@@ -205,6 +205,27 @@ func draw_peds(ci: CanvasItem, vr: Rect2, zoom: float) -> void:
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## Opinion bubbles over walkers close to the player (text from Gossip.bubble, scripts/world/gossip.gd).
+func draw_bubbles(ci: CanvasItem, font: Font, near: Vector2, zoom: float) -> void:
+	if zoom < 0.7:
+		return
+	for i in peds.size():
+		var p: Dictionary = peds[i]
+		if p.inside or p.speed <= 0.0:
+			continue
+		var pos := _perimeter(_o(p.block), p.s, 3.0)
+		if pos.distance_to(near) > 60.0:
+			continue
+		var txt := Gossip.bubble(Game, i)
+		if txt == "":
+			continue
+		var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 8.0
+		var r := Rect2(pos + Vector2(-w / 2.0, -34), Vector2(w, 13))
+		ci.draw_rect(r, Color(0.98, 0.95, 0.86, 0.95))
+		ci.draw_rect(r, Color(0.1, 0.08, 0.06, 0.8), false, 1.0)
+		ci.draw_string(font, r.position + Vector2(4, 10), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.1, 0.08, 0.06))
+
+
 ## A pixel person on the map (the player on foot). `ring` marks the player.
 static func person(ci: CanvasItem, pos: Vector2, look: Dictionary, facing := 0, phase := 0.0, moving := false, scale := 0.5, marker := false) -> void:
 	ci.draw_set_transform(pos, 0.0, Vector2(scale, scale))

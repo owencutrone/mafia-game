@@ -204,3 +204,31 @@ static func line(id: String, game, rng: RandomNumberGenerator = null) -> String:
 	var src := "" if from == "" else " (%s told me.)" % game.person_name(from).split(" ")[0]
 	var mt := mood_tag(id, game)
 	return ((mt + "\n") if mt != "" else "") + open + txt + close + src
+
+
+## One-line opinion a passer-by mutters as you walk past, from your rumors, money, heat and reputation.
+## Deterministic per walker and day, so it doesn't flicker. "" = says nothing (most do not).
+static func bubble(game, walker: int) -> String:
+	var h := hash("%d/%d" % [walker, game.day])
+	if h % 100 >= 35:
+		return ""
+	tick(game)
+	var pool: Array = []
+	for f in _st(game)["facts"]:
+		if f["about"] != "rocco" or game.day - f["day"] > MAX_AGE:
+			continue
+		match f["kind"]:
+			"rich": pool += ["Nice suit. Whose money is it?", "That's the guy with all the cash.", "Spare a dollar, Mr. Big?"]
+			"hot": pool += ["Cops again on your street, huh?", "Keep walking. Don't look at me.", "That's the guy the cops watch."]
+			"beat_up": pool += ["Hey, that's him! The one who beat up Nicky.", "Don't make eye contact."]
+			"witnessed_crime": pool += ["I saw nothing. Nothing!", "That's him from the job. Shh."]
+			"paid_cop": pool += ["He pays the cops, you know.", "Careful, he owns a detective."]
+	var rep := 0.0
+	for k in game.reps:
+		rep += float(game.reps[k])
+	rep /= maxf(1.0, float(game.reps.size()))
+	if rep >= 25.0: pool += ["Good morning, sir.", "Respect.", "He's a made man, shh."]
+	elif rep <= -15.0: pool += ["There goes trouble.", "I don't like him.", "Hold your wallet."]
+	if pool.is_empty():
+		return ""
+	return pool[(h / 100) % pool.size()]
