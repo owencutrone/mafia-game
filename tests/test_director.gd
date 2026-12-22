@@ -70,5 +70,15 @@ func _ready() -> void:
 			break
 	check(not Surveillance.active(Game), "sabotage sends the van away")
 	check(CityTraffic.donut_hour(10.5) and not CityTraffic.donut_hour(12.0), "donut hours")
+	# elections
+	Game.day = int(Mayor.st(Game).next_vote) - 3
+	check(Mayor.campaigning(Game), "campaign opens a week out")
+	Game.money = 5000
+	check(Mayor.back(Game, "rourke", 500).begins_with("$500"), "back a candidate")
+	check(Mayor.back(Game, "moretti", 200).begins_with("You already"), "cannot back two")
+	Game.day = int(Mayor.st(Game).next_vote)
+	var vote := Mayor.end_day(Game, rng)
+	check(vote.begins_with("ELECTION"), "vote is held")
+	check(int(Mayor.st(Game).term) == 2 and Mayor.st(Game).backed == "", "term rolls over")
 	print("RESULT: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)
