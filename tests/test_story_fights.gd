@@ -53,6 +53,15 @@ func _ready() -> void:
 	check(fm.player.hp < 4, "foe punches at arm's reach")
 	var gm := _fight({"mode": "guns", "enemies": ["thug"]})
 	check(not gm.melee, "guns mode: foes shoot")
+	# every map draws (pixel people, floor, props) without script errors, including dead and knocked-out people
+	for m in ["street", "rooftop", "alley", "yard", "garage", "terrace_street", "barber"]:
+		var fd := _fight({"map": m, "enemies": ["thug", {"kind": "gang_soldier", "n": 2}], "names": ["Pudge", "White Suit"], "allies": ["moss"], "goal": "reach", "nonlethal": true})
+		fd.foes[0].dead = true
+		fd.foes[1].dead = true
+		fd.foes[1].ko = true
+		for i in 3:
+			await get_tree().process_frame
+		fd.queue_free()
 	# heavy punch hits harder and knocks back
 	var f2 := _fight({"weapon": "fists", "enemies": ["thug", "thug"]})
 	var t: Dictionary = f2.foes[0]

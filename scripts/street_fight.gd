@@ -563,6 +563,9 @@ func _finish() -> void:
 
 
 func _draw() -> void:
+	if story:
+		_draw_story()
+		return
 	draw_rect(Rect2(0, 0, W, H), Color("33363b"))
 	for r in cover:
 		draw_rect(r, Color("8a6a3a"))
@@ -578,6 +581,151 @@ func _draw() -> void:
 			draw_line(e.pos, player.pos, Color(1, 0.2, 0.2, 0.5), 1.0)
 	draw_circle(player.pos, 12.0, Color("f4ead5") if _hit_t > 0.2 else Color("ff5555"))
 	draw_line(player.pos, player.pos + player.face * 18.0, Color.BLACK, 3.0)
+	if swing_t > 0.0: # the punch: a short bright arc in front of you
+		draw_arc(player.pos, 30.0, swing_dir.angle() - 0.7, swing_dir.angle() + 0.7, 8, Color(1, 0.95, 0.7, swing_t * 6.0), 4.0)
+	if dodge_t > 0.0:
+		draw_circle(player.pos - dodge_dir * 22.0, 10.0, Color(1, 1, 1, 0.25))
+	for t in tracers:
+		draw_line(t.a, t.b, t.col, 2.0)
+
+
+# ---------- Story look: a floor and props per map, and full pixel people ----------
+var _looks := {}
+
+func _look_for(key: String, name := "", suit := Color("5a4a3a")) -> Dictionary:
+	if _looks.has(key):
+		return _looks[key]
+	var id := name.to_lower()
+	var l: Dictionary
+	if key == "player":
+		l = PixelPerson.look_for("player")
+	elif id != "" and (Looks.has(id) or Game.PEOPLE.has(id)):
+		l = PixelPerson.look_for(id)
+	elif id.contains("white suit") or id.contains("king"):
+		l = PixelPerson.look_extra(Color("f4f4f4"), Color("e0b48c"))
+	else:
+		l = PixelPerson.look_extra(suit, Color(["e8c4a0", "c8946a", "7a4a2e", "eccaa4"][hash(key) % 4]))
+	_looks[key] = l
+	return l
+
+
+static func _face_idx(v: Vector2) -> int:
+	if absf(v.x) > absf(v.y):
+		return 3 if v.x > 0 else 2
+	return 0 if v.y > 0 else 1
+
+
+func _floor() -> void:
+	var m := str(cfg.get("map", "street"))
+	var R := Rect2(0, 0, W, H)
+	match m:
+		"barber": # checker tiles
+			for ix in int(W / 40.0) + 1:
+				for iy in int(H / 40.0) + 1:
+					draw_rect(Rect2(ix * 40, iy * 40, 40, 40), Color("e8e4d8") if (ix + iy) % 2 == 0 else Color("2a2a30"))
+			draw_rect(Rect2(0, 0, W, 26), Color("5a2a2a")) # back wall with a mirror strip
+			draw_rect(Rect2(60, 4, W - 120, 14), Color("9ab8c8"))
+		"rooftop": # gravel and a parapet
+			draw_rect(R, Color("55524c"))
+			for k in 260:
+				var q := Vector2(fposmod(k * 137.5, W), fposmod(k * 91.3, H))
+				draw_rect(Rect2(q, Vector2(3, 2)), Color("6a665e") if k % 2 == 0 else Color("3e3c38"))
+			for pr in [Rect2(0, 0, W, 18), Rect2(0, H - 18, W, 18), Rect2(0, 0, 18, H), Rect2(W - 18, 0, 18, H)]:
+				draw_rect(pr, Color("8a8478"))
+				draw_rect(Rect2(pr.position, Vector2(pr.size.x, 4) if pr.size.x > pr.size.y else Vector2(4, pr.size.y)), Color("a8a296"))
+		"garage": # concrete, bay lines and oil
+			draw_rect(R, Color("4a4a4e"))
+			for ix in range(60, int(W), 180):
+				draw_rect(Rect2(ix, 40, 4, H - 80), Color("c9c27a"))
+			draw_circle(Vector2(480, 330), 38.0, Color(0.1, 0.1, 0.12, 0.5))
+			draw_rect(Rect2(0, 0, W, 22), Color("2a2a2e"))
+		"alley", "yard": # packed dirt / brick lane
+			draw_rect(R, Color("4a4038") if m == "alley" else Color("5a5a3a"))
+			for k in 120:
+				draw_rect(Rect2(fposmod(k * 83.7, W), fposmod(k * 57.1, H), 6, 3), Color("3a3028") if k % 2 == 0 else Color("6a5a4a"))
+			draw_rect(Rect2(0, 0, W, 14), Color("6a3a30"))
+			draw_rect(Rect2(0, H - 14, W, 14), Color("6a3a30"))
+		_: # street: asphalt, sidewalks, lane dashes
+			draw_rect(R, Color("33363b"))
+			draw_rect(Rect2(0, 0, W, 50), Color("77736a"))
+			draw_rect(Rect2(0, H - 50, W, 50), Color("77736a"))
+			for ix in range(20, int(W), 90):
+				draw_rect(Rect2(ix, H / 2.0 - 2, 44, 4), Color("c9c27a"))
+
+
+func _prop(r: Rect2) -> void:
+	var m := str(cfg.get("map", "street"))
+	var c := r.get_center()
+	match m:
+		"barber": # barber chair: red seat, chrome base
+			draw_rect(r.grow(-4), Color("2a2a30"))
+			draw_rect(Rect2(r.position + Vector2(6, 8), r.size - Vector2(12, 16)), Color("b0302a"))
+			draw_rect(Rect2(r.position + Vector2(r.size.x / 2.0 - 3, 2), Vector2(6, r.size.y - 4)), Color("c8ccd0"))
+		"rooftop":
+			draw_rect(r, Color("6a6e72"))
+			draw_rect(r.grow(-5), Color("8a8e94"))
+			draw_line(r.position + Vector2(6, r.size.y / 2.0), r.position + Vector2(r.size.x - 6, r.size.y / 2.0), Color("55585c"), 3.0)
+		"alley":
+			draw_rect(r, Color("2f5a3a")) # dumpster
+			draw_rect(Rect2(r.position, Vector2(r.size.x, 8)), Color("1f3a28"))
+		"yard":
+			draw_rect(r, Color("8a6a3a"))
+			draw_rect(r.grow(-4), Color("a07a44"))
+		_: # street / terrace / garage: a parked car, seen from above
+			var col := Color(["8a2a2a", "2a4a8a", "d0cdbf", "3a3a40"][int(r.position.x) % 4])
+			draw_rect(r, col.darkened(0.3))
+			draw_rect(r.grow(-3), col)
+			var cab := Rect2(c - Vector2(r.size.x * 0.22, r.size.y * 0.3), Vector2(r.size.x * 0.44, r.size.y * 0.6)) if r.size.x >= r.size.y else Rect2(c - Vector2(r.size.x * 0.3, r.size.y * 0.22), Vector2(r.size.x * 0.6, r.size.y * 0.44))
+			draw_rect(cab, Color("8aa4b8"))
+
+
+func _person(pos: Vector2, look: Dictionary, face: Vector2, state: String, t: float, fall := 0.0) -> void:
+	PixelPerson.draw_combat(self, pos - Vector2(0, 8), look, _face_idx(face), state, t, 0.0, fall, t * 8.0)
+
+
+func _draw_story() -> void:
+	_floor()
+	if goal == "reach":
+		draw_rect(exit_rect, Color(0.4, 1, 0.5, 0.18))
+		draw_string(ThemeDB.fallback_font, exit_rect.position + Vector2(4, -6), "EXIT", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.6, 1, 0.7))
+	for r in cover:
+		_prop(r)
+	var items: Array = []
+	for e in foes:
+		items.append([e.pos.y, "f", e])
+	for a in allies:
+		items.append([a.pos.y, "a", a])
+	items.append([player.pos.y, "p", player])
+	items.sort_custom(func(x, y): return x[0] < y[0])
+	var tm := float(Time.get_ticks_msec()) / 1000.0
+	var suits := {"thug": Color("5a3a2a"), "gang_soldier": Color("2a2a3a"), "gang_lieutenant": Color("1c1c24"), "guard": Color("1c3a7a"), "beat_cop": Color("1c3a7a"), "detective": Color("5a4a3a"), "swat": Color("101014")}
+	for it in items:
+		var kind: String = it[1]
+		var e: Dictionary = it[2]
+		if kind == "f":
+			var look := _look_for("f%d" % int(e.id), str(e.get("name", "")), suits.get(str(e.kind), Color("5a3a2a")))
+			var face: Vector2 = (player.pos - e.pos).normalized()
+			if e.dead:
+				_person(e.pos, look, face, "down" if e.get("ko", false) else "dead", tm, 1.0)
+			else:
+				_person(e.pos, look, face, "wounded" if e.hp < e.max_hp * 0.5 else "aim", tm)
+				if e.has("name"):
+					draw_string(ThemeDB.fallback_font, e.pos + Vector2(-24, -44), str(e.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.9, 0.7))
+				if e.aim > 0.0: # wind-up: a red ring that shrinks onto the target
+					draw_arc(e.pos, 14.0 + e.aim * 30.0, 0, TAU, 20, Color(1, 0.25, 0.2, 0.8), 2.0)
+		elif kind == "a":
+			var look := _look_for("a" + str(e.name), str(e.name), Color("2a4a7a"))
+			_person(e.pos, look, (player.pos - e.pos).normalized() if e.pos.distance_to(player.pos) > 40.0 else player.face, "dead" if e.dead else "aim", tm, 1.0)
+			if not e.dead:
+				draw_string(ThemeDB.fallback_font, e.pos + Vector2(-20, -44), str(e.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.7, 0.85, 1))
+		else:
+			var look := _look_for("player")
+			var st := "wounded" if player.hp <= 1 else "aim"
+			if _hit_t < 0.15:
+				st = "shoot"
+			_person(player.pos, look, player.face, st, tm)
+			if _hit_t < 0.2:
+				draw_circle(player.pos, 14.0, Color(1, 0.2, 0.2, 0.25))
 	if swing_t > 0.0: # the punch: a short bright arc in front of you
 		draw_arc(player.pos, 30.0, swing_dir.angle() - 0.7, swing_dir.angle() + 0.7, 8, Color(1, 0.95, 0.7, swing_t * 6.0), 4.0)
 	if dodge_t > 0.0:
