@@ -55,5 +55,21 @@ func _ready() -> void:
 	check(pause._desk != null and pause._desk.visible, "Tab opens desk")
 	await key(KEY_TAB)
 	check(not pause._desk.visible and not get_tree().paused, "Tab closes desk")
+	# inventory (pauses the game): P and Tab must not open phone/desk behind it, I/Esc closes it
+	await key(KEY_I)
+	check(get_tree().paused and city.get_children().any(func(n): return n is InventoryPanel), "I opens inventory")
+	await key(KEY_P)
+	check(not pause._phone.visible, "P ignored while inventory open")
+	await key(KEY_TAB)
+	check(not pause._desk.visible, "Tab ignored while inventory open")
+	await key(KEY_ESCAPE)
+	await get_tree().process_frame
+	check(not get_tree().paused and not pause.visible, "Esc closes inventory only, game unpaused")
+	# phone open: Tab must not stack the desk on it
+	await key(KEY_P)
+	await key(KEY_TAB)
+	check(not pause._desk.visible, "Tab ignored while phone open")
+	await key(KEY_P)
+	check(not pause._phone.visible and not get_tree().paused, "P closes phone")
 	print("PASS: input states" if ok else "FAILED")
 	get_tree().quit(0 if ok else 1)

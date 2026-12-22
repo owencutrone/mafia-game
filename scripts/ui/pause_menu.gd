@@ -108,7 +108,7 @@ func open_phone() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if PhoneScreen.is_key(event) and not visible and (_phone == null or not _phone.visible) and (_desk == null or not _desk.visible):
+	if PhoneScreen.is_key(event) and not visible and not get_tree().paused and (_phone == null or not _phone.visible) and (_desk == null or not _desk.visible):
 		open_phone()
 		get_viewport().set_input_as_handled()
 		return
@@ -116,7 +116,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		open_inventory()
 		get_viewport().set_input_as_handled()
 		return
-	if Desk._is_tab(event) and not visible and (_desk == null or not _desk.visible):
+	if Desk._is_tab(event) and not visible and not get_tree().paused and (_desk == null or not _desk.visible):
 		open_desk()
 		get_viewport().set_input_as_handled()
 		return
