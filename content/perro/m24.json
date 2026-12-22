@@ -21,7 +21,7 @@
    {"place": "vault", "tod": "day", "stage": ["dbo", "you"], "caption": "The Cistern"},
    {"say": "", "text": "It was a reservoir once. Brick arches, ankle-deep in nothing, a ceiling that goes up into a dark nobody's lit. At the far end there's a vault door the color of a bruise."},
    {"say": "dbo", "text": "Cameras on this floor: four. Film. Somebody's got to change the reels. That's Henry, nine and three. Between nine and three-oh-four, nobody's looking at the east aisle.", "name": "D-BO"},
-   {"say": "dbo", "text": "The code's two-two-nine-oh-one. Don't ask. It's the date they poured it. Everybody's known it for ninety years. Nobody's ever had the nerve.", "name": "D-BO"},
+   {"say": "dbo", "text": "The code's two-two-nine-oh-one. Don't ask. It's the date they poured it. Everybody's known it for seventy-five years. Nobody's ever had the nerve.", "name": "D-BO"},
    {"say": "dbo", "text": "Five bonds. Each one's a box about the size of a toaster. Together they're about forty-five million. Together they weigh sixty pounds.", "name": "D-BO"},
    {"say": "you", "text": "That's all?"},
    {"say": "dbo", "text": "It's paper. It was always paper. That's what's so stupid about it.", "name": "D-BO"}
@@ -44,7 +44,7 @@
   ],
   "h_finesse": [
    {"place": "vault", "tod": "day", "stage": ["henry", "you"]},
-   {"say": "you", "text": "Twenty thousand dollars. You take a long weekend. The whole weekend, Henry. Somewhere with a pool."},
+   {"say": "you", "text": "Fifteen hundred dollars. You take a long weekend. The whole weekend, Henry. Somewhere with a pool."},
    {"say": "", "text": "He thinks about it for a long time. He's got an old man's patience."},
    {"say": "henry", "text": "I'll go to Tampa. I'll be so far away. But I want it written down that I was paid to not look. It's the first time anybody ever bothered to say it.", "name": "HENRY"},
    {"say": "", "text": "Shawn writes it down on the back of a deposit slip. Henry folds it and puts it in his hat."}
@@ -81,7 +81,7 @@
   {"do": "stealth", "text": "Walk the bank like a client. Find the east door of the Cistern and don't be looked at twice.", "cfg": {"title": "CISTERN BANK, RECON", "floors": 1, "goal": "reach_vault", "goal_text": "Get down to the Cistern, far right. Shift sneaks. You're only looking.", "loadout": {"armed": false, "hp": 5, "coins": 4, "flash": 0, "smoke": 2}, "noise_scale": 0.4, "guards": 3, "tier": -1, "why_fail": "A teller got a good look at you. Try the walk again."}},
   {"do": "scene", "id": "walk"},
   {"do": "scene", "id": "henry"},
-  {"do": "choice", "key": "henry_solution", "prompt": {"say": "henry", "text": "What do you want, Henry?", "name": "HENRY"}, "options": [{"text": "You're sick that night. You go home.", "style": "force", "hint": "Make it easy for him to obey.", "flags": {"henry_scared": true}, "goto": "h_force"}, {"text": "Twenty grand and a long weekend.", "style": "finesse", "hint": "Pay him to not look.", "cash": -1500, "flags": {"henry_paid": true}, "goto": "h_finesse"}, {"text": "What do you do all night?", "style": "heart", "hint": "Talk to him.", "flags": {"henry_door": true}, "rel": {"henry": 10}, "goto": "h_heart"}]},
+  {"do": "choice", "key": "henry_solution", "prompt": {"say": "henry", "text": "What do you want, Henry?", "name": "HENRY"}, "options": [{"text": "You're sick that night. You go home.", "style": "force", "hint": "Make it easy for him to obey.", "flags": {"henry_scared": true}, "goto": "h_force"}, {"text": "Fifteen hundred and a long weekend.", "style": "finesse", "hint": "Pay him to not look.", "cash": -1500, "flags": {"henry_paid": true}, "goto": "h_finesse"}, {"text": "What do you do all night?", "style": "heart", "hint": "Talk to him.", "flags": {"henry_door": true}, "rel": {"henry": 10}, "goto": "h_heart"}]},
   {"do": "scene", "id": "h_force", "label": "h_force", "goto": "drain"},
   {"do": "scene", "id": "h_finesse", "label": "h_finesse", "goto": "drain"},
   {"do": "scene", "id": "h_heart", "label": "h_heart"},
