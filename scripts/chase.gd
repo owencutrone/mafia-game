@@ -57,6 +57,10 @@ var tilt := 0.0 # the car's body slews with its sideways speed; the handbrake ex
 var _freeze := 0.0 # hit-stop: a short freeze on a big crash
 var _screech := 0.0
 var _spawned := 0
+var rivals := 0 # cfg "rivals": gang cars (dark, no siren) that join from t = 3 s. They PIT like cops, but come from ahead when cfg "ambush" is true
+var ambush := false
+var rival_col := Color("5a1f6a")
+var _rival_t := 3.0
 
 
 func _ready() -> void:
@@ -77,6 +81,10 @@ func _ready() -> void:
 		grip = float(v.grip)
 		hp = int(cfg.get("hp", v.hp))
 		max_cops = int(cfg.get("cops", 0))
+		rivals = int(cfg.get("rivals", 0))
+		ambush = bool(cfg.get("ambush", false))
+		if cfg.has("rival_col"):
+			rival_col = Color(str(cfg.rival_col))
 		car_col = Color(str(v.col))
 		lines = cfg.get("lines", [])
 		pay = 0
@@ -159,6 +167,7 @@ func step(delta: float, d: Vector2, drift := false) -> void:
 			c.lunge = 5.0
 			vel.x += signf(car.x - c.pos.x) * 140.0
 			_hurt(true)
+	_rival_cars(delta)
 	# roadblocks come down the road with one gap
 	_block_t -= delta
 	if _block_t <= 0.0:
@@ -193,13 +202,28 @@ func _tick_lines(delta: float) -> void:
 		line_t = 3.5
 
 
+## Gang cars: join one at a time (never more than `rivals` alive), dark body, no siren. An ambush drops them in from ahead.
+func _rival_cars(delta: float) -> void:
+	if rivals <= 0:
+		return
+	var alive := 0
+	for c in cops:
+		if c.get("rival", false):
+			alive += 1
+	_rival_t -= delta
+	if _rival_t <= 0.0 and alive < rivals:
+		_rival_t = rng.randf_range(4.0, 6.0)
+		var y: float = -60.0 if ambush else H + 60.0
+		cops.append({"pos": Vector2(rng.randf_range(ROAD.position.x + 40, ROAD.end.x - 40), y), "vel": Vector2.ZERO, "pit": true, "side": 0.0, "rival": true})
+
+
 ## PIT cop: races up beside you (one lane over), then swerves into your flank and falls back.
 func _pit_cop(c: Dictionary, delta: float) -> void:
 	if c.side == 0.0:
 		c.side = 1.0 if car.x < (ROAD.position.x + ROAD.end.x) / 2.0 else -1.0 # comes from the open side
 	var winding: bool = float(c.get("shove", 0.0)) > 0.0
 	var want_x: float = car.x + c.side * (CAR.x * 0.9 if winding else CAR.x * 2.6)
-	c.pos.x = move_toward(c.pos.x, want_x, (260.0 if winding else 170.0) * delta)
+	c.pos.x = clampf(move_toward(c.pos.x, want_x, (260.0 if winding else 170.0) * delta), ROAD.position.x + CAR.x, ROAD.end.x - CAR.x)
 	c.pos.y = move_toward(c.pos.y, car.y + (6.0 if winding else 10.0), 240.0 * delta)
 	if absf(c.pos.y - car.y) < 18.0 and absf(c.pos.x - car.x) < CAR.x * 3.0 and not winding and float(c.get("cool", 0.0)) <= 0.0:
 		c.shove = 0.6 # swerve in
@@ -316,6 +340,10 @@ func _draw() -> void:
 	for c in cops:
 		if c.get("pit", false) and float(c.get("shove", 0.0)) > 0.0:
 			draw_rect(Rect2(c.pos - CAR / 2.0 - Vector2(2, 2), CAR + Vector2(4, 4)), Color(1, 0.6, 0.1, 0.5)) # swerving in
+		if c.get("rival", false):
+			draw_rect(Rect2(c.pos - CAR / 2.0, CAR), rival_col)
+			draw_rect(Rect2(c.pos - Vector2(8, 4), Vector2(16, 8)), Color("2a2a34"))
+			continue
 		draw_rect(Rect2(c.pos - CAR / 2.0, CAR), Color("f0f0f0"))
 		draw_rect(Rect2(c.pos - Vector2(8, 4), Vector2(16, 8)), Color("2a5bd7") if int(t * 8.0) % 2 == 0 else Color("d72a2a"))
 		if float(c.get("lunge", 9.0)) <= 0.0:
