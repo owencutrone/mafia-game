@@ -206,6 +206,7 @@ static func talk_sascha(game, r: Dictionary, choice: String, first: bool) -> voi
 	if r.options.is_empty() or choice == "":
 		r.options = [["Buy a booster pack ($%d)" % PACK_PRICE, "pack"], ["Browse today's shelf", "shelf"], ["Sell a card", "sell"],
 			["Sell all duplicates", "dupes"], ["Check my binder", "binder"]]
+	r.options.append(["Goodbye", "bye"]) # the menu comes back after every answer, so there must always be a way out
 
 
 static func first_line(first: bool, intro: String, lines: Array) -> String:
