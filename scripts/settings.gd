@@ -10,6 +10,10 @@ const TEXT_SPEEDS := [["Instant", 0.0], ["Fast", 90.0], ["Normal", 45.0], ["Slow
 var volumes := {"Master": 0.8, "Music": 0.7, "Effects": 0.8, "Ambience": 0.6} # linear 0..1
 var text_speed := 0 # index into TEXT_SPEEDS
 var load_on_start := false # set by the title screen's Continue, read once by the city scene
+const UI_SCALES := [["Small", 0.85], ["Normal", 1.0], ["Large", 1.2], ["Huge", 1.4]] # multiplies the whole UI
+
+var fullscreen := false
+var ui_scale := 1 # index into UI_SCALES
 var look := 0 # which art style (see Look.STYLES), picked in Settings
 
 
@@ -24,6 +28,27 @@ func _ready() -> void:
 	_load()
 	for b in BUSES:
 		_apply(b)
+	apply_display()
+
+
+func apply_display() -> void:
+	var w := get_window()
+	if w == null:
+		return
+	w.mode = Window.MODE_FULLSCREEN if fullscreen else Window.MODE_WINDOWED
+	w.content_scale_factor = UI_SCALES[ui_scale][1]
+
+
+func toggle_fullscreen() -> void:
+	fullscreen = not fullscreen
+	apply_display()
+	save()
+
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F11:
+		toggle_fullscreen()
+		get_viewport().set_input_as_handled()
 
 
 func set_volume(bus: String, v: float) -> void:
@@ -37,6 +62,8 @@ func save() -> void:
 		cfg.set_value("volume", b, volumes[b])
 	cfg.set_value("video", "look", look)
 	cfg.set_value("text", "speed", text_speed)
+	cfg.set_value("video", "fullscreen", fullscreen)
+	cfg.set_value("video", "ui_scale", ui_scale)
 	cfg.save(PATH)
 
 
@@ -47,6 +74,8 @@ func _load() -> void:
 	for b in BUSES:
 		volumes[b] = clampf(float(cfg.get_value("volume", b, volumes[b])), 0.0, 1.0)
 	look = int(cfg.get_value("video", "look", 0))
+	fullscreen = bool(cfg.get_value("video", "fullscreen", false))
+	ui_scale = clampi(int(cfg.get_value("video", "ui_scale", 1)), 0, UI_SCALES.size() - 1)
 	text_speed = clampi(int(cfg.get_value("text", "speed", 0)), 0, TEXT_SPEEDS.size() - 1)
 
 
