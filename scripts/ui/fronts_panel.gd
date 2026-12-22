@@ -117,7 +117,7 @@ static func _wash(p, col: VBoxContainer, b: Dictionary) -> void:
 	var s := Fronts.st(b)
 	var ac: Dictionary = Legal.ACCOUNTANTS[int(s.acct)]
 	col.add_child(Retro.section("How hard to push"))
-	_line(col, "Pushing means more washed a day, but over 100% invites questions. Carefully lowers scrutiny. Fee: %d%% with %s." % [roundi(float(ac.fee) * 100), ac.name], 14)
+	_line(col, "Pushing means more washed a day, but over 100%% invites questions. Carefully lowers scrutiny. Fee: %d%% with %s." % [roundi(float(ac.fee) * 100), ac.name], 14)
 	var row := HFlowContainer.new()
 	col.add_child(row)
 	for i in 3:
