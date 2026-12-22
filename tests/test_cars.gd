@@ -61,5 +61,11 @@ func _ready() -> void:
 	check(CarTrouble.hotwire([1, 2, 3], [1, 2, 3]) and not CarTrouble.hotwire([1, 3], [1, 2]), "hotwire")
 	check(CarTrouble.tail_step(50.0, 1.0, true, 2.0) < 50.0 and CarTrouble.tail_step(50.0, 1.0, false, 2.0) > 50.0, "tail")
 	check(CarTrouble.follow_score(5.0) == 1.0 and CarTrouble.follow_score(1.0) == 0.0, "follow")
+	check(Cars.brake("limo") > Cars.brake("muscle") and Cars.skiddy("muscle") > Cars.skiddy("limo"), "personalities")
+	var cv: Node2D = load("res://scripts/view/city_view.gd").new()
+	cv.add_skid(Vector2.ZERO, Vector2.RIGHT, 1.0, true)
+	for i in 40:
+		cv.add_skid(Vector2.ZERO, Vector2.RIGHT, 2.0, true)
+	check(cv._skids.size() <= 80, "skids capped")
 	print("CARS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()

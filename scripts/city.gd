@@ -144,6 +144,10 @@ var _street_cool := 20.0
 
 ## Storyteller cards and cop pull-overs open only once you have stopped (Owen: nothing interrupts driving).
 func _maybe_event() -> void:
+	if Game.facts.has("pending_job") and can_interrupt():
+		_start_job(str(Game.facts["pending_job"]))
+		Game.facts.erase("pending_job")
+		return
 	if Game.facts.has("pending_mini") and can_interrupt():
 		var mid := str(Game.facts["pending_mini"])
 		Game.facts.erase("pending_mini")
@@ -172,6 +176,39 @@ func _maybe_event() -> void:
 		var dk := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
 		if StreetEvents.roll(Game, str(d.faction), dk, _dir_rng):
 			dialogue.open("stranger")
+
+
+## A fare or a tail starts on the real map: the waypoint leads you (scripts/world/fares.gd).
+func _start_job(kind: String) -> void:
+	var from: Vector2i = Game.player_tile
+	var line: String = Fares.start_fare(Game, city, from, _dir_rng) if kind == "fare" else Fares.start_tail(Game, city, from, _dir_rng)
+	if line == "":
+		hud.show_news("Nothing came of it.")
+		return
+	if kind == "fare":
+		var f: Dictionary = Game.facts.fare
+		Waypoint.set_custom(Vector2i(f.tile[0], f.tile[1]), "Fare: %s" % f.name)
+	hud.show_news(line)
+
+
+## Runs every frame: the tailed car moves (your waypoint rides on it), fares expire.
+func _job_tick(delta: float) -> void:
+	if Game.facts.has("tail"):
+		var me: Vector2 = view.player_pos / 48.0
+		var r: Dictionary = Fares.tail_tick(Game, me, delta)
+		if Game.facts.has("tail"):
+			var t: Dictionary = Game.facts.tail
+			var tt := Vector2i(roundi(t.pos[0]), roundi(t.pos[1]))
+			if Waypoint.custom().get("tile", Vector2i(-1, -1)) != tt: # only on a real move: set_custom refreshes the UI
+				Waypoint.set_custom(tt, "The grey sedan")
+		elif not r.is_empty():
+			Waypoint.clear_custom()
+			hud.show_news(str(r.line))
+	elif Game.facts.has("fare"):
+		var x: String = Fares.fare_expire(Game)
+		if x != "":
+			Waypoint.clear_custom()
+			hud.show_news(x)
 
 
 ## A street challenge (dice, pool, race...) played as the real mini-game; the map waits while it runs.
@@ -343,10 +380,14 @@ func _process(delta: float) -> void:
 			if rl != "":
 				Game.news.emit(rl)
 	_van_tick(delta)
+	_job_tick(delta)
 	_update_enter_hint(delta)
 	_check_waypoint_reached()
 	_wasd_drive()
-	cam.set("follow_pos", view.player_pos)
+	var look := Vector2.ZERO # the camera leans toward where the car is heading
+	if Game.vehicle != "" and not path.is_empty():
+		look = view.player_dir * 48.0 * 1.5
+	cam.set("follow_pos", view.player_pos + look)
 	if path.is_empty() or _busy(): # never autopilot through a dialogue, menu, call or scene
 		_throttle = 0.4
 		return
@@ -356,8 +397,18 @@ func _process(delta: float) -> void:
 	_throttle = minf(1.0, _throttle + delta * 0.5 * Cars.accel(Game.vehicle, Game))
 	_crash_check()
 	var spd := SPEED * _vehicle_mult() * (1.4 if Game.ultimate == "wheelman" else 1.0)
+	if path.size() == 1 and Game.vehicle != "": # ease off into the last block; a heavy car floats further. Never below 35%, so arrival always fires
+		var run := 48.0 * Cars.brake(Game.vehicle)
+		spd *= clampf(view.player_pos.distance_to(target) / run, 0.35, 1.0)
 	if target != view.player_pos:
-		view.player_dir = (target - view.player_pos).normalized()
+		var nd: Vector2 = (target - view.player_pos).normalized()
+		if Game.vehicle != "" and view.player_dir.dot(nd) < 0.3 and _throttle > 0.5: # sharp corner at speed
+			var sk: float = Cars.skiddy(Game.vehicle)
+			view.add_skid(view.player_pos, view.player_dir, sk, true)
+			if sk >= 0.8:
+				Audio.play_sfx("tire_screech", 0.0, -8.0)
+			_throttle = maxf(0.4, _throttle - 0.3 * Cars.brake(Game.vehicle))
+		view.player_dir = nd
 	view.player_pos = view.player_pos.move_toward(target, spd * 48.0 * delta)
 	if view.player_pos.distance_to(target) < 1.0:
 		Game.player_tile = path.pop_front()
@@ -373,13 +424,21 @@ func _process(delta: float) -> void:
 		_maybe_encounter()
 		Director.roll(Game, city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))), _dir_rng)
 		if path.is_empty():
+			if Game.vehicle != "" and _throttle > 0.8:
+				view.add_skid(view.player_pos, view.player_dir, Cars.skiddy(Game.vehicle) * 0.6, true) # screeching halt
 			_arrive()
 
 
 
 func _check_waypoint_reached() -> void:
+	if Game.facts.has("fare"):
+		var fl: String = Fares.fare_done(Game, view.player_pos / 48.0)
+		if fl != "":
+			Waypoint.clear_custom()
+			hud.show_news(fl)
+			return
 	var w := Waypoint.custom()
-	if w.is_empty():
+	if w.is_empty() or Game.facts.has("tail"):
 		return
 	if Vector2(w.tile).distance_to(view.player_pos / 48.0) < 1.6 or Vector2(Waypoint.snap_road(city, w.tile)).distance_to(view.player_pos / 48.0) < 0.8:
 		Waypoint.clear_custom()
@@ -771,7 +830,7 @@ func ride_along(to_id: String, driver: String, lines: Array) -> void:
 		return
 	if lines.is_empty():
 		lines = RideTalk.lines(driver, Game)
-	var who: String = "Driver" if driver == "" else str(Game.PEOPLE[driver].name).split(" ")[0]
+	var who: String = "Driver" if driver == "" or not Game.PEOPLE.has(driver) else str(Game.PEOPLE[driver].name).split(" ")[0]
 	_cutscene = true
 	var saved: String = Game.vehicle
 	Game.vehicle = "sedan"

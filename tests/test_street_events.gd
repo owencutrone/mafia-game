@@ -68,5 +68,40 @@ func _ready() -> void:
 	check(not life.at_work(w) and life.routine(w).contains("rushing") and life.rush() > 1.0, "morning commute")
 	life.hour = 23.0
 	check(life.rush() < 1.0, "late night dawdle")
+	# fares and tails on the real map
+	var city := City.new()
+	var from := Vector2i(city.places.values()[0].door)
+	Game.facts.erase("waypoint")
+	var offer := Fares.start_fare(Game, city, from, rng)
+	check(offer != "" and Game.facts.has("fare") and Fares.start_fare(Game, city, from, rng) == "", "fare starts once")
+	var f: Dictionary = Game.facts.fare
+	check(Fares.fare_done(Game, Vector2(0, 0)) == "" or Vector2(f.tile[0], f.tile[1]).length() <= 2.0, "not there yet pays nothing")
+	var m0 := Game.money
+	var line := Fares.fare_done(Game, Vector2(f.tile[0], f.tile[1]))
+	check(line.contains("tip") and Game.money > m0 and not Game.facts.has("fare"), "on time pays fee and tip: %s" % line)
+	Fares.start_fare(Game, city, from, rng)
+	Game.pass_time(10.0)
+	check(Fares.fare_expire(Game) != "" and not Game.facts.has("fare"), "fare gives up when late")
+	Fares.start_fare(Game, city, from, rng)
+	m0 = Game.money
+	Game.pass_time(5.0) # deadline passes: half fare
+	var f2: Dictionary = Game.facts.fare
+	check(Fares.fare_done(Game, Vector2(f2.tile[0], f2.tile[1])).contains("Half") and Game.money > m0, "late pays half")
+	check(Fares.start_tail(Game, city, from, rng) != "" and Game.facts.has("tail"), "tail starts")
+	var t: Dictionary = Game.facts.tail
+	var res := {}
+	var secs := 0.0
+	while res.is_empty() and secs < 300.0: # stay on its bumper
+		var tp := Vector2(t.pos[0], t.pos[1])
+		res = Fares.tail_tick(Game, tp, 0.5)
+		secs += 0.5
+	check(res.get("done", false) and Game.facts.get("tail", {}).is_empty(), "tail paid when you keep up (%.0fs)" % secs)
+	Fares.start_tail(Game, city, from, rng)
+	res = {}
+	for i in 100: # sit still far away
+		res = Fares.tail_tick(Game, Vector2(-500, -500), 1.0)
+		if not res.is_empty():
+			break
+	check(res.has("done") and not res.done and not Game.facts.has("tail"), "tail lost when you fall behind")
 	print("street events fails=", fails)
 	get_tree().quit(1 if fails else 0)
