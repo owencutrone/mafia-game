@@ -338,7 +338,7 @@ func _leave() -> void:
 	Audio.door_close()
 	Game.location = ""
 	Game.player_tile = City.new().places[room.place].door
-	get_tree().change_scene_to_file(CITY_SCENE)
+	Iris.go(get_tree(), CITY_SCENE)
 
 
 func _show_intro() -> void:
