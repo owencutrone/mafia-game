@@ -32,6 +32,8 @@ const DATA := {
 	"bruno":   [135, "fm",  60, 0.0,  0.4, 0.0, 0.50, 0.00, 1, [0, 2, 0, 2, -3], 0.70],
 	# Kim syndicate
 	"dooho":   [142, "sin", 50, 0.0,  0.0, 0.0, 0.55, 0.00, 1, [0, 0, 0, 0],    0.75],     # calm, exact: perfectly steady
+	"dkim":    [302, "saw",  58, 1.5,  1.8, 3.0, 0.70, 0.00, 1, [0, 5, 3, 8, 2], 0.80],    # rich kid: loud, swoopy, delighted with himself
+	"sascha":  [208, "fm",   44, 0.0,  0.2, 0.0, 0.65, 0.00, 1, [0, 0, 2, 0],    0.60],    # dry, exact collector, flat as a sleeve
 	"han":     [182, "pul",  45, 0.0,  0.3, 0.0, 0.45, 0.00, 1, [0, 3, 0, 3],    0.55],     # notices everything, crisp
 	"joon":    [320, "saw",  80, 2.0,  1.4, 6.0, 0.50, 0.00, 1, [0, 7, 4, 9, 5], 0.80],     # bartender who sings badly
 	"minjun":  [102, "sq",  42, 0.0,  0.0, 0.0, 0.25, 0.00, 3, [0],             0.60],     # says only what is needed

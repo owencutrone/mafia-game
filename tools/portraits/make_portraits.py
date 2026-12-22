@@ -27,6 +27,8 @@ CAST = {
  "rosa":    dict(skin="brown", hair="#1c1c1c", style="long", face="none", outfit="#e76f51", accent="#e9c46a", collar="blouse", extras=["lips", "hoops", "flower"]),
  "earl":    dict(skin="tan", hair="#7a4a22", style="short", face="beard", outfit="#a63d2f", accent="#d9d4c0", collar="open", extras=[], hat="cap"),
  "rayven":  dict(skin="olive", hair="#1c1c1c", style="short", face="goatee", outfit="#efe3c2", accent="#c9a45a", collar="open", extras=["mic","barong"], hat="none", eye="almond"),
+ "sascha":  dict(skin="light", hair="#2a2a38", style="messy", face="none", outfit="#3a4a6a", accent="#e9c46a", collar="open", extras=["glasses","loupe"], eye="almond"),
+ "dkim":    dict(skin="pale", hair="#6a1b9a", style="slick", face="none", outfit="#e9c46a", accent="#c1121f", collar="open", extras=["chain","shades_up"], eye="almond"),
  "tal":     dict(skin="pale", hair="#bdbdbd", style="side", face="none", outfit="#3d405b", accent="#cfd8dc", collar="tie", extras=["glasses","tea"], brow=1),
  "minjun":  dict(skin="pale", hair="#1c1c1c", style="short", face="none", outfit="#3a3f47", accent="#2a9d8f", collar="tie", extras=[], eye="almond", brow=1),
  "sujin":   dict(skin="pale", hair="#1c1c1c", style="long", face="none", outfit="#8a8f98", accent="#2a9d8f", collar="blouse", extras=[], eye="almond"),

@@ -19,12 +19,13 @@ const RELS := [
 	["lucia", "gino", "feud"], ["danny", "sujin", "crush"], ["han", "minjun", "friend"], ["joon", "han", "friend"],
 	["carmen", "lalo", "friend"], ["hector", "carmen", "friend"], ["ernesto", "carmen", "crush"], ["sarge", "ray", "feud"],
 	["nicky", "ray", "feud"], ["park", "dom", "friend"], ["rosa", "walter", "friend"], ["tal", "gabriel", "feud"],
+	["dkim", "dooho", "family"], ["dkim", "joon", "friend"], ["dkim", "sascha", "feud"], ["rayven", "sascha", "friend"],
 ]
 
 ## Voice: how a person passes gossip on. Unlisted people are "wry".
 const VOICE := {
 	"lucia": "gossip", "nicky": "gossip", "han": "gossip", "sal": "stoic", "tony": "stoic", "dom": "stoic", "park": "stoic",
-	"minjun": "stoic", "sujin": "stoic", "rosa": "stoic", "walter": "stoic", "tal": "stoic", "gabriel": "stoic", "dooho": "stoic",
+	"minjun": "stoic", "sujin": "stoic", "rosa": "stoic", "walter": "stoic", "tal": "stoic", "gabriel": "stoic", "dooho": "stoic", "dkim": "gossip",
 	"joey": "nervous", "danny": "nervous", "lalo": "nervous", "angie": "hothead", "sarge": "hothead", "mateo": "hothead",
 	"hector": "hothead", "vince": "warm", "dario": "warm", "gino": "warm", "carmen": "warm", "rayven": "warm", "ernesto": "warm",
 }
