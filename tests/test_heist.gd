@@ -55,6 +55,27 @@ func _ready() -> void:
 	check(h.takedown() and fg.dead, "stunned guard taken from the front")
 	check(h.hitstop > 0.0 and h.focus <= 1.0, "kill hitstop")
 	h.hitstop = 0.0
+	# smoke: a guard can't see a player standing in it
+	var sg: Dictionary = h.guards[2]
+	sg.alert = false
+	sg.sus = 0.0
+	sg.face = Vector2.RIGHT
+	h.player.pos = sg.pos + Vector2(80, 0)
+	check(h.throw_smoke(h.player.pos) and h.in_smoke(h.player.pos) and h.smokes_left == 1, "smoke thrown")
+	for k in 60:
+		h._guards(0.05)
+	check(not sg.alert, "guard doesn't spot you in smoke")
+	h.smokes.clear()
+	# hostage: needs to be behind him; then guards hold fire
+	sg.face = Vector2.RIGHT
+	h.player.pos = sg.pos + Vector2(20, 0)
+	check(not h.toggle_hostage(), "no hostage from the front")
+	h.player.pos = sg.pos + Vector2(-20, 0)
+	check(h.toggle_hostage() and h.hostage >= 0, "grab hostage from behind")
+	check(h.toggle_hostage() and sg.dead and h.hostage == -1, "release knocks him out")
+	sg.dead = false # back on his feet for the tests below
+	sg.held = false
+	sg.hp = 2
 	# shoot the first guard twice from point blank
 	var g: Dictionary = h.guards[0]
 	h.player.pos = g.pos + Vector2(-40, 0)
