@@ -1595,6 +1595,357 @@
      "text": "Dario slips an envelope into your jacket. 'Winner's bonus,' he whispers. 'I owe you my whole career. And the mop.'"
     }
    ]
+  },
+  "sky_1": {
+   "chapter": 5,
+   "place": "lucia",
+   "cast": [
+    "donna"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Downtown. A fenced corner lot, a rusted sign, and a pigeon with an attitude."
+    },
+    {
+     "speaker": "Donna",
+     "text": "Rocco. Look at the corner. Count the bricks on the left side. That is Nonna's bakery. The one Papa lost in '58. The city tore it down to make a parking lot, and then forgot to put cars in it."
+    },
+    {
+     "speaker": "Donna",
+     "text": "I have been to the bank. I have been to the other bank. A building here is the only place on earth where $900,000 of cash is boring. Nobody asks. Everybody nods."
+    },
+    {
+     "speaker": "Donna",
+     "text": "The lot is for sale. $600,000, clean money. I know. You have to wash some. Do not make that face."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "In the distance, a man in a hard hat wipes his forehead and writes something on a clipboard. He looks like he knows exactly who you are."
+    }
+   ],
+   "location": "Downtown",
+   "time": "Day",
+   "caption": "THE SKYLINE",
+   "staging": ""
+  },
+  "sky_2": {
+   "chapter": 5,
+   "place": "lucia",
+   "cast": [
+    "donna",
+    "sal"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "The deed is in a manila envelope. It weighs less than the sandwich Donna brought with it."
+    },
+    {
+     "speaker": "Donna",
+     "text": "The Kims bid on it too. Dooho sent a basket of fruit and a very polite lawyer. I sent Uncle Frankie with a casserole. We won."
+    },
+    {
+     "speaker": "Sal",
+     "text": "A man who owns land is not a man who rents his own grave. Good. Now the board. Zoning is a room full of people who like to be asked twice."
+    },
+    {
+     "speaker": "Donna",
+     "text": "Zoning wants a variance. Fourteen days. An alderman on the payroll halves the price. I'm not saying. I'm just saying."
+    }
+   ],
+   "location": "Downtown",
+   "time": "Afternoon",
+   "caption": "THE LOT IS YOURS",
+   "staging": ""
+  },
+  "sky_3": {
+   "chapter": 5,
+   "place": "warehouse",
+   "cast": [
+    "sal",
+    "tony"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "The foundation is a hole the size of a ballroom. A foreman with a megaphone argues with a man with a clipboard and a man with a sandwich."
+    },
+    {
+     "speaker": "Tony",
+     "text": "Union boss says his guys need 'recognition.' I said we recognize them. He said not like that. Then he said something about a pension. I looked at Sal."
+    },
+    {
+     "speaker": "Sal",
+     "text": "Give him the pension. And buy the sandwich man a sandwich. Never fight men who are already holding food."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The strike ends in four minutes. The sandwich man cries. Nobody is sure why."
+    }
+   ],
+   "location": "The site",
+   "time": "Morning",
+   "caption": "THE SITDOWN ON SITE",
+   "staging": ""
+  },
+  "sky_4": {
+   "chapter": 5,
+   "place": "warehouse",
+   "cast": [
+    "tony",
+    "frankie"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Midnight. The tower is steel bones against the sky. Something is moving on the second floor."
+    },
+    {
+     "speaker": "Tony",
+     "text": "Third night in a row. Somebody's stripping copper. I say it's a Kim guy. Frankie says it's a ghost."
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "It is a ghost. A friendly one. She leaves a note. It says 'sorry for the copper.' She signs it 'Mrs. Ocampo.'"
+    },
+    {
+     "speaker": "Tony",
+     "text": "That's not a ghost. That's a woman with a van."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The saboteur turns out to be Rayven Ocampo's cousin Joy, with a parrot, a van, and a very reasonable offer to sell the copper back to you at 40% off. You take it."
+    }
+   ],
+   "location": "The site, night",
+   "time": "Night",
+   "caption": "NIGHT WATCH",
+   "staging": ""
+  },
+  "sky_5": {
+   "chapter": 5,
+   "place": "lucia",
+   "cast": [
+    "donna",
+    "sal",
+    "tony",
+    "lucia",
+    "frankie",
+    "joey",
+    "angie"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Dusk. The whole family on the roof of a building with their name on it. The city sparkles below like a tray of spilled sequins."
+    },
+    {
+     "speaker": "Nonna Lucia",
+     "text": "In my day, a building was a house with a stove. Now it's a house with fifty stoves, and nobody cooks. Where's the kitchen?"
+    },
+    {
+     "speaker": "Donna",
+     "text": "Nonna, it's an office tower. The kitchen is in the lobby. There's a cafe."
+    },
+    {
+     "speaker": "Nonna Lucia",
+     "text": "A cafe. In MY building. I will fix it."
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "I got lost in the lobby for forty minutes. A man in a uniform gave me a lanyard and a name tag that says 'Visitor, Frank.' I like it. I'm keeping it."
+    },
+    {
+     "speaker": "Sal",
+     "text": "Rocco. Your grandfather carried bricks for a man who never learned his name. Now his name is on the front door in letters taller than the man. I'm not a crying man. Hand me that handkerchief."
+    },
+    {
+     "speaker": "Cousin Angie",
+     "text": "Rocco, one more thing. There's a floor 37 on the elevator. It says 'No such floor.' What's on it?"
+    },
+    {
+     "speaker": "Rocco",
+     "text": "Nothing, Angie. It's perfectly legal. It's just very, very quiet."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The elevator dings. Somebody has pressed 37. Nobody in the family is willing to ask who."
+    }
+   ],
+   "location": "Santoro Tower roof",
+   "time": "Dusk",
+   "caption": "THE ROOF",
+   "staging": ""
+  },
+  "pol_1": {
+   "chapter": 5,
+   "place": "street",
+   "cast": [
+    "donna"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "A corner office with a flag, a bust of a man nobody remembers, and a coffee ring on a very important map."
+    },
+    {
+     "speaker": "Councilman Dwyer",
+     "text": "Mr. Santoro. Rocco. May I? I have a small district, a smaller budget, and a very large opponent. The mayor race is in the spring, and I have a plan. I have a twelve-point plan."
+    },
+    {
+     "speaker": "Donna",
+     "text": "He has a plan, Rocco. And an assistant who brings his own pens. It's a sign. Fund the right man and every door in this city opens. Fund the wrong man and the doors lock themselves."
+    },
+    {
+     "speaker": "Councilman Dwyer",
+     "text": "I'll make this district yours. Zoning, permits, the police chief, a little reform here, a little blind eye there. Together, we could clean this city up. Starting with the parts that aren't us."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "You shake his hand. It is exactly as sweaty as you feared."
+    }
+   ],
+   "location": "Councilman Dwyer's office",
+   "time": "Day",
+   "caption": "THE CANDIDATE",
+   "staging": ""
+  },
+  "pol_2": {
+   "chapter": 5,
+   "place": "church",
+   "cast": [
+    "dom",
+    "donna"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Sunday. The pews are full, the choir is loud, and the candidate is shaking hands like a man trying to win a pie contest."
+    },
+    {
+     "speaker": "Father Dom",
+     "text": "Rocco. I want you to know I did not endorse anyone. I merely said, from the pulpit, that kindness is good and so are people who give to the roof fund."
+    },
+    {
+     "speaker": "Donna",
+     "text": "He said it twice. And he looked at Dwyer when he said it. It counts."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "In the third row, Uncle Frankie holds a sign that says VOTE FOR HONEST MAN. He doesn't know who the honest man is. He's very supportive."
+    }
+   ],
+   "location": "St. Anthony's, the rally",
+   "time": "Sunday",
+   "caption": "CHURCH RALLY",
+   "staging": ""
+  },
+  "pol_3": {
+   "chapter": 5,
+   "place": "street",
+   "cast": [
+    "tony",
+    "donna"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Late. A ward office with the lights off, a filing cabinet with a bad lock, and Tony, who says he's good with locks."
+    },
+    {
+     "speaker": "Tony",
+     "text": "The rival keeps a ledger. Everybody has a ledger. Bribes, favors, a column called 'Aunt Pat.' I don't know who Aunt Pat is."
+    },
+    {
+     "speaker": "Donna",
+     "text": "Take a photo of every page. Do not take the pens."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "You photograph forty pages and one very sad plant. Tony takes the pens. Of course he takes the pens."
+    }
+   ],
+   "location": "The rival's ward office",
+   "time": "Night",
+   "caption": "THE LEDGER",
+   "staging": ""
+  },
+  "pol_win": {
+   "chapter": 5,
+   "place": "lucia",
+   "cast": [
+    "sal",
+    "donna",
+    "tony",
+    "lucia",
+    "frankie",
+    "joey",
+    "angie"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "City Hall. A microphone, a flag, a crowd, and a man with his hand on a Bible he has never opened."
+    },
+    {
+     "speaker": "Councilman Dwyer",
+     "text": "I, the mayor, do solemnly swear to serve all the people of this city. Equally. Within reason. With the help of certain friends."
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "He looked at us when he said 'certain friends.' Did you see? He winked!"
+    },
+    {
+     "speaker": "Donna",
+     "text": "He didn't wink, Uncle Frankie. He blinked. In a very meaningful way."
+    },
+    {
+     "speaker": "Sal",
+     "text": "Remember, Rocco. A man in office is a man who owes. And a man who owes is a man who forgets, if you let him."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "In the front row, the family cheers. Nonna Lucia has brought her own flag. It is the wrong country. Nobody has the heart to tell her."
+    }
+   ],
+   "location": "City Hall steps",
+   "time": "Day",
+   "caption": "SWEARING IN",
+   "staging": ""
+  },
+  "pol_lose": {
+   "chapter": 5,
+   "place": "street",
+   "cast": [
+    "donna"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Election night. A hotel ballroom with deflating balloons and a sheet cake that says CONGRATULATIONS and, in smaller letters, MAYOR."
+    },
+    {
+     "speaker": "Donna",
+     "text": "We lost, Rocco. It's okay. It happens. The man who won is already shaking hands with a lot of strangers. Look at his tie. It's from last year."
+    },
+    {
+     "speaker": "Rocco",
+     "text": "How much did we spend?"
+    },
+    {
+     "speaker": "Donna",
+     "text": "Don't ask. It's a number that makes accountants sit down. We will try again in the spring."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The sheet cake goes to the cleaning staff. They know exactly what to do with it."
+    }
+   ],
+   "location": "Election night",
+   "time": "Night",
+   "caption": "THE RETURNS",
+   "staging": ""
   }
  }
 }

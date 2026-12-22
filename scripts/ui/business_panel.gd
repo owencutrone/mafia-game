@@ -5,6 +5,7 @@ extends Slab
 
 var tab := "sell"
 var fsub := "fronts"
+var nsub := "tonight"
 var tgood := ""
 var setup_site := ""
 var van_good := "cigarettes"
@@ -12,6 +13,7 @@ var van_to := "D"
 var van_route := "main"
 var market := "H"
 var msg := ""
+var cut_pick := ""
 var rng := RandomNumberGenerator.new()
 
 
@@ -156,7 +158,7 @@ func _build() -> void:
 	# New players see only the basics; more tabs appear as the days go by (or when something needs them).
 	var basics := ["sell", "buy", "home"]
 	var core := basics + ["make", "hire", "turf", "report"]
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["van", "Deliveries"], ["shake", "Shakedown"], ["heat", "Heat & hideout"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["nightlife", "Nightlife" + (" (!)" if not Nightclub.st(b).pending.is_empty() or Nightclub.st(b).has("pending_poach") or Nightclub.st(b).has("pending_offer") else "")], ["report", "Weekly report"], ["hire", "Hire"], ["cutaway", "Build rooms"], ["make", "Production"], ["van", "Deliveries"], ["shake", "Shakedown"], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
 		var show: bool = tid == tab or tid in (basics if gs < GUIDE.size() else (core if Game.day < 8 else [tid]))
 		if tid == "fronts" and not Fronts.st(b).pending.is_empty():
@@ -172,6 +174,7 @@ func _build() -> void:
 	match tab:
 		"sell":
 			col.add_child(Retro.section("Where to sell"))
+			col.add_child(Retro.label(BossMood.forecast(Game.day), 14, Retro.DIM))
 			var mk := HFlowContainer.new()
 			col.add_child(mk)
 			for d in Business.MARKETS:
@@ -398,12 +401,30 @@ func _build() -> void:
 				_btn(row, "Hire", func(): msg = Hiring.hire(Game, id), 110)
 			if Game.crew != null and not Game.facts.get("hires", {}).is_empty():
 				col.add_child(Retro.label("Your hires: " + ", ".join(Game.facts.hires.values().map(func(h): return h.name)), 15, Retro.DIM))
+		"cutaway":
+			col.add_child(Retro.label("Click rubble to dig out a room. Pick a room below, then click an empty slot. Production rooms are your lines; people on a line work there.", 14, Retro.DIM))
+			var cut := HideoutBuilder.new(b)
+			cut.pick = cut_pick
+			cut.message.connect(func(t: String):
+				msg = t
+				cut_pick = ""
+				_build())
+			col.add_child(cut)
+			var trow := HFlowContainer.new()
+			col.add_child(trow)
+			cut.tray_buttons(trow, func():
+				cut_pick = cut.pick
+				_build())
+			if cut.pick != "":
+				col.add_child(Retro.label("Placing: " + cut.pick, 14, Retro.EDGE))
 		"heat":
 			HeatPanel.build(self, col, b, rng)
 		"empire":
 			EmpirePanel.build(self, col, b)
 		"fronts":
 			FrontsPanel.build(self, col, b, rng)
+		"nightlife":
+			NightlifePanel.build(self, col, b, rng)
 		"turf", "report":
 			TurfPanel.build(self, col, b, tab, rng)
 	if msg != "":

@@ -3,7 +3,7 @@ extends RefCounted
 ## "Fronts & Law" tab of the business panel. Rules: scripts/world/fronts.gd, legal.gd, sabotage.gd, fx_events.gd.
 ## Sub-tabs: Fronts, Laundering, Law, Property, Rivals.
 
-const SUBS := [["fronts", "My fronts"], ["wash", "Laundering"], ["law", "Law & officials"], ["prop", "Property & supply"], ["money", "Shells, offshore & stocks"], ["trade", "Trucks & imports"], ["tower", "Skyscraper"], ["politics", "Politics"], ["rival", "Rivals & extras"]]
+const SUBS := [["fronts", "My fronts"], ["wash", "Laundering"], ["law", "Law & officials"], ["prop", "Property & supply"], ["money", "Shells, offshore & stocks"], ["trade", "Trucks & imports"], ["tower", "Skyscraper"], ["politics", "Politics"], ["rival", "Rivals & extras"], ["back", "Back room"]]
 
 
 static func _line(col: Control, t: String, size := 15, color := Retro.EDGE) -> void:
@@ -36,6 +36,8 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 		var tid: String = t[0]
 		if tid == "tower" and not Tower.offered(b, Game):
 			continue
+		if tid == "back" and not Backroom.offered(b):
+			continue
 		if tid == "politics" and not Politics.offered(b, Game):
 			continue
 		p._btn(tabs, ("> " if p.fsub == tid else "") + t[1], func(): p.fsub = tid; p.msg = "", 180)
@@ -58,6 +60,8 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 			_politics(p, col, b, rng)
 		"rival":
 			_rival(p, col, b, rng)
+		"back":
+			BackroomPanel.build(p, col, b, rng)
 	if not s.log.is_empty():
 		col.add_child(Retro.section("Recent"))
 		for l in s.log.slice(-4):
@@ -102,8 +106,8 @@ static func _fronts(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGener
 			p._btn(srow, "Regular: %s (%s)" % [d[0], {"gift": "tips you", "alibi": "vouches for you", "gossip": "hears things"}[d[2]]], func(): p.msg = Staff.chat_regular(b, Game, fid, rii), 420, d[1])
 	col.add_child(Retro.section("Open a new front (max 5)"))
 	for id in Fronts.FRONTS:
-		if s.fronts.has(id):
-			continue
+		if s.fronts.has(id) or id == "nightclub":
+			continue # real nightclubs live in the Nightlife tab (nightclub.gd)
 		var d: Dictionary = Fronts.FRONTS[id]
 		var fid2: String = id
 		p._btn(col, "%s: $%d. Washes $%d/day. %s" % [d.name, Fronts.front_price(b, id), int(d.cap), d.perk], func(): p.msg = Fronts.buy(b, Game, fid2, rng), 740)

@@ -1,0 +1,16 @@
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  save-test:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save tests
+        run: |
+          godot --headless --import || true
+          sed -i 's|^\[autoload\]|[autoload]\n\nDriver="*res://tests/test_saves.gd"|' project.godot
+          godot --headless 2>&1 | tee out.txt; grep -q "PASS: saves" out.txt

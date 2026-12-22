@@ -10,15 +10,17 @@ const ORDER := [
 	"c2_napkin_map", "c2_ray_diner", "c2_rosa", "c2_pastel_bathhouse", "c2_mateo_border", "c2_sal_fight", "c2_vince_casserole", "c2_nonna_night",
 	"c2_uncle_frankie", "c2_cousin_joey", "c2_cousin_angie",
 	"c3_donna_books", "stad_1", "stad_2", "stad_3", "stad_4", "c3_tony_risk", "c3_sitdown_dooho", "c3_gun_range", "c3_sunday_dinner", "c3_offer", "c3_night_walk", "c3_leave_goodbye",
-	"c4_planning", "c4_ray_tip", "c4_gino_gear", "c4_vince_before_heist", "c4_briefing_watch", "c4_heist_crash", "c4_dawn_ending", "p2_vince_arrives", "p2_vince_funeral"]
+	"c4_planning", "c4_ray_tip", "c4_gino_gear", "c4_vince_before_heist", "c4_briefing_watch", "c4_heist_crash", "c4_dawn_ending", "p2_vince_arrives", "p2_vince_funeral",
+	"sky_1", "sky_2", "sky_3", "sky_4", "sky_5", "pol_1", "pol_2", "pol_3", "pol_win", "pol_lose"]
 ## Scenes played by other hooks, not by the map check.
-const HOOKED := ["c4_briefing_watch", "stad_1", "stad_2", "stad_3", "stad_4"]   # stad_*: played by stadium_job.gd
+const HOOKED := ["c4_briefing_watch", "stad_1", "stad_2", "stad_3", "stad_4",
+	"sky_1", "sky_2", "sky_3", "sky_4", "sky_5", "pol_1", "pol_2", "pol_3", "pol_win", "pol_lose"]   # stad_*: stadium_job.gd; sky_* and pol_*: endgame_chains.gd
 
 const IDS := {"Tony": "tony", "Vince": "vince", "Paulie": "paulie", "Gino": "gino", "Nicky": "nicky", "Sal": "sal", "Donna": "donna",
 	"Donna Santoro": "donna", "Father Dom": "dom", "Nonna Lucia": "lucia", "Detective Ray Walsh": "ray", "Rosa Santos": "rosa",
 	"Tal Pastel": "tal", "Dooho Kim": "dooho", "Mateo Hernandez": "mateo", "Rocco": "you", "Narrator": "",
-	"Uncle Frankie": "frankie", "Sarge": "sarge", "Cousin Joey": "joey", "Cousin Angie": "angie", "Dario": "dario"}
-const LABELS := {"frankie": "FRANKIE", "joey": "JOEY", "angie": "ANGIE", "dario": "DARIO"} # relatives without a portrait yet: name only
+	"Uncle Frankie": "frankie", "Sarge": "sarge", "Cousin Joey": "joey", "Cousin Angie": "angie", "Dario": "dario", "Councilman Dwyer": "dwyer"}
+const LABELS := {"frankie": "FRANKIE", "joey": "JOEY", "angie": "ANGIE", "dario": "DARIO", "dwyer": "DWYER"} # relatives without a portrait yet: name only
 
 
 static func scenes() -> Dictionary:

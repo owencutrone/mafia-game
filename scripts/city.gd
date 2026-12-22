@@ -25,6 +25,7 @@ var _nb := {}
 
 
 func _ready() -> void:
+	Game.autosave() # a calm moment: you just arrived
 	_dir_rng.randomize()
 	view = load("res://scripts/view/city_view.gd").new()
 	add_child(view)
@@ -39,10 +40,10 @@ func _ready() -> void:
 	cam = load("res://scripts/view/camera_controller.gd").new()
 	cam.position = view.player_pos
 	cam.zoom = Vector2(0.9, 0.9)
-	cam.limit_left = -200
-	cam.limit_top = -200
-	cam.limit_right = int(view.size_px().x) + 200
-	cam.limit_bottom = int(view.size_px().y) + 200
+	cam.limit_left = -700 # the camera drifts out over the forest and mountains: nothing blocks it, there is just nothing to drive to
+	cam.limit_top = -700
+	cam.limit_right = int(view.size_px().x) + 700
+	cam.limit_bottom = int(view.size_px().y) + 500
 	add_child(cam)
 	hud = Hud.new()
 	add_child(hud)
@@ -158,6 +159,11 @@ func _maybe_encounter() -> void:
 		_enc_cool = 40.0
 		path.clear()
 		arrive_action = ""
+		var heat_now: float = float(Game.facts.get("biz", {}).get("heat", 0.0)) if Game.facts.get("biz", null) is Dictionary else 0.0
+		if Game.facts.get("first_gun", false) and heat_now >= 50.0 and randf() < 0.25:
+			Game.facts["fight_mode"] = "raid" # high heat: the police come for you, tougher the hotter you are
+			get_tree().change_scene_to_file("res://scenes/street_fight.tscn")
+			return
 		if Game.facts.get("first_gun", false) and key in ["R", "X", "D"] and randf() < 0.2:
 			get_tree().change_scene_to_file("res://scenes/street_fight.tscn") # thugs with guns: a street shootout
 			return
@@ -292,6 +298,9 @@ func _process(delta: float) -> void:
 		Game.pass_time(0.03) # about two minutes a block
 		var tk: Vector2i = Game.player_tile
 		Game.explore(city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))))
+		if tk in city.gates and not Game.facts.has("gate_toast"):
+			hud.show_news("The road ends at a barricade. Past it is forest and mountains: there is nothing out there for you.")
+			Game.facts["gate_toast"] = true
 		_maybe_encounter()
 		Director.roll(Game, city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))), _dir_rng)
 		if path.is_empty():
