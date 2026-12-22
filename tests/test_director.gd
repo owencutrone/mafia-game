@@ -31,7 +31,7 @@ func _ready() -> void:
 	check(Evidence.count(Game) == 0, "old files close")
 	# payoffs
 	check(Payoffs.price(Game, "cops") >= 80, "payoff price")
-	Game.money = 1000
+	Game.money = 100000
 	Payoffs.toggle(Game, "cops")
 	check(Payoffs.paid(Game, "cops"), "payoff on")
 	check(Payoffs.ledger_lines(Game).size() == 1, "ledger line")
@@ -70,5 +70,16 @@ func _ready() -> void:
 			break
 	check(not Surveillance.active(Game), "sabotage sends the van away")
 	check(CityTraffic.donut_hour(10.5) and not CityTraffic.donut_hour(12.0), "donut hours")
+	# regression: unaffordable choice keeps the card, "Never mind" closes it (it used to resolve choice 0)
+	Director.pullover(Game, rng)
+	Game.money = 0
+	var r1: Dictionary = Game.talk("stranger", "e0")
+	check(Game.facts.has("event_card") and not r1.options.is_empty(), "unaffordable choice keeps the card")
+	Game.talk("stranger", "x")
+	check(not Game.facts.has("event_card"), "never mind closes the card")
+	# regression: a stale card never hides a normal encounter
+	Director.pullover(Game, rng)
+	Game.start_encounter("D")
+	check(not Game.facts.has("event_card"), "stale card cleared by a new encounter")
 	print("RESULT: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)

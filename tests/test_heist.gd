@@ -105,6 +105,12 @@ func _ready() -> void:
 	mg.stun_t = 0.0
 	mg.alert = false
 	mg.hp = 2
+	# SWAT: the vault floor has an overwatch marksman and a riot-gear heavy
+	var kinds: Array = []
+	for f in h.floors:
+		for gg in f.guards:
+			kinds.append(gg.kind)
+	check("swat_sniper" in kinds and "swat_heavy" in kinds, "vault floor has a sniper and a heavy: %s" % str(kinds))
 	# ammo and reload
 	var a0: int = h.ammo
 	h.player.pos = h.guards[0].pos + Vector2(-40, 0)

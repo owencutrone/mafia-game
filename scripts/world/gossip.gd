@@ -72,7 +72,19 @@ static func record(game, kind: String, about: String, source := "", other := "")
 		st["facts"].pop_front()
 
 
+static var _link_cache := {}   # id -> links, valid only inside one tick() (relationships can change between ticks)
+
 static func links(game, id: String) -> Array:
+	if _link_cache.has(id):
+		return _link_cache[id]
+	var out := _links_build(game, id)
+	if _caching:
+		_link_cache[id] = out
+	return out
+
+static var _caching := false
+
+static func _links_build(game, id: String) -> Array:
 	var out: Array = []
 	for key in _st(game)["rels"]:
 		var p: PackedStringArray = key.split("|")
@@ -100,11 +112,17 @@ static func status(game, a: String, b: String) -> String:
 static func tick(game) -> void:
 	var st := _st(game)
 	_import(game, st)
+	if int(st["last_day"]) >= game.day:
+		return   # already caught up: the common case, every frame a bubble asks
 	var d: int = maxi(int(st["last_day"]), game.day - 14)
+	_caching = true
 	while d < game.day:
 		d += 1
+		_link_cache.clear()   # drift may change a relationship
 		_drift(game, st, d)
 		_spread(game, st, d)
+	_caching = false
+	_link_cache.clear()
 	st["last_day"] = game.day
 
 ## Chatter events (deaths, betrayals, wins...) become rumors once; your wealth and heat start rumors too.
@@ -204,3 +222,43 @@ static func line(id: String, game, rng: RandomNumberGenerator = null) -> String:
 	var src := "" if from == "" else " (%s told me.)" % game.person_name(from).split(" ")[0]
 	var mt := mood_tag(id, game)
 	return ((mt + "\n") if mt != "" else "") + open + txt + close + src
+
+
+## One-line opinion a passer-by mutters as you walk past, from your rumors, money, heat and reputation.
+## Deterministic per walker and day, so it doesn't flicker. "" = says nothing (most do not).
+static var _bub_day := -1
+static var _bub := {}
+
+static func bubble(game, walker: int) -> String:
+	if _bub_day != game.day or game.facts.get("gossip", {}).get("seq", 0) != _bub.get("seq", 0):
+		_bub = {"seq": game.facts.get("gossip", {}).get("seq", 0)}
+		_bub_day = game.day
+	if _bub.has(walker):
+		return _bub[walker]
+	_bub[walker] = _bubble_calc(game, walker)
+	return _bub[walker]
+
+static func _bubble_calc(game, walker: int) -> String:
+	var h := hash("%d/%d" % [walker, game.day])
+	if h % 100 >= 35:
+		return ""
+	tick(game)
+	var pool: Array = []
+	for f in _st(game)["facts"]:
+		if f["about"] != "rocco" or game.day - f["day"] > MAX_AGE:
+			continue
+		match f["kind"]:
+			"rich": pool += ["Nice suit. Whose money is it?", "That's the guy with all the cash.", "Spare a dollar, Mr. Big?"]
+			"hot": pool += ["Cops again on your street, huh?", "Keep walking. Don't look at me.", "That's the guy the cops watch."]
+			"beat_up": pool += ["Hey, that's him! The one who beat up Nicky.", "Don't make eye contact."]
+			"witnessed_crime": pool += ["I saw nothing. Nothing!", "That's him from the job. Shh."]
+			"paid_cop": pool += ["He pays the cops, you know.", "Careful, he owns a detective."]
+	var rep := 0.0
+	for k in game.reps:
+		rep += float(game.reps[k])
+	rep /= maxf(1.0, float(game.reps.size()))
+	if rep >= 25.0: pool += ["Good morning, sir.", "Respect.", "He's a made man, shh."]
+	elif rep <= -15.0: pool += ["There goes trouble.", "I don't like him.", "Hold your wallet."]
+	if pool.is_empty():
+		return ""
+	return pool[(h / 100) % pool.size()]

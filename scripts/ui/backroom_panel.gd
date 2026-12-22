@@ -27,7 +27,7 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 		col.add_child(Retro.banner("SEALED by the cops until day %d" % (int(s.shut) + 1), Retro.HOT, 16))
 	if bool(s.informant):
 		col.add_child(Retro.banner("There's a rat on your payroll.", Retro.HOT, 16))
-		p._btn(col, "Hire a private eye ($300)", func(): p.msg = Backroom.find_rat(b, Game, rng), 300)
+		p._btn(col, "Hire a private eye ($3,000)", func(): p.msg = Backroom.find_rat(b, Game, rng), 300)
 	col.add_child(Retro.section("Poker game"))
 	var row := HFlowContainer.new()
 	col.add_child(row)

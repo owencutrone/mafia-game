@@ -685,6 +685,7 @@ const STREET_AREAS := {"D": ["downtown", "station"], "H": ["docks", "street", "c
 	"N": ["suburbs", "park"], "Q": ["suburbs", "park"], "L": ["rough"], "W": ["docks", "station"]}
 
 func start_encounter(district: String) -> bool: # false = nobody new to meet
+	facts.erase("event_card") # a card left open (dialogue closed early) must not hide a normal encounter
 	facts.erase("street")
 	facts.erase("gig")
 	facts.gig_dist = district
@@ -780,6 +781,10 @@ func _talk_stranger(r: Dictionary, c: String, _first: bool) -> void:
 			r.text = str(card.text)
 			for k in card.choices.size():
 				r.options.append([str(card.choices[k].label), "e%d" % k])
+			return
+		if c == "x": # "Never mind": walk away from the card
+			facts.erase("event_card")
+			r.text = "You let it go."
 			return
 		r.text = Director.resolve(self, int(c.substr(1)))
 		if facts.has("event_card"): # could not afford it: the card stays open
@@ -1002,8 +1007,8 @@ func _check_chapter() -> void:
 	elif ch in [2, 3] and _lessons_done() and rank_index() < ch:
 		_gain(0, RANK_RESPECT[ch] - respect) # finishing a chapter's lessons earns the next rank
 		_check_chapter()
-	elif ch == 2 and _lessons_done() and rank_index() >= 2:
-		_set_chapter(3)
+	elif ch == 2 and _lessons_done() and rank_index() >= 2 and (gang != "romano" or StoryScenes.seen("c2_nonna_night")):
+		_set_chapter(3) # for the Santoros, Chapter 2 ends with Nonna's kitchen
 	elif ch == 3 and _lessons_done() and rank_index() >= 3 and not facts.has("choice_ready") and not _range_pending():
 		facts.choice_ready = true
 		news.emit("Your boss wants a word. A big one.")
@@ -1011,7 +1016,7 @@ func _check_chapter() -> void:
 
 ## Santoro story: once Frankie's sit-down is behind you, the gun range comes before Sal's big offer (and any gun).
 func _range_pending() -> bool:
-	return gang == "romano" and StoryScenes.seen("c3_sitdown_dooho") and not StoryScenes.seen("c3_gun_range")
+	return gang == "romano" and (StoryScenes.seen("c3_sitdown_dooho") or facts.has("lesson_3_2")) and not StoryScenes.seen("c3_gun_range")
 
 
 func _set_chapter(n: int) -> void:
@@ -1030,7 +1035,7 @@ func _chapter_options() -> Array:
 	var ch := chapter()
 	if ch == 3 and facts.has("choice_ready"):
 		return [["About my future...", "ch:choice"]]
-	if ch in [2, 3] and not _lessons_done():
+	if ch in [2, 3] and not _lessons_done() and (gang != "romano" or ch == 3 or StoryScenes.seen("c2_napkin_map")):
 		return [["Teach me something.", "ch:lesson"]]
 	return []
 
@@ -1421,10 +1426,9 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			_check_chapter() # chapter 2 starts now, so the job hint below points at the right next step
 			remember("Told Sal the Hernandez Cartel killed Nicky. The Santoros and the Hernandez Cartel are now at odds.")
 			var aside := "\n\nAnd Gino says you gave him a week. Soft. But people remember soft." if facts.has("gino_spared") else ""
-			r.text = "Gabriel Hernandez. Over a gambling debt. I sent that man a ham at Christmas! A whole ham!\n\nYou did good, kid. From today you're one of us. Soon you'll have boys of your own, God help them. (+20 respect)" + aside
+			r.text = "Gabriel Hernandez. Over a gambling debt. I sent that man a ham at Christmas! A whole ham!\n\nNobody moves on the Hernandez yet. Nobody eats their limes either. We bury Nicky first, then we eat, then we see. You did good, kid. (+20 respect)" + aside
 			_set_job("Free runs", "Ask Sal at Pier 9 for more work, or explore the city and meet people.%s" % next_goal(), "docks", "sal")
-			r.text += "\n\nBut don't get a big head. You're an %s. Do runs, earn respect. Make %s and I'll give you somebody to boss around." % [rank(), rank_title(gang, 2)]
-			news.emit("Chapter two: earn respect with runs to climb the ranks. Crew comes at %s." % rank_title(gang, 2))
+			r.text += "\n\nGo to your grandmother's. The whole family will be there after the funeral. Eat something."
 			_promoted_catchup()
 		_:
 			_boss_work(r, c, "sal")
@@ -1609,9 +1613,9 @@ func _talk_paulie(r: Dictionary, c: String, first: bool) -> void:
 				_gain(0, -3)
 				_rel("paulie", -5)
 				r.text = "A week? You gave him a WEEK? My knee is gonna hear about this. My knee and Sal. (-3 respect)"
-			r.text += "\n\nGo home, get some sleep. Tomorrow's another day."
+			r.text += "\n\nLast thing today. Donna left an envelope for Father Dom at St. Anthony's. Then go home, get some sleep."
 			story = 8
-			_set_job("Get some sleep", "Head home to Your Apartment and sleep until morning.", "home", "")
+			_set_job("Envelope for Father Dom", "Take Donna's envelope to Father Dom at St. Anthony's Church, then go home to sleep.", "church", "dom")
 		_:
 			r.text = ["My knee says rain.", "My knee says the Hernandez boys are up to something.", "In '62 I took a bullet in this knee. Well. Near it. A bee, actually."][randi() % 3]
 			var idle_line := Chatter.idle("paulie", self) if randf() < 0.5 else ""
@@ -1631,6 +1635,16 @@ func _talk_vince(r: Dictionary, _c: String, first: bool) -> void:
 		var idle_line := Chatter.idle("vince", self) if randf() < 0.6 else ""
 		if idle_line != "":
 			r.text = idle_line
+
+
+func _talk_dom(r: Dictionary, c: String, _first: bool) -> void:
+	if story == 8 and not facts.has("dom_done"):
+		facts.dom_done = true
+		_gain(10, 3)
+		r.text = "Donna's envelope. And I have one for her. Tell her it is not the same envelope. She will know what that means. ($10, +3 respect)\n\nGo home, my son. Sleep. Confession is Saturday. Bring doughnuts."
+		_set_job("Get some sleep", "Head home to Your Apartment and sleep until morning.", "home", "")
+		return
+	r.text = ["Confession is Saturday. Bring doughnuts.", "I hear everything and I say nothing. It is a very quiet job. I recommend it.", "The roof fund is always accepting. The roof fund is always leaking."][randi() % 3]
 
 
 func _talk_park(r: Dictionary, c: String, _first: bool) -> void:
@@ -1892,15 +1906,57 @@ func place_name(id: String) -> String:
 
 
 # ---------- save / load ----------
+## Bump SAVE_VERSION when the save layout changes and add a step to _migrate(), so old saves keep loading.
+const SAVE_VERSION := 2
+var _last_autosave := -999.0
+
+
+## Quiet save into the slot you are playing, at most once a minute. Call it at calm moments (arriving somewhere).
+func autosave() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_autosave < 60.0:
+		return
+	_last_autosave = now
+	save_game()
+
+
 func save_game() -> bool:
-	var data := {"gang": gang, "vehicle": vehicle, "owns_gang": owns_gang, "ultimate": ultimate, "crew": crew.to_dict() if crew != null else {}, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
-		"facts": facts, "people": people, "reps": reps, "memories": memories, "text_log": text_log,
+	var data := {"version": SAVE_VERSION, "gang": gang, "vehicle": vehicle, "owns_gang": owns_gang, "ultimate": ultimate, "crew": crew.to_dict() if crew != null else {}, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
+		"facts": facts, "people": people, "reps": reps, "memories": memories, "text_log": text_log, "ledger": ledger,
 		"tile": [player_tile.x, player_tile.y], "map": 2, "location": location, "call": pending_call}
-	var f := FileAccess.open(slot_path(save_slot), FileAccess.WRITE)
+	return _write_safely(slot_path(save_slot), JSON.stringify(data))
+
+
+## Writes to a temp file, keeps the previous save as .bak, then renames: a crash mid-save never costs the old save.
+func _write_safely(path: String, text: String) -> bool:
+	var tmp := path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(data))
-	return true
+	f.store_string(text)
+	f.close()
+	if FileAccess.file_exists(path):
+		DirAccess.copy_absolute(path, path + ".bak")
+	return DirAccess.rename_absolute(tmp, path) == OK
+
+
+## Reads a save file as a Dictionary, falling back to its .bak if damaged. {} = nothing usable.
+func _read_save(path: String) -> Dictionary:
+	for p in [path, path + ".bak"]:
+		if FileAccess.file_exists(p):
+			var d = JSON.parse_string(FileAccess.get_file_as_string(p))
+			if typeof(d) == TYPE_DICTIONARY:
+				return d
+	return {}
+
+
+## Upgrades an old save to the current layout. Add one `if v < N` block per SAVE_VERSION bump.
+func _migrate(d: Dictionary) -> Dictionary:
+	var v := int(d.get("version", 1))
+	if v < 2: # v2 added the ledger
+		d["ledger"] = d.get("ledger", [])
+	d["version"] = SAVE_VERSION
+	return d
 
 
 ## Replay memory, kept apart from the save: {gang_id: ending title}.
@@ -2002,10 +2058,11 @@ func load_game(slot := 0) -> bool:
 		slot = save_slot if FileAccess.file_exists(slot_path(save_slot)) else latest_slot()
 	if slot <= 0 or not FileAccess.file_exists(slot_path(slot)):
 		return false
-	save_slot = slot
-	var d = JSON.parse_string(FileAccess.get_file_as_string(slot_path(slot)))
-	if typeof(d) != TYPE_DICTIONARY:
+	var d := _read_save(slot_path(slot))
+	if d.is_empty() or int(d.get("version", 1)) > SAVE_VERSION: # damaged, or from a newer game
 		return false
+	d = _migrate(d)
+	save_slot = slot
 	new_game(d.get("gang", "romano"), d.get("ultimate", ""), true)
 	vehicle = d.get("vehicle", "")
 	owns_gang = d.get("owns_gang", false)
@@ -2022,6 +2079,7 @@ func load_game(slot := 0) -> bool:
 	facts = d.facts
 	memories = d.memories
 	text_log = d.get("text_log", [])
+	ledger = d.get("ledger", [])
 	for id in d.people:
 		if people.has(id):
 			people[id] = {"met": bool(d.people[id].met), "alive": bool(d.people[id].alive), "rel": int(d.people[id].rel), "know": int(d.people[id].get("know", 2 if d.people[id].met else 0))}

@@ -7,18 +7,21 @@ extends RefCounted
 ## Play order. cond: story step, lessons done, or chapter events (see ready()).
 const ORDER := [
 	"c1_dish_pit", "c1_pier9_handoff", "c1_meet_nicky", "c1_vince_and_paulie", "c1_dom_envelope", "c1_last_run", "c1_alley",
-	"c2_napkin_map", "c2_ray_diner", "c2_rosa", "c2_pastel_bathhouse", "c2_mateo_border", "c2_sal_fight", "c2_vince_casserole", "c2_nonna_night",
-	"c2_uncle_frankie", "c2_cousin_joey", "c2_cousin_angie",
-	"c3_donna_books", "stad_1", "stad_2", "stad_3", "stad_4", "c3_tony_risk", "c3_sitdown_dooho", "c3_gun_range", "c3_sunday_dinner", "c3_offer", "c3_night_walk", "c3_leave_goodbye",
-	"c4_planning", "c4_ray_tip", "c4_gino_gear", "c4_vince_before_heist", "c4_briefing_watch", "c4_heist_crash", "c4_dawn_ending", "p2_vince_arrives", "p2_vince_funeral"]
+	"c2_uncle_frankie", "c2_cousin_joey", "c2_cousin_angie", "c2_napkin_map", "c2_ray_diner", "c2_rosa", "c2_pastel_bathhouse", "c2_mateo_border",
+	"c2_sal_fight", "c2_vince_casserole", "c2_nonna_night",
+	"c3_donna_books", "c3_tony_risk", "c3_sitdown_dooho", "c3_gun_range", "c3_sunday_dinner", "c3_offer", "c3_night_walk", "c3_leave_goodbye",
+	"c4_planning", "c4_ray_tip", "c4_gino_gear", "c4_vince_before_heist", "c4_briefing_watch", "c4_heist_crash", "c4_dawn_ending", "p2_vince_arrives", "p2_vince_funeral",
+	"stad_1", "stad_2", "stad_3", "stad_4",
+	"sky_1", "sky_2", "sky_3", "sky_4", "sky_5", "pol_1", "pol_2", "pol_3", "pol_win", "pol_lose"]
 ## Scenes played by other hooks, not by the map check.
-const HOOKED := ["c4_briefing_watch", "stad_1", "stad_2", "stad_3", "stad_4"]   # stad_*: played by stadium_job.gd
+const HOOKED := ["c4_briefing_watch", "stad_1", "stad_2", "stad_3", "stad_4",
+	"sky_1", "sky_2", "sky_3", "sky_4", "sky_5", "pol_1", "pol_2", "pol_3", "pol_win", "pol_lose"]   # stad_*: stadium_job.gd; sky_* and pol_*: endgame_chains.gd
 
 const IDS := {"Tony": "tony", "Vince": "vince", "Paulie": "paulie", "Gino": "gino", "Nicky": "nicky", "Sal": "sal", "Donna": "donna",
 	"Donna Santoro": "donna", "Father Dom": "dom", "Nonna Lucia": "lucia", "Detective Ray Walsh": "ray", "Rosa Santos": "rosa",
 	"Tal Pastel": "tal", "Dooho Kim": "dooho", "Mateo Hernandez": "mateo", "Rocco": "you", "Narrator": "",
-	"Uncle Frankie": "frankie", "Sarge": "sarge", "Cousin Joey": "joey", "Cousin Angie": "angie", "Dario": "dario"}
-const LABELS := {"frankie": "FRANKIE", "joey": "JOEY", "angie": "ANGIE", "dario": "DARIO"} # relatives without a portrait yet: name only
+	"Uncle Frankie": "frankie", "Sarge": "sarge", "Cousin Joey": "joey", "Cousin Angie": "angie", "Dario": "dario", "Councilman Dwyer": "dwyer"}
+const LABELS := {"frankie": "FRANKIE", "joey": "JOEY", "angie": "ANGIE", "dario": "DARIO", "dwyer": "DWYER"} # relatives without a portrait yet: name only
 
 
 static func scenes() -> Dictionary:
@@ -143,12 +146,12 @@ static func _lesson(ch: int, i: int) -> bool:
 ## on top of the story conditions in ready(). Every scene has one; see design/cutscene-triggers.md.
 const NEAR := 7
 const AT := {
-	"c1_pier9_handoff": "docks", "c1_meet_nicky": "lucia", "c1_vince_and_paulie": "pizzeria", "c1_dom_envelope": "church",
-	"c1_last_run": "docks", "c1_alley": "docks", "c2_napkin_map": "docks", "c2_ray_diner": "diner", "c2_rosa": "club",
-	"c2_pastel_bathhouse": "bathhouse", "c2_mateo_border": "produce", "c2_sal_fight": "lucia", "c2_vince_casserole": "docks",
-	"c2_nonna_night": "lucia", "c2_uncle_frankie": "lucia", "c2_cousin_joey": "lucia", "c2_cousin_angie": "lucia",
+	"c1_pier9_handoff": "docks", "c1_meet_nicky": "docks", "c1_vince_and_paulie": "pizzeria", "c1_dom_envelope": "church",
+	"c1_last_run": "home", "c1_alley": "docks", "c2_uncle_frankie": "lucia", "c2_cousin_joey": "lucia", "c2_cousin_angie": "lucia",
+	"c2_napkin_map": "docks", "c2_ray_diner": "diner", "c2_rosa": "club", "c2_pastel_bathhouse": "bathhouse", "c2_mateo_border": "produce",
+	"c2_sal_fight": "lucia", "c2_vince_casserole": "docks", "c2_nonna_night": "lucia",
 	"c3_donna_books": "docks", "c3_tony_risk": "pizzeria", "c3_sitdown_dooho": "karaoke", "c3_gun_range": "lucia",
-	"c3_sunday_dinner": "lucia", "c3_offer": "lucia", "c3_night_walk": "home", "c3_leave_goodbye": "lucia",
+	"c3_sunday_dinner": "lucia", "c3_offer": "lucia", "c3_night_walk": "docks", "c3_leave_goodbye": "lucia",
 	"c4_planning": "docks", "c4_ray_tip": "diner", "c4_gino_gear": "pizzeria", "c4_vince_before_heist": "docks",
 	"c4_heist_crash": "docks", "c4_dawn_ending": "docks", "p2_vince_arrives": "home", "p2_vince_funeral": "lucia"}
 ## Scenes that end with Rocco going to bed: the clock runs to the next morning when they finish.
@@ -173,53 +176,85 @@ static func here(id: String, tile: Vector2i, c) -> bool:
 	return absi(tile.x - d.x) + absi(tile.y - d.y) <= NEAR
 
 
+## A lesson's practice run is open (its scene plays when you arrive with the delivery) or already delivered.
+static func _lesson_open(ch: int, i: int) -> bool:
+	return Game.job.get("lesson", "") == "%d_%d" % [ch, i] or _lesson(ch, i)
+
+
+## Chapter 1 scenes belong to one story step each (the job that sends you to the place); once the story moves on they are skipped.
+const C1_STEP := {"c1_pier9_handoff": [1, 2], "c1_meet_nicky": [5, 6], "c1_vince_and_paulie": [6, 7], "c1_dom_envelope": [7, 8],
+	"c1_last_run": [8, 8], "c1_alley": [9, 10]}
+## Lesson scenes: [chapter, lesson index]. They play on arrival with the practice delivery.
+const LESSON := {"c2_ray_diner": [2, 0], "c2_rosa": [2, 1], "c2_pastel_bathhouse": [2, 2],
+	"c3_donna_books": [3, 0], "c3_tony_risk": [3, 1], "c3_sitdown_dooho": [3, 2], "c3_sunday_dinner": [3, 3]}
+
+## Where the objective line points while a scene waits (no lesson or job of its own): [title, text, place, person].
+const OBJ := {
+	"c2_uncle_frankie": ["The wake", "The family is at Nonna's after the funeral. Go eat. Nobody leaves hungry.", "lucia", "lucia"],
+	"c2_napkin_map": ["Sal wants you", "Sal has something to show you at the Pier 9 Warehouse.", "docks", "sal"],
+	"c2_mateo_border": ["Mateo's warning", "Mateo Hernandez wants a word at the produce market.", "produce", "mateo"],
+	"c2_sal_fight": ["Tell Sal", "You know who killed Nicky. Tell Sal, at Nonna's.", "lucia", "sal"],
+	"c2_vince_casserole": ["Fresh air", "You walked out on dinner. Vince is on the dock at Pier 9.", "docks", "vince"],
+	"c2_nonna_night": ["Nonna's kitchen", "Nonna is still up. Go home, to the restaurant.", "lucia", "lucia"],
+	"c3_gun_range": ["Uncle Frankie's ride", "Uncle Frankie is waiting outside Nonna's with the hearse.", "lucia", "frankie"],
+	"c4_vince_before_heist": ["The night before", "Vince is on the pier. Go see him.", "docks", "vince"]}
+
+
+## True when the scene's moment has passed without it playing: it is skipped, never blocks the rest.
+static func missed(id: String) -> bool:
+	var f: Dictionary = Game.facts
+	if C1_STEP.has(id):
+		return Game.chapter() > 1 or Game.story > C1_STEP[id][1]
+	if LESSON.has(id):
+		var l: Array = LESSON[id]
+		return Game.chapter() > l[0] or (Game.chapter() == l[0] and _lesson(l[0], l[1]) and id != "c3_sunday_dinner")
+	return false
+
+
 ## Is this scene's moment reached?
 static func ready(id: String) -> bool:
 	var ch := Game.chapter()
 	var f: Dictionary = Game.facts
 	var stayed: bool = f.get("hideout", "") == "warehouse"
+	if C1_STEP.has(id):
+		return ch == 1 and Game.story >= C1_STEP[id][0] and Game.story <= C1_STEP[id][1]
+	if LESSON.has(id):
+		var l: Array = LESSON[id]
+		var ok: bool = ch == l[0] and _lesson_open(l[0], l[1]) and (l[0] == 2 and seen("c2_napkin_map") or l[0] == 3 and seen("c2_nonna_night"))
+		if id == "c3_sunday_dinner":
+			ok = ok and seen("c3_gun_range")
+		return ok
 	match id:
-		"c1_dish_pit": return false # replays the kitchen talk the player just had; skipped for now (see design/first-hour-review.md)
-		"c1_pier9_handoff": return ch == 1 and Game.story >= 2 # after the player has actually met Sal
-		"c1_meet_nicky": return ch == 1 and Game.story >= 3
-		"c1_vince_and_paulie": return ch == 1 and Game.story >= 6 # when Paulie sends you to the pizzeria
-		"c1_dom_envelope": return ch == 1 and Game.story >= 7
-		"c1_last_run": return ch == 1 and Game.story >= 8
-		"c1_alley": return ch == 1 and Game.story >= 9
+		"c1_dish_pit": return false # played from the title screen
+		"c2_uncle_frankie": return ch >= 2
+		"c2_cousin_joey": return seen("c2_uncle_frankie")
+		"c2_cousin_angie": return seen("c2_cousin_joey")
+		"c2_napkin_map": return seen("c2_cousin_angie")
+		"c2_mateo_border": return seen("c2_pastel_bathhouse")
+		"c2_sal_fight": return seen("c2_mateo_border")
 		"c2_vince_casserole": return seen("c2_sal_fight")
-		"c4_vince_before_heist": return ch == 4 and seen("c4_planning")
-		"c2_napkin_map": return ch >= 2
-		"c2_ray_diner": return ch >= 2 and _lesson(2, 0)
-		"c2_rosa": return ch >= 2 and _lesson(2, 1)
-		"c2_pastel_bathhouse", "c2_mateo_border": return ch >= 2 and _lesson(2, 2)
-		"c2_sal_fight": return ch >= 3 or (ch == 2 and _lesson(2, 2) and seen("c2_mateo_border"))
-		"c2_nonna_night": return ch >= 3 or (ch == 2 and seen("c2_sal_fight"))
-		"c2_uncle_frankie": return ch >= 2 and Game.day >= 3
-		"c2_cousin_joey": return ch >= 2 and seen("c2_uncle_frankie")
-		"c2_cousin_angie": return ch >= 2 and seen("c2_cousin_joey")
-		"c3_donna_books": return ch >= 3
-		"c3_tony_risk": return ch >= 3 and _lesson(3, 0)
-		"c3_sitdown_dooho": return ch >= 3 and _lesson(3, 1)
-		"c3_gun_range": return ch >= 3 and seen("c3_sitdown_dooho") # before the offer, the heist and every gun
-		"c3_sunday_dinner": return ch >= 3 and _lesson(3, 2) and seen("c3_gun_range")
+		"c2_nonna_night": return seen("c2_vince_casserole")
+		"c3_gun_range": return ch >= 3 and (seen("c3_sitdown_dooho") or _lesson(3, 2)) # before the offer, the heist and every gun
+		"c3_offer": return seen("c3_sunday_dinner")
+		"c3_night_walk": return ch >= 4 and seen("c3_offer")
+		"c3_leave_goodbye": return ch >= 5 and not stayed and seen("c3_night_walk")
+		"c4_planning": return ch == 4 and seen("c3_night_walk")
+		"c4_ray_tip": return ch == 4 and seen("c4_planning") and int(Game.job.get("heist", -1)) >= 0
+		"c4_gino_gear": return ch == 4 and seen("c4_ray_tip") and int(Game.job.get("heist", -1)) >= 1
+		"c4_vince_before_heist": return ch == 4 and seen("c4_gino_gear") and int(Game.job.get("heist", -1)) >= 2
+		"c4_heist_crash": return ch >= 5 and stayed
+		"c4_dawn_ending": return ch >= 5 and stayed and seen("c4_heist_crash")
 		"p2_vince_arrives": return ch >= 5 and Game.facts.get("vince_comes", false) and Game.people.vince.alive
 		"p2_vince_funeral": return Game.facts.get("vince_mourned", false)
-		"c3_offer": return f.has("choice_ready") or ch >= 4
-		"c3_night_walk": return ch >= 4
-		"c4_planning": return ch == 4 or (ch >= 5 and stayed)
-		"c4_ray_tip", "c4_gino_gear": return ch == 4 or (ch >= 5 and stayed)
-		"c4_heist_crash": return ch >= 5 and stayed
-		"c4_dawn_ending": return ch >= 5 and stayed
-		"c3_leave_goodbye": return ch >= 5 and not stayed
 	return false
 
 
-## The next scene due now, or "" (one per day after chapter 1, always in ORDER).
+## The next scene due now, or "" (always in ORDER; a scene that is due waits for the player to reach its place).
 static func next(tile := Vector2i(-1, -1), c = null) -> String:
 	if Game.gang != "romano" or Game.facts.get("card_shown", 0) < Game.chapter():
 		return ""
 	for id: String in ORDER:
-		if seen(id) or id in HOOKED or id == "c1_dish_pit":
+		if seen(id) or id in HOOKED or id == "c1_dish_pit" or missed(id):
 			continue
 		if not ready(id):
 			if "vince" in id and not Game.people.vince.alive and not id.begins_with("p2_"):
@@ -228,10 +263,30 @@ static func next(tile := Vector2i(-1, -1), c = null) -> String:
 				continue # only when its moment comes
 			if id.begins_with("c4_") and Game.chapter() >= 5 and Game.facts.get("hideout", "") != "warehouse":
 				continue # you left before the big job: its scenes never happen
-			return ""
-		if not id.begins_with("c1_") and Game.facts.get("story_day", -1) == Game.day:
+			if id == "c3_leave_goodbye" and Game.facts.get("hideout", "") == "warehouse":
+				continue # you stayed
 			return ""
 		if c != null and not here(id, tile, c):
 			return "" # due, but waits until the player is at its place
 		return id
 	return ""
+
+
+## Points the objective line at the next scene that has no job of its own, so the player always knows where the story is.
+static func guide() -> void:
+	if Game.gang != "romano" or Game.chapter() > 4 or Game.job.has("lesson") or Game.job.has("heist") or Game.job.get("run", false):
+		return
+	var j: Dictionary = Game.job
+	var own: bool = j.has("obj") and not seen(str(j.obj))
+	if own or not (j.is_empty() or j.get("title", "") == "Free runs" or j.has("obj")):
+		return # a job of its own, or still pointing at a scene that has not played
+	for id: String in ORDER:
+		if seen(id) or id in HOOKED or id == "c1_dish_pit" or missed(id):
+			continue
+		if OBJ.has(id) and ready(id):
+			var o: Array = OBJ[id]
+			Game._set_job(o[0], o[1], o[2], o[3], {"obj": id})
+			return
+		break
+	if j.has("obj"): # that scene played: back to the boss
+		Game._set_job("Free runs", "Ask Sal at Pier 9 to teach you something, or explore the city.", "docks", "sal")

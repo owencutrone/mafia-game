@@ -58,10 +58,10 @@ func _ready() -> void:
 	Game.new_game("romano", "wheelman")
 	Game.facts.card_shown = 1
 	Game.facts.scenes_seen = {"story_c1_dish_pit": true}
+	Game.story = 0
+	check(StoryScenes.next() == "", "pier 9 waits until you carry the crate (story step 1)")
 	Game.story = 1
-	check(StoryScenes.next() == "", "pier 9 waits until you have met Sal (story step 2)")
-	Game.story = 2
-	check(StoryScenes.next() == "c1_pier9_handoff", "story step 2 unlocks pier 9")
+	check(StoryScenes.next() == "c1_pier9_handoff", "story step 1 unlocks pier 9")
 	print("PASS: story scenes" if ok else "FAILED")
 	get_tree().quit(0 if ok else 1)
 

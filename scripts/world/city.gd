@@ -115,6 +115,12 @@ const PLACE_DEFS := {
 	"club_brighton": {"name": "Brighton Ballroom", "block": Vector2i(6, 4), "lot": 2, "faction": "", "people": [], "floors": 3},
 	"gallery": {"name": "Meridian Art Gallery", "block": Vector2i(2, 1), "lot": 3, "faction": "", "people": [], "interior": "gallery", "floors": 3},
 	"velvet_room": {"name": "The Velvet Room", "block": Vector2i(3, 0), "lot": 1, "faction": "", "people": [], "interior": "velvet_room", "floors": 2},
+	"bodyguards": {"name": "Iron Anvil Security", "block": Vector2i(2, 1), "lot": 1, "faction": "", "people": [], "interior": "bodyguards", "floors": 2},
+	"showcase": {"name": "Eldorado Collector Motors", "block": Vector2i(4, 0), "lot": 1, "faction": "", "people": [], "interior": "showcase", "floors": 2},
+	"events_office": {"name": "Santoro Family Events", "block": Vector2i(9, 1), "lot": 0, "faction": "", "people": [], "interior": "events_office", "floors": 2},
+	"haberdasher": {"name": "Savile & Gold Haberdashers", "block": Vector2i(5, 1), "lot": 1, "faction": "", "people": [], "interior": "haberdasher", "floors": 2},
+	"travel_agency": {"name": "Montclair Travel Agency", "block": Vector2i(3, 1), "lot": 0, "faction": "", "people": [], "interior": "travel_agency", "floors": 2},
+	"charity_office": {"name": "Father Mike's Parish Office", "block": Vector2i(8, 1), "lot": 2, "faction": "", "people": [], "interior": "charity_office", "floors": 2},
 	"alfredos": {"name": "Alfredo's", "block": Vector2i(8, 1), "lot": 3, "faction": "", "people": [], "interior": "alfredos", "floors": 2},
 	"junkyard": {"name": "Dixon Junkyard", "block": Vector2i(15, 2), "lot": 0, "faction": "dixon", "people": [], "interior": "junkyard_lot", "floors": 1},
 }

@@ -55,7 +55,7 @@
     }
    ],
    "location": "Nonna Lucia's Restaurant, Little Harbor",
-   "time": "Friday night",
+   "time": "Friday evening",
    "caption": "LITTLE HARBOR · FRIDAY NIGHT",
    "staging": "Restaurant kitchen: sink, steam, Nonna at stove, Gino at the counter. Open on a wide shot of the harbor at dusk, then cut inside. Rocco at the sink."
   },
@@ -82,7 +82,7 @@
     },
     {
      "speaker": "Tony",
-     "text": "Sure. Kid, dry cleaning is next. Mr. Park. Don't talk, don't ask, don't iron."
+     "text": "Sure. Kid, tomorrow morning, dry cleaning. Mr. Park opens at seven. Don't talk, don't ask, don't iron."
     },
     {
      "speaker": "Sal",
@@ -106,7 +106,7 @@
     }
    ],
    "location": "Pier 9 Warehouse",
-   "time": "Friday, late",
+   "time": "Friday night",
    "caption": "PIER 9 · LATE",
    "staging": "Dim warehouse, crates, a coffee cup on a barrel. Sal, Tony, Paulie."
   },
@@ -147,14 +147,14 @@
     },
     {
      "speaker": "Nicky",
-     "text": "Hot dog's on you this time, kid. Next time I'm buying. Next time. I swear."
+     "text": "Hot dog's on you this time, kid. Tomorrow. Rosie's Diner, breakfast, nine o'clock. I'm buying. Tomorrow. I swear."
     },
     {
      "speaker": "Narrator",
      "text": "He drops you at the curb and waves like he is leaving a parade."
     }
    ],
-   "location": "Little Harbor streets",
+   "location": "Outside Pier 9, Little Harbor",
    "time": "Saturday morning",
    "caption": "LITTLE HARBOR · SATURDAY",
    "staging": "Nicky's car at the curb, daylight street."
@@ -223,7 +223,7 @@
     },
     {
      "speaker": "Father Dom",
-     "text": "Confession is Saturday. Come Saturday. Bring doughnuts. The Lord will forgive you, and I will have a doughnut.",
+     "text": "Confession is every Saturday. You missed today. Next week, bring doughnuts. The Lord will forgive you, and I will have a doughnut.",
      "choices": [
       {
        "text": "What if I have nothing to confess?",
@@ -234,7 +234,7 @@
     }
    ],
    "location": "St. Anthony's Church",
-   "time": "Sunday morning",
+   "time": "Saturday evening",
    "caption": "ST. ANTHONY'S · SUNDAY",
    "staging": "Church interior, a saint statue, Dom."
   },
@@ -247,7 +247,7 @@
    "beats": [
     {
      "speaker": "Narrator",
-     "text": "End of a long day. You walk past the corner where Nicky always stands. He isn't there. His car is at the curb with the radio on and nobody in it."
+     "text": "End of a long day. You are almost home when you pass the corner where Nicky said he would be. He isn't there. His car is at the curb with the radio on and nobody in it."
     },
     {
      "speaker": "Narrator",
@@ -256,10 +256,14 @@
     {
      "speaker": "Narrator",
      "text": "You tell yourself he went for a hot dog. You go home and sleep, and you do not sleep well."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Tomorrow, nine o'clock, Rosie's Diner. He said he was buying. You set an alarm and you hold on to that."
     }
    ],
-   "location": "Little Harbor streets",
-   "time": "Night",
+   "location": "Outside your door, Little Harbor",
+   "time": "Saturday, late",
    "caption": "LITTLE HARBOR · NIGHT",
    "staging": "Empty street, Nicky's parked car, radio glow."
   },
@@ -274,11 +278,11 @@
    "beats": [
     {
      "speaker": "Narrator",
-     "text": "Morning. Police tape across Pier 4. A crowd of fishermen and a van. They have pulled something out of the water."
+     "text": "Morning. Police tape across Pier 4. A crowd of fishermen, a van, and a long gray shape under a sheet. Sal and Tony are already there. Nobody told you. Somebody told them."
     },
     {
      "speaker": "Detective Ray Walsh",
-     "text": "Don't touch anything. Don't confess anything. Do you want a bite of this? It is blueberry."
+     "text": "Don't touch anything. Don't confess anything. Do you want a bite of this? It is blueberry. Come see me at Rosie's later. I'll tell you what the file says, and what it doesn't."
     },
     {
      "speaker": "Narrator",
@@ -294,11 +298,15 @@
     },
     {
      "speaker": "Narrator",
+     "text": "Ray lifts a small evidence bag. Inside is Nicky's watch, still ticking. Sal looks at it for a long time, signs for it, and puts it in his own coat. Ray lets him."
+    },
+    {
+     "speaker": "Narrator",
      "text": "For once, nobody makes a joke. The harbor goes quiet around you."
     }
    ],
-   "location": "Alley behind Pier 9",
-   "time": "Night",
+   "location": "Pier 4, Little Harbor",
+   "time": "Sunday morning",
    "caption": "BEHIND PIER 9",
    "staging": "Alley, police lights, Ray, Sal, Tony. Serious tone, no music jokes."
   },
@@ -323,7 +331,7 @@
     }
    ],
    "location": "Pier 9 Warehouse",
-   "time": "A few days later",
+   "time": "Monday afternoon",
    "caption": "A FEW DAYS LATER",
    "staging": "Sal at a table drawing on a napkin."
   },
@@ -336,7 +344,7 @@
    "beats": [
     {
      "speaker": "Detective Ray Walsh",
-     "text": "Parking tickets. Of course. I love parking tickets. Sit. Eat. The file says Hernandez. The file says a lot of things."
+     "text": "Parking tickets. Of course. I love parking tickets. Sit. Eat. The file says Hernandez, and that is what I told your father. The file says a lot of things."
     },
     {
      "speaker": "Detective Ray Walsh",
@@ -356,7 +364,7 @@
     }
    ],
    "location": "Rosie's Diner",
-   "time": "Day",
+   "time": "Tuesday morning",
    "caption": "ROSIE'S DINER",
    "staging": "Diner booth, Ray with pie."
   },
@@ -389,11 +397,11 @@
     },
     {
      "speaker": "Narrator",
-     "text": "Nicky never said a word about his mother being sick. You think about the money he borrowed. You think about the twenty dollars Sal sent. You do not say anything for a long time."
+     "text": "Nicky never said a word about his mother being sick. You think about the money he borrowed. You think about the letter you wrote to his mother. You do not say anything for a long time."
     }
    ],
    "location": "Rosa Santos's Club",
-   "time": "Evening",
+   "time": "Tuesday evening",
    "caption": "UPTOWN · THE SANTOS CLUB",
    "staging": "Elegant club, Rosa's shoes."
   },
@@ -430,7 +438,7 @@
     }
    ],
    "location": "Tal Pastel's Bathhouse",
-   "time": "Day",
+   "time": "Wednesday morning",
    "caption": "BRIGHTON ROW · THE BATHHOUSE",
    "staging": "Steam, tea, towels."
   },
@@ -463,7 +471,7 @@
     }
    ],
    "location": "Southside street",
-   "time": "Day",
+   "time": "Wednesday afternoon",
    "caption": "SOUTHSIDE",
    "staging": "Street, Mateo leaning on a truck."
   },
@@ -509,7 +517,7 @@
     }
    ],
    "location": "Nonna Lucia's Restaurant",
-   "time": "Night",
+   "time": "Wednesday night",
    "caption": "NONNA'S · NIGHT",
    "staging": "Family dinner table after hours, tense."
   },
@@ -555,7 +563,7 @@
    "beats": [
     {
      "speaker": "Uncle Frankie",
-     "text": "Salvatore! My brother! Is this the kid? He has the face. Did I ever tell you the time I was shot in Naples? Twice? Three times? Doesn't matter. God rest him."
+     "text": "Salvatore! My brother! I came straight from the cemetery. I did not know the boy, but I cried for him anyway. I cry at everything. Is this the kid? He has the face. Did I ever tell you the time I was shot in Naples? Twice? Three times? Doesn't matter. God rest him."
     },
     {
      "speaker": "Sal",
@@ -578,21 +586,21 @@
      ]
     }
    ],
-   "location": "Nonna Lucia's Restaurant",
-   "time": "Day",
-   "caption": "NONNA'S",
+   "location": "The wake, Nonna Lucia's",
+   "time": "Evening",
+   "caption": "The wake",
    "staging": "Frankie arrives in a hearse, sunglasses on his head."
   },
   "c2_cousin_joey": {
    "chapter": 2,
-   "place": "street",
+   "place": "lucia",
    "cast": [
     "joey"
    ],
    "beats": [
     {
      "speaker": "Narrator",
-     "text": "A track jacket walks toward you with a gold chain, a grin, and a phone in each hand. Both phones are ringing."
+     "text": "A track jacket works the wake like a politician at a fair. Gold chain, grin, a phone in each hand. Both phones are ringing."
     },
     {
      "speaker": "Cousin Joey",
@@ -623,14 +631,14 @@
      "text": "Everyone calls me Two Phones. I didn't pick it. I just have two phones. And you know what? I never answered either."
     }
    ],
-   "location": "Little Harbor streets",
-   "time": "Day",
+   "location": "The wake, Nonna Lucia's",
+   "time": "Evening",
    "caption": "LITTLE HARBOR",
    "staging": "Joey with two phones, both ringing, ice-sculpture sketch."
   },
   "c2_cousin_angie": {
    "chapter": 2,
-   "place": "street",
+   "place": "lucia",
    "cast": [
     "angie",
     "vince"
@@ -665,8 +673,8 @@
      "text": "She hugged me yesterday. I have a new hobby: breathing."
     }
    ],
-   "location": "Little Harbor streets",
-   "time": "Day",
+   "location": "The wake, Nonna Lucia's",
+   "time": "Night",
    "caption": "LITTLE HARBOR",
    "staging": "Angie's beat-up derby car, hugging."
   },
@@ -695,7 +703,7 @@
     }
    ],
    "location": "Santoro Back Office",
-   "time": "Day",
+   "time": "Thursday morning",
    "caption": "THE BACK OFFICE",
    "staging": "Donna at a desk of ledgers."
   },
@@ -734,7 +742,7 @@
     }
    ],
    "location": "Gino's Pizzeria",
-   "time": "Day",
+   "time": "Friday afternoon",
    "caption": "GINO'S PIZZERIA",
    "staging": "Tony at a table, Vince and Paulie waiting."
   },
@@ -767,7 +775,7 @@
     }
    ],
    "location": "Seoul Garden Karaoke",
-   "time": "Evening",
+   "time": "Saturday evening",
    "caption": "MIDTOWN · SEOUL GARDEN",
    "staging": "Private room, wine bottle, Dooho."
   },
@@ -843,7 +851,11 @@
    "beats": [
     {
      "speaker": "Narrator",
-     "text": "Sunday. Fourteen chairs. One table. You sit three seats closer to the head than last time."
+     "text": "Sunday. Fourteen chairs. One table. You sit by the bread. It is the worst seat at the table and you are proud of it."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "One chair stays empty, between Vince and Paulie. Nobody mentions it. Nonna puts a plate in front of it anyway and nobody says a word."
     },
     {
      "speaker": "Uncle Frankie",
@@ -888,24 +900,7 @@
     },
     {
      "speaker": "Sal",
-     "text": "So. What do you want?",
-     "choices": [
-      {
-       "text": "I'm staying for the job.",
-       "tone": "stay",
-       "reply": "Good. The Harbor Vault."
-      },
-      {
-       "text": "I'm going out on my own.",
-       "tone": "leave",
-       "reply": "Then go with my blessing and without my money."
-      },
-      {
-       "text": "What would you do?",
-       "tone": "ask",
-       "reply": "I stayed. I'm still not sure I made the right call."
-      }
-     ]
+     "text": "Think it over. Eat something first. When you know, come find me at the dock."
     }
    ],
    "location": "Nonna Lucia's Restaurant",
@@ -953,7 +948,7 @@
      "text": "You do not say it, but you decide: of everyone in this family, Vince is the one you would trust with your back."
     }
    ],
-   "location": "Little Harbor streets",
+   "location": "Pier 9",
    "time": "Night",
    "caption": "THE PIER · NIGHT",
    "staging": "Rocco and Vince walking on the pier."
@@ -975,7 +970,7 @@
    "beats": [
     {
      "speaker": "Sal",
-     "text": "The Harbor Vault. Tal keeps cash and bonds in a freight warehouse at the docks. Nicky is dead because Tal's money is slow and his patience is not. Tonight we borrow all of it. Forever."
+     "text": "The Harbor Vault. Tal keeps cash and bonds in a freight warehouse at the docks. Nicky is dead because Tal's money is slow and his patience is not. When it is dark and we are ready, we borrow all of it. Forever."
     },
     {
      "speaker": "Tony",
@@ -1007,7 +1002,7 @@
     }
    ],
    "location": "Pier 9 Warehouse",
-   "time": "Night",
+   "time": "Afternoon, a few days later",
    "caption": "THE PLAN",
    "staging": "Map on the barrel table, whole family around it."
   },
@@ -1028,7 +1023,7 @@
     }
    ],
    "location": "Rosie's Diner",
-   "time": "Night",
+   "time": "Day",
    "caption": "ROSIE'S DINER",
    "staging": "Ray in a booth, empty pie plate."
   },
@@ -1049,7 +1044,7 @@
     }
    ],
    "location": "Gino's Pizzeria",
-   "time": "Night",
+   "time": "Evening",
    "caption": "GINO'S PIZZERIA",
    "staging": "Gear hidden in an oven."
   },
@@ -1086,28 +1081,32 @@
    ],
    "beats": [
     {
+     "speaker": "Narrator",
+     "text": "Before dawn. The vault is empty and the van is loaded. A second set of headlights rolls up the dock road and stops."
+    },
+    {
      "speaker": "Mateo Hernandez",
-     "text": "Surprise! My uncle wants Tal's money too. Same night. Same warehouse. Tal took from us, you blamed us. We're going to be even."
+     "text": "Easy, Rocco. Easy. My uncle wanted Tal's money too. Same night, same warehouse, different door. We took the west vault, you took the east. Tal took from us, you blamed us. We are going to be even."
     },
     {
      "speaker": "Rocco",
-     "text": "This is our job. Move.",
+     "text": "That was our job. You nearly got us all killed.",
      "choices": [
       {
-       "text": "Everybody out!",
-       "tone": "sharp",
-       "reply": "Chaos erupts. Nobody is sure who is on which side."
+       "text": "Everybody out. Now.",
+       "reply": "Fine. Fine! But we talk after.",
+       "tone": "sharp"
       },
       {
        "text": "Mateo, we'll talk after.",
-       "tone": "joke",
-       "reply": "Mateo salutes, trips, and falls into a cannoli cart."
+       "reply": "After. I will bring tamales. Do not tell your father.",
+       "tone": "humble"
       }
      ]
     }
    ],
-   "location": "Harbor Vault Warehouse",
-   "time": "Night",
+   "location": "Harbor Vault loading bay",
+   "time": "Before dawn",
    "caption": "THE HARBOR VAULT",
    "staging": "Mateo bursts in at the vault door."
   },
@@ -1202,7 +1201,7 @@
     "donna"
    ],
    "location": "Nonna Lucia's Restaurant",
-   "time": "Dawn after the sit-down",
+   "time": "Dawn, the morning after the offer",
    "caption": "THE NEXT MORNING",
    "staging": "Kitchen at dawn, Sal with his cold coffee, Nonna at the stove.",
    "beats": [
@@ -1327,7 +1326,7 @@
     "vince"
    ],
    "location": "Pier 9 loading dock",
-   "time": "Evening, after the fight with Sal",
+   "time": "Wednesday night, later",
    "caption": "PIER 9 · EVENING",
    "staging": "Loading dock at dusk, Vince sitting on a crate with a foil-covered dish.",
    "beats": [
@@ -1367,14 +1366,14 @@
    "cast": [
     "vince"
    ],
-   "location": "Pier 9, the night before",
-   "time": "The night before the Harbor Vault",
+   "location": "Pier 9, the evening before",
+   "time": "Evening",
    "caption": "THE NIGHT BEFORE",
    "staging": "Pier at night, Vince tossing a bottle cap, then pressing it into Rocco's hand.",
    "beats": [
     {
      "speaker": "Narrator",
-     "text": "The night before the vault. Everyone else is sleeping or pretending to. Vince is on the pier tossing a bottle cap into the water and catching it."
+     "text": "The evening before the vault. Everyone else is busy or pretending to be. Vince is on the pier tossing a bottle cap into the water and catching it."
     },
     {
      "speaker": "Vince",
@@ -1595,6 +1594,357 @@
      "text": "Dario slips an envelope into your jacket. 'Winner's bonus,' he whispers. 'I owe you my whole career. And the mop.'"
     }
    ]
+  },
+  "sky_1": {
+   "chapter": 5,
+   "place": "lucia",
+   "cast": [
+    "donna"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Downtown. A fenced corner lot, a rusted sign, and a pigeon with an attitude."
+    },
+    {
+     "speaker": "Donna",
+     "text": "Rocco. Look at the corner. Count the bricks on the left side. That is Nonna's bakery. The one Papa lost in '58. The city tore it down to make a parking lot, and then forgot to put cars in it."
+    },
+    {
+     "speaker": "Donna",
+     "text": "I have been to the bank. I have been to the other bank. A building here is the only place on earth where $900,000 of cash is boring. Nobody asks. Everybody nods."
+    },
+    {
+     "speaker": "Donna",
+     "text": "The lot is for sale. $600,000, clean money. I know. You have to wash some. Do not make that face."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "In the distance, a man in a hard hat wipes his forehead and writes something on a clipboard. He looks like he knows exactly who you are."
+    }
+   ],
+   "location": "Downtown",
+   "time": "Day",
+   "caption": "THE SKYLINE",
+   "staging": ""
+  },
+  "sky_2": {
+   "chapter": 5,
+   "place": "lucia",
+   "cast": [
+    "donna",
+    "sal"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "The deed is in a manila envelope. It weighs less than the sandwich Donna brought with it."
+    },
+    {
+     "speaker": "Donna",
+     "text": "The Kims bid on it too. Dooho sent a basket of fruit and a very polite lawyer. I sent Uncle Frankie with a casserole. We won."
+    },
+    {
+     "speaker": "Sal",
+     "text": "A man who owns land is not a man who rents his own grave. Good. Now the board. Zoning is a room full of people who like to be asked twice."
+    },
+    {
+     "speaker": "Donna",
+     "text": "Zoning wants a variance. Fourteen days. An alderman on the payroll halves the price. I'm not saying. I'm just saying."
+    }
+   ],
+   "location": "Downtown",
+   "time": "Afternoon",
+   "caption": "THE LOT IS YOURS",
+   "staging": ""
+  },
+  "sky_3": {
+   "chapter": 5,
+   "place": "warehouse",
+   "cast": [
+    "sal",
+    "tony"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "The foundation is a hole the size of a ballroom. A foreman with a megaphone argues with a man with a clipboard and a man with a sandwich."
+    },
+    {
+     "speaker": "Tony",
+     "text": "Union boss says his guys need 'recognition.' I said we recognize them. He said not like that. Then he said something about a pension. I looked at Sal."
+    },
+    {
+     "speaker": "Sal",
+     "text": "Give him the pension. And buy the sandwich man a sandwich. Never fight men who are already holding food."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The strike ends in four minutes. The sandwich man cries. Nobody is sure why."
+    }
+   ],
+   "location": "The site",
+   "time": "Morning",
+   "caption": "THE SITDOWN ON SITE",
+   "staging": ""
+  },
+  "sky_4": {
+   "chapter": 5,
+   "place": "warehouse",
+   "cast": [
+    "tony",
+    "frankie"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Midnight. The tower is steel bones against the sky. Something is moving on the second floor."
+    },
+    {
+     "speaker": "Tony",
+     "text": "Third night in a row. Somebody's stripping copper. I say it's a Kim guy. Frankie says it's a ghost."
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "It is a ghost. A friendly one. She leaves a note. It says 'sorry for the copper.' She signs it 'Mrs. Ocampo.'"
+    },
+    {
+     "speaker": "Tony",
+     "text": "That's not a ghost. That's a woman with a van."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The saboteur turns out to be Rayven Ocampo's cousin Joy, with a parrot, a van, and a very reasonable offer to sell the copper back to you at 40% off. You take it."
+    }
+   ],
+   "location": "The site, night",
+   "time": "Night",
+   "caption": "NIGHT WATCH",
+   "staging": ""
+  },
+  "sky_5": {
+   "chapter": 5,
+   "place": "lucia",
+   "cast": [
+    "donna",
+    "sal",
+    "tony",
+    "lucia",
+    "frankie",
+    "joey",
+    "angie"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Dusk. The whole family on the roof of a building with their name on it. The city sparkles below like a tray of spilled sequins."
+    },
+    {
+     "speaker": "Nonna Lucia",
+     "text": "In my day, a building was a house with a stove. Now it's a house with fifty stoves, and nobody cooks. Where's the kitchen?"
+    },
+    {
+     "speaker": "Donna",
+     "text": "Nonna, it's an office tower. The kitchen is in the lobby. There's a cafe."
+    },
+    {
+     "speaker": "Nonna Lucia",
+     "text": "A cafe. In MY building. I will fix it."
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "I got lost in the lobby for forty minutes. A man in a uniform gave me a lanyard and a name tag that says 'Visitor, Frank.' I like it. I'm keeping it."
+    },
+    {
+     "speaker": "Sal",
+     "text": "Rocco. Your grandfather carried bricks for a man who never learned his name. Now his name is on the front door in letters taller than the man. I'm not a crying man. Hand me that handkerchief."
+    },
+    {
+     "speaker": "Cousin Angie",
+     "text": "Rocco, one more thing. There's a floor 37 on the elevator. It says 'No such floor.' What's on it?"
+    },
+    {
+     "speaker": "Rocco",
+     "text": "Nothing, Angie. It's perfectly legal. It's just very, very quiet."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The elevator dings. Somebody has pressed 37. Nobody in the family is willing to ask who."
+    }
+   ],
+   "location": "Santoro Tower roof",
+   "time": "Dusk",
+   "caption": "THE ROOF",
+   "staging": ""
+  },
+  "pol_1": {
+   "chapter": 5,
+   "place": "street",
+   "cast": [
+    "donna"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "A corner office with a flag, a bust of a man nobody remembers, and a coffee ring on a very important map."
+    },
+    {
+     "speaker": "Councilman Dwyer",
+     "text": "Mr. Santoro. Rocco. May I? I have a small district, a smaller budget, and a very large opponent. The mayor race is in the spring, and I have a plan. I have a twelve-point plan."
+    },
+    {
+     "speaker": "Donna",
+     "text": "He has a plan, Rocco. And an assistant who brings his own pens. It's a sign. Fund the right man and every door in this city opens. Fund the wrong man and the doors lock themselves."
+    },
+    {
+     "speaker": "Councilman Dwyer",
+     "text": "I'll make this district yours. Zoning, permits, the police chief, a little reform here, a little blind eye there. Together, we could clean this city up. Starting with the parts that aren't us."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "You shake his hand. It is exactly as sweaty as you feared."
+    }
+   ],
+   "location": "Councilman Dwyer's office",
+   "time": "Day",
+   "caption": "THE CANDIDATE",
+   "staging": ""
+  },
+  "pol_2": {
+   "chapter": 5,
+   "place": "church",
+   "cast": [
+    "dom",
+    "donna"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Sunday. The pews are full, the choir is loud, and the candidate is shaking hands like a man trying to win a pie contest."
+    },
+    {
+     "speaker": "Father Dom",
+     "text": "Rocco. I want you to know I did not endorse anyone. I merely said, from the pulpit, that kindness is good and so are people who give to the roof fund."
+    },
+    {
+     "speaker": "Donna",
+     "text": "He said it twice. And he looked at Dwyer when he said it. It counts."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "In the third row, Uncle Frankie holds a sign that says VOTE FOR HONEST MAN. He doesn't know who the honest man is. He's very supportive."
+    }
+   ],
+   "location": "St. Anthony's, the rally",
+   "time": "Sunday",
+   "caption": "CHURCH RALLY",
+   "staging": ""
+  },
+  "pol_3": {
+   "chapter": 5,
+   "place": "street",
+   "cast": [
+    "tony",
+    "donna"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Late. A ward office with the lights off, a filing cabinet with a bad lock, and Tony, who says he's good with locks."
+    },
+    {
+     "speaker": "Tony",
+     "text": "The rival keeps a ledger. Everybody has a ledger. Bribes, favors, a column called 'Aunt Pat.' I don't know who Aunt Pat is."
+    },
+    {
+     "speaker": "Donna",
+     "text": "Take a photo of every page. Do not take the pens."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "You photograph forty pages and one very sad plant. Tony takes the pens. Of course he takes the pens."
+    }
+   ],
+   "location": "The rival's ward office",
+   "time": "Night",
+   "caption": "THE LEDGER",
+   "staging": ""
+  },
+  "pol_win": {
+   "chapter": 5,
+   "place": "lucia",
+   "cast": [
+    "sal",
+    "donna",
+    "tony",
+    "lucia",
+    "frankie",
+    "joey",
+    "angie"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "City Hall. A microphone, a flag, a crowd, and a man with his hand on a Bible he has never opened."
+    },
+    {
+     "speaker": "Councilman Dwyer",
+     "text": "I, the mayor, do solemnly swear to serve all the people of this city. Equally. Within reason. With the help of certain friends."
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "He looked at us when he said 'certain friends.' Did you see? He winked!"
+    },
+    {
+     "speaker": "Donna",
+     "text": "He didn't wink, Uncle Frankie. He blinked. In a very meaningful way."
+    },
+    {
+     "speaker": "Sal",
+     "text": "Remember, Rocco. A man in office is a man who owes. And a man who owes is a man who forgets, if you let him."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "In the front row, the family cheers. Nonna Lucia has brought her own flag. It is the wrong country. Nobody has the heart to tell her."
+    }
+   ],
+   "location": "City Hall steps",
+   "time": "Day",
+   "caption": "SWEARING IN",
+   "staging": ""
+  },
+  "pol_lose": {
+   "chapter": 5,
+   "place": "street",
+   "cast": [
+    "donna"
+   ],
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Election night. A hotel ballroom with deflating balloons and a sheet cake that says CONGRATULATIONS and, in smaller letters, MAYOR."
+    },
+    {
+     "speaker": "Donna",
+     "text": "We lost, Rocco. It's okay. It happens. The man who won is already shaking hands with a lot of strangers. Look at his tie. It's from last year."
+    },
+    {
+     "speaker": "Rocco",
+     "text": "How much did we spend?"
+    },
+    {
+     "speaker": "Donna",
+     "text": "Don't ask. It's a number that makes accountants sit down. We will try again in the spring."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The sheet cake goes to the cleaning staff. They know exactly what to do with it."
+    }
+   ],
+   "location": "Election night",
+   "time": "Night",
+   "caption": "THE RETURNS",
+   "staging": ""
   }
  }
 }

@@ -111,6 +111,7 @@ static func price(b: Dictionary, d: String, g: String) -> int:
 	mult *= 0.7 + float(b.rep[d]) / 166.0
 	mult *= Shakedown.tag_mult(d, g)
 	mult *= BossMood.demand(int(b.get("day", 0)), g)
+	mult *= House.price_mult(b, g)
 	return maxi(1, roundi(base * clampf(mult, 0.4, 2.5)))
 
 
@@ -232,6 +233,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var fronts := Fronts.end_day(b, game, rng) # fronts, laundering, officials, court, rivals (fronts.gd)
 	if fronts != "":
 		msg += "\n" + fronts
+	var club_msg := Nightclub.end_day(b, game, rng) # owned nightclubs (nightclub.gd)
+	if club_msg != "":
+		msg += "\n" + club_msg
 	var depth := BizDepth.end_day(b, game, rng) # books, crew traits, rival reactions, events
 	if depth != "":
 		msg += "\n" + depth
@@ -252,6 +256,11 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		var bw := Backroom.week(b, game, rng)
 		if bw != "":
 			msg += "\n" + bw
+		var cw := Nightclub.week(b, game, rng)
+		if cw != "":
+			msg += "\n" + cw
+		for ln in House.week(b, game, rng):
+			msg += "\n" + ln
 		for ln in Shakedown.week(b, game, rng):
 			msg += "\n" + ln
 		var settled := BizOptions.settle_week(b, game, rng)

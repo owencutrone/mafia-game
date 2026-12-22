@@ -30,9 +30,10 @@ func _ready() -> void:
 	print(m)
 	check(float(b.rep.H) < rep and "BAD BATCH" in m, "bad batch hurts reputation")
 	Game.money = 5
-	for i in 7:
+	for i in 14: # two weeks: at least one weekly bill lands while the purse is empty
+		Game.money = 5 # random nightly income (events, sales) must not rescue the bills
 		var news := Game.sleep()
-		if i == 6:
+		if i == 13:
 			print(news)
 	check(int(b.debt) > 0 and Game.money >= 0, "short on bills -> loan shark")
 	check(str(b.news) != "", "headline with a cause")

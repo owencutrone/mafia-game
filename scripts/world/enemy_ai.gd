@@ -8,18 +8,14 @@ const DEFAULT := {"hp": 2, "speed": 70.0, "acc": 0.35, "sight": 420.0, "armor": 
 
 static func stats(kind: String) -> Dictionary:
 	var out: Dictionary = DEFAULT.duplicate()
-	var arms = load("res://scripts/world/arms.gd") if ResourceLoader.exists("res://scripts/world/arms.gd") else null
-	if arms != null and arms.has_method("enemy"):
-		var d: Dictionary = arms.enemy(kind)
-		for k in d:
-			out[k] = d[k]
+	out.merge(Arms.enemy(kind), true) # hp, armor, helmet, speed (multiplier), acc, weapon, sight come from Arms
 	return out
 
 
 ## Choose the enemy's state this tick. Rules, in order: badly hurt -> retreat; a wing man (odd id) with a clear picture of
 ## the player flanks while the others keep pressure; otherwise advance.
 static func choose(e: Dictionary, me: Dictionary, allies_alive: int) -> String:
-	if e.hp <= 1 and e.max_hp >= 2 and e.get("retreated", 0) < 2:
+	if e.hp <= 1.0 and e.max_hp >= 2.0 and e.get("retreated", 0) < 2:
 		return "retreat"
 	if int(e.id) % 2 == 1 and allies_alive >= 2 and e.pos.distance_to(me.pos) > 140.0:
 		return "flank"
