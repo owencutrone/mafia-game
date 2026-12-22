@@ -4,13 +4,13 @@ extends RefCounted
 ## (safe from raids and robberies, can be frozen) and a small stock market with insider tips.
 ## State: biz.fx.fin (created on first use). Hooks: Fronts.end_day / Fronts.week.
 
-const SHELL_PRICE := 2500
-const SHELL_RENT := 150
+const SHELL_PRICE := 1500
+const SHELL_RENT := 60
 const SHELL_CAP := 150          # extra washing per day per shell
 const SHELL_FEE := 0.15
 const SHELL_MAX := 3
 const OFFSHORE_FEE := 0.05
-const OFFSHORE_INTEREST := 0.003
+const OFFSHORE_INTEREST := 0.0015
 const FREEZE_DAYS := 10
 const LOT := 10                 # shares per trade
 const TRADE_FEE := 0.01

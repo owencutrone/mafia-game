@@ -228,7 +228,7 @@ static func _rival(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenera
 		var row2 := HFlowContainer.new()
 		col.add_child(row2)
 		row2.add_child(Retro.row_label(s.fronts[id].name, 15, 200))
-		p._btn(row2, "Throw a party $1500", func(): p.msg = Sabotage.party(b, Game, fid), 230, "Respect, reputation and scrutiny.")
+		p._btn(row2, "Throw a party $600", func(): p.msg = Sabotage.party(b, Game, fid), 230, "Respect, reputation and scrutiny.")
 		p._btn(row2, "Burn it for the insurance", func(): p.msg = Sabotage.torch(b, Game, fid, rng), 270, "Illegal. Needs insurance on. 35% you get caught.")
 
 
@@ -241,7 +241,7 @@ static func _money(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenera
 		p._btn(col, "%s [dissolve]" % f.shells[i], func(): p.msg = Finance.close_shell(b, ii), 400)
 	p._btn(col, "Set up a shell: $%d" % Fronts.px(b, Finance.SHELL_PRICE), func(): p.msg = Finance.buy_shell(b, Game, rng), 340)
 	col.add_child(Retro.section("Offshore account: $%s%s" % [Retro.fmt(int(f.offshore)), "  [FROZEN]" if Finance.frozen(b, Game) else ""]))
-	_line(col, "Safe from raids, robbers and seizures. 5% to send, 0.3% a week interest. A rich account on a nervous bank can get frozen when scrutiny is high.", 14, Retro.DIM)
+	_line(col, "Safe from raids, robbers and seizures. 5% to send, 0.15% a week interest. A rich account on a nervous bank can get frozen when scrutiny is high.", 14, Retro.DIM)
 	var orow := HFlowContainer.new()
 	col.add_child(orow)
 	for amt in [1000, 5000, 20000]:

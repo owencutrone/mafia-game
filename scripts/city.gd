@@ -767,6 +767,17 @@ func _open_place(pid: String) -> void:
 				Audio.door_open()
 				get_tree().change_scene_to_file(INTERIOR_SCENE))
 			col.add_child(sb)
+	if pid == "home" and Game.facts.has("biz"):
+		for fid in Fronts.owned(Game.facts.biz):
+			if fid == "nightclub":
+				continue # the nightclub has its own place (club workers)
+			var ffid: String = fid
+			var fb := Retro.button("Visit %s" % str(Fronts.st(Game.facts.biz).fronts[fid].name), 280)
+			fb.pressed.connect(func():
+				Game.location = "front_" + ffid
+				Audio.door_open()
+				get_tree().change_scene_to_file(INTERIOR_SCENE))
+			col.add_child(fb)
 	if pid == "home" and not Hiring.roster(Game).is_empty():
 		col.add_child(Retro.label("Your people:\n" + "\n".join(Hiring.roster(Game)), 15, Retro.DIM))
 	if pid == "home" and Game.facts.has("biz"):

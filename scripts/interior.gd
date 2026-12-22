@@ -33,6 +33,8 @@ func _ready() -> void:
 			room.furniture.append([e[0], e[1]])
 	room.people = Schedule.people_in(Game.location, Game) # who is here today (scripts/world/schedule.gd)
 	room.extras = Schedule.extras_in(Game.location, Game) # crowd depends on day and hour
+	if Game.location.begins_with("front_"): # your own front: its sign, its staff and regulars stand around
+		room = FrontRooms.fill(room, Game.location.substr(6), Game)
 	if Game.location == "funeral_home" and not Rites.unburied(Game).is_empty(): # the photo by the coffin is whoever died last
 		var wp: Array = room.wall_props.duplicate(true)
 		for w in wp:

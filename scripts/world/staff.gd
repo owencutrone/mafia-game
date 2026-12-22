@@ -17,9 +17,9 @@ const REGULARS := {
 	"laundromat": [["Mrs. Kowalczyk", "She's been doing the same load since 1962 and knows everyone's business.", "gossip", 0], ["Sparky, the retired fireman", "Sits by the dryers and tells fire stories nobody asked for.", "alibi", 0]],
 	"carwash": [["Officer Duffy, off duty", "Gets the same wash every Friday. Never asks about the back room.", "gossip", 0], ["Tomasz the taxi driver", "Pays in cash, tips in conspiracy theories.", "gift", 40]],
 	"pizzeria": [["Father Benedetto", "Blesses the oven. Eats three slices. Prays for you.", "alibi", 0], ["Little Mikey, age 9", "Eats free every day and promises he'll never talk.", "gift", 50]],
-	"funeral": [["Widow Calloway", "Comes to every service, sits in the back, brings casseroles.", "alibi", 0], ["Old Mr. Pruitt, pre-paying", "Has been planning his funeral for eleven years.", "gift", 60]],
-	"nightclub": [["Candy the singer", "Does the 11 o'clock set and knows every secret in the room.", "gossip", 0], ["Judge's brother-in-law, Sid", "Keeps a standing table and a tab nobody checks.", "gift", 90]],
-	"freight": [["Capt. Ostrander of the Mary Ann", "A sea captain who has never once looked in a crate.", "gossip", 0], ["Miss Lindqvist, customs clerk", "Takes long lunches. Always at your restaurant.", "gift", 100]],
+	"funeral": [["Widow Calloway", "Comes to every service, sits in the back, brings casseroles.", "alibi", 0], ["Old Mr. Pruitt, pre-paying", "Has been planning his funeral for eleven years.", "gift", 30]],
+	"nightclub": [["Candy the singer", "Does the 11 o'clock set and knows every secret in the room.", "gossip", 0], ["Judge's brother-in-law, Sid", "Keeps a standing table and a tab nobody checks.", "gift", 50]],
+	"freight": [["Capt. Ostrander of the Mary Ann", "A sea captain who has never once looked in a crate.", "gossip", 0], ["Miss Lindqvist, customs clerk", "Takes long lunches. Always at your restaurant.", "gift", 60]],
 }
 const FIRST_REG_DAYS := 7
 const SECOND_REG_DAYS := 21

@@ -174,6 +174,15 @@ func _ready() -> void:
 		Game.day += 1
 		print(Trade.end_day(b, Game, rng))
 	print(Trade.week_lines(b))
+	# money scale: fronts pay back slowly, flips are not free money, rooms fill
+	for id in Fronts.FRONTS:
+		check(float(Fronts.FRONTS[id].inc) / float(Fronts.FRONTS[id].price) <= 0.01, id + " income under 1% a day of its price")
+	for id in Legal.OFFICIALS:
+		check(int(Legal.OFFICIALS[id].week) <= 250, id + " retainer in scale")
+	for k in ["laundromat", "pizzeria", "funeral", "carwash", "vending", "freight"]:
+		check(Interiors.ROOMS.has("front_" + k), "room " + k)
+	var room: Dictionary = FrontRooms.fill(Interiors.ROOMS["front_" + fid].duplicate(), fid, Game)
+	check(str(room.name).contains("(your"), "front room named")
 	# full days with everything on
 	Game.money = 50000
 	for i in 40:
