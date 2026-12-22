@@ -38,12 +38,22 @@ static func build(p, col: VBoxContainer, b: Dictionary) -> void:
 	col.add_child(Retro.section("Optional challenges"))
 	for o in Campaign.CHALLENGES:
 		_item(col, o, c, m)
+	if b.has("ending"):
+		_epilogue(col, b)
 	col.add_child(Retro.section("Five ways it ends"))
 	for path in Endgame.PATHS:
 		if path == "taken_down":
 			_line(col, "Taken Down: three raids on you. The only ending you can't choose.", 14, Retro.DIM)
 		else:
 			_line(col, "%s: %s%s" % [Endgame.PATHS[path].title, Endgame.PATHS[path].need, "  [READY]" if path in Endgame.available(b, Game) else ""], 14)
+
+static func _epilogue(col: VBoxContainer, b: Dictionary) -> void:
+	col.add_child(Retro.section("Epilogue: %s" % Endgame.PATHS[b.ending].title))
+	_line(col, Endgame.PATHS[b.ending].text, 14)
+	_line(col, "Legacy score: %d / 100.   Medals: %d / %d." % [Endgame.legacy(b, Game), Medals.earned(Game).size(), Medals.defs().size()], 15)
+	for l in Endgame.epilogue(b, Game):
+		_line(col, l, 13, Retro.DIM)
+
 
 static func _item(col: VBoxContainer, o: Dictionary, c: Dictionary, m: Dictionary) -> void:
 	var done: bool = o.id in c.done
