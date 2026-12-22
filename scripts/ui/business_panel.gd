@@ -32,6 +32,23 @@ const GUIDE := [
 ]
 
 
+## Is a rail tab shown yet? Day one shows 4 (Sell, Buy, Production, Hire); the rest unlock by
+## progress or day, or at once when the tab has something waiting "(!)".
+static func tab_unlocked(id: String, b: Dictionary, day: int, alert := false) -> bool:
+	if alert:
+		return true
+	match id:
+		"sell", "buy", "make", "hire":
+			return true
+		"home":
+			return int(b.get("guide", 0)) >= 2 or day >= 2
+		"van":
+			return b.has("van") or day >= 3
+		"turf", "report", "heat":
+			return day >= 4 or float(b.get("heat", 0)) > 0
+	return day >= 7
+
+
 func _guide_step(b: Dictionary) -> int:
 	var g := int(b.get("guide", 0))
 	if g == 0 and Business.stock(b) > 0: g = 1
@@ -146,6 +163,9 @@ func _build() -> void:
 	var gs := _guide_step(b)
 	if gs < GUIDE.size():
 		col.add_child(Retro.banner(GUIDE[gs][0], Retro.HOT, 17))
+		var go: String = GUIDE[gs][1]
+		if go != "" and go != tab:
+			_btn(col, "Take me there", func(): tab = go; msg = "", 200)
 	else:
 		if tab in ["heat", "turf"]:
 			FirstWeek.see(b, tab)
@@ -155,8 +175,10 @@ func _build() -> void:
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
 	var rail_t := Retro.label("MENU", 12, Retro.DIM)
 	rail.add_child(rail_t)
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["nightlife", "Nightlife" + (" (!)" if not Nightclub.st(b).pending.is_empty() or Nightclub.st(b).has("pending_poach") or Nightclub.st(b).has("pending_offer") else "")], ["report", "Weekly report"], ["hire", "Hire"], ["cutaway", "Build rooms"], ["make", "Production"], ["van", "Deliveries"], ["shake", "Shakedown"], ["heat", "Heat & hideout"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["make", "Production"], ["hire", "Hire"], ["home", "Hideout & bills"], ["van", "Deliveries"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["nightlife", "Nightlife" + (" (!)" if not Nightclub.st(b).pending.is_empty() or Nightclub.st(b).has("pending_poach") or Nightclub.st(b).has("pending_offer") else "")], ["report", "Weekly report"], ["cutaway", "Build rooms"], ["shake", "Shakedown"], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
+		if tid != tab and not tab_unlocked(tid, b, Game.day, str(t[1]).contains("(!)")):
+			continue
 		var nb := Retro.nav(t[1], tab == tid)
 		nb.pressed.connect(func():
 			tab = tid
