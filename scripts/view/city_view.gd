@@ -44,6 +44,8 @@ var _glow := CityGlow.new()
 var _beams: Array = []
 var _grade := CityGrade.new()
 var _traffic := CityTraffic.new()
+var layer := "" # "ground" or "buildings" on the child CityViews that draw only that cached layer (see _update_layer)
+var _layers := {} # layer name -> {node, rect, zoom, key}
 var _gawk_t := 0.0
 var _font: Font = load("res://assets/fonts/BebasNeue.ttf")
 
@@ -113,20 +115,20 @@ func _process(delta: float) -> void:
 		elif car.at < car.lo:
 			car.at = car.lo
 			car.dir = 1.0
-	# Slow machines: when rebuilding the whole city drawing costs more than ~10ms, redraw at 30Hz instead of every
-	# frame (the camera still moves smoothly because it is a transform; only cars and people step at 30Hz).
-	_redraw_t += delta
-	if _draw_ms < 10.0 or _redraw_t >= 1.0 / 30.0:
-		_redraw_t = 0.0
-		queue_redraw()
+	queue_redraw()
 
 
 var _draw_ms := 0.0 # script cost of the last _draw, smoothed
-var _redraw_t := 0.0
 
 
 func _draw() -> void:
 	if city == null:
+		return
+	if layer == "ground":
+		_draw_ground()
+		return
+	if layer == "buildings":
+		_draw_building_layer()
 		return
 	var t_start := Time.get_ticks_usec()
 	_draw_all()
@@ -138,26 +140,17 @@ func _draw_all() -> void:
 	_beams.clear()
 	var vr: Rect2 = get_canvas_transform().affine_inverse() * get_viewport_rect()
 	_vr = vr.grow(160.0) # everything off screen is skipped: the city is big now
-	_detail = get_canvas_transform().get_scale().x > 0.45 # zoomed far out: skip tiny ground details nobody can see
-	_draw_ground()
+	var zoom0: float = get_canvas_transform().get_scale().x
+	_detail = zoom0 > 0.45 # zoomed far out: skip tiny ground details nobody can see
+	_update_layers(vr, zoom0)
 	var zoom: float = get_canvas_transform().get_scale().x
 	_life.draw_props(self, vr)
 	_life.draw_parked(self, vr, night)
 	_draw_cars()
 	CityAnim.boats(self, _vr, _t, City.W * TS, City.BH * City.BLOCK)
 	_draw_skyline_extras()
-	var sorted := city.buildings
-	for b in sorted: # all shadows first, so no shadow lands on a neighbour's roof
-		if b.place == "" and (b.style == "house" or b.style == "trailer"):
-			continue
-		var r := _brect(b)
-		if not r.grow(40.0).intersects(_vr):
-			continue
-		var sh := _sun_shadow()
-		draw_rect(Rect2(r.position + Vector2(sh.x, sh.y + _height(b)), r.size), Color(0.05, 0.02, 0.1, sh.z))
-	for b in sorted:
-		if _brect(b).grow(60.0).intersects(_vr):
-			_draw_building(b)
+	if hover_place != "" and city.places.has(hover_place): # the building under the mouse (not in the cached layer)
+		draw_rect(lot_px(city.places[hover_place]).grow(-4), Color(1, 1, 1, 0.16))
 	for i in _sites.size():
 		if Weather.site_active(Game.day, i) and _sites[i].rect.grow(160.0).intersects(_vr):
 			CityWeather.construction(self, _sites[i].rect, _t, crews, i)
@@ -234,6 +227,60 @@ static func _height(b: Dictionary) -> float:
 var _detail := true
 const WEAR := {"R": 0.14, "E": 0.09, "B": 0.10, "Y": 0.05}
 
+## Roads, parks, lamps and buildings barely change, so child CityViews draw them behind this one and
+## redraw only when they have to: the view left the cached area, zoom changed by more than ~1.6x (or
+## crossed the detail threshold), or their own key changed (rain for the ground; time of day and the
+## hovered place for buildings). Godot keeps what a node drew between redraws, so on every other frame
+## these cost no script time. Lamps and lit windows they collect are re-added to _lights each frame.
+func _update_layers(vr: Rect2, zoom: float) -> void:
+	_update_layer("ground", vr, zoom, str(int(rain * 8.0)))
+	_update_layer("buildings", vr, zoom, str(int(Game.hour() * 2.0))) # shadows move with the sun
+
+
+func _update_layer(name: String, vr: Rect2, zoom: float, key: String) -> void:
+	if not _layers.has(name):
+		var node: Node2D = (get_script() as GDScript).new()
+		node.layer = name
+		node.show_behind_parent = true
+		add_child(node)
+		node.set_process(false) # after add_child: entering the tree would switch it back on
+		_layers[name] = {"node": node, "rect": Rect2(), "zoom": 0.001, "key": ""}
+	var L: Dictionary = _layers[name]
+	var ratio: float = zoom / L.zoom
+	if not L.rect.encloses(vr) or ratio > 1.6 or ratio < 0.62 or key != L.key or (zoom > 0.45) != (L.zoom > 0.45):
+		var node: Node2D = L.node
+		L.zoom = zoom
+		L.key = key
+		L.rect = vr.grow(maxf(300.0, vr.size.x * 0.4))
+		node.city = city
+		node.rain = rain
+		node.night = night
+		node._t = _t
+		node._detail = zoom > 0.45
+		node._vr = L.rect
+		node._lights = []
+		node.queue_redraw()
+	for l in L.node._lights:
+		var p: Vector2 = l.p if l.has("p") else l.rect.get_center()
+		if p.x > _vr.position.x - 80 and p.x < _vr.end.x + 80 and p.y > _vr.position.y - 80 and p.y < _vr.end.y + 80:
+			_lights.append(l)
+
+
+func _draw_building_layer() -> void:
+	var sorted := city.buildings
+	for b in sorted: # all shadows first, so no shadow lands on a neighbour's roof
+		if b.place == "" and (b.style == "house" or b.style == "trailer"):
+			continue
+		var r := _brect(b)
+		if not r.grow(40.0).intersects(_vr):
+			continue
+		var sh := _sun_shadow()
+		draw_rect(Rect2(r.position + Vector2(sh.x, sh.y + _height(b)), r.size), Color(0.05, 0.02, 0.1, sh.z))
+	for b in sorted:
+		if _brect(b).grow(60.0).intersects(_vr):
+			_draw_building(b)
+
+
 func _draw_ground() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size_px()), Pal.GROUND)
 	for by in City.BH:
@@ -264,7 +311,7 @@ func _draw_ground() -> void:
 						CityWeather.puddles(self, r, x, y, rain)
 				City.WATER:
 					draw_rect(r, Pal.WATER)
-					var wob := sin(_t * 1.5 + x * 0.9 + y * 1.7) * 6.0
+					var wob := sin(x * 0.9 + y * 1.7) * 6.0 # still: the ground is cached
 					draw_line(r.position + Vector2(10 + wob, 18), r.position + Vector2(26 + wob, 18), Pal.WATER.lightened(0.15), 2)
 					if (x * 7 + y * 13) % 19 == 0:
 						_draw_boat(r.position + Vector2(TS / 2, TS / 2 + wob * 0.3), (x + y) % 2 == 0)
@@ -499,8 +546,6 @@ func _draw_building_body(b: Dictionary) -> void:
 			c = [Color("8a8478"), Color("9a6a4a"), Color("6e7a7a")][int(b.tint * 31) % 3] if place == "" else c
 	if place == "": # generic filler: toned down so the buildings you can use stand out
 		c = c.lerp(Color(c.get_luminance(), c.get_luminance(), c.get_luminance()), 0.35).darkened(0.06)
-	if place != "" and place == hover_place:
-		c = c.lightened(0.18)
 	Pal.box(self, r, c, h, false)
 	# pixel-art shading: light top and left edge, dark bottom and right edge, tile lines
 	draw_rect(Rect2(r.position, Vector2(r.size.x, 3)), c.lightened(0.2))
