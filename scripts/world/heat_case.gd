@@ -69,6 +69,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		gain *= 0.75
 	if int(c.low_until) >= game.day:
 		gain = -4.0   # laying low: the case goes cold
+	gain *= Surveillance.case_mult(game) # the detective's van outside your apartment
 	add(b, gain - 0.5)
 	var s := stage(b)
 	var out := ""

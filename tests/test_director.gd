@@ -57,5 +57,18 @@ func _ready() -> void:
 	check(Director.pullover(Game, rng), "pull-over builds")
 	check(Game.facts.event_card.choices.size() == 5, "5 pull-over choices")
 	Director.resolve(Game, 3)
+	# surveillance van and donut hours
+	b.heat = 0.0
+	check(not Surveillance.active(Game), "no van without a case")
+	Game.money = 5000
+	HeatCase.add(b, 60.0)
+	check(Surveillance.active(Game), "van from stage 2")
+	check(Surveillance.case_mult(Game) > 1.0, "van speeds the case")
+	for i in 20:
+		Surveillance.use(Game, "sabotage", rng)
+		if not Surveillance.active(Game):
+			break
+	check(not Surveillance.active(Game), "sabotage sends the van away")
+	check(CityTraffic.donut_hour(10.5) and not CityTraffic.donut_hour(12.0), "donut hours")
 	print("RESULT: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)

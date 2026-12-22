@@ -16,10 +16,16 @@ var _deck: Array = []
 var _last := ""
 var _timer := 12.0
 var _was_chase := false
+var on_break := false     # donut hour: patrol cars sit at the shop and cannot pull you over
 var history: Array = []   # every event kind shown so far, for tests
 
 
 ## Wanted level 0-5 from the business heat (0-100).
+## Donut hours: patrol cars sit at the shop (10-11 and 15-16). Learn the window.
+static func donut_hour(hr: float) -> bool:
+	return (hr >= 10.0 and hr < 11.0) or (hr >= 15.0 and hr < 16.0)
+
+
 static func stars(heat: float) -> int:
 	return clampi(int(heat / 15.0), 0, 5)
 
@@ -47,7 +53,10 @@ func cop_pos(c: Dictionary) -> Vector2:
 	return Vector2(c.at, lane) if sg.h else Vector2(lane, c.at)
 
 
+var _stars := 0
+
 func update(delta: float, player: Vector2, stars_n: int, view_rect: Rect2) -> void:
+	_stars = stars_n
 	if (stars_n >= 2) != _was_chase:
 		_was_chase = stars_n >= 2
 		if _was_chase:
@@ -69,7 +78,7 @@ func update(delta: float, player: Vector2, stars_n: int, view_rect: Rect2) -> vo
 			if absf(d) > 24.0:
 				c.dir = signf(d)
 			c.at += c.dir * (95.0 + 18.0 * stars_n) * delta * (1.0 if absf(d) > 24.0 else 0.25)
-		else:
+		elif not on_break:
 			c.at += c.dir * c.speed * delta
 		if c.at > sg.hi:
 			c.at = sg.hi
@@ -81,7 +90,7 @@ func update(delta: float, player: Vector2, stars_n: int, view_rect: Rect2) -> vo
 
 
 func cop_near(player: Vector2, stars_n: int, r: float) -> bool:
-	if stars_n < 1:
+	if stars_n < 1 or on_break:
 		return false
 	for i in active_cops(stars_n):
 		if cop_pos(cops[i]).distance_to(player) < r:
@@ -167,6 +176,9 @@ func blocks(h: bool, line: int, at: float, dir: float) -> bool:
 
 func focus_points() -> Array:
 	var out: Array = []
+	for i in active_cops(_stars):
+		if cops[i].chasing:
+			out.append(cop_pos(cops[i])) # walkers stop to stare at a police chase
 	for e in events:
 		out.append(e.pos)
 	return out
@@ -180,6 +192,8 @@ func draw(ci: CanvasItem, vr: Rect2, t: float, night: float, stars_n: int, light
 		var p := cop_pos(c)
 		if vr.has_point(p):
 			_cop_car(ci, p, not c.seg.h, c.dir, t, c.chasing, lights)
+			if on_break and not c.chasing:
+				ci.draw_circle(p + Vector2(0, -16), 4.0, Color("e9c46a")) # a donut
 	for e in events:
 		if vr.grow(60).has_point(e.pos):
 			_draw_event(ci, e, t, lights)
