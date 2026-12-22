@@ -1,0 +1,169 @@
+{
+ "id": "m15",
+ "chapter": 3,
+ "title": "The Terrace Burns",
+ "story_day": 35,
+ "requires": ["m14"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "shell": [
+   {"place": "edie_shell", "tod": "day", "stage": ["you"], "caption": "14th Street\nThree weeks later"},
+   {"say": "", "text": "The third floor isn't there anymore. The pink paint goes up as far as the second, and after that it's black."},
+   {"say": "", "text": "Every morning somebody leaves a plate on the steps, with foil on top to keep it warm. Nobody's ever said who."},
+   {"say": "", "text": "Shawn picks up yesterday's plate. He takes it home and washes it, and brings it back."}
+  ],
+  "ash": [
+   {"place": "rec_steps", "tod": "day", "stage": ["rayray", "you"], "caption": "The Rec Center"},
+   {"say": "", "text": "Old Ray-Ray is sweeping the steps. He doesn't stop sweeping. By the door there's a card-table chair with one burned leg. Nobody sits in it."},
+   {"say": "rayray", "text": "You know what the worst part is? She'd have wanted you to eat. That's the whole thing. She'd have wanted you to eat and you're out here not eating.", "name": "OLD RAY-RAY"},
+   {"say": "", "text": "The broom stops."},
+   {"say": "rayray", "text": "I'm not gonna tell you not to go after him. Because I'd go after him. But I'll tell you this: the man who burned that building wants you to come after him. So don't do what he wants.", "name": "OLD RAY-RAY"},
+   {"say": "you", "text": "Then what do I do?"},
+   {"say": "", "text": "Ray-Ray points the broom at the railing. There's a sandwich on it, in wax paper. It's been there the whole time."},
+   {"say": "", "text": "He gets half of it down. Ray-Ray sweeps around him."}
+  ],
+  "lisa": [
+   {"place": "lisa_couch", "tod": "day", "stage": ["lisa", "you"], "caption": "Grier Avenue"},
+   {"say": "", "text": "Lisa's in the doorway with one shoe on. She hasn't said a word to him since the funeral. His blanket is folded on the end of the couch. He didn't fold it."},
+   {"say": "lisa", "text": "Marcus asked me where Mama Edie is. I didn't know what to tell him."},
+   {"say": "", "text": "It's a long time before she says the next thing."},
+   {"say": "lisa", "text": "You gonna get yourself killed?"}
+  ],
+  "l_truth": [
+   {"place": "lisa_couch", "tod": "day", "stage": ["lisa", "you"]},
+   {"say": "you", "text": "I don't know."},
+   {"say": "lisa", "text": "Then I don't know if you should come back here."}
+  ],
+  "l_lie": [
+   {"place": "lisa_couch", "tod": "day", "stage": ["lisa", "you"]},
+   {"say": "you", "text": "No."},
+   {"say": "lisa", "text": "You're touching your eyebrow."},
+   {"say": "", "text": "He takes his hand down."},
+   {"say": "you", "text": "...I don't know."},
+   {"say": "lisa", "text": "Then I don't know if you should come back here."}
+  ],
+  "l_fix": [
+   {"place": "lisa_couch", "tod": "day", "stage": ["lisa", "you"]},
+   {"say": "you", "text": "I'm gonna fix it. Aight? I'm gonna fix it."},
+   {"say": "lisa", "text": "That's not what I asked you, Shawn."},
+   {"say": "you", "text": "...I don't know."},
+   {"say": "lisa", "text": "Then I don't know if you should come back here."}
+  ],
+  "door": [
+   {"place": "lisa_couch", "tod": "day", "stage": ["lisa", "you"]},
+   {"say": "", "text": "She doesn't shut the door on him. She goes and stands in the kitchen with her back turned until he's gone."}
+  ],
+  "shop": [
+   {"place": "barber", "tod": "day", "stage": ["moss", "dice", "kee", "you"], "caption": "Moss's Barbershop"},
+   {"say": "", "text": "No customers. Moss is sharpening a razor that doesn't need it."},
+   {"say": "kee", "text": "Miss Odell saw two white cars go by. Then she saw them go by again. Then they stopped going by.", "name": "KEE"},
+   {"say": "dice", "text": "Maybe they got lost."},
+   {"say": "kee", "text": "Nobody gets lost that slow, Dice.", "name": "KEE"},
+   {"say": "moss", "text": "Where's Tre?"},
+   {"say": "dice", "text": "Top of 9th, watching the road. He asked for it. He said, I got the corner, don't even worry about the corner."},
+   {"say": "", "text": "The shop phone rings once, and stops."},
+   {"say": "moss", "text": "Everybody away from the window."},
+   {"say": "", "text": "Then the engines. Three cars, coming up 9th in a line.", "if": {"gianni_solution": false}},
+   {"say": "", "text": "Then the engines. Three cars, coming up 9th in a line.", "if": {"gianni_solution": "finesse"}},
+   {"say": "", "text": "Then the engines. Three cars, coming up 9th in a line.", "if": {"gianni_solution": "heart"}},
+   {"say": "", "text": "Then the engines. Three cars, coming up 9th in a line. And one more behind them. You told Gianni DeLuca no to his face. That one's for you.", "if": {"gianni_solution": "force"}}
+  ],
+  "st_force": [
+   {"place": "terrace_street", "tod": "dusk", "stage": ["dice", "you", "kee"], "caption": "The Nine"},
+   {"say": "", "text": "Shawn walks out into the middle of 9th Street and stops. The first car stops too. It isn't sure why."},
+   {"say": "dice", "text": "Oh, we're standing in the ROAD. Okay. Okay! We're road people now."},
+   {"say": "kee", "text": "Price, that is the worst place to stand.", "name": "KEE"},
+   {"say": "you", "text": "I know. They're all looking at it."}
+  ],
+  "st_finesse": [
+   {"place": "terrace_street", "tod": "dusk", "stage": ["dice", "you", "kee"], "caption": "The Nine"},
+   {"say": "", "text": "There's a door behind the bodega that hasn't locked since 1991. It lets out by the dumpsters, on the wrong side of the cars."},
+   {"say": "", "text": "The white suits get out and point everything they've got at an empty barbershop."},
+   {"say": "dice", "text": "This is the rudest thing I ever did. I love it."}
+  ],
+  "st_heart": [
+   {"place": "terrace_street", "tod": "dusk", "stage": ["rayray", "you", "odell"], "caption": "The Nine", "looks": {"odell": ["8a6aa8", "6a4226"]}},
+   {"say": "", "text": "He goes door to door down 9th with his back to the cars. The chicken shop. The bodega. Miss Odell, who wants to bring the lilies."},
+   {"say": "you", "text": "Leave the lilies. Rec Center. Go."},
+   {"say": "", "who": "odell", "name": "MISS ODELL", "text": "They were for Edie's steps, baby."},
+   {"say": "", "text": "He carries the lilies. When he turns around, the cars have stopped, and so has Old Ray-Ray, right beside him."},
+   {"say": "rayray", "text": "That's everybody in. I locked it from the outside this time.", "name": "OLD RAY-RAY"}
+  ],
+  "block": [
+   {"place": "terrace_street", "tod": "dusk", "stage": ["ortiz", "odell", "you", "rayray"], "looks": {"ortiz": ["6a8a5a", "c8946a"], "odell": ["8a6aa8", "6a4226"]}},
+   {"say": "", "text": "Mr. Ortiz comes out of the bodega bent double, with a milk crate full of shells."},
+   {"say": "", "who": "ortiz", "name": "MR. ORTIZ", "text": "I had them behind the cheese! Take them! TAKE them!"},
+   {"say": "", "text": "Miss Odell lets the brake off a dumpster and gives it one push. It rolls across 9th, very slowly, and stops exactly where a white car wanted to be."},
+   {"say": "", "who": "odell", "name": "MISS ODELL", "text": "Oh, excuse me."},
+   {"say": "", "text": "The Rec Center door opens. Old Ray-Ray is holding a shotgun that's older than Shawn."},
+   {"say": "you", "text": "You said you don't carry a gun."},
+   {"say": "rayray", "text": "I said I don't carry a gun. I didn't say I didn't own one.", "name": "OLD RAY-RAY"},
+   {"say": "", "text": "And then, from the barbershop, one shot. All by itself."}
+  ],
+  "down": [
+   {"place": "barber", "tod": "dusk", "stage": ["moss", "you", "kee"]},
+   {"say": "", "text": "Moss is standing in his own doorway. The sign's turned to CLOSED. He looks annoyed. Then he looks down at his smock."},
+   {"say": "", "text": "He always kept that smock so white."},
+   {"say": "moss", "text": "Mind the mirrors, Shawn."},
+   {"say": "", "text": "He sits down in the doorway, slowly, the way he does everything."},
+   {"say": "kee", "text": "I got him. I GOT him. Go!", "name": "KEE"}
+  ],
+  "broke": [
+   {"place": "terrace_street", "tod": "dusk", "stage": ["you", "yvonne", "dice", "kee"], "looks": {"yvonne": ["b0407a", "7a4a2e"]}},
+   {"say": "", "text": "They go. All at once, with the car doors still open, dragging the ones who can't walk."},
+   {"say": "", "text": "They came to take one corner. A florist and a man with no cheese sent them home."},
+   {"say": "", "text": "The Terrace is burning in three places. The bodega awning. A car. And the beauty supply, the whole back wall of it."},
+   {"say": "", "who": "yvonne", "name": "MISS YVONNE", "text": "He SAID it was flammable. He wrote it DOWN."},
+   {"say": "dice", "text": "Where's Tre?"},
+   {"say": "", "text": "There's nobody at the top of 9th. There's half a sandwich on the mailbox where he was supposed to be."},
+   {"say": "kee", "text": "He'd have yelled. That's the whole job. You see a car, you yell.", "name": "KEE"},
+   {"say": "you", "text": "He yells at pigeons."},
+   {"say": "", "text": "Nobody says anything after that."}
+  ],
+  "hospital": [
+   {"place": "hospital", "tod": "night", "stage": ["moss", "you"], "caption": "Santo Perro General"},
+   {"say": "", "text": "Moss, in a bed, gray. The doctor says he'll live. She says it's not the bullet she's worried about. Moss gives her a look, and she stops."},
+   {"say": "", "text": "His hands are on top of the blanket. They're shaking. Shawn has never seen them do that."},
+   {"say": "moss", "text": "I'm done, Shawn."},
+   {"say": "you", "text": "What?"},
+   {"say": "moss", "text": "I'm done. Twenty years I held this line. I'm tired. The Kings need somebody who isn't tired."},
+   {"say": "you", "text": "Who?"},
+   {"say": "moss", "text": "That's not mine to hand out. Never was. You all sit down in that room and you vote."},
+   {"say": "", "text": "Tre turns up at midnight with flowers from a gas station. He says his phone died. He says it three times. Nobody asked him."}
+  ]
+ },
+ "steps": [
+  {"do": "scene", "id": "shell"},
+  {"do": "go", "place": "rec", "text": "Walk. Old Ray-Ray's sweeping the Rec Center steps."},
+  {"do": "scene", "id": "ash"},
+  {"do": "go", "place": "home", "text": "Lisa's home between shifts. Go see her."},
+  {"do": "scene", "id": "lisa"},
+  {"do": "choice", "key": "lisa_ash", "prompt": {"say": "lisa", "text": "You gonna get yourself killed?"}, "options": [
+   {"text": "I don't know.", "hint": "It's the truth.", "value": "truth", "rel": {"lisa": 2}, "goto": "l_truth"},
+   {"text": "No.", "hint": "It's what she wants to hear.", "value": "lie", "rel": {"lisa": -2}, "goto": "l_lie"},
+   {"text": "I'm gonna fix it.", "hint": "It's what you always say.", "value": "fix", "goto": "l_fix"}]},
+  {"do": "scene", "id": "l_truth", "label": "l_truth", "goto": "door"},
+  {"do": "scene", "id": "l_lie", "label": "l_lie", "goto": "door"},
+  {"do": "scene", "id": "l_fix", "label": "l_fix"},
+  {"do": "scene", "id": "door", "label": "door"},
+  {"do": "go", "place": "barbershop", "text": "Moss wants everybody at the shop."},
+  {"do": "scene", "id": "shop"},
+  {"do": "choice", "key": "stand_solution", "prompt": {"say": "moss", "text": "One street. Where do you want to be when they stop?"}, "options": [
+   {"text": "In the middle of the road.", "style": "force", "hint": "Let them see exactly where you are.", "rep": {"romano": -4}, "goto": "st_force"},
+   {"text": "Behind them.", "style": "finesse", "hint": "There's a back door that never locks.", "rel": {"dice": 3}, "goto": "st_finesse"},
+   {"text": "Getting people inside.", "style": "heart", "hint": "They'll be set up by the time you turn around.", "rep": {"jackson": 4}, "goto": "st_heart"}]},
+  {"do": "scene", "id": "st_force", "label": "st_force"},
+  {"do": "fight", "text": "Hold the Nine.", "cfg": {"title": "HOLD THE NINE", "map": "terrace_street", "enemies": [{"kind": "thug", "n": 5}], "names": ["White Suit", "White Suit", "White Suit", "White Suit", "White Suit"], "allies": ["dice", {"name": "Kee"}], "goal": "hold", "secs": 40, "foe_acc": 1.2, "nonlethal": true, "why_fail": "They got the corner. Get up."}, "goto": "block"},
+  {"do": "scene", "id": "st_finesse", "label": "st_finesse"},
+  {"do": "fight", "text": "Hold the Nine.", "cfg": {"title": "HOLD THE NINE", "map": "alley", "enemies": [{"kind": "thug", "n": 4}], "names": ["White Suit", "White Suit", "White Suit", "White Suit"], "allies": ["dice", {"name": "Kee"}], "goal": "hold", "secs": 35, "foe_acc": 0.9, "nonlethal": true, "why_fail": "They found the back door. Get up."}, "goto": "block"},
+  {"do": "scene", "id": "st_heart", "label": "st_heart"},
+  {"do": "fight", "text": "Hold the Nine.", "cfg": {"title": "HOLD THE NINE", "map": "terrace_street", "enemies": [{"kind": "thug", "n": 6}], "names": ["White Suit", "White Suit", "White Suit", "White Suit", "White Suit", "White Suit"], "allies": ["dice", {"name": "Kee"}, {"name": "Rayray"}], "goal": "hold", "secs": 40, "foe_acc": 1.2, "nonlethal": true, "why_fail": "They got the corner. Get up."}},
+  {"do": "scene", "id": "block", "label": "block"},
+  {"do": "scene", "id": "down"},
+  {"do": "fight", "text": "Get them off Moss's step.", "if": {"gianni_solution": "force"}, "cfg": {"title": "MOSS IS DOWN", "map": "terrace_street", "enemies": [{"kind": "thug", "n": 4}, {"kind": "gang_soldier", "n": 2}], "names": ["White Suit", "White Suit", "White Suit", "White Suit", "White Suit", "White Suit"], "allies": ["dice", {"name": "Rayray"}], "goal": "clear", "foe_acc": 1.2, "nonlethal": true, "why_fail": "They're still on Moss's step. Get up."}, "goto": "after"},
+  {"do": "fight", "text": "Get them off Moss's step.", "cfg": {"title": "MOSS IS DOWN", "map": "terrace_street", "enemies": [{"kind": "thug", "n": 4}], "names": ["White Suit", "White Suit", "White Suit", "White Suit"], "allies": ["dice", {"name": "Rayray"}], "goal": "clear", "foe_acc": 1.2, "nonlethal": true, "why_fail": "They're still on Moss's step. Get up."}},
+  {"do": "scene", "id": "broke", "label": "after"},
+  {"do": "scene", "id": "hospital"},
+  {"do": "set", "flags": {"away_moss": true, "moss_shot": true, "tre_missing_corner": true}, "rel": {"kee": 3, "dice": 3}, "rep": {"jackson": 5}, "sleep": true, "at": {"place": "barbershop"}, "gossip": "Twelve DeLucas came up 9th Street and Miss Odell stopped one of the cars with a dumpster. Said excuse me and everything."}
+ ]
+}
