@@ -387,20 +387,12 @@
     24
    ],
    "title": "Alley dice",
-   "text": "Four guys crouch around a wall. \"You in?\" One of them already took his watch off, which is how you know it is serious.",
+   "text": "Four guys crouch around a wall with a cup and a stack of bills. \"You in? Cee-lo, $25 a throw.\"",
    "choices": [
     {
-     "label": "Throw $30",
-     "odds": 0.45,
-     "win": {
-      "cash": 30,
-      "resp": 1,
-      "text": "Seven. Nobody likes it. Everybody respects it."
-     },
-     "lose": {
-      "cash": -30,
-      "text": "Snake eyes. Somebody says a prayer in a language that is not English."
-     }
+     "label": "Sit in (real cee-lo)",
+     "mini": "ceelo",
+     "text": "You crouch. The cup rattles."
     },
     {
      "label": "Watch",
@@ -419,18 +411,9 @@
    "text": "A bar's side door is open. Two guys have a table, a crowd and a $25 pot. \"Your turn, big shot.\"",
    "choices": [
     {
-     "label": "Take the table ($25)",
-     "odds": 0.5,
-     "win": {
-      "cash": 25,
-      "resp": 2,
-      "rep": 2,
-      "text": "Your elbow screams. The crowd roars. Your name goes out the door before you do."
-     },
-     "lose": {
-      "cash": -25,
-      "text": "Your wrist makes a sound. The crowd makes a worse one."
-     }
+     "label": "Take the ring",
+     "mini": "boxing",
+     "text": "A crowd makes space. Somebody says a name that is not yours."
     },
     {
      "label": "Cheer them on",
@@ -446,25 +429,79 @@
     6
    ],
    "title": "Late race",
-   "text": "Engines idle at a red light that nobody is obeying. A driver revs at you, once, politely.",
+   "text": "Engines idle at a red light nobody is obeying. A driver revs at you, once, politely. $100 in, winner takes the pot.",
    "choices": [
     {
-     "label": "Race for $50",
-     "odds": 0.5,
-     "win": {
-      "cash": 50,
-      "resp": 2,
-      "text": "You win by half a fender. He hands over the cash and asks for your name."
-     },
-     "lose": {
-      "cash": -50,
-      "heat": 3,
-      "text": "He wins. A cop watches. Everyone has a bad night."
-     }
+     "label": "Race (real race)",
+     "mini": "race",
+     "text": "The light stays red. Nobody cares."
     },
     {
      "label": "Let it go",
      "text": "Wisdom. Some call it fear."
+    }
+   ]
+  },
+  {
+   "id": "pool_hall",
+   "factions": [],
+   "hours": [
+    15,
+    24
+   ],
+   "title": "Pool hustler",
+   "text": "A man leans on a cue outside a hall. \"One rack, twenty bucks. I will even let you break.\"",
+   "choices": [
+    {
+     "label": "Play ($20)",
+     "mini": "pool",
+     "text": "Chalk. Felt. A small, dignified silence."
+    },
+    {
+     "label": "Pass",
+     "text": "He taps the cue on the pavement like a metronome."
+    }
+   ]
+  },
+  {
+   "id": "dart_bar",
+   "factions": [],
+   "hours": [
+    17,
+    24
+   ],
+   "title": "Bar darts",
+   "text": "Someone in a bar doorway holds out three darts. \"Forty-five wins the pot. Ten to play.\"",
+   "choices": [
+    {
+     "label": "Throw ($10)",
+     "mini": "darts",
+     "text": "You step up to the line."
+    },
+    {
+     "label": "No thanks",
+     "text": "The darts go to someone with fewer opinions."
+    }
+   ]
+  },
+  {
+   "id": "bowl_night",
+   "factions": [],
+   "hours": [
+    18,
+    23
+   ],
+   "title": "League night",
+   "text": "A bowling alley is a man short and the sign says \"Walk-ins welcome.\"",
+   "choices": [
+    {
+     "label": "Bowl ($15)",
+     "mini": "bowling",
+     "text": "Shoes. Rented. Mildly cursed."
+    },
+    {
+     "label": "Not tonight",
+     "text": "The sign stays right where it is."
     }
    ]
   }

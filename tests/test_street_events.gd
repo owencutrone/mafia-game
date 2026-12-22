@@ -52,5 +52,21 @@ func _ready() -> void:
 	for i in 6:
 		perk = StreetEvents.regular_perk(Game, "hotdog")
 	check(int(perk.get("cash", 0)) == 10, "6th chat with a regular pays a tip")
+	# real mini-games hang off choices; walkers have jobs and routines
+	for e: Dictionary in StreetEvents.data().events:
+		for c: Dictionary in e.choices:
+			if c.has("mini"):
+				check(SideGames.GAMES.has(c.mini) and SideGames.make(c.mini) != null, "mini exists: %s" % c.mini)
+	Game.facts["event_card"] = {"title": "t", "text": "x", "choices": [{"label": "a", "mini": "ceelo", "text": "sit"}]}
+	Director.resolve(Game, 0)
+	check(Game.facts.get("pending_mini", "") == "ceelo", "choice queues the mini-game")
+	var life := CityLife.new()
+	var w := {"name": "Rosa", "job": "baker", "works": true}
+	life.hour = 12.0
+	check(life.at_work(w) and life.routine(w).ends_with("on shift"), "workers are at their post at noon")
+	life.hour = 8.0
+	check(not life.at_work(w) and life.routine(w).contains("rushing") and life.rush() > 1.0, "morning commute")
+	life.hour = 23.0
+	check(life.rush() < 1.0, "late night dawdle")
 	print("street events fails=", fails)
 	get_tree().quit(1 if fails else 0)
