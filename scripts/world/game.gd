@@ -925,7 +925,7 @@ func talk(id: String, choice := "") -> Dictionary:
 	var first: bool = not people[id].met
 	meet(id)
 	if is_perro() and id != "stranger":
-		return Missions.talk(id)
+		return Missions.talk(id, choice)
 	var r := {"name": person_name(id), "text": "", "options": []}
 	if choice == "more_run" and facts.has("run_boss") and not job.get("run", false): # next run handed over on the spot, no trip back
 		r.text = "%s left word with me. " % _short(str(facts.run_boss))

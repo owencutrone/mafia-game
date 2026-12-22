@@ -194,6 +194,11 @@ func _play_encounter() -> bool:
 ## Overheard on the street: a line from content/barks.json for whoever owns this district.
 func _street_bark() -> void:
 	var dist: Dictionary = city.district_at(Game.player_tile)
+	if Game.is_perro():
+		var pl := PerroBarks.street(str(dist.faction), str(dist.name), RandomNumberGenerator.new())
+		if pl != "":
+			hud.show_news(pl)
+		return
 	var barks: Dictionary = Game.content.get("barks", {})
 	var key: String = "street_" + (dist.faction if dist.faction != "" else "neutral")
 	var lines: Array = barks.get(key, barks.get("street_neutral", []))

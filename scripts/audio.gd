@@ -323,6 +323,7 @@ func _apply_heist() -> void:
 
 func _process(delta: float) -> void:
 	_update_heat(delta)
+	_update_radio()
 	if _heist.playing and not is_equal_approx(_heist_level, _heist_target):
 		_heist_level = move_toward(_heist_level, _heist_target, delta / 2.0)
 		_apply_heist()
@@ -439,3 +440,84 @@ func _update_heat(delta: float) -> void:
 	_heat_p.volume_db = move_toward(_heat_p.volume_db, _heat_want, delta * 12.0)
 	if _heat_p.playing and _heat_p.volume_db <= -59.0 and _heat_want <= -59.0:
 		_heat_p.stop()
+
+# ---------- Santo Perro: car radio, the Feast song, Mama Edie's piano ----------
+## Audio.radio_station("wave" | "calle" | "reef" | "reverend" | "static" | "") plays that station's loop while you drive.
+## Audio.edie_motif() plays her piano phrase once (cutscenes and her kitchen); shots can use "sfx": "edie_motif" or "feast_song".
+const PERRO_MUSIC_DB := {"radio_wave": -10.0, "radio_calle": -10.0, "radio_reef": -12.0, "radio_reverend": -11.0, "radio_static": -14.0, "feast_song": -6.0}
+var _radio := AudioStreamPlayer.new()
+var _radio_id := ""
+var _feast_on := false
+var _edie_at := -100.0
+
+
+func radio_station(id: String) -> void:
+	if id == _radio_id:
+		return
+	_radio_id = id
+	if _radio.get_parent() == null:
+		_radio.bus = _bus("Music")
+		add_child(_radio)
+	var s: AudioStreamOggVorbis = _load_ogg("music/radio_%s" % id) if id != "" else null
+	if s == null:
+		_radio.stop()
+		_radio_id = ""
+		_music.stream_paused = false
+		return
+	s.loop = true
+	_radio.stream = s
+	_radio.volume_db = PERRO_MUSIC_DB.get("radio_" + id, -10.0)
+	_radio.stream_paused = false
+	_radio.play()
+
+
+func radio_on() -> bool:
+	return _radio_id != ""
+
+
+## The radio is heard in a car on the street only: it pauses at the door of a building and when you step out.
+func _update_radio() -> void:
+	if _radio_id == "":
+		return
+	var heard: bool = Game.vehicle != "" and Game.location == ""
+	_radio.stream_paused = not heard
+	_music.stream_paused = heard
+
+
+func feast_song() -> void:
+	var s: AudioStreamOggVorbis = _load_ogg("music/feast_song")
+	if s == null or _feast_on:
+		return
+	_feast_on = true
+	s.loop = true
+	if _tween:
+		_tween.kill()
+	_music.stream = s
+	_music.volume_db = PERRO_MUSIC_DB.feast_song
+	_music.play()
+	_current = "feast"
+
+
+func feast_song_stop() -> void:
+	if _feast_on:
+		_feast_on = false
+		_current = ""
+		stop_music(1.5)
+
+
+## One sad piano phrase for Mama Edie. Plays at most once a minute so a long scene does not repeat it.
+func edie_motif() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _edie_at < 60.0:
+		return
+	var s: AudioStreamOggVorbis = _load_ogg("music/edie_motif")
+	if s == null:
+		return
+	_edie_at = now
+	var p := AudioStreamPlayer.new()
+	p.stream = s
+	p.bus = _bus("Music")
+	p.volume_db = -6.0
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
