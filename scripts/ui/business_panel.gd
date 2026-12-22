@@ -153,8 +153,16 @@ func _build() -> void:
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
 	var rail_t := Retro.label("MENU", 12, Retro.DIM)
 	rail.add_child(rail_t)
+	# New players see only the basics; more tabs appear as the days go by (or when something needs them).
+	var basics := ["sell", "buy", "home"]
+	var core := basics + ["make", "hire", "turf", "report"]
 	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["van", "Deliveries"], ["shake", "Shakedown"], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
+		var show: bool = tid == tab or tid in (basics if gs < GUIDE.size() else (core if Game.day < 8 else [tid]))
+		if tid == "fronts" and not Fronts.st(b).pending.is_empty():
+			show = true
+		if not show:
+			continue
 		var nb := Retro.nav(t[1], tab == tid)
 		nb.pressed.connect(func():
 			tab = tid
