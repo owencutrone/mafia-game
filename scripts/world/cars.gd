@@ -100,7 +100,7 @@ static func buy_remote(game: Node, id: String) -> String:
 
 
 ## Garage upgrades, bought once per car at Sal's: tires (+30% handling), armor (half crash damage), plates (no daily heat).
-const MODS := {"tires": {"name": "Racing tires", "price": 450}, "armor": {"name": "Armor plating", "price": 900}, "plates": {"name": "Clean plates", "price": 600}}
+const MODS := {"stash": {"name": "Hidden compartment", "price": 700}, "tires": {"name": "Racing tires", "price": 450}, "armor": {"name": "Armor plating", "price": 900}, "plates": {"name": "Clean plates", "price": 600}}
 
 static func has_mod(game: Node, id: String, mod: String) -> bool:
 	return mod in game.facts.get("mods", {}).get(id, [])
