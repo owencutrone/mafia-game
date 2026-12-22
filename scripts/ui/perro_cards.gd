@@ -2,7 +2,7 @@ class_name PerroCards
 extends RefCounted
 ## Santo Perro story cards in the Made Man look (Retro palette, gold and cream on ink). Picked up by mission_driver.gd:
 ##   mission · chapter · choice · retry · story_end. Also: rep_sentence, redacted, page, kee_page, ending card.
-## Dog art: drop res://assets/portraits/perro_<pose>.png (sit, sit_forward, lay_down, sit_away, curled, stand) and it replaces the placeholder.
+## Dog art (Duque): assets/duque/duque_{sit,front,lie,back,curled,hackles}.png; the drawn silhouette is the fallback.
 
 const BONE := Color("f4f0e6")
 const GOLD := Color("f2c14e")
@@ -101,7 +101,8 @@ class Dog extends Control:
 		color = c
 		custom_minimum_size = Vector2(s * 1.4, s)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		for path in ["res://assets/portraits/perro_%s.png" % p, "res://assets/portraits/perro_dog.png"]:
+		var file: String = {"sit": "sit", "sit_forward": "front", "lay_down": "lie", "sit_away": "back", "curled": "curled", "stand": "hackles"}.get(p, "sit")
+		for path in ["res://assets/duque/duque_%s.png" % file]:
 			if ResourceLoader.exists(path):
 				_tex = load(path)
 				break
