@@ -3,7 +3,7 @@ extends RefCounted
 ## "Fronts & Law" tab of the business panel. Rules: scripts/world/fronts.gd, legal.gd, sabotage.gd, fx_events.gd.
 ## Sub-tabs: Fronts, Laundering, Law, Property, Rivals.
 
-const SUBS := [["fronts", "My fronts"], ["wash", "Laundering"], ["law", "Law & officials"], ["prop", "Property & supply"], ["money", "Shells, offshore & stocks"], ["trade", "Trucks & imports"], ["tower", "Skyscraper"], ["politics", "Politics"], ["rival", "Rivals & extras"]]
+const SUBS := [["fronts", "My fronts"], ["wash", "Laundering"], ["law", "Law & officials"], ["prop", "Property & supply"], ["money", "Shells, offshore & stocks"], ["trade", "Trucks & imports"], ["tower", "Skyscraper"], ["politics", "Politics"], ["rival", "Rivals & extras"], ["back", "Back room"]]
 
 
 static func _line(col: Control, t: String, size := 15, color := Retro.EDGE) -> void:
@@ -36,6 +36,8 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 		var tid: String = t[0]
 		if tid == "tower" and not Tower.offered(b, Game):
 			continue
+		if tid == "back" and not Backroom.offered(b):
+			continue
 		if tid == "politics" and not Politics.offered(b, Game):
 			continue
 		p._btn(tabs, ("> " if p.fsub == tid else "") + t[1], func(): p.fsub = tid; p.msg = "", 180)
@@ -58,6 +60,8 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 			_politics(p, col, b, rng)
 		"rival":
 			_rival(p, col, b, rng)
+		"back":
+			BackroomPanel.build(p, col, b, rng)
 	if not s.log.is_empty():
 		col.add_child(Retro.section("Recent"))
 		for l in s.log.slice(-4):
