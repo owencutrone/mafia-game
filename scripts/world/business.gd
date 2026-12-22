@@ -112,13 +112,14 @@ static func price(b: Dictionary, d: String, g: String) -> int:
 	return maxi(1, roundi(base * clampf(mult, 0.4, 2.5)))
 
 
-static func buy_cost(g: String, sup: String) -> int:
-	return roundi(GOODS[g].base * SUPPLIERS[sup].cost * BUY_LOT)
+static func buy_cost(g: String, sup: String, b: Dictionary = {}) -> int:
+	var m: float = Fronts.buy_mult(b, g) if not b.is_empty() else 1.0 # own sources and the freight company
+	return roundi(GOODS[g].base * SUPPLIERS[sup].cost * BUY_LOT * m)
 
 
 ## Returns a message. Spends Game money.
 static func buy(b: Dictionary, game: Node, g: String, sup: String, rng: RandomNumberGenerator) -> String:
-	var cost := buy_cost(g, sup)
+	var cost := buy_cost(g, sup, b)
 	if game.money < cost:
 		return "You can't afford that. ($%d)" % cost
 	if stock(b) + BUY_LOT > capacity(b):
@@ -222,6 +223,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var made := Production.tick(b, game)
 	if made != "":
 		msg += "\n" + made
+	var fronts := Fronts.end_day(b, game, rng) # fronts, laundering, officials, court, rivals (fronts.gd)
+	if fronts != "":
+		msg += "\n" + fronts
 	var depth := BizDepth.end_day(b, game, rng) # books, crew traits, rival reactions, events
 	if depth != "":
 		msg += "\n" + depth
@@ -232,6 +236,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	if int(b.week_day) >= 7:
 		b.week_day = 0
 		msg += "\n" + week(b, game, rng)
+		var fw := Fronts.week(b, game, rng)
+		if fw != "":
+			msg += "\n" + fw
 		var settled := BizOptions.settle_week(b, game, rng)
 		if settled != "":
 			msg += "\n" + settled

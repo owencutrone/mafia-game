@@ -4,6 +4,7 @@ extends Slab
 ## or from Your Apartment. Tabs: Sell, Buy, Hideout. "End the day" runs the sleep tick.
 
 var tab := "sell"
+var fsub := "fronts"
 var setup_site := ""
 var van_good := "cigarettes"
 var van_to := "D"
@@ -128,7 +129,7 @@ func _build() -> void:
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
 	var tabs := HFlowContainer.new()
 	col.add_child(tabs)
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["van", "Deliveries"], ["heat", "Heat & hideout"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["van", "Deliveries"], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
 		_btn(tabs, ("> " if tab == tid else "") + t[1], func(): tab = tid; msg = "", 180)
 	match tab:
@@ -161,7 +162,7 @@ func _build() -> void:
 				for s in Business.SUPPLIERS:
 					var gg: String = g
 					var ss: String = s
-					_btn(row, "%s $%d" % [Business.SUPPLIERS[s].name, Business.buy_cost(g, s)], func(): msg = Business.buy(b, Game, gg, ss, rng), 200, _tip("supply", "buy_" + ss))
+					_btn(row, "%s $%d" % [Business.SUPPLIERS[s].name, Business.buy_cost(g, s, b)], func(): msg = Business.buy(b, Game, gg, ss, rng), 200, _tip("supply", "buy_" + ss))
 				var g2: String = g
 				if BizOptions.STEAL_DANGER.has(g2):
 					_btn(row, "Hijack", func(): msg = BizOptions.steal(b, Game, g2, _man(), rng), 110, _tip("supply", "steal"))
@@ -337,6 +338,8 @@ func _build() -> void:
 			HeatPanel.build(self, col, b, rng)
 		"empire":
 			EmpirePanel.build(self, col, b)
+		"fronts":
+			FrontsPanel.build(self, col, b, rng)
 		"turf", "report":
 			TurfPanel.build(self, col, b, tab, rng)
 	if msg != "":
