@@ -8,7 +8,11 @@
  "keep": [
   "stranger",
   "rayven",
+<<<<<<< HEAD
   "dkim",
+=======
+  "dooho",
+>>>>>>> 14025abeda897f969322a090738944f19147d05c
   "sascha"
  ],
  "people": {

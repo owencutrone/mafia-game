@@ -112,10 +112,14 @@ static func places_table(old: Dictionary) -> Dictionary:
 	var ren: Dictionary = pl.get("rename", {})
 	for id in ren:
 		if out.has(id):
+<<<<<<< HEAD
 			var r: Dictionary = ren[id].duplicate()
 			if r.has("block"):
 				r["block"] = Vector2i(int(r.block[0]), int(r.block[1]))
 			out[id].merge(r, true)
+=======
+			out[id].merge(ren[id], true)
+>>>>>>> 14025abeda897f969322a090738944f19147d05c
 	var add: Dictionary = pl.get("add", {})
 	for id in add:
 		var r: Dictionary = add[id].duplicate()
@@ -124,6 +128,7 @@ static func places_table(old: Dictionary) -> Dictionary:
 		out[id] = r
 	return out
 
+<<<<<<< HEAD
 ## Interiors.ROOMS with the walk-in room names changed.
 static func rooms_table(old: Dictionary) -> Dictionary:
 	var out := old.duplicate(true)
@@ -133,6 +138,8 @@ static func rooms_table(old: Dictionary) -> Dictionary:
 			out[k]["name"] = rows[k]
 	return out
 
+=======
+>>>>>>> 14025abeda897f969322a090738944f19147d05c
 ## City.STREET_PEOPLE (old tile coords; the caller adds City.ORG).
 static func street_people() -> Dictionary:
 	var out := {}
