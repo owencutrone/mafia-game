@@ -67,6 +67,7 @@ var plan := "balanced"
 var plan_b_used := false # once the alarm trips you may switch plans (B): the other kit, minus 10% of the take
 var planning := false # the plan board is up (not in headless runs)
 var plan_label: Label
+var melee_cd := 0.0
 var hostage := -1 # index of the guard you are holding as a shield (H)
 var focus := 1.0 # bullet time meter (hold Z); refills on kills
 var focus_on := false
@@ -458,6 +459,7 @@ func _process(delta: float) -> void:
 		hitstop -= delta
 		cam.offset = Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 14.0 * trauma * trauma + kick
 		return
+	melee_cd = maxf(0.0, melee_cd - delta)
 	if reload_t >= 0.0:
 		reload_t += delta
 		if reload_t >= RELOAD:
@@ -558,6 +560,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		throw_flashbang(get_global_mouse_position())
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_V and result.is_empty():
 		throw_smoke(get_global_mouse_position())
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_X and result.is_empty():
+		melee()
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_R and result.is_empty():
 		reload_press()
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_U and result.is_empty():
@@ -609,6 +613,41 @@ func throw_flashbang(at: Vector2) -> bool:
 			g.lure = at
 			g.lure_t = 4.0
 	_flash("Bang! %d guard%s blinded. Flashbangs left: %d" % [n, "" if n == 1 else "s", flashbangs])
+	return true
+
+
+## Pistol-whip (X): a loud-ish smack on the nearest guard within 40 px, in front of you. A guard facing away or blinded
+## is knocked out cold; an alerted guard is stunned 1.5 s and shoved back (no kill, no gunshot noise, a small thud).
+func melee() -> bool:
+	if over or player.down or melee_cd > 0.0:
+		return false
+	var best := -1
+	var bd := 40.0
+	for i in guards.size():
+		var g: Dictionary = guards[i]
+		var d: float = g.pos.distance_to(player.pos)
+		if not g.dead and d < bd and (player.face.dot((g.pos - player.pos).normalized()) > 0.2 or d < 18.0):
+			bd = d
+			best = i
+	melee_cd = 0.7
+	if best < 0:
+		return false
+	var g: Dictionary = guards[best]
+	var behind: bool = g.face.dot((player.pos - g.pos).normalized()) < -0.1
+	Audio.punch()
+	_noise(player.pos, 90.0)
+	if float(g.get("stun_t", 0.0)) > 0.0 or (behind and not g.alert):
+		g.dead = true
+		g.hit_t = 0.0
+		_kill_feel(g)
+		_flash("Out cold.")
+	else:
+		g.stun_t = 1.5
+		g.aim = 0.0
+		g.hit_t = 0.0
+		_move(g, (g.pos - player.pos).normalized() * 14.0)
+		fx.add_blood(g.pos, (g.pos - player.pos).normalized(), 1)
+		trauma = minf(1.0, trauma + 0.2)
 	return true
 
 
