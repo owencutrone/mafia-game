@@ -1,7 +1,7 @@
 extends Node
 ## Santo Perro rooms: shape, door, furniture kinds, people, and that no one is walled in.
 ## Run as a Driver autoload like test_building_bounds.gd.
-const IDS := ["edie_kitchen", "lisa_flat", "pudge_garage", "rec_center", "bait_shop", "rooftop_terrace", "casa_calderon", "cistern_lobby", "cistern_floor", "cistern_vault"]
+const IDS := ["edie_kitchen", "lisa_flat", "pudge_garage", "rec_center", "bait_shop", "rooftop_terrace", "casa_calderon", "cistern_lobby", "cistern_floor", "cistern_vault", "locker_room", "butcher_shop", "burning_walkup", "sugar_mill", "bus_stop", "stadium_tunnel"]
 var ok := true
 
 func check(c: bool, what: String) -> void:
