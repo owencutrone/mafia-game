@@ -79,6 +79,10 @@ func _hold(on: bool) -> void:
 		_block.free()
 
 
+## The ending the story picked, as the letter Part 2 starts from.
+const ENDING_LETTER := {"the_terrace_saint": "A", "the_king_of_the_perro": "B", "the_ghost": "C", "the_bookkeeper": "D"}
+
+
 ## One thing at a time. False = the scene is changing.
 func _play() -> bool:
 	if Missions.take_move():
@@ -213,7 +217,7 @@ func _story_end() -> void:
 			buttons.append("Start Part 2: your business")
 		go = await _ask_card("More of the story is coming.", buttons) == 1
 	if go and can:
-		pack.call("start_part2", "A")
+		pack.call("start_part2", ENDING_LETTER.get(str(Missions.flag("ending")), "D"))
 		Missions._moved = true
 		_reload()
 
