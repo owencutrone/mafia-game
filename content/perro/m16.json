@@ -192,7 +192,7 @@
   {"do": "choice", "key": "vote_solution", "prompt": {"say": "kee", "text": "You want that chair, say why.", "name": "KEE"}, "options": [
    {"text": "I'm the one the DeLucas are afraid of.", "style": "force", "hint": "Only works if they already trust you.", "rep": {"romano": -2}, "goto": "a_force"},
    {"text": "I'm the one the other four crews already know.", "style": "finesse", "hint": "Dee likes a thing that's already paid for.", "flags": {"vote_dee": true}, "goto": "a_finesse"},
-   {"text": "Mama Edie fed all of us.", "style": "heart", "hint": "I'm not gonna let her block burn twice.", "flags": {"vote_rayray": true}, "goto": "a_heart"}]},
+   {"text": "Mama Edie fed all of us.", "style": "heart", "hint": "Old Ray-Ray ate in that kitchen for fifty years.", "flags": {"vote_rayray": true}, "goto": "a_heart"}]},
   {"do": "scene", "id": "a_force", "label": "a_force", "goto": "count"},
   {"do": "scene", "id": "a_finesse", "label": "a_finesse", "goto": "count"},
   {"do": "scene", "id": "a_heart", "label": "a_heart"},

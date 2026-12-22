@@ -68,7 +68,7 @@
    {"say": "chef_bruno", "text": "It has no ending.", "name": "CHEF BRUNO"},
    {"say": "gianni", "text": "Put the rice balls down and go.", "name": "GIANNI"},
    {"stage": ["sally", "gianni", "moss", "you"]},
-   {"say": "gianni", "text": "You see the men on that wall? Judge Farrow. Judge Pell. That's the fire inspector. That one does permits, he's got a boat, guess who bought the boat. That's what I've got, sweetheart. I've got the paper.", "name": "GIANNI"},
+   {"say": "gianni", "text": "You see the men on that wall? Judge Farrow. Judge Hobart. That's the fire inspector. That one does permits, he's got a boat, guess who bought the boat. That's what I've got, sweetheart. I've got the paper.", "name": "GIANNI"},
    {"say": "gianni", "text": "Work for me. The Terrace gets protected. For real. DeLuca protection. You know what that's worth?", "name": "GIANNI"},
    {"say": "moss", "text": "We're not for sale."},
    {"say": "gianni", "text": "I wasn't asking you, Moss. I was asking the dog.", "name": "GIANNI"}
