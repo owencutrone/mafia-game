@@ -10,6 +10,7 @@ var van_to := "D"
 var van_route := "main"
 var market := "H"
 var msg := ""
+var cut_pick := ""
 var rng := RandomNumberGenerator.new()
 
 
@@ -163,7 +164,7 @@ func _build() -> void:
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
 	var rail_t := Retro.label("MENU", 12, Retro.DIM)
 	rail.add_child(rail_t)
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["van", "Deliveries"], ["shake", "Shakedown"], ["heat", "Heat & hideout"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["report", "Weekly report"], ["hire", "Hire"], ["cutaway", "Hideout view"], ["make", "Production"], ["van", "Deliveries"], ["shake", "Shakedown"], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
 		var nb := Retro.nav(t[1], tab == tid)
 		nb.pressed.connect(func():
@@ -398,6 +399,22 @@ func _build() -> void:
 				_btn(row, "Hire", func(): msg = Hiring.hire(Game, id), 110)
 			if Game.crew != null and not Game.facts.get("hires", {}).is_empty():
 				col.add_child(Retro.label("Your hires: " + ", ".join(Game.facts.hires.values().map(func(h): return h.name)), 15, Retro.DIM))
+		"cutaway":
+			col.add_child(Retro.label("Click rubble to dig out a room. Pick a room below, then click an empty slot. Production rooms are your lines; people on a line work there.", 14, Retro.DIM))
+			var cut := HideoutCutaway.new(b)
+			cut.pick = cut_pick
+			cut.message.connect(func(t: String):
+				msg = t
+				cut_pick = ""
+				_build())
+			col.add_child(cut)
+			var trow := HFlowContainer.new()
+			col.add_child(trow)
+			cut.tray_buttons(trow, func():
+				cut_pick = cut.pick
+				_build())
+			if cut.pick != "":
+				col.add_child(Retro.label("Placing: " + cut.pick, 14, Retro.EDGE))
 		"heat":
 			HeatPanel.build(self, col, b, rng)
 		"empire":
