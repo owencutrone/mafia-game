@@ -158,6 +158,9 @@ func _maybe_encounter() -> void:
 		_enc_cool = 40.0
 		path.clear()
 		arrive_action = ""
+		if Game.facts.get("first_gun", false) and key in ["R", "X", "D"] and randf() < 0.2:
+			get_tree().change_scene_to_file("res://scenes/street_fight.tscn") # thugs with guns: a street shootout
+			return
 		if Game.start_encounter(key):
 			dialogue.open("stranger")
 

@@ -41,6 +41,11 @@ func _draw() -> void:
 			_round(o, 12, 28, 76, 44, 5, ink, u)
 			draw_circle(o + Vector2(50, 50) * u, 12 * u, tint)
 			draw_circle(o + Vector2(50, 50) * u, 5 * u, ink)
+		"hustle": # a bill with a dollar hole
+			_round(o, 12, 30, 76, 40, 6, ink, u)
+			draw_circle(o + Vector2(50, 50) * u, 11 * u, tint)
+			draw_rect(Rect2(o + Vector2(46, 42) * u, Vector2(8, 16) * u), ink)
+			draw_rect(Rect2(o + Vector2(20, 22) * u, Vector2(60, 5) * u), ink)
 		"stats": # three bars
 			for k in 3:
 				_round(o, 18 + k * 26, 62 - k * 18, 18, 22 + k * 18, 4, ink, u)
