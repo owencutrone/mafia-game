@@ -462,6 +462,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T and not dialogue.visible:
 		territory.toggle()
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_V and Game.facts.has("biz") and not dialogue.visible and not get_tree().paused:
+		HideoutCutaway.open(self)
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B and Game.facts.has("biz") and not dialogue.visible:
 		if biz.visible:
 			biz.visible = false
