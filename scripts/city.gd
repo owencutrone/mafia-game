@@ -12,6 +12,8 @@ var hud: Hud
 var dialogue: DialogueBox
 var pause: PauseMenu
 var path: Array = []
+var _enter_hint: Label
+var _hint_t := 0.0
 var arrive_action := "" # "place:<id>" or "talk:<id>" once the walk ends
 var _menu: PanelContainer
 var biz: BusinessPanel
@@ -280,6 +282,7 @@ func _process(delta: float) -> void:
 			if rl != "":
 				Game.news.emit(rl)
 	_van_tick(delta)
+	_update_enter_hint(delta)
 	_check_waypoint_reached()
 	_wasd_drive()
 	cam.set("follow_pos", view.player_pos)
@@ -510,6 +513,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _busy():
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+		enter_nearby()
+		return
 	if event is InputEventMouseMotion:
 		var t: Vector2i = view.tile_at(view.get_global_mouse_position())
 		var pid := city.place_at(t)
@@ -546,12 +552,52 @@ func _unhandled_input(event: InputEvent) -> void:
 			_go(t, "")
 
 
+## The place whose door you are standing at (or one tile from), or "".
+func nearby_place() -> String:
+	var here: Vector2i = view.tile_at(view.player_pos)
+	for id in city.places:
+		var d: Vector2i = city.places[id].door
+		if absi(d.x - here.x) <= 1 and absi(d.y - here.y) <= 1:
+			return id
+	return ""
+
+
+## E: go inside the building you're at. Cancels any auto-drive first. Returns true if it opened one.
+func enter_nearby() -> bool:
+	var pid := nearby_place()
+	if pid == "":
+		return false
+	path.clear()
+	arrive_action = ""
+	_open_place(pid)
+	return true
+
+
+func _update_enter_hint(delta: float) -> void:
+	_hint_t -= delta
+	if _hint_t > 0.0:
+		return
+	_hint_t = 0.15
+	if _enter_hint == null:
+		_enter_hint = Retro.label("", 20)
+		_enter_hint.add_theme_color_override("font_outline_color", Color.BLACK)
+		_enter_hint.add_theme_constant_override("outline_size", 6)
+		_enter_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		_enter_hint.position.y -= 130
+		_enter_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_tip.get_parent().add_child(_enter_hint)
+	var pid := "" if _busy() or _cutscene else nearby_place()
+	_enter_hint.text = "" if pid == "" else "E: enter %s" % city.places[pid].name
+
+
 func _go(to: Vector2i, action: String) -> void:
 	var here: Vector2i = view.tile_at(view.player_pos) # mid-drive, start from where the car really is
 	if city.is_road(here):
 		Game.player_tile = here
 	path = city.road_path(Game.player_tile, to)
 	if path.is_empty() and Game.player_tile != to:
+		arrive_action = "" # no route: stop, don't keep driving the old one
+		hud.show_news("No road leads there from here.")
 		return
 	if not path.is_empty() and path[0] == Game.player_tile:
 		path.pop_front()
