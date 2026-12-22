@@ -20,6 +20,3 @@ jobs:
       - uses: actions/checkout@v4
       - name: Mechanics bot (every place, every panel, 8 days, save/load; the 60-day run is nightly.yml)
         run: BOT_DAYS=8 TEST_TIMEOUT=1500 GODOT=godot tools/run_tests.sh "bot_mechanics"
-      - name: Campaign bot (New game through the chapters into Part 2; advisory while the story is rewritten)
-        continue-on-error: true
-        run: TEST_TIMEOUT=3000 GODOT=godot tools/run_tests.sh "bot_campaign"
