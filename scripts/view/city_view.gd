@@ -24,6 +24,7 @@ var show_player := true
 var street_people := {} # id -> tile
 var label_alpha := 1.0 # district names fade in when zoomed out
 var night := 0.45 # 0 = day, 1 = full night: dims the city and turns on lamps and lit windows
+var _ext_pools: Array = [] # light pools from the painted buildings (Exteriors)
 var _lights: Array = [] # [{p: Vector2, r: float}] lamps and {rect: Rect2} windows, drawn after the night tint
 var _centers := {}
 var _nbrs := {}
@@ -49,6 +50,7 @@ var _font: Font = load("res://assets/fonts/BebasNeue.ttf")
 
 
 func set_city(c: City) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS # painted buildings stay smooth when zoomed out
 	city = c
 	_centers = c.district_centers()
 	var rng := RandomNumberGenerator.new()
@@ -136,6 +138,7 @@ func _draw() -> void:
 func _draw_all() -> void:
 	_lights.clear()
 	_beams.clear()
+	_ext_pools.clear()
 	var vr: Rect2 = get_canvas_transform().affine_inverse() * get_viewport_rect()
 	_vr = vr.grow(160.0) # everything off screen is skipped: the city is big now
 	_detail = get_canvas_transform().get_scale().x > 0.45 # zoomed far out: skip tiny ground details nobody can see
@@ -186,9 +189,12 @@ func _draw_all() -> void:
 				if mr.intersects(_vr):
 					draw_rect(mr, MOOD[mk])
 	_draw_night()
+	for b in city.buildings:
+		if Exteriors.has(b.place) and _brect(b).grow(60.0).intersects(_vr):
+			Exteriors.draw_lit(self, b.place, b.rect, _t, night)
 	if night > 0.2:
 		for b in city.buildings:
-			if NEON_PLACES.has(b.place):
+			if NEON_PLACES.has(b.place) and not Exteriors.has(b.place):
 				CityLife.neon(self, _brect(b), Color(CityLife.NEON[b.place]), night, _t)
 	# fog of war: unknown blocks are dark, rumored ones hazy (Game.knowledge)
 	if _nbrs.is_empty():
@@ -407,6 +413,9 @@ func _draw_park(r: Rect2) -> void:
 
 func _draw_building(b: Dictionary) -> void:
 	var pid: String = b.place
+	if Exteriors.has(pid):
+		Exteriors.draw(self, pid, b.rect, night, pid == hover_place, _ext_pools)
+		return
 	if pid == "stadium":
 		_draw_stadium(lot_px(b))
 		return
@@ -563,6 +572,18 @@ static func sign_lines(text: String, font: Font, max_w: float) -> Dictionary:
 func _draw_sign(id: String) -> void:
 	var p: Dictionary = city.places[id]
 	var r := lot_px(p)
+	var painted := Exteriors.draw_sign(self, id, p.rect, p.name, _font)
+	if not painted:
+		_draw_plate(p, r)
+	if id == target_place:
+		var bob := sin(_t * 4.0) * 4.0
+		var tip := Vector2(r.get_center().x, r.position.y - 8 + bob)
+		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-10, -14), tip + Vector2(10, -14)]), Pal.LINE)
+		draw_rect(r.grow(4 + absf(bob) * 0.5), Pal.LINE, false, 3.0)
+
+
+## The plain name plate for buildings that don't have a painted sign board yet.
+func _draw_plate(p: Dictionary, r: Rect2) -> void:
 	var lines := sign_lines(p.name, _font, r.size.x - 6.0)
 	var fs: int = lines.size
 	var w := 0.0
@@ -579,11 +600,6 @@ func _draw_sign(id: String) -> void:
 	for i in lines.text.size():
 		var lw := _font.get_string_size(lines.text[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string(_font, Vector2(r.get_center().x - lw / 2, pos.y + fs + 1 + i * (fs + 1)), lines.text[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Pal.INK)
-	if id == target_place:
-		var bob := sin(_t * 4.0) * 4.0
-		var tip := Vector2(r.get_center().x, pos.y - 8 + bob)
-		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-10, -14), tip + Vector2(10, -14)]), Pal.LINE)
-		draw_rect(r.grow(4 + absf(bob) * 0.5), Pal.LINE, false, 3.0)
 
 
 ## Business heat (0-100) drives how many cops patrol and whether they chase.
@@ -784,7 +800,7 @@ func _draw_night() -> void:
 		return
 	var tc: Color = Clock.tint(Game.hour())
 	draw_rect(Rect2(Vector2(-OUT_PAD, -OUT_PAD), size_px() + Vector2(OUT_PAD, OUT_PAD) * 2), Color(tc.r, tc.g, tc.b, 0.6 * night))
-	var pools: Array = []
+	var pools: Array = _ext_pools.duplicate()
 	for l in _lights:
 		if l.has("p"):
 			pools.append({"p": l.p, "r": l.r * 1.6, "c": Color(1.0, 0.7, 0.34, 0.26 * night)})
@@ -1044,6 +1060,8 @@ func _draw_life_details() -> void:
 		elif b.place == "" and b.style in ["brick", "warehouse"] and n % 4 == 0:
 			CityAnim.smoke(self, r.position + Vector2(r.size.x * 0.75, r.size.y * 0.3), _t, n)
 	for pid in FLAG_PLACES:
+		if Exteriors.has(pid):
+			continue # they fly their own
 		var pl: Dictionary = city.places[pid]
 		var fr := _brect({"rect": pl.rect})
 		if fr.grow(60.0).intersects(_vr):
