@@ -313,7 +313,10 @@ func _process(delta: float) -> void:
 	_update_enter_hint(delta)
 	_check_waypoint_reached()
 	_wasd_drive()
-	cam.set("follow_pos", view.player_pos)
+	var look := Vector2.ZERO # the camera leans toward where the car is heading
+	if Game.vehicle != "" and not path.is_empty():
+		look = view.player_dir * 48.0 * 1.5
+	cam.set("follow_pos", view.player_pos + look)
 	if path.is_empty() or _busy(): # never autopilot through a dialogue, menu, call or scene
 		_throttle = 0.4
 		return
@@ -323,8 +326,18 @@ func _process(delta: float) -> void:
 	_throttle = minf(1.0, _throttle + delta * 0.5 * Cars.accel(Game.vehicle, Game))
 	_crash_check()
 	var spd := SPEED * _vehicle_mult() * (1.4 if Game.ultimate == "wheelman" else 1.0)
+	if path.size() == 1 and Game.vehicle != "": # ease off into the last block; a heavy car floats further. Never below 35%, so arrival always fires
+		var run := 48.0 * Cars.brake(Game.vehicle)
+		spd *= clampf(view.player_pos.distance_to(target) / run, 0.35, 1.0)
 	if target != view.player_pos:
-		view.player_dir = (target - view.player_pos).normalized()
+		var nd: Vector2 = (target - view.player_pos).normalized()
+		if Game.vehicle != "" and view.player_dir.dot(nd) < 0.3 and _throttle > 0.5: # sharp corner at speed
+			var sk: float = Cars.skiddy(Game.vehicle)
+			view.add_skid(view.player_pos, view.player_dir, sk, true)
+			if sk >= 0.8:
+				Audio.play_sfx("car_horn", 6.0, -22.0) # stand-in tire chirp
+			_throttle = maxf(0.4, _throttle - 0.3 * Cars.brake(Game.vehicle))
+		view.player_dir = nd
 	view.player_pos = view.player_pos.move_toward(target, spd * 48.0 * delta)
 	if view.player_pos.distance_to(target) < 1.0:
 		Game.player_tile = path.pop_front()
@@ -340,6 +353,8 @@ func _process(delta: float) -> void:
 		_maybe_encounter()
 		Director.roll(Game, city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))), _dir_rng)
 		if path.is_empty():
+			if Game.vehicle != "" and _throttle > 0.8:
+				view.add_skid(view.player_pos, view.player_dir, Cars.skiddy(Game.vehicle) * 0.6, true) # screeching halt
 			_arrive()
 
 
