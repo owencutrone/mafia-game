@@ -77,7 +77,7 @@ static func _fronts(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGener
 		var fid: String = id
 		var shut: bool = not Fronts.open(b, fid, Game)
 		col.add_child(Retro.section("%s (%s, level %d)%s" % [f.name, Fronts.FRONTS[id].name.to_lower(), int(f.lvl), "  [CLOSED for repairs]" if shut else ""]))
-		_line(col, "Washes $%d/day, earns $%d/day honestly, rent $%d/week%s. %s" % [Fronts.cap_of(b, fid), Fronts.income_of(b, fid), Fronts.rent_of(b, fid), " (you own the building)" if f.bld else "", Fronts.FRONTS[id].perk], 14)
+		_line(col, "Washes $%s/day, earns $%s/day honestly, rent $%s/week%s. %s" % [Retro.fmt(int(Fronts.cap_of(b, fid))), Retro.fmt(int(Fronts.income_of(b, fid))), Retro.fmt(int(Fronts.rent_of(b, fid))), " (you own the building)" if f.bld else "", Fronts.FRONTS[id].perk], 14)
 		var row := HFlowContainer.new()
 		col.add_child(row)
 		if int(f.lvl) < Fronts.MAX_LVL:
@@ -98,7 +98,7 @@ static func _fronts(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGener
 						p._btn(srow, "%s %s: %s (chat)" % [Staff.ROLES[rr].name, st.name, Staff.mood_word(float(st.mood))], func(): p.msg = Staff.chat(b, Game, fid, rr), 330, "Talk to him: mood +15, once a day.")
 				p._btn(srow, "Fire", func(): p.msg = Staff.fire(b, fid, rr), 90)
 			else:
-				p._btn(srow, "Hire %s ($%d/wk)" % [Staff.ROLES[rr].name.to_lower(), Fronts.px(b, int(Staff.ROLES[rr].wage))], func(): p.msg = Staff.hire(b, Game, fid, rr, rng), 250, Staff.ROLES[rr].blurb)
+				p._btn(srow, "Hire %s ($%s/wk)" % [Staff.ROLES[rr].name.to_lower(), Retro.fmt(int(Fronts.px(b, int(Staff.ROLES[rr].wage))))], func(): p.msg = Staff.hire(b, Game, fid, rr, rng), 250, Staff.ROLES[rr].blurb)
 		for ri in Staff.regulars(f).size():
 			var r: Dictionary = f.regs[ri]
 			var rii: int = ri
@@ -110,7 +110,7 @@ static func _fronts(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGener
 			continue # real nightclubs live in the Nightlife tab (nightclub.gd)
 		var d: Dictionary = Fronts.FRONTS[id]
 		var fid2: String = id
-		p._btn(col, "%s: $%d. Washes $%d/day. %s" % [d.name, Fronts.front_price(b, id), int(d.cap), d.perk], func(): p.msg = Fronts.buy(b, Game, fid2, rng), 740)
+		p._btn(col, "%s: $%s. Washes $%s/day. %s" % [d.name, Retro.fmt(int(Fronts.front_price(b, id))), Retro.fmt(int(d.cap)), d.perk], func(): p.msg = Fronts.buy(b, Game, fid2, rng), 740)
 
 
 static func _wash(p, col: VBoxContainer, b: Dictionary) -> void:
@@ -124,15 +124,15 @@ static func _wash(p, col: VBoxContainer, b: Dictionary) -> void:
 		var ii: int = i
 		p._btn(row, ("> " if int(s.push) == i else "") + Fronts.push_word(i), func(): s.push = ii; p.msg = "Laundering: " + Fronts.push_word(ii), 300)
 	col.add_child(Retro.section("This week"))
-	_line(col, "Washed: $%d   Fees: $%d   Honest income: $%d   Total washed ever: $%d" % [int(s.week_washed), int(s.week_fees), int(s.week_clean), int(s.total_washed)], 15)
+	_line(col, "Washed: $%s   Fees: $%s   Honest income: $%s   Total washed ever: $%s" % [Retro.fmt(int(s.week_washed)), Retro.fmt(int(s.week_fees)), Retro.fmt(int(s.week_clean)), Retro.fmt(int(s.total_washed))], 15)
 	col.add_child(Retro.section("Accountant"))
 	for i in Legal.ACCOUNTANTS.size():
 		var a: Dictionary = Legal.ACCOUNTANTS[i]
 		var ii: int = i
-		p._btn(col, "%s%s: $%d/wk, fee %d%%, tax %d%%" % ["> " if int(s.acct) == i else "", a.name, int(a.week), roundi(float(a.fee) * 100), roundi(float(a.tax) * 100)], func(): p.msg = Legal.hire_accountant(b, Game, ii), 740)
+		p._btn(col, "%s%s: $%s/wk, fee %d%%, tax %d%%" % ["> " if int(s.acct) == i else "", a.name, Retro.fmt(int(a.week)), roundi(float(a.fee) * 100), roundi(float(a.tax) * 100)], func(): p.msg = Legal.hire_accountant(b, Game, ii), 740)
 	col.add_child(Retro.section("Taxes"))
 	p._btn(col, "Tax plan: " + ("hide half the income (risky)" if s.evade else "pay what's due"), func(): p.msg = Legal.toggle_evade(b), 420, "Hiding income saves 60% of the tax but raises scrutiny each week.")
-	p._btn(col, "Insurance: %s ($%d/wk)" % ["ON" if s.insured else "OFF", Fronts.INSURANCE_WEEK], func(): p.msg = Fronts.insure(b, Game), 360, "Covers most repairs after an attack or a fire. Required for insurance fraud.")
+	p._btn(col, "Insurance: %s ($%s/wk)" % ["ON" if s.insured else "OFF", Retro.fmt(int(Fronts.INSURANCE_WEEK))], func(): p.msg = Fronts.insure(b, Game), 360, "Covers most repairs after an attack or a fire. Required for insurance fraud.")
 
 
 static func _law(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerator) -> void:
@@ -170,16 +170,16 @@ static func _law(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerato
 	for i in Legal.LAWYERS.size():
 		var l: Dictionary = Legal.LAWYERS[i]
 		var ii: int = i
-		p._btn(col, "%s%s: $%d/wk, +%d%% in court" % ["> " if int(s.lawyer) == i else "", l.name, int(l.week), roundi(float(l.win) * 100)], func(): p.msg = Legal.hire_lawyer(b, Game, ii), 740)
+		p._btn(col, "%s%s: $%s/wk, +%d%% in court" % ["> " if int(s.lawyer) == i else "", l.name, Retro.fmt(int(l.week)), roundi(float(l.win) * 100)], func(): p.msg = Legal.hire_lawyer(b, Game, ii), 740)
 	col.add_child(Retro.section("Officials on the payroll"))
 	_line(col, "Weekly envelope. Prices creep up. Any of them could be wearing a wire.", 14, Retro.DIM)
 	for id in Legal.OFFICIALS:
 		var o: Dictionary = Legal.OFFICIALS[id]
 		var oid: String = id
 		if Legal.official(b, id):
-			p._btn(col, "%s ($%d/wk): %s [drop]" % [o.name, Legal.official_cost(b, id), o.tip], func(): p.msg = Legal.drop(b, oid), 740)
+			p._btn(col, "%s ($%s/wk): %s [drop]" % [o.name, Retro.fmt(int(Legal.official_cost(b, id))), o.tip], func(): p.msg = Legal.drop(b, oid), 740)
 		else:
-			p._btn(col, "Bribe %s, %s: $%d up front, $%d/wk. %s" % [o.name, o.job, int(o.week) * Legal.FIRST_ENVELOPE_WEEKS, int(o.week), o.tip], func(): p.msg = Legal.bribe(b, Game, oid), 740)
+			p._btn(col, "Bribe %s, %s: $%s up front, $%s/wk. %s" % [o.name, o.job, Retro.fmt(int(int(o.week) * Legal.FIRST_ENVELOPE_WEEKS)), Retro.fmt(int(o.week)), o.tip], func(): p.msg = Legal.bribe(b, Game, oid), 740)
 
 
 static func _prop(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerator) -> void:
@@ -190,7 +190,7 @@ static func _prop(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 	for i in s.props.size():
 		var pr: Dictionary = s.props[i]
 		var ii: int = i
-		_line(col, "%s in %s: paid $%d, worth $%d%s" % [pr.name, Business.MARKET_NAMES[pr.d], int(pr.paid), int(pr.value), ", rented" if pr.rented else ""], 15)
+		_line(col, "%s in %s: paid $%s, worth $%s%s" % [pr.name, Business.MARKET_NAMES[pr.d], Retro.fmt(int(pr.paid)), Retro.fmt(int(pr.value)), ", rented" if pr.rented else ""], 15)
 		var row := HFlowContainer.new()
 		col.add_child(row)
 		if int(pr.reno) < 2:
@@ -203,7 +203,7 @@ static func _prop(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 	for i in s.listings.size():
 		var l: Dictionary = s.listings[i]
 		var ii: int = i
-		p._btn(col, "%s in %s: $%d (appraised $%d)" % [l.name, Business.MARKET_NAMES[l.d], int(l.price), int(l.value)], func(): p.msg = Fronts.buy_prop(b, Game, ii), 740)
+		p._btn(col, "%s in %s: $%s (appraised $%s)" % [l.name, Business.MARKET_NAMES[l.d], Retro.fmt(int(l.price)), Retro.fmt(int(l.value))], func(): p.msg = Fronts.buy_prop(b, Game, ii), 740)
 	col.add_child(Retro.section("Own the supply"))
 	_line(col, "Sources make a good cheaper for good. The cops and rivals can still shut them for a few days.", 14, Retro.DIM)
 	for id in Fronts.SOURCES:
@@ -213,7 +213,7 @@ static func _prop(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 			var cd: int = int(s.cd.get(id, -1))
 			_line(col, "Have: %s. %s%s" % [o.name, o.blurb, "  [SHUT %d more days]" % (cd + 1) if cd >= 0 else ""], 14, Retro.DIM)
 		else:
-			p._btn(col, "%s: $%d, rent $%d/wk. %s" % [o.name, Fronts.px(b, int(o.price)), Fronts.px(b, int(o.rent)), o.blurb], func(): p.msg = Fronts.buy_source(b, Game, oid), 740)
+			p._btn(col, "%s: $%s, rent $%s/wk. %s" % [o.name, Retro.fmt(int(Fronts.px(b, int(o.price)))), Retro.fmt(int(Fronts.px(b, int(o.rent)))), o.blurb], func(): p.msg = Fronts.buy_source(b, Game, oid), 740)
 
 
 static func _rival(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerator) -> void:
@@ -247,7 +247,7 @@ static func _rival(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenera
 static func _money(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerator) -> void:
 	var f := Finance.fin(b)
 	col.add_child(Retro.section("Shell companies (%d/%d)" % [Finance.shells(b), Finance.SHELL_MAX]))
-	_line(col, "Paper companies with no real business. Each washes $%d a day at %d%% and muddies the trail (scrutiny falls), $%d a week." % [Finance.SHELL_CAP, roundi(Finance.SHELL_FEE * 100), Fronts.px(b, Finance.SHELL_RENT)], 14, Retro.DIM)
+	_line(col, "Paper companies with no real business. Each washes $%s a day at %d%% and muddies the trail (scrutiny falls), $%s a week." % [Retro.fmt(int(Finance.SHELL_CAP)), roundi(Finance.SHELL_FEE * 100), Retro.fmt(int(Fronts.px(b, Finance.SHELL_RENT)))], 14, Retro.DIM)
 	for i in f.shells.size():
 		var ii: int = i
 		p._btn(col, "%s [dissolve]" % f.shells[i], func(): p.msg = Finance.close_shell(b, ii), 400)
@@ -280,7 +280,7 @@ static func _trade(p, col: VBoxContainer, b: Dictionary) -> void:
 	var t := Trade.trd(b)
 	col.add_child(Retro.section("Trucks: %d (%d idle)" % [int(t.trucks), Trade.idle_trucks(b)]))
 	_line(col, "A truck carries %d boxes. Pick a good, then a route. Cargo lands in your stock; customs, cops and angry rivals can take it." % Trade.LOAD, 14, Retro.DIM)
-	p._btn(col, "Buy a truck $%d (rent $%d/wk)" % [Fronts.px(b, Trade.TRUCK_PRICE), Fronts.px(b, Trade.TRUCK_RENT)], func(): p.msg = Trade.buy_truck(b, Game), 400)
+	p._btn(col, "Buy a truck $%s (rent $%s/wk)" % [Retro.fmt(int(Fronts.px(b, Trade.TRUCK_PRICE))), Retro.fmt(int(Fronts.px(b, Trade.TRUCK_RENT)))], func(): p.msg = Trade.buy_truck(b, Game), 400)
 	if p.tgood == "":
 		p.tgood = "cigarettes"
 	var grow := HFlowContainer.new()
@@ -296,7 +296,7 @@ static func _trade(p, col: VBoxContainer, b: Dictionary) -> void:
 		if not Trade.unlocked(b, rt):
 			_line(col, "%s: locked. %s" % [r.name, r.blurb], 14, Retro.DIM)
 			continue
-		p._btn(col, "%s: $%d, %d day(s), customs risk %s. %s" % [r.name, Trade.cost(b, p.tgood, rt), int(r.days), Trade.risk_word(Trade.risk(b, rt)), r.blurb], func(): p.msg = Trade.ship(b, Game, p.tgood, rr), 740)
+		p._btn(col, "%s: $%s, %d day(s), customs risk %s. %s" % [r.name, Retro.fmt(int(Trade.cost(b, p.tgood, rt))), int(r.days), Trade.risk_word(Trade.risk(b, rt)), r.blurb], func(): p.msg = Trade.ship(b, Game, p.tgood, rr), 740)
 	if not t.ships.is_empty():
 		col.add_child(Retro.section("On the road"))
 		for sh in t.ships:

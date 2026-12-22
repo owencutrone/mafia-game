@@ -14,13 +14,13 @@ static func build(p, col: VBoxContainer, rng: RandomNumberGenerator) -> void:
 			if mode == "benny" and int(Game.facts.get("biz", {}).get("debt", 0)) <= 0:
 				continue
 			if mode == "tourney":
-				p._btn(col, "Enter the %s: $%d buy-in, %d chips each, blinds double every %d hands. Top 3 paid." % [m.name, int(m.buyin), int(m.chips), Poker.TOURNEY_LEVEL],
+				p._btn(col, "Enter the %s: $%s buy-in, %d chips each, blinds double every %d hands. Top 3 paid." % [m.name, Retro.fmt(int(m.buyin)), int(m.chips), Poker.TOURNEY_LEVEL],
 					func(): p.msg = Poker.sit(Game, mm), 560)
 				continue
-			p._btn(col, "Sit at %s: buy-in $%d, blinds $%d/$%d" % [m.name, int(m.buyin), int(m.sb), int(m.bb)],
+			p._btn(col, "Sit at %s: buy-in $%s, blinds $%s/$%s" % [m.name, Retro.fmt(int(m.buyin)), Retro.fmt(int(m.sb)), Retro.fmt(int(m.bb))],
 				func(): p.msg = Poker.sit(Game, mm), 560, "Fat Benny's game: every dollar you win clears two dollars of your debt." if mode == "benny" else "")
 		return
-	col.add_child(Retro.label("%s  ·  Pot $%d" % [Poker.MODES[tb.mode].name, Poker.pot(tb)], 16, Retro.EDGE))
+	col.add_child(Retro.label("%s  ·  Pot $%s" % [Poker.MODES[tb.mode].name, Retro.fmt(int(Poker.pot(tb)))], 16, Retro.EDGE))
 	var bd := HBoxContainer.new() # the board: five card slots
 	bd.add_theme_constant_override("separation", 8)
 	bd.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -49,7 +49,7 @@ static func build(p, col: VBoxContainer, rng: RandomNumberGenerator) -> void:
 		v.add_theme_constant_override("separation", 2)
 		pc.add_child(v)
 		v.add_child(Retro.row_label(s.name + (" (you)" if i == 0 else ""), 15, 130, Retro.TEXT))
-		v.add_child(Retro.row_label("$%d%s" % [int(s.stack), "  folded" if folded else ""], 14, 130, Retro.GREEN if not folded else Retro.DIM))
+		v.add_child(Retro.row_label("$%s%s" % [Retro.fmt(int(s.stack)), "  folded" if folded else ""], 14, 130, Retro.GREEN if not folded else Retro.DIM))
 		if i == 0 and s.has("cards"):
 			var h := HBoxContainer.new()
 			h.add_theme_constant_override("separation", 4)

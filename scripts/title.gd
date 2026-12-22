@@ -320,7 +320,7 @@ func _slots_panel(col: VBoxContainer, close: Callable) -> void:
 			inner.add_child(v)
 			v.add_child(Retro.label("SLOT %d  ·  %s" % [n, str(d.where).to_upper()], 20, Retro.EDGE, true))
 			v.add_child(Retro.label("Rocco Santoro, %s" % d.rank, 16))
-			v.add_child(Retro.label("Week %d   ·   $%d" % [d.week, d.money], 16, Retro.DIM))
+			v.add_child(Retro.label("Week %d   ·   $%s" % [d.week, Retro.fmt(int(d.money))], 16, Retro.DIM))
 			var load_b := Retro.button("Load", 120)
 			load_b.pressed.connect(func():
 				if Game.load_game(slot):
