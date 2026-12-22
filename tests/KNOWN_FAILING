@@ -1,5 +1,2 @@
 # Tests the runner skips (tools/run_tests.sh) until fixed. Name, then why. Remove the line when it passes.
 test_family_playthrough  story soft lock: job 'Run to Gabriel Hernandez' (person gabriel) never completes in the Santoro story; the story is being rewritten
-test_crew  runs with -s: Godot 4.3 cannot see autoloads (Audio) when compiling; needs porting to a Driver autoload
-test_crew_life  same as test_crew
-test_crews  same as test_crew

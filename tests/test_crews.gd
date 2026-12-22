@@ -1,5 +1,5 @@
-extends SceneTree
-## Headless: godot --headless -s tests/test_crews.gd  (Kim and Hernandez crews)
+extends Node
+## Headless: add as a Driver autoload (see other tests)  (Kim and Hernandez crews)
 var fails := 0
 
 func check(cond: bool, msg: String) -> void:
@@ -7,8 +7,8 @@ func check(cond: bool, msg: String) -> void:
 		fails += 1
 		print("FAIL: ", msg)
 
-func _initialize() -> void:
-	var game: Node = root.get_node("Game")
+func _ready() -> void:
+	var game: Node = get_node("/root/Game")
 	var voices: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/voices.json"))
 	var chars: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/characters.json"))
 	var npcs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/npcs.json"))
@@ -57,4 +57,4 @@ func _initialize() -> void:
 		check(c.job_skill("sujin", ["stealth"]) == 6.0 and c.job_skill("sujin") == 3.5, "ghost edge and weakness")
 		check(c.job_skill("hector", ["driving"]) == 6.0, "wheelman")
 	print("test_crews: ", "ok" if fails == 0 else "%d FAILED" % fails)
-	quit(1 if fails > 0 else 0)
+	get_tree().quit(1 if fails > 0 else 0)

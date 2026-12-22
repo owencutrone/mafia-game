@@ -1,7 +1,7 @@
 class_name HeatCase
 extends RefCounted
 ## Part 2: hideout upgrades and the police detective's case against you.
-## State in Game.facts.biz: biz.hideout_up = [upgrade ids], biz.case = {...}. JSON-safe.
+## State in Game.facts.biz: biz.hideout_up = [upgrade ids] (biz.hideout is the cutaway dict, see hideout.gd), biz.case = {...}. JSON-safe.
 ## Heat from selling and production lines, plus chip washing at the casino, builds
 ## points on Detective Anne Brennan's case. Stages: nosing around, wiretap, raid warning, raid.
 ## Responses (Owen's rule, several ways): pay her off, move the stock, frame a rival, lay low.
@@ -23,7 +23,7 @@ const RAID_CASH_MAX := 2500
 const COMPARTMENT_BOXES := 20
 
 
-## Old saves kept these ids in biz.hideout, which Hideout (rooms) also uses as a dictionary: move them.
+## Old saves kept the upgrade list under biz.hideout, which Hideout (cutaway) also uses as a dict.
 static func _migrate(b: Dictionary) -> void:
 	if b.get("hideout") is Array:
 		b.hideout_up = b.hideout
@@ -38,8 +38,9 @@ static func buy(b: Dictionary, game: Node, id: String) -> String:
 		return "You already have that."
 	var u: Dictionary = UPGRADES[id]
 	if game.money < int(u.cost):
-		return "%s costs $%d." % [u.name, int(u.cost)]
+		return "%s costs $%s." % [u.name, Retro.fmt(int(u.cost))]
 	game._cash(-int(u.cost), "Hideout: " + u.name)
+	_migrate(b)
 	if not b.has("hideout_up"):
 		b.hideout_up = []
 	b.hideout_up.append(id)
@@ -133,7 +134,7 @@ static func pay_off(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		return "There's no case to make go away."
 	var cost: int = PAYOFF[s]
 	if game.money < cost:
-		return "%s's price is $%d." % [DETECTIVE, cost]
+		return "%s's price is $%s." % [DETECTIVE, Retro.fmt(int(cost))]
 	game._cash(-cost, "Envelope for " + DETECTIVE)
 	if s >= 2 and rng.randf() < 0.2:
 		add(b, 10.0)

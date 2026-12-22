@@ -317,6 +317,10 @@ func _unhandled_input_stairs() -> void:
 
 
 func _goto_floor(n: int) -> void:
+	if hostage >= 0: # he can't follow you up the stairs: he slumps, knocked out
+		guards[hostage].dead = true
+		guards[hostage].held = false
+		hostage = -1
 	var from := fl
 	Audio.play_sfx("stairs")
 	_load_floor(n)
@@ -474,6 +478,12 @@ If the alarm trips you can switch to Plan B (B): the opposite kit, 10% less pay.
 
 
 func _process(delta: float) -> void:
+	if planning: # the plan board shows the whole room, centred, instead of the empty corner
+		var box := Rect2()
+		for w in walls:
+			box = w if box.size == Vector2.ZERO else box.merge(w)
+		if box.size != Vector2.ZERO:
+			cam.position = box.get_center()
 	if over or planning:
 		return
 	if hitstop > 0.0: # a kill freezes the world for a heartbeat
@@ -1057,6 +1067,8 @@ func _find_cover(c: Dictionary, i: int, tp: Vector2, low: bool) -> Vector2:
 
 
 func _guards(delta: float) -> void:
+	if hostage >= 0 and (hostage >= guards.size() or guards[hostage].dead): # shot, or otherwise gone
+		hostage = -1
 	for sm in smokes:
 		sm.t -= delta
 	smokes = smokes.filter(func(sm): return sm.t > 0.0)
@@ -1105,8 +1117,8 @@ func _guards(delta: float) -> void:
 				_move(g, g.face * 70.0 * float(g.get("spd", 1.0)) * delta)
 			g.cd -= delta
 			if g.get("aim", 0.0) <= 0.0 and g.cd <= 0.0:
-				g.aim = 1.0 if g.get("sniper", false) else [0.4, 0.34, 0.28][g.get("tier", 0)] # red laser line: your cue to move
-				g.cd = rng.randf_range(0.8, 1.3) * [1.0, 0.85, 0.65][g.get("tier", 0)]
+				g.aim = 1.2 if g.get("sniper", false) else [0.4, 0.34, 0.28][g.get("tier", 0)] # red laser line: your cue to move
+				g.cd = rng.randf_range(2.0, 2.8) if g.get("sniper", false) else rng.randf_range(0.8, 1.3) * [1.0, 0.85, 0.65][g.get("tier", 0)]
 			elif g.get("aim", 0.0) > 0.0:
 				g.aim -= delta
 				if g.aim <= 0.0 and hostage >= 0:
@@ -1114,7 +1126,7 @@ func _guards(delta: float) -> void:
 				elif g.aim <= 0.0:
 					g.shot_t = 0.0
 					Audio.gunshot("revolver")
-					var hitp: bool = rng.randf() < float(g.get("acc", 0.4)) * 0.8
+					var hitp: bool = rng.randf() < minf(float(g.get("acc", 0.4)) * 0.8, 0.45 if g.get("sniper", false) else 0.6)
 					tracers.append({"a": g.pos, "b": tg.pos if hitp else tg.pos + Vector2(rng.randf_range(-40, 40), rng.randf_range(-40, 40)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
 					if hitp:
 						_hit(tg, g.pos)

@@ -108,8 +108,8 @@ static func fulfil(b: Dictionary, game: Node, method: String, id: String, rng: R
 		game.trigger_text("raid", 0.3)
 		pay = roundi(pay * 0.4)
 		game._gain(pay, 0, "Contract, ambushed")
-		return "AMBUSH on the way. %s got half the boxes through and dumped the rest. You collect $%d, not the full price." % [nm if nm != "" else "The buyer", pay]
+		return "AMBUSH on the way. %s got half the boxes through and dumped the rest. You collect $%s, not the full price." % [nm if nm != "" else "The buyer", Retro.fmt(int(pay))]
 	if res == "partial":
 		pay = roundi(pay * 0.8)
 	game._gain(pay, 2, "Contract: " + c.buyer)
-	return "%s: delivered %d boxes to %s. Paid $%d.%s" % [method.capitalize(), int(c.qty), c.buyer, pay, " " + nm + " took a knock on the way." if res == "partial" else ""]
+	return "%s: delivered %d boxes to %s. Paid $%s.%s" % [method.capitalize(), int(c.qty), c.buyer, Retro.fmt(int(pay)), " " + nm + " took a knock on the way." if res == "partial" else ""]

@@ -18,7 +18,7 @@ static func buy_van(b: Dictionary, game: Node) -> String:
 	if b.get("has_van", false):
 		return "You already have a van."
 	if game.money < VAN_PRICE:
-		return "A van costs $%d." % VAN_PRICE
+		return "A van costs $%s." % Retro.fmt(int(VAN_PRICE))
 	game._cash(-VAN_PRICE, "Bought a delivery van")
 	b.has_van = true
 	return "You bought a beat-up delivery van. It says 'FLOWERS' on the side. It has never carried flowers."
@@ -78,4 +78,4 @@ static func _sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> St
 		b.supply[d + ":" + g] = float(b.supply.get(d + ":" + g, 0.0)) + 1.0
 	b.heat = float(b.heat) + float(Business.GOODS[g].heat) * n * 0.5
 	game._gain(earned, 2, "Van run: %d %s to %s" % [n, Business.GOODS[g].name, Business.MARKET_NAMES.get(d, d)])
-	return " Sold %d boxes for $%d." % [n, earned]
+	return " Sold %d boxes for $%s." % [n, Retro.fmt(int(earned))]

@@ -116,7 +116,7 @@ static func build(b: Dictionary, game: Node) -> String:
 		return "You already have a back room."
 	var cost := Fronts.px(b, PRICE)
 	if game.money < cost:
-		return "A back room costs $%d." % cost
+		return "A back room costs $%s." % Retro.fmt(int(cost))
 	game._cash(-cost, "Built the back room")
 	s.built = true
 	return "A steel door behind the coat check. The back room is open for business."
@@ -128,7 +128,7 @@ static func buy_up(b: Dictionary, game: Node, id: String) -> String:
 		return "Not available."
 	var cost := Fronts.px(b, int(UPGRADES[id].price))
 	if game.money < cost:
-		return "%s costs $%d." % [UPGRADES[id].name, cost]
+		return "%s costs $%s." % [UPGRADES[id].name, Retro.fmt(int(cost))]
 	game._cash(-cost, UPGRADES[id].name)
 	s.up.append(id)
 	return "%s installed." % UPGRADES[id].name
@@ -165,10 +165,10 @@ static func hire(b: Dictionary, game: Node, what: String) -> String:
 	if int(s[key]) >= mx:
 		return "You have all the %ss the room can hide." % what
 	if game.money < cost:
-		return "That costs $%d." % cost
+		return "That costs $%s." % Retro.fmt(int(cost))
 	game._cash(-cost, "Hired a " + what)
 	s[key] = int(s[key]) + 1
-	return "Hired a %s (wage $%d a week)." % [what, Fronts.px(b, DEALER_WEEK if what == "dealer" else BOUNCER_WEEK)]
+	return "Hired a %s (wage $%s a week)." % [what, Retro.fmt(int(Fronts.px(b, DEALER_WEEK if what == "dealer" else BOUNCER_WEEK)))]
 
 
 static func fire(b: Dictionary, what: String) -> String:
@@ -219,7 +219,7 @@ static func use_dirt(b: Dictionary, game: Node, how: String, rng: RandomNumberGe
 		return "The VIP went straight to a cop friend. He's squeezed you back: heat +6, exposure up."
 	var got := roundi(rng.randf_range(DIRT_SQUEEZE[0], DIRT_SQUEEZE[1]) * float(Fronts.st(b).infl))
 	game._cash(got, "Hush money from a VIP")
-	return "He pays $%d to keep a photograph in a drawer." % got
+	return "He pays $%s to keep a photograph in a drawer." % Retro.fmt(int(got))
 
 
 ## A rival owner hits you: "tip" sends cops tomorrow, "dealer" beats a dealer so he quits.
@@ -244,7 +244,7 @@ static func _raid(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Stri
 	var fine := mini(roundi(float(game.money) * 0.08), 15000)
 	if fine > 0:
 		game._cash(-fine, "Back room raid fine")
-		out += " Fine $%d." % fine
+		out += " Fine $%s." % Retro.fmt(int(fine))
 	if s.good != "off":
 		var lost := _take(b, s.good, 3)
 		if lost > 0:
@@ -289,7 +289,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			if s.stakes == "whale" and rng.randf() < 0.2:
 				var loss := roundi(rng.randf_range(4000, 10000))
 				game._cash(-loss, "Whale table: a sore loser")
-				out.append("A whale lost big and made a scene. Smoothing it over cost $%d." % loss)
+				out.append("A whale lost big and made a scene. Smoothing it over cost $%s." % Retro.fmt(int(loss)))
 				dexp += 4.0
 		if s.good != "off" and int(s.dealers) > 0:
 			var boxes := _take(b, s.good, int(s.dealers) * (2 if buzz >= 60 else 1))
@@ -300,7 +300,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 				if rng.randf() < 0.04 * float(s.dealers):
 					var cut := roundi(float(deal) * 0.15)
 					deal -= cut
-					out.append("One of your dealers skimmed $%d off the night." % cut)
+					out.append("One of your dealers skimmed $%s off the night." % Retro.fmt(int(cut)))
 			elif not shut:
 				out.append("Your dealers had nothing to sell. Stock the hideout.")
 		if rake > 0:
@@ -311,7 +311,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			s.wk.deal = int(s.wk.deal) + deal
 		if rake + deal > 0:
 			s.earned = int(s.earned) + rake + deal
-			out.append("Back room: rake $%d, sales $%d." % [rake, deal])
+			out.append("Back room: rake $%s, sales $%s." % [Retro.fmt(int(rake)), Retro.fmt(int(deal))])
 	# the till
 	var cap := 0 if shut else till_cap(b)
 	Fronts.set_external_wash(b, "backroom", cap)
@@ -348,7 +348,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 			out.append("A rat. Somebody on your payroll is talking to the cops. Find him before they act.")
 	if rng.randf() < 0.03 + float(s.exp) / 2500.0:
 		out.append(rival_hit(b, game, "tip" if rng.randf() < 0.7 else "dealer"))
-	out.append("BACK ROOM WEEK: rake $%d, sales $%d, wages $%d. Exposure: %s." % [int(s.wk.rake), int(s.wk.deal), wages, exposure_word(b)])
+	out.append("BACK ROOM WEEK: rake $%s, sales $%s, wages $%s. Exposure: %s." % [Retro.fmt(int(s.wk.rake)), Retro.fmt(int(s.wk.deal)), Retro.fmt(int(wages)), exposure_word(b)])
 	s.wk = {"rake": 0, "deal": 0, "wages": 0}
 	return "\n".join(out)
 
@@ -360,7 +360,7 @@ static func find_rat(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> S
 		return "Nobody's talking to the cops that you know of."
 	var cost := Fronts.px(b, 3000)
 	if game.money < cost:
-		return "A private eye costs $%d." % cost
+		return "A private eye costs $%s." % Retro.fmt(int(cost))
 	game._cash(-cost, "Private eye: find the rat")
 	if rng.randf() < 0.6:
 		s.informant = false

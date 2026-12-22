@@ -89,7 +89,38 @@ func _ready() -> void:
 	Nightclub.st(b).clubs.clear()
 	panel._build()
 	await get_tree().process_frame
-	# save-safe
-	JSON.stringify(b.nc)
+	# save-safe: a JSON round trip (as save/load does) must keep the club playable
+	var back: Variant = JSON.parse_string(JSON.stringify(b.nc))
+	check(back is Dictionary, "nc is JSON-safe")
+	b.nc = back
+	for i in 10:
+		Game.day += 1
+		Nightclub.end_day(b, Game, rng)
+		Nightclub.st(b).pending = {}
+		Nightclub.st(b).erase("pending_poach")
+		Nightclub.st(b).erase("pending_offer")
+	for sub in ["tonight", "door", "book", "bar", "vip", "staff", "rival"]:
+		panel.nsub = sub
+		panel._build()
+		await get_tree().process_frame
+	# the full sleep loop runs the clubs without error and the tab unlocks once you own one
+	Nightclub.st(b).clubs.clear()
+	Nightclub.st(b).started = false
+	Game.money = 3000000
+	Nightclub.buy(b, Game, "velvet")
+	Game.day = 2
+	check(BusinessPanel.tab_unlocked("nightlife", b, Game.day), "tab unlocks when you own a club")
+	var msg := Business.end_day(b, Game, rng)
+	check(msg.find("Velvet Room") >= 0, "end of day reports the club")
+	check(Fronts.external_cap(b) > 0, "owned club registers wash room")
+	Nightclub.club(b, "velvet").owner = "rival"
+	Nightclub.end_day(b, Game, rng)
+	check(not Fronts.st(b).get("ext", {}).has("club_velvet"), "a sold club stops washing")
+	Nightclub.club(b, "velvet").owner = "you"
+	var net_before: int = Game.money
+	check(Nightclub.buy(b, Game, "velvet").begins_with("You already"), "no double buy")
+	check(net_before == Game.money, "no charge for a double buy")
+	Game.money = 10
+	check(Nightclub.buy(b, Game, Nightclub.rivals(b)[0]).find("costs") >= 0, "can't buy without cash")
 	print("NIGHTCLUB TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()

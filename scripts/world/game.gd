@@ -233,6 +233,8 @@ func _process(delta: float) -> void:
 	if tod != _tod:
 		_tod = tod
 		Audio.set_time_of_day(tod) # night ambience (scripts/audio.gd)
+	var biz = facts.get("biz", null)
+	Audio.set_heat(float(biz.get("heat", 0.0)) if biz is Dictionary else 0.0) # tense music layer
 	if facts.has("go_heist") and get_tree().current_scene != null and not get_tree().current_scene.get_tree().paused:
 		var talking := get_tree().current_scene.find_children("*", "DialogueBox", true, false).any(func(n): return n.visible)
 		if not talking:
@@ -879,7 +881,7 @@ func talk(id: String, choice := "") -> Dictionary:
 				facts.runs_done = rd
 				facts.erase("run_key")
 			var done_line: String = ["Pleasure doing business. Tell %s I said hi.", "Good. %s picks reliable people.", "Nobody saw anything. Tell %s thanks.", "Smooth. Say hello to %s."][randi() % 4]
-			r.text = done_line % person_name(job.get("boss", "sal")) + " ($%d, +%d respect)" % [pay, gain_resp]
+			r.text = done_line % person_name(job.get("boss", "sal")) + " ($%s, +%d respect)" % [Retro.fmt(int(pay)), gain_resp]
 			if job.has("lesson"):
 				facts["lesson_" + str(job.lesson)] = true
 				r.text += "\n\n(Practice done. Report back to your boss.)"
@@ -1166,7 +1168,7 @@ func heist_done(res: Dictionary) -> String:
 	if not res.alarm:
 		pay = int(pay * 1.1)
 		lines.push_front("Quiet as a church. Bonus for no alarm.")
-	lines.push_front("You got away with it. (+$%d)" % pay)
+	lines.push_front("You got away with it. (+$%s)" % Retro.fmt(int(pay)))
 	_gain(pay, 20, h.get("title", "The heist"))
 	remember("Pulled off %s." % h.get("title", "the heist"))
 	lines.append("Now nobody moves. You wait in the dark for dawn.")
@@ -1298,7 +1300,7 @@ func _boss_work(r: Dictionary, c: String, boss: String) -> void:
 		r.text += "Take %s to %s. %s" % [pick[2], person_name(pick[0]), tails[randi() % tails.size()]]
 		if is_dark():
 			r.text += " Night work pays better. Headlights off on the last block."
-		_set_job("Run to %s" % person_name(pick[0]), "Deliver %s to %s at %s. Pays $%d." % [pick[2], person_name(pick[0]), place_name(pick[1]), pay],
+		_set_job("Run to %s" % person_name(pick[0]), "Deliver %s to %s at %s. Pays $%s." % [pick[2], person_name(pick[0]), place_name(pick[1]), Retro.fmt(int(pay))],
 			pick[1], pick[0], {"run": true, "pay": pay, "item": pick[2], "boss": boss})
 		return
 	var lines := {"sal": ["The Hernandez boys are quiet. I don't like it when they're quiet.", "To Nicky. He owed everybody, but he owed them with style.", "Business is business, kid."],
@@ -1499,7 +1501,7 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 	elif c == "job" or c == "other":
 		facts.crew_job = randi() % CREW_JOBS.size()
 		cj = CREW_JOBS[int(facts.crew_job)]
-		r.text = "%s. Danger: %s. Pays $%d.\n%s\n\nWho goes?" % [cj.title, danger_band(cj.danger), cj.pay, cj.comic]
+		r.text = "%s. Danger: %s. Pays $%s.\n%s\n\nWho goes?" % [cj.title, danger_band(cj.danger), Retro.fmt(int(cj.pay)), cj.comic]
 		for id in crew.alive_ids():
 			if not crew.is_available(id, day):
 				continue
@@ -1529,12 +1531,12 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 				_gain(cj.pay, 3, cj.title)
 				_envelope(cj.title, cj.pay)
 				_rel(id, 5)
-				r.text = "%s came back with the money and a story to tell for a month. (+$%d, +3 respect)" % [nm, cj.pay]
+				r.text = "%s came back with the money and a story to tell for a month. (+$%s, +3 respect)" % [nm, Retro.fmt(int(cj.pay))]
 				remember("%s pulled off: %s." % [nm, cj.title])
 				Chatter.note(self, "big_win", id)
 			"partial":
 				_gain(cj.pay / 2, 1, cj.title + " (half)")
-				r.text = "%s got it done, mostly. Banged up and out for a couple of days. (+$%d)" % [nm, cj.pay / 2]
+				r.text = "%s got it done, mostly. Banged up and out for a couple of days. (+$%s)" % [nm, Retro.fmt(int(cj.pay / 2))]
 				remember("%s came back hurt from: %s." % [nm, cj.title])
 			"fail":
 				var bs: String = FACTIONS[gang].boss
@@ -1580,7 +1582,7 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 		r.options.append(["Never mind.", "back"])
 	elif c.begins_with("tr:"):
 		var id := c.get_slice(":", 1)
-		var up := crew.train(id, 1)
+		var up := crew.train(id, 1, Hideout.train_mult(facts.get("biz", {})))
 		day += 1
 		changed.emit()
 		r.text = ("%s gets better. Skill up!" % _short(id)) if up > 0.0 else ("%s sweats through a day of drills. It's going in, slowly. (Day %d)" % [_short(id), day])
@@ -2023,7 +2025,7 @@ func slot_info(n: int) -> String:
 		return ""
 	if d.get("damaged", false):
 		return "Damaged save"
-	return "%s  ·  Week %d  ·  %s  ·  $%d" % [d.where, d.week, d.rank, d.money]
+	return "%s  ·  Week %d  ·  %s  ·  $%s" % [d.where, d.week, d.rank, Retro.fmt(int(d.money))]
 
 
 ## What a save slot shows: {} when empty, {damaged} when unreadable, else where you are in the story.
@@ -2068,21 +2070,24 @@ func load_game(slot := 0) -> bool:
 	owns_gang = d.get("owns_gang", false)
 	if not d.get("crew", {}).is_empty():
 		crew = Crew.from_dict(d.crew)
-	money = int(d.money)
-	respect = int(d.respect)
-	day = int(d.day)
-	story = int(d.story)
-	item = d.item
-	job = d.job
+	money = int(d.get("money", 20))
+	respect = int(d.get("respect", 0))
+	day = int(d.get("day", 1))
+	story = int(d.get("story", 0))
+	item = d.get("item", "")
+	job = d.get("job", {})
 	if job.has("pay"):
 		job.pay = int(job.pay)
-	facts = d.facts
-	memories = d.memories
+	facts = d.get("facts", facts)
+	memories = d.get("memories", [])
 	text_log = d.get("text_log", [])
 	ledger = d.get("ledger", [])
-	for id in d.people:
-		if people.has(id):
-			people[id] = {"met": bool(d.people[id].met), "alive": bool(d.people[id].alive), "rel": int(d.people[id].rel), "know": int(d.people[id].get("know", 2 if d.people[id].met else 0))}
+	var saved_people: Dictionary = d.get("people", {})
+	for id in saved_people:
+		if people.has(id): # people added after the save was made keep their defaults
+			var sp: Dictionary = saved_people[id]
+			var met := bool(sp.get("met", false))
+			people[id] = {"met": met, "alive": bool(sp.get("alive", true)), "rel": int(sp.get("rel", 0)), "know": int(sp.get("know", 2 if met else 0))}
 	# saves from before this fix: anyone you have a relationship with, or who works for you, is met
 	for id in people:
 		if int(people[id].rel) != 0:
@@ -2090,13 +2095,15 @@ func load_game(slot := 0) -> bool:
 	if crew != null:
 		for id in crew.members:
 			meet(id)
-	for f in d.reps:
+	var saved_reps: Dictionary = d.get("reps", {})
+	for f in saved_reps:
 		if reps.has(f):
-			reps[f] = int(d.reps[f])
-	player_tile = Vector2i(int(d.tile[0]), int(d.tile[1]))
+			reps[f] = int(saved_reps[f])
+	var tl: Array = d.get("tile", [player_tile.x, player_tile.y])
+	player_tile = Vector2i(int(tl[0]), int(tl[1]))
 	if int(d.get("map", 1)) < 2:
 		player_tile += City.ORG # saved on the old, smaller map
-	location = d.location
+	location = d.get("location", "")
 	pending_call = d.get("call", {})
 	changed.emit()
 	return true

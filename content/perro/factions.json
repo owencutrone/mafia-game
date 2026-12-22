@@ -1,0 +1,102 @@
+{
+ "_rules": "Overlays Game.FACTIONS by code id. Kings use jackson, DeLucas romano, El Triangulo hernandez, Marquee kim, Whitecliff ocampo. santos, pastel, dixon stay as small outside crews.",
+ "factions": {
+  "jackson": {
+   "name": "The Terrace Kings",
+   "culture": "Terrace",
+   "leader": "Moss",
+   "boss": "moss",
+   "color": "e9b949",
+   "playable": false,
+   "ready": false,
+   "rel": 30,
+   "pitch": "We are not trying to be the biggest. We are trying to be the last."
+  },
+  "romano": {
+   "name": "The DeLuca Family",
+   "culture": "Old-world Italian",
+   "leader": "Don Aurelio DeLuca",
+   "boss": "aurelio",
+   "color": "f2f2f2",
+   "playable": false,
+   "ready": false,
+   "rel": -10,
+   "pitch": "We were here first and we will be here last."
+  },
+  "hernandez": {
+   "name": "El Triangulo",
+   "culture": "Cuban and Dominican",
+   "leader": "Elena Calderon",
+   "boss": "elena",
+   "color": "c0392b",
+   "playable": false,
+   "ready": false,
+   "rel": -5,
+   "pitch": "Business, not war."
+  },
+  "kim": {
+   "name": "The Marquee",
+   "culture": "Westside nightlife",
+   "leader": "Papa Copper",
+   "boss": "copper",
+   "color": "2ecc71",
+   "playable": false,
+   "ready": false,
+   "rel": 0,
+   "pitch": "The show don't stop."
+  },
+  "ocampo": {
+   "name": "The Whitecliff Crew",
+   "culture": "Irish dockers",
+   "leader": "Father Finn Barry",
+   "boss": "finn",
+   "color": "3b82c4",
+   "playable": false,
+   "ready": false,
+   "rel": 0,
+   "pitch": "Somebody has to unload the boats."
+  }
+ },
+ "ranks": {
+  "jackson": [
+   "Corner Boy",
+   "Soldier",
+   "Enforcer",
+   "Lieutenant",
+   "Right Hand",
+   "Boss"
+  ],
+  "romano": [
+   "Associate",
+   "Soldier",
+   "Capo",
+   "Consigliere",
+   "Underboss",
+   "Don"
+  ],
+  "hernandez": [
+   "Halcon",
+   "Soldado",
+   "Encargado",
+   "Jefe de Plaza",
+   "Lugarteniente",
+   "La Reina"
+  ],
+  "kim": [
+   "Runner",
+   "Hand",
+   "Muscle",
+   "Manager",
+   "Right Hand",
+   "Boss"
+  ],
+  "ocampo": [
+   "Deckhand",
+   "Docker",
+   "Foreman",
+   "Mate",
+   "First Mate",
+   "Father"
+  ]
+ }
+}

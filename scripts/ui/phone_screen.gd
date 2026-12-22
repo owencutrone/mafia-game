@@ -526,7 +526,7 @@ static func is_key(event: InputEvent) -> bool:
 
 func _opt_row(v: VBoxContainer, d: Dictionary, f: Callable) -> void:
 	var risk: String = d.get("risk", "")
-	var head := "%s   $%d%s" % [d.name, int(d.cost), ("   ·   Risk: " + risk) if risk != "" else ""]
+	var head := "%s   $%s%s" % [d.name, Retro.fmt(int(d.cost)), ("   ·   Risk: " + risk) if risk != "" else ""]
 	var b := PK.button(head)
 	b.disabled = not d.ok
 	b.tooltip_text = d.why if not d.ok else d.desc
@@ -555,7 +555,7 @@ func _services(v: VBoxContainer) -> void:
 			v.add_child(b)
 			v.add_child(PK.text(d.blurb, 12, PK.MUTE))
 		return
-	v.add_child(PK.text("%s  ·  $%d" % [Services.LIST[_svc].name, Game.money], 18, PK.GOLD, 800))
+	v.add_child(PK.text("%s  ·  $%s" % [Services.LIST[_svc].name, Retro.fmt(int(Game.money))], 18, PK.GOLD, 800))
 	if _svc == "evidence":
 		_evidence(v)
 		return
@@ -584,7 +584,7 @@ func _evidence(v: VBoxContainer) -> void:
 		for cid in Evidence.CLEANERS:
 			var idx := i
 			var cl: String = cid
-			var b := PK.button("%s: $%d" % [Evidence.CLEANERS[cl].name, Evidence.price(Game, k, cl)])
+			var b := PK.button("%s: $%s" % [Evidence.CLEANERS[cl].name, Retro.fmt(int(Evidence.price(Game, k, cl)))])
 			b.pressed.connect(func():
 				_msg = Evidence.remove(Game, idx, cl, _rng)
 				_draw())
@@ -598,7 +598,7 @@ func _van(v: VBoxContainer) -> void:
 	for o in Surveillance.OPTS:
 		var d: Dictionary = o.duplicate()
 		d.ok = Game.money >= int(d.cost)
-		d.why = "Costs $%d." % int(d.cost)
+		d.why = "Costs $%s." % Retro.fmt(int(d.cost))
 		var oid: String = d.id
 		_opt_row(v, d, func(): _msg = Surveillance.use(Game, oid, _rng))
 
@@ -608,7 +608,7 @@ func _payoffs(v: VBoxContainer) -> void:
 	for id in Payoffs.SLOTS:
 		var pid: String = id
 		var on := Payoffs.paid(Game, pid)
-		var b := PK.button("%s: $%d/wk  [%s]" % [Payoffs.SLOTS[pid].name, Payoffs.price(Game, pid), "PAID" if on else "off"], "ok" if on else "")
+		var b := PK.button("%s: $%s/wk  [%s]" % [Payoffs.SLOTS[pid].name, Retro.fmt(int(Payoffs.price(Game, pid))), "PAID" if on else "off"], "ok" if on else "")
 		b.pressed.connect(func():
 			_msg = Payoffs.toggle(Game, pid)
 			_draw())
@@ -625,12 +625,12 @@ func _heists(v: VBoxContainer) -> void:
 			var t: Dictionary = HeistJob.TARGETS[id]
 			if t.has("needs") and not Game.facts.get(t.needs, false):
 				continue
-			var b := PK.button("%s   ·   about $%d" % [t.name, int(t.pay)])
+			var b := PK.button(str(t.name))
 			b.pressed.connect(func():
 				_msg = HeistJob.start(Game, id)
 				_draw())
 			v.add_child(b)
-			v.add_child(PK.text(t.blurb, 12, PK.MUTE))
+			v.add_child(PK.text("About $%s. %s" % [Retro.fmt(int(t.pay)), t.blurb], 12, PK.MUTE))
 		return
 	var t: Dictionary = HeistJob.TARGETS[p.target]
 	v.add_child(_bubble(t.name.to_upper(), "Risk with your prep: %s\nScouting %d/2  ·  Getaway %d/3%s%s" % [HeistJob.risk_word(Game, p), int(p.intel), int(p.ride),

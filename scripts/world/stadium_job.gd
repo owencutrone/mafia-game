@@ -48,7 +48,7 @@ static func talk(node: Node, id: String) -> void:
 			Game._cash(PAY, "Dario's winner's bonus")
 			Game._rel("dario", 8)
 			Game.remember("Dario scored at Eastside Stadium. Season tickets, third row.")
-			_news(node, "Dario scored! $%d winner's bonus and season tickets." % PAY)
+			_news(node, "Dario scored! $%s winner's bonus and season tickets." % Retro.fmt(int(PAY)))
 		_:
 			await Cutscene.play(node, [{"say": "dario", "name": "DARIO", "text": LINES[randi() % LINES.size()]}])
 	Game.changed.emit()

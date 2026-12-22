@@ -180,7 +180,7 @@ var _stamp_t: Tween
 
 ## "+$250" (green) or "-$40" (red) pops under the cash slab and drifts up.
 func _floater(delta: int) -> void:
-	var l := Retro.label("%s$%d" % ["+" if delta > 0 else "-", absi(delta)], 28, Color("7fd18b") if delta > 0 else Retro.HOT, true)
+	var l := Retro.label("%s$%s" % ["+" if delta > 0 else "-", Retro.fmt(int(absi(delta)))], 28, Color("7fd18b") if delta > 0 else Retro.HOT, true)
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	l.add_theme_constant_override("outline_size", 6)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -285,7 +285,7 @@ func add_minimap(m: Control) -> void:
 func _set_stats() -> void:
 	var nr := Game.next_rank()
 	var carry := "   ·   Carrying: %s" % Game.item if Game.item != "" else ""
-	_cash_lbl.text = "$%d" % int(round(_shown_money))
+	_cash_lbl.text = "$%s" % Retro.fmt(int(round(_shown_money)))
 	_clock_lbl.text = Clock.label(Game.hour())
 	_day_lbl.text = "%s · DAY %d" % [Weather.DAYS[Weather.weekday(Game.day)].to_upper(), Game.day]
 	_clock_icon.night = Clock.night(Game.hour())
@@ -315,7 +315,7 @@ func show_payout(title: String, lines: Array) -> void:
 		tw.tween_callback(func():
 			var kind: String = ln[2]
 			var amt: int = ln[1]
-			var txt := "%s    %s$%d" % [ln[0], "-" if amt < 0 else "+", absi(amt)]
+			var txt := "%s    %s$%s" % [ln[0], "-" if amt < 0 else "+", Retro.fmt(int(absi(amt)))]
 			var col := Retro.HOT if kind == "cut" else (Retro.EDGE if kind == "total" else Retro.TEXT)
 			_env_box.add_child(Retro.label(txt, 22 if kind == "total" else 18, col, kind == "total"))
 			if kind == "total":
@@ -456,7 +456,7 @@ func _fill_people() -> void:
 		_people_list.add_child(Retro.label("Empty. Go earn something.", 14, Retro.DIM))
 	for i in range(Game.ledger.size() - 1, maxi(-1, Game.ledger.size() - 11), -1):
 		var en: Dictionary = Game.ledger[i]
-		_people_list.add_child(Retro.label("Day %d  %s$%d  %s" % [en.day, "-" if en.amount < 0 else "+", absi(en.amount), en.label], 14, Retro.HOT if en.amount < 0 else Retro.TEXT))
+		_people_list.add_child(Retro.label("Day %d  %s$%s  %s" % [en.day, "-" if en.amount < 0 else "+", Retro.fmt(int(absi(en.amount))), en.label], 14, Retro.HOT if en.amount < 0 else Retro.TEXT))
 	_people_list.add_child(HSeparator.new())
 	_people_list.add_child(Retro.label("What happened", 22, Retro.EDGE, true))
 	for i in range(Game.memories.size() - 1, maxi(-1, Game.memories.size() - 9), -1):

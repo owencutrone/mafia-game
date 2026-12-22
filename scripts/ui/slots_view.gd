@@ -8,17 +8,33 @@ static var _flash := {}
 
 
 static func _cell(sym: int, lit: bool) -> Control:
-	var col := Color(SlotMachine.COLORS[sym])
-	var s := Retro.plate(SlotMachine.LABELS[sym], Color("2a1a14") if not lit else col.darkened(0.55), col.lightened(0.15), 30, 8)
-	s.custom_minimum_size = Vector2(96, 66)
-	return s
+	return SlotSymbols.cell(sym, lit)
+
+
+## Visual paytable: each paying symbol with its pay for 3, 4 and 5 on a line (times the line bet), then the specials.
+static func _paytable(col: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 14)
+	col.add_child(row)
+	for i in range(5, -1, -1):
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 2)
+		row.add_child(v)
+		v.add_child(SlotSymbols.cell(i, false, Vector2(84, 48)))
+		var pay: Array = SlotMachine.PAYS[i]
+		var l := Retro.label("%d·%d·%d" % [int(pay[0]), int(pay[1]), int(pay[2])], 12, Retro.TEXT)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+	col.add_child(Retro.label("Pays for 3 / 4 / 5 in a row, times your bet per line. Cherries pay 1x for just two. Wild (purple star) stands in for any symbol. 3+ horseshoes = free spins at double pay.", 13, Retro.DIM))
 
 
 static func build(p, col: VBoxContainer, rng: RandomNumberGenerator) -> void:
 	var sl := Casino.slot_state(Game)
 	var free: int = int(sl.free)
 	var cheat: bool = p.cheat
-	col.add_child(Retro.label("LUCKY HORSESHOE   ·   5 reels, 10 lines, wilds (W) substitute, 3+ horseshoes (HS) give free spins at double pay. Ace x5 pays 2,500x a line.", 14, Retro.DIM))
+	col.add_child(Retro.label("LUCKY HORSESHOE   ·   5 reels, 10 lines", 18, Retro.EDGE, true))
+	_paytable(col)
 	var grid: Array = sl.grid
 	var res: Dictionary = {} if grid.is_empty() else SlotMachine.score(grid, int(sl.line_bet), 1)
 	var lit := {}
@@ -48,7 +64,7 @@ static func build(p, col: VBoxContainer, rng: RandomNumberGenerator) -> void:
 	bet_row.add_child(Retro.row_label("BET / LINE", 18, 120, Retro.EDGE, true))
 	for c in Casino.SLOT_COINS:
 		var cc: int = c
-		p._btn(bet_row, ("> " if line_bet == cc else "") + "$%d" % cc, func(): _set_bet(sl, cc, free), 80, "Total bet is ten times this ($%d)." % (cc * 10))
+		p._btn(bet_row, ("> " if line_bet == cc else "") + "$%s" % Retro.fmt(int(cc)), func(): _set_bet(sl, cc, free), 80, "Total bet is ten times this ($%d)." % (cc * 10))
 	bet_row.add_child(Retro.row_label("   TOTAL $%d" % (line_bet * 10), 18, 120, Retro.TEXT, true))
 	if free > 0:
 		bet_row.add_child(Retro.chip("FREE SPINS %d  x2" % free, Retro.HOT))
@@ -58,7 +74,7 @@ static func build(p, col: VBoxContainer, rng: RandomNumberGenerator) -> void:
 	p._btn(act, "Spin x10", func(): _spin_many(p, line_bet, rng, cheat), 150, "Ten spins in a row. Stops on a big win.")
 	var held: int = int(sl.gamble)
 	if held > 0 and not spinning:
-		p._btn(act, "Collect $%d" % held, func(): p.msg = Casino.slot_collect(Game), 190)
+		p._btn(act, "Collect $%s" % Retro.fmt(int(held)), func(): p.msg = Casino.slot_collect(Game), 190)
 		if held <= 50 * Casino.SLOT_COINS[-1]:
 			p._btn(act, "Gamble: Red", func(): p.msg = Casino.slot_gamble(Game, true, rng), 130, "Double or nothing on a coin flip.")
 			p._btn(act, "Black", func(): p.msg = Casino.slot_gamble(Game, false, rng), 100)

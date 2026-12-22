@@ -222,7 +222,7 @@ func ledger_lines(day: int) -> Array:
 		if day - e["day"] < WEEK:
 			var short: bool = e["handed"] < e["expected"]
 			out.append("Day %d, money via %s: $%d%s" % [e["day"], e["id"], e["handed"],
-				" (expected $%d)" % e["expected"] if short else ""])
+				" (expected $%s)" % Retro.fmt(int(e["expected"])) if short else ""])
 	return out
 
 ## Player flags a ledger line as suspicious: +1 evidence if it really was short.

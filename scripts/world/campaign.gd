@@ -138,8 +138,8 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Array
 		if _goal_met(gd, g, m, b):
 			game._cash(int(gd.reward), "Bonus from %s" % game.person_name(gd.contact))
 			c.goals_done = int(c.goals_done) + 1
-			game.send_text(gd.contact, gd.win + " (+$%d)" % int(gd.reward))
-			out.append("Goal met: %s paid $%d." % [game.person_name(gd.contact), int(gd.reward)])
+			game.send_text(gd.contact, gd.win + " (+$%s)" % Retro.fmt(int(gd.reward)))
+			out.append("Goal met: %s paid $%s." % [game.person_name(gd.contact), Retro.fmt(int(gd.reward))])
 		else:
 			c.goals_missed = int(c.goals_missed) + 1
 			game.send_text(gd.contact, gd.lose)
@@ -198,7 +198,7 @@ static func _offer(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> voi
 	var idx: int = pool[rng.randi() % pool.size()]
 	c.goal_offer = {"idx": idx}
 	var gd: Dictionary = GOALS[idx]
-	game.send_text(gd.contact, "%s (Risk: %s, bonus $%d.)" % [gd.ask, gd.risk, int(gd.reward)], [
+	game.send_text(gd.contact, "%s (Risk: %s, bonus $%s.)" % [gd.ask, gd.risk, Retro.fmt(int(gd.reward))], [
 		{"key": "goal_yes", "label": "I'm in.", "reply": "Good. Sunday I check."},
 		{"key": "goal_no", "label": "Not this week.", "reply": "Fine. The offer walks when I do."}])
 
@@ -217,7 +217,7 @@ static func goal_line(b: Dictionary, game: Node) -> String:
 	var c := state(b)
 	if not c.goal.is_empty():
 		var gd: Dictionary = GOALS[int(c.goal.idx)]
-		return "%s wants: %s (%s risk, +$%d)" % [game.person_name(gd.contact), gd.ask.split(".")[0] + ".", gd.risk, int(gd.reward)]
+		return "%s wants: %s (%s risk, +$%s)" % [game.person_name(gd.contact), gd.ask.split(".")[0] + ".", gd.risk, Retro.fmt(int(gd.reward))]
 	if not c.goal_offer.is_empty():
 		return "Open offer from %s. Answer the text on your phone." % game.person_name(GOALS[int(c.goal_offer.idx)].contact)
 	return "No goal this week. Next one comes Sunday."

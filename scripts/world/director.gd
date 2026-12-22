@@ -92,10 +92,10 @@ static func pullover(game: Node, rng: RandomNumberGenerator) -> bool:
 	var choices: Array = []
 	for g in GIFTS:
 		var right: bool = g == cop.likes
-		choices.append({"label": "%s ($%d)" % [GIFTS[g], GIFT_COST], "cash": -GIFT_COST, "heat": -12 if right else 3,
+		choices.append({"label": "%s ($%s)" % [GIFTS[g], Retro.fmt(int(GIFT_COST))], "cash": -GIFT_COST, "heat": -12 if right else 3,
 			"text": "%s takes it like a man who has been waiting all week. \"Drive safe.\"" % cop.name if right
 			else "%s looks at the gift like it insulted his mother. A long lecture about civic duty. Then a ticket." % cop.name})
-	choices.append({"label": "Slip him cash ($%d)" % fine, "cash": -fine, "heat": -6,
+	choices.append({"label": "Slip him cash ($%s)" % Retro.fmt(int(fine)), "cash": -fine, "heat": -6,
 		"text": "The envelope disappears. \"I didn't see anything. Neither did my partner. He's not here. But still.\""})
 	var talk_ok := rng.randf() < 0.45
 	choices.append({"label": "Talk your way out", "cash": 0 if talk_ok else -fine, "heat": -2 if talk_ok else 4,

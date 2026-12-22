@@ -52,12 +52,12 @@ static func buy(b: Dictionary, game: Node, id: String) -> String:
 		return "You already own that."
 	var s: Dictionary = SITES[id]
 	if game.money < int(s.price):
-		return "%s costs $%d." % [s.name, int(s.price)]
+		return "%s costs $%s." % [s.name, Retro.fmt(int(s.price))]
 	game._cash(-int(s.price), "Bought: " + s.name)
 	if not b.has("sites"):
 		b.sites = []
 	b.sites.append(id)
-	return "You buy the %s in %s. Room for %d more boxes and %d more production lines. Rent $%d a week, and one more door for the cops." % [s.name.to_lower(), Business.MARKET_NAMES[s.district], int(s.cap), int(s.floor), int(s.rent)]
+	return "You buy the %s in %s. Room for %d more boxes and %d more production lines. Rent $%s a week, and one more door for the cops." % [s.name.to_lower(), Business.MARKET_NAMES[s.district], int(s.cap), int(s.floor), Retro.fmt(int(s.rent))]
 
 
 static func laylow_risk(game: Node, k: String, id: String) -> String:
@@ -74,7 +74,7 @@ static func laylow(b: Dictionary, game: Node, k: String, id: String, rng: Random
 	if float(b.heat) < 5.0:
 		return "The heat is already low."
 	if game.money < int(o.cost):
-		return "That costs $%d." % int(o.cost)
+		return "That costs $%s." % Retro.fmt(int(o.cost))
 	var nm := ""
 	var res := "success"
 	if int(o.danger) > 0:
@@ -105,7 +105,7 @@ static func hire_guards(b: Dictionary, game: Node) -> String:
 	if b.get("raid_guard", false):
 		return "Guards are already posted."
 	if game.money < GUARD_COST:
-		return "Guards cost $%d." % GUARD_COST
+		return "Guards cost $%s." % Retro.fmt(int(GUARD_COST))
 	game._cash(-GUARD_COST, "Guards at the door")
 	b.raid_guard = true
 	Audio.play_sfx("gun_rack")
