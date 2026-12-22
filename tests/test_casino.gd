@@ -59,11 +59,46 @@ func _ready() -> void:
 	print(Casino.launder_chips(Game, 500, rng))
 	check(float(Game.facts.biz.heat) <= 10.0, "chip wash cools heat")
 	check(JSON.parse_string(JSON.stringify(Game.facts)).has("casino"), "saves")
+	# the Lucky Horseshoe: pays back ~94%, money moves, free spins double, gamble works
+	var rtp := SlotMachine.simulate(300000, rng)
+	print("lucky horseshoe RTP: %.3f" % rtp)
+	check(rtp > 0.88 and rtp < 1.0, "lucky horseshoe RTP near 94%")
+	var g := [[0, 0, 0], [0, 0, 0], [0, 0, 0], [1, 1, 1], [2, 2, 2]]   # three cherries on every line
+	var scs := SlotMachine.score(g, 1)
+	check(scs.wins.size() == 10 and int(scs.line_total) == 10 * int(SlotMachine.PAYS[0][0]), "three cherries pay on all lines")
+	var wild := SlotMachine.score([[6, 4, 4], [4, 4, 4], [4, 4, 4], [4, 4, 4], [4, 4, 4]], 1)
+	check(int(wild.line_total) > 0, "wild substitutes")
+	var scat := SlotMachine.score([[7, 1, 1], [1, 7, 1], [1, 1, 7], [3, 3, 3], [2, 2, 2]], 1)
+	check(int(scat.free) == 8 and int(scat.scatter_pay) == 20, "three horseshoes: 8 free spins and 2x total bet")
+	Game.facts.casino.banned_until = -1
+	Game.money = 1000
+	var before := Game.money
+	var sp := Casino.slot_spin(Game, 5, rng)
+	check(Game.money == before - 50 + (0 if int(Casino.slot_state(Game).gamble) > 0 else 0) or int(Casino.slot_state(Game).gamble) > 0, "spin costs the total bet")
+	var held := int(Casino.slot_state(Game).gamble)
+	Casino.slot_collect(Game)
+	check(Game.money == before - 50 + held, "collect banks the win")
+	Casino.slot_state(Game).free = 3
+	Game.money = 1000
+	Casino.slot_spin(Game, 1, rng)
+	check(int(Casino.slot_state(Game).free) >= 2 and Game.money >= 1000, "free spin is free")
+	Casino.slot_state(Game).free = 0
+	Casino.slot_state(Game).gamble = 100
+	var gm := Casino.slot_gamble(Game, true, rng)
+	check(int(Casino.slot_state(Game).gamble) in [0, 200], "gamble doubles or loses")
+	# blackjack double down
+	Game.money = 1000
+	for i in 40:
+		Casino.bj_deal(Game, 10, rng)
+		if not Casino.hand(Game).done:
+			Casino.bj_double(Game, rng)
+			check(Casino.hand(Game).done and int(Casino.hand(Game).bet) == 20 and Casino.hand(Game).player.size() == 3, "double down: bet x2, one card")
+			break
 	# the panel builds every tab
 	var layer := CanvasLayer.new(); add_child(layer)
 	var p := CasinoPanel.new(); layer.add_child(p)
 	p.open()
-	for t in ["floor", "back", "lou"]:
+	for t in ["floor", "slots", "back", "lou", "poker"]:
 		p.tab = t; p._build()
 	await get_tree().process_frame
 	check(p.get_child_count() > 0, "panel builds")
