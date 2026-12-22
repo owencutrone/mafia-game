@@ -603,7 +603,7 @@ static var ROOMS := {
 		"lights": [[Vector2i(5, 3), 4, "ffd8a0"], [Vector2i(9, 2), 3, "ffe8c0"]],
 		"wall_props": [[2, "window"], [5, "photo:marcus_jr"], [8, "poster"]],
 		"furniture": [[Rect2i(2, 3, 4, 1), "couch"], [Rect2i(8, 1, 3, 1), "counter"], [Rect2i(8, 3, 2, 1), "tv"],
-			[Rect2i(3, 5, 2, 1), "table"], [Rect2i(1, 1, 2, 1), "shelf"], [Rect2i(10, 5, 1, 2), "bed"]],
+			[Rect2i(3, 5, 2, 1), "table"], [Rect2i(1, 1, 2, 1), "shelf"], [Rect2i(4, 1, 1, 1), "fridge"], [Rect2i(10, 3, 1, 1), "laundry_rack"], [Rect2i(1, 5, 1, 1), "toy_box"], [Rect2i(10, 5, 1, 2), "bed"]],
 		"decor": [[Rect2i(2, 4, 4, 2), "rug"]],
 		"people": {"lisa": Vector2i(7, 4), "marcus_jr": Vector2i(5, 5)},
 		"extras": [],
@@ -624,7 +624,7 @@ static var ROOMS := {
 		"lights": [[Vector2i(4, 3), 5, "ffe8b0"], [Vector2i(13, 3), 5, "ffe8b0"], [Vector2i(9, 6), 4, "ffe8b0"]],
 		"wall_props": [[2, "board"], [5, "poster"], [9, "clock"], [12, "poster"], [15, "sign"]],
 		"furniture": [[Rect2i(1, 1, 3, 1), "counter"], [Rect2i(14, 1, 3, 1), "trophy_case"], [Rect2i(4, 4, 3, 2), "pooltable"],
-			[Rect2i(11, 4, 4, 2), "table"], [Rect2i(1, 4, 1, 3), "bench"], [Rect2i(16, 7, 1, 1), "plant"], [Rect2i(2, 8, 2, 1), "bench"]],
+			[Rect2i(11, 4, 4, 2), "table"], [Rect2i(1, 4, 1, 3), "bench"], [Rect2i(16, 7, 1, 1), "vending"], [Rect2i(9, 1, 2, 1), "hoop"], [Rect2i(2, 8, 2, 1), "bench"]],
 		"decor": [[Rect2i(8, 2, 3, 3), "rug"]],
 		"people": {"rayray": Vector2i(7, 2)},
 		"extras": [[Vector2i(12, 3), "3a6a8a", "8a5a3a"], [Vector2i(5, 6), "c0392b", "a8714a"]],
@@ -643,7 +643,7 @@ static var ROOMS := {
 		"name": "The Terrace Rooftop", "place": "rec", "size": Vector2i(20, 11), "exit": Vector2i(10, 10),
 		"spawn": Vector2i(10, 9), "floor": "6a6a68", "checker": false, "outdoor": true, "kind": "asphalt", "edge": "fence", "edge_color": "8a8a84", "clutter": 10,
 		"lights": [[Vector2i(4, 4), 4, "ffc070"], [Vector2i(15, 3), 5, "ffb060"]],
-		"furniture": [[Rect2i(12, 0, 7, 2), "billboard"], [Rect2i(2, 2, 2, 2), "machine"], [Rect2i(3, 6, 3, 1), "crates"],
+		"furniture": [[Rect2i(12, 0, 7, 2), "billboard"], [Rect2i(2, 2, 2, 2), "ac_unit"], [Rect2i(8, 1, 2, 2), "water_tower"], [Rect2i(3, 6, 3, 1), "crates"],
 			[Rect2i(8, 4, 2, 2), "tank"], [Rect2i(15, 6, 2, 2), "crates"], [Rect2i(7, 8, 2, 1), "barrier"], [Rect2i(13, 9, 2, 1), "barrier"],
 			[Rect2i(5, 2, 1, 1), "lamppost"], [Rect2i(17, 4, 1, 1), "lamppost"]],
 		"people": {}, "extras": [],
@@ -751,7 +751,7 @@ static var ROOMS := {
 }
 
 ## Kinds a character can crouch behind in a gunfight (waist-high or bigger).
-const COVER := ["crates", "barrier", "sandbags", "pokertable", "table", "car", "truck", "container", "couch", "booth", "bar", "dumpster", "long_table", "cart", "wreck", "machine", "shelf", "counter", "teller_cage", "deposit_wall", "locker", "meat_rack"]
+const COVER := ["crates", "barrier", "sandbags", "pokertable", "table", "car", "truck", "container", "couch", "booth", "bar", "dumpster", "long_table", "cart", "wreck", "machine", "shelf", "counter", "ac_unit", "water_tower", "vending", "teller_cage", "deposit_wall", "locker", "meat_rack"]
 
 const KINDS := {
 	"sink": ["9fb6c0", 10], "counter": ["d4a24c", 10], "stove": ["5a5a5e", 12], "table": ["d4a24c", 8],
@@ -761,7 +761,8 @@ const KINDS := {
 	"tree": ["2f6b2e", 10], "bench": ["a8774a", 10], "lamppost": ["2a2a2e", 10], "trash": ["6a6e72", 10], "hedge": ["2f6b2e", 10], "fountain": ["8a8a84", 10],
 	"container": ["a8432a", 10], "car": ["2a6a8a", 10], "wreck": ["6a4a3a", 10], "bollard": ["3a3a3a", 10],
 	"barrier": ["9a9a9a", 10], "sandbags": ["a89460", 10], "pokertable": ["2f6b45", 10], "vault": ["8a8e94", 10], "safe": ["4a4e54", 10], "cart": ["c8ccd2", 10],
-	"checkpoint": ["d8d0a8", 10], "boomgate": ["e76f51", 10], "safe_room": ["3a3a40", 14], "long_table": ["8a5a30", 10], "shrine": ["3b2417", 12], "slots": ["b0303a", 20], "pooltable": ["2f6b45", 12], "dartboard": ["b33a30", 6], "dicetable": ["5a3a22", 10], "punchbag": ["8a5a30", 24], "bed": ["8a4a3a", 8], "fridge": ["d8dcd8", 30], "tool_wall": ["5a5e66", 26], "teller_cage": ["b8a878", 30], "deposit_wall": ["8a8e94", 30], "pot_rack": ["8a5a30", 24],
+	"checkpoint": ["d8d0a8", 10], "boomgate": ["e76f51", 10], "safe_room": ["3a3a40", 14], "long_table": ["8a5a30", 10], "shrine": ["3b2417", 12], "slots": ["b0303a", 20], "pooltable": ["2f6b45", 12], "dartboard": ["b33a30", 6], "dicetable": ["5a3a22", 10], "punchbag": ["8a5a30", 24], "bed": ["8a4a3a", 8], "toy_box": ["c0392b", 12], "laundry_rack": ["b8b8c0", 26], "vending": ["2a6aa0", 30], "hoop": ["c8ccd2", 30], "ac_unit": ["a8acb2", 20], "water_tower": ["6a4a2a", 40],
+	"fridge": ["d8dcd8", 30], "tool_wall": ["5a5e66", 26], "teller_cage": ["b8a878", 30], "deposit_wall": ["8a8e94", 30], "pot_rack": ["8a5a30", 24],
 	"locker": ["4a6a8a", 30], "meat_rack": ["b8b8c0", 30], "chopblock": ["a8774a", 12], "sacks": ["d8c8a0", 14], "flames": ["ff7a30", 10], "charred": ["2a1a12", 10], "bus_shelter": ["8ac0d0", 30], "rod_rack": ["8a5a30", 26], "trophy_case": ["6a4a2a", 26],
 	"register": ["8a5a30", 12], "tv": ["2a2a30", 14], "plant": ["2f6b2e", 12], "pew": ["6a4a2a", 10], "altar": ["d8d0b8", 12], "coffin": ["5a3a22", 10], "cell": ["8a8e94", 6], "filing": ["6a7078", 18], "piano": ["2a2024", 14], "freezer": ["c8dce4", 20], "tank": ["5a9ab0", 14], "tires": ["2a2a2e", 14], "billboard": ["d46a2a", 30], "sign_post": ["2a6a3a", 24],
 }
