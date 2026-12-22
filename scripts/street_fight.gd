@@ -32,6 +32,8 @@ const FISTS := [{"mult": 1.0, "cd": 0.28, "knock": 8.0}, {"mult": 1.0, "cd": 0.2
 const HEAVY := {"mult": 3.0, "cd": 0.85, "knock": 70.0}
 const WEAPON_ALIAS := {"deluca_special": "pistol", "precious": "revolver", "sweetheart": "pistol_sd", "oxtail": "ak", "gun": "pistol"} ## story names -> Arms ids
 const MELEE_REACH := 40.0 ## fist fights: how close a foe must be to swing
+const STYLE_AIM := {"shotgun": 0.65, "burst": 0.3, "snipe": 0.9} ## enemy wind-up before a shot, by style (see Arms.ENEMIES)
+const STYLE_CD := {"shotgun": 1.5, "burst": 0.5, "snipe": 2.0} ## and how long before the next one
 const DODGE_T := 0.16
 const DODGE_CD := 0.55
 
@@ -194,7 +196,7 @@ func _spawn(p: Vector2, kind := "") -> void:
 	if kind == "":
 		kind = _kind_for(foes.size())
 	var st := EnemyAI.stats(kind)
-	foes.append({"pos": p, "kind": kind, "hp": float(st.hp), "max_hp": float(st.hp), "armor": str(st.armor), "helmet": bool(st.helmet), "id": foes.size() + 1, "state": "advance", "cd": rng.randf_range(0.8, 1.6), "aim": 0.0, "speed": 70.0 * float(st.speed), "acc": float(st.acc), "sight": float(st.sight), "dead": false, "retreated": 0})
+	foes.append({"pos": p, "kind": kind, "hp": float(st.hp), "max_hp": float(st.hp), "armor": str(st.armor), "helmet": bool(st.helmet), "id": foes.size() + 1, "state": "advance", "cd": rng.randf_range(0.8, 1.6), "aim": 0.0, "speed": 70.0 * float(st.speed), "acc": float(st.acc), "sight": float(st.sight), "dead": false, "retreated": 0, "style": str(st.get("style", "shoot"))})
 
 
 func _blocked(p: Vector2) -> bool:
@@ -268,7 +270,8 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 			continue
 		e.state = EnemyAI.choose(e, player, alive)
 		var g: Vector2 = EnemyAI.goal(e, player, cover)
-		if melee and e.state != "retreat": # a fist fight: walk right up to the nearest of you and your friends
+		var rush: bool = e.get("style", "shoot") == "rush"
+		if (melee or rush) and e.state != "retreat": # a fist fight, or a brawler closing in with a bat: walk right up to the nearest of you and your friends
 			g = _target_for(e).pos
 		var before: Vector2 = e.pos
 		if float(e.get("detour", 0.0)) > 0.0: # stuck on a crate: sidestep for a moment instead of grinding against it
@@ -290,24 +293,28 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 				e.hide_t = 0.0
 				e.retreated += 1
 		var tgt := _target_for(e)
-		var see: bool = _los(e.pos, tgt.pos) and e.pos.distance_to(tgt.pos) < (MELEE_REACH if melee else minf(480.0, e.sight + 100.0))
+		var swing: bool = melee or rush
+		var style: String = str(e.get("style", "shoot"))
+		var see: bool = _los(e.pos, tgt.pos) and e.pos.distance_to(tgt.pos) < (MELEE_REACH if swing else minf(480.0 if style != "snipe" else 760.0, e.sight + 100.0))
 		e.cd -= delta
 		if see and e.aim <= 0.0 and e.cd <= 0.0:
-			e.aim = 0.5 if melee else 0.45 # a fist wind-up you can see, and dodge, or interrupt by hitting him
-			e.cd = rng.randf_range(1.0, 1.6) * (1.0 if not melee else 0.9)
+			e.aim = 0.5 if swing else (STYLE_AIM.get(style, 0.45) as float) # a wind-up you can see, and dodge, or interrupt by hitting him
+			e.cd = rng.randf_range(1.0, 1.6) * (0.9 if swing else (STYLE_CD.get(style, 1.0) as float))
 		elif e.aim > 0.0:
 			e.aim -= delta
 			if e.aim <= 0.0:
-				var hit: bool = rng.randf() < e.acc and _los(e.pos, tgt.pos)
-				if melee:
-					hit = hit and e.pos.distance_to(tgt.pos) < MELEE_REACH + 16.0
+				var far: float = e.pos.distance_to(tgt.pos)
+				var chance: float = e.acc * (1.0 if style != "shotgun" else (1.0 if far < 200.0 else 0.35)) # a shotgun is a close-range gun
+				var hit: bool = rng.randf() < chance and _los(e.pos, tgt.pos)
+				if swing:
+					hit = hit and far < MELEE_REACH + 16.0
 					Audio.punch()
 				else:
 					tracers.append({"a": e.pos, "b": tgt.pos if hit else tgt.pos + Vector2(rng.randf_range(-50, 50), rng.randf_range(-50, 50)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
 					Audio.gunshot("revolver")
 				if hit and tgt == player:
 					if dodge_cd <= DODGE_CD - 0.18: # the first 0.18 s of a dodge-step is untouchable
-						player.hp -= 1
+						player.hp -= 2 if style == "shotgun" and far < 200.0 else 1
 						_hit_t = 0.0
 						Audio.hit()
 				elif hit:
@@ -786,7 +793,7 @@ func _draw_story() -> void:
 	items.append([player.pos.y, "p", player])
 	items.sort_custom(func(x, y): return x[0] < y[0])
 	var tm := float(Time.get_ticks_msec()) / 1000.0
-	var suits := {"thug": Color("5a3a2a"), "gang_soldier": Color("2a2a3a"), "gang_lieutenant": Color("1c1c24"), "guard": Color("1c3a7a"), "beat_cop": Color("1c3a7a"), "detective": Color("5a4a3a"), "swat": Color("101014")}
+	var suits := {"thug": Color("5a3a2a"), "gang_soldier": Color("2a2a3a"), "gang_lieutenant": Color("1c1c24"), "guard": Color("1c3a7a"), "beat_cop": Color("1c3a7a"), "detective": Color("5a4a3a"), "swat": Color("101014"), "brawler": Color("7a3a1a"), "gang_shotgunner": Color("3a2a1a"), "gang_heavy": Color("15151a"), "gang_marksman": Color("2a3a2a")}
 	for it in items:
 		var kind: String = it[1]
 		var e: Dictionary = it[2]

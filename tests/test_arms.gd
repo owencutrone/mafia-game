@@ -35,5 +35,8 @@ func _init() -> void:
 	check(Arms.stock("black").size() > Arms.stock("pawn").size(), "black market stocks most")
 	check(Arms.weapon("nope").dmg == 1.0, "defaults for unknown ids")
 	check(Arms.weapon("shotgun").name == "Pump shotgun", "old shotgun id aliases")
+	for k in ["brawler", "gang_shotgunner", "gang_heavy", "gang_marksman"]:
+		check(Arms.enemy(k).style != "shoot", k + " has its own fight style")
+	check(Arms.shots_to_down("pistol", "gang_heavy") <= 12, "pistol can still drop a gang heavy")
 	print("Arms test: ", "OK" if fails == 0 else "%d FAILED" % fails)
 	quit(1 if fails else 0)
