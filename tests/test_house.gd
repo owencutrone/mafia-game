@@ -16,6 +16,7 @@ func _ready() -> void:
 	Game.crew.hire_known("tony")
 	House.toggle(b, "family_first"); House.toggle(b, "zero_rats"); House.toggle(b, "open_door")
 	check(House.toggle(b, "clean_streets").begins_with("A family can only"), "law cap")
+	House.st(b).seen = true
 	var h0 := int(House.st(b).honour)
 	var lines := House.week(b, Game, rng)
 	print(lines)
