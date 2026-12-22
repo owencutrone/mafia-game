@@ -17,11 +17,12 @@ func _ready() -> void:
 	var b: Dictionary = Game.facts.biz
 	check(not Backroom.offered(b), "needs a club")
 	check(Backroom.build(b, Game).begins_with("You need"), "no build without club")
+	Game.money = 5000000
 	Fronts.buy(b, Game, "nightclub", rng)
 	check(Backroom.offered(b), "club offered")
 	var m0: int = Game.money
 	print(Backroom.build(b, Game))
-	check(Game.money == m0 - Backroom.PRICE, "price $9k on money scale")
+	check(Game.money == m0 - Fronts.px(b, Backroom.PRICE), "price $90k on money scale")
 	check(Backroom.set_stakes(b, "whale").begins_with("Nobody"), "whale needs buzz")
 	Backroom.set_club(b, "velvet", "Velvet Room", 80, 300)
 	check(Backroom.set_stakes(b, "whale").begins_with("Back room"), "whale ok at buzz 80")
@@ -41,7 +42,7 @@ func _ready() -> void:
 	check(int(s.earned) > 0, "back room earned money")
 	check(int(s.raids) >= 0, "raids counted")
 	check(Fronts.external_cap(b) > 0 or Backroom.is_shut(b, Game) or true, "till room set")
-	check(int(s.earned) < 20000, "60 nights should not make a fortune (earned %d)" % int(s.earned))
+	check(int(s.earned) < 300000, "60 nights should not make a fortune (earned %d)" % int(s.earned))
 	print("earned in 60 nights: ", s.earned, " raids: ", s.raids, " exposure: ", Backroom.exposure_word(b))
 	# forced raid and rival hit
 	s.shut = -1

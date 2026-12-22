@@ -7,34 +7,34 @@ extends RefCounted
 ## Until then the owned "nightclub" front stands in (buzz 40 + 8 per upgrade). Rival hooks: rival_hit().
 ## Numbers follow design/money-scale.md ($2,000 is the top bet; a back room pays back in about 3 months).
 
-const PRICE := 9000
+const PRICE := 90000
 const STAKES := {
 	"off": {"name": "No game", "buy": 0, "players": 0, "rake": 0.0, "odds": 0.0, "exp": 0.0, "buzz": 0},
-	"friendly": {"name": "Friendly game ($100 buy-in)", "buy": 100, "players": 3, "rake": 0.05, "odds": 1.0, "exp": 1.5, "buzz": 0},
-	"high": {"name": "High stakes ($300 buy-in)", "buy": 300, "players": 4, "rake": 0.07, "odds": 0.5, "exp": 3.5, "buzz": 35},
-	"whale": {"name": "Whale table ($1,200 buy-in)", "buy": 1200, "players": 3, "rake": 0.08, "odds": 0.2, "exp": 6.0, "buzz": 50},
+	"friendly": {"name": "Friendly game ($1,000 buy-in)", "buy": 1000, "players": 3, "rake": 0.05, "odds": 1.0, "exp": 1.5, "buzz": 0},
+	"high": {"name": "High stakes ($3,000 buy-in)", "buy": 3000, "players": 4, "rake": 0.07, "odds": 0.5, "exp": 3.5, "buzz": 35},
+	"whale": {"name": "Whale table ($12,000 buy-in)", "buy": 12000, "players": 3, "rake": 0.08, "odds": 0.2, "exp": 6.0, "buzz": 50},
 }
 const DEAL_GOODS := {"pills": "Pills", "powder": "The powder"}
 const DEAL_MARKUP := 1.5
-const DEALER_HIRE := 150
-const DEALER_WEEK := 40
-const BOUNCER_HIRE := 100
-const BOUNCER_WEEK := 45
+const DEALER_HIRE := 1500
+const DEALER_WEEK := 400
+const BOUNCER_HIRE := 1000
+const BOUNCER_WEEK := 450
 const MAX_DEALERS := 3
 const MAX_BOUNCERS := 3
 const UPGRADES := {
-	"sound": {"name": "Soundproofing", "price": 2500, "tip": "Thick walls: exposure falls 2 extra a night."},
-	"cameras": {"name": "Door cameras", "price": 1800, "tip": "Spots undercover cops 7 times in 10."},
-	"lounge": {"name": "Private lounge", "price": 3500, "tip": "Where officials drink free and VIPs say too much. Unlocks blackmail."},
+	"sound": {"name": "Soundproofing", "price": 25000, "tip": "Thick walls: exposure falls 2 extra a night."},
+	"cameras": {"name": "Door cameras", "price": 18000, "tip": "Spots undercover cops 7 times in 10."},
+	"lounge": {"name": "Private lounge", "price": 35000, "tip": "Where officials drink free and VIPs say too much. Unlocks blackmail."},
 }
 const TILL := {
 	"honest": {"name": "Honest till", "mult": 1.0, "scr": 0.0},
 	"padded": {"name": "Padded till (+50% room)", "mult": 1.5, "scr": 0.5},
 	"stuffed": {"name": "Stuffed till (double room)", "mult": 2.0, "scr": 1.4},
 }
-const WASH_PER_BUZZ := 6 # dollars of washing room per Buzz point a day
+const WASH_PER_BUZZ := 60 # dollars of washing room per Buzz point a day
 const FLIP_WEEK := 0.04 # a dealer turns informant, per dealer per week
-const DIRT_SQUEEZE := [300, 900]
+const DIRT_SQUEEZE := [3000, 9000]
 
 
 static func st(b: Dictionary) -> Dictionary:
@@ -241,7 +241,7 @@ static func _raid(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Stri
 	s.raids = int(s.raids) + 1
 	s.tip = false
 	var out := "RAID: the cops hit the back room."
-	var fine := mini(roundi(float(game.money) * 0.08), 1500)
+	var fine := mini(roundi(float(game.money) * 0.08), 15000)
 	if fine > 0:
 		game._cash(-fine, "Back room raid fine")
 		out += " Fine $%d." % fine
@@ -287,7 +287,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			rake = roundi(players * float(stk.buy) * 1.5 * float(stk.rake) * float(Fronts.st(b).infl))
 			dexp += float(stk.exp)
 			if s.stakes == "whale" and rng.randf() < 0.2:
-				var loss := roundi(rng.randf_range(400, 1000))
+				var loss := roundi(rng.randf_range(4000, 10000))
 				game._cash(-loss, "Whale table: a sore loser")
 				out.append("A whale lost big and made a scene. Smoothing it over cost $%d." % loss)
 				dexp += 4.0
@@ -358,7 +358,7 @@ static func find_rat(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> S
 	var s := st(b)
 	if not s.informant:
 		return "Nobody's talking to the cops that you know of."
-	var cost := Fronts.px(b, 300)
+	var cost := Fronts.px(b, 3000)
 	if game.money < cost:
 		return "A private eye costs $%d." % cost
 	game._cash(-cost, "Private eye: find the rat")
