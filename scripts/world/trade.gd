@@ -4,8 +4,8 @@ extends RefCounted
 ## different cost, travel time and customs risk. Import/export (the freight front) unlocks the
 ## border and air routes. State: biz.fx.trade {trucks, ships}.
 
-const TRUCK_PRICE := 2500
-const TRUCK_RENT := 25
+const TRUCK_PRICE := 25000
+const TRUCK_RENT := 250
 const TRUCK_MAX := 3
 const LOAD := 15                # boxes a truck carries
 const ROUTES := {
@@ -16,7 +16,7 @@ const ROUTES := {
 	"border": {"name": "Border crossing", "days": 4, "mult": 0.5, "risk": 0.22, "need": 1, "goods": ["powder", "guns", "pills", "booze"],
 		"blurb": "The cheapest and the riskiest. Needs the import-export front for papers."},
 	"air": {"name": "Air freight", "days": 2, "mult": 0.7, "risk": 0.15, "need": 2, "goods": ["fakes", "pills", "stereos", "powder", "guns"],
-		"blurb": "Fast and clean-looking, needs an import-export front at level 2. Flat $500 handling."},
+		"blurb": "Fast and clean-looking, needs an import-export front at level 2. Flat $5,000 handling."},
 }
 
 
@@ -31,7 +31,7 @@ static func cost(b: Dictionary, g: String, route: String) -> int:
 	var r: Dictionary = ROUTES[route]
 	var c := roundi(float(Business.GOODS[g].base) * 0.6 * float(r.mult) * LOAD * Fronts.buy_mult(b, g))
 	if route == "air":
-		c += 500
+		c += 5000
 	return c
 
 
