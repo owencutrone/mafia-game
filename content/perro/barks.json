@@ -1,0 +1,132 @@
+{
+ "_rules": "Perro street barks. street.<faction> = overheard in that crew's district (neutral when none). remembers.<style> = the city talks about how you play (force/finesse/heart), only once you have picked 3 styled answers. flags = lines tied to one choice or side mission (Missions.flag(k) == v). Reputation sentences come from Missions.reputation().",
+ "street": {
+  "jackson": [
+   "Eat before you leave the house. Doesn't matter where you're going.",
+   "Moss says the barbershop's got a ghost. The ghost has a side part.",
+   "Somebody put a hoop on the roof of the Rec. It's bent. It's the roof, not the hoop.",
+   "Fourth floor, third door. That's the one with the cake. Don't ask.",
+   "Don't park the Boat on Terrace. She gets ideas.",
+   "Miss Odell knows. Miss Odell always knows."
+  ],
+  "hernandez": [
+   "Fresh limes. Nobody asks why they're so green.",
+   "Tito has a schedule for the schedule.",
+   "Nobody is dying during the first course. That would be rude.",
+   "La Carpa is a car wash. Don't ask who's washing what.",
+   "Slow down. The market is busy and the aunties have eyes."
+  ],
+  "kim": [
+   "Papa Copper's mink coat has its own parking spot.",
+   "The show don't stop. Neither does the cover charge.",
+   "Somebody's got a mixtape. It's good. It's bad news for somebody.",
+   "Neon doesn't sleep, so neither do we.",
+   "Big Soup was seen buying thyme. The whole Strip is nervous."
+  ],
+  "ocampo": [
+   "Nobody's on the Port tonight. That's how you know somebody is.",
+   "Nellie says the docks stay open. The docks say, 'Okay.'",
+   "The tide's out. So's the priest.",
+   "Whitecliff takes care of its own. That means you stay out of its way.",
+   "If it's quiet at Pier 9, don't ask what it's quiet about."
+  ],
+  "romano": [
+   "Gianni's hair is a crime scene. Don't comment.",
+   "Chef Bruno is hiding behind the pastry case. Again.",
+   "The Vault doesn't have windows, it has opinions.",
+   "The old man's coughing again. Everybody pretends not to hear."
+  ],
+  "neutral": [
+   "The Feast's coming. Everyone's cleaning. Everyone's lying about it.",
+   "Stingrays by ten. D-Bo's a monster. A good one.",
+   "A dog was in church again. A real one. The priest didn't mind.",
+   "It's hot. It's always hot. The hot is a personality.",
+   "Santo Perro was a dog. We're all just visiting."
+  ]
+ },
+ "remembers": {
+  "force": [
+   "They say Shawn Price solves things with his shoulders.",
+   "I heard he put a man through a florist's window. A little one. A polite window.",
+   "You don't owe him money. Remember that.",
+   "That's him. The one who doesn't raise his voice and doesn't have to.",
+   "They say Pudge asked him for nothing and ended up giving everything. That's force."
+  ],
+  "finesse": [
+   "They say Shawn Price reads a ledger upside down and finds the lie.",
+   "Kee says he's got a head for numbers. Kee doesn't say that.",
+   "That's him. The one who never has to hit anybody. He just waits.",
+   "I heard he talked a man out of a gun with a receipt.",
+   "Nobody's ever seen him angry. That's what scares me."
+  ],
+  "heart": [
+   "They say Shawn Price brings a plate to Mama Edie's. Every night. Nobody asked.",
+   "That's him. The one who sat with Pudge.",
+   "He gave a kid his last envelope. A kid he didn't know. That's what I heard.",
+   "They say you can ask him for something and he doesn't ask what for.",
+   "The Terrace looks after its own. He's the reason I believe that."
+  ]
+ },
+ "flags": [
+  {
+   "if": {
+    "pudge_solution": "force"
+   },
+   "text": "They say Shawn leaned on Pudge. Pudge still brings it up. Quietly. At the garage."
+  },
+  {
+   "if": {
+    "pudge_solution": "finesse"
+   },
+   "text": "Pudge says Shawn asked him one question and fixed the whole thing. He still doesn't know what the question was."
+  },
+  {
+   "if": {
+    "pudge_solution": "heart"
+   },
+   "text": "Pudge tells everybody Shawn sat with him. Pudge is a very big man to be telling that story."
+  },
+  {
+   "if": {
+    "kee_solution": "force"
+   },
+   "text": "Kee tells it that Shawn carried the bag without being asked. Kee tells it like it's a complaint."
+  },
+  {
+   "if": {
+    "fake_king": "heart"
+   },
+   "text": "The fake King at the florist's is eating Miss Odell's carnations now. He says they're for his mother."
+  },
+  {
+   "if": {
+    "side_pudge": true
+   },
+   "text": "Aaliyah's home. They say the whole Terrace chipped in and nobody will say who started it."
+  },
+  {
+   "if": {
+    "side_court": true
+   },
+   "text": "Somebody fixed the hoop at the Rec. All the kids shoot right now. It's a miracle. It's a bolt."
+  },
+  {
+   "if": {
+    "side_soup": true
+   },
+   "text": "Somebody saw Big Soup crying into a pot. Don't ask him about it."
+  },
+  {
+   "if": {
+    "side_nellie": true
+   },
+   "text": "Somebody sent El Triángulo's clipboard man home from Pier 9. Nellie's cook is still talking about it."
+  },
+  {
+   "if": {
+    "boat_won": true
+   },
+   "text": "The Boat won on the Strip. Dice has been unbearable ever since."
+  }
+ ]
+}

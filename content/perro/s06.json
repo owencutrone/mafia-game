@@ -1,0 +1,414 @@
+{
+ "id": "s06",
+ "title": "Fish's Babies",
+ "chapter": 3,
+ "giver": "fish",
+ "after": [
+  "m15"
+ ],
+ "ask": "Mr. Fish. You said you had something for me.",
+ "offer": "I want to see my six. Come by. It's not a job. It's a... census.",
+ "scenes": {
+  "intro": [
+   {
+    "place": "bait_shop",
+    "tod": "day",
+    "stage": [
+     "fish",
+     "you"
+    ],
+    "caption": "Mr. Fish's Bait & Tackle"
+   },
+   {
+    "say": "fish",
+    "text": "I sold six guns in my life I'm proud of. Not proud of the *selling*. Proud of the *matching*. A gun and a person, a person and a gun."
+   },
+   {
+    "say": "fish",
+    "text": "They're all still out there. Not one of them has hurt anybody. I'd like to see them. Count them. You'll bring them back to me, one at a time, and I'll tell you the story of each. It's a long story. Mostly it's about people who are brave and then aren't."
+   },
+   {
+    "say": "you",
+    "text": "Why me?"
+   },
+   {
+    "say": "fish",
+    "text": "You carry a .38 I sold you. You're already one of the six. You just don't know it yet."
+   }
+  ],
+  "g1": [
+   {
+    "place": "church",
+    "tod": "day",
+    "stage": [
+     "finn",
+     "you"
+    ],
+    "caption": "Chapel of the Dry Dock"
+   },
+   {
+    "say": "",
+    "text": "Father Finn keeps it in the organ bench, wrapped in a choir robe."
+   },
+   {
+    "say": "finn",
+    "text": "A .32. Mr. Fish sold it to me in 1983, on the day I was defrocked. I have never fired it. I only like to know where it is."
+   },
+   {
+    "say": "",
+    "text": "He puts it in Shawn's hands like a sleeping baby. \"Tell Fish it is in good voice.\""
+   },
+   {
+    "say": "",
+    "text": "You write the name on Mr. Fish's list: HYMNAL."
+   }
+  ],
+  "g2": [
+   {
+    "place": "terrace_street",
+    "tod": "day",
+    "stage": [
+     "aunt_dee",
+     "you"
+    ],
+    "caption": "Dee's Laundromat"
+   },
+   {
+    "say": "",
+    "text": "Dee takes it out from behind the soap rack. A little nickel .22, pearl handle, the size of a deck of cards."
+   },
+   {
+    "say": "aunt_dee",
+    "text": "I bought her for protection in '89. Used her once. On a raccoon. The raccoon is *still* afraid of me."
+   },
+   {
+    "say": "",
+    "text": "She wraps it in a dish towel. \"Tell Fish I said the receipt is in the dryer.\""
+   },
+   {
+    "say": "",
+    "text": "You write the name on Mr. Fish's list: DOLLY."
+   }
+  ],
+  "g3": [
+   {
+    "place": "rec_steps",
+    "tod": "day",
+    "stage": [
+     "rayray",
+     "you"
+    ],
+    "caption": "The Rec Center"
+   },
+   {
+    "say": "",
+    "text": "Ray-Ray's gun is under the scoreboard in a sock. \"A Smith. Never fired it. I take it out on Tuesdays and look at it.\""
+   },
+   {
+    "say": "rayray",
+    "text": "Why Tuesdays?"
+   },
+   {
+    "say": "rayray",
+    "text": "Tuesdays I think I might need it. Wednesdays I don't."
+   },
+   {
+    "say": "",
+    "text": "You write the name on Mr. Fish's list: TUESDAY."
+   }
+  ],
+  "g4": [
+   {
+    "place": "barber",
+    "tod": "day",
+    "stage": [
+     "moss",
+     "you"
+    ],
+    "caption": "Moss's Barbershop"
+   },
+   {
+    "say": "",
+    "text": "Moss's is in the register drawer, under the receipts. A big, ugly revolver, six rounds, a grip like a doorknob."
+   },
+   {
+    "say": "moss",
+    "text": "Every landlord I've had,\" Moss says, \"has been shown this at some point. Never once fired. Fish sold it to me. He said it'd save my life. I've spent twenty years not finding out."
+   },
+   {
+    "say": "",
+    "text": "He doesn't look at Shawn. \"Give it back. I'll want to know it's home.\""
+   },
+   {
+    "say": "",
+    "text": "You write the name on Mr. Fish's list: THE LANDLORD."
+   }
+  ],
+  "g5": [
+   {
+    "place": "pudge_garage",
+    "tod": "day",
+    "stage": [
+     "pudge",
+     "you"
+    ],
+    "caption": "Pudge's Garage"
+   },
+   {
+    "say": "",
+    "text": "Pudge's is in a toolbox, under a layer of socket wrenches. A little revolver the color of an old spoon."
+   },
+   {
+    "say": "pudge",
+    "text": "I bought it the week Aaliyah was born,\" he says. \"I figured a father should. I put it in the box and I never opened the box. I only open the box to put things on top of it."
+   },
+   {
+    "say": "",
+    "text": "He hands it over with both hands, like handing over an egg."
+   },
+   {
+    "say": "",
+    "text": "You write the name on Mr. Fish's list: LULLABY."
+   }
+  ],
+  "last": [
+   {
+    "place": "bait_shop",
+    "tod": "day",
+    "stage": [
+     "fish",
+     "you"
+    ],
+    "caption": "Mr. Fish's Bait & Tackle"
+   },
+   {
+    "say": "",
+    "text": "Five guns on a towel on the counter. Mr. Fish touches each one with two fingers. A priest, a washerwoman, an old man, a barber, a father."
+   },
+   {
+    "say": "fish",
+    "text": "That's five. There's a sixth. She isn't out there. She's in here. In the wall."
+   },
+   {
+    "say": "",
+    "text": "He moves a calendar. There's a safe behind it. It opens on a date. A thin black pistol, a suppressor longer than her barrel."
+   },
+   {
+    "say": "fish",
+    "text": "She whispers. Sweetheart. I built her for a man who needed to be quiet. He never came back for her."
+   },
+   {
+    "say": "you",
+    "text": "Why are you giving her to me?"
+   },
+   {
+    "say": "fish",
+    "text": "Because every other gun I sold, I sold to someone who wished they didn't need it. You need it. I can tell. You're sorry about it every day. That's the only kind of man who should have her."
+   }
+  ],
+  "h_force": [
+   {
+    "place": "bait_shop",
+    "tod": "day",
+    "stage": [
+     "fish",
+     "you"
+    ]
+   },
+   {
+    "say": "you",
+    "text": "When I have to use her, I won't wish I didn't."
+   },
+   {
+    "say": "fish",
+    "text": "Good. That's the thing about quiet. It has to be paid for."
+   }
+  ],
+  "h_finesse": [
+   {
+    "place": "bait_shop",
+    "tod": "day",
+    "stage": [
+     "fish",
+     "you"
+    ]
+   },
+   {
+    "say": "you",
+    "text": "She's the quiet kind. So am I."
+   },
+   {
+    "say": "fish",
+    "text": "Hm. I've met a lot of quiet people. Half of them were just shy."
+   }
+  ],
+  "h_heart": [
+   {
+    "place": "bait_shop",
+    "tod": "day",
+    "stage": [
+     "fish",
+     "you"
+    ]
+   },
+   {
+    "say": "you",
+    "text": "I'll bring her back to you. When it's over."
+   },
+   {
+    "say": "fish",
+    "text": "They never do. But say it. I like hearing it said."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "do": "go",
+   "place": "arms",
+   "text": "Mr. Fish wants a word, about his babies.",
+   "room": "arms",
+   "person": "fish"
+  },
+  {
+   "do": "scene",
+   "id": "intro"
+  },
+  {
+   "do": "go",
+   "place": "chapel",
+   "text": "One of Mr. Fish's six: Chapel of the Dry Dock."
+  },
+  {
+   "do": "scene",
+   "id": "g1"
+  },
+  {
+   "do": "go",
+   "place": "laundromat",
+   "text": "One of Mr. Fish's six: Dee's Laundromat."
+  },
+  {
+   "do": "scene",
+   "id": "g2"
+  },
+  {
+   "do": "go",
+   "place": "rec",
+   "text": "One of Mr. Fish's six: The Rec Center.",
+   "room": "rec_center",
+   "person": "rayray"
+  },
+  {
+   "do": "scene",
+   "id": "g3"
+  },
+  {
+   "do": "go",
+   "place": "barbershop",
+   "text": "One of Mr. Fish's six: Moss's Barbershop.",
+   "room": "barber",
+   "person": "moss"
+  },
+  {
+   "do": "scene",
+   "id": "g4"
+  },
+  {
+   "do": "go",
+   "place": "pudge",
+   "text": "One of Mr. Fish's six: Pudge's Garage.",
+   "room": "pudge_garage",
+   "person": "pudge"
+  },
+  {
+   "do": "scene",
+   "id": "g5"
+  },
+  {
+   "do": "go",
+   "place": "arms",
+   "text": "Bring Mr. Fish his list.",
+   "room": "arms",
+   "person": "fish"
+  },
+  {
+   "do": "scene",
+   "id": "last"
+  },
+  {
+   "do": "choice",
+   "key": "fish_gun",
+   "prompt": {
+    "say": "fish",
+    "text": "Why do you want her?"
+   },
+   "options": [
+    {
+     "text": "When I have to use her, I won't wish I didn't.",
+     "style": "force",
+     "hint": "Honest.",
+     "goto": "h_force"
+    },
+    {
+     "text": "She's the quiet kind. So am I.",
+     "style": "finesse",
+     "hint": "A little too clever.",
+     "goto": "h_finesse"
+    },
+    {
+     "text": "I'll bring her back to you.",
+     "style": "heart",
+     "hint": "He likes hearing it said.",
+     "goto": "h_heart"
+    }
+   ]
+  },
+  {
+   "do": "scene",
+   "id": "h_force",
+   "label": "h_force",
+   "goto": "fire"
+  },
+  {
+   "do": "scene",
+   "id": "h_finesse",
+   "label": "h_finesse",
+   "goto": "fire"
+  },
+  {
+   "do": "scene",
+   "id": "h_heart",
+   "label": "h_heart"
+  },
+  {
+   "do": "mini",
+   "game": "side_range",
+   "text": "Sweetheart's first six rounds.",
+   "cfg": {
+    "shots": 6
+   },
+   "on_fail": "continue",
+   "label": "fire",
+   "win": {
+    "rel": {
+     "fish": 4
+    }
+   }
+  },
+  {
+   "do": "set",
+   "flags": {
+    "side_fish": true,
+    "sweetheart": true
+   },
+   "rel": {
+    "fish": 8,
+    "finn": 2,
+    "moss": 1
+   },
+   "remember": "Mr. Fish gave you Sweetheart. She whispers.",
+   "gossip": "Mr. Fish was seen carrying a list around the Terrace. He looked happy. It was upsetting."
+  }
+ ],
+ "side": true
+}
