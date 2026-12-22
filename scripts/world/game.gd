@@ -823,6 +823,12 @@ func _talk_street(r: Dictionary) -> void:
 		facts.street_met = met
 		changed.emit()
 		r.text = "(%s)\n\n%s" % [p.get("quirk", ""), r.text]
+	var perk := StreetEvents.regular_perk(self, str(p.get("id", ""))) # regulars remember you
+	if not perk.is_empty():
+		r.text += "\n\n" + str(perk.text)
+		if int(perk.cash) > 0:
+			money += int(perk.cash)
+			r.text += "\n(+$%d)" % int(perk.cash)
 	facts.erase("street")
 
 

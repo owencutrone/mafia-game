@@ -1,0 +1,607 @@
+{
+ "_rules": "Street vignettes (scripts/world/street_events.gd). Each pops as a card when you STOP (never while driving). factions: district owner ids (empty = anywhere). hours [from,to). min_rep/max_rep gate on that faction's rep (game.reps). Choice keys: cash resp heat rep (district) frep {faction:n}. by_hour = ambient lines for the street bark.",
+ "events": [
+  {
+   "id": "kid_ball",
+   "factions": [],
+   "hours": [
+    8,
+    19
+   ],
+   "title": "A kid with a ball",
+   "text": "A kid chases a ball under the wheels of a parked car and looks back at you like you own the street.",
+   "choices": [
+    {
+     "label": "Kick it back",
+     "text": "The kid grins like you hit a penalty. A mother on the stoop nods once.",
+     "resp": 1,
+     "rep": 2
+    },
+    {
+     "label": "Keep walking",
+     "text": "The kid shrugs. Kids always shrug first."
+    }
+   ]
+  },
+  {
+   "id": "vendor_free",
+   "factions": [],
+   "hours": [
+    7,
+    14
+   ],
+   "title": "Fruit cart",
+   "text": "A fruit cart vendor waves you over. \"Mango. Two dollars. Best you will ever have.\"",
+   "choices": [
+    {
+     "label": "Buy one ($2)",
+     "text": "Sweet. Sticky. Worth every penny. The vendor tells two people you are polite.",
+     "cash": -2,
+     "rep": 1
+    },
+    {
+     "label": "Wave him off",
+     "text": "He shrugs and goes back to yelling at a pigeon."
+    }
+   ]
+  },
+  {
+   "id": "jackson_hoops",
+   "factions": [
+    "jackson"
+   ],
+   "hours": [
+    10,
+    21
+   ],
+   "title": "Corner court",
+   "text": "Somebody left a basketball at the Jackson corner court. Three guys watch to see what you do with it.",
+   "choices": [
+    {
+     "label": "Shoot one",
+     "text": "Swish. Nobody says anything. That is how respect sounds here.",
+     "resp": 2,
+     "rep": 3,
+     "frep": {
+      "jackson": 2
+     }
+    },
+    {
+     "label": "Pass it back",
+     "text": "Polite. Boring. They nod anyway.",
+     "frep": {
+      "jackson": 1
+     }
+    }
+   ],
+   "min_rep": -20
+  },
+  {
+   "id": "jackson_cold",
+   "factions": [
+    "jackson"
+   ],
+   "hours": [
+    0,
+    24
+   ],
+   "title": "Lookout",
+   "text": "A Jackson lookout on a stoop stares at you, then at your shoes, then at nothing at all.",
+   "choices": [
+    {
+     "label": "Nod hello",
+     "text": "He does not nod back. But he does not signal anyone either. Progress.",
+     "rep": 1
+    },
+    {
+     "label": "Stare back",
+     "text": "It gets loud in your own head. He wins.",
+     "rep": -2,
+     "frep": {
+      "jackson": -1
+     }
+    }
+   ],
+   "max_rep": 10
+  },
+  {
+   "id": "hernandez_shop",
+   "factions": [
+    "hernandez"
+   ],
+   "hours": [
+    8,
+    20
+   ],
+   "title": "Tamale stand",
+   "text": "A Hernandez cousin runs a shop with the tamales still hot. \"For you, friend. Only today. Only because I like your face.\"",
+   "choices": [
+    {
+     "label": "Buy a dozen ($15)",
+     "text": "He tells you which cousin makes them best. This is information. Information is currency.",
+     "cash": -15,
+     "rep": 2,
+     "frep": {
+      "hernandez": 2
+     }
+    },
+    {
+     "label": "Politely refuse",
+     "text": "He puts the tamales back like a man who will remember."
+    }
+   ]
+  },
+  {
+   "id": "kim_note",
+   "factions": [
+    "kim"
+   ],
+   "hours": [
+    9,
+    22
+   ],
+   "title": "A folded note",
+   "text": "A Kim runner slips a folded note into your jacket pocket without breaking stride. It says: \"We are watching how you act.\"",
+   "choices": [
+    {
+     "label": "Keep it to yourself",
+     "text": "Smart. A watcher is only useful if they think they are unseen.",
+     "frep": {
+      "kim": 1
+     }
+    },
+    {
+     "label": "Wave back",
+     "text": "He pretends he doesn't see you. Rude, or rehearsed.",
+     "rep": 1
+    }
+   ]
+  },
+  {
+   "id": "ocampo_dock",
+   "factions": [
+    "ocampo"
+   ],
+   "hours": [
+    5,
+    18
+   ],
+   "title": "Dock trouble",
+   "text": "A dockhand near the Ocampo yards says the shipment is two days late, and asks whether that is your problem or his.",
+   "choices": [
+    {
+     "label": "Offer a hand ($20)",
+     "text": "He nods, takes it, and says nothing. You will not buy that nod anywhere else.",
+     "cash": -20,
+     "rep": 3,
+     "frep": {
+      "ocampo": 2
+     }
+    },
+    {
+     "label": "Not my problem",
+     "text": "He spits near your shoe. Not at it. Near it.",
+     "rep": -1
+    }
+   ]
+  },
+  {
+   "id": "romano_old",
+   "factions": [
+    "romano"
+   ],
+   "hours": [
+    8,
+    22
+   ],
+   "title": "Old man",
+   "text": "An old man on a folding chair says he knew your grandmother. He did not. But it is a nice story.",
+   "choices": [
+    {
+     "label": "Sit a minute",
+     "text": "He tells you which families owe which. You will not forget it.",
+     "resp": 2,
+     "frep": {
+      "romano": 2
+     }
+    },
+    {
+     "label": "Keep walking",
+     "text": "He tells the story to the next person."
+    }
+   ]
+  },
+  {
+   "id": "night_wallet",
+   "factions": [],
+   "hours": [
+    21,
+    24
+   ],
+   "title": "A wallet",
+   "text": "Late. Someone left a wallet on a bench under a flickering light. $60 inside and a photo of a dog.",
+   "choices": [
+    {
+     "label": "Keep the cash",
+     "text": "$60 is $60. The dog stares up at you from the photo.",
+     "cash": 60,
+     "rep": -2
+    },
+    {
+     "label": "Leave it with the bar",
+     "text": "The bartender nods. By morning half the block has heard.",
+     "rep": 3,
+     "resp": 1
+    }
+   ]
+  },
+  {
+   "id": "night_stranger",
+   "factions": [],
+   "hours": [
+    22,
+    24
+   ],
+   "title": "Stranger at night",
+   "text": "A stranger asks the way to the Terrace. He is not from here. He is also not lost.",
+   "choices": [
+    {
+     "label": "Point him the wrong way",
+     "text": "He thanks you too much. Somebody is going to be mad about this.",
+     "heat": 2,
+     "rep": -1
+    },
+    {
+     "label": "Tell him the truth",
+     "text": "He thanks you and walks off toward the Terrace.",
+     "rep": 1
+    }
+   ]
+  },
+  {
+   "id": "dawn_runner",
+   "factions": [],
+   "hours": [
+    5,
+    8
+   ],
+   "title": "Jogger",
+   "text": "A jogger passes you with a thermos, a radio, and the face of someone who has solved life.",
+   "choices": [
+    {
+     "label": "Ask what the secret is",
+     "text": "\"Do not talk to people before ten.\" He is gone.",
+     "rep": 1
+    },
+    {
+     "label": "Ignore",
+     "text": "Fair. It is early."
+    }
+   ]
+  },
+  {
+   "id": "shakedown_fear",
+   "factions": [],
+   "hours": [
+    11,
+    23
+   ],
+   "title": "Nervous shopkeeper",
+   "text": "A shopkeeper flinches when you walk in. He has heard something about you. Maybe true.",
+   "choices": [
+    {
+     "label": "Reassure him",
+     "text": "\"I am just buying gum.\" He laughs a little too hard.",
+     "rep": 2,
+     "cash": -2
+    },
+    {
+     "label": "Let him sweat",
+     "text": "He pays more attention to the door now.",
+     "cash": 20,
+     "rep": -3,
+     "heat": 3
+    }
+   ],
+   "min_rep": 20
+  },
+  {
+   "id": "street_musician",
+   "factions": [],
+   "hours": [
+    12,
+    23
+   ],
+   "title": "Busker",
+   "text": "A busker plays a guitar with three working strings and total conviction.",
+   "choices": [
+    {
+     "label": "Tip $5",
+     "text": "He plays something just for you. It is almost a song.",
+     "cash": -5,
+     "rep": 2
+    },
+    {
+     "label": "Listen a minute",
+     "text": "Free entertainment. A man takes his hat off to you, for some reason."
+    }
+   ]
+  },
+  {
+   "id": "rival_scout",
+   "factions": [],
+   "hours": [
+    12,
+    24
+   ],
+   "title": "Scouts",
+   "text": "Two kids from another crew give you the once-over. One whispers. The other gets a phone out.",
+   "choices": [
+    {
+     "label": "Let them look",
+     "text": "Nothing happens. Everything is noted.",
+     "heat": 1
+    },
+    {
+     "label": "Walk toward them",
+     "text": "They scatter like pigeons. Someone laughs from a window.",
+     "resp": 1,
+     "rep": 1
+    }
+   ]
+  },
+  {
+   "id": "monte",
+   "factions": [],
+   "hours": [
+    11,
+    24
+   ],
+   "title": "Three-card monte",
+   "text": "A guy on a milk crate shuffles three cards on a cardboard box. \"Find the queen, double your money.\" His friend nods at you far too eagerly.",
+   "choices": [
+    {
+     "label": "Bet $20",
+     "odds": 0.3,
+     "win": {
+      "cash": 20,
+      "rep": 1,
+      "text": "You find the queen. His friend stops nodding."
+     },
+     "lose": {
+      "cash": -20,
+      "text": "Wrong card. His friend was never your friend."
+     }
+    },
+    {
+     "label": "Walk off",
+     "text": "Smart. The friend is already nodding at someone else."
+    }
+   ]
+  },
+  {
+   "id": "dice",
+   "factions": [],
+   "hours": [
+    18,
+    24
+   ],
+   "title": "Alley dice",
+   "text": "Four guys crouch around a wall with a cup and a stack of bills. \"You in? Cee-lo, $25 a throw.\"",
+   "choices": [
+    {
+     "label": "Sit in (real cee-lo)",
+     "mini": "ceelo",
+     "text": "You crouch. The cup rattles."
+    },
+    {
+     "label": "Watch",
+     "text": "You learn who is cheating. This will matter later."
+    }
+   ]
+  },
+  {
+   "id": "arm_wrestle",
+   "factions": [],
+   "hours": [
+    12,
+    24
+   ],
+   "title": "Arm wrestling",
+   "text": "A bar's side door is open. Two guys have a table, a crowd and a $25 pot. \"Your turn, big shot.\"",
+   "choices": [
+    {
+     "label": "Take the ring",
+     "mini": "boxing",
+     "text": "A crowd makes space. Somebody says a name that is not yours."
+    },
+    {
+     "label": "Cheer them on",
+     "text": "You are a good audience. The pot goes to someone who deserves it."
+    }
+   ]
+  },
+  {
+   "id": "sidewalk_race",
+   "factions": [],
+   "hours": [
+    0,
+    6
+   ],
+   "title": "Late race",
+   "text": "Engines idle at a red light nobody is obeying. A driver revs at you, once, politely. $100 in, winner takes the pot.",
+   "choices": [
+    {
+     "label": "Race (real race)",
+     "mini": "race",
+     "text": "The light stays red. Nobody cares."
+    },
+    {
+     "label": "Let it go",
+     "text": "Wisdom. Some call it fear."
+    }
+   ]
+  },
+  {
+   "id": "pool_hall",
+   "factions": [],
+   "hours": [
+    15,
+    24
+   ],
+   "title": "Pool hustler",
+   "text": "A man leans on a cue outside a hall. \"One rack, twenty bucks. I will even let you break.\"",
+   "choices": [
+    {
+     "label": "Play ($20)",
+     "mini": "pool",
+     "text": "Chalk. Felt. A small, dignified silence."
+    },
+    {
+     "label": "Pass",
+     "text": "He taps the cue on the pavement like a metronome."
+    }
+   ]
+  },
+  {
+   "id": "dart_bar",
+   "factions": [],
+   "hours": [
+    17,
+    24
+   ],
+   "title": "Bar darts",
+   "text": "Someone in a bar doorway holds out three darts. \"Forty-five wins the pot. Ten to play.\"",
+   "choices": [
+    {
+     "label": "Throw ($10)",
+     "mini": "darts",
+     "text": "You step up to the line."
+    },
+    {
+     "label": "No thanks",
+     "text": "The darts go to someone with fewer opinions."
+    }
+   ]
+  },
+  {
+   "id": "bowl_night",
+   "factions": [],
+   "hours": [
+    18,
+    23
+   ],
+   "title": "League night",
+   "text": "A bowling alley is a man short and the sign says \"Walk-ins welcome.\"",
+   "choices": [
+    {
+     "label": "Bowl ($15)",
+     "mini": "bowling",
+     "text": "Shoes. Rented. Mildly cursed."
+    },
+    {
+     "label": "Not tonight",
+     "text": "The sign stays right where it is."
+    }
+   ]
+  },
+  {
+   "id": "taxi_hail",
+   "factions": [],
+   "hours": [
+    6,
+    24
+   ],
+   "title": "A hand in the air",
+   "text": "Someone steps off the curb and waves at you like a taxi. It would be rude not to be one.",
+   "choices": [
+    {
+     "label": "Take the fare",
+     "job": "fare",
+     "text": "\"Hop in.\" The meter is a figure of speech."
+    },
+    {
+     "label": "Not now",
+     "text": "They shrug and wave at a bus."
+    }
+   ]
+  },
+  {
+   "id": "tail_hint",
+   "factions": [],
+   "hours": [
+    9,
+    24
+   ],
+   "title": "The grey sedan",
+   "text": "A bartender nods at a grey sedan pulling away. \"That man has been lying to somebody. Find out who.\" $260 if you do not lose him.",
+   "choices": [
+    {
+     "label": "Follow it",
+     "job": "tail",
+     "text": "You pull out two cars behind the sedan."
+    },
+    {
+     "label": "Stay out of it",
+     "text": "\"Smart,\" says the bartender, and polishes the same glass again.",
+     "frep": {}
+    }
+   ]
+  }
+ ],
+ "by_hour": {
+  "morning": [
+   "Delivery trucks block half the block, horns going, nobody sorry.",
+   "Coffee carts everywhere. The city wakes up angry, then caffeinated.",
+   "Shutters going up one by one down the avenue."
+  ],
+  "day": [
+   "Lunch rush. Sidewalks are one big conversation.",
+   "Somebody is selling something. Somebody else already bought it twice.",
+   "A bus doors-open and gives up a crowd of people late for something."
+  ],
+  "evening": [
+   "Stoops fill up. Radios fight each other from three windows.",
+   "Kids on bikes ride like the road is theirs, which it kind of is.",
+   "The smell of five different dinners meets at the corner."
+  ],
+  "night": [
+   "The neon starts to matter. Bars get louder one door at a time.",
+   "Somebody is arguing about a dog on a stoop. Everybody takes a side.",
+   "Distant sirens. Closer laughter."
+  ]
+ },
+ "regular_lines": {
+  "place": [
+   {
+    "visits": 3,
+    "text": "\"Back again. Good. You are becoming part of the furniture.\""
+   },
+   {
+    "visits": 6,
+    "text": "\"The usual? Do not tell me. I already know.\""
+   },
+   {
+    "visits": 12,
+    "text": "\"You know, you are family now. Do not tell my accountant.\""
+   }
+  ],
+  "street": [
+   {
+    "visits": 3,
+    "cash": 0,
+    "text": "\"You again! I was starting to think you were avoiding me.\""
+   },
+   {
+    "visits": 6,
+    "cash": 10,
+    "text": "\"Here. Take this. Do not argue. It is a tip for being decent.\""
+   },
+   {
+    "visits": 12,
+    "cash": 25,
+    "text": "\"If anyone asks, I never met you. But take this, for luck.\""
+   }
+  ]
+ }
+}

@@ -115,14 +115,16 @@
    "name": "Moss's Barbershop",
    "faction": "jackson",
    "people": [
-    "moss"
+    "moss",
+    "dice"
    ]
   },
   "club": {
    "name": "Club Marquee",
    "faction": "kim",
    "people": [
-    "copper"
+    "copper",
+    "soup"
    ]
   },
   "pub": {
@@ -142,7 +144,8 @@
    "name": "St. Dismas Church"
   },
   "events_office": {
-   "name": "The Price Foundation"
+   "name": "The Price Foundation",
+   "people": ["dbo"]
   },
   "alfredos": {
    "name": "Palazzo DeLuca",
@@ -227,9 +230,9 @@
    "name": "Pudge's Garage",
    "block": [
     5,
-    2
+    3
    ],
-   "lot": 1,
+   "lot": 2,
    "faction": "",
    "people": [
     "pudge"

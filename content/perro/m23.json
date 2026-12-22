@@ -1,0 +1,82 @@
+{
+ "id": "m23",
+ "chapter": 4,
+ "title": "Nellie's Price",
+ "story_day": 58,
+ "requires": ["m22"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "finn": [
+   {"hud": "hide"},
+   {"place": "harbor", "tod": "night", "stage": ["finn", "you"], "caption": "Pier 9"},
+   {"say": "", "text": "Father Finn Barry has been drinking tea out of a flask since noon. He says it's tea. His hands say otherwise."},
+   {"say": "you", "text": "I need the tunnel."},
+   {"say": "finn", "text": "I know what you need. I've known for a week. I've been trying to work out what it costs me to say yes.", "name": "FINN"},
+   {"say": "finn", "text": "Here's what I'll say. I'll draw you a map. A tunnel nobody's used since 1929. And I'll open the door at the Chapel of the Dry Dock, myself, on the night.", "name": "FINN"},
+   {"say": "finn", "text": "And you'll get Nellie out.", "name": "FINN"},
+   {"say": "you", "text": "Out of what?"},
+   {"say": "finn", "text": "Out of the Port. Out of the city. Out of this. She's thirty-four years old and she's been running my docks since she was twenty because I've been drunk and scared. She's smarter than me and she knows where every one of Tito's crates is, and he's not going to let her walk.", "name": "FINN"},
+   {"say": "finn", "text": "You get her out. I'll draw the map.", "name": "FINN"},
+   {"say": "you", "text": "What does she say?"},
+   {"say": "finn", "text": "She says no. She says it's her port. ...She's not wrong. Take her anyway.", "name": "FINN"},
+   {"say": "nellie", "text": "I heard that.", "name": "NELLIE"},
+   {"say": "", "text": "She's standing in the container shadow with a clipboard and a flashlight, and she hasn't been surprised by anything in her life."},
+   {"say": "nellie", "text": "Here is my deal. I come. I don't go in a bag. I walk out on my own two feet, and if you go the wrong way I'm going to say so.", "name": "NELLIE"},
+   {"say": "you", "text": "Deal."},
+   {"say": "nellie", "text": "You're going to hate it.", "name": "NELLIE"}
+  ],
+  "fog": [
+   {"hud": "hide"},
+   {"place": "harbor", "tod": "night", "stage": ["nellie", "you"], "caption": "The Container Maze"},
+   {"say": "", "text": "The fog's come in off the water, thick as milk. Tito Salazar's men have lamps. You can see them from a long way off, and they can't see anything."},
+   {"say": "nellie", "text": "Stay behind me. Don't touch the red containers. Red means somebody's inside.", "name": "NELLIE"},
+   {"say": "you", "text": "What's in the blue ones?"},
+   {"say": "nellie", "text": "Blue means nobody's coming back for it. Go.", "name": "NELLIE"},
+   {"say": "nellie", "text": "I've got the route. Seven turns. Count them as we go.", "name": "NELLIE", "if": {"nellie_trust": true}}
+  ],
+  "takeover": [
+   {"place": "harbor", "tod": "night", "stage": ["nellie", "you"]},
+   {"say": "you", "text": "Left."},
+   {"say": "nellie", "text": "No. Left.", "name": "NELLIE"},
+   {"say": "you", "text": "I said left."},
+   {"say": "nellie", "text": "You don't know the Port. I am the Port.", "name": "NELLIE"},
+   {"say": "", "text": "She takes his sleeve and pulls him into a gap between two stacks he'd have sworn was a wall."}
+  ],
+  "out": [
+   {"hud": "hide"},
+   {"place": "bus_stop", "tod": "dawn", "stage": ["nellie", "you"], "caption": "The Greyhound stop"},
+   {"say": "", "text": "A bus is idling at the stop with its lights on. The driver's reading a paperback. The sky's coming up the color of old pewter."},
+   {"say": "", "text": "Shawn hands her an envelope. A ticket. A name that isn't hers on a license. Four thousand dollars in a sock that he found."},
+   {"say": "nellie", "text": "You know I'm not going to say thank you.", "name": "NELLIE"},
+   {"say": "you", "text": "I don't need it."},
+   {"say": "nellie", "text": "I'm going to say it's a nice port. Some of the worst, most beautiful things I ever saw, I saw from that dock. Look after it.", "name": "NELLIE"},
+   {"say": "you", "text": "I'll try."},
+   {"say": "nellie", "text": "Don't try. Do. I'm leaving it to you.", "name": "NELLIE"},
+   {"say": "", "text": "She gets on the bus. She doesn't look back. At the last second her hand comes out of the window, and it's holding a folded square of paper. A map, in pencil."},
+   {"say": "", "text": "There's a note on the back, in Finn's handwriting. DRY DOCK. THE FEAST. I'LL BE THERE. I'M SORRY IT TOOK ME THIS LONG."}
+  ],
+  "door": [
+   {"place": "church", "tod": "night", "stage": ["finn", "you"], "caption": "Chapel of the Dry Dock"},
+   {"say": "", "text": "Finn is on his knees in the front pew when Shawn brings the map back. He doesn't look up. He's not praying, exactly."},
+   {"say": "finn", "text": "She got out?", "name": "FINN"},
+   {"say": "you", "text": "She got out. She said it's a nice port."},
+   {"say": "", "text": "He puts his face in his hands. When he takes it out, he's trying to smile and he's very bad at it."},
+   {"say": "finn", "text": "I'll be at the door. The night of the Feast, when the first firework goes. I'll open it, and I'll stand there, and I'll let you in.", "name": "FINN"},
+   {"say": "finn", "text": "I took their money for six years. I'd like to stop. Do you know what it's like to stop?", "name": "FINN"},
+   {"say": "you", "text": "No."},
+   {"say": "finn", "text": "Me neither. Let's find out.", "name": "FINN"}
+  ]
+ },
+ "steps": [
+  {"do": "go", "place": "docks", "text": "Pier 9. Father Finn is waiting."},
+  {"do": "scene", "id": "finn"},
+  {"do": "scene", "id": "fog"},
+  {"do": "stealth", "label": "maze", "text": "Walk Nellie out of the container maze. Shift sneaks. Don't let her get caught.", "if": {"nellie_trust": false}, "cfg": {"title": "PIER 9, IN THE FOG", "room": "harbor_vault", "floors": 1, "goal": "escort", "goal_text": "Get Nellie out the gate (bottom). Shift sneaks.", "escort": {"name": "Nellie", "id": "nellie", "hp": 4}, "loadout": {"armed": false, "hp": 5, "coins": 4, "flash": 0, "smoke": 2}, "noise_scale": 0.4, "guards": 4, "tier": 0, "why_fail": "Tito's men found the two of you in the maze."}, "goto": "after"},
+  {"do": "stealth", "text": "Walk Nellie out of the container maze. She knows the route.", "if": {"nellie_trust": true}, "cfg": {"title": "PIER 9, IN THE FOG", "room": "harbor_vault", "floors": 1, "goal": "escort", "goal_text": "Get Nellie out the gate (bottom). Shift sneaks.", "escort": {"name": "Nellie", "id": "nellie", "hp": 6}, "loadout": {"armed": false, "hp": 6, "coins": 5, "flash": 0, "smoke": 3}, "noise_scale": 0.35, "guards": 3, "tier": -1, "why_fail": "Tito's men found the two of you in the maze."}},
+  {"do": "scene", "id": "takeover", "label": "after"},
+  {"do": "scene", "id": "out"},
+  {"do": "set", "flags": {"nellie_out": true, "tunnel_map": true}, "rep": {"hernandez": -4}, "remember": "Nellie is out. Finn will open the tunnel door on the night.", "at": {"place": "chapel"}},
+  {"do": "scene", "id": "door"},
+  {"do": "set", "sleep": true, "day": 58, "gossip": "Somebody put Tito Salazar's laminated schedule through the shredder. He's saying it was the fog."}
+ ]
+}

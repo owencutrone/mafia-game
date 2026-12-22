@@ -104,6 +104,13 @@ func _build_ui() -> void:
 		skip_b.tooltip_text = "Testing only: start already in Part 2 (your own outfit)."
 		skip_b.pressed.connect(_start_dev)
 		_menu.add_child(skip_b)
+	if PerroKeep.has_checkpoint():
+		var rep := Retro.button("Replay The Cistern", 320)
+		rep.tooltip_text = "Santo Perro: start again from the heist, with your choices so far."
+		rep.pressed.connect(func():
+			if PerroKeep.replay():
+				_continue_loaded())
+		_menu.add_child(rep)
 	var cont := Retro.button("Continue", 320)
 	cont.disabled = not Game.has_save()
 	cont.pressed.connect(_continue)
@@ -112,6 +119,8 @@ func _build_ui() -> void:
 		var last := Retro.label(Game.slot_info(Game.latest_slot()), 14, Retro.DIM)
 		last.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_menu.add_child(last)
+	if not PerroKeep.seen().is_empty():
+		_menu.add_child(_ending_strip())
 	var load_b := Retro.button("Load game", 320)
 	load_b.disabled = not Game.has_save()
 	load_b.pressed.connect(func(): _overlay(_slots_panel))
@@ -411,9 +420,26 @@ func _credits_panel(col: VBoxContainer, _close: Callable) -> void:
 			tw.kill())
 
 
+## Four silhouettes: each shows its ending's name once you have seen it.
+func _ending_strip() -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 14)
+	var seen := PerroKeep.seen()
+	for id in PerroKeep.ENDINGS:
+		var l := Retro.label(PerroKeep.ENDINGS[id].capitalize() if id in seen else "? ? ?", 12, Retro.EDGE if id in seen else Retro.DIM)
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		row.add_child(l)
+	return row
+
+
 func _continue() -> void:
 	if not Game.load_game(Game.latest_slot()):
 		return
+	_continue_loaded()
+
+
+func _continue_loaded() -> void:
 	get_tree().change_scene_to_file("res://scenes/interior.tscn" if Game.location != "" else "res://scenes/city.tscn")
 
 

@@ -24,6 +24,10 @@ var peds: Array = []     # {block, s, dir, speed, pause, look, facing, phase}
 var parked: Array = []   # {pos, vertical, kind, color, dir}
 var props: Array = []    # {pos, kind, seed}
 var city: City
+const NAMES := ["Rosa", "Tito", "Marlene", "Big Dee", "Hector", "Nina", "Walt", "Lupe", "Corey", "June", "Mo", "Ines", "Pete", "Dolores", "Sunny", "Gus"]
+const JOBS := ["baker", "bus driver", "nurse", "mechanic", "clerk", "waiter", "cab driver", "barber", "student", "dockhand", "cashier", "tailor"]
+var hour := 12.0
+var crowd := 1.0 # share of walkers out at this hour (StreetEvents.crowd)
 
 
 func setup(c: City) -> void:
@@ -53,7 +57,7 @@ func setup(c: City) -> void:
 					stand = rng.randf() < 0.5
 				for k in group:
 					var hair := ["1c1410", "3a2418", "6a4a2a", "8a8a8a", "a0642a"][rng.randi() % 5] as String
-					peds.append({"block": b, "s": s0 + k * 22.0, "dir": dir, "speed": 0.0 if stand else spd, "pause": rng.randf_range(0.0, 6.0),
+					peds.append({"slot": rng.randf(), "name": NAMES[rng.randi() % NAMES.size()], "job": JOBS[rng.randi() % JOBS.size()], "works": rng.randf() < 0.35, "block": b, "s": s0 + k * 22.0, "dir": dir, "speed": 0.0 if stand else spd, "pause": rng.randf_range(0.0, 6.0),
 						"dest": s0 + k * 22.0 + dir * rng.randf_range(3.0, 8.0) * TS, "inside": false, "look": {"suit": Color(["ffcf33", "ff6f91", "3cd4c4", "ff9a3c", "9be564"][rng.randi() % 5]) if tourists else Color(suits[rng.randi() % suits.size()]), "skin": Color(skins[rng.randi() % skins.size()]), "hat": tourists or rng.randf() < 0.18,
 							"hair": Color(hair), "long": rng.randf() < 0.3, "tie": Pal.RED}, "facing": rng.randi() % 4, "phase": rng.randf() * 6.0})
 			# street props on the corners and mid-sides of the sidewalk loop
@@ -117,8 +121,10 @@ func _side_of(s: float) -> int:
 
 func update(delta: float) -> void:
 	for p in peds:
+		if p.slot > crowd:
+			continue # not out at this hour
 		p.phase += delta * 8.0
-		if p.speed <= 0.0:
+		if p.speed <= 0.0 or at_work(p):
 			continue
 		if p.pause > 0.0:
 			p.pause -= delta
@@ -132,7 +138,27 @@ func update(delta: float) -> void:
 			p.inside = randf() < 0.55
 			continue
 		p.dir = signf(diff)
-		p.s += p.dir * minf(p.speed * delta, absf(diff))
+		p.s += p.dir * minf(p.speed * rush() * delta, absf(diff))
+
+
+## Workers stand at their post (shop door, stall, bus stop) from 9 to 17.
+func at_work(p: Dictionary) -> bool:
+	return p.works and hour >= 9.0 and hour < 17.0
+
+
+## Everyone hurries on the morning and evening commute and dawdles late at night.
+func rush() -> float:
+	if (hour >= 7.0 and hour < 9.0) or (hour >= 17.0 and hour < 19.0):
+		return 1.5
+	return 0.7 if hour >= 22.0 or hour < 5.0 else 1.0
+
+
+## What a walker is up to right now: "Rosa, baker: on shift".
+func routine(p: Dictionary) -> String:
+	var what := "on shift" if at_work(p) else ("rushing to work" if hour >= 7.0 and hour < 9.0 else "heading home" if hour >= 17.0 and hour < 19.0 else "out for the night" if hour >= 19.0 or hour < 5.0 else "running errands")
+	if p.works and hour >= 9.0 and hour < 17.0:
+		what = "on shift"
+	return "%s, %s: %s" % [p.name, p.job, what]
 
 
 ## Walkers within `radius` of a point (a crash, an arrest) stop and watch for a while.
@@ -185,16 +211,18 @@ func draw_parked(ci: CanvasItem, vr: Rect2, night: float) -> void:
 
 
 func draw_peds(ci: CanvasItem, vr: Rect2, zoom: float) -> void:
-	if zoom < 0.4:
-		return
-	for p in peds:
-		if p.inside:
-			continue
+	if zoom < 0.4 or (Settings.low_graphics and zoom < 0.6):
+		return # Low graphics: no walkers until you are close
+	var skip: int = 2 if Settings.low_graphics else 1 # Low graphics draws every other walker
+	for i in peds.size():
+		var p: Dictionary = peds[i]
+		if p.inside or p.slot > crowd or i % skip != 0 or (at_work(p) and fmod(hour, 1.0) >= 0.5 + p.slot * 0.4):
+			continue # on shift they step inside for part of every hour
 		var o := _o(p.block)
 		var pos := _perimeter(o, p.s, 3.0)
 		if not vr.grow(40).has_point(pos):
 			continue
-		var moving: bool = p.speed > 0.0 and p.pause <= 0.0
+		var moving: bool = p.speed > 0.0 and p.pause <= 0.0 and not at_work(p)
 		var facing: int = p.facing
 		if moving:
 			var sd := _side_of(p.s)
@@ -211,12 +239,14 @@ func draw_bubbles(ci: CanvasItem, font: Font, near: Vector2, zoom: float) -> voi
 		return
 	for i in peds.size():
 		var p: Dictionary = peds[i]
-		if p.inside or p.speed <= 0.0:
+		if p.inside or p.speed <= 0.0 or p.slot > crowd:
 			continue
 		var pos := _perimeter(_o(p.block), p.s, 3.0)
 		if pos.distance_to(near) > 60.0:
 			continue
 		var txt := Gossip.bubble(Game, i)
+		if txt == "" and pos.distance_to(near) < 34.0:
+			txt = routine(p) # close enough to see who it is and what they are doing
 		if txt == "":
 			continue
 		var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 8.0
