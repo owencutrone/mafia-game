@@ -75,9 +75,9 @@ func _ready() -> void:
 	while guard < 400:
 		guard += 1
 		var tb := Poker.t(Game)
-		if int(tb.seats[0].stack) <= 0 or tb.seats.slice(1).all(func(x): return int(x.stack) <= 0):
-			break
-		if tb.street == "done":
+		if tb.street == "done": # an empty stack mid-hand is only someone all in
+			if int(tb.seats[0].stack) <= 0 or tb.seats.slice(1).all(func(x): return int(x.stack) <= 0):
+				break
 			Poker.deal(Game, rng)
 		elif int(tb.turn) == 0:
 			Poker.act(Game, "call", 0, rng)

@@ -1,0 +1,283 @@
+{
+ "id": "m03",
+ "chapter": 1,
+ "title": "The Nine",
+ "story_day": 4,
+ "requires": ["m02"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "morning": [
+   {"place": "edie_kitchen", "tod": "day", "stage": ["edie", "you"], "caption": "Friday"},
+   {"say": "", "text": "There's a plate on the table with another plate on top of it, to keep it warm."},
+   {"say": "edie", "text": "You eat yet?", "name": "MAMA EDIE"},
+   {"say": "you", "text": "I ate yesterday."},
+   {"say": "edie", "text": "I didn't ask about yesterday.", "name": "MAMA EDIE"},
+   {"say": "", "text": "He eats. She tells him Moss called. She doesn't say what she thinks about it, and that's how he knows."}
+  ],
+  "corner": [
+   {"place": "terrace_street", "tod": "day", "stage": ["moss", "you", "dice", "kee"], "caption": "The Nine\n9th and Terrace"},
+   {"say": "moss", "text": "This is the corner. This is who holds it. Dice. Kee. This is Shawn."},
+   {"say": "dice", "text": "My man! Okay, so you see that? That's an '87 LeSabre. That's the Boat. Now people say, Dice, that's a Buick. No. A Buick is a car. The Boat is a lady."},
+   {"say": "dice", "text": "She don't like left turns before noon. She don't like the radio on AM. In '99 she stalled on the bridge and I said something to her I'm not proud of, and she did not start for nine days."},
+   {"say": "moss", "text": "Dice."},
+   {"say": "dice", "text": "NINE days, Moss."},
+   {"say": "", "text": "Kee has a ledger under her arm. She's looking at Shawn like a math problem she already solved and didn't like."},
+   {"say": "kee", "text": "You're a rumor with a haircut. I'll be impressed when the money's on the table.", "name": "KEE"}
+  ],
+  "k_force": [
+   {"place": "terrace_street", "tod": "day", "stage": ["you", "kee"]},
+   {"say": "you", "text": "Point me at somebody."},
+   {"say": "kee", "text": "Everybody's hard on a Friday. I collect from florists, Price. You gonna hit a florist?", "name": "KEE"},
+   {"say": "you", "text": "If somebody needs hitting, you won't have to ask twice. That's all."},
+   {"say": "kee", "text": "Hm. You carry the bag. I do the talking. We'll see who needs what.", "name": "KEE"}
+  ],
+  "k_finesse": [
+   {"place": "terrace_street", "tod": "day", "stage": ["you", "kee"]},
+   {"say": "you", "text": "Line nine. You got Pudge down for zero. He paid two hundred on Wednesday."},
+   {"say": "kee", "text": "You're reading my book upside down.", "name": "KEE"},
+   {"say": "you", "text": "You're holding it upside down. For me, I mean."},
+   {"say": "", "text": "Kee looks at line nine. She takes out a pencil."},
+   {"say": "kee", "text": "It's not wrong. It's late. ...You carry the bag. I do the talking.", "name": "KEE"}
+  ],
+  "k_heart": [
+   {"place": "terrace_street", "tod": "day", "stage": ["you", "kee"]},
+   {"say": "you", "text": "First stop's Miss Odell, right? The florist. She used to give us the broken carnations on Mother's Day so nobody went home with nothing."},
+   {"say": "kee", "text": "...She still does that.", "name": "KEE"},
+   {"say": "you", "text": "I'm not from a rumor. I'm from right there. Third floor."},
+   {"say": "kee", "text": "You carry the bag. I do the talking.", "name": "KEE"}
+  ],
+  "bodega": [
+   {"place": "terrace_street", "tod": "day", "stage": ["ortiz", "kee", "you"], "caption": "Terrace Bodega", "looks": {"ortiz": ["6a8a5a", "c8946a"]}},
+   {"say": "", "who": "ortiz", "name": "MR. ORTIZ", "text": "I can't do it this week, Kee. The fridge died. I lost the milk. I lost all the milk."},
+   {"say": "kee", "text": "All of it?", "name": "KEE"},
+   {"say": "", "who": "ortiz", "name": "MR. ORTIZ", "text": "There was a cheese. I don't want to talk about the cheese."},
+   {"say": "", "text": "Kee writes PAID in the book."},
+   {"say": "you", "text": "He didn't pay."},
+   {"say": "kee", "text": "He paid in milk. It buys the same thing either way. Nobody robs him, nobody burns him, and Dice comes by tonight to look at the fridge. That's what the bag's for.", "name": "KEE"}
+  ],
+  "florist": [
+   {"place": "terrace_street", "tod": "day", "stage": ["odell", "kee", "you"], "caption": "Miss Odell's Flowers", "looks": {"odell": ["8a6aa8", "6a4226"]}},
+   {"say": "", "who": "odell", "name": "MISS ODELL", "text": "But I paid already, baby. I paid yesterday. A nice young man. He said he was a King."},
+   {"say": "kee", "text": "What young man?", "name": "KEE"},
+   {"say": "", "who": "odell", "name": "MISS ODELL", "text": "He had a gold crown on a chain. I thought that was a bit much."},
+   {"sfx": "shop_bell"},
+   {"stage": ["odell", "kee", "you", "fake"], "looks": {"odell": ["8a6aa8", "6a4226"], "fake": ["c9a227", "d9a77e"]}},
+   {"say": "", "who": "fake", "name": "A MAN WITH A CROWN", "text": "Afternoon, Grandma! Kings! Second collection. It's a, uh. It's a new policy."},
+   {"say": "kee", "text": "Price.", "name": "KEE"},
+   {"say": "you", "text": "Yeah."},
+   {"say": "kee", "text": "You asked for work.", "name": "KEE"}
+  ],
+  "beat": [
+   {"place": "terrace_street", "tod": "day", "stage": ["odell", "kee", "you", "fake"], "looks": {"odell": ["8a6aa8", "6a4226"], "fake": ["c9a227", "d9a77e"]}},
+   {"say": "", "text": "The crown is in the gutter. So is the man. His two friends have remembered somewhere they need to be."},
+   {"say": "", "who": "fake", "name": "A MAN WITH NO CROWN", "text": "Okay! Okay. I'm not a King."},
+   {"say": "kee", "text": "I'd worked that out.", "name": "KEE"}
+  ],
+  "f_force": [
+   {"place": "terrace_street", "tod": "day", "stage": ["odell", "kee", "you", "fake"], "looks": {"odell": ["8a6aa8", "6a4226"], "fake": ["c9a227", "d9a77e"]}},
+   {"say": "you", "text": "Take your shoes off."},
+   {"say": "", "who": "fake", "name": "A MAN WITH NO CROWN", "text": "My shoes?"},
+   {"say": "you", "text": "You want to walk around the Terrace like a King. Walk."},
+   {"say": "", "text": "He goes four blocks home in his socks, in August. By the second block people are coming out to watch."},
+   {"say": "kee", "text": "That'll do it.", "name": "KEE"}
+  ],
+  "f_finesse": [
+   {"place": "terrace_street", "tod": "day", "stage": ["odell", "kee", "you", "fake"], "looks": {"odell": ["8a6aa8", "6a4226"], "fake": ["c9a227", "d9a77e"]}},
+   {"say": "you", "text": "You're not smart enough to think of this. Who told you to say King?"},
+   {"say": "", "who": "fake", "name": "A MAN WITH NO CROWN", "text": "A guy! A guy in a white suit! Fifty bucks. He said go be a King for a week and see if anybody stops you."},
+   {"say": "kee", "text": "See if anybody stops you.", "name": "KEE"},
+   {"say": "", "who": "fake", "name": "A MAN WITH NO CROWN", "text": "He wrote it down. He had a clipboard."},
+   {"say": "", "text": "Kee stops writing. She looks up the street, then down it."}
+  ],
+  "f_heart": [
+   {"place": "terrace_street", "tod": "day", "stage": ["odell", "kee", "you", "fake"], "looks": {"odell": ["8a6aa8", "6a4226"], "fake": ["c9a227", "d9a77e"]}},
+   {"say": "you", "text": "How much did she give you?"},
+   {"say": "", "who": "fake", "name": "A MAN WITH NO CROWN", "text": "Forty."},
+   {"say": "you", "text": "Give it back. Not to me. To her. And say what you did."},
+   {"say": "", "text": "It takes him three tries to say it. Miss Odell listens to all of it. Then she hands him a broom."},
+   {"say": "", "who": "odell", "name": "MISS ODELL", "text": "You can start with the back, baby. Then you can have a sandwich."},
+   {"say": "kee", "text": "...I would've just hit him again.", "name": "KEE"}
+  ],
+  "chicken": [
+   {"place": "terrace_street", "tod": "day", "stage": ["lucky", "kee", "you"], "caption": "Lucky's Chicken", "looks": {"lucky": ["e07a2a", "8a5a3a"]}},
+   {"say": "", "who": "lucky", "name": "LUCKY", "text": "I want to pay MORE."},
+   {"say": "kee", "text": "That's not how it works, Lucky.", "name": "KEE"},
+   {"say": "", "who": "lucky", "name": "LUCKY", "text": "I got a new fryer! Double basket! Come look at it! I'm doing very well and I want people to KNOW!"},
+   {"say": "kee", "text": "It's twenty dollars. It's always twenty dollars.", "name": "KEE"},
+   {"say": "", "who": "lucky", "name": "LUCKY", "text": "Twenty-FIVE. And you take the wings."},
+   {"say": "", "text": "They take the wings. By the register there's a tab taped to the wall. It says TRE. It's four pages long, and somebody laminated it."},
+   {"say": "you", "text": "He ever pay you?"},
+   {"say": "", "who": "lucky", "name": "LUCKY", "text": "He says he's got me Friday."},
+   {"say": "you", "text": "It's Friday."},
+   {"say": "", "who": "lucky", "name": "LUCKY", "text": "He never said which one."}
+  ],
+  "beauty": [
+   {"place": "terrace_street", "tod": "day", "stage": ["yvonne", "suit", "kee", "you"], "caption": "Crown Beauty Supply", "looks": {"yvonne": ["b0407a", "7a4a2e"], "suit": ["f4f4f4", "e8c4a0"]}},
+   {"say": "", "text": "There's a man in a white suit in the wig aisle. He has a clipboard. He's writing something down about the wigs."},
+   {"say": "", "who": "suit", "name": "THE INSPECTOR", "text": "This is a fire hazard. This is also a fire hazard. Ma'am, this whole wall is very flammable."},
+   {"say": "", "who": "yvonne", "name": "MISS YVONNE", "text": "It's HAIR."},
+   {"say": "", "who": "suit", "name": "THE INSPECTOR", "text": "That'll be a fine. Weekly."},
+   {"say": "kee", "text": "Inspector for who?", "name": "KEE"},
+   {"say": "", "who": "suit", "name": "THE INSPECTOR", "text": "For the city."},
+   {"say": "kee", "text": "Which part?", "name": "KEE"},
+   {"say": "", "who": "suit", "name": "THE INSPECTOR", "text": "The part with the permits."}
+  ],
+  "b_force": [
+   {"place": "terrace_street", "tod": "day", "stage": ["yvonne", "suit", "kee", "you"], "looks": {"yvonne": ["b0407a", "7a4a2e"], "suit": ["f4f4f4", "e8c4a0"]}},
+   {"say": "", "text": "Shawn takes the clipboard out of his hands. He looks at it. He breaks it over his knee and gives back both halves."},
+   {"say": "you", "text": "Inspect that."},
+   {"say": "", "who": "suit", "name": "THE INSPECTOR", "text": "That was a loaner. Mr. DeLuca is going to hear about this."},
+   {"say": "", "who": "yvonne", "name": "MISS YVONNE", "text": "Then he can buy a wig!"}
+  ],
+  "b_finesse": [
+   {"place": "terrace_street", "tod": "day", "stage": ["yvonne", "suit", "kee", "you"], "looks": {"yvonne": ["b0407a", "7a4a2e"], "suit": ["f4f4f4", "e8c4a0"]}},
+   {"say": "you", "text": "What section's that? The hair."},
+   {"say": "", "who": "suit", "name": "THE INSPECTOR", "text": "Section... fourteen."},
+   {"say": "you", "text": "Read it to me."},
+   {"say": "", "who": "suit", "name": "THE INSPECTOR", "text": "\"All vessels over twenty feet shall carry...\""},
+   {"say": "you", "text": "That's boats."},
+   {"say": "", "who": "suit", "name": "THE INSPECTOR", "text": "...The hair could be on a boat."},
+   {"say": "", "text": "Nobody helps him. He tears off the page himself."},
+   {"say": "", "who": "suit", "name": "THE INSPECTOR", "text": "Mr. DeLuca is going to hear about this."}
+  ],
+  "b_heart": [
+   {"place": "terrace_street", "tod": "day", "stage": ["yvonne", "suit", "kee", "you"], "looks": {"yvonne": ["b0407a", "7a4a2e"], "suit": ["f4f4f4", "e8c4a0"]}},
+   {"say": "you", "text": "How much is it?"},
+   {"say": "", "who": "suit", "name": "THE INSPECTOR", "text": "Twenty dollars."},
+   {"say": "", "text": "Shawn takes out a twenty. He doesn't let go of it."},
+   {"say": "you", "text": "This is hers, for this week. Write her a receipt. Put your boss's name on it. Then you're done here, and she never has to look at you again."},
+   {"say": "", "text": "The man writes the receipt. He's halfway out the door before he sees what he signed."},
+   {"say": "kee", "text": "\"Received, on behalf of Mr. G. DeLuca.\" Oh, that's a nice thing to have in writing.", "name": "KEE"},
+   {"say": "", "who": "yvonne", "name": "MISS YVONNE", "text": "You're Edie's. I should've known by the nose."}
+  ],
+  "count": [
+   {"place": "terrace_street", "tod": "dusk", "stage": ["dice", "kee", "you", "moss"]},
+   {"sfx": "cash_count"},
+   {"say": "", "text": "Kee counts the bag on the hood of the Boat. She counts it again. Dice puts a towel down first, for the Boat."},
+   {"say": "kee", "text": "It's all here.", "name": "KEE"},
+   {"say": "you", "text": "You sound surprised."},
+   {"say": "kee", "text": "I'm doing math. ...You're on the book. Sixty a week, end of the line, in pencil.", "name": "KEE"},
+   {"say": "moss", "text": "White suit?"},
+   {"say": "kee", "text": "White suit. Clipboard. That's Gianni DeLuca's paper.", "name": "KEE"},
+   {"say": "you", "text": "Who's Gianni DeLuca?"},
+   {"say": "moss", "text": "A man who sends a clipboard first."},
+   {"say": "kee", "text": "There's boxes in Moss's back room. Cigarettes, watches, stereos. You sell some, you keep a piece. No hard stuff. That's not advice. That's the rule.", "name": "KEE"}
+  ],
+  "p_finesse": [
+   {"place": "terrace_street", "tod": "dusk", "stage": ["kee", "you", "pudge"]},
+   {"say": "", "text": "Pudge comes round the corner in his work shirt, half running. He's holding an envelope out in front of him like it's hot."},
+   {"say": "pudge", "text": "Friday."},
+   {"say": "you", "text": "Friday."},
+   {"say": "", "text": "Kee counts it. Four hundred. She looks at Shawn, then at line nine. She does the next part in pen."}
+  ],
+  "p_heart": [
+   {"place": "terrace_street", "tod": "dusk", "stage": ["kee", "you", "pudge"]},
+   {"say": "pudge", "text": "I ain't got the rest yet. I just... Aaliyah made you this."},
+   {"say": "", "text": "It's a drawing. A very large man, a very small girl, and somebody in a windbreaker. She drew the broken zipper."},
+   {"say": "pudge", "text": "Moss told me what you did. You ever need anything, man. Anything. Just, not driving. I don't like driving."},
+   {"say": "you", "text": "I'm good, Pudge."},
+   {"say": "", "text": "He folds the drawing once and puts it in his inside pocket."}
+  ],
+  "p_force": [
+   {"place": "terrace_street", "tod": "dusk", "stage": ["kee", "you"]},
+   {"say": "", "text": "Across the street, Pudge comes out of the bodega with a small girl by the hand. He sees Shawn. He picks her up and turns around and goes the long way."},
+   {"say": "kee", "text": "Friend of yours?", "name": "KEE"},
+   {"say": "you", "text": "...No."}
+  ],
+  "rayray": [
+   {"place": "rec_steps", "tod": "dusk", "stage": ["rayray", "you"], "caption": "The Rec Center"},
+   {"say": "", "text": "Old Ray-Ray is sweeping the steps. Shawn puts his hand out. Ray-Ray looks at the hand and keeps sweeping."},
+   {"say": "rayray", "text": "I watched this neighborhood get named like a dog and treated like a dog. You wanna be different? Be different.", "name": "OLD RAY-RAY"},
+   {"say": "you", "text": "I'm just trying to make rent, man."},
+   {"say": "rayray", "text": "That's what they all came up these steps saying. Watch your feet.", "name": "OLD RAY-RAY"}
+  ],
+  "counter": [
+   {"place": "lisa_couch", "tod": "night", "stage": ["you", "lisa"]},
+   {"say": "", "text": "Shawn puts sixty dollars on the kitchen counter and squares up the edges."},
+   {"say": "lisa", "text": "Where'd the money come from, Shawn?"}
+  ],
+  "l_truth": [
+   {"place": "lisa_couch", "tod": "night", "stage": ["you", "lisa"]},
+   {"say": "you", "text": "Moss. I carried a bag."},
+   {"say": "lisa", "text": "A bag."},
+   {"say": "you", "text": "I'm not gonna lie to you."},
+   {"say": "lisa", "text": "I know. I kind of wish you would."}
+  ],
+  "l_lie": [
+   {"place": "lisa_couch", "tod": "night", "stage": ["you", "lisa"]},
+   {"say": "you", "text": "Odd jobs. Moving some stuff for a guy."},
+   {"say": "lisa", "text": "What guy?"},
+   {"say": "you", "text": "Just a guy, Lisa."},
+   {"say": "lisa", "text": "I've known you since you were born. You touch your eyebrow when you lie."}
+  ],
+  "l_snap": [
+   {"place": "lisa_couch", "tod": "night", "stage": ["you", "lisa"]},
+   {"say": "you", "text": "You want it or not?"},
+   {"say": "", "text": "Lisa looks at the money. She looks at Marcus's door."},
+   {"say": "lisa", "text": "I want you to say that a little quieter in my house."}
+  ],
+  "shoe": [
+   {"place": "lisa_couch", "tod": "night", "stage": ["you", "lisa"]},
+   {"say": "", "text": "She goes to bed. She leaves the money on the counter."},
+   {"fade": "out"},
+   {"fade": "in"},
+   {"say": "", "text": "In the morning it's back in his shoe. All sixty. She squared up the edges."}
+  ]
+ },
+ "steps": [
+  {"do": "scene", "id": "morning"},
+  {"do": "go", "place": "barbershop", "text": "Moss wants you on the corner of 9th and Terrace."},
+  {"do": "scene", "id": "corner"},
+  {"do": "choice", "key": "kee_solution", "prompt": {"say": "kee", "text": "I'll be impressed when the money's on the table.", "name": "KEE"}, "options": [
+   {"text": "Point me at somebody.", "style": "force", "hint": "Prove you're hard.", "goto": "k_force"},
+   {"text": "Your line nine's wrong.", "style": "finesse", "hint": "Prove you're smart. Her book is open.", "rel": {"kee": 4}, "goto": "k_finesse"},
+   {"text": "First stop's Miss Odell, right?", "style": "heart", "hint": "Prove you're from here.", "rel": {"kee": 2}, "goto": "k_heart"}]},
+  {"do": "scene", "id": "k_force", "label": "k_force", "goto": "round"},
+  {"do": "scene", "id": "k_finesse", "label": "k_finesse", "goto": "round"},
+  {"do": "scene", "id": "k_heart", "label": "k_heart"},
+  {"do": "go", "place": "bodega", "text": "The Friday round, stop one. Carry Kee's bag to the bodega.", "label": "round"},
+  {"do": "scene", "id": "bodega"},
+  {"do": "go", "place": "florist", "text": "Stop two. Miss Odell's flowers."},
+  {"do": "scene", "id": "florist"},
+  {"do": "fight", "text": "Somebody is pretending to be a King. Put them down.", "cfg": {"mode": "fists", "map": "terrace_street", "enemies": 3, "names": ["Fake King"], "goal": "clear", "nonlethal": true}},
+  {"do": "scene", "id": "beat"},
+  {"do": "choice", "key": "fake_king", "prompt": {"say": "", "who": "fake", "name": "A MAN WITH NO CROWN", "text": "So, uh. Are we good?"}, "options": [
+   {"text": "Take your shoes off.", "style": "force", "hint": "Let the whole street see it.", "rep": {"jackson": 2}, "goto": "f_force"},
+   {"text": "Who told you to say King?", "style": "finesse", "hint": "He didn't think of this himself.", "rel": {"kee": 3}, "flags": {"knows_clipboard": true}, "goto": "f_finesse"},
+   {"text": "Give her the money back. Yourself.", "style": "heart", "hint": "Miss Odell first.", "rep": {"jackson": 2}, "goto": "f_heart"}]},
+  {"do": "scene", "id": "f_force", "label": "f_force", "goto": "wings"},
+  {"do": "scene", "id": "f_finesse", "label": "f_finesse", "goto": "wings"},
+  {"do": "scene", "id": "f_heart", "label": "f_heart"},
+  {"do": "go", "place": "chicken", "text": "Stop three. Lucky's Chicken.", "label": "wings"},
+  {"do": "scene", "id": "chicken"},
+  {"do": "go", "place": "beauty", "text": "Last stop. Crown Beauty Supply."},
+  {"do": "scene", "id": "beauty"},
+  {"do": "choice", "key": "clipboard", "prompt": {"say": "", "who": "suit", "name": "THE INSPECTOR", "text": "The part with the permits."}, "options": [
+   {"text": "Let me see that clipboard.", "style": "force", "hint": "He won't be needing it.", "rep": {"romano": -4}, "goto": "b_force"},
+   {"text": "What section is that?", "style": "finesse", "hint": "Make him read the law out loud.", "rel": {"kee": 3}, "goto": "b_finesse"},
+   {"text": "How much is it?", "style": "heart", "hint": "Pay it for her. Twenty dollars, yours.", "cash": -20, "rel": {"kee": 2}, "goto": "b_heart"}]},
+  {"do": "scene", "id": "b_force", "label": "b_force", "goto": "done"},
+  {"do": "scene", "id": "b_finesse", "label": "b_finesse", "goto": "done"},
+  {"do": "scene", "id": "b_heart", "label": "b_heart"},
+  {"do": "go", "place": "barbershop", "text": "The money's in the bag. Put it on the table.", "label": "done"},
+  {"do": "scene", "id": "count"},
+  {"do": "set", "cash": 60, "rel": {"kee": 3, "moss": 2, "dice": 3}, "know": ["J"]},
+  {"do": "biz", "unlock": "goods"},
+  {"do": "scene", "id": "p_finesse", "if": {"pudge_solution": "finesse"}},
+  {"do": "scene", "id": "p_heart", "if": {"pudge_solution": "heart"}},
+  {"do": "scene", "id": "p_force", "if": {"pudge_solution": "force"}},
+  {"do": "set", "flags": {"pudge_paid": true}, "rel": {"pudge": 10, "kee": 2}, "if": {"pudge_solution": "finesse"}},
+  {"do": "go", "place": "rec", "text": "Old Ray-Ray is watching you from the Rec Center steps. Go say hello."},
+  {"do": "scene", "id": "rayray"},
+  {"do": "scene", "id": "counter"},
+  {"do": "choice", "key": "lisa_money", "prompt": {"say": "lisa", "text": "Where'd the money come from, Shawn?"}, "options": [
+   {"text": "Moss. I carried a bag.", "value": "truth", "hint": "Tell her the truth.", "rel": {"lisa": 3}, "goto": "l_truth"},
+   {"text": "Odd jobs.", "value": "lie", "hint": "It's nearly true.", "rel": {"lisa": -2}, "goto": "l_lie"},
+   {"text": "You want it or not?", "value": "snap", "hint": "You're tired.", "rel": {"lisa": -4}, "goto": "l_snap"}]},
+  {"do": "scene", "id": "l_truth", "label": "l_truth", "goto": "shoe"},
+  {"do": "scene", "id": "l_lie", "label": "l_lie", "goto": "shoe"},
+  {"do": "scene", "id": "l_snap", "label": "l_snap"},
+  {"do": "scene", "id": "shoe", "label": "shoe"},
+  {"do": "set", "sleep": true, "at": {"place": "edie"}, "gossip": "Somebody was going round Terrace playing King. Kee's new boy put him in the gutter outside Miss Odell's."}
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "id": "m04",
+ "chapter": 1,
+ "title": "The Wash",
+ "story_day": 5,
+ "requires": ["m03"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "physics": [
+   {"place": "laundromat", "tod": "day", "stage": ["tre", "you"], "caption": "Dee's Laundromat"},
+   {"say": "tre", "text": "Okay, listen, listen, listen. This is the big one, bro. This is how the whole thing works. You ready?"},
+   {"say": "you", "text": "No."},
+   {"say": "tre", "text": "So basically, you put the dirty money in the dryer, and the dryer makes it clean. That's why it's called laundry."},
+   {"say": "you", "text": "...Tre."},
+   {"say": "tre", "text": "And you gotta do whites separate. 'Cause of the DeLucas."},
+   {"stage": ["tre", "you", "aunt_dee"]},
+   {"say": "aunt_dee", "text": "Trevor. Get your hand off my dryer.", "name": "DEE"},
+   {"say": "tre", "text": "Yes ma'am."},
+   {"say": "aunt_dee", "text": "Three laundromats. Every quarter that goes in a machine gets a line in the book. Some of those lines, nobody put in a quarter. That's it. That's the whole trick. I been doing it for Moss fifteen years, and in fifteen years nobody has ever put money in the dryer.", "name": "DEE"},
+   {"say": "tre", "text": "One guy."},
+   {"say": "aunt_dee", "text": "One guy. Once. Two hundred dollars in fives. On HIGH.", "name": "DEE"}
+  ],
+  "bags": [
+   {"place": "laundromat", "tod": "day", "stage": ["tre", "you", "aunt_dee"]},
+   {"say": "", "text": "Dee drops three laundry bags on the folding table. They don't sound like laundry."},
+   {"say": "aunt_dee", "text": "Count those. I know what's in them. I want to know if you do.", "name": "DEE"}
+  ],
+  "plan": [
+   {"place": "laundromat", "tod": "day", "stage": ["tre", "you", "aunt_dee"]},
+   {"sfx": "cash_count"},
+   {"say": "aunt_dee", "text": "Good. Now it has to be in the other shops before the landlord makes his rounds. He's nosy, and he's early.", "name": "DEE"},
+   {"say": "tre", "text": "I got a plan."},
+   {"say": "aunt_dee", "text": "Lord.", "name": "DEE"},
+   {"say": "", "text": "He's got a notebook. It has a sticker of a shark on it. He opens it and clears his throat."},
+   {"say": "tre", "text": "\"Three bags. Three doors. Three minutes. Nobody talks.\""},
+   {"say": "you", "text": "That's it?"},
+   {"say": "tre", "text": "It's got a drawing."},
+   {"say": "", "text": "The drawing is three doors. One of the doors has a face."},
+   {"say": "aunt_dee", "text": "Take the carts. Each one holds three hundred pounds of wet towels, and the wheels don't squeak. I see to that myself.", "name": "DEE"},
+   {"stage": ["tre", "you"]},
+   {"say": "tre", "text": "So I'm in the cart."},
+   {"say": "you", "text": "Why are you in the cart?"},
+   {"say": "tre", "text": "Bro, who's gonna look in a cart?"}
+  ],
+  "landlord": [
+   {"place": "laundromat", "tod": "day", "stage": ["pell", "you"], "caption": "Sunshine Cleaners\nThe second door", "looks": {"pell": ["d8d0b0", "e8c4a0"]}},
+   {"say": "", "text": "Two bags down. Forty seconds left. A man in short sleeves steps in front of the cart. He has more keys than anybody needs."},
+   {"say": "", "who": "pell", "name": "MR. PELL", "text": "Hold on. I own this building. What's in there?"},
+   {"say": "", "text": "Under the towels, something says \"ow\" very quietly."}
+  ],
+  "w_force": [
+   {"place": "laundromat", "tod": "day", "stage": ["pell", "you"], "looks": {"pell": ["d8d0b0", "e8c4a0"]}},
+   {"say": "you", "text": "Towels."},
+   {"say": "", "text": "That's all he says. He looks at Mr. Pell, and he goes on looking at him. A dryer stops. It gets very quiet."},
+   {"say": "", "who": "pell", "name": "MR. PELL", "text": "...They look like good towels."},
+   {"say": "you", "text": "They are."},
+   {"say": "", "who": "pell", "name": "MR. PELL", "text": "I'll be over there."}
+  ],
+  "w_finesse": [
+   {"place": "laundromat", "tod": "day", "stage": ["pell", "you"], "looks": {"pell": ["d8d0b0", "e8c4a0"]}},
+   {"say": "you", "text": "Bedbugs. From the motel on Mercer. You want to see?"},
+   {"say": "", "text": "He lifts one corner of the towel. The cart scratches itself. Tre is very committed."},
+   {"say": "", "who": "pell", "name": "MR. PELL", "text": "NO. No, no. Not on my carpet. Go! GO!"},
+   {"say": "you", "text": "You don't have carpet."},
+   {"say": "", "who": "pell", "name": "MR. PELL", "text": "And I never will!"}
+  ],
+  "w_heart": [
+   {"place": "laundromat", "tod": "day", "stage": ["pell", "you"], "looks": {"pell": ["d8d0b0", "e8c4a0"]}},
+   {"say": "you", "text": "You all right, man? You look like you been up all night."},
+   {"say": "", "who": "pell", "name": "MR. PELL", "text": "...It's the washer in 2B. It walks. All night it walks across the floor. My wife used to know how to fix it."},
+   {"say": "you", "text": "Used to?"},
+   {"say": "", "who": "pell", "name": "MR. PELL", "text": "She's in Tampa. With a man named Doug."},
+   {"say": "", "text": "Shawn goes up to 2B and puts a folded matchbook under the short leg. It takes an hour, because Mr. Pell tells him about Doug. He never asks about the cart again. Not that day, not ever."},
+   {"say": "", "text": "Tre is asleep in the towels when he gets back."}
+  ],
+  "time": [
+   {"place": "laundromat", "tod": "dusk", "stage": ["tre", "you", "aunt_dee"], "caption": "Dee's Laundromat"},
+   {"say": "", "text": "Three bags. Three doors. Dee looks at her watch."}
+  ],
+  "t_fast": [
+   {"place": "laundromat", "tod": "dusk", "stage": ["tre", "you", "aunt_dee"]},
+   {"say": "aunt_dee", "text": "Two minutes fifty-one.", "name": "DEE"},
+   {"say": "tre", "text": "HA!"}
+  ],
+  "t_slow": [
+   {"place": "laundromat", "tod": "dusk", "stage": ["tre", "you", "aunt_dee"]},
+   {"say": "aunt_dee", "text": "One hour, two minutes, fifty-one seconds.", "name": "DEE"},
+   {"say": "tre", "text": "Take out the hour! You gotta take out the hour!"}
+  ],
+  "notebook": [
+   {"place": "laundromat", "tod": "dusk", "stage": ["tre", "you", "aunt_dee"]},
+   {"say": "aunt_dee", "text": "That is the dumbest plan I ever saw work.", "name": "DEE"},
+   {"say": "tre", "text": "They work like sixty percent of the time."},
+   {"say": "aunt_dee", "text": "Sixty.", "name": "DEE"},
+   {"say": "tre", "text": "That's a PASSING GRADE."},
+   {"stage": ["tre", "you"]},
+   {"say": "", "text": "Dee goes to do the book. Shawn turns a page in the notebook."},
+   {"say": "you", "text": "Why does this one just say \"hearse\"?"},
+   {"say": "tre", "text": "That one's not ready."},
+   {"say": "", "text": "For once he stops moving."},
+   {"say": "tre", "text": "One day somebody's gonna use one of these, bro. For real. Word for word. And it's gonna work, and everybody's gonna go, whose plan was that?"},
+   {"say": "you", "text": "I'll use it."},
+   {"say": "tre", "text": "...You serious?"},
+   {"say": "you", "text": "Pick a good one."},
+   {"say": "tre", "text": "They're ALL good ones!"}
+  ]
+ },
+ "steps": [
+  {"do": "go", "place": "laundromat", "text": "Tre says he's got work. Meet him at Dee's Laundromat."},
+  {"do": "scene", "id": "physics"},
+  {"do": "scene", "id": "bags"},
+  {"do": "mini", "game": "count_money", "text": "Count Dee's three bags.", "cfg": {"bills": 14}, "win": {"rel": {"aunt_dee": 3}}},
+  {"do": "scene", "id": "plan"},
+  {"do": "go", "place": "cleaners", "text": "Three bags, three doors, three minutes. Push the cart to the second laundromat, at Sunshine Cleaners."},
+  {"do": "scene", "id": "landlord"},
+  {"do": "choice", "key": "landlord", "prompt": {"say": "", "who": "pell", "name": "MR. PELL", "text": "What's in there?"}, "options": [
+   {"text": "Towels.", "style": "force", "hint": "Say it like the end of the conversation.", "goto": "w_force"},
+   {"text": "Bedbugs. You want to see?", "style": "finesse", "hint": "Tre can act. Sort of.", "goto": "w_finesse"},
+   {"text": "You all right, man?", "style": "heart", "hint": "He looks terrible. It'll take time you don't have.", "hours": 1, "flags": {"pell_friend": true}, "goto": "w_heart"}]},
+  {"do": "scene", "id": "w_force", "label": "w_force", "goto": "back"},
+  {"do": "scene", "id": "w_finesse", "label": "w_finesse", "goto": "back"},
+  {"do": "scene", "id": "w_heart", "label": "w_heart"},
+  {"do": "go", "place": "laundromat", "text": "Take the empty cart back to Dee.", "label": "back"},
+  {"do": "scene", "id": "time"},
+  {"do": "scene", "id": "t_slow", "if": {"landlord": "heart"}},
+  {"do": "scene", "id": "t_fast", "if": {"pell_friend": false}},
+  {"do": "scene", "id": "notebook"},
+  {"do": "set", "cash": 80, "flags": {"tre_plan": true}, "rel": {"tre": 5, "aunt_dee": 3}},
+  {"do": "biz", "unlock": "fronts"},
+  {"do": "set", "sleep": true, "at": {"place": "edie"}, "gossip": "Saw a laundry cart go down Terrace by itself today. It was laughing."}
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "_rules": "Santo Perro car radio (scripts/world/radio.gd uses this file in a perro game). A line is text or {text, if}. press: read the morning headlines now and then. remembers: sometimes repeats what the city says about you. reputation: sometimes reads your reputation sentence. reveal {if, name}: the station's name changes once the condition passes. The static has no name until The Glades (done.m21), so it spoils nothing.",
+ "stations": [
+  {
+   "id": "wave",
+   "name": "98.3 The Wave",
+   "lines": [
+    "You're listening to The Wave, ninety-eight point three, where it is always 1985 and nobody has to pay rent.",
+    "That was synthesizers doing something to a feeling. Up next, more synthesizers doing something to the same feeling.",
+    "Quick shout-out to the guy in the Buick on the Strip. Yes, the Boat. Yes, she's a lady. Please stop honking at her.",
+    "Request line's open for the dedication hour. Last night a man asked for a love song for a florist. He wouldn't say which florist.",
+    "It's ninety-one degrees on the Strip. That's the temperature of the neon, not of the air.",
+    "Coming up: three songs about the night and one about a car that talks.",
+    "The Wave. We play the music your uncle says is just noise. Then your uncle asks us to play it again.",
+    {
+     "text": "A caller says some guy on the Terrace fixed a hoop and now all the kids shoot straight. We played a song for him. It's very long.",
+     "if": {
+      "side_court": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "calle",
+   "name": "103.5 La Calle",
+   "lines": [
+    "Esto es La Calle, ciento tres punto cinco. Nada de corbatas. Nada de excusas.",
+    "That was a trap beat with a salsa horn on top. Somebody's abuela is mad about it and also dancing.",
+    "Scotch bonnets are four dollars a bag at the Faro Market. Don't ask Tito for five. Five is a different schedule.",
+    "Dedicatoria para la señora de La Carpa: gracias por no preguntar de dónde vino el coche.",
+    "Tonight at the Faro: a roast pig, a trumpet and a man who says he can fix your marriage. Pick one.",
+    "El Triángulo wants you to know the market is safe, clean and has excellent mangoes.",
+    "Es el Feast. Todo el mundo reza, todo el mundo come, todo el mundo miente. Bienvenidos.",
+    "Mami says sit down. Mami says eat. Mami says the radio is too loud. Mami is wrong. Turn it up."
+   ]
+  },
+  {
+   "id": "reef",
+   "name": "105.7 The Reef",
+   "press": true,
+   "lines": [
+    "D-Bo Price, number eighty-eight, was spotted at a charity thing in a sweater. We have the sweater. It's okay.",
+    "Folks, D-Bo's got eleven catches, a hundred and forty yards, and zero humility. That's Stingrays football.",
+    "Let me tell you about D-Bo. Let me tell you. Everybody else is running routes. D-Bo is running a *philosophy*.",
+    "A caller says D-Bo should be mayor. Another caller says D-Bo should be governor. I say D-Bo should rest his legs.",
+    "D-Bo's contract is sixty million dollars. His rent is zero, because he's a sweetheart and his cousin lives with his cousin.",
+    "Sources say D-Bo's going to hold a block party at the Rec Center. I'm told there are coats. D-Bo, if you're listening, I'm also a size large.",
+    "It's a hot one in the stadium, and D-Bo just took a hit that would end a mule. He's up. He's smiling. He's *always* smiling.",
+    "D-Bo. D-Bo. D-Bo. I can't stop saying it, folks. It's a medical condition. The Reef, ninety-nine percent D-Bo.",
+    {
+     "text": "Rumor is D-Bo's been seen with a man named Shawn Price, who nobody's heard of, which is exactly who D-Bo should be with.",
+     "if": {
+      "done.m08": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "reverend",
+   "name": "The Reverend",
+   "press": true,
+   "remembers": true,
+   "reputation": true,
+   "lines": [
+    "Brothers and sisters, I am reading you the news, and I want you to know that every item in it is a sin.",
+    "A man robbed a bakery on Fourth. He took the register. He took the bread. He took, my friends, the *last good croissant*. Hell, I'm told, is a place without croissants.",
+    "The city council has voted to repave Terrace Avenue. I am against it. I am against everything that makes a road easier to flee on.",
+    "I see you, driver. I see you looking at my radio. I see you looking at your *soul*. Turn left at the next light. That's not a request.",
+    "The Feast of Santo Perro begins soon. Ten days. Ten. If I see one man spit in the Bond Fountain, I will find him and I will pray at him.",
+    "To the gentleman who left a dead pigeon on the pulpit: it was a gift and you know it. I'm keeping it.",
+    "Thou shalt not covet thy neighbor's Buick. Thou shalt not covet it *twice*.",
+    "Next on the Reverend: I read the weather. The weather is also a sin."
+   ]
+  },
+  {
+   "id": "static",
+   "name": "-.- -.-- ---",
+   "reveal": {
+    "if": {
+     "done.m21": true
+    },
+    "name": "THE BOOKKEEPER"
+   },
+   "lines": [
+    "...kshhhhh...",
+    "...krrrr... ...four... ...five... ...five...",
+    "...a small, patient hiss, like a pen on a page...",
+    "...kshh... forty-five... forty-five... kshh...",
+    "[...a long line of numbers read very softly by somebody who is not in a hurry...]",
+    "...krrr... a ledger forgets nothing...",
+    "...kshhh... [somewhere under the static, a pen scratching]...",
+    {
+     "text": "...kshh... somebody's still listening... ...kshh...",
+     "if": {
+      "done.m21": true
+     }
+    }
+   ]
+  }
+ ]
+}

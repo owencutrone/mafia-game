@@ -1,0 +1,314 @@
+{
+ "id": "s04",
+ "title": "Dice's Ride",
+ "chapter": 2,
+ "giver": "dice",
+ "after": [
+  "m07"
+ ],
+ "ask": "Dice. You said something about the Boat and a race.",
+ "offer": "The Boat's entered in a race. Tonight. Don't tell Moss.",
+ "scenes": {
+  "pitch": [
+   {
+    "place": "barber",
+    "tod": "day",
+    "stage": [
+     "dice",
+     "you"
+    ],
+    "caption": "Moss's Barbershop"
+   },
+   {
+    "say": "dice",
+    "text": "Okay. Listen. Tonight, the Strip, midnight, one lap, no rules. First prize is eight hundred dollars. Second prize is you get your car back."
+   },
+   {
+    "say": "you",
+    "text": "You want to race the Boat."
+   },
+   {
+    "say": "dice",
+    "text": "I want *you* to race the Boat. I'm the navigator. I do the feelings. You do the pedals. She trusts you. She told me."
+   },
+   {
+    "say": "you",
+    "text": "She told you."
+   },
+   {
+    "say": "dice",
+    "text": "Not in words. She idled differently. Don't make me explain it to a man."
+   }
+  ],
+  "grid": [
+   {
+    "place": "street",
+    "tod": "night",
+    "stage": [
+     "dice",
+     "you"
+    ],
+    "caption": "The Strip, midnight"
+   },
+   {
+    "say": "",
+    "text": "Neon on wet asphalt. A Camaro with a skull on it. A hearse, somebody's idea of a joke. And the Boat, a '87 LeSabre in a color the DMV calls Tan, idling like she's thinking about it."
+   },
+   {
+    "say": "dice",
+    "text": "Say something to her. Anything."
+   }
+  ],
+  "r_force": [
+   {
+    "place": "street",
+    "tod": "night",
+    "stage": [
+     "dice",
+     "you"
+    ]
+   },
+   {
+    "say": "you",
+    "text": "Don't embarrass me."
+   },
+   {
+    "say": "dice",
+    "text": "...That's it?"
+   },
+   {
+    "say": "you",
+    "text": "She knows what it means."
+   },
+   {
+    "say": "",
+    "text": "The Boat's engine catches a note lower than before."
+   }
+  ],
+  "r_finesse": [
+   {
+    "place": "street",
+    "tod": "night",
+    "stage": [
+     "dice",
+     "you"
+    ]
+   },
+   {
+    "say": "",
+    "text": "Shawn pops the glove box, finds a folded racing form from 1996, and tucks it under the sun visor."
+   },
+   {
+    "say": "dice",
+    "text": "What's that?"
+   },
+   {
+    "say": "you",
+    "text": "A sponsor."
+   },
+   {
+    "say": "dice",
+    "text": "...She likes sponsors."
+   }
+  ],
+  "r_heart": [
+   {
+    "place": "street",
+    "tod": "night",
+    "stage": [
+     "dice",
+     "you"
+    ]
+   },
+   {
+    "say": "you",
+    "text": "I'm sorry about the bridge. In '99. He didn't mean it."
+   },
+   {
+    "say": "dice",
+    "text": "Shawn. That's *my* apology."
+   },
+   {
+    "say": "you",
+    "text": "It's hers now."
+   },
+   {
+    "say": "",
+    "text": "Dice has to look at the dashboard for a while."
+   }
+  ],
+  "win": [
+   {
+    "place": "street",
+    "tod": "night",
+    "stage": [
+     "dice",
+     "you"
+    ],
+    "caption": "The Strip, after"
+   },
+   {
+    "say": "dice",
+    "text": "NINE MONTHS I have been telling people she's got it. NINE. And she *has it*."
+   },
+   {
+    "say": "",
+    "text": "The skull Camaro is wrapped around a light pole across the street, and its driver is explaining to a cop that it wasn't a race."
+   },
+   {
+    "say": "dice",
+    "text": "Here. Eight hundred. Four for you, four for the Boat."
+   },
+   {
+    "say": "you",
+    "text": "Four for the Boat."
+   },
+   {
+    "say": "dice",
+    "text": "She'll spend it wisely. And, hey. There's a car at my cousin's lot, a little better than this one. Take it. Don't tell the Boat."
+   }
+  ],
+  "lose": [
+   {
+    "place": "street",
+    "tod": "night",
+    "stage": [
+     "dice",
+     "you"
+    ]
+   },
+   {
+    "say": "dice",
+    "text": "Second. Second is the car back. ...We're alive, Shawn. She is alive."
+   },
+   {
+    "say": "",
+    "text": "He pats the dashboard like a horse that has done its best."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "do": "go",
+   "place": "barbershop",
+   "text": "Dice wants to talk about the Boat.",
+   "room": "barber",
+   "person": "dice"
+  },
+  {
+   "do": "scene",
+   "id": "pitch"
+  },
+  {
+   "do": "go",
+   "place": "club",
+   "text": "Meet Dice outside Club Marquee at midnight."
+  },
+  {
+   "do": "scene",
+   "id": "grid"
+  },
+  {
+   "do": "choice",
+   "key": "dice_boat",
+   "prompt": {
+    "say": "dice",
+    "text": "Say something to her. Anything."
+   },
+   "options": [
+    {
+     "text": "Don't embarrass me.",
+     "style": "force",
+     "hint": "Short.",
+     "goto": "r_force"
+    },
+    {
+     "text": "(Tuck a sponsor under the visor.)",
+     "style": "finesse",
+     "hint": "A 1996 racing form.",
+     "goto": "r_finesse"
+    },
+    {
+     "text": "Apologize for the bridge.",
+     "style": "heart",
+     "hint": "It's her apology now.",
+     "goto": "r_heart"
+    }
+   ]
+  },
+  {
+   "do": "scene",
+   "id": "r_force",
+   "label": "r_force",
+   "goto": "race"
+  },
+  {
+   "do": "scene",
+   "id": "r_finesse",
+   "label": "r_finesse",
+   "goto": "race"
+  },
+  {
+   "do": "scene",
+   "id": "r_heart",
+   "label": "r_heart"
+  },
+  {
+   "do": "mini",
+   "game": "side_race",
+   "text": "One lap down the Strip.",
+   "cfg": {},
+   "on_fail": "continue",
+   "label": "race",
+   "win": {
+    "goto": "won"
+   },
+   "lose": {
+    "goto": "lost"
+   }
+  },
+  {
+   "do": "scene",
+   "id": "lose",
+   "label": "lost",
+   "goto": "done"
+  },
+  {
+   "do": "scene",
+   "id": "win",
+   "label": "won",
+   "goto": "paid"
+  },
+  {
+   "do": "set",
+   "label": "done",
+   "goto": "end",
+   "flags": {
+    "side_dice": true
+   },
+   "rel": {
+    "dice": 4
+   },
+   "cash": 50,
+   "remember": "Second in the Boat. Alive."
+  },
+  {
+   "do": "set",
+   "label": "paid",
+   "flags": {
+    "side_dice": true,
+    "dice_loyal": true,
+    "boat_won": true
+   },
+   "rel": {
+    "dice": 9,
+    "moss": 1
+   },
+   "cash": 400,
+   "vehicle": "hatch",
+   "remember": "Won the Strip race in the Boat. Dice gave you a car.",
+   "gossip": "The Boat won on the Strip. Dice has been unbearable."
+  }
+ ],
+ "side": true
+}

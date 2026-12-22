@@ -1,0 +1,146 @@
+{
+ "id": "m01",
+ "chapter": 1,
+ "title": "Two Weeks",
+ "story_day": 1,
+ "requires": [],
+ "on_fail": "retry_step",
+ "scenes": {
+  "gate": [
+   {"bg": "black"},
+   {"sfx": "door_close"},
+   {"say": "", "who": "", "name": "COUNTY", "text": "Price. You're out."},
+   {"place": "county_gate", "tod": "day", "stage": ["you"], "caption": "Santo Perro County\nTuesday, August 3, 2004"},
+   {"say": "", "text": "Forty dollars. One duffel bag. A windbreaker with a broken zipper."},
+   {"say": "", "text": "Over the road there's a billboard three stories high. Stingrays, number 88. Teal and orange and the best smile in the city. D-BO."},
+   {"say": "you", "text": "...Yeah. You look good, man."},
+   {"say": "", "text": "Two weeks. Go home."}
+  ],
+  "nod": [
+   {"place": "terrace_street", "tod": "day", "stage": ["you"], "caption": "The Terrace\n9th and Terrace"},
+   {"say": "", "text": "Moss's Barbershop. Moss looks up through the glass, clippers still running. He gives the smallest nod."},
+   {"say": "", "text": "The corner store has a new sign. NO LOITERING. NO EXCEPTIONS. NO EXCUSES. Two kids on bikes stare at the duffel bag."},
+   {"say": "", "who": "kid", "name": "KID ON A BIKE", "text": "You somebody?"},
+   {"say": "you", "text": "Not yet."}
+  ],
+  "plate": [
+   {"place": "edie_kitchen", "tod": "day", "stage": ["edie"], "caption": "14th Street\nThird floor"},
+   {"say": "", "text": "The door's open. It was always open. She doesn't turn around from the stove."},
+   {"stage": ["edie", "you"]},
+   {"say": "edie", "text": "You eat yet?", "name": "MAMA EDIE"},
+   {"say": "", "text": "Fourteen months, and she asks if he ate."},
+   {"say": "you", "text": "No, ma'am."},
+   {"say": "", "text": "Fried fish. Rice. Beans. She puts the plate down in front of him and watches him eat. She doesn't ask about county."},
+   {"say": "edie", "text": "Lisa's at work. You gonna sleep on her couch, you gonna help her. Hear me?", "name": "MAMA EDIE"},
+   {"say": "you", "text": "Yes, ma'am."}
+  ],
+  "wall": [
+   {"place": "edie_kitchen", "tod": "day", "stage": ["you", "edie"]},
+   {"say": "", "text": "He takes his plate to the sink and looks at the wall. A signed Stingrays photo. \"To Mama Edie, love, Darius.\""},
+   {"say": "", "text": "Next to it, Shawn at fourteen, holding a trophy. Next to that, a rosary."},
+   {"say": "you", "text": "He come by?"},
+   {"say": "edie", "text": "Every Sunday he's in town. Sits right there. Eats like somebody's timing him.", "name": "MAMA EDIE"},
+   {"say": "", "text": "In the corner there's a folding table and four odd chairs. The cards are already out."}
+  ],
+  "tre": [
+   {"place": "edie_kitchen", "tod": "dusk", "stage": ["edie", "you"]},
+   {"sfx": "door_open"},
+   {"stage": ["edie", "you", "tre"]},
+   {"say": "tre", "text": "YO! MY BRO! SHAWN, YOU SON OF A..."},
+   {"say": "edie", "text": "Language in my house.", "name": "MAMA EDIE"},
+   {"say": "tre", "text": "Yes ma'am."},
+   {"say": "tre", "text": "Look at you! You look terrible! Listen, listen, listen. I got a plan."},
+   {"say": "you", "text": "Last plan you had, you left your pager on the counter of the store."},
+   {"say": "tre", "text": "And it was a good pager! That's how they knew it was mine! Bro, the plan was fine. The plan was solid. It was one pager."},
+   {"say": "edie", "text": "Trevor. Sit down and lose some money.", "name": "MAMA EDIE"},
+   {"say": "tre", "text": "Yes ma'am. I got you Friday, though, 'cause right now I'm a little..."}
+  ],
+  "caught": [
+   {"place": "edie_kitchen", "tod": "night", "stage": ["edie", "you", "tre"]},
+   {"sfx": "card_deal"},
+   {"say": "", "text": "Last hand. Sixty-one cents in the pot. Mama Edie lays down three queens."},
+   {"say": "", "text": "A fourth queen is sticking out of her sleeve. Not a little. She's wearing it like a corsage."},
+   {"say": "", "text": "Tre looks at the sleeve. Tre looks at Shawn. Tre has never been this quiet."}
+  ],
+  "c_force": [
+   {"place": "edie_kitchen", "tod": "night", "stage": ["edie", "you", "tre"]},
+   {"say": "you", "text": "Mama. There's a queen in your sleeve."},
+   {"say": "edie", "text": "She's visiting.", "name": "MAMA EDIE"},
+   {"say": "tre", "text": "She been visiting all NIGHT!"},
+   {"say": "edie", "text": "I feed both of you. Whose house is it?", "name": "MAMA EDIE"},
+   {"say": "you", "text": "Yours, ma'am."},
+   {"say": "edie", "text": "Then it's a house rule.", "name": "MAMA EDIE"},
+   {"say": "", "text": "She takes the pot. But she looks at him a little longer than before, like she's checking what county left."}
+  ],
+  "c_finesse": [
+   {"place": "edie_kitchen", "tod": "night", "stage": ["edie", "you", "tre"]},
+   {"say": "you", "text": "My deal."},
+   {"say": "", "text": "He gathers the cards slow, reaches past her for the rice, and the queen goes home to the deck. Nobody sees it."},
+   {"say": "", "text": "Mama Edie checks her sleeve. She checks it again. Then she looks at his hands."},
+   {"say": "edie", "text": "Where'd you learn that?", "name": "MAMA EDIE"},
+   {"say": "you", "text": "Right here."},
+   {"say": "edie", "text": "Hm. Then I raised you right.", "name": "MAMA EDIE"}
+  ],
+  "c_heart": [
+   {"place": "edie_kitchen", "tod": "night", "stage": ["edie", "you", "tre"]},
+   {"say": "", "text": "Shawn's holding a full house. He looks at it. He puts it face down."},
+   {"say": "you", "text": "You got me, Mama."},
+   {"say": "tre", "text": "Bro, you had..."},
+   {"say": "you", "text": "I had nothing."},
+   {"say": "edie", "text": "Baby, you never could play cards.", "name": "MAMA EDIE"},
+   {"say": "", "text": "She counts her sixty-one cents twice. She's smiling all the way to the stove."}
+  ],
+  "envelope": [
+   {"place": "edie_kitchen", "tod": "night", "stage": ["edie", "you"]},
+   {"say": "", "text": "At the door she puts an envelope in his hand and closes his fingers over it."},
+   {"say": "edie", "text": "Lisa's rent. It's short.", "name": "MAMA EDIE"},
+   {"say": "you", "text": "How short?"},
+   {"say": "edie", "text": "You're the short part.", "name": "MAMA EDIE"},
+   {"say": "you", "text": "...Yes, ma'am."}
+  ],
+  "lisa": [
+   {"place": "lisa_couch", "tod": "night", "stage": ["you"], "caption": "Grier Avenue\nLisa's apartment"},
+   {"sfx": "door_open"},
+   {"stage": ["you", "marcus_jr", "lisa"]},
+   {"say": "", "text": "Lisa comes in at eleven in nurse's scrubs, with a grocery store apron over her arm. She has been at work since six."},
+   {"say": "lisa", "text": "Shawn."},
+   {"say": "you", "text": "Lisa. This is from Mama Edie. It's short."},
+   {"say": "lisa", "text": "I know it's short. I know what the short part is, too. It's sitting on my couch."},
+   {"say": "marcus_jr", "text": "Mama said you were at camp.", "name": "MARCUS JR."},
+   {"say": "you", "text": "...Yeah, little man. Camp."},
+   {"say": "marcus_jr", "text": "Was there a lake?", "name": "MARCUS JR."},
+   {"say": "you", "text": "No lake."},
+   {"say": "marcus_jr", "text": "That's a bad camp.", "name": "MARCUS JR."},
+   {"say": "you", "text": "Yeah. It was."},
+   {"say": "lisa", "text": "Marcus. Bed."},
+   {"stage": ["you", "lisa"]},
+   {"say": "lisa", "text": "You've got two weeks. I'm serious this time. Don't make me regret this."},
+   {"say": "you", "text": "I just need money, man. I just need..."},
+   {"say": "lisa", "text": "I mean it, Shawn."},
+   {"say": "", "text": "The couch is four inches too short. It's the best bed he's had in fourteen months."}
+  ]
+ },
+ "steps": [
+  {"do": "scene", "id": "gate"},
+  {"do": "set", "at": {"place": "sub_eastside"}, "know": ["J"]},
+  {"do": "go", "place": "barbershop", "text": "Two weeks. Go home. Mama Edie's is down Terrace, past the barbershop.", "title": "Two weeks"},
+  {"do": "scene", "id": "nod"},
+  {"do": "go", "place": "edie", "text": "Two weeks. Go home. Mama Edie's building is just past the barbershop.", "title": "Two weeks", "room": "edie_kitchen"},
+  {"do": "scene", "id": "plate"},
+  {"do": "go", "place": "edie", "text": "Look around. Then see if Mama Edie needs anything.", "title": "Home", "room": "edie_kitchen", "person": "edie"},
+  {"do": "scene", "id": "wall"},
+  {"do": "scene", "id": "tre"},
+  {"do": "mini", "game": "poker_edie", "text": "Play cards with Mama Edie and Tre. Penny stakes.", "cfg": {"pot": 61}, "on_fail": "continue"},
+  {"do": "scene", "id": "caught"},
+  {"do": "choice", "key": "edie_cards", "prompt": {"say": "", "text": "Mama Edie is cheating. She's bad at it."}, "options": [
+   {"text": "There's a queen in your sleeve.", "style": "force", "hint": "Say it out loud, in front of Tre.", "goto": "c_force"},
+   {"text": "My deal.", "style": "finesse", "hint": "Slip the queen back in the deck and say nothing.", "goto": "c_finesse"},
+   {"text": "You got me, Mama.", "style": "heart", "hint": "Fold the better hand.", "rel": {"edie": 5}, "goto": "c_heart"}]},
+  {"do": "scene", "id": "c_force", "label": "c_force", "goto": "after"},
+  {"do": "scene", "id": "c_finesse", "label": "c_finesse", "goto": "after"},
+  {"do": "scene", "id": "c_heart", "label": "c_heart"},
+  {"do": "scene", "id": "envelope", "label": "after"},
+  {"do": "scene", "id": "lisa"},
+  {"do": "set", "sleep": true, "at": {"place": "edie"}, "rel": {"edie": 5, "lisa": 2, "tre": 5}, "gossip": "Edie's grandson is home. She fried fish. The whole stairwell knew before he did."}
+ ]
+}

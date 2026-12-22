@@ -91,7 +91,7 @@ static func job_target(c: City) -> Dictionary:
 	var marker := Vector2(pl.rect.get_center())
 	var dest: Vector2i = pl.door
 	var nm: String = pl.name
-	if person != "" and City.STREET_PEOPLE.has(person) and Game.people.has(person) and Game.people[person].alive:
+	if person != "" and City.STREET_PEOPLE.has(person) and Game.people.has(person) and Game.people[person].alive and not Missions.away(person):
 		var st: Vector2i = City.STREET_PEOPLE[person]
 		marker = Vector2(st) + Vector2(0.5, 0.5)
 		dest = st + Vector2i.UP if c.is_road(st + Vector2i.UP) else st + Vector2i.DOWN

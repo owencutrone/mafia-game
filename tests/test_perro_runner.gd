@@ -50,6 +50,7 @@ func _run() -> void:
 	_rules()
 	_story_memory()
 	_failing()
+	_away()
 	_switching()
 	await _on_screen()
 	await _every_room()
@@ -157,6 +158,29 @@ func _failing() -> void:
 	check(Missions.can_skip(), "skip offered after three")
 	Missions.skip_action()
 	check(int(Missions.st().step) == 1 and int(Missions.st().fails) == 0 and Missions.flag("m02_skipped"), "skipped and moved on")
+
+
+## "away_<id>" empties their usual spot, a step that names them still finds them, and clearing it brings them back.
+func _away() -> void:
+	_fresh([{"id": "m01", "chapter": 1, "title": "Gone", "steps": [
+		{"do": "go", "place": "home", "text": "Go home."},
+		{"do": "set", "flags": {"away_moss": true}},
+		{"do": "go", "place": "home", "text": "Stay home."},
+		{"do": "go", "place": "barbershop", "room": "barber", "person": "moss", "text": "See Moss."}]}])
+	var here := func() -> bool:
+		var room: Dictionary = Interiors.ROOMS.barber.duplicate()
+		room.people = {"moss": Interiors.ROOMS.barber.people.get("moss", room.spawn)}
+		Missions.place_people(room, "barber")
+		return room.people.has("moss")
+	check(here.call() and not Missions.away("moss"), "Moss is in his shop")
+	Missions.advance()
+	_reload()
+	check(Missions.away("moss") and not here.call(), "away: the shop is empty, also after a load")
+	Missions.advance()
+	check(here.call(), "a step that asks for him still finds him")
+	Missions.st().step = 0
+	Missions.apply({"flags": {"away_moss": false}})
+	check(here.call(), "back again")
 
 
 func _switching() -> void:

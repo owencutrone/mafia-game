@@ -1,0 +1,252 @@
+{
+ "id": "s02",
+ "title": "The Card Game",
+ "chapter": 1,
+ "giver": "edie",
+ "after": [
+  "m01"
+ ],
+ "closes": {
+  "edie_dead": true
+ },
+ "ask": "Mama Edie, I heard there's a game.",
+ "offer": "Tuesday. My kitchen. Bring nothing. Eat first.",
+ "scenes": {
+  "setup": [
+   {
+    "place": "edie_kitchen",
+    "tod": "night",
+    "stage": [
+     "edie",
+     "tre",
+     "you"
+    ],
+    "caption": "Mama Edie's Kitchen"
+   },
+   {
+    "say": "edie",
+    "text": "Sit. Not that chair. That one's got a bad leg. That one's got a bad history. Sit there."
+   },
+   {
+    "say": "tre",
+    "text": "Mama Edie, I got a system."
+   },
+   {
+    "say": "edie",
+    "text": "You got a sandwich in your backpack and a system in your head. One of them is going to feed somebody."
+   },
+   {
+    "say": "",
+    "text": "There are four chairs and none of them match. A folding table. A deck with a rubber band that's been replaced with a different rubber band."
+   },
+   {
+    "say": "edie",
+    "text": "I've been practicing."
+   },
+   {
+    "say": "",
+    "text": "She hasn't. Nobody has ever watched her practice."
+   }
+  ],
+  "after": [
+   {
+    "place": "edie_kitchen",
+    "tod": "night",
+    "stage": [
+     "edie",
+     "you"
+    ]
+   },
+   {
+    "say": "",
+    "text": "Tre has gone home with eleven cents less than he came with. The plates are stacked. The kitchen smells like the kitchen."
+   },
+   {
+    "say": "edie",
+    "text": "You saw it. The queen."
+   },
+   {
+    "say": "you",
+    "text": "I saw it."
+   }
+  ],
+  "a_call": [
+   {
+    "place": "edie_kitchen",
+    "tod": "night",
+    "stage": [
+     "edie",
+     "you"
+    ]
+   },
+   {
+    "say": "you",
+    "text": "It came out of your sleeve, Mama Edie."
+   },
+   {
+    "say": "edie",
+    "text": "It came out of my sleeve because my sleeve is full of aces and it's my sleeve."
+   },
+   {
+    "say": "",
+    "text": "She laughs. It's a big laugh for a small woman, and it goes on a while."
+   }
+  ],
+  "a_quiet": [
+   {
+    "place": "edie_kitchen",
+    "tod": "night",
+    "stage": [
+     "edie",
+     "you"
+    ]
+   },
+   {
+    "say": "you",
+    "text": "I didn't see a thing."
+   },
+   {
+    "say": "edie",
+    "text": "Liar."
+   },
+   {
+    "say": "you",
+    "text": "I'm a very good liar."
+   },
+   {
+    "say": "edie",
+    "text": "Your grandfather said that. Your grandfather was a bad liar."
+   }
+  ],
+  "a_hand": [
+   {
+    "place": "edie_kitchen",
+    "tod": "night",
+    "stage": [
+     "edie",
+     "you"
+    ]
+   },
+   {
+    "say": "",
+    "text": "Shawn doesn't say anything. He puts his hand on top of hers on the table."
+   },
+   {
+    "say": "edie",
+    "text": "...Don't make it a thing."
+   },
+   {
+    "say": "you",
+    "text": "It's not a thing."
+   },
+   {
+    "say": "edie",
+    "text": "Good. Eat the rest of the cake."
+   }
+  ],
+  "end": [
+   {
+    "place": "edie_kitchen",
+    "tod": "night",
+    "stage": [
+     "edie"
+    ]
+   },
+   {
+    "say": "edie",
+    "text": "You come back. I'll get better. Mm-hm. You'll see. I'll be so good it'll embarrass you."
+   },
+   {
+    "say": "",
+    "text": "She turns off the kitchen light herself and leaves the one over the stove."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "do": "go",
+   "place": "edie",
+   "text": "Mama Edie has a game going.",
+   "room": "edie_kitchen",
+   "person": "edie"
+  },
+  {
+   "do": "scene",
+   "id": "setup"
+  },
+  {
+   "do": "mini",
+   "game": "poker_edie",
+   "text": "Three hands. Pennies.",
+   "cfg": {},
+   "on_fail": "continue"
+  },
+  {
+   "do": "scene",
+   "id": "after"
+  },
+  {
+   "do": "choice",
+   "key": "edie_last",
+   "prompt": {
+    "say": "edie",
+    "text": "You saw it. The queen."
+   },
+   "options": [
+    {
+     "text": "It came out of your sleeve.",
+     "style": "force",
+     "hint": "Say it to her face.",
+     "goto": "c_call"
+    },
+    {
+     "text": "I didn't see anything.",
+     "style": "finesse",
+     "hint": "A very good liar.",
+     "goto": "c_quiet"
+    },
+    {
+     "text": "(Say nothing. Hold her hand.)",
+     "style": "heart",
+     "hint": "She's seventy-one.",
+     "goto": "c_hand"
+    }
+   ]
+  },
+  {
+   "do": "scene",
+   "id": "a_call",
+   "label": "c_call",
+   "goto": "done"
+  },
+  {
+   "do": "scene",
+   "id": "a_quiet",
+   "label": "c_quiet",
+   "goto": "done"
+  },
+  {
+   "do": "scene",
+   "id": "a_hand",
+   "label": "c_hand"
+  },
+  {
+   "do": "scene",
+   "id": "end",
+   "label": "done"
+  },
+  {
+   "do": "set",
+   "flags": {
+    "side_card_game": true,
+    "edie_last_memory": true
+   },
+   "rel": {
+    "edie": 6,
+    "tre": 2
+   },
+   "remember": "The last good night at Mama Edie's table."
+  }
+ ],
+ "side": true
+}

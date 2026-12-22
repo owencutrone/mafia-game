@@ -24,6 +24,8 @@ const MAPS := {
 	"yard": [[250, 140, 140, 40], [500, 300, 60, 60], [700, 120, 40, 120], [700, 420, 120, 40]],
 	"garage": [[300, 100, 80, 120], [300, 420, 80, 120], [620, 260, 90, 120]], # car bonnets
 	"terrace_street": [[380, 110, 70, 60], [520, 420, 90, 60], [740, 260, 60, 100]],
+	"bank_lobby": [[300, 90, 40, 170], [300, 380, 40, 170], [560, 250, 140, 50], [760, 90, 60, 120], [760, 430, 60, 120]],
+	"nightclub": [[260, 150, 60, 60], [260, 430, 60, 60], [500, 270, 130, 70], [740, 140, 60, 60], [740, 440, 60, 60]],
 	"barber": [[330, 150, 40, 120], [330, 380, 40, 120], [640, 270, 110, 80]], # chairs and counters
 }
 const FISTS := [{"mult": 1.0, "cd": 0.28, "knock": 8.0}, {"mult": 1.0, "cd": 0.28, "knock": 8.0}, {"mult": 2.0, "cd": 0.5, "knock": 40.0}] ## jab, jab, hook
@@ -630,6 +632,20 @@ func _floor() -> void:
 					draw_rect(Rect2(ix * 40, iy * 40, 40, 40), Color("e8e4d8") if (ix + iy) % 2 == 0 else Color("2a2a30"))
 			draw_rect(Rect2(0, 0, W, 26), Color("5a2a2a")) # back wall with a mirror strip
 			draw_rect(Rect2(60, 4, W - 120, 14), Color("9ab8c8"))
+		"bank_lobby": # marble checker
+			for ix in int(W / 50.0) + 1:
+				for iy in int(H / 50.0) + 1:
+					draw_rect(Rect2(ix * 50, iy * 50, 50, 50), Color("d8d4c8") if (ix + iy) % 2 == 0 else Color("a8a49a"))
+			draw_rect(Rect2(0, 0, W, 24), Color("3a3a3e"))
+			draw_rect(Rect2(W / 2.0 - 60, 0, 120, 24), Color("c9a24a")) # the vault door
+		"nightclub": # dark floor, green light squares, stage strip
+			draw_rect(R, Color("14141c"))
+			for ix in int(W / 55.0) + 1:
+				for iy in range(2, int(H / 55.0) + 1):
+					if (ix * 7 + iy * 3) % 4 == 0:
+						draw_rect(Rect2(ix * 55 + 4, iy * 55 + 4, 47, 47), Color(0.1, 0.8, 0.4, 0.22))
+			draw_rect(Rect2(0, 0, W, 60), Color("3a2a4a"))
+			draw_rect(Rect2(0, 54, W, 6), Color(0.1, 1, 0.5, 0.6))
 		"rooftop": # gravel and a parapet
 			draw_rect(R, Color("55524c"))
 			for k in 260:
@@ -666,6 +682,17 @@ func _prop(r: Rect2) -> void:
 			draw_rect(r.grow(-4), Color("2a2a30"))
 			draw_rect(Rect2(r.position + Vector2(6, 8), r.size - Vector2(12, 16)), Color("b0302a"))
 			draw_rect(Rect2(r.position + Vector2(r.size.x / 2.0 - 3, 2), Vector2(6, r.size.y - 4)), Color("c8ccd0"))
+		"bank_lobby": # green marble counter with a brass rail
+			draw_rect(r, Color("1f4a38"))
+			draw_rect(r.grow(-4), Color("2f6a50"))
+			draw_rect(Rect2(r.position, Vector2(r.size.x, 4)), Color("c9a24a"))
+		"nightclub": # table or bar
+			if r.size.x > 100:
+				draw_rect(r, Color("3a2a1a"))
+				draw_rect(r.grow(-5), Color("6a4a2a"))
+			else:
+				draw_circle(c, r.size.x * 0.45, Color("2a2a34"))
+				draw_circle(c, r.size.x * 0.3, Color("7a3a5a"))
 		"rooftop":
 			draw_rect(r, Color("6a6e72"))
 			draw_rect(r.grow(-5), Color("8a8e94"))

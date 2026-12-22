@@ -1,0 +1,248 @@
+{
+ "id": "s03",
+ "title": "Old Ray-Ray's Court",
+ "chapter": 1,
+ "giver": "rayray",
+ "after": [
+  "m03"
+ ],
+ "ask": "Ray-Ray. What happened to the hoop?",
+ "offer": "The rim's bent. Third time this year. Come see.",
+ "scenes": {
+  "hoop": [
+   {
+    "place": "rec_steps",
+    "tod": "day",
+    "stage": [
+     "rayray",
+     "you"
+    ],
+    "caption": "The Rec Center"
+   },
+   {
+    "say": "rayray",
+    "text": "A man hung on it. A grown man. Two-forty. At halftime. Which, I want to say, there is no halftime at the Rec."
+   },
+   {
+    "say": "you",
+    "text": "It's bent."
+   },
+   {
+    "say": "rayray",
+    "text": "It's not bent. It's been *redirected*. Every shot goes left now. A kid hits his first layup in ten years and it goes left."
+   },
+   {
+    "say": "rayray",
+    "text": "The county sends a man every spring to see if we're worth keeping open. He comes Friday. I need it straight and I need a donation in the box so he sees people care."
+   },
+   {
+    "say": "",
+    "text": "There's a coffee can on the front desk. It's got eleven dollars and a button in it."
+   }
+  ],
+  "wrench": [
+   {
+    "place": "pudge_garage",
+    "tod": "day",
+    "stage": [
+     "pudge",
+     "you"
+    ],
+    "caption": "Pudge's Garage"
+   },
+   {
+    "say": "pudge",
+    "text": "The long wrench? For Ray-Ray's hoop? I'd drive it over but you know. Cars."
+   },
+   {
+    "say": "",
+    "text": "He hands it over like it's a baby. It's heavier than a baby."
+   }
+  ],
+  "fix": [
+   {
+    "place": "rec_steps",
+    "tod": "day",
+    "stage": [
+     "rayray",
+     "you"
+    ],
+    "caption": "The Rec Center"
+   },
+   {
+    "say": "",
+    "text": "The rim is bent about eleven degrees toward the parking lot. Four kids stand around it, arms crossed. A fifth kid is explaining physics to them wrong."
+   }
+  ],
+  "f_force": [
+   {
+    "place": "rec_steps",
+    "tod": "day",
+    "stage": [
+     "you"
+    ]
+   },
+   {
+    "say": "",
+    "text": "Shawn gets a hand on it and pulls. The bolt screams. A kid says \"oh no.\" The rim comes back a degree. Another."
+   },
+   {
+    "say": "",
+    "text": "It's straight. The backboard has a new crack. The kids give him a very respectful silence."
+   }
+  ],
+  "f_finesse": [
+   {
+    "place": "rec_steps",
+    "tod": "day",
+    "stage": [
+     "you"
+    ]
+   },
+   {
+    "say": "",
+    "text": "Shawn reads the bolt pattern, takes a second, and lays the long wrench at an angle that makes it look easy. Quarter-turn. Quarter-turn. Straight."
+   },
+   {
+    "say": "",
+    "text": "\"How'd you know to do that?\" a kid asks. \"I didn't,\" Shawn says. \"I'm just not in a hurry.\""
+   }
+  ],
+  "f_heart": [
+   {
+    "place": "rec_steps",
+    "tod": "day",
+    "stage": [
+     "you"
+    ]
+   },
+   {
+    "say": "",
+    "text": "Shawn hands the wrench to the kid explaining physics wrong. Then to the next kid. Then they're all holding it."
+   },
+   {
+    "say": "",
+    "text": "It takes forty minutes. It's perfectly straight. Nobody's going to forget they did it."
+   }
+  ],
+  "box": [
+   {
+    "place": "rec_steps",
+    "tod": "day",
+    "stage": [
+     "rayray",
+     "you"
+    ]
+   },
+   {
+    "say": "rayray",
+    "text": "County man's here. Look at the shot. Look at the shot! ...Went in. Went *in*."
+   },
+   {
+    "say": "",
+    "text": "The man from the county watches four kids make eleven layups in a row. He puts something in the can. It's more than eleven dollars."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "do": "go",
+   "place": "rec",
+   "text": "Old Ray-Ray wants you at the Rec Center.",
+   "room": "rec_center",
+   "person": "rayray"
+  },
+  {
+   "do": "scene",
+   "id": "hoop"
+  },
+  {
+   "do": "go",
+   "place": "pudge",
+   "text": "Pudge has a long wrench.",
+   "room": "pudge_garage",
+   "person": "pudge"
+  },
+  {
+   "do": "scene",
+   "id": "wrench"
+  },
+  {
+   "do": "go",
+   "place": "rec",
+   "text": "Bring the wrench back to the court.",
+   "room": "rec_center",
+   "person": "rayray"
+  },
+  {
+   "do": "scene",
+   "id": "fix"
+  },
+  {
+   "do": "choice",
+   "key": "rec_fix",
+   "prompt": {
+    "say": "",
+    "text": "The rim is bent eleven degrees."
+   },
+   "options": [
+    {
+     "text": "Pull it straight.",
+     "style": "force",
+     "hint": "Loud. It works.",
+     "goto": "f_force"
+    },
+    {
+     "text": "Read the bolts first.",
+     "style": "finesse",
+     "hint": "Quarter-turn at a time.",
+     "goto": "f_finesse"
+    },
+    {
+     "text": "Hand the wrench to the kids.",
+     "style": "heart",
+     "hint": "It takes forty minutes.",
+     "goto": "f_heart",
+     "hours": 1
+    }
+   ]
+  },
+  {
+   "do": "scene",
+   "id": "f_force",
+   "label": "f_force",
+   "goto": "box"
+  },
+  {
+   "do": "scene",
+   "id": "f_finesse",
+   "label": "f_finesse",
+   "goto": "box"
+  },
+  {
+   "do": "scene",
+   "id": "f_heart",
+   "label": "f_heart"
+  },
+  {
+   "do": "scene",
+   "id": "box",
+   "label": "box"
+  },
+  {
+   "do": "set",
+   "flags": {
+    "side_court": true,
+    "rec_open": true
+   },
+   "rel": {
+    "rayray": 7,
+    "pudge": 1
+   },
+   "cash": 90,
+   "remember": "The Rec Center's hoop is straight and the county left money in the can.",
+   "gossip": "Somebody fixed the hoop at the Rec. Ray-Ray says it was him."
+  }
+ ],
+ "side": true
+}
