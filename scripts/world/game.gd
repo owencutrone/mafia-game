@@ -577,6 +577,8 @@ func _cash(amount: int, label: String) -> void:
 		return
 	var spent := amount if amount > 0 else maxi(amount, -money)
 	money += spent
+	if spent > 0:
+		Medals.life(self).earned = int(Medals.life(self).get("earned", 0)) + spent
 	ledger.append({"day": day, "label": label, "amount": spent})
 	if facts.has("biz"):
 		BizDepth.record(facts.biz, spent)
@@ -1907,11 +1909,12 @@ func finished_families() -> Dictionary:
 
 
 func record_finish(ending_title: String) -> void:
+	Medals.check(self)
 	var done: Dictionary = finished_families()
 	done[gang] = ending_title
 	var f := FileAccess.open(META_PATH, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"finished": done}))
+		f.store_string(JSON.stringify({"finished": done, "medals": Medals.meta_ids()}))
 
 
 func slot_path(n: int) -> String:
