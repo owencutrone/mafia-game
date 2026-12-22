@@ -182,7 +182,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 				out.append("Market: %s. (%s %s)" % [f.news, k, "UP" if up else "DOWN"])
 		f.prices[k] = clampf(float(f.prices[k]) * (1.0 + move), 3.0, 400.0)
 	# a contact whispers a tip: accountant, editor or just a guy at the bar
-	if f.tip.is_empty() and rng.randf() < (0.05 + 0.03 * int(Fronts.st(b).acct)):
+	if f.tip.is_empty() and rng.randf() < (0.05 + 0.03 * int(Fronts.st(b).acct) + Tower.tip_bonus(b)):
 		var ks: Array = STOCKS.keys()
 		var k: String = ks[rng.randi() % ks.size()]
 		f.tip[k] = 3
