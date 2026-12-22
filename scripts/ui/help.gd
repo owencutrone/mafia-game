@@ -8,6 +8,8 @@ const CONTROLS := [
 	["Shift + click", "Take a taxi: pay by distance, get there fast"],
 	["Arrow keys / right-drag", "Move the camera.  Mouse wheel: zoom"],
 	["K", "Phone: buy cars and buildings from anywhere on the map"],
+	["F", "Park your car / get back in when you stand next to it"],
+	["J", "On foot beside traffic: steal the car (big heat)"],
 	["R", "Car radio: change the station (while in a car)"],
 	["T", "Territory map: who holds what, heat, disputes, unexplored areas"],
 	["B", "Your business (once you run your own outfit)"],

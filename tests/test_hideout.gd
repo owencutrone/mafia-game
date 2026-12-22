@@ -34,7 +34,7 @@ func _ready() -> void:
 	Hideout.sync(b)
 	check(Hideout.has_kind(b, "pills"), "old line housed")
 	check(Hideout.status(b, 0, 0) == "idle", "no worker = idle")
-	var cut := HideoutCutaway.new(b)
+	var cut := HideoutBuilder.new(b)
 	add_child(cut)
 	await get_tree().process_frame
 	cut.queue_redraw()

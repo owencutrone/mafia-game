@@ -20,7 +20,7 @@ func _ready() -> void:
 	var b: Dictionary = Game.facts.biz
 	check(Services.available(Game), "services need a business")
 	for sid in Services.LIST:
-		if sid in ["evidence", "payoffs"]:
+		if sid in ["evidence", "payoffs", "van"]:
 			continue # their own pages (tests/test_director.gd)
 		check(Services.options(Game, sid).size() >= 3, sid + " has 3+ options")
 	# services change things

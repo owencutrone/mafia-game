@@ -13,6 +13,7 @@ const LIST := {
 	"cleaner": {"name": "Cleaner", "who": "Mr. Wolf", "blurb": "Nothing happened here."},
 	"evidence": {"name": "Evidence board", "who": "Mr. Wolf or Benny's cousin", "blurb": "What the cops could pin on you. Clean it before it costs you."},
 	"payoffs": {"name": "Weekly payoffs", "who": "Your envelopes", "blurb": "Precinct, judge, newspaper. Pay weekly or pay later."},
+	"van": {"name": "Surveillance van", "who": "The plumbing van outside", "blurb": "Detective Brennan's eyes on your door."},
 	"dealer": {"name": "Gun dealer", "who": "Harbor Arms, after hours", "blurb": "No questions. Delivered to you."},
 }
 

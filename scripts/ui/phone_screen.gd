@@ -9,7 +9,7 @@ const APPS := [
 	["jobs", "Jobs", Color("ff453a")], ["notes", "Notes", Color("bf5af2")],
 	["gangs", "Gangs", Color("0a84ff")], ["cash", "Wallet", Color("30d158")],
 	["cars", "Cars", Color("ffb340")], ["homes", "Homes", Color("ff6b57")],
-	["life", "Life", Color("d6477f")], ["stats", "Stats", Color("5e60ce")], ["services", "Services", Color("2ec4b6")], ["heists", "Heists", Color("e63946")],
+	["life", "Life", Color("d6477f")], ["stats", "Stats", Color("5e60ce")], ["medals", "Medals", Color("e9c46a")], ["perks", "Perks", Color("8ac926")], ["hustle", "Hustles", Color("f4a261")], ["services", "Services", Color("2ec4b6")], ["heists", "Heists", Color("e63946")],
 ]
 const DOCK := ["messages", "contacts", "jobs", "cash"]
 const PHONE := Vector2(392, 716)
@@ -197,6 +197,8 @@ func _home() -> void:
 			continue # Part 2 only: you need a business first
 		if a[0] == "life" and not Lifestyle.available(Game):
 			continue
+		if a[0] == "hustle" and not SideGames.available(Game):
+			continue
 		var cell := VBoxContainer.new()
 		cell.add_theme_constant_override("separation", 5)
 		cell.add_child(_icon(a, 74))
@@ -261,6 +263,9 @@ func _page() -> void:
 		"gangs": _gangs(v)
 		"cash": _wallet(v)
 		"stats": _stats(v)
+		"medals": _medals(v)
+		"perks": _perks(v)
+		"hustle": _hustle(v)
 		"services": _services(v)
 		"heists": _heists(v)
 
@@ -406,6 +411,22 @@ func _gangs(v: VBoxContainer) -> void:
 		v.add_child(PK.note(fd.name.to_upper() + ("  (YOURS)" if f == Game.gang else ""), Game.stance(Game.reps[f]), col))
 
 
+func _hustle(v: VBoxContainer) -> void:
+	_say(v)
+	v.add_child(PK.text("Side work. Money for your hands, heat for your mistakes. Pays less if you repeat it today.", 12, PK.MUTE))
+	for id in SideGames.HUSTLES:
+		var g: Dictionary = SideGames.GAMES[id]
+		var b := PK.button("%s   ·   %s" % [g.name, SideGames.quote(Game, id)])
+		b.pressed.connect(func():
+			visible = false
+			_msg = await SideGames.run(self, id)
+			visible = true
+			_draw())
+		v.add_child(b)
+		v.add_child(PK.text(g.blurb, 12, PK.MUTE))
+	v.add_child(PK.text("Darts, pool, dice and the fight club are at the Anchor Pub. Nonna's stove and Jackson's chair have a job too.", 12, PK.MUTE))
+
+
 func _stats(v: VBoxContainer) -> void:
 	var b: Dictionary = Game.facts.get("biz", {})
 	var met := 0
@@ -421,7 +442,9 @@ func _stats(v: VBoxContainer) -> void:
 		["CREW", str(Game.crew.alive_ids().size()) if Game.crew != null else "0", PK.WHITE],
 		["HEAT", str(roundi(float(b.get("heat", 0)))), PK.RED],
 		["PEOPLE MET", str(met), PK.WHITE], ["LOST", str(gone), PK.RED],
-		["FAVOURS DONE", str((Game.facts.get("side_done", []) as Array).size()), PK.WHITE]]
+		["FAVOURS DONE", str((Game.facts.get("side_done", []) as Array).size()), PK.WHITE],
+		["EARNED, ALL TIME", "$" + Retro.fmt(int(Medals.life(Game).get("earned", 0))), PK.GREEN],
+		["MEDALS", "%d / %d" % [Medals.earned(Game).size(), Medals.defs().size()], PK.GOLD]]
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 9)
@@ -436,6 +459,35 @@ func _stats(v: VBoxContainer) -> void:
 		col.add_child(PK.display(r[1], 30, r[2]))
 		g.add_child(c)
 	v.add_child(g)
+
+
+func _medals(v: VBoxContainer) -> void:
+	Medals.check(Game)
+	var have := Medals.earned(Game)
+	var ever := Medals.meta_ids()
+	v.add_child(PK.text("%d of %d medals this life. %d ever." % [have.size(), Medals.defs().size(), ever.size()], 12, PK.MUTE))
+	for set_name in Medals.SETS:
+		v.add_child(PK.text(set_name.to_upper(), 11, PK.GOLD, 800))
+		for d in Medals.defs():
+			if d.set != set_name:
+				continue
+			var got: bool = d.id in have
+			v.add_child(PK.note(d.name if got else "???  " + d.name, (d.line + "  " if got and d.line != "" else "") + d.need, PK.GOLD if got else Color(0, 0, 0, 0)))
+
+
+func _perks(v: VBoxContainer) -> void:
+	_say(v)
+	v.add_child(PK.note("PERK POINTS", "%d to spend. One per rank, one per 3 medals." % Perks.points(Game), PK.GOLD))
+	for k in Perks.SKILLS:
+		var d: Dictionary = Perks.SKILLS[k]
+		var lv := Perks.level(Game, k)
+		var b := PK.button("%s  %s  (%d/%d)" % [d.name, "●".repeat(lv) + "○".repeat(Perks.MAX - lv), lv, Perks.MAX])
+		b.disabled = Perks.points(Game) <= 0 or lv >= Perks.MAX
+		b.pressed.connect(func():
+			_msg = Perks.spend(Game, k)
+			_draw())
+		v.add_child(b)
+		v.add_child(PK.text(d.line, 12, PK.MUTE))
 
 
 func _wallet(v: VBoxContainer) -> void:
@@ -496,6 +548,9 @@ func _services(v: VBoxContainer) -> void:
 	if _svc == "payoffs":
 		_payoffs(v)
 		return
+	if _svc == "van":
+		_van(v)
+		return
 	for d in Services.options(Game, _svc):
 		_opt_row(v, d, func():
 			_msg = Services.use(Game, _svc, d.id, _rng)
@@ -522,6 +577,18 @@ func _evidence(v: VBoxContainer) -> void:
 			v.add_child(b)
 
 
+func _van(v: VBoxContainer) -> void:
+	if not Surveillance.active(Game):
+		v.add_child(Retro.label("No van outside. Enjoy it while it lasts.", 13, Retro.DIM))
+		return
+	for o in Surveillance.OPTS:
+		var d: Dictionary = o.duplicate()
+		d.ok = Game.money >= int(d.cost)
+		d.why = "Costs $%d." % int(d.cost)
+		var oid: String = d.id
+		_opt_row(v, d, func(): _msg = Surveillance.use(Game, oid, _rng))
+
+
 func _payoffs(v: VBoxContainer) -> void:
 	v.add_child(PK.text("Paid slots are billed with the weekly bills. Can't cover them and they all lapse.", 13, PK.MUTE))
 	for id in Payoffs.SLOTS:
@@ -542,6 +609,8 @@ func _heists(v: VBoxContainer) -> void:
 		v.add_child(PK.text("Pick a target. Prep is optional, but it changes everything.", 13, PK.MUTE))
 		for id in HeistJob.TARGETS:
 			var t: Dictionary = HeistJob.TARGETS[id]
+			if t.has("needs") and not Game.facts.get(t.needs, false):
+				continue
 			var b := PK.button("%s   ·   about $%d" % [t.name, int(t.pay)])
 			b.pressed.connect(func():
 				_msg = HeistJob.start(Game, id)

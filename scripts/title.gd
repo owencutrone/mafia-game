@@ -68,8 +68,13 @@ func _build_ui() -> void:
 	holder.add_child(card)
 	_menu.add_theme_constant_override("separation", 12)
 	card.add_child(_menu)
-	_menu.add_child(Retro.label("MADE", 64, Retro.EDGE, true))
-	_menu.add_child(Retro.label("MAN", 64, Retro.HOT, true))
+	var logo := HBoxContainer.new() # one strong line: MADE in gold, MAN in mob red
+	logo.add_theme_constant_override("separation", 16)
+	for w in [["MADE", Retro.EDGE], ["MAN", Retro.HOT]]:
+		var lw := Retro.label(w[0], 84, w[1], true)
+		lw.autowrap_mode = TextServer.AUTOWRAP_OFF
+		logo.add_child(lw)
+	_menu.add_child(logo)
 	_menu.add_child(Retro.label("From the bottom of the family to the top.", 16, Retro.DIM))
 	_menu.add_child(Retro.label("A city. A family. A debt.", 14, Retro.HOT))
 	_menu.add_child(_family_strip())

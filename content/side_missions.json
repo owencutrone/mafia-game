@@ -900,6 +900,144 @@
      }
     ],
     "after": "c_jackson_walter_ride"
+   },
+   {
+    "id": "c_ocampo_ube_jam",
+    "title": "Ube jam for the birthday",
+    "giver": "rayven",
+    "place": "grocery",
+    "when": "",
+    "min_story": 8,
+    "text": "Rayven Ocampo: 'My friend! A crate of ube jam, purple like a bruise but sweeter. Take it to the grocery. Do not ask whose birthday.'",
+    "pay": 25,
+    "choices": [
+     {
+      "text": "Carry the jam",
+      "rel": {
+       "rayven": 3
+      },
+      "reply": "Rayven: 'Beautiful. The party is for a man who is not alive. He would have loved it.'"
+     },
+     {
+      "text": "Ask whose birthday",
+      "rel": {
+       "rayven": 1
+      },
+      "reply": "Rayven: 'Everyone's. Ha! Take the jam.'"
+     }
+    ]
+   },
+   {
+    "id": "c_ocampo_karaoke_machine",
+    "title": "A karaoke machine, slightly used",
+    "giver": "rayven",
+    "place": "grocery",
+    "when": "",
+    "min_story": 8,
+    "text": "Rayven Ocampo: 'I have sold you nothing yet. Take this karaoke machine. It has eleven thousand songs and one is cursed.'",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Take it",
+      "rel": {
+       "rayven": 4
+      },
+      "reply": "The cursed song is 'Total Eclipse of the Heart'. You will hear it for three days."
+     },
+     {
+      "text": "Decline",
+      "rel": {
+       "rayven": -1
+      },
+      "reply": "Rayven: 'You will regret this when you want to sing.'"
+     }
+    ],
+    "after": "c_ocampo_ube_jam"
+   },
+   {
+    "id": "c_ocampo_parrot_rental",
+    "title": "A parrot for hire",
+    "giver": "rayven",
+    "place": "grocery",
+    "when": "",
+    "min_story": 8,
+    "text": "Rayven Ocampo: 'The parrot's name is Mr. Mayor. He knows two jokes and one threat. Rent him for the night. Be kind.'",
+    "pay": 20,
+    "choices": [
+     {
+      "text": "Rent Mr. Mayor",
+      "rel": {
+       "rayven": 3
+      },
+      "reply": "The parrot repeats an address, a name, and a sneeze. You choose to forget two of them."
+     },
+     {
+      "text": "Pass",
+      "rel": {
+       "rayven": 0
+      },
+      "reply": "Rayven: 'Mr. Mayor will remember this.'"
+     }
+    ],
+    "after": "c_ocampo_karaoke_machine"
+   },
+   {
+    "id": "c_ocampo_rayven_ride",
+    "title": "A ride in the lechon truck",
+    "giver": "rayven",
+    "place": "grocery",
+    "when": "",
+    "min_story": 8,
+    "text": "Rayven Ocampo: 'I drive you in the lechon truck. It smells wonderful. It is also very loud. Get in.'",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Ride along",
+      "rel": {
+       "rayven": 5
+      },
+      "reply": "Rayven sings the entire way. The truck sings back. A cop salutes. Probably.",
+      "ride": {
+       "driver": "rayven",
+       "to": "grocery"
+      }
+     },
+     {
+      "text": "Walk",
+      "rel": {
+       "rayven": -1
+      },
+      "reply": "Rayven: 'The truck will wait.'"
+     }
+    ],
+    "after": "c_ocampo_parrot_rental"
+   },
+   {
+    "id": "c_ocampo_rayven_party",
+    "title": "Rayven's party",
+    "giver": "rayven",
+    "place": "grocery",
+    "when": "",
+    "min_story": 8,
+    "text": "Rayven Ocampo: 'You are invited to the biggest party this city has seen. There will be lechon, karaoke, and forty cousins. Bring nothing.'",
+    "pay": 80,
+    "choices": [
+     {
+      "text": "Sing a song",
+      "rel": {
+       "rayven": 6
+      },
+      "reply": "You sing a verse. Rayven sings the rest. Forty cousins cheer."
+     },
+     {
+      "text": "Watch and eat",
+      "rel": {
+       "rayven": 4
+      },
+      "reply": "Rayven: 'A man who eats is a man who can be trusted.'"
+     }
+    ],
+    "after": "c_ocampo_rayven_ride"
    }
   ],
   "kim": [

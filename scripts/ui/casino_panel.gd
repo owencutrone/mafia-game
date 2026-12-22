@@ -32,10 +32,52 @@ func _btn(col: Control, text: String, f: Callable, wide := 200, tip := "") -> vo
 	var b := Retro.button(text, wide)
 	b.tooltip_text = tip
 	b.pressed.connect(func():
+		var before: int = int(Casino.state(Game).won)
+		var m0 := msg
 		f.call()
+		if msg != m0 and tab in ["floor", "craps", "back"] and msg != "" and not msg.begins_with("Lou"):
+			var extra := CasinoExtra.staff_line(int(Casino.state(Game).won) - before, rng)
+			if extra != "":
+				msg += "\n" + extra
 		if visible:
 			_build())
 	col.add_child(b)
+
+
+func _craps(col: VBoxContainer) -> void:
+	col.add_child(Retro.label("Pass line wins on 7/11, loses on 2/3/12, else the point rides until it hits or a seven. Don't pass is the reverse. One-roll bets below.", 14, Retro.DIM))
+	var bm := _row(col)
+	for v in [5, 25, 100, 200]:
+		var vv: int = v
+		_btn(bm, ("> " if bet == vv else "") + "$%d" % vv, func(): bet = vv, 90)
+	col.add_child(Retro.section("CEE-LO (from the pool hall)"))
+	col.add_child(Retro.label("Three dice against the banker. 4-5-6 wins, 1-2-3 loses, trips beat points, a pair leaves the odd die as your point. Even money.", 14, Retro.DIM))
+	_btn(col, "Roll cee-lo for $%d" % bet, func(): msg = CasinoExtra.cee_lo(Game, bet, rng), 260)
+	col.add_child(Retro.section("CRAPS"))
+	var line := CasinoExtra.craps_line(Game)
+	if line != "":
+		col.add_child(Retro.label(line, 18, Retro.EDGE, true))
+		_btn(col, "Roll the dice", func(): msg = CasinoExtra.craps(Game, "pass", bet, rng), 220)
+		return
+	var r1 := _row(col)
+	_btn(r1, "Pass line", func(): msg = CasinoExtra.craps(Game, "pass", bet, rng), 150)
+	_btn(r1, "Don't pass", func(): msg = CasinoExtra.craps(Game, "dont", bet, rng), 150)
+	var r2 := _row(col)
+	_btn(r2, "Field", func(): msg = CasinoExtra.craps(Game, "field", bet, rng), 110, "Wins on 3,4,9,10,11 (2 and 12 pay double).")
+	_btn(r2, "Any seven (4:1)", func(): msg = CasinoExtra.craps(Game, "seven", bet, rng), 190)
+	_btn(r2, "Hard 8 (9:1)", func(): msg = CasinoExtra.craps(Game, "hard8", bet, rng), 150, "Needs two fours.")
+
+
+func _lou(col: VBoxContainer) -> void:
+	var v: Dictionary = CasinoExtra._st(Game)
+	col.add_child(Retro.label("VIP: %s  ·  comp points %d  ·  floor limit $%d" % [CasinoExtra.tier_name(Game), CasinoExtra.points(Game), CasinoExtra.floor_limit(Game)], 16, Retro.EDGE))
+	for c in CasinoExtra.COMPS:
+		var id: String = c[0]
+		_btn(col, c[1], func(): msg = CasinoExtra.redeem(Game, id), 640)
+	if not v.stake:
+		_btn(col, "Buy 10%% of the Horseshoe ($%s, Gold VIP)" % Retro.fmt(CasinoExtra.STAKE_COST), func(): msg = CasinoExtra.buy_stake(Game), 640, "Pays a cut every Sunday.")
+	else:
+		_btn(col, "Skim the count room ($%s, 1 in 4 you're caught)" % Retro.fmt(CasinoExtra.SKIM_AMOUNT), func(): msg = CasinoExtra.skim(Game, rng), 640, "Three clean skims open a casino heist.")
 
 
 func _close() -> void:
@@ -70,6 +112,7 @@ func _build() -> void:
 	col.add_child(Retro.header("The Golden Horseshoe", Game.money, "Lou's place. House always wins, mostly."))
 	var tabs := _row(col)
 	_btn(tabs, ("> " if tab == "floor" else "") + "Tables", func(): tab = "floor", 130, "Blackjack and roulette.")
+	_btn(tabs, ("> " if tab == "craps" else "") + "Dice", func(): tab = "craps", 100, "Craps and cee-lo.")
 	_btn(tabs, ("> " if tab == "slots" else "") + "Slots", func(): tab = "slots", 110, "The Lucky Horseshoe: 5 reels, 10 lines, free spins.")
 	_btn(tabs, ("> " if back else "") + "Back room", func(): tab = "back", 150, "High stakes, up to $%d. Lou has to like you." % Casino.BACK_MAX)
 	_btn(tabs, ("> " if tab == "poker" else "") + "Poker", func(): tab = "poker", 110, "Texas hold'em against four regulars.")
@@ -80,7 +123,10 @@ func _build() -> void:
 		PokerView.build(self, col, rng)
 	elif tab == "slots":
 		SlotsView.build(self, col, rng)
+	elif tab == "craps":
+		_craps(col)
 	elif tab == "lou":
+		_lou(col)
 		_btn(col, "Launder $1,000 through Lou's books (15% fee)", func(): msg = Casino.launder_books(Game, 1000), 520, "Safe. Weekly limit. Cools business heat.")
 		_btn(col, "Wash $500 through the chips yourself (5% lost)", func(): msg = Casino.launder_chips(Game, 500, rng), 520, "Cheap, but the floor boss gets suspicious.")
 	else:

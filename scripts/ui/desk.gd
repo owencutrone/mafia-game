@@ -7,7 +7,7 @@ const PAPER := Color("e8dcc0")
 const INK := Color("2a1d14")
 const WOOD := Color("1b1511")
 var _body := VBoxContainer.new()
-var _tab := "desk" # "desk" or "phone"
+var _tab := "desk" # "desk" ("phone" kept for old callers)
 
 
 ## Stamp word for a job danger 1-10. Story jobs with no danger are Easy.
@@ -89,7 +89,7 @@ func _build() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	_body.add_child(tabs)
-	for tab_def in [["desk", "Desk"], ["phone", "Phone"]]:
+	for tab_def in [["desk", "Desk"]]: # the phone has its own app (P)
 		var tb := Retro.button(tab_def[1], 140)
 		tb.toggle_mode = true
 		tb.button_pressed = _tab == tab_def[0]

@@ -4,6 +4,8 @@ extends Slab
 ## or from Your Apartment. Tabs: Sell, Buy, Hideout. "End the day" runs the sleep tick.
 
 var tab := "sell"
+var fsub := "fronts"
+var tgood := ""
 var setup_site := ""
 var van_good := "cigarettes"
 var van_to := "D"
@@ -92,19 +94,7 @@ func _sec(col: VBoxContainer, title: String) -> VBoxContainer:
 
 
 func _bar(frac: float, color: Color) -> ProgressBar:
-	var pb := ProgressBar.new()
-	pb.max_value = 1.0
-	pb.value = clampf(frac, 0.0, 1.0)
-	pb.show_percentage = false
-	pb.custom_minimum_size = Vector2(0, 10)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(1, 1, 1, 0.12)
-	bg.set_corner_radius_all(5)
-	var fg := bg.duplicate() as StyleBoxFlat
-	fg.bg_color = color
-	pb.add_theme_stylebox_override("background", bg)
-	pb.add_theme_stylebox_override("fill", fg)
-	return pb
+	return Retro.bar(frac, color)
 
 
 func _build() -> void:
@@ -164,7 +154,7 @@ func _build() -> void:
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
 	var rail_t := Retro.label("MENU", 12, Retro.DIM)
 	rail.add_child(rail_t)
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["report", "Weekly report"], ["hire", "Hire"], ["cutaway", "Hideout view"], ["make", "Production"], ["van", "Deliveries"], ["shake", "Shakedown"], ["heat", "Heat & hideout"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["report", "Weekly report"], ["hire", "Hire"], ["cutaway", "Build rooms"], ["make", "Production"], ["van", "Deliveries"], ["shake", "Shakedown"], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
 		var nb := Retro.nav(t[1], tab == tid)
 		nb.pressed.connect(func():
@@ -204,7 +194,7 @@ func _build() -> void:
 				for s in Business.SUPPLIERS:
 					var gg: String = g
 					var ss: String = s
-					_btn(row, "%s $%d" % [Business.SUPPLIERS[s].name, Business.buy_cost(g, s)], func(): msg = Business.buy(b, Game, gg, ss, rng), 175, _tip("supply", "buy_" + ss))
+					_btn(row, "%s $%d" % [Business.SUPPLIERS[s].name, Business.buy_cost(g, s, b)], func(): msg = Business.buy(b, Game, gg, ss, rng), 175, _tip("supply", "buy_" + ss))
 				var g2: String = g
 				if BizOptions.STEAL_DANGER.has(g2):
 					_btn(row, "Hijack", func(): msg = BizOptions.steal(b, Game, g2, _man(), rng), 110, _tip("supply", "steal"))
@@ -303,6 +293,8 @@ func _build() -> void:
 					var sp := Shakedown.specialist_of(str(id))
 					col.add_child(Retro.label("  %s is your %s: %s" % [Game.PEOPLE.get(id, {}).get("name", id), sp, Shakedown.SPEC_TIPS[sp]], 13, Retro.DIM))
 		"van":
+			for o: Dictionary in b.get("contract_board", []):
+				col.add_child(Retro.label("On the board: %s wants %d %s. %d days left." % [o.buyer, int(o.qty), Business.GOODS[o.good].name, int(o.days)], 14, Retro.DIM))
 			if b.has("contract"):
 				var ct: Dictionary = b.contract
 				col.add_child(Retro.banner("CONTRACT: %s wants %d %s for about $%s. %d days left." % [ct.buyer, int(ct.qty), Business.GOODS[ct.good].name, Retro.fmt(Contracts.base_value(ct)), int(ct.days)], Retro.EDGE))
@@ -401,7 +393,7 @@ func _build() -> void:
 				col.add_child(Retro.label("Your hires: " + ", ".join(Game.facts.hires.values().map(func(h): return h.name)), 15, Retro.DIM))
 		"cutaway":
 			col.add_child(Retro.label("Click rubble to dig out a room. Pick a room below, then click an empty slot. Production rooms are your lines; people on a line work there.", 14, Retro.DIM))
-			var cut := HideoutCutaway.new(b)
+			var cut := HideoutBuilder.new(b)
 			cut.pick = cut_pick
 			cut.message.connect(func(t: String):
 				msg = t
@@ -419,6 +411,8 @@ func _build() -> void:
 			HeatPanel.build(self, col, b, rng)
 		"empire":
 			EmpirePanel.build(self, col, b)
+		"fronts":
+			FrontsPanel.build(self, col, b, rng)
 		"turf", "report":
 			TurfPanel.build(self, col, b, tab, rng)
 	if msg != "":

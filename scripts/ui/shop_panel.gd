@@ -163,6 +163,10 @@ static func open_cars(parent: Node, remote: bool) -> ShopPanel:
 		return Cars.buy_remote(Game, id) if remote else Cars.buy(Game, id)
 	if not remote:
 		p.extras.append(["Mechanic: tune-up ($%d)" % Cars.TUNE_PRICE, func() -> String: return Cars.tune(Game)])
+		p.extras.append(["Mechanic: repair bodywork ($%d)" % Cars.repair_cost(Game, Game.vehicle), func() -> String: return Cars.repair(Game)])
+		for m in Cars.MODS:
+			p.extras.append(["Garage: %s ($%d)" % [Cars.MODS[m].name, int(Cars.MODS[m].price)], func() -> String: return Cars.install(Game, m)])
+		p.extras.append(["Mechanic: new paint ($%d)" % Cars.PAINT_PRICE, func() -> String: return Cars.respray(Game)])
 	return _open(parent, p)
 
 
