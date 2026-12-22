@@ -26,7 +26,7 @@ func _ready() -> void:
 					check(Game.people.has(who), "rel person " + who)
 				if c.has("ride"):
 					check(Game.PEOPLE.has(c.ride.driver) and c.ride.to is String, "ride shape " + m.id)
-	check(chains == 25, "25 chain steps, got %d" % chains)
+	check(chains == 30, "30 chain steps, got %d" % chains)
 	# step 2 must not be offered before step 1 is done
 	Game.facts.side_done = []
 	Game._side_reply("", "side:c_kim_karaoke_table:0")
