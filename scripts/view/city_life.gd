@@ -24,6 +24,7 @@ var peds: Array = []     # {block, s, dir, speed, pause, look, facing, phase}
 var parked: Array = []   # {pos, vertical, kind, color, dir}
 var props: Array = []    # {pos, kind, seed}
 var city: City
+var crowd := 1.0 # share of walkers out at this hour (StreetEvents.crowd)
 
 
 func setup(c: City) -> void:
@@ -53,7 +54,7 @@ func setup(c: City) -> void:
 					stand = rng.randf() < 0.5
 				for k in group:
 					var hair := ["1c1410", "3a2418", "6a4a2a", "8a8a8a", "a0642a"][rng.randi() % 5] as String
-					peds.append({"block": b, "s": s0 + k * 22.0, "dir": dir, "speed": 0.0 if stand else spd, "pause": rng.randf_range(0.0, 6.0),
+					peds.append({"slot": rng.randf(), "block": b, "s": s0 + k * 22.0, "dir": dir, "speed": 0.0 if stand else spd, "pause": rng.randf_range(0.0, 6.0),
 						"dest": s0 + k * 22.0 + dir * rng.randf_range(3.0, 8.0) * TS, "inside": false, "look": {"suit": Color(["ffcf33", "ff6f91", "3cd4c4", "ff9a3c", "9be564"][rng.randi() % 5]) if tourists else Color(suits[rng.randi() % suits.size()]), "skin": Color(skins[rng.randi() % skins.size()]), "hat": tourists or rng.randf() < 0.18,
 							"hair": Color(hair), "long": rng.randf() < 0.3, "tie": Pal.RED}, "facing": rng.randi() % 4, "phase": rng.randf() * 6.0})
 			# street props on the corners and mid-sides of the sidewalk loop
@@ -117,6 +118,8 @@ func _side_of(s: float) -> int:
 
 func update(delta: float) -> void:
 	for p in peds:
+		if p.slot > crowd:
+			continue # not out at this hour
 		p.phase += delta * 8.0
 		if p.speed <= 0.0:
 			continue
@@ -188,7 +191,7 @@ func draw_peds(ci: CanvasItem, vr: Rect2, zoom: float) -> void:
 	if zoom < 0.4:
 		return
 	for p in peds:
-		if p.inside:
+		if p.inside or p.slot > crowd:
 			continue
 		var o := _o(p.block)
 		var pos := _perimeter(o, p.s, 3.0)
@@ -211,7 +214,7 @@ func draw_bubbles(ci: CanvasItem, font: Font, near: Vector2, zoom: float) -> voi
 		return
 	for i in peds.size():
 		var p: Dictionary = peds[i]
-		if p.inside or p.speed <= 0.0:
+		if p.inside or p.speed <= 0.0 or p.slot > crowd:
 			continue
 		var pos := _perimeter(_o(p.block), p.s, 3.0)
 		if pos.distance_to(near) > 60.0:

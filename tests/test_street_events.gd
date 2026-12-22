@@ -37,5 +37,20 @@ func _ready() -> void:
 	check(not Game.facts.has("event_card"), "card closed")
 	check(not StreetEvents.pool(Game, "hernandez").any(func(e): return e.id == "hernandez_shop"), "cooldown")
 	check(StreetEvents.hour_line(9.0, rng) != "" and StreetEvents.hour_line(23.0, rng) != "", "hour lines")
+	# gambles settle at roll time; crowds follow the hour; shops and regulars remember
+	var wins := 0
+	var lost := 0
+	for i in 60:
+		var cs := StreetEvents._settle([{"label": "x", "odds": 0.5, "win": {"cash": 20, "text": "w"}, "lose": {"cash": -20, "text": "l"}}], rng)
+		check(not cs[0].has("odds") and cs[0].has("text") and cs[0].label == "x", "gamble settled")
+		if int(cs[0].cash) > 0: wins += 1
+		else: lost += 1
+	check(wins > 10 and lost > 10, "both outcomes happen (%d/%d)" % [wins, lost])
+	check(StreetEvents.crowd(3.0) < StreetEvents.crowd(12.0) and StreetEvents.crowd(12.0) == 1.0, "night streets are thin")
+	check(StreetEvents.shop_line(Game, "tre") == "" and StreetEvents.shop_line(Game, "tre") == "" and StreetEvents.shop_line(Game, "tre") != "", "shop remembers by the 3rd visit")
+	var perk := {}
+	for i in 6:
+		perk = StreetEvents.regular_perk(Game, "hotdog")
+	check(int(perk.get("cash", 0)) == 10, "6th chat with a regular pays a tip")
 	print("street events fails=", fails)
 	get_tree().quit(1 if fails else 0)

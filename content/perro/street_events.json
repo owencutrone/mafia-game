@@ -349,6 +349,124 @@
      "rep": 1
     }
    ]
+  },
+  {
+   "id": "monte",
+   "factions": [],
+   "hours": [
+    11,
+    24
+   ],
+   "title": "Three-card monte",
+   "text": "A guy on a milk crate shuffles three cards on a cardboard box. \"Find the queen, double your money.\" His friend nods at you far too eagerly.",
+   "choices": [
+    {
+     "label": "Bet $20",
+     "odds": 0.3,
+     "win": {
+      "cash": 20,
+      "rep": 1,
+      "text": "You find the queen. His friend stops nodding."
+     },
+     "lose": {
+      "cash": -20,
+      "text": "Wrong card. His friend was never your friend."
+     }
+    },
+    {
+     "label": "Walk off",
+     "text": "Smart. The friend is already nodding at someone else."
+    }
+   ]
+  },
+  {
+   "id": "dice",
+   "factions": [],
+   "hours": [
+    18,
+    24
+   ],
+   "title": "Alley dice",
+   "text": "Four guys crouch around a wall. \"You in?\" One of them already took his watch off, which is how you know it is serious.",
+   "choices": [
+    {
+     "label": "Throw $30",
+     "odds": 0.45,
+     "win": {
+      "cash": 30,
+      "resp": 1,
+      "text": "Seven. Nobody likes it. Everybody respects it."
+     },
+     "lose": {
+      "cash": -30,
+      "text": "Snake eyes. Somebody says a prayer in a language that is not English."
+     }
+    },
+    {
+     "label": "Watch",
+     "text": "You learn who is cheating. This will matter later."
+    }
+   ]
+  },
+  {
+   "id": "arm_wrestle",
+   "factions": [],
+   "hours": [
+    12,
+    24
+   ],
+   "title": "Arm wrestling",
+   "text": "A bar's side door is open. Two guys have a table, a crowd and a $25 pot. \"Your turn, big shot.\"",
+   "choices": [
+    {
+     "label": "Take the table ($25)",
+     "odds": 0.5,
+     "win": {
+      "cash": 25,
+      "resp": 2,
+      "rep": 2,
+      "text": "Your elbow screams. The crowd roars. Your name goes out the door before you do."
+     },
+     "lose": {
+      "cash": -25,
+      "text": "Your wrist makes a sound. The crowd makes a worse one."
+     }
+    },
+    {
+     "label": "Cheer them on",
+     "text": "You are a good audience. The pot goes to someone who deserves it."
+    }
+   ]
+  },
+  {
+   "id": "sidewalk_race",
+   "factions": [],
+   "hours": [
+    0,
+    6
+   ],
+   "title": "Late race",
+   "text": "Engines idle at a red light that nobody is obeying. A driver revs at you, once, politely.",
+   "choices": [
+    {
+     "label": "Race for $50",
+     "odds": 0.5,
+     "win": {
+      "cash": 50,
+      "resp": 2,
+      "text": "You win by half a fender. He hands over the cash and asks for your name."
+     },
+     "lose": {
+      "cash": -50,
+      "heat": 3,
+      "text": "He wins. A cop watches. Everyone has a bad night."
+     }
+    },
+    {
+     "label": "Let it go",
+     "text": "Wisdom. Some call it fear."
+    }
+   ]
   }
  ],
  "by_hour": {
@@ -371,6 +489,39 @@
    "The neon starts to matter. Bars get louder one door at a time.",
    "Somebody is arguing about a dog on a stoop. Everybody takes a side.",
    "Distant sirens. Closer laughter."
+  ]
+ },
+ "regular_lines": {
+  "place": [
+   {
+    "visits": 3,
+    "text": "\"Back again. Good. You are becoming part of the furniture.\""
+   },
+   {
+    "visits": 6,
+    "text": "\"The usual? Do not tell me. I already know.\""
+   },
+   {
+    "visits": 12,
+    "text": "\"You know, you are family now. Do not tell my accountant.\""
+   }
+  ],
+  "street": [
+   {
+    "visits": 3,
+    "cash": 0,
+    "text": "\"You again! I was starting to think you were avoiding me.\""
+   },
+   {
+    "visits": 6,
+    "cash": 10,
+    "text": "\"Here. Take this. Do not argue. It is a tip for being decent.\""
+   },
+   {
+    "visits": 12,
+    "cash": 25,
+    "text": "\"If anyone asks, I never met you. But take this, for luck.\""
+   }
   ]
  }
 }
