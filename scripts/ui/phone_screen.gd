@@ -249,9 +249,11 @@ func _waypoint_section(v: VBoxContainer) -> void:
 		v.add_child(clr)
 	else:
 		v.add_child(Retro.label("None set. Pick a place, or Ctrl-click the map.", 14, Retro.DIM))
-	var ids: Array = c.places.keys().filter(func(id): return Game.knows_district(c.district_key(Vector2i(c.places[id].rect.position) / City.BLOCK)))
+	var ids: Array = c.places.keys().filter(func(id): return LandmarkPins.is_famous(id) or Game.knows_district(c.district_key(Vector2i(c.places[id].rect.position) / City.BLOCK)))
 	ids.sort_custom(func(a, b): return Vector2(from).distance_to(Vector2(c.places[a].door)) < Vector2(from).distance_to(Vector2(c.places[b].door)))
-	for id in ids.slice(0, 14):
+	var famous: Array = ids.filter(func(id): return LandmarkPins.is_famous(id))
+	var rest: Array = ids.filter(func(id): return not LandmarkPins.is_famous(id))
+	for id in famous + rest.slice(0, 13):
 		var pid: String = id
 		var pl: Dictionary = c.places[pid]
 		var d := Waypoint.fmt_dist(Vector2(from).distance_to(Vector2(pl.door)))
