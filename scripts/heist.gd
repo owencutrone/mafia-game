@@ -19,7 +19,7 @@ const SAVE_KEY := "heist_result"
 ##   goal_text (the HUD line until you are there)
 ##   goal "crack" (crack the safe, then get out; default) | "reach_vault" (win on stepping into the vault) | "reach" (just get out) | "escort" (get out with the escort alive),
 ##   loadout {armed: false = no gun, ammo: spare mags, coins, flash, smoke, hp}, noise_scale (0.5 = quiet shots),
-##   escort {name, id, hp}, guards (max per floor), tier (-1..+1 shift), alert (true: they start alerted), crew [ids], crack_secs, why_fail "text".
+##   caught_fails (true: the first guard who is sure of you ends the job), escort {name, id, hp}, guards (max per floor), tier (-1..+1 shift), alert (true: they start alerted), crew [ids], crack_secs, why_fail "text".
 ## Result goes back through Missions.finish_action(ok, {why, flags: {alarm, escort_ok}}) then Missions.leave.
 const PERRO := true
 const CRACK_BASE := 50.0 # seconds of holding E on the safe (the vault is slow on purpose)
@@ -1199,9 +1199,15 @@ func _guards(delta: float) -> void:
 				g.sus = float(g.get("sus", 0.0)) + delta * (2.4 if best < 110.0 else 1.3)
 				g.face = (tg.pos - g.pos).normalized()
 				if g.sus < 1.0:
+					if g.sus > 0.45 and not g.get("warned", false) and bool(story.get("caught_fails", false)):
+						g.warned = true
+						_flash("A guard is looking right at you. Get out of his sight!")
 					continue
 				g.alert = true
 				_noise(g.pos, 300.0) # "HEY!"
+				if bool(story.get("caught_fails", false)) and not over: # a pure sneak job: one guard who is sure of you ends it
+					_end(false, "")
+					return
 			g.seen = tg.pos
 			alarm = minf(100.0, alarm + 9.0 * delta)
 			g.face = (tg.pos - g.pos).normalized()

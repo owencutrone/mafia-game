@@ -128,6 +128,8 @@ static func resolve(game: Node, i: int) -> String:
 		if rn != "":
 			game.news.emit(rn)
 	game.remember("On the street: %s." % str(c.title).to_lower())
+	if o.has("job"): # a fare or a tail: city.gd starts it on the real map (scripts/world/fares.gd)
+		game.facts["pending_job"] = str(o.job)
 	if o.has("mini"): # a real mini-game: city.gd plays it as soon as the dialogue closes (SideGames.run)
 		game.facts["pending_mini"] = str(o.mini)
 	return str(o.text)
