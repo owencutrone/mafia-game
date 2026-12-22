@@ -175,6 +175,8 @@ static func buy(b: Dictionary, game: Node, id: String, rng: RandomNumberGenerato
 
 
 static func upgrade(b: Dictionary, game: Node, id: String) -> String:
+	if not st(b).fronts.has(id):
+		return "You don't own that."
 	var f: Dictionary = st(b).fronts[id]
 	if int(f.lvl) >= MAX_LVL:
 		return "%s is as grand as it gets." % f.name
@@ -188,6 +190,8 @@ static func upgrade(b: Dictionary, game: Node, id: String) -> String:
 
 
 static func rename(b: Dictionary, id: String, rng: RandomNumberGenerator) -> String:
+	if not st(b).fronts.has(id):
+		return "You don't own that."
 	var f: Dictionary = st(b).fronts[id]
 	var opts: Array = FRONTS[id].names.filter(func(n): return n != f.name)
 	f.name = opts[rng.randi() % opts.size()]
@@ -195,6 +199,8 @@ static func rename(b: Dictionary, id: String, rng: RandomNumberGenerator) -> Str
 
 
 static func buy_building(b: Dictionary, game: Node, id: String) -> String:
+	if not st(b).fronts.has(id):
+		return "You don't own that."
 	var f: Dictionary = st(b).fronts[id]
 	if f.bld:
 		return "You already own the walls."
@@ -207,6 +213,8 @@ static func buy_building(b: Dictionary, game: Node, id: String) -> String:
 
 
 static func hire_guard(b: Dictionary, game: Node, id: String) -> String:
+	if not st(b).fronts.has(id):
+		return "You don't own that."
 	var f: Dictionary = st(b).fronts[id]
 	if f.guard:
 		return "Already guarded."
@@ -225,6 +233,8 @@ static func insure(b: Dictionary, game: Node) -> String:
 
 static func sell(b: Dictionary, game: Node, id: String) -> String:
 	var s := st(b)
+	if not s.fronts.has(id):
+		return "You don't own that."
 	var f: Dictionary = s.fronts[id]
 	var worth := roundi(float(FRONTS[id].price) * (0.5 + 0.25 * lvl(b, id)) + (building_cost(b, id) * 0.4 if f.bld else 0.0))
 	game._cash(worth, "Sold: " + f.name)
@@ -431,6 +441,8 @@ static func buy_prop(b: Dictionary, game: Node, i: int) -> String:
 
 
 static func renovate(b: Dictionary, game: Node, i: int) -> String:
+	if i < 0 or i >= st(b).props.size():
+		return ""
 	var p: Dictionary = st(b).props[i]
 	if int(p.reno) >= 2:
 		return "It's as nice as that neighborhood allows."
@@ -444,12 +456,16 @@ static func renovate(b: Dictionary, game: Node, i: int) -> String:
 
 
 static func toggle_rent(b: Dictionary, i: int) -> String:
+	if i < 0 or i >= st(b).props.size():
+		return ""
 	var p: Dictionary = st(b).props[i]
 	p.rented = not p.rented
 	return "%s: %s." % [p.name, "rented to tenants (about $%d a week, clean)" % roundi(int(p.value) * 0.005) if p.rented else "empty again"]
 
 
 static func sell_prop(b: Dictionary, game: Node, i: int) -> String:
+	if i < 0 or i >= st(b).props.size():
+		return ""
 	var s := st(b)
 	var p: Dictionary = s.props[i]
 	var net := roundi(int(p.value) * 0.95)
