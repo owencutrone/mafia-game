@@ -10,6 +10,11 @@ const TICKET := 35
 const TICKET_CHANCE := 0.4     # parking at the curb in a busy district (caller passes busy)
 
 
+## Trouble only happens in free-roam Part Two business play, never in the story or on timed jobs.
+static func enabled(game: Node) -> bool:
+	return game.chapter() >= 5 and not game.facts.has("wait_to") and not game.facts.has("ride_along")
+
+
 ## Heavy trunk cargo slows the car and rattles: 1.0 empty, down to 0.7 when full.
 static func load_mult(game: Node) -> float:
 	if game.vehicle == "" or not Cars.CARS.has(game.vehicle):
@@ -28,12 +33,12 @@ static func sag_heat(game: Node) -> float:
 
 
 static func speed_mult(game: Node) -> float:
-	return load_mult(game) * (0.4 if game.facts.get("flat", false) else 1.0)
+	return load_mult(game) * (0.4 if game.facts.get("flat", false) and enabled(game) else 1.0)
 
 
 ## Roll once per tile. Returns a news line when a tire blows, else "".
 static func roll_flat(game: Node, rng: RandomNumberGenerator) -> String:
-	if game.vehicle == "" or game.facts.get("flat", false) or Cars.has_mod(game, game.vehicle, "armor"):
+	if not enabled(game) or game.vehicle == "" or game.facts.get("flat", false) or Cars.has_mod(game, game.vehicle, "armor"):
 		return ""
 	if rng.randf() < FLAT_CHANCE:
 		game.facts.flat = true
@@ -45,7 +50,8 @@ static func patch(game: Node) -> String:
 	if not game.facts.get("flat", false):
 		return "Tires are fine. Sal is offended you asked."
 	if game.money < PATCH_PRICE:
-		return "Patching is $%d." % PATCH_PRICE
+		game.facts.flat = false
+		return "Sal patches it on the house. \"Pay me when you're rich.\""
 	game._cash(-PATCH_PRICE, "Mechanic: tire patch")
 	game.facts.flat = false
 	return "Sal patches the tire."
@@ -58,7 +64,7 @@ static func hotwire(presses: Array, wires: Array) -> bool:
 
 ## Parking at a busy curb can earn a ticket (auto-paid next morning by the caller via pay_ticket).
 static func park_ticket(game: Node, busy: bool, rng: RandomNumberGenerator) -> String:
-	if busy and rng.randf() < TICKET_CHANCE:
+	if enabled(game) and busy and rng.randf() < TICKET_CHANCE:
 		game._cash(-TICKET, "Parking ticket")
 		return "A parking ticket on the windshield: $%d." % TICKET
 	return ""

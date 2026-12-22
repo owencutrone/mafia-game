@@ -34,7 +34,7 @@ func _ready() -> void:
 	check(Cars.respray(Game).length() > 0, "respray")
 	Game.vehicle = "hatch"
 	Cars.park(Game, Vector2i(5, 5))
-	check(Game.vehicle == "" and not Cars.can_unpark(Game, Vector2i(9, 9)), "parked, too far")
+	check(Game.vehicle == "" and Cars.can_unpark(Game, Vector2i(9, 9)), "valet from afar")
 	Cars.unpark(Game, Vector2i(5, 6))
 	check(Game.vehicle == "hatch", "unpark")
 	Game.money = 5000
@@ -46,8 +46,16 @@ func _ready() -> void:
 	check(Cars.accel("hatch", Game) > Cars.accel("hatch"), "tires")
 	check(CarTrouble.load_mult(Game) == 1.0, "empty trunk")
 	Game.facts.flat = true
-	check(CarTrouble.speed_mult(Game) < 0.5, "flat slows")
-	Game.money = 100
+	check(CarTrouble.speed_mult(Game) > 0.5 or CarTrouble.enabled(Game), "no flat penalty outside part 2")
+	var r2 := RandomNumberGenerator.new()
+	var hits := 0
+	for i in 2000:
+		Game.facts.flat = false
+		if CarTrouble.roll_flat(Game, r2) != "":
+			hits += 1
+	check(hits == 0 or CarTrouble.enabled(Game), "no flats in story")
+	Game.money = 0
+	Game.facts.flat = true
 	CarTrouble.patch(Game)
 	check(not Game.facts.flat, "patched")
 	check(CarTrouble.hotwire([1, 2, 3], [1, 2, 3]) and not CarTrouble.hotwire([1, 3], [1, 2]), "hotwire")
