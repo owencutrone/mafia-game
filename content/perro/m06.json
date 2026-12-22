@@ -1,0 +1,127 @@
+{
+ "id": "m06",
+ "chapter": 1,
+ "title": "Terrace Rules",
+ "story_day": 7,
+ "requires": ["m05"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "week": [
+   {"place": "lisa_couch", "tod": "day", "stage": ["you", "marcus_jr", "lisa"], "caption": "Monday\nDay seven"},
+   {"say": "", "text": "Lisa is putting one uniform on and taking another one off. Marcus Jr. is eating cereal and watching Shawn fold a blanket."},
+   {"say": "marcus_jr", "text": "He folds it now, Mama.", "name": "MARCUS JR."},
+   {"say": "lisa", "text": "I see that."},
+   {"say": "lisa", "text": "You got one week."},
+   {"say": "you", "text": "I know."},
+   {"say": "lisa", "text": "I'm just saying it out loud. One of us should."}
+  ],
+  "shop": [
+   {"place": "barber", "tod": "day", "stage": ["moss", "tre", "kid", "you"], "caption": "Moss's Barbershop", "looks": {"kid": ["c0392b", "8a5a3a"]}},
+   {"say": "", "text": "Monday morning. A kid in the chair. Tre is explaining sharks to nobody."},
+   {"sfx": "shop_bell"},
+   {"stage": ["moss", "kid", "you", "suit1", "suit2"], "looks": {"kid": ["c0392b", "8a5a3a"], "suit1": ["f4f4f4", "e0b48c"], "suit2": ["f4f4f4", "e8c4a0"]}},
+   {"say": "", "text": "Four men in white suits. They come in one at a time, so everybody can count them. The last one turns the sign to CLOSED."},
+   {"say": "", "who": "suit1", "name": "WHITE SUIT", "text": "The DeLucas are extending their protection to the Terrace. This is a courtesy."},
+   {"say": "", "text": "Moss still has the straight razor open in his hand. He doesn't raise his voice. He never has."},
+   {"say": "moss", "text": "You're standing in my shop. You're standing in a Terrace shop. And you're wearing a tablecloth."}
+  ],
+  "tip": [
+   {"place": "barber", "tod": "day", "stage": ["moss", "you"]},
+   {"say": "moss", "text": "Fish told you Monday."},
+   {"say": "you", "text": "He told me Monday."},
+   {"say": "moss", "text": "Then I'm glad I told Dice to park across the street."}
+  ],
+  "s_force": [
+   {"place": "barber", "tod": "day", "stage": ["suit1", "you", "suit2", "moss"], "looks": {"suit1": ["f4f4f4", "e0b48c"], "suit2": ["f4f4f4", "e8c4a0"]}},
+   {"say": "", "text": "Shawn hits the nearest one before the word \"courtesy\" has finished landing. He goes through the magazine rack. There are a lot of magazines."},
+   {"say": "moss", "text": "...Well. Mind the mirrors."}
+  ],
+  "s_finesse": [
+   {"place": "barber", "tod": "day", "stage": ["suit1", "you", "suit2", "moss"], "looks": {"suit1": ["f4f4f4", "e0b48c"], "suit2": ["f4f4f4", "e8c4a0"]}},
+   {"say": "you", "text": "You got something on your lapel."},
+   {"say": "", "who": "suit1", "name": "WHITE SUIT", "text": "Where?"},
+   {"say": "", "text": "A full can of hot shaving cream, from about four inches away."},
+   {"say": "tre", "text": "HE'S A CUPCAKE! SHAWN MADE HIM A CUPCAKE!"}
+  ],
+  "s_heart": [
+   {"place": "barber", "tod": "day", "stage": ["suit1", "kid", "you", "moss"], "looks": {"suit1": ["f4f4f4", "e0b48c"], "kid": ["c0392b", "8a5a3a"]}},
+   {"say": "you", "text": "Let the kid out first."},
+   {"say": "", "who": "suit1", "name": "WHITE SUIT", "text": "Who's stopping him?"},
+   {"say": "", "text": "Shawn spins the chair, takes the cape off, and walks the boy to the back door with a hand on his shoulder. Half a haircut. He puts a dollar in his hand."},
+   {"say": "you", "text": "Go straight to the Rec Center. Tell Ray-Ray I said lock it."},
+   {"say": "", "text": "When he turns around they've had time to spread out. He knew they would."}
+  ],
+  "street": [
+   {"place": "terrace_street", "tod": "dusk", "stage": ["you", "tre", "suit1"], "caption": "9th Street", "looks": {"suit1": ["f4f4f4", "e0b48c"]}},
+   {"say": "", "text": "Chairs. Clippers. Shaving cream on the ceiling. It goes out through the door and it takes the door with it."},
+   {"say": "", "text": "One of them has a gun. Then he has a chair on his head, and Shawn has the gun. A .45, nickel, with a little D on the grip."},
+   {"say": "tre", "text": "I THREW THAT! THAT WAS MY CHAIR! BRO, I MEANT TO DO THAT!"},
+   {"say": "", "text": "Another car pulls up. White suits, going up the fire escape with Moss's cash box."},
+   {"say": "you", "text": "Tre. Stay with Moss."},
+   {"say": "tre", "text": "I got him! I got him. Go!"}
+  ],
+  "roof": [
+   {"place": "rooftop", "tod": "night", "stage": ["suit1", "you"], "caption": "The roofs of the Terrace", "looks": {"suit1": ["f4f4f4", "e0b48c"]}},
+   {"say": "", "text": "Then it's quiet, and there it all is. The towers in the Vault. The neon on the Strip. The cranes. The stadium, glowing like somebody left it on."},
+   {"say": "", "text": "And right across the street, three stories high, with the best smile in the city. D-BO. Number 88."},
+   {"say": "", "text": "Nobody's dead. They're crawling for the stairs, holding on to each other. All but one, flat on his back, looking up at Shawn. He's laughing."},
+   {"say": "", "who": "suit1", "name": "WHITE SUIT", "text": "You just made the biggest mistake of your life, man. Gianni's gonna want to meet you."},
+   {"say": "you", "text": "Take your friends and go home."},
+   {"say": "", "who": "suit1", "name": "WHITE SUIT", "text": "That's it?"},
+   {"say": "you", "text": "That's it."}
+  ],
+  "phone": [
+   {"place": "barber", "tod": "night", "stage": ["moss", "you"], "caption": "Moss's Barbershop"},
+   {"say": "", "text": "There's glass in everything. Moss is sweeping it up in the same slow lines he uses for hair. The phone rings."},
+   {"sfx": "phone_ring"},
+   {"say": "moss", "text": "Moss's."},
+   {"say": "gianni", "text": "You've got a new dog. I want to meet him. ...Bruno! BRUNO, I'm on the PHONE, what is that, is that basil?", "name": "GIANNI"},
+   {"say": "", "text": "Moss puts the phone down. He looks at Shawn."},
+   {"say": "moss", "text": "You don't want to meet him. But you're gonna have to."},
+   {"say": "moss", "text": "That was a week's money you brought back over that roof. This is yours. Count it."}
+  ],
+  "saint": [
+   {"place": "rec_steps", "tod": "night", "stage": ["rayray", "you"], "caption": "The Rec Center"},
+   {"say": "rayray", "text": "You know what they call you now?", "name": "OLD RAY-RAY"},
+   {"say": "you", "text": "Don't."},
+   {"say": "rayray", "text": "Too late. They call you the Terrace Saint.", "name": "OLD RAY-RAY"},
+   {"say": "you", "text": "That's stupid."},
+   {"say": "rayray", "text": "It's a city named after a dog, son. We don't get to be not stupid.", "name": "OLD RAY-RAY"},
+   {"say": "", "text": "He goes back to sweeping. Then he stops, moves over, and leaves Shawn half the step."}
+  ],
+  "kid": [
+   {"place": "rec_steps", "tod": "night", "stage": ["rayray", "kid", "you"], "looks": {"kid": ["c0392b", "8a5a3a"]}},
+   {"say": "", "text": "There's a boy asleep against the Rec Center door with half a haircut and a dollar in his fist."},
+   {"say": "rayray", "text": "Said you told him to lock it. He locked it. Locked me out, too.", "name": "OLD RAY-RAY"}
+  ]
+ },
+ "steps": [
+  {"do": "scene", "id": "week"},
+  {"do": "go", "place": "barbershop", "text": "Moss opens at nine. Be there.", "room": "barber", "person": "moss"},
+  {"do": "scene", "id": "tip", "if": {"fish_tip": true}},
+  {"do": "scene", "id": "shop"},
+  {"do": "choice", "key": "shop_solution", "prompt": {"say": "", "who": "suit1", "name": "WHITE SUIT", "text": "This is a courtesy."}, "options": [
+   {"text": "Hit the closest one.", "style": "force", "hint": "Four of them. Three in a second.", "rep": {"romano": -4}, "goto": "s_force"},
+   {"text": "You got something on your lapel.", "style": "finesse", "hint": "There's a can of hot shaving cream by your hand.", "goto": "s_finesse"},
+   {"text": "Let the kid out first.", "style": "heart", "hint": "You'll lose the jump on them.", "rep": {"jackson": 4}, "flags": {"kid_safe": true}, "goto": "s_heart"}]},
+  {"do": "scene", "id": "s_force", "label": "s_force"},
+  {"do": "fight", "label": "fight_a", "text": "Get them out of Moss's shop.", "cfg": {"mode": "fists", "map": "barber", "enemies": 3, "names": ["White Suit"], "allies": ["moss", "tre"], "goal": "clear", "nonlethal": true}, "goto": "street"},
+  {"do": "scene", "id": "s_finesse", "label": "s_finesse"},
+  {"do": "fight", "label": "fight_b", "text": "Get them out of Moss's shop.", "cfg": {"mode": "fists", "map": "barber", "enemies": 3, "names": ["White Suit"], "allies": ["moss", "tre"], "goal": "clear", "nonlethal": true}, "goto": "street"},
+  {"do": "scene", "id": "s_heart", "label": "s_heart"},
+  {"do": "fight", "label": "fight_c", "text": "Get them out of Moss's shop.", "cfg": {"mode": "fists", "map": "barber", "enemies": 4, "names": ["White Suit"], "allies": ["moss", "tre"], "goal": "clear", "nonlethal": true}, "goto": "street"},
+  {"do": "scene", "id": "street", "label": "street"},
+  {"do": "set", "flags": {"deluca_special": true}, "remember": "You took a nickel .45 off a DeLuca man. It has a little D on the grip."},
+  {"do": "fight", "text": "Up the fire escape. Don't let them get away with the shop's money.", "cfg": {"mode": "guns", "map": "rooftop", "enemies": 4, "names": ["White Suit"], "weapon": "deluca_special", "allies": ["dice", "kee"], "goal": "clear", "nonlethal": true}, "if": {"fish_tip": true}},
+  {"do": "fight", "text": "Up the fire escape. Don't let them get away with the shop's money.", "cfg": {"mode": "guns", "map": "rooftop", "enemies": 5, "names": ["White Suit"], "weapon": "deluca_special", "allies": ["dice", "kee"], "goal": "clear", "nonlethal": true}, "if": {"fish_tip": false}},
+  {"do": "scene", "id": "roof"},
+  {"do": "go", "place": "barbershop", "text": "Take Moss's cash box back to the shop."},
+  {"do": "scene", "id": "phone"},
+  {"do": "set", "cash": 150, "rel": {"moss": 6, "tre": 4, "dice": 4, "kee": 5}, "rep": {"jackson": 6, "romano": -8}},
+  {"do": "biz", "unlock": "hire"},
+  {"do": "go", "place": "rec", "text": "Old Ray-Ray is on the Rec Center steps. He's got something to say."},
+  {"do": "scene", "id": "kid", "if": {"kid_safe": true}},
+  {"do": "scene", "id": "saint"},
+  {"do": "set", "flags": {"terrace_saint": true}, "gossip": "They threw four DeLucas out of Moss's shop through the front door. The door was shut.", "remember": "Old Ray-Ray says they call you the Terrace Saint now.", "sleep": true, "at": {"place": "edie"}}
+ ]
+}

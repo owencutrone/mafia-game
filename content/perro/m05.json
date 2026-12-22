@@ -1,0 +1,132 @@
+{
+ "id": "m05",
+ "chapter": 1,
+ "title": "Hole in the Wall",
+ "story_day": 6,
+ "requires": ["m04"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "moss": [
+   {"place": "barber", "tod": "day", "stage": ["moss", "you"]},
+   {"say": "you", "text": "You always stand on that side of the chair."},
+   {"say": "moss", "text": "Tell me why."},
+   {"say": "you", "text": "...So you're facing the door."},
+   {"say": "moss", "text": "Watch the door, Shawn. Everybody else is watching the haircut."},
+   {"say": "", "text": "He puts down the razor and wipes it. He folds the towel in three."},
+   {"say": "moss", "text": "That man with the clipboard was here to count us. Next one won't be here to count."},
+   {"say": "you", "text": "What do you need?"},
+   {"say": "moss", "text": "I need you to go see Mr. Fish. Out in the Glades. There's three hundred in that envelope. Buy one. Not two. And I hope it stays in a drawer."},
+   {"say": "you", "text": "I don't have a car."},
+   {"say": "moss", "text": "Dice does. God help you."}
+  ],
+  "boat": [
+   {"place": "terrace_street", "tod": "day", "stage": ["dice", "you"]},
+   {"say": "", "text": "The Boat. 1987 Buick LeSabre. She's the color of old butter, and one door is the color of a different car. Shawn turns the key. Nothing happens."},
+   {"say": "dice", "text": "You ain't gotta worry about the Boat. The Boat is a lady. You apologize to her and she'll take you anywhere."},
+   {"say": "you", "text": "Apologize for what?"},
+   {"say": "dice", "text": "That's what I said, in '99."}
+  ],
+  "no": [
+   {"place": "terrace_street", "tod": "day", "stage": ["dice", "you"]},
+   {"say": "you", "text": "It's a car, Dice."},
+   {"say": "", "text": "He turns the key. The horn goes off. It doesn't stop for some time."},
+   {"say": "dice", "text": "She heard that."}
+  ],
+  "yes": [
+   {"place": "terrace_street", "tod": "day", "stage": ["dice", "you"]},
+   {"say": "you", "text": "I'm sorry."},
+   {"say": "dice", "text": "Say it to her."},
+   {"say": "you", "text": "...I'm sorry, ma'am."},
+   {"sfx": "keys"},
+   {"say": "", "text": "The Boat starts on the first try, and purrs."},
+   {"say": "dice", "text": "See, now I'm jealous."}
+  ],
+  "fish": [
+   {"place": "bait_shop", "tod": "dusk", "stage": ["fish"], "caption": "Mr. Fish's Bait & Tackle\nThe edge of the Glades"},
+   {"say": "", "text": "Cypress and fog. A neon fish that only lights up from the middle back. Inside, six chest freezers, and an old man in waders whispering to a shotgun."},
+   {"stage": ["fish", "you"]},
+   {"say": "fish", "text": "Shh. She just got to sleep.", "name": "MR. FISH"},
+   {"say": "you", "text": "Moss sent me."},
+   {"say": "fish", "text": "I know who sent you. I heard the Boat. She sounds happy. You must have said something nice.", "name": "MR. FISH"},
+   {"say": "", "text": "He opens a freezer. Shrimp, ice, shrimp. Under the shrimp, something wrapped in a clean dish towel."},
+   {"say": "fish", "text": "You want the .38? She's temperamental. Hair trigger, bad attitude. You want her, you treat her right.", "name": "MR. FISH"},
+   {"say": "you", "text": "What's she called?"},
+   {"say": "fish", "text": "Precious.", "name": "MR. FISH"},
+   {"say": "fish", "text": "Six shots. Three hundred dollars.", "name": "MR. FISH"}
+  ],
+  "f_force": [
+   {"place": "bait_shop", "tod": "dusk", "stage": ["fish", "you"]},
+   {"say": "you", "text": "Moss said two-fifty."},
+   {"say": "fish", "text": "Moss said no such thing.", "name": "MR. FISH"},
+   {"say": "", "text": "Shawn doesn't move. Mr. Fish leans down to the dish towel."},
+   {"say": "fish", "text": "You hear that, Precious? He's rude. ...She says she likes rude. Two-fifty.", "name": "MR. FISH"},
+   {"say": "", "text": "Fifty dollars stays in the envelope."}
+  ],
+  "f_finesse": [
+   {"place": "bait_shop", "tod": "dusk", "stage": ["fish", "you"]},
+   {"say": "you", "text": "You sell to all five crews. Who else has been out here this week?"},
+   {"say": "fish", "text": "Now that's the first good question I've had since Tuesday.", "name": "MR. FISH"},
+   {"say": "fish", "text": "Tuesday is when the white suits came. Six pistols. They didn't ask one of their names. Not ONE.", "name": "MR. FISH"},
+   {"say": "you", "text": "When do they plan on using them?"},
+   {"say": "fish", "text": "They asked me was Monday a busy day for haircuts.", "name": "MR. FISH"}
+  ],
+  "f_heart": [
+   {"place": "bait_shop", "tod": "dusk", "stage": ["fish", "you"]},
+   {"say": "you", "text": "What does she like?"},
+   {"say": "", "text": "Mr. Fish stops. He looks at Shawn for a while with his head on one side."},
+   {"say": "fish", "text": "Thirty years. Nobody asked me that in thirty years.", "name": "MR. FISH"},
+   {"say": "fish", "text": "She likes to be dry. She likes to be held in two hands. And she don't like to come out unless you mean it.", "name": "MR. FISH"},
+   {"say": "you", "text": "Yes, ma'am."},
+   {"say": "", "text": "He said it to the gun. Mr. Fish goes to a different freezer and comes back with an extra box of shells. He doesn't charge for it."}
+  ],
+  "name": [
+   {"place": "bait_shop", "tod": "dusk", "stage": ["fish", "you"]},
+   {"say": "fish", "text": "There's cans out back on the fence. Go say hello to her. What's your name, son?", "name": "MR. FISH"},
+   {"say": "you", "text": "Shawn Price."},
+   {"say": "fish", "text": "Price. You're Big D's people. The man who made the Bookkeeper.", "name": "MR. FISH"},
+   {"say": "you", "text": "I don't know what that is."},
+   {"say": "fish", "text": "Then you're the only one in this city who doesn't.", "name": "MR. FISH"}
+  ],
+  "home": [
+   {"place": "terrace_street", "tod": "night", "stage": ["dice", "you", "moss"]},
+   {"say": "dice", "text": "You brought her back! You bring her back full?"},
+   {"say": "you", "text": "You gave her to me empty."},
+   {"say": "dice", "text": "She was RESTING."},
+   {"say": "moss", "text": "You got the other one?"},
+   {"say": "", "text": "Shawn opens his jacket. Moss looks, once, and does the jacket back up himself. The zipper's broken. He holds it closed."},
+   {"say": "moss", "text": "That was the easy part."},
+   {"say": "you", "text": "What's the hard part?"},
+   {"say": "moss", "text": "Leaving her in there."},
+   {"say": "you", "text": "Who's the Bookkeeper, Moss?"},
+   {"say": "", "text": "Moss turns off the sign in the window. He takes his time with it."},
+   {"say": "moss", "text": "Somebody you want to go your whole life without meeting. Go home, Shawn."}
+  ]
+ },
+ "steps": [
+  {"do": "go", "place": "barbershop", "text": "Moss wants to see you.", "room": "barber", "person": "moss"},
+  {"do": "scene", "id": "moss"},
+  {"do": "scene", "id": "boat"},
+  {"do": "choice", "label": "key", "prompt": {"say": "", "text": "The Boat is waiting."}, "options": [
+   {"text": "It's a car, Dice.", "if": {"boat_insulted": false}, "flags": {"boat_insulted": true}, "goto": "no"},
+   {"text": "I'm sorry.", "goto": "yes"}]},
+  {"do": "scene", "id": "no", "label": "no", "goto": "key"},
+  {"do": "scene", "id": "yes", "label": "yes"},
+  {"do": "set", "vehicle": "clunker", "flags": {"boat_sorry": true}},
+  {"do": "go", "place": "arms", "text": "Take the Boat out to the Glades. Mr. Fish's Bait & Tackle."},
+  {"do": "scene", "id": "fish"},
+  {"do": "choice", "key": "fish_solution", "prompt": {"say": "fish", "text": "Three hundred dollars.", "name": "MR. FISH"}, "options": [
+   {"text": "Moss said two-fifty.", "style": "force", "hint": "Don't blink. Keep the change.", "cash": 50, "goto": "f_force"},
+   {"text": "Who else has been buying?", "style": "finesse", "hint": "He sells to all five crews.", "flags": {"fish_tip": true}, "goto": "f_finesse"},
+   {"text": "What does she like?", "style": "heart", "hint": "Talk about the gun, not the money.", "flags": {"precious_ammo": true}, "rel": {"fish": 10}, "goto": "f_heart"}]},
+  {"do": "scene", "id": "f_force", "label": "f_force", "goto": "name"},
+  {"do": "scene", "id": "f_finesse", "label": "f_finesse", "goto": "name"},
+  {"do": "scene", "id": "f_heart", "label": "f_heart"},
+  {"do": "scene", "id": "name", "label": "name"},
+  {"do": "mini", "game": "range_precious", "text": "Six cans on a fence. Six shots.", "cfg": {"shots": 6, "gun": "precious"}, "on_fail": "continue", "win": {"rel": {"fish": 3}}},
+  {"do": "set", "flags": {"precious": true}, "rel": {"fish": 3}, "remember": "Mr. Fish sold you a .38. Her name is Precious."},
+  {"do": "biz", "unlock": "guns"},
+  {"do": "go", "place": "barbershop", "text": "Bring the Boat back to Dice in one piece."},
+  {"do": "scene", "id": "home"},
+  {"do": "set", "vehicle": "", "sleep": true, "at": {"place": "edie"}, "rel": {"dice": 4, "moss": 2}, "gossip": "The Boat went out to the Glades and came back. Dice cried a little."}
+ ]
+}
