@@ -182,7 +182,7 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
-	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines", "cutscenes", "story_scenes", "family", "range", "deaths", "radio"]:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines", "cutscenes", "story_scenes", "family", "range", "deaths", "radio", "events"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 
@@ -261,7 +261,7 @@ func _side_morning() -> String:
 	var wd: String = ["sunday", "", "", "", "", "friday", ""][day % 7]
 	var done: Array = facts.get("side_done", [])
 	var options: Array = content.get("side_missions", {}).get("missions", {}).get(gang, []).filter(
-		func(m): return not m.id in done and people.has(m.giver) and alive(m.giver) and (m.get("when", "") == "" or m.when == wd))
+		func(m): return not m.id in done and people.has(m.giver) and alive(m.giver) and (m.get("when", "") == "" or m.when == wd) and story >= int(m.get("min_story", 0)) and (m.get("after", "") == "" or m.after in done))
 	if options.is_empty() or randf() > (0.9 if wd != "" else 0.35):
 		return ""
 	var m: Dictionary = options[randi() % options.size()]
@@ -289,6 +289,8 @@ func _side_reply(_id: String, key: String) -> void:
 				_rel(who, int(ch.rel[who]))
 		if int(m.get("pay", 0)) != 0:
 			_cash(int(m.pay), m.title)
+		if ch.has("ride"):   # a rival's driver takes you: ride-along in the city view
+			facts.ride_along = ch.ride
 		if not facts.has("side_done"):
 			facts.side_done = []
 		facts.side_done.append(mid)
@@ -651,6 +653,9 @@ func sleep() -> String:
 	var rent_line := Property.morning(self)
 	if rent_line != "":
 		msg += "\n" + rent_line
+	var life_line := Lifestyle.morning(self)
+	if life_line != "":
+		msg += "\n" + life_line
 	Casino.cool_down(self)
 	var hires_line := Hiring.morning(self)
 	if hires_line != "":
@@ -758,10 +763,24 @@ func _talk_gig(r: Dictionary, c: String) -> void:
 		Audio.play_sfx({"race": "race_start", "taxi": "taxi_fare"}.get(str(g.kind), "gig_done"))
 	var res := Gigs.resolve(self, int(facts.gig), int(c.substr(1)), randf())
 	r.text = res.text
+	if g.has("ride") and c == "e0":   # a friend gives you a lift: the city view plays it as a ride-along
+		facts.ride_along = {"driver": g.ride.driver, "to": g.ride.to}
 	facts.erase("gig")
 
 
 func _talk_stranger(r: Dictionary, c: String, _first: bool) -> void:
+	if facts.has("event_card"): # storyteller card or cop pull-over (scripts/world/director.gd)
+		var card: Dictionary = facts.event_card
+		r.name = str(card.title)
+		if c == "":
+			r.text = str(card.text)
+			for k in card.choices.size():
+				r.options.append([str(card.choices[k].label), "e%d" % k])
+			return
+		r.text = Director.resolve(self, int(c.substr(1)))
+		if facts.has("event_card"): # could not afford it: the card stays open
+			r.options.append(["Never mind", "x"])
+		return
 	if facts.has("street"):
 		_talk_street(r)
 		return

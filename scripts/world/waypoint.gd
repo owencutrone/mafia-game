@@ -64,9 +64,17 @@ static func targets(c: City, nbrs: Dictionary) -> Array:
 	for t in out:
 		var tile := Vector2i(t.marker)
 		var key := c.district_key(Vector2i(clampi(tile.x / City.BLOCK, 0, City.BW - 1), clampi(tile.y / City.BLOCK, 0, City.BH - 1)))
-		t["known"] = Game.knowledge(key, nbrs) == 2
+		t["known"] = Game.knowledge(key, nbrs) == 2 or _famous_at(c, t.dest)
 		t["area"] = c.district_centers().get(key, Vector2(tile))
 	return out
+
+
+## Famous places (the casino) can be routed to even in a part of town you haven't found yet.
+static func _famous_at(c: City, dest: Vector2i) -> bool:
+	for id in LandmarkPins.FAMOUS:
+		if c.places.has(id) and c.places[id].door == dest:
+			return true
+	return false
 
 
 static func job_target(c: City) -> Dictionary:

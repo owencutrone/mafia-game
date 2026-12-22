@@ -293,6 +293,7 @@ static func finish(game: Node, res: Dictionary, rng: RandomNumberGenerator) -> S
 		game.pass_time(4.0)
 		b.heat = float(b.heat) + 6.0
 		lines.push_front("You wake up in the back of the getaway car. No money. The prep is spent.")
+		lines.append(Evidence.crime(game, "heist_fail", true))
 		return "\n".join(lines)
 	var pay: int = int(t.pay)
 	if not res.alarm:
@@ -314,6 +315,9 @@ static func finish(game: Node, res: Dictionary, rng: RandomNumberGenerator) -> S
 		lines.append("Clean getaway. Nobody even followed.")
 	b.heat = float(b.heat) + (12.0 if res.alarm else 4.0) * (1.5 if int(p.ride) == 0 else 1.0)
 	HeatCase.add(b, 10.0 if res.alarm else 3.0)
+	var ev := Evidence.crime(game, "heist", bool(res.alarm)) # a quiet job leaves one piece less
+	if ev != "":
+		lines.append(ev)
 	lines.push_front("The %s job pays. (+$%d)" % [t.name, pay])
 	game._gain(pay, 10 + 10 * int(t.strength), t.name)
 	game.remember("Pulled off the %s job." % t.name)

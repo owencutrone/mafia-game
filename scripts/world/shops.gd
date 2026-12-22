@@ -162,7 +162,7 @@ static func player_look(game: Node, look: Dictionary) -> Dictionary:
 
 ## Heist hooks: starting hit points (a vest soaks one hit) and the aim spread multiplier.
 static func heist_hp(game: Node) -> int:
-	return 4 if "vest" in game.facts.get("shop", {}).get("owned", []) else 3
+	return (4 if "vest" in game.facts.get("shop", {}).get("owned", []) else 3) + Lifestyle.hp_bonus(game)
 
 
 static func aim_spread(game: Node) -> float:

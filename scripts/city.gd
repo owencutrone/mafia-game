@@ -25,6 +25,7 @@ var _nb := {}
 
 
 func _ready() -> void:
+	_dir_rng.randomize()
 	view = load("res://scripts/view/city_view.gd").new()
 	add_child(view)
 	view.set_city(city)
@@ -48,6 +49,9 @@ func _ready() -> void:
 	var mm := Minimap.new()
 	mm.setup(city, cam, view)
 	hud.add_minimap(mm)
+	var pins := LandmarkPins.new()
+	view.add_child(pins)
+	pins.setup(city, view)
 	waypoints = WaypointLayer.new()
 	view.add_child(waypoints)
 	waypoints.setup(city, view)
@@ -126,6 +130,23 @@ func _intro_card() -> void:
 
 ## Random street encounters: now and then, driving through rougher districts, something happens.
 var _enc_cool := 20.0
+
+var _dir_rng := RandomNumberGenerator.new()
+var _pull_cool := 0.0
+
+## Storyteller cards and cop pull-overs open only once you have stopped (Owen: nothing interrupts driving).
+func _maybe_event() -> void:
+	if not can_interrupt() or Game.story < 2 or Game.facts.has("event_card"):
+		return
+	_pull_cool -= 0.3
+	if _pull_cool <= 0.0 and Game.facts.has("biz") and view.cop_near(90.0):
+		_pull_cool = 90.0
+		if Director.pullover(Game, _dir_rng):
+			dialogue.open("stranger")
+			return
+	if Director.open_queued(Game):
+		dialogue.open("stranger")
+
 
 func _maybe_encounter() -> void:
 	_enc_cool -= 1.0
@@ -220,6 +241,7 @@ func _process(delta: float) -> void:
 		_maybe_story()
 		_maybe_mourn()
 		_maybe_funeral()
+		_maybe_event()
 	view.label_alpha = clampf((1.0 - cam.zoom.x) * 2.5 + 0.25, 0.0, 1.0)
 	var ct: Vector2i = view.tile_at(cam.get_screen_center_position())
 	if ct.x >= 0 and ct.y >= 0 and ct.x < City.W and ct.y < City.BH * City.BLOCK:
@@ -265,6 +287,7 @@ func _process(delta: float) -> void:
 		var tk: Vector2i = Game.player_tile
 		Game.explore(city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))))
 		_maybe_encounter()
+		Director.roll(Game, city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))), _dir_rng)
 		if path.is_empty():
 			_arrive()
 

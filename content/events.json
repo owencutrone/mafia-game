@@ -1,0 +1,46 @@
+{
+ "_note": "Storyteller cards (scripts/world/director.gd). tone calm|trouble. districts optional (letters). choices: label, cash, resp, heat, rep (district), text.",
+ "cards": [
+  {"id": "lost_dog", "title": "Lost dog", "tone": "calm", "text": "A small dog in a tiny bow tie sits on your running board. A tag reads: PROPERTY OF MRS. CAPPONI. You know that name. She is the wife of a very serious man.",
+   "choices": [
+    {"label": "Return it to her door", "cash": 20, "resp": 1, "rep": 2, "text": "Mrs. Capponi weeps, feeds you cake and tells her husband you are a gentleman. A favor is owed."},
+    {"label": "Keep the dog", "cash": 0, "resp": 0, "rep": -1, "text": "The dog sleeps in your car. It is a very good dog. You will think about this later, probably at a bad time."}]},
+  {"id": "wrong_order", "title": "Wrong order", "tone": "calm", "text": "A pizza boy hands you a box through the window. \"Table nine?\" Inside is a cake that reads: HAPPY RETIREMENT SGT. DALTON. WE WILL MISS YOUR LENIENCY.",
+   "choices": [
+    {"label": "Deliver it to the precinct", "cash": 15, "resp": 1, "heat": -4, "rep": 1, "text": "Dalton is confused, moved and a little suspicious. The cake is excellent. You leave with a tip and a better reputation with the law."},
+    {"label": "Eat the cake", "cash": 0, "resp": 0, "text": "It is the best cake you have ever had. Somewhere a cop is sad."}]},
+  {"id": "busker", "title": "Street musician", "tone": "calm", "text": "A man plays the title theme from The Godfather on an accordion. Badly. With feeling. A hat sits at his feet.",
+   "choices": [
+    {"label": "Tip him $10", "cash": -10, "resp": 1, "rep": 2, "text": "He weeps and plays it again, worse. A small crowd forms. Everyone loves you."},
+    {"label": "Request something else", "cash": 0, "resp": 0, "text": "He plays Happy Birthday. Nobody knows why. Everyone claps."}]},
+  {"id": "parking", "title": "Parking dispute", "tone": "calm", "text": "Two drivers stand nose to nose over one parking space, both sure they were there first. They look at your car. \"You saw it. Who was first?\"",
+   "choices": [
+    {"label": "Side with the man in the hat", "cash": 25, "resp": 1, "text": "He pays you $25 and parks like he invented parking. The other man will remember."},
+    {"label": "Side with the woman", "cash": 0, "resp": 2, "rep": 1, "text": "She wins, glares at the man and drives off in a wave of triumph. The street nods."}]},
+  {"id": "found_wallet", "title": "Found wallet", "tone": "calm", "text": "A fat wallet lies on the sidewalk. The license inside belongs to a man named Gus Ferraro, who lives six blocks away and is, you realize, standing right there, patting his pockets.",
+   "choices": [
+    {"label": "Hand it back", "cash": 0, "resp": 2, "rep": 2, "text": "Gus is overcome. \"I owe you.\" He means it. His brother runs a bakery."},
+    {"label": "Keep the cash ($60)", "cash": 60, "resp": 0, "rep": -2, "text": "Gus never notices. Your luck is another matter. Three blocks later a pigeon chooses you."}]},
+  {"id": "lemonade", "title": "Protection lemonade", "tone": "calm", "text": "A kid in a clip-on tie stands behind a lemonade stand with a hand-lettered sign: PROTECTION $2. \"It's a nice stand,\" he says, looking at your car. \"Be a shame.\"",
+   "choices": [
+    {"label": "Pay the kid", "cash": -2, "resp": 1, "rep": 2, "text": "He nods like a made man. \"Pleasure doing business.\" Somewhere a future boss is born."},
+    {"label": "Shake him down right back", "cash": 5, "resp": -1, "rep": -1, "text": "You walk off with five dollars and a clear sense of having lost. The kid tells everyone."}]},
+  {"id": "mugging", "title": "Mugging", "tone": "trouble", "text": "A kid in a ski mask is waving a very small knife at a woman and her shopping. He has not thought this through. She has.",
+   "choices": [
+    {"label": "Step in", "cash": 0, "resp": 3, "rep": 3, "heat": 2, "text": "He takes one look at you and sprints, dropping the knife and one shoe. The woman gives you an apple. The street starts talking about you."},
+    {"label": "Keep driving", "cash": 0, "resp": -1, "rep": -2, "text": "In the mirror, the woman beats him with a baguette. You feel worse than you expected."}]},
+  {"id": "cop_directions", "title": "Cop asks directions", "tone": "trouble", "text": "A patrol officer flags you down, map unfolded, completely lost. \"Harbor Street? I've lived here eleven years.\"",
+   "choices": [
+    {"label": "Help him", "cash": 0, "resp": 0, "heat": -5, "text": "He is so grateful he forgets to ask about your car. Patrol notes: nice fella."},
+    {"label": "Send him the long way", "cash": 0, "resp": 1, "heat": 1, "text": "He will arrive at Harbor Street at about lunchtime tomorrow. You don't feel bad. Much."},
+    {"label": "Sell him a fake lead ($0)", "cash": 30, "resp": 0, "heat": 4, "text": "He pays $30 for a tip that does not exist. Later, he notices. Heat up."}]},
+  {"id": "fender", "title": "Fender bender", "tone": "trouble", "text": "A delivery truck backs into your fender. The driver is already out of the cab, hands raised and apologizing in two languages. The dent is real.",
+   "choices": [
+    {"label": "Take $40 and go", "cash": 40, "resp": 0, "text": "He counts it out slowly, in quarters, and thanks you twice."},
+    {"label": "Let it slide", "cash": 0, "resp": 1, "rep": 2, "text": "He gives you a crate of oranges and calls you a prince. The district hears about it."}]},
+  {"id": "mistaken", "title": "Mistaken identity", "tone": "trouble", "text": "A man grabs your hand. \"The plumber! Finally! The sink is a disaster!\" He is already pulling you toward a restaurant door.",
+   "choices": [
+    {"label": "Play along", "cash": 35, "resp": 1, "text": "You fix nothing, eat a free lunch and leave with $35 and a tip about a rival's delivery route. Nobody checks your wrench."},
+    {"label": "Correct him", "cash": 0, "resp": 0, "text": "\"No? Then who has been coming to the house on Tuesdays?\" He wanders off, troubled."}]}
+ ]
+}
