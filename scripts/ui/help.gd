@@ -51,9 +51,14 @@ func _ready() -> void:
 	panel.add_theme_stylebox_override("panel", Retro.box())
 	panel.visible = false
 	add_child(panel)
+	var scroll := ScrollContainer.new() # taller than a small window: scroll instead of running off the screen
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(860, 0)
+	panel.add_child(scroll)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
-	panel.add_child(col)
+	scroll.add_child(col)
+	col.custom_minimum_size = Vector2(840, 0)
 	col.add_child(Retro.label("Help  ·  Controls", 28, Retro.EDGE, true))
 	search = LineEdit.new()
 	search.placeholder_text = "Search help (type a key or a word)"
@@ -67,12 +72,15 @@ func _ready() -> void:
 			var k := Retro.label("  " + c[0], 16)
 			k.custom_minimum_size = Vector2(260, 0)
 			row.add_child(k)
-			row.add_child(Retro.label(c[1], 16, Retro.DIM))
+			var d := Retro.label(c[1], 16, Retro.DIM)
+			d.custom_minimum_size = Vector2(560, 0) # autowrap labels collapse to one letter per line without a minimum width
+			row.add_child(d)
 			col.add_child(row)
 			rows.append([row, (c[0] + " " + c[1]).to_lower()])
 	col.add_child(Retro.label("Tips", 17, Retro.EDGE))
 	for t in TIPS:
 		var tl := Retro.label("  · " + t, 15, Retro.DIM)
+		tl.custom_minimum_size = Vector2(820, 0)
 		col.add_child(tl)
 		rows.append([tl, t.to_lower()])
 	var close := Retro.button("Close (H)", 200)
@@ -94,6 +102,9 @@ func toggle() -> void:
 		filter("")
 		panel.size = Vector2.ZERO
 		await get_tree().process_frame
+		var vp := get_viewport().get_visible_rect().size
+		var scroll: ScrollContainer = panel.get_child(0)
+		scroll.custom_minimum_size.y = minf(scroll.get_child(0).get_combined_minimum_size().y, vp.y - 80.0)
 		panel.size = panel.get_combined_minimum_size()
 		panel.position = (get_viewport().get_visible_rect().size - panel.size) / 2
 
