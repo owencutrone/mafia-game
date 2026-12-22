@@ -1,5 +1,5 @@
 extends Node
-## Sascha's card shop, Dooho Kim Jr.'s deals and Rayven's parrot run (scripts/world/cameos.gd).
+## Sascha's card shop, Dooho Kim's deals and Rayven's parrot run (scripts/world/cameos.gd).
 var ok := true
 
 func check(c: bool, what: String) -> void:
