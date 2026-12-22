@@ -237,6 +237,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	if ev != "":
 		msg += "\n" + ev
 	Payoffs.end_day(game)
+	var mayor_line := Mayor.end_day(game, rng)
+	if mayor_line != "":
+		msg += "\n" + mayor_line
 	b.week_day = int(b.week_day) + 1
 	if int(b.week_day) >= 7:
 		b.week_day = 0
