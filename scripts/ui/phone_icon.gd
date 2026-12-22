@@ -41,6 +41,9 @@ func _draw() -> void:
 			_round(o, 12, 28, 76, 44, 5, ink, u)
 			draw_circle(o + Vector2(50, 50) * u, 12 * u, tint)
 			draw_circle(o + Vector2(50, 50) * u, 5 * u, ink)
+		"stats": # three bars
+			for k in 3:
+				_round(o, 18 + k * 26, 62 - k * 18, 18, 22 + k * 18, 4, ink, u)
 		"cars":
 			draw_colored_polygon(PackedVector2Array([o + Vector2(10, 62) * u, o + Vector2(14, 46) * u, o + Vector2(32, 44) * u,
 				o + Vector2(40, 30) * u, o + Vector2(66, 30) * u, o + Vector2(78, 46) * u, o + Vector2(92, 50) * u, o + Vector2(92, 62) * u]), ink)
