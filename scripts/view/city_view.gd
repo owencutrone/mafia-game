@@ -327,6 +327,8 @@ func _draw_building(b: Dictionary) -> void:
 		_draw_stadium(_brect(b))
 		return
 	_draw_building_body(b)
+	if pid != "" and city.places[pid].station == "" and city.places[pid].faction != "dixon":
+		Landmarks.base(self, _brect(b), _height(b), Pal.BUILDINGS[int(b.tint * 97) % Pal.BUILDINGS.size()], _t)
 	if pid != "" and Landmarks.has(pid):
 		Landmarks.draw(self, pid, _brect(b), _height(b), _t, night)
 	if pid != "" and city.places[pid].station != "":
