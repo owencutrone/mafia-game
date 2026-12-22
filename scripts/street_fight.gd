@@ -379,6 +379,7 @@ func _ally_tick(a: Dictionary, delta: float) -> void:
 		a.cd -= delta
 		if bd < 36.0 and a.cd <= 0.0:
 			a.cd = rng.randf_range(0.9, 1.4)
+			Audio.swing()
 			Audio.punch()
 			if rng.randf() < a.acc:
 				_damage_foe(tgt, 1.0)
@@ -426,6 +427,7 @@ func swing(at: Vector2, heavy := false) -> bool:
 	swing_t = 0.14
 	player.face = (at - player.pos).normalized() if at.distance_to(player.pos) > 1.0 else player.face
 	swing_dir = player.face
+	Audio.swing()
 	Audio.punch()
 	var reach: float = float(Arms.weapon("fists").range) + (14.0 if heavy else 0.0) + 12.0
 	var best := {}
@@ -490,6 +492,7 @@ func _fire(at: Vector2) -> void:
 				if r.has_point(p):
 					best = minf(best, i * 10.0)
 					hit = {}
+					Audio.ricochet()
 					break
 		end = player.pos + dir * best
 		tracers.append({"a": player.pos, "b": end, "t": 0.08, "col": Color(1, 0.9, 0.5)})
