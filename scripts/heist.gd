@@ -164,7 +164,13 @@ func _ready() -> void:
 		plan_label = Retro.label(_plan_text(), 24, Retro.TEXT, true)
 		plan_label.custom_minimum_size = Vector2(760, 0)
 		pp.add_child(plan_label)
+		var dim := ColorRect.new() # darken the half-seen map behind the plan board
+		dim.color = Color(0, 0, 0, 0.55)
+		dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(dim)
 		layer.add_child(pp)
+		pp.tree_exiting.connect(dim.queue_free)
 
 
 func _tc(t: Vector2i) -> Vector2:
@@ -464,7 +470,7 @@ Pick your plan:
 		i += 1
 	return t + "
 
-If the alarm trips you can switch to Plan B (B): the opposite kit, 10%% less pay."
+If the alarm trips you can switch to Plan B (B): the opposite kit, 10% less pay."
 
 
 func _process(delta: float) -> void:
