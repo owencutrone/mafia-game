@@ -124,12 +124,12 @@ func set_right_hand(id: String) -> bool:
 	return true
 
 ## Spend days training a grunt (costs time, no risk). Caps at TRAIN_MAX_SKILL.
-func train(id: String, days: int) -> float:
+func train(id: String, days: int, mult := 1) -> float:
 	if not members.has(id) or not members[id]["alive"]:
 		return 0.0
 	var m: Dictionary = members[id]
 	var before: float = m["skill"]
-	m["training_xp"] += days
+	m["training_xp"] += days * mult
 	while m["training_xp"] >= TRAIN_XP_PER_LEVEL and m["skill"] < TRAIN_MAX_SKILL:
 		m["training_xp"] -= TRAIN_XP_PER_LEVEL
 		m["skill"] = minf(TRAIN_MAX_SKILL, m["skill"] + 1.0)

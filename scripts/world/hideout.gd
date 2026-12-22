@@ -9,8 +9,8 @@ const FLOORS := 3
 const SLOTS := 4
 const FLOOR_NAMES := ["Basement 1", "Basement 2", "Basement 3"]
 const UTILITY := {
-	"bunk": {"name": "Bunk room", "price": 1200, "tip": "Crew sleep here. Everyone's mood recovers faster."},
-	"gym": {"name": "Gym", "price": 1500, "tip": "Training days count double."},
+	"bunk": {"name": "Bunk room", "price": 12000, "tip": "Crew sleep here. Everyone's mood recovers faster."},
+	"gym": {"name": "Gym", "price": 15000, "tip": "Training days count double."},
 }
 
 
@@ -29,7 +29,7 @@ static func is_dug(b: Dictionary, f: int, s: int) -> bool:
 
 
 static func dig_cost(f: int) -> int:
-	return 300 + 400 * f
+	return 3000 + 4000 * f
 
 
 ## A slot can be dug when a dug neighbour is beside it, or the slot above it is dug (or it is on floor 0).
@@ -150,3 +150,21 @@ static func crew_by_slot(b: Dictionary) -> Dictionary:
 				if l.id == r.line:
 					out[k] = l.workers.duplicate()
 	return out
+
+
+## Gym: training days count double.
+static func train_mult(b: Dictionary) -> int:
+	return 2 if b.has("hideout") and has_kind(b, "gym") else 1
+
+
+static func has_bunk(b: Dictionary) -> bool:
+	return b.has("hideout") and has_kind(b, "bunk")
+
+
+## Weekly bunk effect (called with the weekly bills): a bunk room gives every living crew member +1 loyalty.
+static func weekly(b: Dictionary, crew: Crew) -> String:
+	if crew == null or not has_bunk(b) or crew.alive_ids().is_empty():
+		return ""
+	for id in crew.alive_ids():
+		crew.members[id].loyalty = mini(100, int(crew.members[id].loyalty) + 1)
+	return "The crew sleep better in the new bunks."

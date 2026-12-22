@@ -297,6 +297,9 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	var msg := "Weekly bills: $%d." % total
 	if lapsed != "":
 		msg += "\n" + lapsed
+	var shift_news := Hideout.weekly(b, game.crew)
+	if shift_news != "":
+		msg += "\n" + shift_news
 	Audio.payday()
 	game.trigger_text("payday_late" if game.money < total else "payday", 0.6)
 	if game.money < total:
