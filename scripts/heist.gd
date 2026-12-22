@@ -50,6 +50,15 @@ var back_rect := Rect2() # the service exit: quiet way out
 var sneaking := false
 var coins := 4 # thrown with C to lure guards
 var flashbangs := 2 # thrown with G: guards nearby are stunned 3 s
+var smokes_left := 2 # thrown with V: a cloud guards can't see through
+var smokes: Array = [] # [{pos, t}]
+var disguised := false # wearing a guard's uniform (U on a body): unaware guards only notice you up close, until the vault floor
+const MAG := 8
+const RELOAD := 1.4
+var ammo := MAG
+var reload_t := -1.0 # >= 0 while reloading (seconds in); tap R in the green window (40-65%) for a fast, perfect reload
+var spare := 5 # spare magazines
+var hostage := -1 # index of the guard you are holding as a shield (H)
 var focus := 1.0 # bullet time meter (hold Z); refills on kills
 var focus_on := false
 var hitstop := 0.0 # brief freeze on a kill
@@ -393,6 +402,10 @@ func _process(delta: float) -> void:
 		hitstop -= delta
 		cam.offset = Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 14.0 * trauma * trauma + kick
 		return
+	if reload_t >= 0.0:
+		reload_t += delta
+		if reload_t >= RELOAD:
+			_finish_reload()
 	focus_on = Input.is_physical_key_pressed(KEY_Z) and focus > 0.0 and not player.down
 	focus = clampf(focus - delta * 0.5, 0.0, 1.0) if focus_on else minf(1.0, focus + delta * 0.02)
 	var gd := delta * (0.35 if focus_on else 1.0) # guards, crew and bullets slow down; you don't
@@ -443,6 +456,8 @@ func _player(delta: float) -> void:
 		spd *= 0.55
 	if dragging >= 0:
 		spd = 85.0
+	if hostage >= 0:
+		spd = minf(spd, 100.0)
 	_move(player, d.normalized() * spd * delta)
 	player.face = (get_global_mouse_position() - player.pos).normalized()
 	if dragging >= 0:
@@ -477,6 +492,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 		throw_coin(get_global_mouse_position())
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_G and result.is_empty():
 		throw_flashbang(get_global_mouse_position())
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_V and result.is_empty():
+		throw_smoke(get_global_mouse_position())
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_R and result.is_empty():
+		reload_press()
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_U and result.is_empty():
+		take_uniform()
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_H and result.is_empty():
+		toggle_hostage()
 
 
 ## Silent takedown (Q): a guard who hasn't noticed you and has his back to you goes down with no shot and no noise.
@@ -523,6 +546,94 @@ func throw_flashbang(at: Vector2) -> bool:
 			g.lure_t = 4.0
 	_flash("Bang! %d guard%s blinded. Flashbangs left: %d" % [n, "" if n == 1 else "s", flashbangs])
 	return true
+
+
+## Reload (R): press to start, press again inside the green window for a perfect (instant finish); a mistimed press fumbles
+## and adds 0.6 s. Walking away from it is fine. Returns true if something happened.
+func reload_press() -> bool:
+	if over or player.down:
+		return false
+	if reload_t < 0.0:
+		if ammo >= MAG or spare <= 0:
+			return false
+		reload_t = 0.0
+		_flash("Reloading...")
+		return true
+	var f := reload_t / RELOAD
+	if f >= 0.4 and f <= 0.65:
+		_finish_reload()
+		_flash("Perfect reload!")
+	else:
+		reload_t = maxf(0.0, reload_t - 0.6)
+		_flash("Fumbled it.")
+	return true
+
+
+func _finish_reload() -> void:
+	reload_t = -1.0
+	spare -= 1
+	ammo = MAG
+
+
+## Disguise (U): strip a guard's body you're standing over. Unaware guards only notice you within ~60 px, except on the
+## top (vault) floor, which sees through it. Firing a shot or an alarm ends it.
+func take_uniform() -> bool:
+	if over or disguised or player.down:
+		return false
+	for g in guards:
+		if g.dead and not g.get("stripped", false) and g.pos.distance_to(player.pos) < 30.0:
+			g.stripped = true
+			disguised = true
+			_flash("Uniform on. Guards won't look twice, unless you're close or on the vault floor.")
+			return true
+	return false
+
+
+const SMOKE_R := 85.0
+
+## Smoke grenade (V): a cloud for 8 s. Guards can't spot anyone standing in it, and can't see out of it either.
+func throw_smoke(at: Vector2) -> bool:
+	if over or smokes_left <= 0 or at.distance_to(player.pos) > 340.0 or player.down:
+		return false
+	smokes_left -= 1
+	smokes.append({"pos": at, "t": 8.0, "fl": fl})
+	tracers.append({"a": player.pos, "b": at, "t": 0.2, "col": Color(0.7, 0.7, 0.75)})
+	_flash("Smoke out. Smoke left: %d" % smokes_left)
+	return true
+
+
+func in_smoke(p: Vector2) -> bool:
+	for sm in smokes:
+		if sm.fl == fl and sm.pos.distance_to(p) < SMOKE_R:
+			return true
+	return false
+
+
+## Hostage (H): grab an unaware or blinded guard from behind and walk him as a shield. Guards who see you hold their fire
+## while you have him. H again lets him go (knocked out quietly). Moving is slower. Shooting is still fine.
+func toggle_hostage() -> bool:
+	if over or player.down or dragging >= 0:
+		return false
+	if hostage >= 0:
+		guards[hostage].dead = true
+		guards[hostage].held = false
+		hostage = -1
+		_flash("You let him drop.")
+		return true
+	for i in guards.size():
+		var g: Dictionary = guards[i]
+		if g.dead or g.pos.distance_to(player.pos) > 34.0:
+			continue
+		var stunned: float = float(g.get("stun_t", 0.0))
+		var to_player: Vector2 = (player.pos - g.pos).normalized()
+		if (g.alert and stunned <= 0.0) or (stunned <= 0.0 and g.face.dot(to_player) > -0.1):
+			continue
+		g.held = true
+		g.alert = true # he's awake and shouting, but he can't do anything about it
+		hostage = i
+		_flash("Got him. Guards won't shoot while you've got a gun to his head. (H to let go)")
+		return true
+	return false
 
 
 ## Kill feel: a short freeze and a focus refill.
@@ -574,11 +685,22 @@ func stabilize(i: int) -> void:
 
 ## Player shot: hitscan to the first guard on the line, or the wall.
 func shoot(at: Vector2) -> void:
+	if reload_t >= 0.0:
+		return
+	if ammo <= 0:
+		_shot_cd = 0.4
+		if spare > 0:
+			reload_press()
+		else:
+			_flash("Click. Out of ammo.")
+		return
 	_shot_cd = 0.22
+	disguised = false
 	if rng.randf() < GunRange.jam_chance(Game): # the Hand-Me-Down jams; the Tidy .38 hardly does
 		_shot_cd = 1.1
 		_flash("Jam! Racking the slide...")
 		return
+	ammo -= 1
 	var dir: Vector2 = (at - player.pos).normalized().rotated(rng.randf_range(-0.04, 0.04) * Shops.aim_spread(Game) * (1.0 if player.hp >= 3 else 3.0) * (1.0 + bloom) * (0.5 if sneaking else 1.0))
 	var end := _ray_end(player.pos, dir)
 	var hit := -1
@@ -809,8 +931,16 @@ func _find_cover(c: Dictionary, i: int, tp: Vector2, low: bool) -> Vector2:
 
 
 func _guards(delta: float) -> void:
+	for sm in smokes:
+		sm.t -= delta
+	smokes = smokes.filter(func(sm): return sm.t > 0.0)
 	for g in guards:
 		if g.dead:
+			continue
+		if g.get("held", false):
+			g.pos = g.pos.lerp(player.pos - player.face * 20.0, 0.3)
+			g.face = player.face
+			g.aim = 0.0
 			continue
 		if float(g.get("stun_t", 0.0)) > 0.0:
 			g.stun_t -= delta # blinded: stands there rubbing his eyes
@@ -821,7 +951,11 @@ func _guards(delta: float) -> void:
 		for t in _targets():
 			var d: float = g.pos.distance_to(t.pos)
 			var in_cone: bool = g.alert or g.face.dot((t.pos - g.pos).normalized()) > 0.45
+			if in_smoke(t.pos) or in_smoke(g.pos):
+				continue # smoke: he can't see you in it, or out of it
 			var sight := 420.0 if g.alert else 230.0
+			if t == player and disguised and not g.alert and (floors.is_empty() or fl < floors.size() - 1):
+				sight = 60.0
 			if t == player and sneaking and not g.alert:
 				sight = 120.0
 			if d < sight and in_cone and d < best and _los(g.pos, t.pos):
@@ -847,7 +981,9 @@ func _guards(delta: float) -> void:
 				g.cd = rng.randf_range(0.8, 1.3) * [1.0, 0.85, 0.65][g.get("tier", 0)]
 			elif g.get("aim", 0.0) > 0.0:
 				g.aim -= delta
-				if g.aim <= 0.0:
+				if g.aim <= 0.0 and hostage >= 0:
+					g.cd = 0.8 # won't risk hitting his friend
+				elif g.aim <= 0.0:
 					g.shot_t = 0.0
 					Audio.gunshot("revolver")
 					var hitp: bool = rng.randf() < [0.4, 0.45, 0.5][g.get("tier", 0)]
@@ -878,6 +1014,7 @@ func _guards(delta: float) -> void:
 		alarm = 0.0
 	elif alarm >= 100.0 and not alarm_on:
 		alarm_on = true
+		disguised = false
 		Audio.alarm_start()
 		_flash("ALARM! The whole building is awake. Get out!")
 		for f in floors:
@@ -988,7 +1125,8 @@ func _hud() -> void:
 	goal += "   %d:%02d" % [int(elapsed) / 60, int(elapsed) % 60]
 	if sneaking:
 		goal += "   (sneaking)"
-	goal += "   [C coin %d · G flash %d · Z focus %d%%]" % [coins, flashbangs, int(focus * 100.0)]
+	goal += "   AMMO %d/%d (+%d)%s" % [ammo, MAG, spare, "  RELOADING" if reload_t >= 0.0 else ""]
+	goal += "   [C coin %d · G flash %d · V smoke %d · H hostage · U uniform%s · Z focus %d%%]" % [coins, flashbangs, smokes_left, " ON" if disguised else "", int(focus * 100.0)]
 	var hint := ""
 	if _near_downed() >= 0:
 		hint = "Hold E: patch him up   ·   F: drag him"
@@ -1035,6 +1173,11 @@ func _draw_actors() -> void:
 	if room.is_empty():
 		return
 	fx.draw(actors)
+	for sm in smokes:
+		if sm.fl == fl:
+			var a := minf(0.55, sm.t * 0.3)
+			actors.draw_circle(sm.pos, SMOKE_R, Color(0.75, 0.75, 0.78, a))
+			actors.draw_circle(sm.pos + Vector2(20, -10), SMOKE_R * 0.6, Color(0.8, 0.8, 0.82, a * 0.8))
 	var items: Array = []
 	for g in guards:
 		items.append([g.pos.y, g, g.look])

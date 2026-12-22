@@ -6,6 +6,8 @@ extends Node2D
 static var _tex: GradientTexture2D
 
 var pools: Array = [] # [{p: Vector2, r: float, c: Color}]
+var cones: Array = [] # headlight beams: [{p: Vector2, d: Vector2, len: float, c: Color}]
+var streaks: Array = [] # wet-road reflections under lamps: [{p: Vector2, c: Color}]
 
 
 func _init() -> void:
@@ -27,5 +29,16 @@ func _init() -> void:
 
 
 func _draw() -> void:
+	for k in cones:
+		var d: Vector2 = k.d
+		var n := Vector2(-d.y, d.x)
+		var base: Vector2 = k.p
+		var tip: Vector2 = base + d * k.len
+		var c: Color = k.c
+		var fade := Color(c.r, c.g, c.b, 0.0)
+		draw_polygon(PackedVector2Array([base - n * 3.0, base + n * 3.0, tip + n * k.len * 0.32, tip - n * k.len * 0.32]), PackedColorArray([c, c, fade, fade]))
+	for st in streaks:
+		var q: Vector2 = st.p
+		draw_texture_rect(_tex, Rect2(q + Vector2(-5, 4), Vector2(10, 46)), false, st.c)
 	for l in pools:
 		draw_texture_rect(_tex, Rect2(l.p - Vector2(l.r, l.r), Vector2(l.r, l.r) * 2.0), false, l.c)

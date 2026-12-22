@@ -14,11 +14,13 @@ const METHODS := {
 const MIN_STOCK := 8
 const MAX_QTY := 15
 const MULT := 1.25          # buyers pay this times base price (street is about 1.0, fence 0.55)
+const MAX_WAITING := 2
 const ROLL_CHANCE := 0.12   # chance a day brings a contract when you have the stock
 
 
 static func roll(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
-	if b.has("contract") or Business.stock(b) < MIN_STOCK or rng.randf() > ROLL_CHANCE:
+	var waiting: Array = b.get("contract_board", [])
+	if Business.stock(b) < MIN_STOCK or rng.randf() > ROLL_CHANCE or (b.has("contract") and waiting.size() >= MAX_WAITING):
 		return ""
 	var g := ""
 	var best := 0
@@ -29,18 +31,40 @@ static func roll(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	if best < MIN_STOCK:
 		return ""
 	var who: String = BUYERS[rng.randi() % BUYERS.size()]
-	b.contract = {"good": g, "qty": mini(best, MAX_QTY), "mult": MULT, "days": 3, "buyer": who}
+	var offer := {"good": g, "qty": mini(best, MAX_QTY), "mult": MULT, "days": 3, "buyer": who}
+	if b.has("contract"):   # the board: more offers wait behind the one on the table, each with its own clock
+		offer.days = 4
+		waiting.append(offer)
+		b.contract_board = waiting
+		return "ON THE BOARD: %s wants %d boxes of %s. %d days. Finish the current contract first." % [who, int(offer.qty), Business.GOODS[g].name, int(offer.days)]
+	b.contract = offer
 	return "A CONTRACT: %s wants %d boxes of %s at %.2fx street price. You have 3 days." % [who, int(b.contract.qty), Business.GOODS[g].name, MULT]
 
 
 static func tick(b: Dictionary) -> String:
-	if not b.has("contract"):
-		return ""
-	b.contract.days = int(b.contract.days) - 1
-	if int(b.contract.days) <= 0:
-		b.erase("contract")
-		return "The contract fell through. The buyer found someone else."
-	return ""
+	var msg := ""
+	var waiting: Array = b.get("contract_board", [])
+	for o in waiting.duplicate():
+		o.days = int(o.days) - 1
+		if int(o.days) <= 0:
+			waiting.erase(o)
+			msg = "An offer on the board expired. The buyer found someone else."
+	b.contract_board = waiting
+	if b.has("contract"):
+		b.contract.days = int(b.contract.days) - 1
+		if int(b.contract.days) <= 0:
+			b.erase("contract")
+			msg = "The contract fell through. The buyer found someone else."
+	promote(b)
+	return msg
+
+
+## When the table is clear, the next offer on the board comes up (its clock keeps running).
+static func promote(b: Dictionary) -> void:
+	var waiting: Array = b.get("contract_board", [])
+	if not b.has("contract") and not waiting.is_empty():
+		b.contract = waiting.pop_front()
+		b.contract_board = waiting
 
 
 static func base_value(c: Dictionary) -> int:
@@ -74,6 +98,7 @@ static func fulfil(b: Dictionary, game: Node, method: String, id: String, rng: R
 		res = BizOptions._send(game, id, int(m.danger), rng, ["driving"])
 	BizOptions._take(b, c.good, int(c.qty))
 	b.erase("contract")
+	promote(b)
 	var pay := roundi(base_value(c) * float(m.pay))
 	b.heat = float(b.heat) + float(Business.GOODS[c.good].heat) * float(m.heat) * int(c.qty)
 	var ambushed: bool = rng.randf() < float(m.ambush) and res != "death"
