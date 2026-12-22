@@ -180,6 +180,12 @@ func _talk(id: String) -> void:
 		_intro.queue_free()
 		_intro = null
 		return
+	if EndgameChains.wants(id): # The Skyline and The Candidate (scripts/world/endgame_chains.gd)
+		_intro = Control.new()
+		await EndgameChains.talk(self, id)
+		_intro.queue_free()
+		_intro = null
+		return
 	dialogue.open(id)
 
 
