@@ -1148,6 +1148,9 @@ func heist_done(res: Dictionary) -> String:
 		_set_job(h.get("title", "The heist"), "Try the job again: talk to them when it's dark.", job.place, job.person, {"heist": int(job.get("heist", 0))})
 		return "\n".join(lines)
 	var pay: int = int(h.get("pay", 45000))
+	if res.get("plan_b", false):
+		pay = int(pay * 0.9)
+		lines.push_front("Plan B cost you 10% of the take.")
 	if not res.alarm:
 		pay = int(pay * 1.1)
 		lines.push_front("Quiet as a church. Bonus for no alarm.")
