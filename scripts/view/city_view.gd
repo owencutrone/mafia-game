@@ -37,6 +37,7 @@ var _vr := Rect2(-1e6, -1e6, 2e6, 2e6)
 var _cars: Array = [] # {pos, dir, color, lane_axis}
 var _life := CityLife.new()
 var _glow := CityGlow.new()
+var _beams: Array = []
 var _grade := CityGrade.new()
 var _traffic := CityTraffic.new()
 var _gawk_t := 0.0
@@ -114,6 +115,7 @@ func _draw() -> void:
 	if city == null:
 		return
 	_lights.clear()
+	_beams.clear()
 	var vr: Rect2 = get_canvas_transform().affine_inverse() * get_viewport_rect()
 	_vr = vr.grow(160.0) # everything off screen is skipped: the city is big now
 	_detail = get_canvas_transform().get_scale().x > 0.45 # zoomed far out: skip tiny ground details nobody can see
@@ -451,6 +453,8 @@ func _draw_cars() -> void:
 		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night)
 		if night > 0.3:
 			_lights.append({"p": front, "r": 34.0})
+			var fd := Vector2(0, car.dir) if not car.h else Vector2(car.dir, 0)
+			_beams.append({"p": front, "d": fd, "len": 70.0, "c": Color(1.0, 0.92, 0.65, 0.34 * night)})
 
 
 func _draw_van() -> void:
@@ -583,6 +587,8 @@ func _draw_night() -> void:
 				CityWeather.reflection(self, l.p, rain, maxf(night, 0.3))
 	if night <= 0.01:
 		_glow.pools = []
+		_glow.cones = []
+		_glow.streaks = []
 		_glow.queue_redraw()
 		_draw_weather_overlay()
 		return
@@ -597,6 +603,13 @@ func _draw_night() -> void:
 			var rc: Rect2 = l.rect
 			pools.append({"p": rc.get_center(), "r": 22.0, "c": Color(1.0, 0.8, 0.45, 0.22 * night)})
 	_glow.pools = pools
+	_glow.cones = _beams.duplicate()
+	var wet: Array = []
+	if rain > 0.1:
+		for l in _lights:
+			if l.has("p") and l.r < 60.0 and _vr.has_point(l.p):
+				wet.append({"p": l.p, "c": Color(1.0, 0.8, 0.5, 0.28 * rain * maxf(night, 0.3))})
+	_glow.streaks = wet
 	_glow.queue_redraw()
 	_draw_weather_overlay()
 

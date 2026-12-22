@@ -17,6 +17,7 @@ var _facing := 0
 var _phase := 0.0
 var _moving := false
 var _night := 0.0
+var _glow := CityGlow.new()
 var _font: Font = load("res://assets/fonts/Inter.ttf")
 
 
@@ -98,7 +99,9 @@ func _draw() -> void:
 	if prod != null:
 		prod.draw_fx(self)
 		_draw_prod_status(Vector2(size.x - 1, 1) * TS)
-	InteriorStyle.lighting(self, room, _t, _night)
+	if _glow.get_parent() == null:
+		add_child(_glow)
+	InteriorStyle.lighting(self, room, _t, _night, _glow)
 
 ## Room status badge (top-right): green tick = ready, clock = growing, red ! = nobody working or trouble.
 func _draw_prod_status(corner: Vector2) -> void:
