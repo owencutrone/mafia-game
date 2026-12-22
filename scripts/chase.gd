@@ -79,6 +79,8 @@ func _ready() -> void:
 	msg.position = Vector2(20, 14)
 	msg.add_theme_font_size_override("font_size", 18)
 	cl.add_child(msg)
+	if story:
+		Coach.banner(cl, "chase", Vector2(20, H - 40))
 	var cam := Camera2D.new()
 	cam.position = Vector2(W / 2.0, H / 2.0)
 	add_child(cam)
