@@ -40,5 +40,7 @@ if not exist "%REPO%\project.godot" (
 )
 
 echo Starting the game...
+rem Import any new sounds/images first (fast when nothing changed), so nothing is silent or missing.
+"%GD%" --headless --import --path "%REPO%" >nul 2>&1
 start "" "%GD%" --path "%REPO%"
 endlocal

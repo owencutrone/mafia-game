@@ -17,11 +17,16 @@ func _ready() -> void:
 	visible = false
 
 
+func _exit_tree() -> void:
+	Audio.casino_off()
+
+
 func open() -> void:
 	visible = true
 	msg = Casino.owner_line(Game)
 	_build()
 	Audio.ui_open()
+	Audio.casino_on()
 
 
 func _btn(col: Control, text: String, f: Callable, wide := 200, tip := "") -> void:
@@ -72,24 +77,25 @@ func _build() -> void:
 		var h: Dictionary = Casino.hand(Game)
 		var bj := _row(col)
 		if h.is_empty() or h.get("done", true):
-			_btn(bj, "Blackjack: deal", func(): msg = Casino.bj_deal(Game, bet, rng, back, cheat), 220, "Pays 3:2 on blackjack. Cheat = count cards.")
+			_btn(bj, "Blackjack: deal", func(): Audio.card_deal(); msg = Casino.bj_deal(Game, bet, rng, back, cheat), 220, "Pays 3:2 on blackjack. Cheat = count cards.")
 		else:
-			_btn(bj, "Hit", func(): msg = Casino.bj_hit(Game, rng), 120)
-			_btn(bj, "Stand", func(): msg = Casino.bj_stand(Game, rng), 120)
+			_btn(bj, "Hit", func(): Audio.card_deal(); msg = Casino.bj_hit(Game, rng), 120)
+			_btn(bj, "Stand", func(): Audio.chips(); msg = Casino.bj_stand(Game, rng), 120)
 		var ro := _row(col)
 		ro.add_child(Retro.label("Roulette:", 15))
 		for k in [["red", "Red"], ["black", "Black"], ["odd", "Odd"], ["even", "Even"], ["dozen1", "1-12"], ["number", "On 17"]]:
 			var kk: String = k[0]
-			_btn(ro, k[1], func(): msg = Casino.roulette(Game, bet, kk, 17, rng, back, cheat), 100, "1:1, dozens 2:1, a single number 35:1. Cheat = past-posting.")
+			_btn(ro, k[1], func(): Audio.roulette(); msg = Casino.roulette(Game, bet, kk, 17, rng, back, cheat), 100, "1:1, dozens 2:1, a single number 35:1. Cheat = past-posting.")
 		if not back:
-			_btn(col, "Pull the slot machine", func(): msg = Casino.slots(Game, mini(bet, 25), rng, cheat), 300, "Up to $25 a pull. Ace-Ace-Ace pays 250x. Cheat = magnet.")
+			_btn(col, "Pull the slot machine", func(): Audio.slots_spin(); msg = Casino.slots(Game, mini(bet, 25), rng, cheat), 300, "Up to $25 a pull. Ace-Ace-Ace pays 250x. Cheat = magnet.")
 	if msg != "":
 		col.add_child(Retro.label(msg, 16, Retro.EDGE))
 	var close := Retro.button("Leave the casino", 240)
 	close.pressed.connect(func():
 		if not Poker.t(Game).is_empty() and Poker.t(Game).street == "done":
 			msg = Poker.leave(Game)   # never walk out with chips on the table
-		visible = false)
+		visible = false
+		Audio.casino_off())
 	col.add_child(close)
 	size = Vector2.ZERO
 	await get_tree().process_frame

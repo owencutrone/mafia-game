@@ -23,6 +23,7 @@ var _text: PanelContainer
 var _col: VBoxContainer
 var _redial_at := 0.0
 var _ring_tw: Tween
+var _next_ring := 0.0
 var _text_gen := 0
 
 
@@ -92,6 +93,9 @@ func _place() -> void:
 
 
 func _process(_d: float) -> void:
+	if ringing and Time.get_ticks_msec() / 1000.0 >= _next_ring:
+		_next_ring += 3.2
+		Audio.phone_ring()
 	if not allow_calls or ringing or Game.pending_call.is_empty() or blocked.call():
 		return
 	if Time.get_ticks_msec() / 1000.0 >= _redial_at:
@@ -108,7 +112,8 @@ func _ring() -> void:
 	_call.size = Vector2.ZERO
 	await get_tree().process_frame
 	_place()
-	Audio.popup()
+	Audio.phone_ring()
+	_next_ring = Time.get_ticks_msec() / 1000.0 + 3.2
 	if _ring_tw:
 		_ring_tw.kill()
 	_ring_tw = create_tween().set_loops()

@@ -29,6 +29,14 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 
 
+## Missing or unimported files return null quietly instead of spamming errors.
+func _load_ogg(rel: String) -> AudioStreamOggVorbis:
+	var path := "res://assets/audio/%s.ogg" % rel
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as AudioStreamOggVorbis
+
+
 func _bus(n: String) -> String:
 	return n if AudioServer.get_bus_index(n) != -1 else "Master"
 
@@ -37,7 +45,7 @@ func _bus(n: String) -> String:
 func play_music(track: String, fade: float = 1.0) -> void:
 	if track == _current or not MUSIC.has(track):
 		return
-	var s: AudioStreamOggVorbis = load("res://assets/audio/music/%s.ogg" % MUSIC[track])
+	var s: AudioStreamOggVorbis = _load_ogg("music/%s" % MUSIC[track])
 	if s == null:
 		return
 	s.loop = true
@@ -107,7 +115,7 @@ func play_sfx(sfx_name: String, semitones: float = 0.0, volume_db: float = 0.0) 
 		file = "%s_%d" % [sfx_name, randi() % VARIANTS[sfx_name]]
 	var stream: AudioStream = _cache.get(file)
 	if stream == null:
-		stream = load("res://assets/audio/sfx/%s.ogg" % file)
+		stream = _load_ogg("sfx/%s" % file)
 		if stream == null:
 			return
 		_cache[file] = stream
@@ -160,7 +168,7 @@ func set_district(letter: String) -> void:
 	tw.tween_property(old, "volume_db", -50.0, 1.5)
 	if want == "":
 		return
-	var s: AudioStreamOggVorbis = load("res://assets/audio/ambience/%s.ogg" % want)
+	var s: AudioStreamOggVorbis = _load_ogg("ambience/%s" % want)
 	if s == null:
 		return
 	s.loop = true
@@ -208,7 +216,7 @@ func bad_batch() -> void: play_sfx("bad_batch")
 func alarm_start() -> void:
 	if _alarm != null:
 		return
-	var s: AudioStreamOggVorbis = load("res://assets/audio/sfx/alarm.ogg")
+	var s: AudioStreamOggVorbis = _load_ogg("sfx/alarm")
 	if s == null:
 		return
 	s.loop = true
@@ -229,7 +237,7 @@ func alarm_stop() -> void:
 func heist_start() -> void:
 	_heist_sync.stream_count = 3
 	for i in 3:
-		var s: AudioStreamOggVorbis = load("res://assets/audio/music/heist_%d.ogg" % i)
+		var s: AudioStreamOggVorbis = _load_ogg("music/heist_%d" % i)
 		if s == null:
 			return
 		s.loop = true
@@ -276,7 +284,7 @@ func set_time_of_day(tod: String) -> void:
 		_tod.bus = _bus("Ambience")
 	var s = null
 	if tod == "night" or tod == "dawn":
-		s = load("res://assets/audio/ambience/%s.ogg" % tod)
+		s = _load_ogg("ambience/%s" % tod)
 	var tw := create_tween()
 	tw.tween_property(_tod, "volume_db", -50.0, 1.5)
 	if s == null:
@@ -303,7 +311,7 @@ var _loops := {}
 func _loop_on(file: String, db: float) -> void:
 	if _loops.has(file):
 		return
-	var s: AudioStreamOggVorbis = load("res://assets/audio/ambience/%s.ogg" % file)
+	var s: AudioStreamOggVorbis = _load_ogg("ambience/%s" % file)
 	if s == null:
 		return
 	s.loop = true

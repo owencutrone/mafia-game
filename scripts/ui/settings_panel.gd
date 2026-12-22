@@ -35,7 +35,7 @@ func _ready() -> void:
 		sl.drag_ended.connect(func(_c: bool):
 			Settings.save()
 			if bus != "Music":
-				Audio.play_sfx("click"))
+				Audio.play_sfx("ui_click"))
 		add_child(row)
 	add_child(MenuStyle.label("Text speed", 16, MenuStyle.GOLD))
 	var ts := HBoxContainer.new()
