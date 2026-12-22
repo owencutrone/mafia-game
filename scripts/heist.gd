@@ -58,6 +58,15 @@ const RELOAD := 1.4
 var ammo := MAG
 var reload_t := -1.0 # >= 0 while reloading (seconds in); tap R in the green window (40-65%) for a fast, perfect reload
 var spare := 5 # spare magazines
+const PLANS := {
+	"quiet": {"name": "Quiet", "blurb": "6 coins, 3 smoke, 1 flashbang, 3 spare mags", "coins": 6, "smokes": 3, "flash": 1, "spare": 3},
+	"balanced": {"name": "Balanced", "blurb": "4 coins, 2 smoke, 2 flashbangs, 5 spare mags", "coins": 4, "smokes": 2, "flash": 2, "spare": 5},
+	"loud": {"name": "Loud", "blurb": "2 coins, no smoke, 3 flashbangs, 9 spare mags", "coins": 2, "smokes": 0, "flash": 3, "spare": 9},
+}
+var plan := "balanced"
+var plan_b_used := false # once the alarm trips you may switch plans (B): the other kit, minus 10% of the take
+var planning := false # the plan board is up (not in headless runs)
+var plan_label: Label
 var hostage := -1 # index of the guard you are holding as a shield (H)
 var focus := 1.0 # bullet time meter (hold Z); refills on kills
 var focus_on := false
@@ -144,6 +153,12 @@ func _ready() -> void:
 	layer.add_child(banner)
 	_flash("%s\nWASD move, mouse aim, click to shoot" % title)
 	Audio.heist_start()
+	if DisplayServer.get_name() != "headless" and not job:
+		planning = true
+		plan_label = Retro.label(_plan_text(), 26, Retro.EDGE, true)
+		plan_label.position = Vector2(260, 220)
+		plan_label.size = Vector2(1100, 400)
+		layer.add_child(plan_label)
 
 
 func _tc(t: Vector2i) -> Vector2:
@@ -395,8 +410,49 @@ func _zone(z: Array) -> Rect2:
 
 
 # ---------- loop ----------
+## Apply a plan's kit. Used by the plan board at the start, and by Plan B mid-job (adds to what you have left).
+func apply_plan(id: String, mid_job := false) -> void:
+	var k: Dictionary = PLANS[id]
+	plan = id
+	if mid_job:
+		coins = maxi(coins, int(k.coins))
+		smokes_left = maxi(smokes_left, int(k.smokes))
+		flashbangs = maxi(flashbangs, int(k.flash))
+		spare = maxi(spare, int(k.spare))
+	else:
+		coins = k.coins
+		smokes_left = k.smokes
+		flashbangs = k.flash
+		spare = k.spare
+
+
+## Plan B (B): only after the alarm is on, once. Switches to the opposite kit (quiet <-> loud) and costs 10% of the take.
+func plan_b() -> bool:
+	if over or plan_b_used or not alarm_on:
+		return false
+	plan_b_used = true
+	apply_plan("loud" if plan != "loud" else "quiet", true)
+	_flash("PLAN B: %s kit. The Don will take 10%% off the top." % PLANS[plan].name)
+	return true
+
+
+func _plan_text() -> String:
+	var t := "%s
+
+Pick your plan:
+" % title
+	var i := 1
+	for id in ["quiet", "balanced", "loud"]:
+		t += "
+  %d  %s: %s" % [i, PLANS[id].name, PLANS[id].blurb]
+		i += 1
+	return t + "
+
+If the alarm trips you can switch to Plan B (B): the opposite kit, 10%% less pay."
+
+
 func _process(delta: float) -> void:
-	if over:
+	if over or planning:
 		return
 	if hitstop > 0.0: # a kill freezes the world for a heartbeat
 		hitstop -= delta
@@ -482,7 +538,15 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if not result.is_empty() and ev.is_pressed() and not ev.is_echo() and (ev is InputEventKey or ev is InputEventMouseButton):
 		_leave_pressed = true # the heist is over: any click or key leaves the result screen
 		return
-	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_F:
+	if planning:
+		if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode in [KEY_1, KEY_2, KEY_3]:
+			apply_plan(["quiet", "balanced", "loud"][ev.physical_keycode - KEY_1])
+			planning = false
+			plan_label.queue_free()
+		return
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_B:
+		plan_b()
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_F:
 		toggle_drag()
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_E:
 		_unhandled_input_stairs()
@@ -1098,7 +1162,7 @@ func _end(ok: bool, why: String) -> void:
 			elif c.hp < 3:
 				st = "hurt"
 		cr[c.id] = st
-	result = {"ok": ok, "alarm": alarm_on, "crew": cr}
+	result = {"ok": ok, "alarm": alarm_on, "crew": cr, "plan_b": plan_b_used}
 	Audio.alarm_stop()
 	Audio.heist_end()
 	var msg: String = HeistJob.finish(Game, result, rng) if job else Game.heist_done(result)

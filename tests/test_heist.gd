@@ -109,6 +109,17 @@ func _ready() -> void:
 	check(h.reload_t >= 0.0 and h.ammo == 3, "fumble keeps reloading")
 	h.reload_t = -1.0
 	h.ammo = h.MAG
+	# plan board: kits, Plan B only after the alarm and only once
+	h.apply_plan("quiet")
+	check(h.smokes_left == 3 and h.coins == 6, "quiet kit")
+	var ao: bool = h.alarm_on
+	h.alarm_on = false
+	check(not h.plan_b(), "no Plan B before the alarm")
+	h.alarm_on = true
+	check(h.plan_b() and h.plan == "loud" and h.flashbangs >= 3, "Plan B switches kit")
+	check(not h.plan_b(), "Plan B only once")
+	h.alarm_on = ao
+	h.plan_b_used = false
 	# shoot the first guard twice from point blank
 	var g: Dictionary = h.guards[0]
 	h.player.pos = g.pos + Vector2(-40, 0)

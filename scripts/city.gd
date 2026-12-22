@@ -278,7 +278,7 @@ func _process(delta: float) -> void:
 		_throttle = 0.4
 		return
 	var target: Vector2 = view.tile_center(path[0])
-	_throttle = minf(1.0, _throttle + delta * 0.5 * Cars.accel(Game.vehicle))
+	_throttle = minf(1.0, _throttle + delta * 0.5 * Cars.accel(Game.vehicle, Game))
 	_crash_check()
 	var spd := SPEED * _vehicle_mult() * (1.4 if Game.ultimate == "wheelman" else 1.0)
 	if target != view.player_pos:
@@ -466,6 +466,9 @@ func _maybe_funeral() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T and not dialogue.visible:
 		territory.toggle()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_V and Game.facts.has("biz") and not dialogue.visible and not get_tree().paused:
+		HideoutCutaway.open(self)
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B and Game.facts.has("biz") and not dialogue.visible:
 		if biz.visible:

@@ -72,6 +72,8 @@ static func tune(game: Node) -> String:
 
 ## Flashy cars draw police attention each day you own and drive them.
 static func daily_heat(game: Node) -> float:
+	if has_mod(game, game.vehicle, "plates"):
+		return 0.0
 	return float(CARS.get(game.vehicle, {}).get("heat", 0.0))
 
 
@@ -97,8 +99,35 @@ static func buy_remote(game: Node, id: String) -> String:
 	return buy(game, id)
 
 
-static func accel(id: String) -> float:
-	return float(CARS.get(id, {}).get("accel", ACCEL.get(id, 1.0)))
+## Garage upgrades, bought once per car at Sal's: tires (+30% handling), armor (half crash damage), plates (no daily heat).
+const MODS := {"tires": {"name": "Racing tires", "price": 450}, "armor": {"name": "Armor plating", "price": 900}, "plates": {"name": "Clean plates", "price": 600}}
+
+static func has_mod(game: Node, id: String, mod: String) -> bool:
+	return mod in game.facts.get("mods", {}).get(id, [])
+
+
+static func install(game: Node, mod: String) -> String:
+	var id: String = game.vehicle
+	if not CARS.has(id) or not MODS.has(mod):
+		return "Sal only works on cars you own."
+	if has_mod(game, id, mod):
+		return "It already has %s." % MODS[mod].name.to_lower()
+	if game.money < int(MODS[mod].price):
+		return "%s costs $%d." % [MODS[mod].name, int(MODS[mod].price)]
+	game._cash(-int(MODS[mod].price), "Mechanic: " + MODS[mod].name.to_lower())
+	if not game.facts.has("mods"):
+		game.facts.mods = {}
+	if not game.facts.mods.has(id):
+		game.facts.mods[id] = []
+	game.facts.mods[id].append(mod)
+	return "Sal bolts on the %s. Sal charges for the bolts too." % MODS[mod].name.to_lower()
+
+
+static func accel(id: String, game: Node = null) -> float:
+	var a := float(CARS.get(id, {}).get("accel", ACCEL.get(id, 1.0)))
+	if game != null and has_mod(game, id, "tires"):
+		a *= 1.3
+	return a
 
 
 ## Damage 0..100 per car id. Above 30 it slows the car; at 100 it barely moves.
@@ -109,6 +138,8 @@ static func damage(game: Node, id: String) -> float:
 static func hit(game: Node, id: String, amount: float) -> void:
 	if not CARS.has(id):
 		return
+	if has_mod(game, id, "armor"):
+		amount *= 0.5
 	if not game.facts.has("car_damage"):
 		game.facts.car_damage = {}
 	game.facts.car_damage[id] = clampf(damage(game, id) + amount, 0.0, 100.0)
