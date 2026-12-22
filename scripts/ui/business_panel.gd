@@ -302,6 +302,8 @@ func _build() -> void:
 					var sp := Shakedown.specialist_of(str(id))
 					col.add_child(Retro.label("  %s is your %s: %s" % [Game.PEOPLE.get(id, {}).get("name", id), sp, Shakedown.SPEC_TIPS[sp]], 13, Retro.DIM))
 		"van":
+			for o: Dictionary in b.get("contract_board", []):
+				col.add_child(Retro.label("On the board: %s wants %d %s. %d days left." % [o.buyer, int(o.qty), Business.GOODS[o.good].name, int(o.days)], 14, Retro.DIM))
 			if b.has("contract"):
 				var ct: Dictionary = b.contract
 				col.add_child(Retro.banner("CONTRACT: %s wants %d %s for about $%s. %d days left." % [ct.buyer, int(ct.qty), Business.GOODS[ct.good].name, Retro.fmt(Contracts.base_value(ct)), int(ct.days)], Retro.EDGE))
