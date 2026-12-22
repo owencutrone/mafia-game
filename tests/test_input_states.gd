@@ -1,0 +1,59 @@
+extends Node
+## Menus and keys: Esc/H/P/Tab in every layer, help over pause, title Esc back. Run as a Driver autoload.
+var ok := true
+
+func check(c: bool, what: String) -> void:
+	if not c:
+		ok = false
+		print("FAIL: ", what)
+
+func key(code: Key) -> void:
+	for pressed in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.physical_keycode = code
+		e.pressed = pressed
+		Input.parse_input_event(e)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+func _ready() -> void:
+	await get_tree().process_frame
+	Game.new_game("romano", "")
+	Game.story = 12
+	var city: Node = load("res://scenes/city.tscn").instantiate()
+	get_tree().root.add_child(city)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var pause: PauseMenu = city.pause
+	# Esc opens/closes pause
+	await key(KEY_ESCAPE)
+	check(pause.visible and get_tree().paused, "Esc opens pause")
+	# help over pause: Esc closes help only
+	await key(KEY_H)
+	check(Help.panel.visible, "H opens help over pause")
+	await key(KEY_P)
+	check(not city.pause._phone or not city.pause._phone.visible, "P ignored under help")
+	await key(KEY_ESCAPE)
+	check(not Help.panel.visible and pause.visible, "Esc closes help, pause stays")
+	await key(KEY_ESCAPE)
+	check(not pause.visible and not get_tree().paused, "Esc closes pause, game unpaused")
+	# help in plain game pauses and restores
+	await key(KEY_H)
+	check(Help.panel.visible and get_tree().paused, "help pauses game")
+	await key(KEY_TAB)
+	check(get_tree().paused and not pause.visible, "Tab does nothing under help")
+	await key(KEY_H)
+	check(not Help.panel.visible and not get_tree().paused, "H closes help and unpauses")
+	# phone: P opens, Esc closes just the phone
+	await key(KEY_P)
+	check(pause._phone != null and pause._phone.visible, "P opens phone")
+	await key(KEY_ESCAPE)
+	check(not pause._phone.visible and not pause.visible and not get_tree().paused, "Esc closes phone only")
+	# desk
+	await key(KEY_TAB)
+	check(pause._desk != null and pause._desk.visible, "Tab opens desk")
+	await key(KEY_TAB)
+	check(not pause._desk.visible and not get_tree().paused, "Tab closes desk")
+	print("PASS: input states" if ok else "FAILED")
+	get_tree().quit(0 if ok else 1)

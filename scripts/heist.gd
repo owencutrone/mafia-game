@@ -1491,7 +1491,7 @@ func _draw() -> void:
 	draw_rect(ex, Color("2b2b30"))
 	draw_rect(Rect2(ex.position + Vector2(18, 70), Vector2(80, 130)), Color("1e1e24")) # the car
 	draw_rect(Rect2(ex.position + Vector2(26, 80), Vector2(64, 34)), Color("5a6e8a"))
-	for i in WALLS.size():
+	for i in mini(WALLS.size(), walls.size()):
 		draw_rect(walls[i], Color("1c1814"))
 	for i in range(WALLS.size(), walls.size()):
 		draw_rect(walls[i], Color("8a6a3a"))
