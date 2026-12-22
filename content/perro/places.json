@@ -1,9 +1,5 @@
 {
-<<<<<<< HEAD
  "_rules": "rename: overlays City.PLACE_DEFS by id (name, faction, people, interior). add: new places on lots no building uses, block in old-city block coordinates. Nothing moves. Interiors that do not exist yet are ignored until the Rooms thread adds them. rooms: walk-in room names by room id. A rename entry may carry block and lot (Lisa's apartment is the one move: the Terrace needs her home).",
-=======
- "_rules": "rename: overlays City.PLACE_DEFS by id (name, faction, people, interior). add: new places on lots no building uses, block in old-city block coordinates. Nothing moves. Interiors that do not exist yet are ignored until the Rooms thread adds them.",
->>>>>>> 14025abeda897f969322a090738944f19147d05c
  "districts": {
   "J": {
    "name": "The Terrace",
@@ -77,7 +73,6 @@
    "faction": "ocampo"
   },
   "home": {
-<<<<<<< HEAD
    "name": "Lisa's Apartment",
    "block": [
     4,
@@ -85,9 +80,6 @@
    ],
    "lot": 3,
    "faction": "jackson"
-=======
-   "name": "Lisa's Apartment"
->>>>>>> 14025abeda897f969322a090738944f19147d05c
   },
   "pizzeria": {
    "name": "Corner Slice Pizza",
@@ -299,7 +291,6 @@
     "jazz"
    ],
    "floors": 3
-<<<<<<< HEAD
   },
   "florist": {
    "name": "Miss Odell's Flowers",
@@ -344,8 +335,6 @@
    "faction": "",
    "people": [],
    "floors": 1
-=======
->>>>>>> 14025abeda897f969322a090738944f19147d05c
   }
  },
  "street_people": {
@@ -353,7 +342,6 @@
    10,
    17
   ]
-<<<<<<< HEAD
  },
  "rooms": {
   "kitchen": "Dry Dock Galley",
@@ -370,7 +358,5 @@
   "stadium": "The Reef",
   "front_laundromat": "Dee's Laundromat",
   "truck_yard": "El Faro Truck Yard"
-=======
->>>>>>> 14025abeda897f969322a090738944f19147d05c
  }
 }
