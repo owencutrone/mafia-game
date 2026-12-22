@@ -11,6 +11,7 @@ const MAG := 8
 var player := {"pos": Vector2(120, 320), "hp": 4, "face": Vector2.RIGHT}
 var foes: Array = []
 var cover: Array = [Rect2(420, 120, 70, 60), Rect2(520, 400, 80, 60), Rect2(700, 250, 60, 90), Rect2(300, 480, 70, 50)]
+var raid := false # set by the caller (Game.facts.fight_mode == raid)
 var ammo := MAG
 var reload_t := -1.0
 var cd := 0.0
@@ -28,6 +29,8 @@ var _hit_t := 9.0
 
 func _ready() -> void:
 	rng.randomize()
+	raid = Game.facts.get("fight_mode", "") == "raid"
+	Game.facts.erase("fight_mode")
 	for i in 4:
 		_spawn(Vector2(W - 80, 100 + i * 140), _kind_for(i))
 	started = foes.size()
@@ -44,8 +47,14 @@ func _ready() -> void:
 
 
 ## Who turns up depends on the heat: thugs and gang soldiers on the street, a lieutenant when you're hot.
+func _heat() -> float:
+	return float(Game.facts.get("biz", {}).get("heat", 0.0)) if Game.facts.get("biz", null) is Dictionary else 0.0
+
+
 func _kind_for(i: int) -> String:
-	var heat: float = float(Game.facts.get("biz", {}).get("heat", 0.0)) if Game.facts.get("biz", null) is Dictionary else 0.0
+	var heat := _heat()
+	if raid: # a police raid: who answers depends on the heat (beat cops, detectives, SWAT, heavies, a marksman)
+		return Arms.police_for_heat(heat, rng.randf())
 	if heat >= 60.0 and i % 4 == 3:
 		return "gang_lieutenant"
 	return "gang_soldier" if i % 3 == 2 else "thug"
@@ -201,7 +210,7 @@ func _process(delta: float) -> void:
 	var sh := get_global_mouse_position() if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else Vector2.INF
 	step(delta, d, sh)
 	if not done:
-		msg.text = "STREET FIGHT   hp %d   ammo %d/%d%s   foes %d" % [player.hp, ammo, MAG, " (reloading)" if reload_t >= 0.0 else "", foes.filter(func(e): return not e.dead).size()]
+		msg.text = ("RAID" if raid else "STREET FIGHT") + "   hp %d   ammo %d/%d%s   foes %d" % [player.hp, ammo, MAG, " (reloading)" if reload_t >= 0.0 else "", foes.filter(func(e): return not e.dead).size()]
 	elif not msg.text.begins_with("Done"):
 		_finish()
 	queue_redraw()
@@ -217,8 +226,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _finish() -> void:
 	Audio.chase_end()
 	if won:
-		Game._gain(150, 5, "Street fight")
-		msg.text = "Done. They won't bother you again. (+$150, +5 respect)"
+		Game._gain(150 if not raid else 400, 5 if not raid else 15, "Street fight")
+		msg.text = "Done. They won't bother you again. (+$%d)" % (400 if raid else 150)
 	else:
 		var lost: int = int(Game.money * 0.1)
 		if lost > 0:

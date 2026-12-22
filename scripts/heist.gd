@@ -171,9 +171,12 @@ func _tc(t: Vector2i) -> Vector2:
 	return (Vector2(t) + Vector2(0.5, 0.5)) * TS
 
 
-func _guard(p: Vector2, q: Vector2, alert := false, tier := 0) -> Dictionary:
+func _guard(p: Vector2, q: Vector2, alert := false, tier := 0, kind := "") -> Dictionary:
+	if kind == "":
+		kind = ENEMY_FOR_TIER[tier]
+	var st: Dictionary = Arms.enemy(kind)
 	var cols := [Color("2e2e3a"), Color("1c3a7a"), Color("101014")]
-	return {"tier": tier, "pos": p, "a": p, "b": q, "to_b": true, "hp": float(Arms.enemy(ENEMY_FOR_TIER[tier]).hp), "armor": str(Arms.enemy(ENEMY_FOR_TIER[tier]).armor), "helmet": bool(Arms.enemy(ENEMY_FOR_TIER[tier]).helmet), "alert": alert, "seen": player.get("pos", p), "cd": 1.0, "dead": false, "face": Vector2.DOWN,
+	return {"tier": tier, "pos": p, "a": p, "b": q, "to_b": true, "kind": kind, "spd": float(st.speed), "acc": float(st.acc), "sight": float(st.sight), "sniper": kind == "swat_sniper", "hp": float(st.hp), "armor": str(st.armor), "helmet": bool(st.helmet), "alert": alert, "seen": player.get("pos", p), "cd": 1.0, "dead": false, "face": Vector2.DOWN,
 		"look": PixelPerson.look_extra(cols[tier], Color(["e8c4a0", "c8946a", "7a4a2e", "eccaa4"][guards.size() % 4])), "shot_t": 9.0, "hit_t": 9.0, "fall": 0.0}
 
 
@@ -265,12 +268,19 @@ func _build_floor(base: Dictionary, i: int) -> Dictionary:
 		for k in 2: # the vault's own guards: elite
 			spots.append(Vector2(d.safe.x / TS + (k * 2 - 1) * 3.0, d.safe.y / TS + 2.5) / Vector2(sz))
 			tiers.append(2)
+		spots.append(Vector2(0.92, 0.12)) # the overwatch marksman in the far corner, covering the vault
+		tiers.append(3)
 	for k in spots.size():
 		var a := _free_near(Vector2(spots[k].x * sz.x, spots[k].y * sz.y) * TS)
 		var b := _free_near(a + Vector2(TS * 3, 0))
 		if b.x > (sz.x - 2) * TS or b.distance_to(a) < TS:
 			b = _free_near(a - Vector2(TS * 3, 0))
-		guards.append(_guard(a, b, false, tiers[k]))
+		if tiers[k] == 3:
+			guards.append(_guard(a, a, false, 2, "swat_sniper")) # stands still: a long red laser is your warning
+		elif tiers[k] == 2 and k % 2 == 1:
+			guards.append(_guard(a, b, false, 2, "swat_heavy")) # riot gear, slow, soaks pistol rounds
+		else:
+			guards.append(_guard(a, b, false, tiers[k]))
 	return d
 
 
@@ -1064,6 +1074,8 @@ func _guards(delta: float) -> void:
 			if in_smoke(t.pos) or in_smoke(g.pos):
 				continue # smoke: he can't see you in it, or out of it
 			var sight := 420.0 if g.alert else 230.0
+			if g.get("sniper", false):
+				sight = float(g.sight)
 			if t == player and disguised and not g.alert and (floors.is_empty() or fl < floors.size() - 1):
 				sight = 60.0
 			if t == player and sneaking and not g.alert:
@@ -1084,10 +1096,10 @@ func _guards(delta: float) -> void:
 			alarm = minf(100.0, alarm + 9.0 * delta)
 			g.face = (tg.pos - g.pos).normalized()
 			if best > 160.0:
-				_move(g, g.face * 70.0 * delta)
+				_move(g, g.face * 70.0 * float(g.get("spd", 1.0)) * delta)
 			g.cd -= delta
 			if g.get("aim", 0.0) <= 0.0 and g.cd <= 0.0:
-				g.aim = [0.4, 0.34, 0.28][g.get("tier", 0)] # red laser line: your cue to move
+				g.aim = 1.0 if g.get("sniper", false) else [0.4, 0.34, 0.28][g.get("tier", 0)] # red laser line: your cue to move
 				g.cd = rng.randf_range(0.8, 1.3) * [1.0, 0.85, 0.65][g.get("tier", 0)]
 			elif g.get("aim", 0.0) > 0.0:
 				g.aim -= delta
@@ -1096,7 +1108,7 @@ func _guards(delta: float) -> void:
 				elif g.aim <= 0.0:
 					g.shot_t = 0.0
 					Audio.gunshot("revolver")
-					var hitp: bool = rng.randf() < [0.4, 0.45, 0.5][g.get("tier", 0)]
+					var hitp: bool = rng.randf() < float(g.get("acc", 0.4)) * 0.8
 					tracers.append({"a": g.pos, "b": tg.pos if hitp else tg.pos + Vector2(rng.randf_range(-40, 40), rng.randf_range(-40, 40)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
 					if hitp:
 						_hit(tg, g.pos)
@@ -1105,7 +1117,7 @@ func _guards(delta: float) -> void:
 			var to: Vector2 = g.seen - g.pos
 			if to.length() > 12.0:
 				g.face = to.normalized()
-				_move(g, g.face * 110.0 * delta)
+				_move(g, g.face * (0.0 if g.get("sniper", false) else 110.0) * float(g.get("spd", 1.0)) * delta)
 		elif float(g.get("lure_t", 0.0)) > 0.0:
 			g.lure_t -= delta # a coin clinked: go and look, then wait a moment, then back to the patrol
 			var lp: Vector2 = g.lure
@@ -1119,7 +1131,7 @@ func _guards(delta: float) -> void:
 				g.to_b = not g.to_b
 			else:
 				g.face = (goal - g.pos).normalized()
-				_move(g, g.face * 55.0 * delta)
+				_move(g, g.face * 55.0 * float(g.get("spd", 1.0)) * delta)
 	if alarm_off:
 		alarm = 0.0
 	elif alarm >= 100.0 and not alarm_on:

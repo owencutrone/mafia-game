@@ -158,6 +158,11 @@ func _maybe_encounter() -> void:
 		_enc_cool = 40.0
 		path.clear()
 		arrive_action = ""
+		var heat_now: float = float(Game.facts.get("biz", {}).get("heat", 0.0)) if Game.facts.get("biz", null) is Dictionary else 0.0
+		if Game.facts.get("first_gun", false) and heat_now >= 50.0 and randf() < 0.25:
+			Game.facts["fight_mode"] = "raid" # high heat: the police come for you, tougher the hotter you are
+			get_tree().change_scene_to_file("res://scenes/street_fight.tscn")
+			return
 		if Game.facts.get("first_gun", false) and key in ["R", "X", "D"] and randf() < 0.2:
 			get_tree().change_scene_to_file("res://scenes/street_fight.tscn") # thugs with guns: a street shootout
 			return
