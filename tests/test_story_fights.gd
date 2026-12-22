@@ -36,6 +36,23 @@ func _ready() -> void:
 	check(e.hp < hp_before and e.dead and e.get("ko", false), "combo knocks him out")
 	f.step(0.1, Vector2.ZERO, Vector2.INF)
 	check(f.done and f.won and f.kills == 0 and f.kos == 1, "nonlethal win: 0 kills, 1 ko")
+	# fists mode: foes walk up and punch (no tracers, no shots from afar); only guns mode shoots
+	var fm := _fight({"mode": "fists", "enemies": ["thug"], "foe_acc": 3.0, "hp_mult": 2.0})
+	check(fm.melee and fm.foes[0].hp == 4.0, "melee foes, hp_mult")
+	var d0: float = fm.foes[0].pos.distance_to(fm.player.pos)
+	var shots := 0
+	for i in 60:
+		fm.step(0.05, Vector2.ZERO, Vector2.INF)
+		shots += fm.tracers.size()
+	check(shots == 0 and fm.foes[0].pos.distance_to(fm.player.pos) < d0 - 150.0 and fm.player.hp == 4, "foe walks up, no shots from range")
+	fm.foes[0].pos = fm.player.pos + Vector2(30, 0)
+	fm.foes[0].aim = 0.0
+	fm.foes[0].cd = 0.0
+	for i in 80:
+		fm.step(0.05, Vector2.ZERO, Vector2.INF)
+	check(fm.player.hp < 4, "foe punches at arm's reach")
+	var gm := _fight({"mode": "guns", "enemies": ["thug"]})
+	check(not gm.melee, "guns mode: foes shoot")
 	# heavy punch hits harder and knocks back
 	var f2 := _fight({"weapon": "fists", "enemies": ["thug", "thug"]})
 	var t: Dictionary = f2.foes[0]

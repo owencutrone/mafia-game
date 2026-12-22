@@ -29,6 +29,7 @@ const MAPS := {
 const FISTS := [{"mult": 1.0, "cd": 0.28, "knock": 8.0}, {"mult": 1.0, "cd": 0.28, "knock": 8.0}, {"mult": 2.0, "cd": 0.5, "knock": 40.0}] ## jab, jab, hook
 const HEAVY := {"mult": 3.0, "cd": 0.85, "knock": 70.0}
 const WEAPON_ALIAS := {"deluca_special": "pistol", "precious": "revolver", "sweetheart": "pistol_sd", "oxtail": "ak", "gun": "pistol"} ## story names -> Arms ids
+const MELEE_REACH := 40.0 ## fist fights: how close a foe must be to swing
 const DODGE_T := 0.16
 const DODGE_CD := 0.55
 
@@ -59,6 +60,7 @@ var hold_left := 0.0
 var exit_rect := Rect2()
 var nonlethal := false
 var tutorial := false
+var melee := false ## fists mode: foes and allies fight with fists too (cfg "armed_foes": true keeps their guns)
 var kills := 0
 var kos := 0
 var combo := 0
@@ -110,6 +112,7 @@ func _setup_story() -> void:
 	if str(cfg.get("mode", "")) == "fists":
 		weapon = "fists"
 	tutorial = bool(cfg.get("tutorial", false))
+	melee = weapon == "fists" and not cfg.get("armed_foes", false)
 	mag = maxi(int(Arms.weapon(weapon).get("mag", MAG)), 1) if weapon != "pistol" else MAG
 	ammo = mag
 	nonlethal = bool(cfg.get("nonlethal", false))
@@ -148,6 +151,9 @@ func _setup_story() -> void:
 			_spawn(at, kind)
 			if n < names.size():
 				foes[-1].name = str(names[n])
+			foes[-1].hp *= float(cfg.get("hp_mult", 1.0)) # tune a fight's length
+			foes[-1].max_hp = foes[-1].hp
+			foes[-1].acc *= float(cfg.get("foe_acc", 1.0))
 			if tutorial: # a first fight: slower, softer, misses more
 				foes[-1].speed *= 0.7
 				foes[-1].acc *= 0.6
@@ -253,6 +259,8 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 			continue
 		e.state = EnemyAI.choose(e, player, alive)
 		var g: Vector2 = EnemyAI.goal(e, player, cover)
+		if melee and e.state != "retreat": # a fist fight: walk right up to the nearest of you and your friends
+			g = _target_for(e).pos
 		var before: Vector2 = e.pos
 		if float(e.get("detour", 0.0)) > 0.0: # stuck on a crate: sidestep for a moment instead of grinding against it
 			e.detour -= delta
@@ -273,17 +281,21 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 				e.hide_t = 0.0
 				e.retreated += 1
 		var tgt := _target_for(e)
-		var see: bool = _los(e.pos, tgt.pos) and e.pos.distance_to(tgt.pos) < minf(480.0, e.sight + 100.0)
+		var see: bool = _los(e.pos, tgt.pos) and e.pos.distance_to(tgt.pos) < (MELEE_REACH if melee else minf(480.0, e.sight + 100.0))
 		e.cd -= delta
 		if see and e.aim <= 0.0 and e.cd <= 0.0:
-			e.aim = 0.45
-			e.cd = rng.randf_range(1.0, 1.6)
+			e.aim = 0.5 if melee else 0.45 # a fist wind-up you can see, and dodge, or interrupt by hitting him
+			e.cd = rng.randf_range(1.0, 1.6) * (1.0 if not melee else 0.9)
 		elif e.aim > 0.0:
 			e.aim -= delta
 			if e.aim <= 0.0:
 				var hit: bool = rng.randf() < e.acc and _los(e.pos, tgt.pos)
-				tracers.append({"a": e.pos, "b": tgt.pos if hit else tgt.pos + Vector2(rng.randf_range(-50, 50), rng.randf_range(-50, 50)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
-				Audio.gunshot("revolver")
+				if melee:
+					hit = hit and e.pos.distance_to(tgt.pos) < MELEE_REACH + 16.0
+					Audio.punch()
+				else:
+					tracers.append({"a": e.pos, "b": tgt.pos if hit else tgt.pos + Vector2(rng.randf_range(-50, 50), rng.randf_range(-50, 50)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
+					Audio.gunshot("revolver")
 				if hit and tgt == player:
 					if dodge_cd <= DODGE_CD - 0.18: # the first 0.18 s of a dodge-step is untouchable
 						player.hp -= 1
@@ -352,6 +364,16 @@ func _ally_tick(a: Dictionary, delta: float) -> void:
 		if not e.dead and e.pos.distance_to(a.pos) < bd and _los(a.pos, e.pos):
 			bd = e.pos.distance_to(a.pos)
 			tgt = e
+	if melee and not tgt.is_empty():
+		if bd > 30.0:
+			_step_to(a, (tgt.pos - a.pos).normalized(), 150.0, delta)
+		a.cd -= delta
+		if bd < 36.0 and a.cd <= 0.0:
+			a.cd = rng.randf_range(0.9, 1.4)
+			Audio.punch()
+			if rng.randf() < a.acc:
+				_damage_foe(tgt, 1.0)
+		return
 	if tgt.is_empty() or bd > 300.0:
 		var slot: Vector2 = player.pos + Vector2(-40, 40 * (allies.find(a) + 1) - 40)
 		if a.pos.distance_to(slot) > 30.0:
