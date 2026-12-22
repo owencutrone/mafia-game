@@ -26,7 +26,7 @@
   "ch2": [
    {
     "title": "Downtown and the money",
-    "respect": 30,
+    "respect": 0,
     "text": "Downtown is where the money sleeps, kid. Banks, lawyers, judges who like a good dinner. We don't fight there. We eat there. Take this to Ray, he'll know what it's for.",
     "task": {
      "person": "ray",
@@ -41,7 +41,7 @@
    },
    {
     "title": "The neighbors",
-    "respect": 40,
+    "respect": 0,
     "text": "Uptown is Rosa Santos. Classy. Never insult her shoes. Midtown is Dooho Kim, who has never once been late. Go say hello to Rosa for me. Bring flowers. Not carnations.",
     "task": {
      "person": "rosa",
@@ -56,7 +56,7 @@
    },
    {
     "title": "Who owes whom",
-    "respect": 55,
+    "respect": 0,
     "text": "Brighton Row is Tal Pastel. Cedar Flats is Earl Dixon and a dog named Biscuit. Everybody owes somebody. Tal owes me. Go remind him, politely.",
     "task": {
      "person": "tal",
@@ -79,18 +79,18 @@
   "ch3": [
    {
     "title": "The books and the cut",
-    "respect": 85,
+    "respect": 0,
     "text": "Lesson one. Money in, money out, and the family cut off the top. Donna does the books, I check them, God checks me. Take the week's ledger to Mr. Park. He 'cleans' it.",
     "task": {
-     "person": "park",
-     "place": "cleaners",
+     "person": "donna",
+     "place": "docks",
      "item": "the week's ledger",
      "pay": 40
     }
    },
    {
     "title": "The right man for the job",
-    "respect": 100,
+    "respect": 0,
     "text": "Lesson two. You never send a man to a job, you send a job to a man. Vince is brave, Paulie is careful. Know which one you need before you need it. Run this to Gino and watch how he counts.",
     "task": {
      "person": "gino",
@@ -101,7 +101,7 @@
    },
    {
     "title": "The sit-down",
-    "respect": 112,
+    "respect": 0,
     "text": "Lesson three. A sit-down is a dinner where nobody eats. Watch hands, not mouths. Take this bottle to Dooho Kim. He'll read it as a message. It is one.",
     "task": {
      "person": "dooho",
@@ -112,7 +112,7 @@
    },
    {
     "title": "Who sits where",
-    "respect": 124,
+    "respect": 0,
     "text": "Lesson four. At my Sunday table, the seat tells you who I trust. Last week you sat by the bread. That's progress. Bring Nonna her good olive oil, and listen to what she says about everybody.",
     "task": {
      "person": "lucia",
