@@ -1,0 +1,267 @@
+{
+ "id": "s07",
+ "title": "Jazz's Demo",
+ "chapter": 2,
+ "giver": "jazz",
+ "after": [
+  "m10"
+ ],
+ "ask": "Jazz. You said you needed somebody who isn't scared of your father.",
+ "offer": "Copperhead Records. Third floor. I need somebody my father doesn't know.",
+ "scenes": {
+  "pitch": [
+   {
+    "place": "club",
+    "tod": "day",
+    "stage": [
+     "jazz",
+     "you"
+    ],
+    "caption": "Copperhead Records"
+   },
+   {
+    "say": "jazz",
+    "text": "My daddy thinks I'm a marketing department. I'm actually the reason he's still rich. So I found a rapper. He's twenty. His name is Little Lazarus. He's the best thing I've heard in four years."
+   },
+   {
+    "say": "you",
+    "text": "So sign him."
+   },
+   {
+    "say": "jazz",
+    "text": "He won't. He's terrified of my father. He heard about a guy who signed with the Marquee in '98 and now he runs the coat check. He thinks it's a trap. It isn't a trap. It's a *contract*. Which is a different thing, and also a trap."
+   },
+   {
+    "say": "jazz",
+    "text": "He's at Rosie's. He eats the same plate every day at four. Go talk to him. He doesn't know you. That's why it's you."
+   }
+  ],
+  "lazarus": [
+   {
+    "place": "diner",
+    "tod": "day",
+    "stage": [
+     "you"
+    ],
+    "caption": "Rosie's Diner"
+   },
+   {
+    "say": "",
+    "text": "Little Lazarus is a very thin kid in a very big jacket with a notebook open next to a plate of waffles. He writes with his whole arm, like a man trying to put out a fire."
+   },
+   {
+    "say": "",
+    "text": "\"Is it about Copper?\" he says, before Shawn sits down. \"It's always about Copper.\""
+   }
+  ],
+  "l_force": [
+   {
+    "place": "diner",
+    "tod": "day",
+    "stage": [
+     "you"
+    ],
+    "caption": "Rosie's Diner"
+   },
+   {
+    "say": "you",
+    "text": "Nobody's going to put you at the coat check. If somebody tries, you call me."
+   },
+   {
+    "say": "",
+    "text": "Lazarus looks at him for a second, then at the door, then back. \"...Okay.\" His hand has stopped shaking."
+   }
+  ],
+  "l_finesse": [
+   {
+    "place": "diner",
+    "tod": "day",
+    "stage": [
+     "you"
+    ],
+    "caption": "Rosie's Diner"
+   },
+   {
+    "say": "you",
+    "text": "Read me the contract. Don't sign. Read it. Out loud. Every word you don't like, we cross out."
+   },
+   {
+    "say": "",
+    "text": "Lazarus reads. Nineteen lines in, he stops. \"That one,\" he says. \"What does 'perpetuity' mean?\" \"It means forever,\" Shawn says. \"Cross it out.\""
+   }
+  ],
+  "l_heart": [
+   {
+    "place": "diner",
+    "tod": "day",
+    "stage": [
+     "you"
+    ],
+    "caption": "Rosie's Diner"
+   },
+   {
+    "say": "you",
+    "text": "What's the song about? The one in the notebook."
+   },
+   {
+    "say": "",
+    "text": "Lazarus goes quiet. Then he reads it. Sixteen bars about his mother's hands and a bus stop. Shawn doesn't say anything for a while."
+   },
+   {
+    "say": "you",
+    "text": "That's the one. Sign for that one."
+   }
+  ],
+  "copper": [
+   {
+    "place": "club",
+    "tod": "day",
+    "stage": [
+     "copper",
+     "jazz",
+     "you"
+    ],
+    "caption": "Club Marquee, VIP"
+   },
+   {
+    "say": "copper",
+    "text": "Baby. Baby. You brought me a boy in a coat three sizes too big and a notebook full of weather. Jazz. Sweetheart. I love him."
+   },
+   {
+    "say": "jazz",
+    "text": "You're going to sign him? You're going to say *yes*?"
+   },
+   {
+    "say": "copper",
+    "text": "I'm going to say yes and take credit. That's what a father is for."
+   },
+   {
+    "say": "",
+    "text": "Jazz's face does something complicated and then something simple."
+   }
+  ],
+  "end": [
+   {
+    "place": "club",
+    "tod": "day",
+    "stage": [
+     "jazz",
+     "you"
+    ],
+    "caption": "Copperhead Records"
+   },
+   {
+    "say": "jazz",
+    "text": "I'm going to say one thing and then never say it again. That was nice."
+   },
+   {
+    "say": "jazz",
+    "text": "There's a room upstairs at the Marquee. VIP. Back corner, nobody sits there. My daddy doesn't know I have a key. It's yours. When it gets bad, go sit in it."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "do": "go",
+   "place": "copperhead",
+   "text": "Jazz wants you at Copperhead Records."
+  },
+  {
+   "do": "scene",
+   "id": "pitch"
+  },
+  {
+   "do": "go",
+   "place": "diner",
+   "text": "Rosie's at four: find Little Lazarus."
+  },
+  {
+   "do": "scene",
+   "id": "lazarus"
+  },
+  {
+   "do": "choice",
+   "key": "jazz_lazarus",
+   "prompt": {
+    "say": "",
+    "text": "\"Is it about Copper? It's always about Copper.\""
+   },
+   "options": [
+    {
+     "text": "Nobody's putting you at the coat check.",
+     "style": "force",
+     "hint": "Say it like a door closing.",
+     "goto": "l_force"
+    },
+    {
+     "text": "Read me the contract out loud.",
+     "style": "finesse",
+     "hint": "Every word you don't like, we cross out.",
+     "goto": "l_finesse"
+    },
+    {
+     "text": "What's the song about?",
+     "style": "heart",
+     "hint": "The one in the notebook.",
+     "goto": "l_heart"
+    }
+   ]
+  },
+  {
+   "do": "scene",
+   "id": "l_force",
+   "label": "l_force",
+   "goto": "cop"
+  },
+  {
+   "do": "scene",
+   "id": "l_finesse",
+   "label": "l_finesse",
+   "goto": "cop"
+  },
+  {
+   "do": "scene",
+   "id": "l_heart",
+   "label": "l_heart"
+  },
+  {
+   "do": "go",
+   "place": "club",
+   "text": "Bring him to the Marquee.",
+   "room": "nightclub",
+   "person": "copper",
+   "label": "cop"
+  },
+  {
+   "do": "scene",
+   "id": "copper"
+  },
+  {
+   "do": "go",
+   "place": "copperhead",
+   "text": "Tell Jazz."
+  },
+  {
+   "do": "scene",
+   "id": "end"
+  },
+  {
+   "do": "set",
+   "flags": {
+    "side_jazz": true,
+    "club_vip": true
+   },
+   "rel": {
+    "jazz": 9,
+    "copper": 2
+   },
+   "cash": 150,
+   "rep": {
+    "kim": 3
+   },
+   "remember": "You signed Little Lazarus. Jazz gave you a key to the VIP room.",
+   "gossip": "A kid in a big coat signed with the Marquee. Papa Copper says it was his idea."
+  }
+ ],
+ "side": true
+}

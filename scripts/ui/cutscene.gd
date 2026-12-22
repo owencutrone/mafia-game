@@ -468,6 +468,8 @@ func _enter_place(s: Dictionary) -> void:
 		_ribbon.visible = false
 	_place = str(s.place)
 	_tod = str(s.get("tod", ""))
+	if Game.is_perro() and "edie" in s.get("stage", []): # her piano, once in a while
+		Audio.edie_motif()
 	_bg = "stage"
 	_speed = 0.0
 	_zoom = 1.18

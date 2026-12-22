@@ -302,6 +302,7 @@ static func _finish() -> void:
 	s.step = 0
 	Game.remember("%s: done." % title_of(id))
 	Game.story_event.emit("mission_done", {"id": id, "title": title_of(id)})
+	SideContent.after_done(id)
 	if not s.parked.is_empty():
 		var p: Dictionary = s.parked
 		s.parked = {}
@@ -412,7 +413,7 @@ static func place_people(room: Dictionary, room_id: String) -> void:
 
 
 ## Small talk with anyone the mission is not about: "lines" in their cast row (plain text, or {text, if}), then fresh gossip.
-static func talk(id: String) -> Dictionary:
+static func talk(id: String, choice := "") -> Dictionary:
 	var pool: Array = []
 	for l in Game.PEOPLE[id].get("lines", []):
 		if l is String:
@@ -422,7 +423,9 @@ static func talk(id: String) -> Dictionary:
 	for g: Dictionary in st().gossip.slice(-3):
 		if Game.day - int(g.day) <= 3:
 			pool.append(g.text)
-	return {"name": Game.person_name(id), "text": pool.pick_random() if not pool.is_empty() else "Not now.", "options": []}
+	if randf() < 0.4:
+		pool.append_array(PerroBarks.gossip_for_talk())
+	return SideContent.talk(id, choice, {"name": Game.person_name(id), "text": pool.pick_random() if not pool.is_empty() else "Not now.", "options": []})
 
 
 # ---------- choice ----------

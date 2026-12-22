@@ -35,6 +35,8 @@ func _ready() -> void:
 	room.people = Schedule.people_in(Game.location, Game) # who is here today (scripts/world/schedule.gd)
 	if Game.is_perro():
 		Missions.place_people(room, Game.location)
+		if room.people.has("edie"):
+			Audio.edie_motif() # Mama Edie is on screen
 	room.extras = Schedule.extras_in(Game.location, Game) # crowd depends on day and hour
 	if Game.location.begins_with("front_"): # your own front: its sign, its staff and regulars stand around
 		room = FrontRooms.fill(room, Game.location.substr(6), Game)
