@@ -1401,6 +1401,200 @@
      "text": "The bottle cap is warm from his hand. You put it in your pocket and do not think about what that means."
     }
    ]
+  },
+  "stad_1": {
+   "chapter": 3,
+   "place": "street",
+   "cast": [
+    "dario"
+   ],
+   "location": "Eastside Stadium",
+   "time": "Day",
+   "caption": "EASTSIDE STADIUM",
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Eastside Stadium. Thirty thousand seats, nineteen fans, and the Harbor Gulls, who lose in every kind of weather."
+    },
+    {
+     "speaker": "Dario",
+     "text": "ROCCO! Cousin! Second cousin. Third on Tuesdays. Sal's cousin Gus's kid. They call me Dibs, because I call dibs on everything. I play left wing. Wing. Left."
+    },
+    {
+     "speaker": "Dario",
+     "text": "Eleven games. Zero goals. It's the cannoli. Nonna Lucia used to send a tin before every match. Then Uncle Frankie delivered one in the hearse, and the hearse got towed. With the tin. And Frankie, for a while.",
+     "choices": [
+      {
+       "text": "Just go get the cannoli.",
+       "tone": "joke",
+       "reply": "Would you? Nonna only trusts people who look hungry. You look hungry. It's a compliment."
+      },
+      {
+       "text": "Have you tried practicing?",
+       "tone": "joke",
+       "reply": "Practicing is for people who don't have a destiny. Also yes. A little."
+      }
+     ]
+    },
+    {
+     "speaker": "Dario",
+     "text": "Also, a man called Nails keeps leaning on our bench. He bets on me NOT scoring. Very rude. Smells like cough drops. Match is at eight. Bring the tin to me, not the hearse."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "He hands you a stadium pass the size of a dinner plate. It says GUEST OF DIBS. It is laminated twice."
+    }
+   ]
+  },
+  "stad_2": {
+   "chapter": 3,
+   "place": "lucia",
+   "cast": [
+    "lucia"
+   ],
+   "location": "Nonna Lucia's",
+   "time": "Day",
+   "caption": "NONNA LUCIA'S",
+   "beats": [
+    {
+     "speaker": "Nonna Lucia",
+     "text": "Dario? The skinny one? Sit. Eat. Eleven games, nothing! A boy cannot score on an empty stomach. Twelve cannoli, one for each game and one for hope."
+    },
+    {
+     "speaker": "Nonna Lucia",
+     "text": "You carry them. Not Frankie. Not the hearse. Do not touch the lid. Rocco. ROCCO.",
+     "choices": [
+      {
+       "text": "I would never.",
+       "tone": "joke",
+       "reply": "Your mouth is full of cannoli. I can see it. Take two more."
+      },
+      {
+       "text": "Can I have one?",
+       "tone": "joke",
+       "reply": "One. For your bones. You are also too skinny."
+      }
+     ]
+    },
+    {
+     "speaker": "Nonna Lucia",
+     "text": "And tell him: left foot. The right foot is for church."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "The tin is warm. It smells like every good Sunday you've ever had. You hold it like a baby."
+    }
+   ]
+  },
+  "stad_3": {
+   "chapter": 3,
+   "place": "street",
+   "cast": [
+    "dario",
+    "frankie",
+    "angie"
+   ],
+   "location": "Eastside Stadium",
+   "time": "Night",
+   "caption": "HALFTIME\nEastside Stadium",
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Night. Floodlights. Dario ate the first cannoli in the tunnel and cried, then ate three more. It is halftime. 0-0. The Gulls are somehow losing."
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "I am the Gull, Rocco. The mascot. They got me out of impound and put me in a bird. Thirty years of war stories and I have never been this scared of a child in a beak. God rest him."
+    },
+    {
+     "speaker": "Dario",
+     "text": "ROCCO! I'm in the supply closet! The groundskeeper locked me in! He says it's for the spread! There is no spread! There's a mop!"
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Nails Ferrante leans on the fence, coughing, smiling, holding a very large bet and a small cough drop. He does not look at the closet. He looks at it constantly."
+    },
+    {
+     "speaker": "Cousin Angie",
+     "text": "Say the word. I have the Zamboni keys. I got them in a hug.",
+     "choices": [
+      {
+       "text": "Just use the door.",
+       "tone": "joke",
+       "reply": "Boring. Fine. Hold my braid."
+      },
+      {
+       "text": "Hug the groundskeeper.",
+       "tone": "joke",
+       "reply": "On it. He won't see the sky for a week."
+      },
+      {
+       "text": "Zamboni.",
+       "tone": "joke",
+       "reply": "FINALLY."
+      }
+     ]
+    },
+    {
+     "speaker": "Narrator",
+     "text": "However it happens, a closet opens, a Zamboni is involved, and nobody is arrested. Dario runs out with cannoli crumbs on his jersey and murder in his heart."
+    }
+   ]
+  },
+  "stad_4": {
+   "chapter": 3,
+   "place": "street",
+   "cast": [
+    "dario",
+    "frankie",
+    "angie",
+    "joey"
+   ],
+   "location": "Eastside Stadium",
+   "time": "Night",
+   "caption": "89TH MINUTE",
+   "beats": [
+    {
+     "speaker": "Narrator",
+     "text": "Eighty-ninth minute. 0-0. Nineteen fans, plus the Santoros, who count as forty."
+    },
+    {
+     "speaker": "Uncle Frankie",
+     "text": "He's got the ball! He's got it! He's running like his grandfather ran from the cops! God rest him!",
+     "choices": [
+      {
+       "text": "Shout: LEFT FOOT!",
+       "tone": "joke",
+       "reply": "Dario hears you from the pitch. Somehow. He swaps feet."
+      },
+      {
+       "text": "Shout: FOR NONNA!",
+       "tone": "joke",
+       "reply": "Every Santoro in the stands weeps. A pigeon salutes."
+      }
+     ]
+    },
+    {
+     "speaker": "Narrator",
+     "text": "GOAL. One-nil. The Gulls' first goal in twelve games. The stadium makes a sound like a wedding and a car crash had a baby. Dario lies on his back, crying, covered in grass."
+    },
+    {
+     "speaker": "Dario",
+     "text": "I'm crying. Is that allowed? I'm doing it anyway. Rocco, you're family. Season tickets. Forever. Third row, left side, nobody on your left. It's the cannoli. It's always the cannoli."
+    },
+    {
+     "speaker": "Cousin Joey",
+     "text": "Hear me out: Dibs cannoli. Signed. Two-phone exclusive. I already ordered a thousand tins."
+    },
+    {
+     "speaker": "Cousin Angie",
+     "text": "Nails is under the stands. He's fine. He's just folded."
+    },
+    {
+     "speaker": "Narrator",
+     "text": "Dario slips an envelope into your jacket. 'Winner's bonus,' he whispers. 'I owe you my whole career. And the mop.'"
+    }
+   ]
   }
  }
 }

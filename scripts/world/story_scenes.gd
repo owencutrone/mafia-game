@@ -17,8 +17,8 @@ const HOOKED := ["c4_briefing_watch"]
 const IDS := {"Tony": "tony", "Vince": "vince", "Paulie": "paulie", "Gino": "gino", "Nicky": "nicky", "Sal": "sal", "Donna": "donna",
 	"Donna Santoro": "donna", "Father Dom": "dom", "Nonna Lucia": "lucia", "Detective Ray Walsh": "ray", "Rosa Santos": "rosa",
 	"Tal Pastel": "tal", "Dooho Kim": "dooho", "Mateo Hernandez": "mateo", "Rocco": "you", "Narrator": "",
-	"Uncle Frankie": "frankie", "Sarge": "sarge", "Cousin Joey": "joey", "Cousin Angie": "angie"}
-const LABELS := {"frankie": "FRANKIE", "joey": "JOEY", "angie": "ANGIE"} # relatives without a portrait yet: name only
+	"Uncle Frankie": "frankie", "Sarge": "sarge", "Cousin Joey": "joey", "Cousin Angie": "angie", "Dario": "dario"}
+const LABELS := {"frankie": "FRANKIE", "joey": "JOEY", "angie": "ANGIE", "dario": "DARIO"} # relatives without a portrait yet: name only
 
 
 static func scenes() -> Dictionary:

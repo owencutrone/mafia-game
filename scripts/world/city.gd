@@ -77,7 +77,7 @@ const PLACE_DEFS := {
 	"truckstop": {"name": "Highway Truck Stop", "block": Vector2i(13, 2), "lot": 2, "faction": "", "people": [], "floors": 1},
 	"gasstation": {"name": "Cedar Flats Gas", "block": Vector2i(14, 3), "lot": 1, "faction": "dixon", "people": [], "floors": 1},
 	"feedstore": {"name": "Cedar Flats Feed & Hardware", "block": Vector2i(16, 3), "lot": 0, "faction": "", "people": [], "floors": 1},
-	"stadium": {"name": "Eastside Stadium", "block": Vector2i(11, 4), "lot": -1, "faction": "", "people": [], "floors": 3},
+	"stadium": {"name": "Eastside Stadium", "block": Vector2i(11, 4), "lot": -1, "faction": "", "people": [], "interior": "stadium", "floors": 3},
 	"sub_harbor": {"name": "Harbor Street Station", "block": Vector2i(0, 5), "lot": 3, "faction": "", "people": [], "floors": 1, "station": "subway"},
 	"sub_downtown": {"name": "Downtown Central Station", "block": Vector2i(3, 3), "lot": 0, "faction": "", "people": [], "floors": 1, "station": "subway"},
 	"sub_midtown": {"name": "Midtown Station", "block": Vector2i(2, 1), "lot": 0, "faction": "", "people": [], "floors": 1, "station": "subway"},
