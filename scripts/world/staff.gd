@@ -49,7 +49,7 @@ static func hire(b: Dictionary, game: Node, fid: String, role: String, rng: Rand
 	var pool: Array = NAMES.filter(func(n): return not n in used)
 	var nm: String = pool[rng.randi() % pool.size()]
 	list(f).append({"role": role, "name": nm, "mood": 70.0})
-	return "%s starts as %s at %s. $%d a week. %s" % [nm, ROLES[role].name.to_lower(), f.name, wage, ROLES[role].blurb]
+	return "%s starts as %s at %s. $%s a week. %s" % [nm, ROLES[role].name.to_lower(), f.name, Retro.fmt(int(wage)), ROLES[role].blurb]
 
 
 static func fire(b: Dictionary, fid: String, role: String) -> String:
@@ -134,7 +134,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			if float(st.mood) < QUIT_MOOD and rng.randf() < 0.25:
 				var took := mini(game.money, Fronts.px(b, 1500))
 				game._cash(-took, "%s skimmed the till" % st.name)
-				out.append("%s quit %s and left with $%d from the till. Nobody paid him enough, or listened." % [st.name, f.name, took])
+				out.append("%s quit %s and left with $%s from the till. Nobody paid him enough, or listened." % [st.name, f.name, Retro.fmt(int(took))])
 				f.staff.remove_at(i)
 		var age: int = game.day - int(f.get("bought", game.day))
 		var want := 0
@@ -172,5 +172,5 @@ static func week(b: Dictionary, game: Node, paid: bool) -> String:
 			if d[2] == "gift" and Fronts.open(b, f.kind, game):
 				var amt := Fronts.px(b, int(d[3]) * (1 + int(r.loy)))
 				game._cash(amt, "Tip from " + d[0])
-				out += "\n%s left a $%d tip at %s." % [d[0], amt, f.name]
+				out += "\n%s left a $%s tip at %s." % [d[0], Retro.fmt(int(amt)), f.name]
 	return out

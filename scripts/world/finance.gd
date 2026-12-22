@@ -58,7 +58,7 @@ static func buy_shell(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> 
 	var nm: String = pool[rng.randi() % pool.size()]
 	game._cash(-cost, "Shell company: " + nm)
 	f.shells.append(nm)
-	return "\"%s\" now exists, on paper. Its only employee is Gordon, who doesn't know your name. It washes $%d a day at %d%%, costs $%d a week, and makes auditors dizzy." % [nm, SHELL_CAP, roundi(SHELL_FEE * 100), Fronts.px(b, SHELL_RENT)]
+	return "\"%s\" now exists, on paper. Its only employee is Gordon, who doesn't know your name. It washes $%s a day at %d%%, costs $%s a week, and makes auditors dizzy." % [nm, Retro.fmt(int(SHELL_CAP)), roundi(SHELL_FEE * 100), Retro.fmt(int(Fronts.px(b, SHELL_RENT)))]
 
 
 static func close_shell(b: Dictionary, i: int) -> String:
@@ -84,7 +84,7 @@ static func deposit(b: Dictionary, game: Node, amt: int) -> String:
 	var fee := roundi(amt * OFFSHORE_FEE)
 	game._cash(-amt, "To the offshore account")
 	f.offshore = int(f.offshore) + amt - fee
-	return "$%d goes to a man in a small island country. After his $%d fee, $%d sits there. Raids and robbers can't touch it." % [amt, fee, amt - fee]
+	return "$%s goes to a man in a small island country. After his $%s fee, $%s sits there. Raids and robbers can't touch it." % [Retro.fmt(int(amt)), Retro.fmt(int(fee)), Retro.fmt(int(amt - fee))]
 
 
 static func withdraw(b: Dictionary, game: Node, amt: int) -> String:
@@ -124,7 +124,7 @@ static func buy_stock(b: Dictionary, game: Node, k: String) -> String:
 	var p := price(b, k)
 	var cost := roundi(p * LOT * (1.0 + TRADE_FEE))
 	if game.money < cost:
-		return "%d shares of %s cost $%d." % [LOT, STOCKS[k].name, cost]
+		return "%d shares of %s cost $%s." % [LOT, STOCKS[k].name, Retro.fmt(int(cost))]
 	game._cash(-cost, "Bought %s stock" % k)
 	var h := held(b, k)
 	f.cost[k] = (float(f.cost.get(k, 0.0)) * h + p * LOT) / float(h + LOT)
@@ -151,7 +151,7 @@ static func sell_stock(b: Dictionary, game: Node, k: String) -> String:
 		f.hold.erase(k)
 		f.tipped.erase(k)
 	var s := Fronts.st(b)
-	var msg := "Sold %d %s at $%.2f for $%d (%s$%d)." % [n, k, p, proceeds, "+" if profit >= 0 else "-", absi(profit)]
+	var msg := "Sold %d %s at $%.2f for $%s (%s$%s)." % [n, k, p, Retro.fmt(int(proceeds)), "+" if profit >= 0 else "-", Retro.fmt(int(absi(profit)))]
 	if profit > 0:
 		var explained := mini(int(s.dirty), profit)
 		s.dirty = int(s.dirty) - explained
@@ -206,5 +206,5 @@ static func week(b: Dictionary, game: Node) -> String:
 	if int(f.offshore) > 0 and not frozen(b, game):
 		var gain := roundi(int(f.offshore) * OFFSHORE_INTEREST)
 		f.offshore = int(f.offshore) + gain
-		return "\nOffshore interest: +$%d (balance $%d)." % [gain, int(f.offshore)]
+		return "\nOffshore interest: +$%s (balance $%s)." % [Retro.fmt(int(gain)), Retro.fmt(int(f.offshore))]
 	return ""

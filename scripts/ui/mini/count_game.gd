@@ -54,7 +54,7 @@ func paint(r: Rect2) -> void:
 	for i in 4:
 		var p := Rect2(r.position + Vector2(90 + i * 180, 410), Vector2(150, 70))
 		draw_rect(p, Color(COLS[i]).darkened(0.4))
-		txt("%d  $%d" % [i + 1, DENOMS[i]], p.position + Vector2(20, 44), 26)
+		txt("%d  $%s" % [i + 1, Retro.fmt(int(DENOMS[i]))], p.position + Vector2(20, 44), 26)
 	for i in bills.size():
 		var b: Dictionary = bills[i]
 		var x := r.position.x + r.size.x / 2.0 - 70

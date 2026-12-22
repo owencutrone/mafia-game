@@ -107,7 +107,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Array
 					toll = mini(toll, game.money)
 					if toll > 0:
 						game._cash(-toll, "Toll to " + gname)
-						out.append("%s's collector stopped by your corners and took a $%d toll." % [gname, toll])
+						out.append("%s's collector stopped by your corners and took a $%s toll." % [gname, Retro.fmt(int(toll))])
 			"raid":
 				if Business.stock(b) > 0 and not Turf.has_deal(b, game, g, "truce"):
 					var lot: Dictionary = b.lots[rng.randi() % b.lots.size()]

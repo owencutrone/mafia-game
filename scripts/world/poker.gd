@@ -151,7 +151,7 @@ static func t(game: Node) -> Dictionary:
 static func sit(game: Node, mode: String) -> String:
 	var m: Dictionary = MODES[mode]
 	if game.money < int(m.buyin):
-		return "%s needs $%d to sit down." % [m.name, int(m.buyin)]
+		return "%s needs $%s to sit down." % [m.name, Retro.fmt(int(m.buyin))]
 	game._cash(-int(m.buyin), "Bought in: " + m.name)
 	var chips := int(m.get("chips", m.buyin))
 	var seats := [{"id": "you", "name": "You", "style": "you", "stack": chips}]
@@ -161,7 +161,7 @@ static func sit(game: Node, mode: String) -> String:
 		seats[4] = {"id": "benny", "name": "Fat Benny", "style": "loose", "stack": int(m.buyin) * 3}
 	game.facts.poker = {"mode": mode, "seats": seats, "dealer": 0, "board": [], "deck": [], "street": "done",
 		"log": [], "bet": 0, "turn": -1, "start": chips, "benny_start": int(m.buyin) * 3, "hands": 0}
-	return "You sit down at %s with $%d." % [m.name, int(m.buyin)]
+	return "You sit down at %s with $%s." % [m.name, Retro.fmt(int(m.buyin))]
 
 static func _live(tb: Dictionary) -> Array:
 	var out := []
@@ -213,7 +213,7 @@ static func deal(game: Node, rng: RandomNumberGenerator) -> String:
 	tb.bet = int(bl[1])
 	tb.street = "preflop"
 	tb.turn = _next(tb, bb)
-	_say(tb, "New hand. Blinds $%d/$%d." % [int(bl[0]), int(bl[1])])
+	_say(tb, "New hand. Blinds $%s/$%s." % [Retro.fmt(int(bl[0])), Retro.fmt(int(bl[1]))])
 	_tells(tb, rng)
 	_run_ai(game, rng)
 	return "\n".join(tb.log)
@@ -274,7 +274,7 @@ static func _do(tb: Dictionary, i: int, action: String, amount: int) -> void:
 				_say(tb, _v(s, "check") + ".")
 			else:
 				_put(tb, i, need)
-				_say(tb, "%s $%d.%s" % [_v(s, "call"), need, " All in!" if int(s.stack) == 0 else ""])
+				_say(tb, "%s $%s.%s" % [_v(s, "call"), Retro.fmt(int(need)), " All in!" if int(s.stack) == 0 else ""])
 		"raise":
 			var m: Dictionary = MODES[tb.mode]
 			var to := maxi(amount, int(tb.bet) + int(blinds(tb)[1]))
@@ -284,7 +284,7 @@ static func _do(tb: Dictionary, i: int, action: String, amount: int) -> void:
 				for o in tb.seats:   # everyone else must answer the raise
 					if o != s:
 						o.acted = false
-			_say(tb, "%s to $%d.%s" % [_v(s, "raise"), int(s.put), " All in!" if int(s.stack) == 0 else ""])
+			_say(tb, "%s to $%s.%s" % [_v(s, "raise"), Retro.fmt(int(s.put)), " All in!" if int(s.stack) == 0 else ""])
 	s.acted = true
 
 ## The AI decides by equity, style, pot odds and pressure.
@@ -399,9 +399,9 @@ static func _win(game: Node, live: Array, _rng: RandomNumberGenerator) -> void:
 			tb.seats[w].stack = int(tb.seats[w].stack) + layer / winners.size()
 		if layer > 0:
 			if winners.size() == 1:
-				_say(tb, "%s $%d." % [_v(tb.seats[winners[0]], "take"), layer])
+				_say(tb, "%s $%s." % [_v(tb.seats[winners[0]], "take"), Retro.fmt(int(layer))])
 			else:
-				_say(tb, "%s split $%d." % [" and ".join(winners.map(func(w): return tb.seats[w].name)), layer])
+				_say(tb, "%s split $%s." % [" and ".join(winners.map(func(w): return tb.seats[w].name)), Retro.fmt(int(layer))])
 		prev = lv
 	for s in tb.seats:
 		s.total = 0
@@ -421,7 +421,7 @@ static func leave(game: Node) -> String:
 	if chips > 0:
 		game._cash(chips, "Cashed out: " + MODES[tb.mode].name)
 	var net := chips - int(tb.start)
-	var msg := "You cash out $%d (%s$%d)." % [chips, "+" if net >= 0 else "-", absi(net)]
+	var msg := "You cash out $%s (%s$%s)." % [Retro.fmt(int(chips)), "+" if net >= 0 else "-", Retro.fmt(int(absi(net)))]
 	if tb.mode == "benny" and net > 0 and game.facts.has("biz"):
 		var b: Dictionary = game.facts.biz
 		var cleared := mini(int(b.debt), net * 2)

@@ -221,7 +221,7 @@ static func _retaliate(b: Dictionary, game: Node, gang: String, aggr: float, rng
 				b.floor_events = b.floor_events.slice(-5)
 				_van(b, game, gang, at, "arson")
 				game.press("raid", "Warehouse Fire on the Waterfront")
-				return "%s: \"%s\" Your hideout burned.%s Production is stopped until you repair it ($%d)." % [who, say(gang, "raid"), " %d boxes gone." % lost if lost > 0 else "", BURN_REPAIR]
+				return "%s: \"%s\" Your hideout burned.%s Production is stopped until you repair it ($%s)." % [who, say(gang, "raid"), " %d boxes gone." % lost if lost > 0 else "", Retro.fmt(int(BURN_REPAIR))]
 		"van":
 			var v: Dictionary = b.van
 			b.erase("van")
@@ -325,11 +325,11 @@ static func respond(b: Dictionary, game: Node, id: int, choice: String, crew_id:
 				var half: int = amt / 2
 				game._cash(-mini(half, game.money), "Haggled with %s" % _name(game, gang))
 				Turf.state(b).deals[gang] = {"kind": "truce", "until": game.day + 14}
-				res = "%s grumbles and takes $%d. Two weeks of peace." % [_leader(game, gang), half]
+				res = "%s grumbles and takes $%s. Two weeks of peace." % [_leader(game, gang), Retro.fmt(int(half))]
 			else:
 				Turf._change(b, gang, -10)
 				wrong(b, gang, 10)
-				res = "%s: \"%s\" The price stays $%d and he is insulted." % [_leader(game, gang), say(gang, "insult"), amt]
+				res = "%s: \"%s\" The price stays $%s and he is insulted." % [_leader(game, gang), say(gang, "insult"), Retro.fmt(int(amt))]
 				done = false
 				o.amount = amt
 				o.until = game.day + 3
@@ -358,7 +358,7 @@ static func respond(b: Dictionary, game: Node, id: int, choice: String, crew_id:
 				game._gain(amt, 0, "Truce payment from %s" % _name(game, gang))
 				Turf.state(b).deals[gang] = {"kind": "truce", "until": game.day + 14}
 				Turf._change(b, gang, 5)
-				res = "%s pays $%d and signs. Grudgingly." % [_leader(game, gang), amt]
+				res = "%s pays $%s and signs. Grudgingly." % [_leader(game, gang), Retro.fmt(int(amt))]
 			else:
 				Turf._change(b, gang, -12)
 				res = "%s: \"%s\" No truce." % [_leader(game, gang), say(gang, "insult")]

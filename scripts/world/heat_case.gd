@@ -38,7 +38,7 @@ static func buy(b: Dictionary, game: Node, id: String) -> String:
 		return "You already have that."
 	var u: Dictionary = UPGRADES[id]
 	if game.money < int(u.cost):
-		return "%s costs $%d." % [u.name, int(u.cost)]
+		return "%s costs $%s." % [u.name, Retro.fmt(int(u.cost))]
 	game._cash(-int(u.cost), "Hideout: " + u.name)
 	_migrate(b)
 	if not b.has("hideout_up"):
@@ -134,7 +134,7 @@ static func pay_off(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		return "There's no case to make go away."
 	var cost: int = PAYOFF[s]
 	if game.money < cost:
-		return "%s's price is $%d." % [DETECTIVE, cost]
+		return "%s's price is $%s." % [DETECTIVE, Retro.fmt(int(cost))]
 	game._cash(-cost, "Envelope for " + DETECTIVE)
 	if s >= 2 and rng.randf() < 0.2:
 		add(b, 10.0)

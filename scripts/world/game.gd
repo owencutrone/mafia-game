@@ -881,7 +881,7 @@ func talk(id: String, choice := "") -> Dictionary:
 				facts.runs_done = rd
 				facts.erase("run_key")
 			var done_line: String = ["Pleasure doing business. Tell %s I said hi.", "Good. %s picks reliable people.", "Nobody saw anything. Tell %s thanks.", "Smooth. Say hello to %s."][randi() % 4]
-			r.text = done_line % person_name(job.get("boss", "sal")) + " ($%d, +%d respect)" % [pay, gain_resp]
+			r.text = done_line % person_name(job.get("boss", "sal")) + " ($%s, +%d respect)" % [Retro.fmt(int(pay)), gain_resp]
 			if job.has("lesson"):
 				facts["lesson_" + str(job.lesson)] = true
 				r.text += "\n\n(Practice done. Report back to your boss.)"
@@ -1300,7 +1300,7 @@ func _boss_work(r: Dictionary, c: String, boss: String) -> void:
 		r.text += "Take %s to %s. %s" % [pick[2], person_name(pick[0]), tails[randi() % tails.size()]]
 		if is_dark():
 			r.text += " Night work pays better. Headlights off on the last block."
-		_set_job("Run to %s" % person_name(pick[0]), "Deliver %s to %s at %s. Pays $%d." % [pick[2], person_name(pick[0]), place_name(pick[1]), pay],
+		_set_job("Run to %s" % person_name(pick[0]), "Deliver %s to %s at %s. Pays $%s." % [pick[2], person_name(pick[0]), place_name(pick[1]), Retro.fmt(int(pay))],
 			pick[1], pick[0], {"run": true, "pay": pay, "item": pick[2], "boss": boss})
 		return
 	var lines := {"sal": ["The Hernandez boys are quiet. I don't like it when they're quiet.", "To Nicky. He owed everybody, but he owed them with style.", "Business is business, kid."],
@@ -1501,7 +1501,7 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 	elif c == "job" or c == "other":
 		facts.crew_job = randi() % CREW_JOBS.size()
 		cj = CREW_JOBS[int(facts.crew_job)]
-		r.text = "%s. Danger: %s. Pays $%d.\n%s\n\nWho goes?" % [cj.title, danger_band(cj.danger), cj.pay, cj.comic]
+		r.text = "%s. Danger: %s. Pays $%s.\n%s\n\nWho goes?" % [cj.title, danger_band(cj.danger), Retro.fmt(int(cj.pay)), cj.comic]
 		for id in crew.alive_ids():
 			if not crew.is_available(id, day):
 				continue
@@ -1531,12 +1531,12 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 				_gain(cj.pay, 3, cj.title)
 				_envelope(cj.title, cj.pay)
 				_rel(id, 5)
-				r.text = "%s came back with the money and a story to tell for a month. (+$%d, +3 respect)" % [nm, cj.pay]
+				r.text = "%s came back with the money and a story to tell for a month. (+$%s, +3 respect)" % [nm, Retro.fmt(int(cj.pay))]
 				remember("%s pulled off: %s." % [nm, cj.title])
 				Chatter.note(self, "big_win", id)
 			"partial":
 				_gain(cj.pay / 2, 1, cj.title + " (half)")
-				r.text = "%s got it done, mostly. Banged up and out for a couple of days. (+$%d)" % [nm, cj.pay / 2]
+				r.text = "%s got it done, mostly. Banged up and out for a couple of days. (+$%s)" % [nm, Retro.fmt(int(cj.pay / 2))]
 				remember("%s came back hurt from: %s." % [nm, cj.title])
 			"fail":
 				var bs: String = FACTIONS[gang].boss
@@ -2025,7 +2025,7 @@ func slot_info(n: int) -> String:
 		return ""
 	if d.get("damaged", false):
 		return "Damaged save"
-	return "%s  ·  Week %d  ·  %s  ·  $%d" % [d.where, d.week, d.rank, d.money]
+	return "%s  ·  Week %d  ·  %s  ·  $%s" % [d.where, d.week, d.rank, Retro.fmt(int(d.money))]
 
 
 ## What a save slot shows: {} when empty, {damaged} when unreadable, else where you are in the story.

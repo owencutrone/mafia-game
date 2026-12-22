@@ -45,7 +45,7 @@ static func buy(game: Node, id: String) -> String:
 		game.vehicle = id
 		return "You take the %s out of the garage." % c.name.to_lower()
 	if game.money < int(c.price):
-		return "The %s is $%d. The salesman's smile fades." % [c.name.to_lower(), int(c.price)]
+		return "The %s is $%s. The salesman's smile fades." % [c.name.to_lower(), Retro.fmt(int(c.price))]
 	game._cash(-int(c.price), "Bought: " + c.name)
 	garage(game).append(id)
 	var lent: bool = game.vehicle in ["pizza_car", "delivery_van", "produce_truck"]
@@ -94,7 +94,7 @@ static func buy_remote(game: Node, id: String) -> String:
 		game.vehicle = id
 		return "You take the %s out of the garage." % str(c.name).to_lower()
 	if game.money < int(c.price) + DELIVERY_FEE:
-		return "The %s is $%d plus $%d delivery." % [str(c.name).to_lower(), int(c.price), DELIVERY_FEE]
+		return "The %s is $%s plus $%s delivery." % [str(c.name).to_lower(), Retro.fmt(int(c.price)), Retro.fmt(int(DELIVERY_FEE))]
 	game._cash(-DELIVERY_FEE, "Car delivery")
 	return buy(game, id)
 
@@ -113,7 +113,7 @@ static func install(game: Node, mod: String) -> String:
 	if has_mod(game, id, mod):
 		return "It already has %s." % MODS[mod].name.to_lower()
 	if game.money < int(MODS[mod].price):
-		return "%s costs $%d." % [MODS[mod].name, int(MODS[mod].price)]
+		return "%s costs $%s." % [MODS[mod].name, Retro.fmt(int(MODS[mod].price))]
 	game._cash(-int(MODS[mod].price), "Mechanic: " + MODS[mod].name.to_lower())
 	if not game.facts.has("mods"):
 		game.facts.mods = {}
