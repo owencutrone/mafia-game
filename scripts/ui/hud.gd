@@ -366,8 +366,21 @@ var _news_busy := false
 
 
 ## News has one fixed spot (top centre) and queues, so a headline never covers another.
+## Triage: repeats of the same line collapse into "(x3)", and the waiting list is capped at 3
+## (the oldest drops) so a burst of events never becomes a wall of clicks.
 func show_news(text: String) -> void:
-	_news_q.append(text)
+	var base := text
+	var n := 1
+	if not _news_q.is_empty():
+		var last: String = _news_q.back()
+		var m := RegEx.create_from_string("^(.*) \\(x(\\d+)\\)$").search(last)
+		var lb: String = m.get_string(1) if m else last
+		if lb == base:
+			n = (int(m.get_string(2)) if m else 1) + 1
+			_news_q.pop_back()
+	_news_q.append(base if n == 1 else "%s (x%d)" % [base, n])
+	while _news_q.size() > 3:
+		_news_q.pop_front()
 	if not _news_busy:
 		_next_news()
 
@@ -378,7 +391,7 @@ func _next_news() -> void:
 		return
 	_news_busy = true
 	var text: String = _news_q.pop_front()
-	_toast_label.text = text
+	_toast_label.text = text + ("   ·   +%d more" % _news_q.size() if not _news_q.is_empty() else "")
 	_toast.visible = true
 	_toast.modulate.a = 0.0
 	_toast.position.y = 96

@@ -9,7 +9,7 @@ const APPS := [
 	["jobs", "Jobs", Color("ff453a")], ["notes", "Notes", Color("bf5af2")],
 	["gangs", "Gangs", Color("0a84ff")], ["cash", "Wallet", Color("30d158")],
 	["cars", "Cars", Color("ffb340")], ["homes", "Homes", Color("ff6b57")],
-	["life", "Life", Color("d6477f")], ["services", "Services", Color("2ec4b6")], ["heists", "Heists", Color("e63946")],
+	["life", "Life", Color("d6477f")], ["stats", "Stats", Color("5e60ce")], ["services", "Services", Color("2ec4b6")], ["heists", "Heists", Color("e63946")],
 ]
 const DOCK := ["messages", "contacts", "jobs", "cash"]
 const PHONE := Vector2(392, 716)
@@ -260,6 +260,7 @@ func _page() -> void:
 		"notes": _notes(v)
 		"gangs": _gangs(v)
 		"cash": _wallet(v)
+		"stats": _stats(v)
 		"services": _services(v)
 		"heists": _heists(v)
 
@@ -403,6 +404,38 @@ func _gangs(v: VBoxContainer) -> void:
 		var rep: int = int(Game.reps[f])
 		var col: Color = PK.GREEN if rep > 15 else (PK.RED if rep < -15 else PK.GOLD)
 		v.add_child(PK.note(fd.name.to_upper() + ("  (YOURS)" if f == Game.gang else ""), Game.stance(Game.reps[f]), col))
+
+
+func _stats(v: VBoxContainer) -> void:
+	var b: Dictionary = Game.facts.get("biz", {})
+	var met := 0
+	var gone := 0
+	for id in Game.people:
+		if Game.people[id].met:
+			met += 1
+			if not Game.people[id].alive:
+				gone += 1
+	var rows: Array = [
+		["DAY", str(Game.day), PK.WHITE], ["CASH", "$" + Retro.fmt(Game.money), PK.GREEN],
+		["RANK", str(Game.rank()), PK.GOLD], ["RESPECT", str(Game.respect), PK.GOLD],
+		["CREW", str(Game.crew.alive_ids().size()) if Game.crew != null else "0", PK.WHITE],
+		["HEAT", str(roundi(float(b.get("heat", 0)))), PK.RED],
+		["PEOPLE MET", str(met), PK.WHITE], ["LOST", str(gone), PK.RED],
+		["FAVOURS DONE", str((Game.facts.get("side_done", []) as Array).size()), PK.WHITE]]
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 9)
+	g.add_theme_constant_override("v_separation", 9)
+	for r in rows:
+		var c := PK.card(Color(0, 0, 0, 0), 12)
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 0)
+		c.add_child(col)
+		col.add_child(PK.text(r[0], 10, PK.MUTE, 800))
+		col.add_child(PK.display(r[1], 30, r[2]))
+		g.add_child(c)
+	v.add_child(g)
 
 
 func _wallet(v: VBoxContainer) -> void:
