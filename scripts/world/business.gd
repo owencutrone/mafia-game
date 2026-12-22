@@ -224,6 +224,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var made := Production.tick(b, game)
 	if made != "":
 		msg += "\n" + made
+	var backroom := Backroom.end_day(b, game, rng) # nightclub back room (backroom.gd), before washing so the till room is set
+	if backroom != "":
+		msg += "\n" + backroom
 	var fronts := Fronts.end_day(b, game, rng) # fronts, laundering, officials, court, rivals (fronts.gd)
 	if fronts != "":
 		msg += "\n" + fronts
@@ -244,6 +247,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		var fw := Fronts.week(b, game, rng)
 		if fw != "":
 			msg += "\n" + fw
+		var bw := Backroom.week(b, game, rng)
+		if bw != "":
+			msg += "\n" + bw
 		for ln in Shakedown.week(b, game, rng):
 			msg += "\n" + ln
 		var settled := BizOptions.settle_week(b, game, rng)

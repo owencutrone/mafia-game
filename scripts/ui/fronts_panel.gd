@@ -3,7 +3,7 @@ extends RefCounted
 ## "Fronts & Law" tab of the business panel. Rules: scripts/world/fronts.gd, legal.gd, sabotage.gd, fx_events.gd.
 ## Sub-tabs: Fronts, Laundering, Law, Property, Rivals.
 
-const SUBS := [["fronts", "My fronts"], ["wash", "Laundering"], ["law", "Law & officials"], ["prop", "Property & supply"], ["money", "Shells, offshore & stocks"], ["trade", "Trucks & imports"], ["tower", "Skyscraper"], ["rival", "Rivals & extras"]]
+const SUBS := [["fronts", "My fronts"], ["wash", "Laundering"], ["law", "Law & officials"], ["prop", "Property & supply"], ["money", "Shells, offshore & stocks"], ["trade", "Trucks & imports"], ["tower", "Skyscraper"], ["politics", "Politics"], ["rival", "Rivals & extras"], ["back", "Back room"]]
 
 
 static func _line(col: Control, t: String, size := 15, color := Retro.EDGE) -> void:
@@ -36,6 +36,10 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 		var tid: String = t[0]
 		if tid == "tower" and not Tower.offered(b, Game):
 			continue
+		if tid == "back" and not Backroom.offered(b):
+			continue
+		if tid == "politics" and not Politics.offered(b, Game):
+			continue
 		p._btn(tabs, ("> " if p.fsub == tid else "") + t[1], func(): p.fsub = tid; p.msg = "", 180)
 	match p.fsub:
 		"fronts":
@@ -52,8 +56,12 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 			_trade(p, col, b)
 		"tower":
 			_tower(p, col, b, rng)
+		"politics":
+			_politics(p, col, b, rng)
 		"rival":
 			_rival(p, col, b, rng)
+		"back":
+			BackroomPanel.build(p, col, b, rng)
 	if not s.log.is_empty():
 		col.add_child(Retro.section("Recent"))
 		for l in s.log.slice(-4):
@@ -329,3 +337,34 @@ static func _tower(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenera
 			["RENT/WK", "$" + Retro.fmt(Tower.rent_week(b)), Color("3d7a4a")], ["UPKEEP/WK", "$" + Retro.fmt(Tower.upkeep_week(b)), Color("b8801c")],
 			["OCCUPANCY", "%d%%" % roundi(float(t.occ)), Color("3d5a7a")], ["PRESTIGE", str(Tower.prestige(b)), Color("3d5a7a")]]))
 		_line(col, "Mega-front: washes $%s a day with scrutiny falling. Seizure risk if scrutiny is over 90 with a case open. The back office floor needs heat under 80." % Retro.fmt(Tower.wash_cap(b)), 14, Retro.DIM)
+
+
+static func _politics(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerator) -> void:
+	var po := Politics.pol(b)
+	col.add_child(Retro.section("Own City Hall"))
+	_line(col, "Cops, zoning, contracts and a rival's downfall all run through one office. Buy the office. Campaign money must be clean unless you run it through a PAC. The mayor: %s. Election in %d days (phase: %s)." % [CityHall.mayor(b).name, CityHall.days_to_election(Game), Politics.PHASES[Politics.phase(Game)]], 14, Retro.DIM)
+	if not bool(po.pac):
+		p._btn(col, "Set up a PAC: $%s (spend any money, leaves a trail)" % Retro.fmt(Politics.PAC_COST), func(): p.msg = Politics.setup_pac(b, Game), 600)
+	if not bool(po.active):
+		var cands := CityHall.candidates_any(b, Game, rng)
+		for ci in cands.size():
+			var cd: Dictionary = cands[ci]
+			var cc: int = ci
+			_line(col, "%s, %s. %s" % [cd.name, cd.kind, cd.line], 14)
+			p._btn(col, "Back %s for mayor" % cd.name, func(): p.msg = Politics.start(b, Game, cc, rng), 420)
+	else:
+		var me: int = int(po.patron)
+		col.add_child(Retro.chips([["YOUR MAN", "%d%%" % roundi(float(po.polls[me])), Color("3d7a4a")], ["RIVAL", "%d%%" % roundi(float(po.polls[1 - me])), Retro.HOT],
+			["SCANDAL", "%d" % roundi(float(po.scandal)), Retro.HOT if float(po.scandal) > 60.0 else Color("b8801c")], ["SPENT", "$" + Retro.fmt(int(po.spent)), Color("3d5a7a")]]))
+		col.add_child(Retro.section("Phase: " + Politics.PHASES[Politics.phase(Game)]))
+		for a in Politics.actions(Game):
+			var aid: String = a[0]
+			var done := Politics.did(b, Game, aid)
+			p._btn(col, "%s: $%s. %s%s" % [a[1], Retro.fmt(int(a[2])), a[7], "  [done]" if done else ""], func(): p.msg = Politics.act(b, Game, aid, rng), 760)
+	if bool(po.office):
+		col.add_child(Retro.section("%s owes you (favors owed %d)" % [po.name, int(po.owed)]))
+		p._btn(col, "Patronage retainer: %s ($%s/wk)" % ["ON" if po.retainer else "OFF", Retro.fmt(Politics.RETAINER_WEEK)], func(): p.msg = Politics.toggle_retainer(b), 500, "Keeps him pliant and lets you ask for more.")
+		for id in Politics.FAVORS:
+			var f: Dictionary = Politics.FAVORS[id]
+			var fid: String = id
+			p._btn(col, "%s (owed +%d): %s" % [f.name, int(f.owed), f.blurb], func(): p.msg = Politics.favor(b, Game, fid, rng), 760)

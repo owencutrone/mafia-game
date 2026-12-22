@@ -87,6 +87,8 @@ static func buy_lot(b: Dictionary, game: Node) -> String:
 
 
 static func permit_cost(b: Dictionary) -> int:
+	if bool(tw(b).get("free_permit", false)):
+		return 0
 	return PERMIT / 2 if Legal.official(b, "alderman") else PERMIT
 
 
@@ -107,6 +109,7 @@ static func start_permit(b: Dictionary, game: Node) -> String:
 	if err != "":
 		return err
 	t.stage = 2
+	t.erase("free_permit")
 	t.due = game.day + PERMIT_DAYS
 	return "Permits and a zoning variance filed%s. Fourteen days of paper." % (" (the alderman halved the price)" if Legal.official(b, "alderman") else "")
 
