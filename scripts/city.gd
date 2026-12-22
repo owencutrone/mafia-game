@@ -556,6 +556,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var msg := ""
 		if event.physical_keycode == KEY_F:
 			Audio.car_door()
+			if Game.vehicle == "":
+				get_tree().create_timer(0.3).timeout.connect(Audio.engine_start)
 			msg = Cars.unpark(Game, here) if Game.vehicle == "" else Cars.park(Game, here) + " " + CarTrouble.park_ticket(Game, city.district_key(Vector2i(clampi(here.x / City.BLOCK, 0, City.BW - 1), clampi(here.y / City.BLOCK, 0, City.BH - 1))) in ["D"], _dir_rng)
 		elif Game.vehicle == "" and not Game.facts.has("parked") and _near_traffic():
 			var jr := RandomNumberGenerator.new()
@@ -972,6 +974,9 @@ func _crash_check() -> void:
 			Cars.hit(Game, Game.vehicle, 8.0)
 			_throttle = 0.2
 			_crash_cd = 1.5
+			Audio.tire_screech()
+			if Cars.damage(Game, Game.vehicle) >= 50.0:
+				Audio.glass_break() # a badly damaged car loses glass
 			Game.news.emit("Crunch! Your %s took a hit (%d%% damage)." % [Cars.CARS[Game.vehicle].name.to_lower(), int(Cars.damage(Game, Game.vehicle))])
 			return
 

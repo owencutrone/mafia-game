@@ -776,14 +776,17 @@ func reload_press() -> bool:
 		if ammo >= MAG or spare <= 0:
 			return false
 		reload_t = 0.0
+		Audio.reload_start()
 		_flash("Reloading...")
 		return true
 	var f := reload_t / RELOAD
 	if f >= 0.4 and f <= 0.65:
 		_finish_reload()
+		Audio.reload_done()
 		_flash("Perfect reload!")
 	else:
 		reload_t = maxf(0.0, reload_t - 0.6)
+		Audio.menu_error()
 		_flash("Fumbled it.")
 	return true
 
