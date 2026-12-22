@@ -628,7 +628,7 @@ func _floor() -> void:
 		"rooftop": # gravel and a parapet
 			draw_rect(R, Color("55524c"))
 			for k in 260:
-				var q := Vector2(fposmod(k * 137.5, W), fposmod(k * 91.3, H))
+				var q := Vector2(fposmod(sin(k * 12.9898) * 43758.5, W), fposmod(sin(k * 78.233) * 24634.6, H))
 				draw_rect(Rect2(q, Vector2(3, 2)), Color("6a665e") if k % 2 == 0 else Color("3e3c38"))
 			for pr in [Rect2(0, 0, W, 18), Rect2(0, H - 18, W, 18), Rect2(0, 0, 18, H), Rect2(W - 18, 0, 18, H)]:
 				draw_rect(pr, Color("8a8478"))
@@ -642,7 +642,7 @@ func _floor() -> void:
 		"alley", "yard": # packed dirt / brick lane
 			draw_rect(R, Color("4a4038") if m == "alley" else Color("5a5a3a"))
 			for k in 120:
-				draw_rect(Rect2(fposmod(k * 83.7, W), fposmod(k * 57.1, H), 6, 3), Color("3a3028") if k % 2 == 0 else Color("6a5a4a"))
+				draw_rect(Rect2(fposmod(sin(k * 12.9898) * 43758.5, W), fposmod(sin(k * 78.233) * 24634.6, H), 6, 3), Color("3a3028") if k % 2 == 0 else Color("6a5a4a"))
 			draw_rect(Rect2(0, 0, W, 14), Color("6a3a30"))
 			draw_rect(Rect2(0, H - 14, W, 14), Color("6a3a30"))
 		_: # street: asphalt, sidewalks, lane dashes
