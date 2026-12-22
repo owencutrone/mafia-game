@@ -446,3 +446,22 @@ func _continue_loaded() -> void:
 ## Test buttons show only when the game is started with --dev (or MADEMAN_DEV=1), never for players.
 static func _dev_menu() -> bool:
 	return OS.get_cmdline_user_args().has("--dev") or OS.get_cmdline_args().has("--dev") or OS.get_environment("MADEMAN_DEV") == "1"
+
+
+## Esc steps back out of Settings, Load game, the family and ultimate pickers (same as their Back button).
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		var b := _visible_back(self)
+		if b != null:
+			b.pressed.emit()
+			get_viewport().set_input_as_handled()
+
+
+func _visible_back(n: Node) -> Button:
+	for c in n.get_children():
+		if c is Button and c.text == "Back" and c.is_visible_in_tree() and not c.disabled:
+			return c
+		var r := _visible_back(c)
+		if r != null:
+			return r
+	return null
