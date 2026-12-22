@@ -32,6 +32,7 @@ func _run() -> void:
 		check(str(Missions.flag("ending")) != "false", "%s reaches an ending" % style)
 	_proof_counts()
 	_endings()
+	_keep()
 	for i in 10:
 		_play("random", ["ball"] if i % 2 == 0 else ["ball", "silence"], {})
 	Game.delete_slot(3)
@@ -151,3 +152,18 @@ func _endings() -> void:
 	check(Missions.flag("ending") == "the_bookkeeper", "running out of time gives the Bookkeeper, got %s" % Missions.flag("ending"))
 	_play("heart", ["clipping", "silence", "ball"], {"ending_pick": "C"})
 	check(Missions.flag("ending") == "the_ghost", "the Ghost")
+
+
+## The checkpoint at the start of The Cistern replays the heist; seen endings are remembered for the title.
+func _keep() -> void:
+	DirAccess.remove_absolute(PerroKeep.CHECKPOINT)
+	DirAccess.remove_absolute(PerroKeep.SEEN)
+	_play("heart", ["clipping", "silence", "ball"], {})
+	check(PerroKeep.has_checkpoint(), "starting The Cistern leaves a checkpoint")
+	Game.new_game("jackson", "", false, "perro")
+	check(PerroKeep.replay(), "the checkpoint loads")
+	check(Missions.st().mission == "m24" and int(Missions.st().step) == 0 and "m23" in Missions.st().done, "it is the start of The Cistern, got %s" % Missions.st().mission)
+	PerroKeep.mark_ending("the_ghost")
+	check(PerroKeep.seen() == ["the_ghost"], "one silhouette lit, got %s" % [PerroKeep.seen()])
+	DirAccess.remove_absolute(PerroKeep.CHECKPOINT)
+	DirAccess.remove_absolute(PerroKeep.SEEN)

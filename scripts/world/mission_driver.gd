@@ -205,6 +205,7 @@ func _retry(d: Dictionary) -> bool:
 
 
 func _story_end() -> void:
+	PerroKeep.mark_ending(str(Missions.flag("ending")))
 	var pack: Script = load("res://scripts/world/perro.gd")
 	var can := pack.get_script_method_list().any(func(m): return m.name == "start_part2")
 	var c := _card("story_end")
