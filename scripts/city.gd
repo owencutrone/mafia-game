@@ -694,7 +694,7 @@ func _open_place(pid: String) -> void:
 		b.pressed.connect(func():
 			Game.location = p.interior
 			Audio.door_open()
-			get_tree().change_scene_to_file(INTERIOR_SCENE))
+			Iris.go(get_tree(), INTERIOR_SCENE))
 		col.add_child(b)
 	for id in p.people:
 		if not Game.people[id].alive:
@@ -717,7 +717,7 @@ func _open_place(pid: String) -> void:
 		b.pressed.connect(func():
 			Game.location = room_id
 			Audio.door_open()
-			get_tree().change_scene_to_file(INTERIOR_SCENE))
+			Iris.go(get_tree(), INTERIOR_SCENE))
 		col.add_child(b)
 	if p.station != "":
 		any = true
@@ -740,7 +740,7 @@ func _open_place(pid: String) -> void:
 		hb.pressed.connect(func():
 			Game.location = "hideout_" + (str(Business.storage(Game.facts.biz).id) if Game.facts.has("biz") else str(Game.facts.hideout))
 			Audio.door_open()
-			get_tree().change_scene_to_file(INTERIOR_SCENE))
+			Iris.go(get_tree(), INTERIOR_SCENE))
 		col.add_child(hb)
 	if pid == "home" and Game.facts.has("biz"):
 		for sid in Sites.owned(Game.facts.biz):
@@ -749,7 +749,7 @@ func _open_place(pid: String) -> void:
 			sb.pressed.connect(func():
 				Game.location = "site_" + sidd
 				Audio.door_open()
-				get_tree().change_scene_to_file(INTERIOR_SCENE))
+				Iris.go(get_tree(), INTERIOR_SCENE))
 			col.add_child(sb)
 	if pid == "home" and not Hiring.roster(Game).is_empty():
 		col.add_child(Retro.label("Your people:\n" + "\n".join(Hiring.roster(Game)), 15, Retro.DIM))
