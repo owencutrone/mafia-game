@@ -17,7 +17,7 @@ func _ready() -> void:
 	print(Rites.do("stash_half", Game))
 	check(int(Game.facts.safe) == 5500 and Game.money == 4500, "safe stash")
 	print(Rites.do("take", Game))
-	check(Game.money == 1000 and int(Game.facts.safe) == 0, "safe take")
+	check(Game.money == 10000 and int(Game.facts.safe) == 0, "safe take")
 	Game.people.nicky.met = true
 	Game.people.nicky.alive = false
 	Game.facts.letter_nicky = "lie"
@@ -26,7 +26,7 @@ func _ready() -> void:
 	check(acts.size() >= 2, "funeral options")
 	var r0 := Game.respect
 	print(Rites.do("proper:nicky", Game))
-	check(Game.respect == r0 + 5 and Game.money == 1000 and not "nicky" in Rites.unburied(Game), "boss paid proper funeral")
+	check(Game.respect == r0 + 5 and Game.money == 10000 and not "nicky" in Rites.unburied(Game), "boss paid proper funeral")
 	check(Game.facts.fallen.size() == 1, "wall of the fallen")
 	print(Rites.do("ask", Game))
 	check(Rites.actions("bed", "apartment", Game)[0][1] == "sleep", "bed")
