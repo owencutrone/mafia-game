@@ -137,8 +137,10 @@ var _pull_cool := 0.0
 
 ## Storyteller cards and cop pull-overs open only once you have stopped (Owen: nothing interrupts driving).
 func _maybe_event() -> void:
-	if not can_interrupt() or Game.story < 2 or Game.facts.has("event_card"):
+	if not can_interrupt() or Game.story < 2:
 		return
+	if Game.facts.has("event_card"): # dialogue was closed without choosing: drop the stale card so events keep coming
+		Game.facts.erase("event_card")
 	_pull_cool -= 0.3
 	if _pull_cool <= 0.0 and Game.facts.has("biz") and view.cop_near(90.0):
 		_pull_cool = 90.0
