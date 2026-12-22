@@ -4,8 +4,8 @@ extends RefCounted
 ## Everything takes the canvas item to draw on and the visible rect, and skips what is off screen.
 
 const TS := 48.0
-const PARADE_ROW := 10 # tile row of the street the parade uses
-const PARADE_X0 := 3 # tiles
+const PARADE_ROW := 10 + City.OYB * City.BLOCK # tile row of the street the parade uses (old-city row 10)
+const PARADE_X0 := 3 + City.OXB * City.BLOCK # tiles
 const PARADE_LEN := 52 # tiles
 const MARKET_BLOCK := Vector2i(9 + City.OXB, 1 + City.OYB) # the Old Town park
 const UNIFORMS := ["c0392b", "2a6fd6", "e9c46a", "2a9d8f"]
