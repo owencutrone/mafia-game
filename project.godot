@@ -16,6 +16,11 @@ Help="*res://scripts/ui/help.gd"
 Shots="*res://scripts/screenshot.gd"
 Juice="*res://scripts/juice.gd"
 
+[debug]
+
+file_logging/enable_file_logging=true
+file_logging/max_log_files=8
+
 [display]
 
 window/size/viewport_width=1600

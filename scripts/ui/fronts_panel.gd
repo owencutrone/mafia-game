@@ -106,8 +106,8 @@ static func _fronts(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGener
 			p._btn(srow, "Regular: %s (%s)" % [d[0], {"gift": "tips you", "alibi": "vouches for you", "gossip": "hears things"}[d[2]]], func(): p.msg = Staff.chat_regular(b, Game, fid, rii), 420, d[1])
 	col.add_child(Retro.section("Open a new front (max 5)"))
 	for id in Fronts.FRONTS:
-		if s.fronts.has(id):
-			continue
+		if s.fronts.has(id) or id == "nightclub":
+			continue # real nightclubs live in the Nightlife tab (nightclub.gd)
 		var d: Dictionary = Fronts.FRONTS[id]
 		var fid2: String = id
 		p._btn(col, "%s: $%d. Washes $%d/day. %s" % [d.name, Fronts.front_price(b, id), int(d.cap), d.perk], func(): p.msg = Fronts.buy(b, Game, fid2, rng), 740)
