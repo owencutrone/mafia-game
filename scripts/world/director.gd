@@ -119,10 +119,15 @@ static func resolve(game: Node, i: int) -> String:
 	game._gain(cash, int(o.get("resp", 0)), str(c.title))
 	if game.facts.has("biz") and o.has("heat"):
 		game.facts.biz.heat = maxf(0.0, float(game.facts.biz.heat) + float(o.heat))
+	for f in o.get("frep", {}): # how a gang feels about you (street vignettes)
+		if game.reps.has(f):
+			game._rep(f, int(o.frep[f]))
 	var dk := str(game.facts.get("gig_dist", ""))
 	if o.has("rep") and dk != "":
 		var rn: String = Reputation.add(game, dk, int(o.rep))
 		if rn != "":
 			game.news.emit(rn)
 	game.remember("On the street: %s." % str(c.title).to_lower())
+	if o.has("mini"): # a real mini-game: city.gd plays it as soon as the dialogue closes (SideGames.run)
+		game.facts["pending_mini"] = str(o.mini)
 	return str(o.text)

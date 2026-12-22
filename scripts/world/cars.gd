@@ -6,6 +6,7 @@ extends RefCounted
 
 const CARS := {
 	"clunker": {"name": "Used clunker", "price": 2500, "speed": 1.3, "trunk": 4, "heat": 0.0, "color": "7a8a6a", "pitch": "Runs. Mostly. The salesman will not say more."},
+	"boat": {"name": "The Boat", "price": 0, "speed": 1.4, "trunk": 8, "heat": 0.0, "color": "d8c47a", "pitch": "1987 Buick LeSabre, the color of old butter. One door is a different car's. Apologize and she'll take you anywhere."},
 	"beater": {"name": "Rusty beater", "price": 0, "speed": 1.0, "trunk": 5, "heat": 0.0, "color": "8a6e4a", "pitch": "Came with the trailer. Doors open from the inside only."},
 	"hatch": {"name": "'71 Hatchback", "price": 7000, "speed": 1.6, "trunk": 6, "heat": 0.0, "color": "c9a86a", "pitch": "Nobody looks twice at it. That's the point."},
 	"sedan": {"name": "Family sedan", "price": 32000, "speed": 2.2, "trunk": 10, "heat": 0.2, "color": "1e1e24", "pitch": "Big trunk, soft seats, looks like a dentist drives it."},
@@ -18,11 +19,11 @@ const CARS := {
 const REPAIR_PER_POINT := 6   # dollars per damage point at Sal's
 const JACK_HEAT := 6.0
 ## Handling: how fast a car reaches top speed (higher = snappier). Vans and limos wallow.
-const ACCEL := {"van": 0.9, "limo": 0.8, "muscle": 1.8, "sedan": 1.2, "clunker": 0.7}
+const ACCEL := {"van": 0.9, "limo": 0.8, "muscle": 1.8, "sedan": 1.2, "clunker": 0.7, "boat": 0.8}
 ## Personality: how long a car takes to stop (1 = normal, higher = floaty boat) and how easily it chirps its tires.
 ## Limo = the Boat, sedan = DeLuca Sedan, muscle = Lowrider, van = Stingrays Van, hatch = Hatchback.
-const BRAKE := {"limo": 1.8, "van": 1.5, "sedan": 1.2, "clunker": 1.3, "muscle": 0.7, "hatch": 0.8, "scooter": 0.6, "bike": 0.6}
-const SKIDDY := {"muscle": 1.6, "hatch": 1.1, "bike": 1.3, "scooter": 0.5, "limo": 0.4, "van": 0.6}
+const BRAKE := {"limo": 1.8, "boat": 1.8, "van": 1.5, "sedan": 1.2, "clunker": 1.3, "muscle": 0.7, "hatch": 0.8, "scooter": 0.6, "bike": 0.6}
+const SKIDDY := {"muscle": 1.6, "hatch": 1.1, "bike": 1.3, "scooter": 0.5, "limo": 0.4, "boat": 0.4, "van": 0.6}
 const LENT := ["pizza_car", "delivery_van", "produce_truck"]
 const DELIVERY_FEE := 400 # buying from the phone: the car is driven to your door
 const TUNE_PRICE := 3000 # the mechanic: +15% speed, once per car

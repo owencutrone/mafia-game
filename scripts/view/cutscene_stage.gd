@@ -222,6 +222,20 @@ static func _diner(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, ni
 
 static func _club(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, karaoke: bool) -> void:
 	_r(ci, vp.x * 0.3, h * 0.3, vp.x * 0.4, h * 0.35, Color("14100d")) # stage / screen
+	if not karaoke: # a real stage: velvet curtains, a drum kit, a mic stand and a marquee
+		_r(ci, vp.x * 0.3, h * 0.3, vp.x * 0.05, h * 0.35, Color("7a1a2a"))
+		_r(ci, vp.x * 0.65, h * 0.3, vp.x * 0.05, h * 0.35, Color("7a1a2a"))
+		_r(ci, vp.x * 0.3, h * 0.3, vp.x * 0.4, 8 * u, Color("a82a3a"))
+		_r(ci, vp.x * 0.3, h * 0.65 - 6 * u, vp.x * 0.4, 6 * u, Color("5a3a22"))
+		ci.draw_circle(Vector2(vp.x * 0.5, h * 0.55), 22 * u, Color("c8a838"))
+		ci.draw_circle(Vector2(vp.x * 0.5, h * 0.55), 14 * u, Color("e9c46a"))
+		ci.draw_circle(Vector2(vp.x * 0.42, h * 0.5), 10 * u, Color("c8a838"))
+		ci.draw_circle(Vector2(vp.x * 0.58, h * 0.5), 10 * u, Color("c8a838"))
+		_r(ci, vp.x * 0.62 - 1.5 * u, h * 0.4, 3 * u, h * 0.24, Color("8a8a92"))
+		ci.draw_circle(Vector2(vp.x * 0.62, h * 0.4), 5 * u, Color("2a2a30"))
+		var lit := Color("ffd070") if int(t * 2) % 2 == 0 else Color("e9a040")
+		_r(ci, vp.x * 0.36, h * 0.22, vp.x * 0.28, h * 0.07, Color("1c1410"))
+		ci.draw_string(ThemeDB.fallback_font, Vector2(vp.x * 0.375, h * 0.275), "LIVE TONIGHT", HORIZONTAL_ALIGNMENT_LEFT, -1, int(h * 0.05), lit)
 	if karaoke:
 		_r(ci, vp.x * 0.32, h * 0.33, vp.x * 0.36, h * 0.28, Color("1a2a6a"))
 		for i in 3:
@@ -314,6 +328,12 @@ static func _garage(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, n
 	_r(ci, vp.x * 0.06, h * 0.2, vp.x * 0.4, 10 * u, Color("5a3a22")) # tool wall
 	for i in 8:
 		_r(ci, vp.x * 0.07 + i * 36 * u, h * 0.2 + 10 * u, 6 * u, (30 + (i % 3) * 14) * u, Color("8a8a92"))
+	_r(ci, vp.x * 0.57, h * 0.72, vp.x * 0.32, h * 0.16, Color("3a3a40") if night else Color("8a8a84")) # a car seen through the door
+	_r(ci, vp.x * 0.62, h * 0.64, vp.x * 0.2, h * 0.1, Color("2a3a4a"))
+	ci.draw_circle(Vector2(vp.x * 0.64, h * 0.88), 14 * u, Color("1a1a1e"))
+	ci.draw_circle(Vector2(vp.x * 0.8, h * 0.88), 14 * u, Color("1a1a1e"))
+	_r(ci, vp.x * 0.56, h * 0.02, vp.x * 0.34, h * 0.07, Color("1c1410")) # the sign over the door
+	ci.draw_string(ThemeDB.fallback_font, Vector2(vp.x * 0.575, h * 0.07), "PUDGE'S AUTO", HORIZONTAL_ALIGNMENT_LEFT, -1, int(h * 0.05), Color("e9c46a"))
 	_frames(ci, vp.x * 0.1, h * 0.46, 1, u, ["8a5a3a"]) # the photo: a girl with braces
 	_r(ci, vp.x * 0.3, h + 44 * u, vp.x * 0.2, 14 * u, Color("8a8a8a")) # folding table
 	_r(ci, vp.x * 0.05, h + 70 * u, vp.x * 0.22, 20 * u, Color("6a5a7a")) # mattress
@@ -333,6 +353,8 @@ static func _bait(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, nig
 	_r(ci, vp.x * 0.45, h * 0.3, vp.x * 0.22, h * 0.7, Color("c8dce4")) # the chest freezer, big and humming
 	_r(ci, vp.x * 0.45, h * 0.3, vp.x * 0.22, 8 * u, Color("8aa0aa"))
 	_r(ci, vp.x * 0.5, h * 0.4, 30 * u, 12 * u, Color("5a6a72"))
+	ci.draw_string(ThemeDB.fallback_font, Vector2(vp.x * 0.465, h * 0.62), "LIVE BAIT", HORIZONTAL_ALIGNMENT_LEFT, -1, int(h * 0.05), Color("2a6a8a"))
+	ci.draw_string(ThemeDB.fallback_font, Vector2(vp.x * 0.465, h * 0.7), "ICE", HORIZONTAL_ALIGNMENT_LEFT, -1, int(h * 0.08), Color("5a8aa0"))
 	for i in 6: # rods on the wall
 		_r(ci, vp.x * 0.74 + i * 22 * u, h * 0.08, 4 * u, h * 0.6, Color("5a3a22"))
 	var neon := Color("ff5a9a") if int(t * 3) % 9 != 0 else Color("7a2a4a") # neon fish
@@ -363,6 +385,14 @@ static func _billboard(ci: CanvasItem, x: float, y: float, w: float, hh: float, 
 static func _barber(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) -> void:
 	_r(ci, vp.x * 0.1, h * 0.12, vp.x * 0.5, h * 0.5, Color("c8dce4")) # mirror wall
 	_r(ci, vp.x * 0.1, h * 0.62, vp.x * 0.5, 12 * u, Color("3a2a22"))
+	for i in 3: # reflections in the mirror: a chair, a head, a shine
+		var mx := vp.x * (0.15 + i * 0.15)
+		_r(ci, mx, h * 0.42, 50 * u, 60 * u, Color("a8322a", 0.55))
+		ci.draw_circle(Vector2(mx + 25 * u, h * 0.34), 16 * u, Color("5a3a2a", 0.5))
+	for k in 4:
+		ci.draw_line(Vector2(vp.x * (0.14 + k * 0.12), h * 0.14), Vector2(vp.x * (0.2 + k * 0.12), h * 0.26), Color(1, 1, 1, 0.5), 3 * u)
+	_r(ci, vp.x * 0.1, h * 0.04, vp.x * 0.5, h * 0.07, Color("1c1410")) # the shop sign over the mirror
+	ci.draw_string(ThemeDB.fallback_font, Vector2(vp.x * 0.13, h * 0.095), "MOSS'S BARBERSHOP", HORIZONTAL_ALIGNMENT_LEFT, -1, int(h * 0.05), Color("e9c46a"))
 	for i in 3: # two chairs and a pole
 		_r(ci, vp.x * (0.16 + i * 0.15), h + 30 * u, 60 * u, 70 * u, Color("a8322a"))
 		_r(ci, vp.x * (0.16 + i * 0.15) + 10 * u, h + 6 * u, 40 * u, 34 * u, Color("8a2a22"))
@@ -527,6 +557,12 @@ static func _palazzo(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) 
 		_r(ci, vp.x * (0.08 + i * 0.28), 0, 30 * u, h, Color("d8d4c8"))
 	for k in 8: # a staircase going up on the right
 		_r(ci, vp.x * 0.68 + k * 26 * u, h - 18 * u - k * 22 * u, vp.x * 0.3 - k * 26 * u, 22 * u, Color("f4f0e4").darkened(0.03 * k))
+	for i in 3: # tall arched windows and gilt paintings between the columns
+		var wx := vp.x * (0.2 + i * 0.28)
+		_r(ci, wx, h * 0.18, 70 * u, h * 0.5, Color("8ab0d0"))
+		ci.draw_circle(Vector2(wx + 35 * u, h * 0.18), 35 * u, Color("8ab0d0"))
+		_r(ci, wx + 33 * u, h * 0.18, 4 * u, h * 0.5, Color("e8e4d8"))
+		_r(ci, wx - 6 * u, h * 0.68, 82 * u, 8 * u, Color("c8a838"))
 	_r(ci, vp.x * 0.15, h + 36 * u, vp.x * 0.45, 18 * u, Color("f4f4f0")) # long white table
 	for i in 6:
 		ci.draw_circle(Vector2(vp.x * 0.2 + i * 60 * u, h + 30 * u), 10 * u, Color("c8a838"))
@@ -614,6 +650,16 @@ static func _hospital(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float)
 	_r(ci, vp.x * 0.62, h * 0.12, 150 * u, 130 * u, Color("2a2a30")) # window with blinds
 	for i in 7:
 		_r(ci, vp.x * 0.62 + 6 * u, h * 0.12 + 8 * u + i * 17 * u, 138 * u, 9 * u, Color("c8d0d0"))
+	_r(ci, vp.x * 0.05, h * 0.1, vp.x * 0.5, h * 0.52, Color("b8c8c8")) # curtain track and a pulled curtain
+	for k in 10:
+		_r(ci, vp.x * 0.05 + k * vp.x * 0.05, h * 0.1, 4 * u, h * 0.52, Color("9aacac"))
+	_r(ci, vp.x * 0.44, h * 0.03, 32 * u, 32 * u, Color("f4f4f0")) # red cross on the wall
+	_r(ci, vp.x * 0.44 + 12 * u, h * 0.03 + 4 * u, 8 * u, 24 * u, Color("c0392b"))
+	_r(ci, vp.x * 0.44 + 4 * u, h * 0.03 + 12 * u, 24 * u, 8 * u, Color("c0392b"))
+	_r(ci, vp.x * 0.52, h * 0.5, 4 * u, h * 0.5, Color("8a8e94")) # IV stand
+	_r(ci, vp.x * 0.5, h * 0.5, 22 * u, 30 * u, Color("c8dce4"))
+	_r(ci, vp.x * 0.82, h * 0.5, 40 * u, 40 * u, Color("8a5a3a")) # chair and a vase of flowers
+	_r(ci, vp.x * 0.82, h * 0.2, 30 * u, 30 * u, Color("c8a838"))
 	_r(ci, vp.x * 0.15, h + 20 * u, vp.x * 0.35, 40 * u, Color("f4f4f0")) # the bed
 	_r(ci, vp.x * 0.15, h - 40 * u, 30 * u, 70 * u, Color("8a8e94"))
 	_r(ci, vp.x * 0.58, h * 0.4, 70 * u, 56 * u, Color("1a1a20")) # monitor
@@ -732,6 +778,13 @@ static func _outdoor(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, 
 		_r(ci, x + 10 * u, h - 150 * u, 60 * u, 150 * u, Color("2a1a10"))
 		_r(ci, x + 85 * u, h - 140 * u, 60 * u, 70 * u, Color("ffe08a") if night else Color("a8c8d8"))
 		_r(ci, x - 6 * u, h - 188 * u, 172 * u, 22 * u, Color("c0392b") if i % 2 == 0 else Color("e9c46a"))
+		var shop: String = ["BODEGA", "FLORIST", "CHICKEN", "BEAUTY", "LIQUOR", "LAUNDRY", "DELI", "PAWN"][i % 8]
+		ci.draw_string(ThemeDB.fallback_font, Vector2(x + 6 * u, h - 171 * u), shop, HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * u), Color("fdf6e3") if i % 2 == 0 else Color("2a1a10"))
+		for k in 5: # awning stripes
+			_r(ci, x - 6 * u + k * 34 * u, h - 166 * u, 17 * u, 4 * u, Color("fdf6e3", 0.55))
+		_r(ci, x + 85 * u, h - 140 * u, 60 * u, 4 * u, Color("2a1a10")) # window frame and an OPEN sign
+		_r(ci, x + 92 * u, h - 125 * u, 28 * u, 14 * u, Color("2a1a10"))
+		_r(ci, x + 95 * u, h - 122 * u, 22 * u, 8 * u, Color("e0463a") if not night else Color("ff6a5a"))
 	var dash := fposmod(t * 0.0, 160.0)
 	for i in int(vp.x / (160 * u)) + 2:
 		_r(ci, i * 160 * u - dash, vp.y * 0.86, 80 * u, 6 * u, Color("e9c46a", 0.6))

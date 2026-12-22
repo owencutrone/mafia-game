@@ -62,6 +62,7 @@ static func play(parent: Node, shots: Array, vars := {}) -> Dictionary:
 	c._vars = vars
 	parent.add_child(c)
 	var res: Dictionary = await c._run()
+	Audio.scene_end()
 	c.queue_free()
 	return res
 
@@ -469,6 +470,8 @@ func _enter_place(s: Dictionary) -> void:
 		_ribbon.visible = false
 	_place = str(s.place)
 	_tod = str(s.get("tod", ""))
+	if Game.is_perro():
+		Audio.scene_place(_place, str(s.get("mood", "")))
 	if Game.is_perro() and "edie" in s.get("stage", []): # her piano, once in a while
 		Audio.edie_motif()
 	_bg = "stage"

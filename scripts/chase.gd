@@ -18,6 +18,7 @@ const VEHICLES := { # steer = sideways top speed, grip = sideways accel, hp, bod
 	"boat": {"steer": 215.0, "grip": 650.0, "hp": 7, "col": "6a3b2a", "name": "The Boat"},
 	"lowrider": {"steer": 250.0, "grip": 1000.0, "hp": 5, "col": "7a2a8a", "name": "El Tri Lowrider"},
 	"van": {"steer": 205.0, "grip": 620.0, "hp": 6, "col": "d8d4c4", "name": "Stingrays Van"},
+	"hearse": {"steer": 225.0, "grip": 800.0, "hp": 6, "col": "15151a", "name": "The Hearse"},
 	"hatchback": {"steer": 300.0, "grip": 1150.0, "hp": 4, "col": "2a6a9a", "name": "Hatchback"},
 }
 const CAR := Vector2(22, 38)

@@ -152,7 +152,7 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 			_r(ci, o, -3, -17 + by, 6, 1, skin.lightened(0.12)) # shiny head
 	if facing == 0:
 		if "scar" in xs:
-			_r(ci, o, 1, -16 + by, 1, 3, Color("c4473a"))
+			_r(ci, o, 1, -16 + by, 1, 3, skin.darkened(0.28).lerp(Color("a8574a"), 0.35)) # a healed scar, not a red stripe
 		if "lips" in xs:
 			_r(ci, o, -1, -12 + by, 2, 1, Color("c4473a"))
 		if "earring" in xs or "hoops" in xs:

@@ -237,6 +237,7 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 		if reload_t >= (1.4 if weapon == "pistol" else float(Arms.weapon(weapon).get("reload", 1.4))):
 			reload_t = -1.0
 			ammo = mag
+			Audio.reload_done()
 	if dodge_t > 0.0: # the dodge-step: a short fast slide, hits miss you while it lasts
 		dodge_t -= delta
 		_step_to(player, dodge_dir, 520.0, delta)
@@ -250,6 +251,7 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 		if cd <= 0.0 and reload_t < 0.0:
 			if ammo <= 0:
 				reload_t = 0.0
+				Audio.reload_start()
 			else:
 				_fire(shoot_at)
 	for a in allies:
@@ -377,6 +379,7 @@ func _ally_tick(a: Dictionary, delta: float) -> void:
 		a.cd -= delta
 		if bd < 36.0 and a.cd <= 0.0:
 			a.cd = rng.randf_range(0.9, 1.4)
+			Audio.swing()
 			Audio.punch()
 			if rng.randf() < a.acc:
 				_damage_foe(tgt, 1.0)
@@ -424,6 +427,7 @@ func swing(at: Vector2, heavy := false) -> bool:
 	swing_t = 0.14
 	player.face = (at - player.pos).normalized() if at.distance_to(player.pos) > 1.0 else player.face
 	swing_dir = player.face
+	Audio.swing()
 	Audio.punch()
 	var reach: float = float(Arms.weapon("fists").range) + (14.0 if heavy else 0.0) + 12.0
 	var best := {}
@@ -488,6 +492,7 @@ func _fire(at: Vector2) -> void:
 				if r.has_point(p):
 					best = minf(best, i * 10.0)
 					hit = {}
+					Audio.ricochet()
 					break
 		end = player.pos + dir * best
 		tracers.append({"a": player.pos, "b": end, "t": 0.08, "col": Color(1, 0.9, 0.5)})
@@ -632,12 +637,25 @@ func _floor() -> void:
 					draw_rect(Rect2(ix * 40, iy * 40, 40, 40), Color("e8e4d8") if (ix + iy) % 2 == 0 else Color("2a2a30"))
 			draw_rect(Rect2(0, 0, W, 26), Color("5a2a2a")) # back wall with a mirror strip
 			draw_rect(Rect2(60, 4, W - 120, 14), Color("9ab8c8"))
+			draw_rect(Rect2(W * 0.5 - 150, H * 0.5 - 90, 300, 180), Color(0.55, 0.12, 0.14, 0.55)) # rug
+			draw_rect(Rect2(W * 0.5 - 150, H * 0.5 - 90, 300, 180), Color("e9c46a", 0.5), false, 3.0)
+			for k in 6: # shelf of bottles along the back wall
+				draw_rect(Rect2(110 + k * 130, 28, 18, 26), Color("3a6a8a") if k % 2 == 0 else Color("a8322a"))
+			draw_rect(Rect2(100, 52, W - 200, 4), Color("3a2a22"))
+			for k in 8: # barber pole stripes on the left wall
+				draw_rect(Rect2(6, 80 + k * 22, 18, 11), Color("c0392b") if k % 2 == 0 else Color("f4f4f0"))
+			draw_rect(Rect2(0, H - 12, W, 12), Color("3a2a22")) # baseboard
 		"bank_lobby": # marble checker
 			for ix in int(W / 50.0) + 1:
 				for iy in int(H / 50.0) + 1:
 					draw_rect(Rect2(ix * 50, iy * 50, 50, 50), Color("d8d4c8") if (ix + iy) % 2 == 0 else Color("a8a49a"))
 			draw_rect(Rect2(0, 0, W, 24), Color("3a3a3e"))
 			draw_rect(Rect2(W / 2.0 - 60, 0, 120, 24), Color("c9a24a")) # the vault door
+			draw_rect(Rect2(W / 2.0 - 160, H / 2.0 - 70, 320, 140), Color(0.45, 0.1, 0.12, 0.45)) # a long red carpet
+			for cx in [160.0, W - 180.0]: # marble columns
+				draw_circle(Vector2(cx, 70), 22.0, Color("e8e4d8"))
+				draw_circle(Vector2(cx, H - 70), 22.0, Color("e8e4d8"))
+			draw_rect(Rect2(0, H - 14, W, 14), Color("3a3a3e"))
 		"nightclub": # dark floor, green light squares, stage strip
 			draw_rect(R, Color("14141c"))
 			for ix in int(W / 55.0) + 1:
@@ -646,6 +664,12 @@ func _floor() -> void:
 						draw_rect(Rect2(ix * 55 + 4, iy * 55 + 4, 47, 47), Color(0.1, 0.8, 0.4, 0.22))
 			draw_rect(Rect2(0, 0, W, 60), Color("3a2a4a"))
 			draw_rect(Rect2(0, 54, W, 6), Color(0.1, 1, 0.5, 0.6))
+			draw_rect(Rect2(W * 0.3, 8, W * 0.4, 40), Color("7a1a2a")) # stage curtain
+			for k in 8:
+				draw_rect(Rect2(W * 0.3 + k * W * 0.05, 8, 3, 40), Color("a82a3a"))
+			var pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) / 400.0)
+			for k in 4: # disco spots
+				draw_circle(Vector2(W * (0.2 + k * 0.2), H * 0.55), 70.0, Color(1.0, 0.3 + 0.2 * k, 0.8 - 0.15 * k, 0.05 + 0.05 * pulse))
 		"rooftop": # gravel and a parapet
 			draw_rect(R, Color("55524c"))
 			for k in 260:
@@ -654,24 +678,56 @@ func _floor() -> void:
 			for pr in [Rect2(0, 0, W, 18), Rect2(0, H - 18, W, 18), Rect2(0, 0, 18, H), Rect2(W - 18, 0, 18, H)]:
 				draw_rect(pr, Color("8a8478"))
 				draw_rect(Rect2(pr.position, Vector2(pr.size.x, 4) if pr.size.x > pr.size.y else Vector2(4, pr.size.y)), Color("a8a296"))
+			for q in [Vector2(120, 520), Vector2(900, 90), Vector2(70, 120)]: # tar patches and a vent pipe
+				draw_rect(Rect2(q, Vector2(70, 40)), Color("2e2c28", 0.6))
+			draw_circle(Vector2(W - 70, H - 80), 16.0, Color("6a6e72"))
+			draw_circle(Vector2(W - 70, H - 80), 9.0, Color("2a2a2e"))
 		"garage": # concrete, bay lines and oil
 			draw_rect(R, Color("4a4a4e"))
 			for ix in range(60, int(W), 180):
 				draw_rect(Rect2(ix, 40, 4, H - 80), Color("c9c27a"))
 			draw_circle(Vector2(480, 330), 38.0, Color(0.1, 0.1, 0.12, 0.5))
 			draw_rect(Rect2(0, 0, W, 22), Color("2a2a2e"))
+			for k in 3: # workbench, tool wall and tire stacks along the back
+				draw_rect(Rect2(90 + k * 300, 2, 200, 18), Color("5a3a22"))
+				draw_rect(Rect2(100 + k * 300, 4, 20, 8), Color("8a8a92"))
+			for k in 3:
+				draw_circle(Vector2(30, 120 + k * 22), 20.0, Color("1c1c20"))
+				draw_circle(Vector2(30, 120 + k * 22), 8.0, Color("5a5a62"))
+			draw_rect(Rect2(0, H - 16, W, 16), Color("2a2a2e"))
+			draw_rect(Rect2(W - 120, H - 15, 100, 12), Color("c9a24a")) # a hazard stripe by the roll door
 		"alley", "yard": # packed dirt / brick lane
 			draw_rect(R, Color("4a4038") if m == "alley" else Color("5a5a3a"))
 			for k in 120:
 				draw_rect(Rect2(fposmod(sin(k * 12.9898) * 43758.5, W), fposmod(sin(k * 78.233) * 24634.6, H), 6, 3), Color("3a3028") if k % 2 == 0 else Color("6a5a4a"))
 			draw_rect(Rect2(0, 0, W, 14), Color("6a3a30"))
 			draw_rect(Rect2(0, H - 14, W, 14), Color("6a3a30"))
+			for k in int(W / 36.0) + 1: # brick courses and fence slats
+				draw_rect(Rect2(k * 36, 0, 2, 14), Color("3a1a14"))
+				draw_rect(Rect2(k * 36 + 18, H - 14, 2, 14), Color("3a1a14"))
+			if m == "yard":
+				for k in int(W / 24.0) + 1:
+					draw_rect(Rect2(k * 24, 14, 2, 34), Color("8a8a8e", 0.6))
+			else:
+				draw_circle(Vector2(W * 0.5, H * 0.5), 34.0, Color(0.2, 0.28, 0.36, 0.55)) # a puddle
+				draw_circle(Vector2(W * 0.28, H * 0.7), 20.0, Color(0.2, 0.28, 0.36, 0.5))
 		_: # street: asphalt, sidewalks, lane dashes
 			draw_rect(R, Color("33363b"))
 			draw_rect(Rect2(0, 0, W, 50), Color("77736a"))
 			draw_rect(Rect2(0, H - 50, W, 50), Color("77736a"))
 			for ix in range(20, int(W), 90):
 				draw_rect(Rect2(ix, H / 2.0 - 2, 44, 4), Color("c9c27a"))
+			for k in int(W / 130.0): # shopfronts and awnings behind the top sidewalk, curbs, a crosswalk
+				var sx := 20.0 + k * 130.0
+				draw_rect(Rect2(sx, 0, 110, 30), [Color("8a3a2a"), Color("3a5a6a"), Color("6a5a2a")][k % 3])
+				draw_rect(Rect2(sx, 22, 110, 10), Color("c0392b") if k % 2 == 0 else Color("e9c46a"))
+				draw_rect(Rect2(sx + 40, 6, 24, 16), Color("2a1a10"))
+			draw_rect(Rect2(0, 50, W, 4), Color("55524a"))
+			draw_rect(Rect2(0, H - 54, W, 4), Color("55524a"))
+			for k in 8:
+				draw_rect(Rect2(W - 160, 60 + k * 18, 70, 8), Color("e8e4d8", 0.7))
+			draw_circle(Vector2(180, H * 0.72), 14.0, Color("1c1c20")) # a manhole cover
+			draw_circle(Vector2(180, H * 0.72), 9.0, Color("3a3a40"))
 
 
 func _prop(r: Rect2) -> void:
