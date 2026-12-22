@@ -75,6 +75,7 @@ static func build(p, col: VBoxContainer, b: Dictionary, tab: String, rng: Random
 		if gang == Game.gang:
 			continue
 		var gg: String = gang
+		col.add_child(Retro.label("%s (%s). %s" % [Game.FACTIONS[gang].leader, BossMood.describe(gang), BossMood.mood_line(b, Game, gang)], 13, Retro.DIM))
 		var row := _card_row(col)
 		var dl: Dictionary = Turf.state(b).deals.get(gang, {})
 		row.add_child(Retro.row_label(str(Game.FACTIONS[gang].name).to_upper(), 22, 150, Retro.TEXT, true))
