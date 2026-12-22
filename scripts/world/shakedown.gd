@@ -110,7 +110,7 @@ static func weekly_income(b: Dictionary, d: String) -> int:
 		n += PAY[int(shop(b, k).p)]
 	if "nightlife" in tags(d):
 		n = roundi(n * 1.5)
-	return n
+	return roundi(n * House.shop_mult(b))
 
 
 ## Called once a week from Business.week. Returns news lines.
