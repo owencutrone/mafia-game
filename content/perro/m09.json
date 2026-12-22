@@ -107,7 +107,7 @@
   ]
  },
  "steps": [
-  {"do": "go", "place": "barbershop", "text": "Fireworks over the stadium. Go home."},
+  {"do": "go", "place": "barbershop", "text": "Fireworks over the stadium. Head back to Moss's shop on 9th."},
   {"do": "scene", "id": "raid"},
   {"do": "fight", "text": "Klein's people are on 9th Street. Put them off it.", "cfg": {"title": "9TH STREET", "mode": "guns", "map": "terrace_street", "weapon": "deluca_special", "enemies": [{"kind": "thug", "n": 4}, {"kind": "brawler", "n": 1}, {"kind": "gang_soldier", "n": 1}], "names": ["Klein's man", "Klein's man", "Klein's man", "Klein's man", "Klein's man", "Klein's man"], "allies": ["dice", "tre"], "hp_mult": 0.85, "foe_acc": 0.85, "goal": "clear", "nonlethal": true}},
   {"do": "scene", "id": "run"},
