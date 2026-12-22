@@ -97,7 +97,7 @@ static func daily_cap(b: Dictionary, game: Node) -> int:
 	for id in owned(b):
 		if open(b, id, game):
 			n += cap_of(b, id)
-	return n + Finance.extra_cap(b)
+	return n + Finance.extra_cap(b) + Tower.wash_cap(b)
 
 
 static func income_of(b: Dictionary, id: String) -> int:
@@ -254,7 +254,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			s.cd.erase(k)
 	# 2. honest income and perks
 	var honest := 0
-	var scr := -1.0 - Legal.scr_relief(b)
+	var scr := -1.0 - Legal.scr_relief(b) - Tower.scr_relief(b)
 	var heat_pr := 0.0
 	for id in owned(b):
 		var f: Dictionary = s.fronts[id]
@@ -282,7 +282,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var washed := mini(int(s.dirty), want)
 	if washed > 0:
 		var fee := roundi(washed * Legal.fee_rate(b))
-		var shell_part := clampi(washed - (cap - Finance.extra_cap(b)), 0, Finance.extra_cap(b))
+		var shell_part := clampi(washed - (cap - Finance.extra_cap(b) - Tower.wash_cap(b)), 0, Finance.extra_cap(b))
 		fee += roundi(shell_part * maxf(0.0, Finance.SHELL_FEE - Legal.fee_rate(b))) # paper washing costs more
 		s.dirty = int(s.dirty) - washed
 		s.week_washed = int(s.week_washed) + washed
@@ -320,7 +320,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var e := FxEvents.roll(b, game, rng)
 	if e != "":
 		out.append(e)
-	for part in [Staff.end_day(b, game, rng), Finance.end_day(b, game, rng), Trade.end_day(b, game, rng)]:
+	for part in [Tower.end_day(b, game, rng), Staff.end_day(b, game, rng), Finance.end_day(b, game, rng), Trade.end_day(b, game, rng)]:
 		if part != "":
 			out.append(part)
 	var r := Sabotage.end_day(b, game, rng)
@@ -370,6 +370,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	msg += Legal.week(b, game, rng)
 	msg += CityHall.week(b, game)
 	msg += Finance.week(b, game)
+	msg += Tower.week(b, game)
 	msg += Staff.week(b, game, paid)
 	msg += _realty_week(b, game, rng)
 	s.week_clean = 0

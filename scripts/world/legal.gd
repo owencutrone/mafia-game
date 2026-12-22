@@ -228,7 +228,7 @@ static func win_chance(b: Dictionary, c: Dictionary) -> float:
 		p += 0.2
 	if not c.witness:
 		p += 0.2
-	p += 0.08 * int(c.evidence) + Staff.alibi(b)
+	p += 0.08 * int(c.evidence) + Staff.alibi(b) + Tower.court_bonus(b)
 	return clampf(p, 0.05, 0.95)
 
 

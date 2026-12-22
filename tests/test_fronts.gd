@@ -183,6 +183,43 @@ func _ready() -> void:
 		check(Interiors.ROOMS.has("front_" + k), "room " + k)
 	var room: Dictionary = FrontRooms.fill(Interiors.ROOMS["front_" + fid].duplicate(), fid, Game)
 	check(str(room.name).contains("(your"), "front room named")
+	# tower
+	var tb := Business.start(true, 0)
+	Game.facts.biz = tb
+	var ts := Fronts.st(tb)
+	Game.money = 4000000
+	check(not Tower.offered(tb, Game), "tower not offered early")
+	for i in 3:
+		ts.props.append({"name": "x", "d": "D", "paid": 1000, "value": 100000, "reno": 0, "rented": false})
+	check(Tower.offered(tb, Game), "tower offered at net worth")
+	ts.dirty = 3900000
+	check(Tower.buy_lot(tb, Game).contains("dirty"), "dirty cash cannot buy tower")
+	ts.dirty = 0
+	print(Tower.buy_lot(tb, Game))
+	print(Tower.start_permit(tb, Game))
+	for i in 15:
+		Game.day += 1
+		Tower.end_day(tb, Game, rng)
+	check(int(Tower.tw(tb).stage) == 3, "permit done")
+	print(Tower.start_frame(tb, Game, rng))
+	for i in 29:
+		Game.day += 1
+		Tower.end_day(tb, Game, rng)
+	check(int(Tower.tw(tb).stage) == 5, "frame done")
+	for k in ["bank", "media", "law", "hidden"]:
+		print(Tower.add_floor(tb, Game, k, rng))
+		for i in 8:
+			Game.day += 1
+			Tower.end_day(tb, Game, rng)
+	print(Tower.open_doors(tb, Game))
+	for i in 8:
+		Game.day += 1
+		Tower.end_day(tb, Game, rng)
+	check(Tower.is_open(tb), "tower open")
+	check(Tower.wash_cap(tb) == 50000, "mega wash cap with back office")
+	check(float(Tower.rent_week(tb)) / 7.0 / float(Tower.tw(tb).spent) < 0.01, "tower income under 1% a day")
+	print(Tower.week(tb, Game))
+	Game.facts.biz = b
 	# full days with everything on
 	Game.money = 50000
 	for i in 40:

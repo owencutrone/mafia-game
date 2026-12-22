@@ -82,7 +82,7 @@ static func storage(b: Dictionary) -> Dictionary:
 
 
 static func capacity(b: Dictionary) -> int:
-	return int(storage(b).cap) + Sites.extra_cap(b)
+	return int(storage(b).cap) + Sites.extra_cap(b) + Tower.extra_storage(b)
 
 
 static func stock(b: Dictionary) -> int:

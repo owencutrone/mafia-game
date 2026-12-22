@@ -97,6 +97,18 @@ const EVENTS := [
 			{"t": "Give them a small raise ($300)", "d": {"cash": -300, "rep": 2}, "m": "They love you. They'll cover for you on a busy night."},
 			{"t": "Have a talk with the organizer", "d": {"heat": 3, "respect": -1, "rep": -2}, "m": "The clipboard disappeared. So did two waiters."},
 			{"t": "Let them unionize", "d": {"cash": -150, "respect": 1}, "m": "It's not so bad. Union cafeteria."}]},
+	{"id": "tower_strike", "need": "", "tower": true, "title": "Strike at the tower site",
+		"text": "The ironworkers walked off the Santoro Tower site. A man with a megaphone says it's about safety. Another man says it's about the sandwiches.",
+		"opts": [
+			{"t": "Pay them ($60,000)", "d": {"cash": -60000, "respect": 1}, "m": "Everyone gets a raise and a sandwich. Work starts again tomorrow."},
+			{"t": "Send some men to talk", "d": {"heat": 6, "delay": 0}, "p": 0.6, "f": {"delay": 10, "heat": 8, "case": 6}, "m": "The picket line dissolves by lunch.", "fm": "The talk turned into a brawl. The site is shut ten more days and the cops took notes."},
+			{"t": "Wait it out", "d": {"delay": 7}, "m": "A week of sitting on your hands and watching rain on steel."}]},
+	{"id": "tower_gala", "need": "", "tower": "open", "title": "A gala in the penthouse",
+		"text": "The mayor's wife wants to hold the library fundraiser in your penthouse. The caterers are nervous. Cousin Dario has already eaten the canapes.",
+		"opts": [
+			{"t": "Host it, spare no expense ($25,000)", "d": {"cash": -25000, "scr": -10, "respect": 2, "prestige": 10}, "m": "Champagne, a string quartet, photos with the right people. Prestige up."},
+			{"t": "Host it on a budget ($6,000)", "d": {"cash": -6000, "prestige": 3}, "m": "Nobody notices the sparkling wine is domestic."},
+			{"t": "Decline", "d": {"prestige": -2}, "m": "They find another venue. The mayor's wife remembers."}]},
 	{"id": "seized_source", "need": "", "source": true, "title": "Your supply source is raided",
 		"text": "The cops hit one of your supply houses. The foreman calls from a payphone, sweating.",
 		"opts": [
@@ -140,7 +152,7 @@ static func roll(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	var s := Fronts.st(b)
 	if not s.pending.is_empty():
 		return ""
-	if s.fronts.is_empty() and s.sources.is_empty():
+	if s.fronts.is_empty() and s.sources.is_empty() and not Tower.building(b) and not Tower.is_open(b):
 		return ""
 	if rng.randf() > 0.2:
 		return ""
@@ -155,6 +167,10 @@ static func roll(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		if e.get("front", false) and s.fronts.is_empty():
 			continue
 		if e.get("source", false) and s.sources.is_empty():
+			continue
+		if typeof(e.get("tower", false)) == TYPE_BOOL and e.get("tower", false) and not Tower.building(b):
+			continue
+		if typeof(e.get("tower", false)) == TYPE_STRING and not Tower.is_open(b):
 			continue
 		pool.append(e)
 	if pool.is_empty():
@@ -209,6 +225,10 @@ static func _apply(b: Dictionary, game: Node, eff: Dictionary, fid: String, titl
 		game.respect = maxi(0, game.respect + int(eff.respect))
 	if eff.has("shut") and fid != "" and s.fronts.has(fid):
 		s.fronts[fid].shut = game.day + int(eff.shut)
+	if eff.has("delay"):
+		Tower.delay(b, int(eff.delay))
+	if eff.has("prestige"):
+		Tower.tw(b).prestige = clampf(float(Tower.tw(b).prestige) + float(eff.prestige), 0.0, 100.0)
 	if eff.has("closeSource") and not s.sources.is_empty():
 		s.cd[s.sources[rng.randi() % s.sources.size()]] = int(eff.closeSource)
 	if eff.has("charge"):

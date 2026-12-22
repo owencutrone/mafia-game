@@ -3,7 +3,7 @@ extends RefCounted
 ## "Fronts & Law" tab of the business panel. Rules: scripts/world/fronts.gd, legal.gd, sabotage.gd, fx_events.gd.
 ## Sub-tabs: Fronts, Laundering, Law, Property, Rivals.
 
-const SUBS := [["fronts", "My fronts"], ["wash", "Laundering"], ["law", "Law & officials"], ["prop", "Property & supply"], ["money", "Shells, offshore & stocks"], ["trade", "Trucks & imports"], ["rival", "Rivals & extras"]]
+const SUBS := [["fronts", "My fronts"], ["wash", "Laundering"], ["law", "Law & officials"], ["prop", "Property & supply"], ["money", "Shells, offshore & stocks"], ["trade", "Trucks & imports"], ["tower", "Skyscraper"], ["rival", "Rivals & extras"]]
 
 
 static func _line(col: Control, t: String, size := 15, color := Retro.EDGE) -> void:
@@ -34,6 +34,8 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 	col.add_child(tabs)
 	for t in SUBS:
 		var tid: String = t[0]
+		if tid == "tower" and not Tower.offered(b, Game):
+			continue
 		p._btn(tabs, ("> " if p.fsub == tid else "") + t[1], func(): p.fsub = tid; p.msg = "", 180)
 	match p.fsub:
 		"fronts":
@@ -48,6 +50,8 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 			_money(p, col, b, rng)
 		"trade":
 			_trade(p, col, b)
+		"tower":
+			_tower(p, col, b, rng)
 		"rival":
 			_rival(p, col, b, rng)
 	if not s.log.is_empty():
@@ -290,3 +294,38 @@ static func _trade(p, col: VBoxContainer, b: Dictionary) -> void:
 		for sh in t.ships:
 			_line(col, "%s by %s, due day %d" % [Business.GOODS[sh.good].name, Trade.ROUTES[sh.route].name.to_lower(), int(sh.due)], 14)
 	_line(col, "Delivered: %d   Lost: %d" % [int(t.delivered), int(t.lost)], 13, Retro.DIM)
+
+
+static func _tower(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerator) -> void:
+	var t := Tower.tw(b)
+	col.add_child(Retro.section("Santoro Tower: " + Tower.stage_name(b)))
+	_line(col, "You can't spend a pile of dirty cash on a pizzeria. Everyone in the city will know this building is yours, and nobody will ask where the money came from. Each stage needs CLEAN cash, so washing is the real limit. Net worth $%s, clean cash $%s." % [Retro.fmt(Tower.net_worth(b, Game)), Retro.fmt(Tower.clean_cash(b, Game))], 14, Retro.DIM)
+	var st: int = int(t.stage)
+	if st > 0 and st < 7 and int(t.due) >= 0:
+		_line(col, "Ready on day %d." % int(t.due), 15)
+	match st:
+		0:
+			p._btn(col, "Buy the downtown lot: $%s" % Retro.fmt(Tower.LOT), func(): p.msg = Tower.buy_lot(b, Game), 600)
+		1:
+			p._btn(col, "File permits and a zoning variance: $%s (14 days)" % Retro.fmt(Tower.permit_cost(b)), func(): p.msg = Tower.start_permit(b, Game), 700, "An alderman on the payroll halves it. A hostile City Hall blocks it.")
+		3:
+			p._btn(col, "Pour the foundation and raise the frame: $%s (28 days)" % Retro.fmt(Tower.frame_cost(b)), func(): p.msg = Tower.start_frame(b, Game, rng), 760, "A union boss on the payroll takes 20% off. Costs can run over.")
+		5:
+			if t.floors.size() < Tower.MAX_FLOORS:
+				col.add_child(Retro.section("Fit out a floor ($%s, 7 days) - %d of %d" % [Retro.fmt(Tower.FLOOR_COST), t.floors.size(), Tower.MAX_FLOORS]))
+				for k in Tower.FLOORS:
+					if Tower.has_floor(b, k, false):
+						continue
+					var kk: String = k
+					var f: Dictionary = Tower.FLOORS[k]
+					p._btn(col, "%s ($%s/wk): %s" % [f.name, Retro.fmt(int(f.inc)), f.perk], func(): p.msg = Tower.add_floor(b, Game, kk, rng), 760)
+			p._btn(col, "Open the doors: $%s (7 days)" % Retro.fmt(Tower.OPEN_COST), func(): p.msg = Tower.open_doors(b, Game), 400, "Needs at least one finished floor.")
+	if not t.floors.is_empty():
+		col.add_child(Retro.section("Floors"))
+		for f in t.floors:
+			_line(col, "%s: %s%s" % [Tower.FLOORS[f.kind].name, f.tenant, "" if f.built else "  (fitting out)"], 14)
+	if Tower.is_open(b):
+		col.add_child(Retro.chips([
+			["RENT/WK", "$" + Retro.fmt(Tower.rent_week(b)), Color("3d7a4a")], ["UPKEEP/WK", "$" + Retro.fmt(Tower.upkeep_week(b)), Color("b8801c")],
+			["OCCUPANCY", "%d%%" % roundi(float(t.occ)), Color("3d5a7a")], ["PRESTIGE", str(Tower.prestige(b)), Color("3d5a7a")]]))
+		_line(col, "Mega-front: washes $%s a day with scrutiny falling. Seizure risk if scrutiny is over 90 with a case open. The back office floor needs heat under 80." % Retro.fmt(Tower.wash_cap(b)), 14, Retro.DIM)
