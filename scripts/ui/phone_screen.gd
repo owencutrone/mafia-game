@@ -8,7 +8,7 @@ const APPS := [
 	["jobs", "Jobs", Color("e76f51")], ["notes", "Notes", Color("8d6cab")],
 	["gangs", "Gangs", Color("4a7fb5")], ["cash", "Wallet", Color("5fbf7a")],
 	["cars", "Cars", Color("d9a441")], ["homes", "Homes", Color("c4604a")],
-	["services", "Services", Color("3d8c8c")], ["heists", "Heists", Color("b5483a")],
+	["life", "Life", Color("b8527a")], ["services", "Services", Color("3d8c8c")], ["heists", "Heists", Color("b5483a")],
 ]
 
 var _screen := VBoxContainer.new()
@@ -100,6 +100,8 @@ func _home() -> void:
 	for a in APPS:
 		if a[0] in ["services", "heists"] and not Services.available(Game):
 			continue # Part 2 only: you need a business first
+		if a[0] == "life" and not Lifestyle.available(Game):
+			continue
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(92, 92)
 		for k in ["normal", "hover", "pressed", "focus"]:
@@ -115,10 +117,12 @@ func _home() -> void:
 		var id: String = a[0]
 		b.pressed.connect(func():
 			Audio.play_sfx("phone_tap")
-			if id == "cars" or id == "homes": # shop windows pause the game themselves
+			if id == "cars" or id == "homes" or id == "life": # shop windows pause the game themselves
 				close()
 				if id == "cars":
 					ShopPanel.open_cars(get_parent(), true)
+				elif id == "life":
+					ShopPanel.open_life(get_parent(), "homes")
 				else:
 					ShopPanel.open_homes(get_parent())
 				return
