@@ -28,6 +28,12 @@ func _ready() -> void:
 	Missions.st().unlocked.append("fronts")
 	check(BusinessPanel.tab_unlocked("fronts", b, 1), "fronts opens by flag")
 	check(Game.text_log.size() + Game.pending_texts.size() >= 1, "first-use text sent")
+	# the story opens features under its own names (m10 says "nightlife", m16 "production"): every alias opens its tabs
+	check(not BusinessPanel.tab_unlocked("nightlife", b, 40) and not BusinessPanel.tab_unlocked("house", b, 40), "club tabs shut before the story opens them")
+	Missions.st().unlocked.append("nightlife")
+	check(BusinessPanel.tab_unlocked("nightlife", b, 1) and BusinessPanel.tab_unlocked("house", b, 1), "story unlock 'nightlife' opens the club tabs")
+	Missions.st().unlocked.append("production")
+	check(BusinessPanel.tab_unlocked("make", b, 1) and BusinessPanel.tab_unlocked("home", b, 1), "story unlock 'production' opens the hideout tabs")
 	# daily cap: chapter 1 is $300
 	Game.facts.chapter = 1
 	b.lots = [{"good": "cigarettes", "qty": 60, "sup": "solid", "bad": false, "cost": 10}]
