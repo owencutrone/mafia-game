@@ -5,6 +5,7 @@ extends Slab
 
 var tab := "sell"
 var fsub := "fronts"
+var nsub := "tonight"
 var tgood := ""
 var setup_site := ""
 var van_good := "cigarettes"
@@ -154,7 +155,7 @@ func _build() -> void:
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
 	var rail_t := Retro.label("MENU", 12, Retro.DIM)
 	rail.add_child(rail_t)
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["report", "Weekly report"], ["hire", "Hire"], ["cutaway", "Build rooms"], ["make", "Production"], ["van", "Deliveries"], ["shake", "Shakedown"], ["heat", "Heat & hideout"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["nightlife", "Nightlife" + (" (!)" if not Nightclub.st(b).pending.is_empty() or Nightclub.st(b).has("pending_poach") or Nightclub.st(b).has("pending_offer") else "")], ["report", "Weekly report"], ["hire", "Hire"], ["cutaway", "Build rooms"], ["make", "Production"], ["van", "Deliveries"], ["shake", "Shakedown"], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
 		var nb := Retro.nav(t[1], tab == tid)
 		nb.pressed.connect(func():
@@ -413,6 +414,8 @@ func _build() -> void:
 			EmpirePanel.build(self, col, b)
 		"fronts":
 			FrontsPanel.build(self, col, b, rng)
+		"nightlife":
+			NightlifePanel.build(self, col, b, rng)
 		"turf", "report":
 			TurfPanel.build(self, col, b, tab, rng)
 	if msg != "":
