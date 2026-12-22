@@ -74,7 +74,7 @@ static func tree(b: BPaint, x: float, y: float, rad: float, c := Color("41702f")
 
 
 ## A grand house behind gates. kind 0 = white classical, 1 = brick Tudor-Georgian, 2 = Spanish villa.
-static func mansion(b: BPaint, c: Color, roof_c: Color, kind: int) -> void:
+static func mansion(b: BPaint, c: Color, roof_c: Color, kind: int, named := true) -> void:
 	var w := b.w
 	var h := b.h
 	var cx := w / 2
@@ -177,7 +177,8 @@ static func mansion(b: BPaint, c: Color, roof_c: Color, kind: int) -> void:
 		b.r(cx + s * 31 - 2.5, h - 14.5, 5, 11, stone)
 		b.both(cx + s * 31 - 1.5, h - 17, 3, 3, BPaint.WARM)
 		b.glows.append({"p": Vector2(cx + s * 31, h - 15), "r": 14.0, "c": BPaint.WARM})
-	b.board(cx - 27, h - 17, 54, 13, Color("23232a"), GOLD, Color("f8e4b0"))
+	if named:
+		b.board(cx - 27, h - 17, 54, 13, Color("23232a"), GOLD, Color("f8e4b0"))
 
 
 static func _wall(b: BPaint, x: float, y: float, w: float, h: float, c: Color, kind: int) -> void:
