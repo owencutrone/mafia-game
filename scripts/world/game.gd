@@ -2070,21 +2070,24 @@ func load_game(slot := 0) -> bool:
 	owns_gang = d.get("owns_gang", false)
 	if not d.get("crew", {}).is_empty():
 		crew = Crew.from_dict(d.crew)
-	money = int(d.money)
-	respect = int(d.respect)
-	day = int(d.day)
-	story = int(d.story)
-	item = d.item
-	job = d.job
+	money = int(d.get("money", 20))
+	respect = int(d.get("respect", 0))
+	day = int(d.get("day", 1))
+	story = int(d.get("story", 0))
+	item = d.get("item", "")
+	job = d.get("job", {})
 	if job.has("pay"):
 		job.pay = int(job.pay)
-	facts = d.facts
-	memories = d.memories
+	facts = d.get("facts", facts)
+	memories = d.get("memories", [])
 	text_log = d.get("text_log", [])
 	ledger = d.get("ledger", [])
-	for id in d.people:
-		if people.has(id):
-			people[id] = {"met": bool(d.people[id].met), "alive": bool(d.people[id].alive), "rel": int(d.people[id].rel), "know": int(d.people[id].get("know", 2 if d.people[id].met else 0))}
+	var saved_people: Dictionary = d.get("people", {})
+	for id in saved_people:
+		if people.has(id): # people added after the save was made keep their defaults
+			var sp: Dictionary = saved_people[id]
+			var met := bool(sp.get("met", false))
+			people[id] = {"met": met, "alive": bool(sp.get("alive", true)), "rel": int(sp.get("rel", 0)), "know": int(sp.get("know", 2 if met else 0))}
 	# saves from before this fix: anyone you have a relationship with, or who works for you, is met
 	for id in people:
 		if int(people[id].rel) != 0:
@@ -2092,13 +2095,15 @@ func load_game(slot := 0) -> bool:
 	if crew != null:
 		for id in crew.members:
 			meet(id)
-	for f in d.reps:
+	var saved_reps: Dictionary = d.get("reps", {})
+	for f in saved_reps:
 		if reps.has(f):
-			reps[f] = int(d.reps[f])
-	player_tile = Vector2i(int(d.tile[0]), int(d.tile[1]))
+			reps[f] = int(saved_reps[f])
+	var tl: Array = d.get("tile", [player_tile.x, player_tile.y])
+	player_tile = Vector2i(int(tl[0]), int(tl[1]))
 	if int(d.get("map", 1)) < 2:
 		player_tile += City.ORG # saved on the old, smaller map
-	location = d.location
+	location = d.get("location", "")
 	pending_call = d.get("call", {})
 	changed.emit()
 	return true
