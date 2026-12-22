@@ -6,13 +6,29 @@ extends RefCounted
 ## Crew loadouts live on the crew member dict: members[id].gun / members[id].vest (item ids or "").
 ## Other systems call Inventory.add(game, "pistol") to hand the player a gun (gun range, Harbor Arms, workshop).
 
-const ITEMS := {
+static var ITEMS: Dictionary = _build_items()
+const BASE_ITEMS := {
 	"pistol": {"name": "Pistol", "size": 1, "kind": "gun", "edge": 0.5, "desc": "Reliable. Fits in a coat."},
 	"revolver": {"name": "Revolver", "size": 1, "kind": "gun", "edge": 0.6, "desc": "Six shots, no jams, loud."},
 	"shotgun": {"name": "Shotgun", "size": 2, "kind": "gun", "edge": 0.8, "desc": "Doors and arguments both open."},
 	"tommy": {"name": "Tommy gun", "size": 2, "kind": "gun", "edge": 1.0, "desc": "Subtle as a brass band."},
 	"vest": {"name": "Spare Kevlar vest", "size": 2, "kind": "vest", "edge": 0.5, "desc": "Give it to a man you'd like to keep."},
 }
+
+const _EDGE := {"pistol": 0.5, "revolver": 0.6, "smg": 0.9, "shotgun": 0.8, "rifle": 1.0, "sniper": 0.7, "lmg": 1.1, "launcher": 1.2}
+
+## Base items plus every firearm and body armor in Arms (so new guns are carriable, giftable and sellable with no extra code).
+static func _build_items() -> Dictionary:
+	var d: Dictionary = BASE_ITEMS.duplicate(true)
+	for id in Arms.WEAPONS:
+		var w: Dictionary = Arms.WEAPONS[id]
+		if d.has(id) or not _EDGE.has(w["class"]) or int(w.price) <= 0:
+			continue
+		d[id] = {"name": w.name, "size": maxi(int(w.size), 1), "kind": "gun", "edge": _EDGE[w["class"]], "desc": "%s. %s." % [str(w["class"]).capitalize(), "Quiet" if int(w.noise) <= 1 else "Loud"]}
+	for id in ["heavy_vest", "riot_gear"]:
+		var a: Dictionary = Arms.ARMOR[id]
+		d[id] = {"name": a.name, "size": 3, "kind": "vest", "edge": 0.5 + 0.2 * float(a.rating), "desc": "Stops what a pistol throws. Heavy."}
+	return d
 const CARRY_CAP := 4     # slots on you
 const STASH_CAP := 30    # slots in the hideout
 const ON_FOOT_TRUNK := 4 # lent or story cars with no stats

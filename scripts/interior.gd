@@ -22,6 +22,7 @@ var actors: Actors
 
 
 func _ready() -> void:
+	Game.autosave() # a calm moment: you just arrived
 	if not Interiors.ROOMS.has(Game.location): # opened directly, or a bad save: go to the city
 		Game.location = ""
 		get_tree().change_scene_to_file.call_deferred(CITY_SCENE)
@@ -177,6 +178,12 @@ func _talk(id: String) -> void:
 	if StadiumJob.wants(id):
 		_intro = Control.new() # blocks walking while the scene plays
 		await StadiumJob.talk(self, id)
+		_intro.queue_free()
+		_intro = null
+		return
+	if EndgameChains.wants(id): # The Skyline and The Candidate (scripts/world/endgame_chains.gd)
+		_intro = Control.new()
+		await EndgameChains.talk(self, id)
 		_intro.queue_free()
 		_intro = null
 		return

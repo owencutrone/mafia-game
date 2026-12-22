@@ -35,7 +35,7 @@ const STORES := {
 		{"id": "tat_mom", "name": "'MOM' in a heart", "price": 40, "desc": "Nonna will cry. In a good way.", "respect": 0},
 		{"id": "tat_skull", "name": "Skull with a cigar", "price": 140, "desc": "Makes the new guys nervous.", "respect": 2},
 		{"id": "tat_sleeve", "name": "Full sleeve", "price": 320, "desc": "Three sessions. Many questions from your mother.", "respect": 3}]},
-	"arms": {"name": "Harbor Arms", "blurb": "No questions. Receipt optional.", "items": [
+	"arms": {"name": "Harbor Arms", "blurb": "No questions. Receipt optional.", "arms_stock": "gunshop", "items": [
 		{"id": "tidy", "name": "Tidy .38", "price": 220, "desc": "A real pistol. Pulls true, rarely jams. Sarge would nod.", "kind": "sidearm"},
 		{"id": "sights", "name": "Tuned sights", "price": 160, "desc": "Your shots in a firefight land twice as true.", "kind": "sights"},
 		{"id": "vest", "name": "Kevlar vest", "price": 250, "desc": "Soaks up one bullet in a heist. Heavy. Worth it.", "kind": "vest"},
@@ -66,8 +66,28 @@ static func state(game: Node) -> Dictionary:
 	return game.facts.shop
 
 
+## A store's own items plus whatever Arms says its shelf (STORES[x].arms_stock: gunshop, pawn, black, armory) holds.
+## A new gun shop on the map only needs {"name", "blurb", "items": [], "arms_stock": "black"} plus a room.
+static func items_of(store: String) -> Array:
+	var out: Array = STORES[store].items.duplicate()
+	var stock: String = str(STORES[store].get("arms_stock", ""))
+	if stock == "":
+		return out
+	var have: Array = []
+	for it in out:
+		have.append(str(it.id))
+		have.append(str(it.get("gun", "")))
+		have.append(str(Arms.ALIAS.get(str(it.get("gun", "")), "")))
+	for id in Arms.stock(stock):
+		if id in have or not Inventory.ITEMS.has(id):
+			continue
+		var nm: String = str((Arms.WEAPONS[id] if Arms.WEAPONS.has(id) else Arms.ARMOR[id]).name)
+		out.append({"id": id, "name": nm, "price": Arms.price(id, stock), "desc": Inventory.ITEMS[id].desc, "gun": id})
+	return out
+
+
 static func item(store: String, id: String) -> Dictionary:
-	for it in STORES[store].items:
+	for it in items_of(store):
 		if it.id == id:
 			return it
 	return {}
@@ -77,7 +97,7 @@ static func item(store: String, id: String) -> Dictionary:
 static func rows(game: Node, store: String) -> Array:
 	var st: Dictionary = state(game)
 	var out: Array = []
-	for it in STORES[store].items:
+	for it in items_of(store):
 		var r: Dictionary = {"id": it.id, "name": it.name, "desc": it.desc, "price": it.price, "state": "buy"}
 		var owned: bool = it.id in st.owned
 		if it.has("color") and owned:
