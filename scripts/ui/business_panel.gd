@@ -228,6 +228,13 @@ func _build() -> void:
 				_btn(loan, "Dodge him", func(): msg = BizOptions.dodge_benny(b), 160, _tip("loan", "dodge"))
 			col.add_child(Retro.section("Bills"))
 			col.add_child(Retro.label("Due every 7 days (%d days to go): rent, crew wages, the sergeant's envelope (grows with heat), loan interest." % (7 - int(b.week_day)), 15, Retro.DIM))
+			col.add_child(Retro.label("Daily books (this week: %s$%d)" % ["+" if BizDepth.week_profit(b) >= 0 else "-", absi(BizDepth.week_profit(b))], 16))
+			for t in BizDepth.book_lines(b):
+				col.add_child(Retro.label("  " + t, 14, Retro.DIM))
+			if Game.crew != null:
+				for id in Game.crew.alive_ids():
+					var tr: Dictionary = BizDepth.TRAITS[BizDepth.trait_of(str(id))]
+					col.add_child(Retro.label("  %s: %s (%s), wage $%d" % [Game.PEOPLE.get(id, {}).get("name", id), tr.name, tr.tip, BizDepth.wage_of(str(id))], 13, Retro.DIM))
 			for l in b.ledger:
 				col.add_child(Retro.label("  Last week: %s  $%d" % [l[0], int(l[1])], 14, Retro.DIM))
 		"van":

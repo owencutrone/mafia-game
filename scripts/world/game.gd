@@ -574,6 +574,8 @@ func _cash(amount: int, label: String) -> void:
 	var spent := amount if amount > 0 else maxi(amount, -money)
 	money += spent
 	ledger.append({"day": day, "label": label, "amount": spent})
+	if facts.has("biz"):
+		BizDepth.record(facts.biz, spent)
 	if ledger.size() > 60:
 		ledger.pop_front()
 

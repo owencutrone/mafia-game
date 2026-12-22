@@ -222,6 +222,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var made := Production.tick(b, game)
 	if made != "":
 		msg += "\n" + made
+	var depth := BizDepth.end_day(b, game, rng) # books, crew traits, rival reactions, events
+	if depth != "":
+		msg += "\n" + depth
 	var extra := BizOptions.end_day(b, game, rng) # stashes, runners (scripts/world/biz_options.gd)
 	if extra != "":
 		msg += "\n" + extra
@@ -246,7 +249,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	var lines := [["Rent: " + storage(b).name, int(storage(b).rent)]]
 	lines.append_array(Sites.rent_lines(b))
 	if game.crew != null:
-		lines.append(["Crew wages", 25 * game.crew.alive_ids().size()])
+		lines.append(["Crew wages", BizDepth.wages(game)])
 	var bribe := roundi(float(b.heat)) * BRIBE_PER_HEAT
 	if bribe > 0:
 		lines.append(["Envelope for the sergeant", bribe])
@@ -295,7 +298,7 @@ static func repay(b: Dictionary, game: Node) -> String:
 
 ## Weeks of runway at the current bills, for the header.
 static func runway(b: Dictionary, game: Node) -> float:
-	var bills: int = int(storage(b).rent) + Sites.rent_total(b) + (25 * game.crew.alive_ids().size() if game.crew != null else 0) + roundi(float(b.heat)) * BRIBE_PER_HEAT
+	var bills: int = int(storage(b).rent) + Sites.rent_total(b) + BizDepth.wages(game) + roundi(float(b.heat)) * BRIBE_PER_HEAT
 	return float(game.money) / maxf(1.0, float(bills))
 
 
