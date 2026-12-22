@@ -26,7 +26,7 @@ static func _base_look(id: String) -> Dictionary:
 		return {"suit": Color(c.outfit), "skin": skin, "hat": kind != "none", "hatk": kind, "hatc": hc,
 			"hair": skin if c.style == "bald" else Color(c.hair), "style": c.style,
 			"long": c.style == "long" or c.collar == "blouse", "tie": Color(c.accent), "collar": c.collar,
-			"face": c.face, "facec": Color(c.hair), "glasses": "glasses" in c.extras, "apron": "apron" in c.extras}
+			"face": c.face, "facec": Color(c.hair), "glasses": "glasses" in c.extras, "apron": "apron" in c.extras, "extras": c.extras}
 	var d: Dictionary = Game.PEOPLE[id]
 	return {"suit": Color(d.suit), "skin": Color(d.skin), "hat": d.hat, "hair": Color(HAIRS.get(id, "2a1a10")),
 		"long": id in LONG, "tie": Color("e76f51") if d.suit != "f1ede4" else Color("2a9d8f")}
@@ -78,6 +78,17 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 	_r(ci, o, -4, -11 + by, 8, 6, suit)
 	_r(ci, o, -4, -6 + by, 8, 1, suit.darkened(0.2))
 	var collar: String = look.get("collar", "tie")
+	var xs: Array = look.get("extras", [])
+	_r(ci, o, -4, -11 + by, 1, 6, suit.lightened(0.1)) # lit shoulder, light from the left
+	if "pinstripe" in xs:
+		for sx in [-3, -1, 1, 3]:
+			_r(ci, o, sx, -10 + by, 1, 4, suit.lightened(0.14))
+	if facing != 1 and collar == "tie":
+		_r(ci, o, -2, -11 + by, 1, 3, suit.darkened(0.25)) # lapels frame the tie
+		_r(ci, o, 1, -11 + by, 1, 3, suit.darkened(0.25))
+	if facing != 1 and not look.long:
+		_r(ci, o, -4, -6 + by, 8, 1, Color("1c1410")) # belt
+		_r(ci, o, 0, -6 + by, 1, 1, Color("e9c46a"))
 	if facing != 1:
 		if collar == "tie":
 			_r(ci, o, -1, -11 + by, 2, 2, Color("f1ede4"))
@@ -122,6 +133,38 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 				_r(ci, o, -3, -15 + by, 6, 1, gc)
 				_r(ci, o, -3, -13 + by, 2, 1, gc)
 				_r(ci, o, 1, -13 + by, 2, 1, gc)
+	var st: String = look.get("style", "short")
+	match st:
+		"slick":
+			_r(ci, o, -3, -18 + by, 6, 1, hair.lightened(0.18)) # glossy pomade top
+			_r(ci, o, -4, -17 + by, 1, 3, hair)
+		"messy":
+			_r(ci, o, -4, -18 + by, 2, 1, hair)
+			_r(ci, o, 0, -18 + by, 3, 1, hair)
+			_r(ci, o, 2, -17 + by, 2, 2, hair)
+		"side":
+			_r(ci, o, -3, -17 + by, 6, 2, hair)
+			_r(ci, o, -4, -17 + by, 1, 4, hair)
+		"bun":
+			_r(ci, o, -1, -19 + by, 3, 2, hair)
+			_r(ci, o, -2, -18 + by, 5, 1, hair)
+		"bald":
+			_r(ci, o, -3, -17 + by, 6, 1, skin.lightened(0.12)) # shiny head
+	if facing == 0:
+		if "scar" in xs:
+			_r(ci, o, 1, -16 + by, 1, 3, Color("c4473a"))
+		if "lips" in xs:
+			_r(ci, o, -1, -12 + by, 2, 1, Color("c4473a"))
+		if "earring" in xs or "hoops" in xs:
+			_r(ci, o, -4, -13 + by, 1, 1, Color("e9c46a"))
+			_r(ci, o, 3, -13 + by, 1, 1, Color("e9c46a"))
+		if "chain" in xs:
+			_r(ci, o, -2, -10 + by, 4, 1, Color("e9c46a"))
+		if "cigar" in xs:
+			_r(ci, o, 1, -12 + by, 3, 1, Color("8a5a2a"))
+			_r(ci, o, 4, -12 + by, 1, 1, Color("ff7a3a"))
+		if "flower" in xs:
+			_r(ci, o, 2, -18 + by, 2, 2, Color("e76f51"))
 	if look.long and facing != 0:
 		_r(ci, o, -3, -15 + by, 6, 6, hair) if facing == 1 else null
 	elif look.long:
