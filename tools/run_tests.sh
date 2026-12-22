@@ -18,7 +18,7 @@ cp -r "$SRC"/. "$WORK"/ && rm -rf "$WORK/.git"
 run_one() {
   n=$1
   if grep -qE "^$n( |$)" "$SRC/tests/KNOWN_FAILING" 2>/dev/null; then echo "SKIP $n" > "$RES/$n"; return; fi
-  dir=$(mktemp -d); cp -r "$WORK"/. "$dir"/; cd "$dir"
+  dir=$(mktemp -d); cp -r "$WORK"/. "$dir"/; cd "$dir"; export XDG_DATA_HOME="$dir/.xdg" XDG_CONFIG_HOME="$dir/.xdgc"  # own user:// per test, so saves do not clash
   start=$(date +%s)
   if grep -qE "^extends (SceneTree|MainLoop)" "tests/$n.gd"; then
     out=$(timeout $TEST_TIMEOUT $GODOT --headless -s "tests/$n.gd" 2>&1); code=$?
