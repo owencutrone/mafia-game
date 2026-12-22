@@ -63,6 +63,12 @@ static func candidates(b: Dictionary, game: Node, rng: RandomNumberGenerator) ->
 	return _s(b).election.cands
 
 
+## Candidates for the next election at any time (a full campaign starts early).
+static func candidates_any(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Array:
+	_ensure(b, game, rng)
+	return _s(b).election.cands
+
+
 static func back(b: Dictionary, game: Node, ci: int, tier: int, rng: RandomNumberGenerator) -> String:
 	var cands := candidates(b, game, rng)
 	if cands.is_empty():
@@ -109,6 +115,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var w0: float = 1.0 + float(el.backed[0]) / 1500.0
 	var w1: float = 1.0 + float(el.backed[1]) / 1500.0
 	var win: int = 0 if rng.randf() < w0 / (w0 + w1) else 1
+	var pw: int = Politics.winner(b, game, rng) # a full campaign overrides the donation odds
+	if pw >= 0:
+		win = pw
 	var c: Dictionary = el.cands[win]
 	s.mayor = {"name": "Mayor " + c.name, "kind": c.kind, "strict": c.strict, "tax": c.tax}
 	var msg := "ELECTION: %s (%s) wins. Cops are now %s, taxes %s." % [c.name, c.kind, strict_word(b).to_lower(), "lower" if float(c.tax) < 1.0 else ("higher" if float(c.tax) > 1.0 else "the same")]
@@ -120,6 +129,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	elif other > mine:
 		s.hostile = game.day + 28
 		msg += " You backed the loser. The new mayor's cops lean on you for four weeks."
+	var pmsg := Politics.resolve(b, game, win)
+	if pmsg != "":
+		msg += "\n" + pmsg
 	s.election = {}
 	game.press("price", "%s Wins the Mayor's Race" % c.name)
 	game.remember("%s was elected mayor." % c.name)

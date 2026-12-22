@@ -109,6 +109,18 @@ const EVENTS := [
 			{"t": "Host it, spare no expense ($25,000)", "d": {"cash": -25000, "scr": -10, "respect": 2, "prestige": 10}, "m": "Champagne, a string quartet, photos with the right people. Prestige up."},
 			{"t": "Host it on a budget ($6,000)", "d": {"cash": -6000, "prestige": 3}, "m": "Nobody notices the sparkling wine is domestic."},
 			{"t": "Decline", "d": {"prestige": -2}, "m": "They find another venue. The mayor's wife remembers."}]},
+	{"id": "debate_night", "need": "", "politics": true, "title": "Debate night",
+		"text": "Your candidate is on stage with a glass of water and a trembling hand. Cousin Vinnie, in the third row, is already heckling the wrong man.",
+		"opts": [
+			{"t": "Hire a debate coach ($30,000)", "d": {"cash": -30000, "poll": 4}, "m": "He's polished. He finishes every sentence. Poll up."},
+			{"t": "Sabotage the rival's microphone ($20,000)", "d": {"cash": -20000, "rival_poll": 5}, "p": 0.5, "f": {"scandal": 10, "poll": -3}, "m": "The rival's mic cuts out at the key moment. Nobody knows why.", "fm": "A technician finds the wire. It's in the paper by morning."},
+			{"t": "Practice answers at home", "d": {"poll": 1}, "m": "He's fine. He mentions his mother twice."}]},
+	{"id": "photos", "need": "", "politics": true, "title": "A reporter has photos",
+		"text": "A reporter has photographs of your candidate leaving a motel with a woman who isn't his wife. He wants a very respectable price, or he runs them Sunday.",
+		"opts": [
+			{"t": "Buy the photos ($50,000)", "d": {"cash": -50000}, "m": "The negatives go into a safe. Gordon looks after the safe."},
+			{"t": "Counter-leak the rival's mess", "d": {"rival_poll": 6, "scandal": 5}, "p": 0.6, "f": {"poll": -6, "scandal": 10}, "m": "Both papers run a story. Yours is smaller.", "fm": "Both stories run. Yours is bigger."},
+			{"t": "Let him run it", "d": {"poll": -8}, "m": "Church ladies write angry letters. Poll falls."}]},
 	{"id": "seized_source", "need": "", "source": true, "title": "Your supply source is raided",
 		"text": "The cops hit one of your supply houses. The foreman calls from a payphone, sweating.",
 		"opts": [
@@ -152,7 +164,7 @@ static func roll(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	var s := Fronts.st(b)
 	if not s.pending.is_empty():
 		return ""
-	if s.fronts.is_empty() and s.sources.is_empty() and not Tower.building(b) and not Tower.is_open(b):
+	if s.fronts.is_empty() and s.sources.is_empty() and not Tower.building(b) and not Tower.is_open(b) and not bool(Politics.pol(b).active):
 		return ""
 	if rng.randf() > 0.2:
 		return ""
@@ -165,6 +177,8 @@ static func roll(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		if e.need != "" and not s.fronts.has(e.need):
 			continue
 		if e.get("front", false) and s.fronts.is_empty():
+			continue
+		if e.get("politics", false) and not bool(Politics.pol(b).active):
 			continue
 		if e.get("source", false) and s.sources.is_empty():
 			continue
@@ -225,6 +239,15 @@ static func _apply(b: Dictionary, game: Node, eff: Dictionary, fid: String, titl
 		game.respect = maxi(0, game.respect + int(eff.respect))
 	if eff.has("shut") and fid != "" and s.fronts.has(fid):
 		s.fronts[fid].shut = game.day + int(eff.shut)
+	if eff.has("poll") or eff.has("rival_poll") or eff.has("scandal"):
+		var pp := Politics.pol(b)
+		if bool(pp.active):
+			var pl: Array = pp.polls
+			var me: int = int(pp.patron)
+			pl[me] = clampf(float(pl[me]) + float(eff.get("poll", 0)), 0.0, 100.0)
+			pl[1 - me] = clampf(float(pl[1 - me]) - float(eff.get("rival_poll", 0)), 0.0, 100.0)
+			pp.polls = pl
+			pp.scandal = maxf(0.0, float(pp.scandal) + float(eff.get("scandal", 0)))
 	if eff.has("delay"):
 		Tower.delay(b, int(eff.delay))
 	if eff.has("prestige"):

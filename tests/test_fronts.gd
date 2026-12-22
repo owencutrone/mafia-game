@@ -225,6 +225,33 @@ func _ready() -> void:
 	check(Tower.wash_cap(tb) == 50000, "mega wash cap with back office")
 	check(float(Tower.rent_week(tb)) / 7.0 / float(Tower.tw(tb).spent) < 0.01, "tower income under 1% a day")
 	print(Tower.week(tb, Game))
+	# political campaign
+	Game.facts.biz = tb
+	Game.money = 5000000
+	ts.dirty = 0
+	Game.day = 100
+	check(Politics.offered(tb, Game), "campaign offered")
+	print(Politics.start(tb, Game, 0, rng))
+	check(Politics.pol(tb).active, "campaign running")
+	for i in 3:
+		var acts: Array = Politics.actions(Game)
+		print(Politics.act(tb, Game, acts[0][0], rng))
+		Game.day += 14
+	Game.day = 112 - 5
+	Politics.pol(tb).polls = [90.0, 10.0]
+	Game.day = 112
+	print(CityHall.end_day(tb, Game, rng))
+	check(not Politics.pol(tb).active, "campaign resolved")
+	if Politics.pol(tb).office:
+		print(Politics.favor(tb, Game, "contract", rng))
+		print(Politics.favor(tb, Game, "chief", rng))
+		check(float(Politics.pol(tb).owed) >= 2, "owed grows")
+		for i in 8:
+			Politics.favor(tb, Game, "audit", rng)
+		check(not Politics.pol(tb).office, "pushed patron flips")
+	else:
+		check(false, "90 vs 10 poll should win")
+	print(Politics.week(tb, Game, rng))
 	Game.facts.biz = b
 	# full days with everything on
 	Game.money = 50000
