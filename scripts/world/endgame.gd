@@ -14,6 +14,8 @@ const PATHS := {
 		"text": "Your name is in steel on the 40th storey. Tenants pay rent to a family that used to wash dishes. The mayor cuts the ribbon himself and doesn't look you in the eye. Down on the street, a kid points up."},
 	"city_hall": {"title": "Own City Hall", "need": "Get your candidate elected mayor, twice.",
 		"text": "Two elections, two wins. Permits, patrols, contracts: nothing moves in this city without a phone call to you first. The mayor says it's a partnership. You let him say it."},
+	"nightlife": {"title": "Nightlife Empire", "need": "Own all three clubs in the city.",
+		"text": "Three doors, three velvet ropes, one name on every guest list. DJs fight to play your rooms, and the Friday queue wraps three blocks. The old bosses never saw it coming: you took the nights, and the nights pay the days."},
 	"escape": {"title": "Gone", "need": "Get raided twice, then have $400,000 to vanish with.",
 		"text": "A new name, a one-way ticket, a beach where nobody knows your face. You'll never go home. But you're free."},
 	"taken_down": {"title": "Taken Down", "need": "",
@@ -33,6 +35,8 @@ static func available(b: Dictionary, game: Node) -> Array:
 		out.append("retire")
 	if int(HeatCase.case(b).raids) >= 2 and game.money >= 400000:
 		out.append("escape")
+	if Nightclub.mine(b).size() >= Nightclub.CLUBS.size():
+		out.append("nightlife")
 	if tower_floors(b) >= 4 and bool(Tower.tw(b).open):
 		out.append("skyline")
 	if int(Politics.pol(b).wins) >= 2 and bool(Politics.pol(b).office):
@@ -113,6 +117,7 @@ static func progress(b: Dictionary, game: Node) -> Array:
 		"Turf: %d of 6 districts for Kingpin." % Turf.yours(b).size(),
 		"Cash: $%s of $1,000,000 to retire (needs no open case)." % Retro.fmt(int(game.money)),
 		"Tower: %s, %d of 4 floors let for The Skyline." % [Tower.stage_name(b), tower_floors(b)],
+		"Nightlife: %d of %d clubs owned for the Nightlife Empire." % [Nightclub.mine(b).size(), Nightclub.CLUBS.size()],
 		"City Hall: %d of 2 elections won (your mayor in office: %s)." % [int(Politics.pol(b).wins), "yes" if bool(Politics.pol(b).office) else "no"]]
 
 
