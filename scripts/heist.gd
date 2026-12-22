@@ -317,6 +317,10 @@ func _unhandled_input_stairs() -> void:
 
 
 func _goto_floor(n: int) -> void:
+	if hostage >= 0: # he can't follow you up the stairs: he slumps, knocked out
+		guards[hostage].dead = true
+		guards[hostage].held = false
+		hostage = -1
 	var from := fl
 	Audio.play_sfx("stairs")
 	_load_floor(n)
@@ -1063,6 +1067,8 @@ func _find_cover(c: Dictionary, i: int, tp: Vector2, low: bool) -> Vector2:
 
 
 func _guards(delta: float) -> void:
+	if hostage >= 0 and (hostage >= guards.size() or guards[hostage].dead): # shot, or otherwise gone
+		hostage = -1
 	for sm in smokes:
 		sm.t -= delta
 	smokes = smokes.filter(func(sm): return sm.t > 0.0)
