@@ -144,6 +144,10 @@ var _street_cool := 20.0
 
 ## Storyteller cards and cop pull-overs open only once you have stopped (Owen: nothing interrupts driving).
 func _maybe_event() -> void:
+	if Game.facts.has("pending_job") and can_interrupt():
+		_start_job(str(Game.facts["pending_job"]))
+		Game.facts.erase("pending_job")
+		return
 	if Game.facts.has("pending_mini") and can_interrupt():
 		var mid := str(Game.facts["pending_mini"])
 		Game.facts.erase("pending_mini")
@@ -172,6 +176,39 @@ func _maybe_event() -> void:
 		var dk := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
 		if StreetEvents.roll(Game, str(d.faction), dk, _dir_rng):
 			dialogue.open("stranger")
+
+
+## A fare or a tail starts on the real map: the waypoint leads you (scripts/world/fares.gd).
+func _start_job(kind: String) -> void:
+	var from: Vector2i = Game.player_tile
+	var line: String = Fares.start_fare(Game, city, from, _dir_rng) if kind == "fare" else Fares.start_tail(Game, city, from, _dir_rng)
+	if line == "":
+		hud.show_news("Nothing came of it.")
+		return
+	if kind == "fare":
+		var f: Dictionary = Game.facts.fare
+		Waypoint.set_custom(Vector2i(f.tile[0], f.tile[1]), "Fare: %s" % f.name)
+	hud.show_news(line)
+
+
+## Runs every frame: the tailed car moves (your waypoint rides on it), fares expire.
+func _job_tick(delta: float) -> void:
+	if Game.facts.has("tail"):
+		var me: Vector2 = view.player_pos / 48.0
+		var r: Dictionary = Fares.tail_tick(Game, me, delta)
+		if Game.facts.has("tail"):
+			var t: Dictionary = Game.facts.tail
+			var tt := Vector2i(roundi(t.pos[0]), roundi(t.pos[1]))
+			if Waypoint.custom().get("tile", Vector2i(-1, -1)) != tt: # only on a real move: set_custom refreshes the UI
+				Waypoint.set_custom(tt, "The grey sedan")
+		elif not r.is_empty():
+			Waypoint.clear_custom()
+			hud.show_news(str(r.line))
+	elif Game.facts.has("fare"):
+		var x: String = Fares.fare_expire(Game)
+		if x != "":
+			Waypoint.clear_custom()
+			hud.show_news(x)
 
 
 ## A street challenge (dice, pool, race...) played as the real mini-game; the map waits while it runs.
@@ -343,6 +380,7 @@ func _process(delta: float) -> void:
 			if rl != "":
 				Game.news.emit(rl)
 	_van_tick(delta)
+	_job_tick(delta)
 	_update_enter_hint(delta)
 	_check_waypoint_reached()
 	_wasd_drive()
@@ -393,8 +431,14 @@ func _process(delta: float) -> void:
 
 
 func _check_waypoint_reached() -> void:
+	if Game.facts.has("fare"):
+		var fl: String = Fares.fare_done(Game, view.player_pos / 48.0)
+		if fl != "":
+			Waypoint.clear_custom()
+			hud.show_news(fl)
+			return
 	var w := Waypoint.custom()
-	if w.is_empty():
+	if w.is_empty() or Game.facts.has("tail"):
 		return
 	if Vector2(w.tile).distance_to(view.player_pos / 48.0) < 1.6 or Vector2(Waypoint.snap_road(city, w.tile)).distance_to(view.player_pos / 48.0) < 0.8:
 		Waypoint.clear_custom()
