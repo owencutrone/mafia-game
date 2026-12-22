@@ -31,12 +31,18 @@ func _ready() -> void:
 	# nobody gets stuck: after a long run every walker has moved or is mid-pause
 	var start := []
 	for p in life.peds: start.append(p.s)
+	var moved := []
+	for p in life.peds: moved.append(false)
 	for i in 6000:
 		life.update(0.1)
+		if i % 50 == 0: # a walker that loops back to its start is not stuck: note any movement along the way
+			for j in life.peds.size():
+				if absf(life.peds[j].s - start[j]) >= 0.01:
+					moved[j] = true
 	var stuck := 0
 	for i in life.peds.size():
 		var p: Dictionary = life.peds[i]
-		if p.speed > 0.0 and absf(p.s - start[i]) < 0.01 and p.pause <= 0.0:
+		if p.speed > 0.0 and not moved[i] and absf(p.s - start[i]) < 0.01 and p.pause <= 0.0:
 			stuck += 1
 		check(is_finite(p.s) and is_finite(p.dest), "ped %d position finite" % i)
 		check(absf(p.dest - p.s) < 16.0 * ts * 3.0, "ped %d destination near" % i)
