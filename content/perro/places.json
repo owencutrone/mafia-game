@@ -1,0 +1,296 @@
+{
+ "_rules": "rename: overlays City.PLACE_DEFS by id (name, faction, people, interior). add: new places on lots no building uses, block in old-city block coordinates. Nothing moves. Interiors that do not exist yet are ignored until the Rooms thread adds them.",
+ "districts": {
+  "J": {
+   "name": "The Terrace",
+   "faction": "jackson"
+  },
+  "X": {
+   "name": "El Faro",
+   "faction": "hernandez"
+  },
+  "D": {
+   "name": "The Vault",
+   "faction": "romano"
+  },
+  "M": {
+   "name": "The Strip",
+   "faction": "kim"
+  },
+  "U": {
+   "name": "The Neon Mile",
+   "faction": "kim"
+  },
+  "H": {
+   "name": "The Port",
+   "faction": "ocampo"
+  },
+  "F": {
+   "name": "Dry Dock",
+   "faction": "ocampo"
+  },
+  "W": {
+   "name": "Container Maze",
+   "faction": "ocampo"
+  },
+  "S": {
+   "name": "Westside",
+   "faction": ""
+  },
+  "N": {
+   "name": "Westside Heights",
+   "faction": ""
+  },
+  "Q": {
+   "name": "Westside Hills",
+   "faction": ""
+  },
+  "R": {
+   "name": "The Glades",
+   "faction": ""
+  },
+  "B": {
+   "name": "The Glades Edge",
+   "faction": "dixon"
+  },
+  "L": {
+   "name": "The Glades Fields",
+   "faction": ""
+  },
+  "E": {
+   "name": "The Reef",
+   "faction": ""
+  }
+ },
+ "rename": {
+  "lucia": {
+   "name": "Dry Dock Galley",
+   "faction": "ocampo",
+   "interior": "kitchen"
+  },
+  "docks": {
+   "name": "Pier 9",
+   "faction": "ocampo"
+  },
+  "home": {
+   "name": "Lisa's Apartment"
+  },
+  "pizzeria": {
+   "name": "Corner Slice Pizza",
+   "people": []
+  },
+  "karaoke": {
+   "name": "Neon Mile Karaoke",
+   "faction": "kim",
+   "people": []
+  },
+  "produce": {
+   "name": "El Faro Produce",
+   "faction": "hernandez",
+   "people": []
+  },
+  "grocery": {
+   "name": "Port Grocery",
+   "faction": "ocampo"
+  },
+  "starbar": {
+   "name": "Lucky Star Bar",
+   "faction": "kim",
+   "people": []
+  },
+  "taqueria": {
+   "name": "El Faro Market",
+   "faction": "hernandez",
+   "people": [
+    "tito"
+   ]
+  },
+  "barbershop": {
+   "name": "Moss's Barbershop",
+   "faction": "jackson",
+   "people": [
+    "moss"
+   ]
+  },
+  "club": {
+   "name": "Club Marquee",
+   "faction": "kim",
+   "people": [
+    "copper"
+   ]
+  },
+  "pub": {
+   "name": "Nellie's Anchor Pub",
+   "faction": "ocampo",
+   "people": [
+    "nellie"
+   ]
+  },
+  "arms": {
+   "name": "Mr. Fish's Bait & Tackle",
+   "people": [
+    "fish"
+   ]
+  },
+  "church": {
+   "name": "St. Dismas Church"
+  },
+  "events_office": {
+   "name": "The Price Foundation"
+  },
+  "alfredos": {
+   "name": "Palazzo DeLuca",
+   "faction": "romano",
+   "people": [
+    "gianni",
+    "sally"
+   ]
+  },
+  "bank_mercantile": {
+   "name": "Cistern Bank"
+  },
+  "stadium": {
+   "name": "The Reef"
+  },
+  "police": {
+   "name": "Precinct House",
+   "people": [
+    "vaughn"
+   ]
+  },
+  "diner": {
+   "name": "Rosie's Diner",
+   "people": []
+  },
+  "bathhouse": {
+   "name": "Brighton Bathhouse",
+   "people": []
+  },
+  "cleaners": {
+   "name": "Sunshine Cleaners",
+   "people": []
+  },
+  "tailor": {
+   "name": "Bellini & Sons Tailors"
+  }
+ },
+ "add": {
+  "edie": {
+   "name": "Mama Edie's Building",
+   "block": [
+    4,
+    2
+   ],
+   "lot": 0,
+   "faction": "jackson",
+   "people": [
+    "edie"
+   ],
+   "interior": "edie_kitchen",
+   "floors": 3
+  },
+  "rec": {
+   "name": "The Rec Center",
+   "block": [
+    4,
+    2
+   ],
+   "lot": 1,
+   "faction": "jackson",
+   "people": [
+    "rayray"
+   ],
+   "interior": "rec_center",
+   "floors": 2
+  },
+  "laundromat": {
+   "name": "Dee's Laundromat",
+   "block": [
+    4,
+    2
+   ],
+   "lot": 2,
+   "faction": "jackson",
+   "people": [
+    "aunt_dee"
+   ],
+   "interior": "front_laundromat",
+   "floors": 1
+  },
+  "pudge": {
+   "name": "Pudge's Garage",
+   "block": [
+    5,
+    2
+   ],
+   "lot": 1,
+   "faction": "",
+   "people": [
+    "pudge"
+   ],
+   "interior": "pudge_garage",
+   "floors": 2
+  },
+  "carpa": {
+   "name": "La Carpa",
+   "block": [
+    4,
+    4
+   ],
+   "lot": 0,
+   "faction": "hernandez",
+   "people": [
+    "elena"
+   ],
+   "interior": "front_carwash",
+   "floors": 1
+  },
+  "calderon": {
+   "name": "Casa Calderon",
+   "block": [
+    4,
+    4
+   ],
+   "lot": 2,
+   "faction": "hernandez",
+   "people": [
+    "gordo"
+   ],
+   "interior": "casa_calderon",
+   "floors": 2
+  },
+  "chapel": {
+   "name": "Chapel of the Dry Dock",
+   "block": [
+    0,
+    4
+   ],
+   "lot": 0,
+   "faction": "ocampo",
+   "people": [
+    "finn"
+   ],
+   "interior": "church",
+   "floors": 2
+  },
+  "copperhead": {
+   "name": "Copperhead Records",
+   "block": [
+    4,
+    0
+   ],
+   "lot": 3,
+   "faction": "kim",
+   "people": [
+    "jazz"
+   ],
+   "floors": 3
+  }
+ },
+ "street_people": {
+  "tre": [
+   10,
+   17
+  ]
+ }
+}
