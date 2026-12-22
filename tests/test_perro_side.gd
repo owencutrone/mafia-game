@@ -54,6 +54,11 @@ func _files() -> void:
 		check(m.get("side", false) and Game.PEOPLE.has(str(m.get("giver", ""))), "%s has a giver" % id)
 		check(str(m.get("ask", "")) != "" and str(m.get("offer", "")) != "", "%s has an ask and an offer" % id)
 		check(m.get("after", []).all(func(a): return (a as String).length() == 3 and a.begins_with("m")), "%s waits for main missions only" % id)
+		var home := false # a player can only start it by talking to the giver, so the giver must stand in some place
+		for pid: String in Waypoint.shared_city().places:
+			if str(m.giver) in Waypoint.shared_city().places[pid].people:
+				home = true
+		check(home, "%s: giver %s stands in no place, so the mission can never be started" % [id, m.giver])
 		var used: Array = m.steps.filter(func(s): return s.do == "scene").map(func(s): return s.id)
 		for s: String in m.scenes:
 			check(s in used, "%s never shows the scene %s" % [id, s])

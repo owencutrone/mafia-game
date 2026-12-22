@@ -72,7 +72,17 @@ static func hidden(tab: String, b: Dictionary) -> bool:
 		return false
 	for f in TABS:
 		if tab in TABS[f]:
-			return not Missions.unlocked(f)
+			return not open_feature(f)
+	return false
+
+
+## A feature is open once the story opened it by its own name or by any name in ALIAS ("nightlife" opens the club tabs).
+static func open_feature(f: String) -> bool:
+	if Missions.unlocked(f):
+		return true
+	for k: String in ALIAS:
+		if ALIAS[k] == f and Missions.unlocked(k):
+			return true
 	return false
 
 
