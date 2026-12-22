@@ -595,6 +595,8 @@ static func apply(d: Dictionary) -> void:
 		_know(str(k))
 	if d.has("vehicle"):
 		Game.vehicle = str(d.vehicle)
+		if Cars.CARS.has(Game.vehicle) and not Game.vehicle in Cars.garage(Game):
+			Cars.garage(Game).append(Game.vehicle) # the Boat goes in the garage too
 	if d.has("at"):
 		var c := Waypoint.shared_city()
 		if c.places.has(d.at.get("place", "")):

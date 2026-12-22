@@ -924,7 +924,7 @@ func shoot(at: Vector2) -> void:
 	disguised = false
 	if rng.randf() < GunRange.jam_chance(Game): # the Hand-Me-Down jams; the Tidy .38 hardly does
 		_shot_cd = 1.1
-		_flash("Jam! Racking the slide...")
+		_flash("Jam! Racking the slide..." if not GunRange.has_revolver(Game) else "Click. Thumbing the hammer...")
 		return
 	ammo -= 1
 	var dir: Vector2 = (at - player.pos).normalized().rotated(rng.randf_range(-0.04, 0.04) * Shops.aim_spread(Game) * (1.0 if player.hp >= 3 else 3.0) * (1.0 + bloom) * (0.5 if sneaking else 1.0))
