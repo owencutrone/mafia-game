@@ -55,6 +55,9 @@ static func resolve(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var who: String = "you" if v.driver == "" else game._short(v.driver)
 	var roll := rng.randf()
 	var stop: float = float(r.stop) + heat / 300.0
+	var h: float = game.hour()
+	if Weather.rain(game.day, h) > 0.5 or Weather.fog(game.day, h) > 0.5: # cops stay in their cars
+		stop *= 0.5
 	if roll < stop:
 		b.heat = heat + 8.0
 		if v.driver != "" and game.crew != null and game.crew.members.has(v.driver):

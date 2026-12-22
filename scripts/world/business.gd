@@ -21,7 +21,7 @@ const MARKET_NAMES := {"H": "Little Harbor", "X": "Southside", "D": "Downtown", 
 ## Suppliers: the one decision when buying. Cheap means more bad batches.
 const SUPPLIERS := {
 	"cheap": {"name": "Lenny's Discount", "cost": 0.45, "quality": 2, "bad": 0.18},
-	"solid": {"name": "Old Marco", "cost": 0.65, "quality": 4, "bad": 0.03},
+	"solid": {"name": "Old Marco", "cost": 0.6, "quality": 4, "bad": 0.03},
 }
 const STORAGE := [
 	{"id": "trailer", "name": "Rusty trailer", "cap": 10, "rent": 15, "price": 0, "hidden": false},
@@ -29,8 +29,11 @@ const STORAGE := [
 	{"id": "warehouse", "name": "Warehouse", "cap": 80, "rent": 140, "price": 3000, "hidden": false},
 	{"id": "hidden", "name": "Warehouse with a false floor", "cap": 120, "rent": 220, "price": 9000, "hidden": true},
 ]
-const STREET_PER_DAY := 6 # boxes you can sell yourself per day
+const STREET_PER_DAY := 8 # boxes you can sell yourself per day
 const BUY_LOT := 5 # boxes per purchase
+const HEAT_KEEP := 0.85 # heat left after a day (a steady 8 a day settles around 45; raids start at 60)
+const HEAT_FADE := 1.5
+const BRIBE_PER_HEAT := 2 # weekly envelope for the sergeant, per point of heat
 ## Headlines that move a market, with a named cause (rule: every number needs a story).
 const EVENTS := [
 	["cigarettes", 1.6, "Cigarette tax went up again. Everybody wants smokes with no stamp."],
@@ -66,7 +69,7 @@ static func _line(game: Node, path: Array, fallback: String) -> String:
 
 static func start(stayed: bool, cash: int) -> Dictionary:
 	var b := {"storage": 2 if stayed else 0, "lots": [], "heat": 0.0, "debt": 0, "news": "", "sold_today": 0,
-		"week_day": 0, "rep": {}, "supply": {}, "event": {}, "ledger": [], "start_cash": cash}
+		"week_day": 0, "security": 0, "rep": {}, "supply": {}, "event": {}, "ledger": [], "start_cash": cash}
 	for d in MARKETS:
 		b.rep[d] = 50.0
 		for g in GOODS:
@@ -76,6 +79,10 @@ static func start(stayed: bool, cash: int) -> Dictionary:
 
 static func storage(b: Dictionary) -> Dictionary:
 	return STORAGE[int(b.storage)]
+
+
+static func capacity(b: Dictionary) -> int:
+	return int(storage(b).cap) + Sites.extra_cap(b) + Tower.extra_storage(b)
 
 
 static func stock(b: Dictionary) -> int:
@@ -102,20 +109,22 @@ static func price(b: Dictionary, d: String, g: String) -> int:
 	if ev.get("good", "") == g and ev.get("district", "") == d:
 		mult *= float(ev.mult)
 	mult *= 0.7 + float(b.rep[d]) / 166.0
+	mult *= Shakedown.tag_mult(d, g)
 	return maxi(1, roundi(base * clampf(mult, 0.4, 2.5)))
 
 
-static func buy_cost(g: String, sup: String) -> int:
-	return roundi(GOODS[g].base * SUPPLIERS[sup].cost * BUY_LOT)
+static func buy_cost(g: String, sup: String, b: Dictionary = {}) -> int:
+	var m: float = Fronts.buy_mult(b, g) if not b.is_empty() else 1.0 # own sources and the freight company
+	return roundi(GOODS[g].base * SUPPLIERS[sup].cost * BUY_LOT * m)
 
 
 ## Returns a message. Spends Game money.
 static func buy(b: Dictionary, game: Node, g: String, sup: String, rng: RandomNumberGenerator) -> String:
-	var cost := buy_cost(g, sup)
+	var cost := buy_cost(g, sup, b)
 	if game.money < cost:
 		return "You can't afford that. ($%d)" % cost
-	if stock(b) + BUY_LOT > int(storage(b).cap):
-		return "No room. Your %s holds %d boxes." % [storage(b).name.to_lower(), int(storage(b).cap)]
+	if stock(b) + BUY_LOT > capacity(b):
+		return "No room. Your %s holds %d boxes." % [storage(b).name.to_lower(), capacity(b)]
 	game._cash(-cost, "Bought %s from %s" % [GOODS[g].name, SUPPLIERS[sup].name])
 	var s: Dictionary = SUPPLIERS[sup]
 	Audio.buy()
@@ -125,6 +134,8 @@ static func buy(b: Dictionary, game: Node, g: String, sup: String, rng: RandomNu
 
 ## Sell up to n boxes of g in district d yourself. Bad batches anger buyers and cut reputation.
 static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> String:
+	if HeatCase.laying_low(b, game):
+		return "You're lying low. No street sales until it blows over (the fence will still take boxes)."
 	n = mini(n, mini(stock_of(b, g), STREET_PER_DAY - int(b.sold_today)))
 	if n <= 0:
 		return "Nothing to sell, or you've done all the selling one person can do today."
@@ -132,7 +143,7 @@ static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> Str
 	var bad_sup := ""
 	for i in n:
 		var p := price(b, d, g)
-		earned += p
+		earned += roundi(p * Perks.sell_mult(game))
 		b.supply[d + ":" + g] = float(b.supply[d + ":" + g]) + 1.0
 		for l in b.lots:
 			if l.good == g and int(l.qty) > 0:
@@ -164,6 +175,7 @@ static func upgrade(b: Dictionary, game: Node) -> String:
 	if game.money < int(s.price):
 		return "%s costs $%d. You have $%d." % [s.name, int(s.price), game.money]
 	game._cash(-int(s.price), "Moved into: " + s.name)
+	Audio.upgrade()
 	b.storage = i
 	game.facts.hideout = "trailer" if i == 0 else "warehouse" # which hideout room you walk into
 	return "You moved into a %s. Room for %d boxes. Rent $%d a week." % [s.name.to_lower(), int(s.cap), int(s.rent)]
@@ -172,11 +184,12 @@ static func upgrade(b: Dictionary, game: Node) -> String:
 ## Daily tick. Returns the morning headline.
 static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
 	b.sold_today = 0
+	b.laylow_today = false
 	for k in b.supply:
 		b.supply[k] = maxf(0.0, float(b.supply[k]) * 0.6 - 0.5) # markets recover
 	for d in MARKETS:
 		b.rep[d] = move_toward(float(b.rep[d]), 50.0, 1.0)
-	b.heat = maxf(0.0, float(b.heat) * 0.9 - 1.0) + Cars.daily_heat(game)
+	b.heat = maxf(0.0, float(b.heat) * HEAT_KEEP - HEAT_FADE) + Cars.daily_heat(game)
 	var evs := _events(game)
 	var e: Array = evs[rng.randi() % evs.size()]
 	var d: String = MARKETS[rng.randi() % MARKETS.size()]
@@ -192,7 +205,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		b.problem = evs2[rng.randi() % evs2.size()].id
 	var msg: String = b.news
 	# break-ins: a thief takes a few boxes; the hideout floor shows it (biz.floor_events)
-	if stock(b) > 0 and rng.randf() < 0.06 + float(b.heat) / 500.0:
+	if stock(b) > 0 and rng.randf() < (0.06 + float(b.heat) / 500.0) * (1.0 - 0.25 * int(b.get("security", 0))):
 		var lot: Dictionary = b.lots[rng.randi() % b.lots.size()]
 		var n := mini(int(lot.qty), rng.randi_range(1, 4))
 		lot.qty = int(lot.qty) - n
@@ -202,16 +215,37 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		b.floor_events.append({"type": "break_in", "day": game.day, "good": lot.good, "qty": n})
 		b.floor_events = b.floor_events.slice(-5)
 		msg += "\nBREAK-IN: somebody jimmied the back door. %d boxes of %s are gone. The crate marks are still on the floor." % [n, GOODS[lot.good].name]
+	var ct := Contracts.tick(b)
+	if ct != "":
+		msg += "\n" + ct
+	var newc := Contracts.roll(b, game, rng)
+	if newc != "":
+		msg += "\n" + newc
 	var made := Production.tick(b, game)
 	if made != "":
 		msg += "\n" + made
+	var fronts := Fronts.end_day(b, game, rng) # fronts, laundering, officials, court, rivals (fronts.gd)
+	if fronts != "":
+		msg += "\n" + fronts
+	var depth := BizDepth.end_day(b, game, rng) # books, crew traits, rival reactions, events
+	if depth != "":
+		msg += "\n" + depth
 	var extra := BizOptions.end_day(b, game, rng) # stashes, runners (scripts/world/biz_options.gd)
 	if extra != "":
 		msg += "\n" + extra
+	var ev := Evidence.end_day(game)
+	if ev != "":
+		msg += "\n" + ev
+	Payoffs.end_day(game)
 	b.week_day = int(b.week_day) + 1
 	if int(b.week_day) >= 7:
 		b.week_day = 0
 		msg += "\n" + week(b, game, rng)
+		var fw := Fronts.week(b, game, rng)
+		if fw != "":
+			msg += "\n" + fw
+		for ln in Shakedown.week(b, game, rng):
+			msg += "\n" + ln
 		var settled := BizOptions.settle_week(b, game, rng)
 		if settled != "":
 			msg += "\n" + settled
@@ -219,6 +253,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 				game.press("turf", "Turf War Heats Up")
 	game.sync_territory()
 	if BizOptions.raid_warning(b):
+		Audio.play_sfx("raid_warning")
 		msg += "\nWord from a friendly cop: a raid is coming. Move the stock, pay the captain, or let it ride."
 	return msg
 
@@ -226,9 +261,12 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 ## Weekly bills: rent, crew wages, the cop's envelope, loan interest. Short on cash = loan shark.
 static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
 	var lines := [["Rent: " + storage(b).name, int(storage(b).rent)]]
+	lines.append_array(Sites.rent_lines(b))
 	if game.crew != null:
-		lines.append(["Crew wages", 25 * game.crew.alive_ids().size()])
-	var bribe := roundi(float(b.heat)) * 3
+		lines.append(["Crew wages", BizDepth.wages(game)])
+	var bribe := roundi(float(b.heat)) * BRIBE_PER_HEAT
+	if Shakedown.has_spec(game, "accountant"):
+		bribe = roundi(bribe * 0.75)
 	if bribe > 0:
 		lines.append(["Envelope for the sergeant", bribe])
 	if int(b.debt) > 0:
@@ -236,8 +274,21 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	var total := 0
 	for l in lines:
 		total += int(l[1])
+	var pay_lines := Payoffs.ledger_lines(game) # weekly payoff slots (scripts/world/payoffs.gd)
+	var pay_total := 0
+	for l in pay_lines:
+		pay_total += int(l[1])
+	var lapsed := ""
+	if pay_total > 0 and game.money < total + pay_total: # cannot cover the payoffs: they all lapse
+		var dropped: Array = Payoffs.SLOTS.keys().filter(func(k: String) -> bool: return Payoffs.paid(game, k))
+		lapsed = Payoffs.week(game, dropped)
+	else:
+		lines.append_array(pay_lines)
+		total += pay_total
 	b.ledger = lines
 	var msg := "Weekly bills: $%d." % total
+	if lapsed != "":
+		msg += "\n" + lapsed
 	Audio.payday()
 	game.trigger_text("payday_late" if game.money < total else "payday", 0.6)
 	if game.money < total:
@@ -246,7 +297,14 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		game._cash(need, "Loan from Fat Benny")
 		msg += " You came up short, so Fat Benny lent you $%d. He'll want it back with interest." % need
 	game._cash(-total, "Weekly bills")
-	if float(b.heat) >= 60.0 and not storage(b).hidden and rng.randf() < 0.5:
+	if float(b.heat) >= 60.0 and not storage(b).hidden and rng.randf() < (0.5 + 0.1 * Sites.owned(b).size()) * (1.0 - 0.25 * int(b.get("security", 0))):
+		if b.get("raid_guard", false):
+			b.raid_guard = false
+			Audio.play_sfx("gun_rack")
+			b.heat = maxf(0.0, float(b.heat) - 15.0)
+			return msg + " POLICE RAID: the guards you posted held the door. The cops left with nothing but a headache. (heat -15)"
+		Audio.play_sfx("door_ram")
+		Audio.play_sfx("siren_pass", 0.0, -6.0)
 		b.lots = []
 		b.heat = 20.0
 		msg += " POLICE RAID: they cleared out your stock. A false floor would have hidden it."
@@ -269,7 +327,7 @@ static func repay(b: Dictionary, game: Node) -> String:
 
 ## Weeks of runway at the current bills, for the header.
 static func runway(b: Dictionary, game: Node) -> float:
-	var bills: int = int(storage(b).rent) + (25 * game.crew.alive_ids().size() if game.crew != null else 0) + roundi(float(b.heat)) * 3
+	var bills: int = int(storage(b).rent) + Sites.rent_total(b) + BizDepth.wages(game) + roundi(float(b.heat)) * BRIBE_PER_HEAT
 	return float(game.money) / maxf(1.0, float(bills))
 
 
@@ -293,3 +351,19 @@ static func solve(b: Dictionary, game: Node, i: int) -> String:
 	b.erase("problem")
 	game.remember("%s: %s" % [e.title, o.text])
 	return str(o.result)
+
+
+const SECURITY := [["Padlock", 0], ["Steel door and cameras", 1500], ["Guard dog and bars", 4000], ["Armed night watch", 9000]]
+
+
+static func security_upgrade(b: Dictionary, game: Node) -> String:
+	var lvl: int = int(b.get("security", 0))
+	if lvl >= SECURITY.size() - 1:
+		return "Nobody is getting through this place."
+	var s: Array = SECURITY[lvl + 1]
+	if game.money < int(s[1]):
+		return "%s costs $%d." % [s[0], int(s[1])]
+	game._cash(-int(s[1]), "Security: " + s[0])
+	b.security = lvl + 1
+	Audio.upgrade()
+	return "%s installed. Break-ins and raids are %d%% less likely." % [s[0], 25 * (lvl + 1)]

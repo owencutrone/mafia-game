@@ -1,0 +1,107 @@
+class_name SlotsView
+extends RefCounted
+## The Lucky Horseshoe slot machine inside the casino panel. Rules: scripts/world/slot_machine.gd, money: Casino.slot_spin.
+
+static var spinning := false
+static var stopped := 5        # reels that have stopped; the rest show a blur while spinning
+static var _flash := {}
+
+
+static func _cell(sym: int, lit: bool) -> Control:
+	var col := Color(SlotMachine.COLORS[sym])
+	var s := Retro.plate(SlotMachine.LABELS[sym], Color("2a1a14") if not lit else col.darkened(0.55), col.lightened(0.15), 30, 8)
+	s.custom_minimum_size = Vector2(96, 66)
+	return s
+
+
+static func build(p, col: VBoxContainer, rng: RandomNumberGenerator) -> void:
+	var sl := Casino.slot_state(Game)
+	var free: int = int(sl.free)
+	var cheat: bool = p.cheat
+	col.add_child(Retro.label("LUCKY HORSESHOE   ·   5 reels, 10 lines, wilds (W) substitute, 3+ horseshoes (HS) give free spins at double pay. Ace x5 pays 2,500x a line.", 14, Retro.DIM))
+	var grid: Array = sl.grid
+	var res: Dictionary = {} if grid.is_empty() else SlotMachine.score(grid, int(sl.line_bet), 1)
+	var lit := {}
+	if not spinning and not res.is_empty():
+		for c in res.cells:
+			lit[Vector2i(c[0], c[1])] = true
+	var reels := HBoxContainer.new()
+	reels.alignment = BoxContainer.ALIGNMENT_CENTER
+	reels.add_theme_constant_override("separation", 6)
+	col.add_child(reels)
+	for reel in 5:
+		var rc := VBoxContainer.new()
+		rc.add_theme_constant_override("separation", 6)
+		reels.add_child(rc)
+		for row in 3:
+			var sym: int
+			if grid.is_empty() and not spinning:
+				sym = [0, 2, 4, 5, 3][reel] if row == 1 else (6 if reel == 2 else row)
+			elif spinning and reel >= stopped:
+				sym = randi() % 6
+			else:
+				sym = int(grid[reel][row]) if not grid.is_empty() else 0
+			rc.add_child(_cell(sym, lit.has(Vector2i(reel, row))))
+	var line_bet: int = int(sl.line_bet)
+	var bet_row := HBoxContainer.new()
+	col.add_child(bet_row)
+	bet_row.add_child(Retro.row_label("BET / LINE", 18, 120, Retro.EDGE, true))
+	for c in Casino.SLOT_COINS:
+		var cc: int = c
+		p._btn(bet_row, ("> " if line_bet == cc else "") + "$%d" % cc, func(): _set_bet(sl, cc, free), 80, "Total bet is ten times this ($%d)." % (cc * 10))
+	bet_row.add_child(Retro.row_label("   TOTAL $%d" % (line_bet * 10), 18, 120, Retro.TEXT, true))
+	if free > 0:
+		bet_row.add_child(Retro.chip("FREE SPINS %d  x2" % free, Retro.HOT))
+	var act := HBoxContainer.new()
+	col.add_child(act)
+	p._btn(act, "SPIN" if free <= 0 else "FREE SPIN", func(): _spin(p, line_bet, rng, cheat), 180, "Costs $%d. Space also spins." % (line_bet * 10))
+	p._btn(act, "Spin x10", func(): _spin_many(p, line_bet, rng, cheat), 150, "Ten spins in a row. Stops on a big win.")
+	var held: int = int(sl.gamble)
+	if held > 0 and not spinning:
+		p._btn(act, "Collect $%d" % held, func(): p.msg = Casino.slot_collect(Game), 190)
+		if held <= 50 * Casino.SLOT_COINS[-1]:
+			p._btn(act, "Gamble: Red", func(): p.msg = Casino.slot_gamble(Game, true, rng), 130, "Double or nothing on a coin flip.")
+			p._btn(act, "Black", func(): p.msg = Casino.slot_gamble(Game, false, rng), 100)
+	if res.has("wins") and not spinning and res.wins.size() > 0:
+		var lines := PackedStringArray()
+		for w in res.wins:
+			lines.append("Line %d: %d x %s" % [int(w.line) + 1, int(w.count), SlotMachine.SYMS[int(w.sym)]])
+		col.add_child(Retro.label("Winning lines: " + ", ".join(lines), 14, Retro.GREEN))
+
+
+static func _set_bet(sl: Dictionary, coin: int, free: int) -> void:
+	if free <= 0 and not spinning:
+		sl.line_bet = coin
+
+
+static func _spin_many(p, line_bet: int, rng: RandomNumberGenerator, cheat: bool) -> void:
+	for i in 10:
+		var ok: bool = await _spin(p, int(Casino.slot_state(Game).line_bet), rng, cheat)
+		if not ok or int(Casino.slot_state(Game).gamble) >= line_bet * 100 or not is_instance_valid(p) or not p.visible:
+			break
+
+
+## One spin with a reel-by-reel stop. Returns false if the bet was refused.
+static func _spin(p, line_bet: int, rng: RandomNumberGenerator, cheat: bool) -> bool:
+	if spinning:
+		return false
+	var out := Casino.slot_spin(Game, line_bet, rng, cheat)
+	if out.result.is_empty():
+		p.msg = out.msg
+		p._build()
+		return false
+	spinning = true
+	stopped = 0
+	p.msg = "..."
+	Audio.ui_open()
+	for i in 5:
+		p._build()
+		await p.get_tree().create_timer(0.16).timeout
+		if not is_instance_valid(p):
+			spinning = false
+			return false
+		stopped += 1
+	spinning = false
+	p.msg = out.msg
+	p._build()
+	return true

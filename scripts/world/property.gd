@@ -1,0 +1,51 @@
+class_name Property
+extends RefCounted
+## Real estate you can buy from the phone (Homes app). Each place pays rent every morning.
+## State: Game.facts.props = [ids]. Rents are tuned so the cheap ones pay back in about 12 weeks (balance report 3).
+
+const PROPS := {
+	"bakery": {"name": "Harbor Street Bakery", "price": 1800, "rent": 11, "desc": "Small storefront. The tenant pays in bread, and also cash."},
+	"laundromat": {"name": "Suds & Duds Laundromat", "price": 2500, "rent": 16, "desc": "Quarters all day. Nobody asks about the back room."},
+	"walkup": {"name": "Tenement walk-up, The Rough", "price": 3200, "rent": 22, "desc": "Six flats, one working boiler. Tenants fear you slightly, which helps."},
+	"bar": {"name": "The Blue Lantern, Brighton Row", "price": 5000, "rent": 35, "desc": "A corner bar with a piano nobody plays. Cash business."},
+	"penthouse": {"name": "Downtown penthouse", "price": 15000, "rent": 55, "desc": "Top floor. Wraparound view of everyone who owes you.", "respect": 5},
+}
+
+
+static func owned(game: Node) -> Array:
+	if not game.facts.has("props"):
+		game.facts.props = []
+	return game.facts.props
+
+
+static func buy(game: Node, id: String) -> String:
+	var p: Dictionary = PROPS[id]
+	if id in owned(game):
+		return "You already own the %s." % str(p.name)
+	if game.money < int(p.price):
+		return "$%d. The agent says he'll hold it for you. He won't." % int(p.price)
+	game._cash(-int(p.price), "Bought: " + str(p.name))
+	owned(game).append(id)
+	game.remember("Bought %s." % str(p.name))
+	var msg := "Signed. You now own %s. Rent: $%d a day." % [str(p.name), int(p.rent)]
+	if int(p.get("respect", 0)) > 0:
+		game.respect += int(p.respect)
+		msg += " (+%d respect)" % int(p.respect)
+	game.changed.emit()
+	return msg
+
+
+static func daily_rent(game: Node) -> int:
+	var total := 0
+	for id in owned(game):
+		total += int(PROPS[id].rent)
+	return total
+
+
+## Called from Game.sleep(): the morning rent line, or "".
+static func morning(game: Node) -> String:
+	var rent: int = daily_rent(game)
+	if rent <= 0:
+		return ""
+	game._cash(rent, "Rent from your properties")
+	return "Rent came in from your properties: $%d." % rent

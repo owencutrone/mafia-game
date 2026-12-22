@@ -67,6 +67,24 @@ func _ready() -> void:
 	print(Poker.leave(Game))
 	check(int(Game.facts.biz.debt) == 200, "winning at Benny's clears double")
 
+	# tournament: blinds double, a full run pays by place
+	Game.money = 5000
+	Poker.sit(Game, "tourney")
+	check(Game.money == 4500 and int(Poker.t(Game).seats[0].stack) == 1500, "tournament buy-in is cash, stacks are chips")
+	var guard := 0
+	while guard < 400:
+		guard += 1
+		var tb := Poker.t(Game)
+		if int(tb.seats[0].stack) <= 0 or tb.seats.slice(1).all(func(x): return int(x.stack) <= 0):
+			break
+		if tb.street == "done":
+			Poker.deal(Game, rng)
+		elif int(tb.turn) == 0:
+			Poker.act(Game, "call", 0, rng)
+	check(Poker.blinds({"mode": "tourney", "hands": 13})[1] == 200, "blinds double every 6 hands")
+	var res := Poker.leave(Game)
+	print(res)
+	check(res.begins_with("You finish"), "tournament pays out by place")
 	# the casino panel shows the poker room
 	var layer := CanvasLayer.new(); add_child(layer)
 	var p := CasinoPanel.new(); layer.add_child(p)

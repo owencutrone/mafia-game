@@ -5,11 +5,11 @@ extends RefCounted
 
 const TEXT := Color("f4efe6")
 const DIM := Color("b9b4aa")
-const GOLD := Color("d9b15f") # brass
-const ACCENT := Color("c4473a") # blood red
+const GOLD := Color("e9c46a") # brass
+const ACCENT := Color("d63a2f") # mob red
 const GLASS := Color(0.07, 0.09, 0.12, 0.72)
-const SERIF := "res://assets/fonts/Cinzel.ttf"
-const SANS := "res://assets/fonts/Exo2.ttf"
+const SERIF := "res://assets/fonts/BebasNeue.ttf"
+const SANS := "res://assets/fonts/Inter.ttf"
 
 
 static func font(path: String, weight := 0) -> Font:
@@ -35,46 +35,46 @@ static func _box(bg: Color, border: Color, left_accent := 0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.set_border_width_all(1)
-	s.border_color = border
-	s.border_width_left = maxi(1, left_accent)
+	s.border_color = Color(border, border.a * 0.4)
 	if left_accent > 0:
-		s.border_color = border
-	s.set_corner_radius_all(10)
+		s.border_width_left = 5
+		s.border_color = ACCENT if bg != ACCENT else TEXT
+	s.set_corner_radius_all(12)
+	s.anti_aliasing = true
 	s.set_content_margin_all(0)
-	s.content_margin_left = 24
-	s.content_margin_right = 24
+	s.content_margin_left = 22
+	s.content_margin_right = 22
+	s.shadow_color = Color(0, 0, 0, 0.35)
+	s.shadow_size = 6
+	s.shadow_offset = Vector2(0, 3)
 	return s
 
 
-## A wide, quiet menu button: glass at rest, an accent edge and glow on hover.
+## A wide menu button: ink slab with cream edge; goes mob red with a thick edge on hover.
 static func button(text: String) -> Button:
 	var b := Button.new()
-	b.text = text
+	b.text = text.to_upper()
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(340, 48)
+	b.custom_minimum_size = Vector2(340, 50)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	b.add_theme_font_override("font", font(SANS, 500))
-	b.add_theme_font_size_override("font_size", 20)
+	b.add_theme_font_override("font", font(SERIF))
+	b.add_theme_font_size_override("font_size", 26)
 	b.add_theme_color_override("font_color", TEXT)
 	b.add_theme_color_override("font_hover_color", Color.WHITE)
 	b.add_theme_color_override("font_focus_color", Color.WHITE)
 	b.add_theme_color_override("font_disabled_color", Color(DIM, 0.45))
-	b.add_theme_stylebox_override("normal", _box(Color(1, 1, 1, 0.06), Color(1, 1, 1, 0.16)))
-	b.add_theme_stylebox_override("hover", _box(Color(ACCENT, 0.16), ACCENT, 4))
-	b.add_theme_stylebox_override("focus", _box(Color(ACCENT, 0.12), Color(ACCENT, 0.7), 4))
-	b.add_theme_stylebox_override("pressed", _box(Color(ACCENT, 0.28), ACCENT, 4))
-	b.add_theme_stylebox_override("disabled", _box(Color(1, 1, 1, 0.03), Color(1, 1, 1, 0.08)))
+	b.add_theme_stylebox_override("normal", _box(Retro.INK, TEXT))
+	b.add_theme_stylebox_override("hover", _box(ACCENT, TEXT, 8))
+	b.add_theme_stylebox_override("focus", _box(Retro.INK, GOLD, 8))
+	b.add_theme_stylebox_override("pressed", _box(ACCENT.darkened(0.25), TEXT, 8))
+	b.add_theme_stylebox_override("disabled", _box(Color(Retro.INK, 0.6), Color(TEXT, 0.25)))
 	return b
 
 
 static func panel() -> PanelContainer:
-	var p := PanelContainer.new()
-	var s := _box(GLASS, Color(1, 1, 1, 0.18))
-	s.set_corner_radius_all(18)
-	s.set_content_margin_all(30)
-	s.shadow_color = Color(0, 0, 0, 0.45)
-	s.shadow_size = 24
-	p.add_theme_stylebox_override("panel", s)
+	var p := Slab.new(Color(0.07, 0.06, 0.06, 0.94), TEXT, 20, 26)
+	p.radius = 24.0
+	p.shadow = Vector2(12, 12)
 	return p
 
 

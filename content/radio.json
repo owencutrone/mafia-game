@@ -1,0 +1,27 @@
+{
+ "stations": [
+  {"id": "oldies", "name": "WLHB Oldies 88.1", "lines": [
+   "...and that was Sal Martino, still crooning about a girl who left in '58. Next up, a song about a different girl who also left.",
+   "Request line is open. Yes, Tony, we will play it again. No, it still isn't about you.",
+   "Here's a slow one for everyone parked outside a restaurant, waiting on someone's cousin.",
+   "That song is older than the car you're driving. Treat both gently.",
+   "Coming up: three ballads and a polka. We don't take complaints."]},
+  {"id": "talk", "name": "AM 640 The Straight Talk", "lines": [
+   "Caller, you're on the air. 'Why are the potholes shaped like bullet holes?' Great question. Next caller.",
+   "I'm not saying the mayor is crooked. I'm saying his shoes are never muddy. Think about it.",
+   "Folks, if a man offers you a sure thing, it is not a sure thing. It is a man.",
+   "Our sponsor tonight: Pellegrino Plumbing. We fix leaks. No questions about the leaks.",
+   "Another quiet night in Little Harbor. Which is exactly when I get nervous."]},
+  {"id": "ads", "name": "Channel 7 Jingles", "lines": [
+   "Ocampo Imports: parrots, pomelo and a surprising amount of tape. Ask for Rayven.",
+   "Santoro's Bakery. The bread is clean. The bread has always been clean.",
+   "Need a lawyer? Need a different lawyer? Call Kessler and Kessler. One of us is related to the judge.",
+   "Golden Horseshoe Casino. The house always wins, but the buffet is free.",
+   "Sunset Motors: the car you drive off the lot will not be the car you came for."]},
+  {"id": "news", "name": "KRDO News at the Top of the Hour", "lines": [
+   "Traffic update: stay off the bridge. The bridge knows what it did.",
+   "Weather: clear, then sudden. Bring a coat or a good alibi.",
+   "City hall confirms the budget is balanced. City hall declined to say on which side."]}
+ ],
+ "tip": "R: change the station"
+}

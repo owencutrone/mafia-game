@@ -79,6 +79,13 @@ func _ready() -> void:
 			Settings.apply_display()
 			Settings.save())
 		dr.add_child(b)
+	var vb := MenuStyle.button("Talking voices: On" if Settings.babble else "Talking voices: Off")
+	vb.custom_minimum_size = Vector2(260, 40)
+	vb.pressed.connect(func():
+		Settings.babble = not Settings.babble
+		vb.text = "Talking voices: On" if Settings.babble else "Talking voices: Off"
+		Settings.save())
+	add_child(vb)
 	var back := MenuStyle.button("Back")
 	back.custom_minimum_size = Vector2(200, 50)
 	back.pressed.connect(func(): back_pressed.emit())

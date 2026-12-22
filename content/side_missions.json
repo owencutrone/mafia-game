@@ -205,6 +205,839 @@
       "reply": "Fine. But you carry them like babies."
      }
     ]
+   },
+   {
+    "id": "c_kim_karaoke_table",
+    "title": "A table at Seoul Garden",
+    "giver": "dooho",
+    "place": "karaoke",
+    "when": "",
+    "min_story": 8,
+    "text": "Dooho Kim: 'Sit. Sing one song. If it is bad, I will respect that you tried.'",
+    "pay": 15,
+    "choices": [
+     {
+      "text": "Sing 'My Way'",
+      "rel": {
+       "dooho": 3
+      },
+      "reply": "Dooho: 'Terrible. Loyal. Again next week.'"
+     },
+     {
+      "text": "Tell him you can't sing",
+      "rel": {
+       "dooho": 1
+      },
+      "reply": "Dooho: 'Honesty is rare. The mic will teach you.'"
+     }
+    ]
+   },
+   {
+    "id": "c_kim_han_audit",
+    "title": "Han's missing receipts",
+    "giver": "han",
+    "place": "karaoke",
+    "when": "",
+    "min_story": 8,
+    "text": "Manager Han: 'Forty dollars gone from the till. I want a friend, not an accountant.'",
+    "pay": 30,
+    "choices": [
+     {
+      "text": "Find the leak quietly",
+      "rel": {
+       "han": 3,
+       "dooho": 2
+      },
+      "reply": "Han: 'It was the bartender's cat. The cat is innocent. The bartender is not.'"
+     },
+     {
+      "text": "Tell Dooho at once",
+      "rel": {
+       "dooho": 3,
+       "han": -2
+      },
+      "reply": "Han will not speak to you for a week."
+     }
+    ],
+    "after": "c_kim_karaoke_table"
+   },
+   {
+    "id": "c_kim_joon_song",
+    "title": "Joon's terrible song",
+    "giver": "joon",
+    "place": "starbar",
+    "when": "",
+    "min_story": 8,
+    "text": "Joon: 'I wrote a song. It is nine minutes. Please, tell me the truth. Or lie nicely.'",
+    "pay": 20,
+    "choices": [
+     {
+      "text": "Lie nicely",
+      "rel": {
+       "joon": 4
+      },
+      "reply": "Joon: 'I knew it. I am a poet.'"
+     },
+     {
+      "text": "Tell the truth",
+      "rel": {
+       "joon": -1,
+       "dooho": 2
+      },
+      "reply": "Joon: 'The crowd will clap anyway.' He plays it anyway."
+     }
+    ],
+    "after": "c_kim_han_audit"
+   },
+   {
+    "id": "c_kim_kim_ride",
+    "title": "A ride with Minjun",
+    "giver": "minjun",
+    "place": "karaoke",
+    "when": "",
+    "min_story": 8,
+    "text": "Choi Minjun texts: 'Ride. Seoul Garden. You speak, I drive. Say little.'",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Ride along",
+      "rel": {
+       "minjun": 4
+      },
+      "reply": "Minjun says six words the entire trip. Five were 'turn here'.",
+      "ride": {
+       "driver": "minjun",
+       "to": "karaoke"
+      }
+     },
+     {
+      "text": "Take your own car",
+      "rel": {
+       "minjun": -1
+      },
+      "reply": "Minjun nods. Silence is also a reply."
+     }
+    ],
+    "after": "c_kim_joon_song"
+   },
+   {
+    "id": "c_kim_kim_sitdown",
+    "title": "Dooho's offer",
+    "giver": "dooho",
+    "place": "karaoke",
+    "when": "",
+    "min_story": 8,
+    "text": "Dooho Kim: 'You have been a good guest. I offer a standing table and a quiet friendship. What say you?'",
+    "pay": 120,
+    "choices": [
+     {
+      "text": "Accept a quiet friendship",
+      "rel": {
+       "dooho": 6
+      },
+      "reply": "Dooho: 'Then we have a friend. Do not make me regret my table.'"
+     },
+     {
+      "text": "Stay neutral",
+      "rel": {
+       "dooho": 1
+      },
+      "reply": "Dooho: 'Neutral is a country too. We will see.'"
+     }
+    ],
+    "after": "c_kim_kim_ride"
+   },
+   {
+    "id": "c_hernandez_limes_crate",
+    "title": "A crate of limes",
+    "giver": "gabriel",
+    "place": "produce",
+    "when": "",
+    "min_story": 8,
+    "text": "Gabriel Hernandez: 'Amigo, I have a crate of limes. They need a friend with a car.'",
+    "pay": 20,
+    "choices": [
+     {
+      "text": "Drive the limes",
+      "rel": {
+       "gabriel": 3,
+       "ernesto": 2
+      },
+      "reply": "Gabriel: 'Fresh. On time. Nobody squeezed.'"
+     },
+     {
+      "text": "Refuse politely",
+      "rel": {
+       "gabriel": -1
+      },
+      "reply": "Gabriel: 'Pity. The limes were so looking forward.'"
+     }
+    ]
+   },
+   {
+    "id": "c_hernandez_mateo_dance",
+    "title": "Mateo needs a dance partner",
+    "giver": "mateo",
+    "place": "taqueria",
+    "when": "",
+    "min_story": 8,
+    "text": "Mateo texts: 'There is a quinceanera. I cannot dance. My cousin says I am a danger. Please.'",
+    "pay": 15,
+    "choices": [
+     {
+      "text": "Teach him the basics",
+      "rel": {
+       "mateo": 4
+      },
+      "reply": "Mateo: 'I stepped on only two feet. Both yours.'"
+     },
+     {
+      "text": "Say you can't dance",
+      "rel": {
+       "mateo": 1
+      },
+      "reply": "Mateo: 'We are both dangerous. Good.'"
+     }
+    ],
+    "after": "c_hernandez_limes_crate"
+   },
+   {
+    "id": "c_hernandez_hector_ride",
+    "title": "Hector knows a shortcut",
+    "giver": "hector",
+    "place": "taqueria",
+    "when": "",
+    "min_story": 8,
+    "text": "Hector Morales: 'I know a shortcut. I have never been lost. Get in. Please do not look at the map.'",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Ride with Hector",
+      "rel": {
+       "hector": 4
+      },
+      "reply": "Hector found the shortcut. It was a field. He found his way out eventually.",
+      "ride": {
+       "driver": "hector",
+       "to": "taqueria"
+      }
+     },
+     {
+      "text": "Walk",
+      "rel": {
+       "hector": -1
+      },
+      "reply": "Hector: 'The shortcut is waiting. It will not wait forever.'"
+     }
+    ],
+    "after": "c_hernandez_mateo_dance"
+   },
+   {
+    "id": "c_hernandez_ernesto_salsa",
+    "title": "Ernesto's salsa",
+    "giver": "ernesto",
+    "place": "taqueria",
+    "when": "",
+    "min_story": 8,
+    "text": "Ernesto Ruiz: 'Taste my new salsa. Tell me it is not too hot. Do not lie. I will know.'",
+    "pay": 15,
+    "choices": [
+     {
+      "text": "Eat all of it",
+      "rel": {
+       "ernesto": 4
+      },
+      "reply": "Ernesto: 'You wept. This is the correct response.'"
+     },
+     {
+      "text": "Say it's too hot",
+      "rel": {
+       "ernesto": 2
+      },
+      "reply": "Ernesto: 'Honest. The salsa is cowardly now. You have won.'"
+     }
+    ],
+    "after": "c_hernandez_hector_ride"
+   },
+   {
+    "id": "c_hernandez_hernandez_toast",
+    "title": "Gabriel's toast",
+    "giver": "gabriel",
+    "place": "produce",
+    "when": "",
+    "min_story": 8,
+    "text": "Gabriel Hernandez: 'We eat at my table tonight. You sit at my left. Say something short and true.'",
+    "pay": 100,
+    "choices": [
+     {
+      "text": "Toast to the limes",
+      "rel": {
+       "gabriel": 6
+      },
+      "reply": "Gabriel: 'To the limes! And to the friend who respects them.'"
+     },
+     {
+      "text": "Toast to peace",
+      "rel": {
+       "gabriel": 3
+      },
+      "reply": "Gabriel: 'Peace. Very pretty. Eat.'"
+     }
+    ],
+    "after": "c_hernandez_ernesto_salsa"
+   },
+   {
+    "id": "c_santos_rosa_coffee",
+    "title": "Coffee at Club Santos",
+    "giver": "rosa",
+    "place": "club",
+    "when": "",
+    "min_story": 8,
+    "text": "Rosa Santos: 'Come at noon. I take my coffee black and my guests honest.'",
+    "pay": 20,
+    "choices": [
+     {
+      "text": "Tell her the truth",
+      "rel": {
+       "rosa": 3
+      },
+      "reply": "Rosa: 'You will go far. Or die young. Either way, interesting.'"
+     },
+     {
+      "text": "Flatter her",
+      "rel": {
+       "rosa": -1
+      },
+      "reply": "Rosa: 'Flattery is cheap. I own better.'"
+     }
+    ]
+   },
+   {
+    "id": "c_santos_santos_dj",
+    "title": "The DJ is late",
+    "giver": "rosa",
+    "place": "club",
+    "when": "",
+    "min_story": 8,
+    "text": "Rosa Santos: 'My DJ has vanished. You have a car. Find him. He will be at one of three bars.'",
+    "pay": 40,
+    "choices": [
+     {
+      "text": "Find the DJ",
+      "rel": {
+       "rosa": 3
+      },
+      "reply": "He was napping in a booth. Rosa: 'Finally. A solved problem.'"
+     },
+     {
+      "text": "Send someone else",
+      "rel": {
+       "rosa": -1
+      },
+      "reply": "Rosa: 'Delegation. Sometimes wise. Today, lazy.'"
+     }
+    ],
+    "after": "c_santos_rosa_coffee"
+   },
+   {
+    "id": "c_santos_santos_dress",
+    "title": "A dress for Rosa",
+    "giver": "rosa",
+    "place": "tailor",
+    "when": "",
+    "min_story": 8,
+    "text": "Rosa Santos: 'The Bellini tailor has my dress. I do not trust him with scissors. Go.'",
+    "pay": 30,
+    "choices": [
+     {
+      "text": "Pick up the dress",
+      "rel": {
+       "rosa": 3
+      },
+      "reply": "Rosa: 'Perfect. He will live.'"
+     },
+     {
+      "text": "Tell her it's not ready",
+      "rel": {
+       "rosa": 0
+      },
+      "reply": "Rosa: 'Of course not. Everyone lies about hems.'"
+     }
+    ],
+    "after": "c_santos_santos_dj"
+   },
+   {
+    "id": "c_santos_santos_ride",
+    "title": "Rosa's car",
+    "giver": "rosa",
+    "place": "club",
+    "when": "",
+    "min_story": 8,
+    "text": "Rosa Santos: 'My driver is sick. Sit in the back. Do not touch the radio. Do not speak unless asked.'",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Ride along",
+      "rel": {
+       "rosa": 4
+      },
+      "reply": "Rosa asks you five questions in a row. She seems to like your answers.",
+      "ride": {
+       "driver": "rosa",
+       "to": "club"
+      }
+     },
+     {
+      "text": "Decline",
+      "rel": {
+       "rosa": -2
+      },
+      "reply": "Rosa: 'Pity. I would have learned something.'"
+     }
+    ],
+    "after": "c_santos_santos_dress"
+   },
+   {
+    "id": "c_santos_santos_deal",
+    "title": "The Outfit's deal",
+    "giver": "rosa",
+    "place": "club",
+    "when": "",
+    "min_story": 8,
+    "text": "Rosa Santos: 'You have earned a seat. One free favor from me, whenever. Do you want it now, or later?'",
+    "pay": 90,
+    "choices": [
+     {
+      "text": "Later, save it",
+      "rel": {
+       "rosa": 5
+      },
+      "reply": "Rosa: 'A patient man. They are rare. They are dangerous.'"
+     },
+     {
+      "text": "Take it now",
+      "rel": {
+       "rosa": 2
+      },
+      "reply": "Rosa: 'Greedy. Efficient. Done.'"
+     }
+    ],
+    "after": "c_santos_santos_ride"
+   },
+   {
+    "id": "c_pastel_tal_tea",
+    "title": "Tea with Tal",
+    "giver": "tal",
+    "place": "bathhouse",
+    "when": "",
+    "min_story": 8,
+    "text": "Tal Pastel: 'Come. Samovar is hot. We talk like human beings, no?'",
+    "pay": 15,
+    "choices": [
+     {
+      "text": "Drink the tea",
+      "rel": {
+       "tal": 3
+      },
+      "reply": "Tal: 'Good. You do not complain. I like you.'"
+     },
+     {
+      "text": "Ask for coffee",
+      "rel": {
+       "tal": -1
+      },
+      "reply": "Tal: 'Coffee. Americans. Always the coffee.'"
+     }
+    ]
+   },
+   {
+    "id": "c_pastel_pastel_banya",
+    "title": "The bathhouse rules",
+    "giver": "tal",
+    "place": "bathhouse",
+    "when": "",
+    "min_story": 8,
+    "text": "Tal Pastel: 'In my bathhouse, no business. Only steam and truth. Sit, be quiet, sweat.'",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Sit and sweat",
+      "rel": {
+       "tal": 4
+      },
+      "reply": "Tal: 'Good. Now you are human. Now we talk.'"
+     },
+     {
+      "text": "Leave",
+      "rel": {
+       "tal": -2
+      },
+      "reply": "Tal: 'The steam does not wait.'"
+     }
+    ],
+    "after": "c_pastel_tal_tea"
+   },
+   {
+    "id": "c_pastel_pastel_vodka",
+    "title": "A gift for the Don",
+    "giver": "tal",
+    "place": "home",
+    "when": "",
+    "min_story": 8,
+    "text": "Tal Pastel: 'A bottle of vodka for your Don. Do not drink it. Do not open it. Do not look at it with interest.'",
+    "pay": 40,
+    "choices": [
+     {
+      "text": "Deliver it sealed",
+      "rel": {
+       "tal": 3,
+       "sal": 2
+      },
+      "reply": "Sal holds it up to the light. 'Respect.' He puts it high on a shelf."
+     },
+     {
+      "text": "Take a sip",
+      "rel": {
+       "tal": -3
+      },
+      "reply": "Tal: 'It has a small mark. I see everything.'"
+     }
+    ],
+    "after": "c_pastel_pastel_banya"
+   },
+   {
+    "id": "c_pastel_pastel_ride",
+    "title": "Ride to Brighton",
+    "giver": "tal",
+    "place": "bathhouse",
+    "when": "",
+    "min_story": 8,
+    "text": "Tal's driver texts: 'Get in. Brighton Row. We talk of cars. Many cars.'",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Ride along",
+      "rel": {
+       "tal": 2
+      },
+      "reply": "The driver explains carburetors for the whole trip. You nod through it.",
+      "ride": {
+       "driver": "tal",
+       "to": "bathhouse"
+      }
+     },
+     {
+      "text": "Skip it",
+      "rel": {
+       "tal": -1
+      },
+      "reply": "The driver shrugs. Cars are patient."
+     }
+    ],
+    "after": "c_pastel_pastel_vodka"
+   },
+   {
+    "id": "c_pastel_pastel_oath",
+    "title": "Tal's table",
+    "giver": "tal",
+    "place": "bathhouse",
+    "when": "",
+    "min_story": 8,
+    "text": "Tal Pastel: 'You are no Slav, but you eat like one. A friendship, yes?'",
+    "pay": 110,
+    "choices": [
+     {
+      "text": "Accept a friendship",
+      "rel": {
+       "tal": 6
+      },
+      "reply": "Tal: 'Then we are brothers. Two brothers, two dachas.'"
+     },
+     {
+      "text": "Stay neutral",
+      "rel": {
+       "tal": 1
+      },
+      "reply": "Tal: 'Neutral. The cold. Fine.'"
+     }
+    ],
+    "after": "c_pastel_pastel_ride"
+   },
+   {
+    "id": "c_jackson_walter_cut",
+    "title": "A cut with Walter",
+    "giver": "walter",
+    "place": "barbershop",
+    "when": "",
+    "min_story": 8,
+    "text": "Walter Jackson: 'Sit in the chair. You look like a man who needs a trim. Everybody talks in my chair.'",
+    "pay": 15,
+    "choices": [
+     {
+      "text": "Get the cut",
+      "rel": {
+       "walter": 3
+      },
+      "reply": "Walter: 'Sharp. Now you are ready for the world.'"
+     },
+     {
+      "text": "Just talk",
+      "rel": {
+       "walter": 2
+      },
+      "reply": "Walter: 'The chair is for cutting. Talking is free.'"
+     }
+    ]
+   },
+   {
+    "id": "c_jackson_walter_chess",
+    "title": "The Sunday chess game",
+    "giver": "walter",
+    "place": "barbershop",
+    "when": "",
+    "min_story": 8,
+    "text": "Walter Jackson: 'I play chess with the old men on Sundays. They cheat. I like it. You play?'",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Play a game",
+      "rel": {
+       "walter": 4
+      },
+      "reply": "You lose to a man named Sweets in eleven moves. Walter laughs for a minute."
+     },
+     {
+      "text": "Watch",
+      "rel": {
+       "walter": 2
+      },
+      "reply": "Walter: 'The best seat. Sees all the cheating.'"
+     }
+    ],
+    "after": "c_jackson_walter_cut"
+   },
+   {
+    "id": "c_jackson_walter_funeral",
+    "title": "A funeral for a friend",
+    "giver": "walter",
+    "place": "funeral",
+    "when": "",
+    "min_story": 8,
+    "text": "Walter Jackson: 'My old friend passed. The home needs flowers. Do not bring carnations. He hated carnations.'",
+    "pay": 30,
+    "choices": [
+     {
+      "text": "Bring lilies",
+      "rel": {
+       "walter": 4
+      },
+      "reply": "Walter nods. 'He would have liked it. He would have complained.'"
+     },
+     {
+      "text": "Bring carnations",
+      "rel": {
+       "walter": -3
+      },
+      "reply": "Walter: 'I said. I said, and yet.'"
+     }
+    ],
+    "after": "c_jackson_walter_chess"
+   },
+   {
+    "id": "c_jackson_walter_ride",
+    "title": "Walter's Cadillac",
+    "giver": "walter",
+    "place": "barbershop",
+    "when": "",
+    "min_story": 8,
+    "text": "Walter Jackson: 'Get in the Caddy. Slow ride, no rush. I will tell you about the old days.'",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Ride along",
+      "rel": {
+       "walter": 4
+      },
+      "reply": "Walter drives at exactly the speed limit and tells you three stories that you will repeat for years.",
+      "ride": {
+       "driver": "walter",
+       "to": "barbershop"
+      }
+     },
+     {
+      "text": "Decline",
+      "rel": {
+       "walter": -1
+      },
+      "reply": "Walter: 'Your loss. The Caddy knows everything.'"
+     }
+    ],
+    "after": "c_jackson_walter_funeral"
+   },
+   {
+    "id": "c_jackson_walter_chair",
+    "title": "A chair at the table",
+    "giver": "walter",
+    "place": "barbershop",
+    "when": "",
+    "min_story": 8,
+    "text": "Walter Jackson: 'You have sat in my chair and eaten at my table. There is a seat for you, whenever you want it.'",
+    "pay": 100,
+    "choices": [
+     {
+      "text": "Accept the seat",
+      "rel": {
+       "walter": 6
+      },
+      "reply": "Walter: 'Then you are family. Come back Sunday. Bring nothing.'"
+     },
+     {
+      "text": "Respectfully pass",
+      "rel": {
+       "walter": 2
+      },
+      "reply": "Walter: 'The chair will wait.'"
+     }
+    ],
+    "after": "c_jackson_walter_ride"
+   },
+   {
+    "id": "c_ocampo_ube_jam",
+    "title": "Ube jam for the birthday",
+    "giver": "rayven",
+    "place": "grocery",
+    "when": "",
+    "min_story": 8,
+    "text": "Rayven Ocampo: 'My friend! A crate of ube jam, purple like a bruise but sweeter. Take it to the grocery. Do not ask whose birthday.'",
+    "pay": 25,
+    "choices": [
+     {
+      "text": "Carry the jam",
+      "rel": {
+       "rayven": 3
+      },
+      "reply": "Rayven: 'Beautiful. The party is for a man who is not alive. He would have loved it.'"
+     },
+     {
+      "text": "Ask whose birthday",
+      "rel": {
+       "rayven": 1
+      },
+      "reply": "Rayven: 'Everyone's. Ha! Take the jam.'"
+     }
+    ]
+   },
+   {
+    "id": "c_ocampo_karaoke_machine",
+    "title": "A karaoke machine, slightly used",
+    "giver": "rayven",
+    "place": "grocery",
+    "when": "",
+    "min_story": 8,
+    "text": "Rayven Ocampo: 'I have sold you nothing yet. Take this karaoke machine. It has eleven thousand songs and one is cursed.'",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Take it",
+      "rel": {
+       "rayven": 4
+      },
+      "reply": "The cursed song is 'Total Eclipse of the Heart'. You will hear it for three days."
+     },
+     {
+      "text": "Decline",
+      "rel": {
+       "rayven": -1
+      },
+      "reply": "Rayven: 'You will regret this when you want to sing.'"
+     }
+    ],
+    "after": "c_ocampo_ube_jam"
+   },
+   {
+    "id": "c_ocampo_parrot_rental",
+    "title": "A parrot for hire",
+    "giver": "rayven",
+    "place": "grocery",
+    "when": "",
+    "min_story": 8,
+    "text": "Rayven Ocampo: 'The parrot's name is Mr. Mayor. He knows two jokes and one threat. Rent him for the night. Be kind.'",
+    "pay": 20,
+    "choices": [
+     {
+      "text": "Rent Mr. Mayor",
+      "rel": {
+       "rayven": 3
+      },
+      "reply": "The parrot repeats an address, a name, and a sneeze. You choose to forget two of them."
+     },
+     {
+      "text": "Pass",
+      "rel": {
+       "rayven": 0
+      },
+      "reply": "Rayven: 'Mr. Mayor will remember this.'"
+     }
+    ],
+    "after": "c_ocampo_karaoke_machine"
+   },
+   {
+    "id": "c_ocampo_rayven_ride",
+    "title": "A ride in the lechon truck",
+    "giver": "rayven",
+    "place": "grocery",
+    "when": "",
+    "min_story": 8,
+    "text": "Rayven Ocampo: 'I drive you in the lechon truck. It smells wonderful. It is also very loud. Get in.'",
+    "pay": 0,
+    "choices": [
+     {
+      "text": "Ride along",
+      "rel": {
+       "rayven": 5
+      },
+      "reply": "Rayven sings the entire way. The truck sings back. A cop salutes. Probably.",
+      "ride": {
+       "driver": "rayven",
+       "to": "grocery"
+      }
+     },
+     {
+      "text": "Walk",
+      "rel": {
+       "rayven": -1
+      },
+      "reply": "Rayven: 'The truck will wait.'"
+     }
+    ],
+    "after": "c_ocampo_parrot_rental"
+   },
+   {
+    "id": "c_ocampo_rayven_party",
+    "title": "Rayven's party",
+    "giver": "rayven",
+    "place": "grocery",
+    "when": "",
+    "min_story": 8,
+    "text": "Rayven Ocampo: 'You are invited to the biggest party this city has seen. There will be lechon, karaoke, and forty cousins. Bring nothing.'",
+    "pay": 80,
+    "choices": [
+     {
+      "text": "Sing a song",
+      "rel": {
+       "rayven": 6
+      },
+      "reply": "You sing a verse. Rayven sings the rest. Forty cousins cheer."
+     },
+     {
+      "text": "Watch and eat",
+      "rel": {
+       "rayven": 4
+      },
+      "reply": "Rayven: 'A man who eats is a man who can be trusted.'"
+     }
+    ],
+    "after": "c_ocampo_rayven_ride"
    }
   ],
   "kim": [
