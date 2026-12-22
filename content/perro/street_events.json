@@ -55,7 +55,7 @@
     21
    ],
    "title": "Corner court",
-   "text": "Somebody left a basketball at the Jackson corner court. Three guys watch to see what you do with it.",
+   "text": "Somebody left a basketball at the Terrace corner court. Three guys watch to see what you do with it.",
    "choices": [
     {
      "label": "Shoot one",
@@ -86,7 +86,7 @@
     24
    ],
    "title": "Lookout",
-   "text": "A Jackson lookout on a stoop stares at you, then at your shoes, then at nothing at all.",
+   "text": "A Terrace Kings lookout on a stoop stares at you, then at your shoes, then at nothing at all.",
    "choices": [
     {
      "label": "Nod hello",
@@ -114,7 +114,7 @@
     20
    ],
    "title": "Tamale stand",
-   "text": "A Hernandez cousin runs a shop with the tamales still hot. \"For you, friend. Only today. Only because I like your face.\"",
+   "text": "One of El Triángulo's cousins runs a shop with the tamales still hot. \"For you, friend. Only today. Only because I like your face.\"",
    "choices": [
     {
      "label": "Buy a dozen ($15)",
@@ -141,7 +141,7 @@
     22
    ],
    "title": "A folded note",
-   "text": "A Kim runner slips a folded note into your jacket pocket without breaking stride. It says: \"We are watching how you act.\"",
+   "text": "A Marquee runner slips a folded note into your jacket pocket without breaking stride. It says: \"We are watching how you act.\"",
    "choices": [
     {
      "label": "Keep it to yourself",
@@ -167,7 +167,7 @@
     18
    ],
    "title": "Dock trouble",
-   "text": "A dockhand near the Ocampo yards says the shipment is two days late, and asks whether that is your problem or his.",
+   "text": "A dockhand near the Whitecliff yards says the shipment is two days late, and asks whether that is your problem or his.",
    "choices": [
     {
      "label": "Offer a hand ($20)",

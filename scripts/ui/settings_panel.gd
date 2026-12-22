@@ -5,13 +5,20 @@ extends VBoxContainer
 signal back_pressed
 
 var _value_labels := {}
+var _scroll := ScrollContainer.new()
+var _body := VBoxContainer.new()
 
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 12)
 	add_child(MenuStyle.label("Settings", 34, MenuStyle.TEXT, true))
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED # a small window scrolls the options; Back stays on screen
+	add_child(_scroll)
+	_body.add_theme_constant_override("separation", 12)
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_body)
 	var hint := MenuStyle.label("Sound", 16, MenuStyle.GOLD)
-	add_child(hint)
+	_body.add_child(hint)
 	for bus in Settings.BUSES:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 16)
@@ -36,11 +43,11 @@ func _ready() -> void:
 			Settings.save()
 			if bus != "Music":
 				Audio.play_sfx("ui_click"))
-		add_child(row)
-	add_child(MenuStyle.label("Text speed", 16, MenuStyle.GOLD))
+		_body.add_child(row)
+	_body.add_child(MenuStyle.label("Text speed", 16, MenuStyle.GOLD))
 	var ts := HBoxContainer.new()
 	ts.add_theme_constant_override("separation", 10)
-	add_child(ts)
+	_body.add_child(ts)
 	var group := ButtonGroup.new()
 	for i in Settings.TEXT_SPEEDS.size():
 		var b := MenuStyle.button(Settings.TEXT_SPEEDS[i][0])
@@ -53,14 +60,14 @@ func _ready() -> void:
 			Settings.text_speed = ii
 			Settings.save())
 		ts.add_child(b)
-	add_child(MenuStyle.label("Display (F11 toggles fullscreen)", 16, MenuStyle.GOLD))
+	_body.add_child(MenuStyle.label("Display (F11 toggles fullscreen)", 16, MenuStyle.GOLD))
 	var dr := HBoxContainer.new()
 	dr.add_theme_constant_override("separation", 10)
-	add_child(dr)
+	_body.add_child(dr)
 	var fs := MenuStyle.button("Fullscreen")
 	fs.toggle_mode = true
 	fs.button_pressed = Settings.fullscreen
-	fs.custom_minimum_size = Vector2(140, 40)
+	fs.custom_minimum_size = Vector2(180, 40)
 	fs.toggled.connect(func(on: bool):
 		Settings.fullscreen = on
 		Settings.apply_display()
@@ -75,38 +82,50 @@ func _ready() -> void:
 		Settings.low_graphics = on
 		Settings.save())
 	dr.add_child(lg)
+	_body.add_child(MenuStyle.label("Interface size", 16, MenuStyle.GOLD))
+	var ur := HBoxContainer.new()
+	ur.add_theme_constant_override("separation", 10)
+	_body.add_child(ur)
 	var sg := ButtonGroup.new()
 	for i in Settings.UI_SCALES.size():
 		var b := MenuStyle.button(Settings.UI_SCALES[i][0])
 		b.toggle_mode = true
 		b.button_group = sg
 		b.button_pressed = Settings.ui_scale == i
-		b.custom_minimum_size = Vector2(90, 40)
+		b.custom_minimum_size = Vector2(110, 40)
 		var ii := i
 		b.pressed.connect(func():
 			Settings.ui_scale = ii
 			Settings.apply_display()
 			Settings.save())
-		dr.add_child(b)
+		ur.add_child(b)
 	var vb := MenuStyle.button("Talking voices: On" if Settings.babble else "Talking voices: Off")
 	vb.custom_minimum_size = Vector2(260, 40)
 	vb.pressed.connect(func():
 		Settings.babble = not Settings.babble
 		vb.text = "Talking voices: On" if Settings.babble else "Talking voices: Off"
 		Settings.save())
-	add_child(vb)
+	_body.add_child(vb)
 	var nt := MenuStyle.button("Timed choices: Off" if Settings.no_timer else "Timed choices: On")
 	nt.custom_minimum_size = Vector2(260, 40)
 	nt.pressed.connect(func():
 		Settings.no_timer = not Settings.no_timer
 		nt.text = "Timed choices: Off" if Settings.no_timer else "Timed choices: On"
 		Settings.save())
-	add_child(nt)
+	_body.add_child(nt)
 	var back := MenuStyle.button("Back")
 	back.custom_minimum_size = Vector2(200, 50)
 	back.pressed.connect(func(): back_pressed.emit())
 	add_child(back)
 
 
+
+
 func _show(bus: String, v: float) -> void:
 	_value_labels[bus].text = "%d%%" % roundi(v * 100.0)
+
+
+func _process(_d: float) -> void:
+	if visible:
+		var h := get_viewport().get_visible_rect().size.y - 260.0 # heading + Back + panel padding
+		_scroll.custom_minimum_size.y = clampf(minf(_body.get_combined_minimum_size().y, h), 120.0, 2000.0)

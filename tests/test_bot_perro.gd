@@ -1,12 +1,13 @@
 extends Node
-## RELEASE GATE (Santo Perro): drives the REAL scenes from the title's New game button through missions 1 to 21 (end of Chapter 3)
+## RELEASE GATE (Santo Perro): drives the REAL scenes from the title's New game button through the whole story (missions 1 to 26, Chapter 4), then the ending card and Start Part 2
 ## with no cheats except winning fights/chases/minis when they are stubs (they win themselves). Saves, loads and continues mid-run.
 ## Fails on: script error, soft lock, objective pointing nowhere, dead dialogue loop. BOT_SHOTS=dir saves a screenshot per mission (needs a display).
-## Run: GODOT=... tools/run_tests.sh bot_perro   Env: BOT_SPEED, BOT_VERBOSE=1, BOT_UNTIL=m21
+## Run: GODOT=... tools/run_tests.sh bot_perro   Env: BOT_SPEED, BOT_VERBOSE=1, BOT_UNTIL=m21 (or any mission id; default is the whole story and Part 2)
 var ok := true
 var verbose := OS.get_environment("BOT_VERBOSE") == "1"
 var shots := OS.get_environment("BOT_SHOTS")
-var until := OS.get_environment("BOT_UNTIL") if OS.get_environment("BOT_UNTIL") != "" else "m21"
+var until := OS.get_environment("BOT_UNTIL") if OS.get_environment("BOT_UNTIL") != "" else "end"
+var want_end := OS.get_environment("BOT_ENDING") # A, B, C or D: which ending the bot picks (default: the first option, A)
 var t_real := 0.0
 var last_progress := 0.0
 var last_sig := ""
@@ -124,7 +125,11 @@ func _process(delta: float) -> void:
 		note("save/continue round trip ok")
 		Missions.leave(get_tree())
 		return
-	if until in Missions.st().done:
+	if until == "end":
+		if Missions.st().get("part2", "") != "":
+			finish()
+			return
+	elif until in Missions.st().done:
 		finish()
 		return
 	tick()
@@ -133,9 +138,27 @@ func finish() -> void:
 	phase = "done"
 	check(Game.is_perro(), "campaign is perro")
 	check(not Game.dormant("rayven") and Game.PEOPLE.has("rayven"), "perro cast is live")
-	for i in range(1, 22):
+	var main: Array = Missions.all().keys().filter(func(k): return k.begins_with("m") and not Missions.mission(k).get("side", false))
+	var last := 21 if until != "end" else main.size()
+	for i in range(1, last + 1):
 		var id := "m%02d" % i
 		check(id in Missions.st().done, "mission %s not done" % id)
+	if until == "end":
+		check(Missions.st().ended, "story ended")
+		check(Game.owns_gang and Game.facts.get("biz", {}).get("campaign", false), "Part 2 business exists")
+		note("part 2 = %s, money %d" % [Missions.st().part2, Game.money])
+		var letter := want_end if want_end != "" else "A"
+		check(Missions.st().part2 == letter, "Part 2 starts as ending %s, got %s" % [letter, Missions.st().part2])
+		check(Game.money >= 0 and Game.money <= {"A": 15000, "B": 60000, "C": 40, "D": 25000}[letter] * 2 + 5000, "Part 2 starting money sane: %d" % Game.money)
+		var d0: int = Game.day
+		for i in 14: # two business weeks
+			Game.pass_time(24.0)
+		check(Game.day >= d0 + 10, "Part 2 days advance")
+		Game.save_game()
+		var slot := Game.latest_slot()
+		var m: int = Game.money
+		Game.new_game("romano", "")
+		check(Game.load_game(slot) and Game.is_perro() and Game.money == m and Missions.st().part2 != "", "Part 2 save loads")
 	shot("end")
 	if ok:
 		print("PASS: perro bot (%d missions, day %d, %.0fs bot time)" % [Missions.st().done.size(), Game.day, t_real])
@@ -214,8 +237,13 @@ func tick() -> void:
 	var ob := overlay_buttons(sc)
 	if not ob.is_empty():
 		var pick: Button = ob[0]
+		if want_end != "" and Missions.step().get("key", "") == "ending_pick":
+			var opts: Array = Missions.options()
+			for i in opts.size():
+				if str(opts[i].get("value", "")) == want_end and i < ob.size():
+					pick = ob[i]
 		for b: Button in ob:
-			if "skip" in b.text.to_lower():
+			if "skip" in b.text.to_lower() or "part 2" in b.text.to_lower():
 				pick = b # a mini-game or fight the bot cannot play: take the skip once offered
 		press(pick, "mission card choice")
 		return

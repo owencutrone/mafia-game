@@ -4,8 +4,8 @@
   "jackson": [
    "Eat before you leave the house. Doesn't matter where you're going.",
    "Moss says the barbershop's got a ghost. The ghost has a side part.",
-   "Somebody put a hoop on the roof of the Rec. It's bent. It's the roof, not the hoop.",
-   "Fourth floor, third door. That's the one with the cake. Don't ask.",
+   "The hoop at the Rec sends every shot left. The kids say it has a mind of its own.",
+   "Third floor, last door. That's the one with the cake. Don't ask.",
    "Don't park the Boat on Terrace. She gets ideas.",
    "Miss Odell knows. Miss Odell always knows."
   ],
@@ -108,7 +108,7 @@
    "if": {
     "side_court": true
    },
-   "text": "Somebody fixed the hoop at the Rec. All the kids shoot right now. It's a miracle. It's a bolt."
+   "text": "Somebody fixed the hoop at the Rec. Every shot goes where it's pointed now. It's a miracle. It's a bolt."
   },
   {
    "if": {

@@ -18,7 +18,7 @@
    {"say": "you", "text": "He told me."},
    {"say": "moss", "text": "I knew it was a bookkeeper. I didn't know whose boy. ...I'd have told you if I'd known. I need you to know that.", "name": "MOSS"},
    {"say": "you", "text": "I know."},
-   {"say": "moss", "text": "Now listen to me, because I'm only saying this once. Five crews. Five bonds. One building. It's called the Peace Payment, and it's the only thing that's kept this city from eating itself since 2001. Whoever's got a bond has a hand on everybody else's collar.", "name": "MOSS"},
+   {"say": "moss", "text": "Now listen to me, because I'm only saying this once. Five crews. Five bonds. One building. It's called the Peace Payment, and it's the only thing that's kept this city from eating itself since 2002. Whoever's got a bond has a hand on everybody else's collar.", "name": "MOSS"},
    {"say": "moss", "text": "You want to end it, you do it with all five in the room. Anything smaller is just another war.", "name": "MOSS"},
    {"say": "", "text": "He puts the comb down. His good hand finds the back of the chair and holds on to it."},
    {"say": "moss", "text": "Go see Kee. She's got the book. She's been up three nights.", "name": "MOSS"}
@@ -69,7 +69,7 @@
    {"say": "you", "text": "Nobody has to get hurt. We just put all five of them in a room, with the money in the middle, and let them look at each other."},
    {"say": "kee", "text": "That's the only thing in the whole city nobody's ever tried.", "name": "KEE"},
    {"say": "dice", "text": "That's because it's insane.", "name": "DICE"},
-   {"say": "kee", "text": "Insane and unmanned. I can work with that.", "name": "KEE"}
+   {"say": "kee", "text": "Insane and untested. I can work with that.", "name": "KEE"}
   ],
   "p_heart": [
    {"place": "warehouse", "tod": "night", "stage": ["kee", "dice", "soup", "you"]},
