@@ -33,5 +33,8 @@ func _run() -> void:
 	if not Game.load_game(1) or Game.money != 90: return _fail("v1 save did not load")
 	Game._write_safely(Game.slot_path(1), JSON.stringify({"version": 999, "money": 1}))
 	if Game.load_game(1): return _fail("future save accepted")
+	# a save missing most keys still loads with defaults instead of crashing
+	Game._write_safely(Game.slot_path(1), JSON.stringify({"gang": "romano", "money": 12}))
+	if not Game.load_game(1) or Game.money != 12 or Game.day != 1: return _fail("sparse save did not load")
 	print("PASS: saves")
 	get_tree().quit(0)
