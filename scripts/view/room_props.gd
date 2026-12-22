@@ -6,6 +6,7 @@ const TS := 48.0
 const KINDS := {
 	"locker": ["4a6a8a", 30], "meat_rack": ["b8b8c0", 30], "chopblock": ["a8774a", 12], "sacks": ["d8c8a0", 14],
 	"flames": ["ff7a30", 10], "charred": ["2a1a12", 10], "bus_shelter": ["8ac0d0", 30], "rod_rack": ["8a5a30", 26], "trophy_case": ["6a4a2a", 26],
+	"fridge": ["d8dcd8", 30], "tool_wall": ["5a5e66", 26], "teller_cage": ["b8a878", 30], "deposit_wall": ["8a8e94", 30], "pot_rack": ["8a5a30", 24],
 }
 
 static func draw(ci: CanvasItem, kind: String, r: Rect2i, t: float) -> bool:
@@ -79,6 +80,50 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2i, t: float) -> bool:
 			ci.draw_rect(Rect2(R.position.x + 18, by - 46, 18, 4), Color("2a6a8a"))
 			ci.draw_line(Vector2(R.position.x + 20, by - 34), Vector2(R.position.x + 34, by - 24), Color("c0392b"), 2)
 			ci.draw_rect(Rect2(R.position.x + 6, by - 24, R.size.x - 12, 5), Color("a8774a"))
+		"fridge":
+			ci.draw_rect(Rect2(R.position.x + 6, by - 62, R.size.x - 12, 56), Color("d8dcd8"))
+			ci.draw_rect(Rect2(R.position.x + 6, by - 62, R.size.x - 12, 5), Color("f0f4f0"))
+			ci.draw_rect(Rect2(R.position.x + 6, by - 36, R.size.x - 12, 2), Color("8a8e8a"))
+			ci.draw_rect(Rect2(R.end.x - 16, by - 54, 3, 14), Color("6a6e6a"))
+			ci.draw_rect(Rect2(R.end.x - 16, by - 30, 3, 14), Color("6a6e6a"))
+			ci.draw_rect(Rect2(R.position.x + 14, by - 54, 12, 14), Color("e9c46a")) # kid drawing magnet
+		"pot_rack":
+			ci.draw_rect(Rect2(R.position.x + 2, by - 56, R.size.x - 4, 4), Color("5a3a1c"))
+			var n6 := maxi(int(R.size.x / 26.0), 2)
+			for i in n6:
+				var px := R.position.x + 12 + i * (R.size.x - 24) / maxf(n6 - 1, 1)
+				ci.draw_line(Vector2(px, by - 52), Vector2(px, by - 44), Color("8a8e94"), 2)
+				ci.draw_circle(Vector2(px, by - 34), 10 if i % 2 == 0 else 7, Color("6a6e72"))
+				ci.draw_circle(Vector2(px - 2, by - 36), 4, Color("a8acb2"))
+		"tool_wall":
+			ci.draw_rect(Rect2(R.position.x + 2, by - 58, R.size.x - 4, 54), Color("3a3e44"))
+			var n7 := maxi(int(R.size.x / 16.0), 2)
+			for i in n7:
+				var tx := R.position.x + 8 + i * (R.size.x - 16) / maxf(n7 - 1, 1)
+				var col: Color = [Color("c0392b"), Color("c8ccd2"), Color("e9c46a")][i % 3]
+				ci.draw_rect(Rect2(tx - 2, by - 52, 4, 14 + (i * 5) % 14), col)
+				ci.draw_circle(Vector2(tx, by - 52), 4, col.darkened(0.2))
+			ci.draw_rect(Rect2(R.position.x + 6, by - 20, R.size.x - 12, 14), Color("c0392b"))
+			ci.draw_rect(Rect2(R.position.x + 6, by - 20, R.size.x - 12, 3), Color("e0584a"))
+		"teller_cage":
+			ci.draw_rect(Rect2(R.position.x + 2, by - 24, R.size.x - 4, 18), Color("6a4a2a"))
+			ci.draw_rect(Rect2(R.position.x + 2, by - 26, R.size.x - 4, 4), Color("c8a860"))
+			var n8 := maxi(int(R.size.x / 36.0), 1)
+			for i in n8 + 1:
+				var bx := R.position.x + 4 + i * (R.size.x - 8) / n8
+				ci.draw_rect(Rect2(bx - 1, by - 62, 3, 36), Color("d8b860"))
+			ci.draw_rect(Rect2(R.position.x + 2, by - 62, R.size.x - 4, 4), Color("d8b860"))
+			for i in n8:
+				var wx := R.position.x + 10 + i * (R.size.x - 8) / n8
+				ci.draw_rect(Rect2(wx, by - 22, 12, 8), Color("f4ead5")) # ledger
+		"deposit_wall":
+			ci.draw_rect(Rect2(R.position.x + 2, by - 60, R.size.x - 4, 56), Color("5a5e66"))
+			var cw := 12.0
+			for y in 5:
+				for x in int((R.size.x - 8) / (cw + 2)):
+					var bx2 := R.position.x + 5 + x * (cw + 2)
+					ci.draw_rect(Rect2(bx2, by - 56 + y * 10, cw, 8), Color("a8acb2"))
+					ci.draw_rect(Rect2(bx2 + 4, by - 53 + y * 10, 3, 3), Color("2a2a2e"))
 		"rod_rack":
 			ci.draw_rect(Rect2(R.position.x + 2, by - 14, R.size.x - 4, 12), Color("5a3a1c"))
 			var n4 := maxi(int(R.size.x / 12.0), 2)
