@@ -117,7 +117,7 @@ func _draw() -> void:
 	_walls(str(room.get("wall_style", WALL_OF.get(kind, "panel"))), sz)
 	for wp in room.get("wall_props", []):
 		var x: float = float(wp[0]) * TS
-		if room.get("art", "") == "home" and HomeArt.wall(self, str(wp[1]), x, room, night):
+		if room.get("art", "") == "home" and HomeWall.wall(self, str(wp[1]), x, room, night):
 			continue
 		draw_set_transform(Vector2(0, -24.0 * head(room) / HEAD))
 		InteriorStyle._wall_prop(self, x, wp[1], Color(str(room.get("wall", "5a3a28"))), 0.0)
@@ -247,7 +247,7 @@ func _floor(style: String, sz: Vector2i) -> void:
 				_b(x0 + m, y0 + m, w, y1 - y0 - 2 * m, q[2])
 				_b(x1 - m - w, y0 + m, w, y1 - y0 - 2 * m, q[2])
 		"pitch":
-			HomeArt.pitch(self, Rect2(x0, y0, x1 - x0, y1 - y0), fc)
+			HomeWall.pitch(self, Rect2(x0, y0, x1 - x0, y1 - y0), fc)
 		_: # planks
 			for j in int(ceilf((y1 - y0) / 12.0)):
 				var x := x0 - floorf(hsh(j, 1, salt) * 9.0) * 12.0
@@ -338,7 +338,7 @@ func _walls(style: String, sz: Vector2i) -> void:
 				_b(x, top, 1.5, H, wc.darkened(0.3))
 				_b(x + 1.5, top, 1.5, H, c.lightened(0.1))
 		"stands":
-			HomeArt.stands(self, x0, top, W, H, wc)
+			HomeWall.stands(self, x0, top, W, H, wc)
 		_:
 			if style == "damask":
 				for j in range(0, int((H - 42) / 18.0) + 1):
