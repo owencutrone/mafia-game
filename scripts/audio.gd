@@ -521,3 +521,79 @@ func edie_motif() -> void:
 	add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()
+
+
+# ---------- Santo Perro: scene beds and story sounds ----------
+## A cutscene "place" shot picks a quiet mood loop under the dialogue (Audio.scene_place); the scene's end fades it out
+## (Audio.scene_end) and the city music comes back. A shot can also force a mood: {"mood": "tense"}.
+## Story sounds usable as {"sfx": "..."}: clippers, church_bell, crowd_cheer, heartbeat, sizzle, monitor_beep.
+const BED_DB := -12.0
+const BED_OF := {
+	"warm": ["terrace_street", "barber", "barbershop", "edie_kitchen", "edie", "lisa_couch", "casa", "home", "florist", "chicken", "beauty", "bodega", "diner", "alfredos", "rec", "rec_steps"],
+	"tense": ["warehouse", "cistern", "garage_roof", "pudge_garage", "pudge", "laundromat", "carwash", "hospital", "walkup_fire", "rooftop", "sub_eastside", "carpa", "calderon", "truckstop", "glades", "feedstore", "butcher_shop", "bait_shop", "arms", "docks", "county_gate", "street"],
+	"club": ["nightclub", "club", "roadhouse", "palazzo", "cleaners"],
+	"sacred": ["funeral_home", "funeral", "church", "chapel"],
+	"sport": ["stadium", "stadium_field", "locker_room"],
+}
+var _bed := AudioStreamPlayer.new()
+var _bed_name := ""
+var _bed_tween: Tween
+
+
+func bed_for_place(place: String) -> String:
+	for mood in BED_OF:
+		if place in BED_OF[mood]:
+			return mood
+	return ""
+
+
+func scene_place(place: String, mood: String = "") -> void:
+	scene_mood(mood if mood != "" else bed_for_place(place))
+
+
+func scene_mood(mood: String) -> void:
+	if mood == _bed_name:
+		return
+	if mood == "":
+		scene_end()
+		return
+	var s: AudioStreamOggVorbis = _load_ogg("music/bed_%s" % mood)
+	if s == null:
+		return
+	if _bed.get_parent() == null:
+		_bed.bus = _bus("Music")
+		add_child(_bed)
+	s.loop = true
+	_bed_name = mood
+	if _bed_tween:
+		_bed_tween.kill()
+	_bed_tween = create_tween()
+	if _bed.playing:
+		_bed_tween.tween_property(_bed, "volume_db", -40.0, 0.5)
+	_bed_tween.tween_callback(func():
+		_bed.stream = s
+		_bed.volume_db = -40.0
+		_bed.play())
+	_bed_tween.tween_property(_bed, "volume_db", BED_DB, 1.0)
+	_bed_tween.parallel().tween_property(_music, "volume_db", MUSIC_DB.get(_current, 0.0) - 14.0, 1.0)
+
+
+func scene_end() -> void:
+	if _bed_name == "":
+		return
+	_bed_name = ""
+	if _bed_tween:
+		_bed_tween.kill()
+	_bed_tween = create_tween().set_parallel(true)
+	_bed_tween.tween_property(_bed, "volume_db", -40.0, 1.2)
+	_bed_tween.tween_property(_music, "volume_db", MUSIC_DB.get(_current, 0.0), 1.5)
+	_bed_tween.chain().tween_callback(_bed.stop)
+
+
+func bed_name() -> String: return _bed_name
+func clippers() -> void: play_sfx("clippers", 0.0, -6.0)
+func church_bell() -> void: play_sfx("church_bell", 0.0, -4.0)
+func crowd_cheer() -> void: play_sfx("crowd_cheer", 0.0, -4.0)
+func heartbeat() -> void: play_sfx("heartbeat", 0.0, -2.0)
+func sizzle() -> void: play_sfx("sizzle", 0.0, -8.0)
+func monitor_beep() -> void: play_sfx("monitor_beep", 0.0, -8.0)
