@@ -971,6 +971,10 @@ func _end(ok: bool, why: String) -> void:
 	await get_tree().create_timer(0.6).timeout # only so a stray click from the action doesn't skip the result
 	while not _leave_pressed:
 		await get_tree().process_frame
+	if ok and alarm_on and not job:
+		Game.facts["chase_pay"] = int(Game._chap("heist").get("pay", 45000)) # the cops follow you out: a short getaway chase
+		get_tree().change_scene_to_file("res://scenes/chase.tscn")
+		return
 	get_tree().change_scene_to_file("res://scenes/city.tscn")
 
 
