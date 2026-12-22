@@ -73,7 +73,8 @@ func _ready() -> void:
 		add_child(cl)
 		casino = CasinoPanel.new()
 		cl.add_child(casino)
-		hud.hint.text += "   ·   G to play the tables."
+		hud.hint.text += "   ·   Walk up to a slot machine or table and press E (or G) to gamble. Open all hours."
+		hud.show_news("The Golden Horseshoe never closes. Walk up to a machine or table and press E.")
 	_refresh_target()
 	Audio.set_district("")
 	if Game.story == 0 and not Game.facts.has("intro_seen"):
@@ -141,12 +142,17 @@ func _person_at(world: Vector2) -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if casino != null and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_G and not dialogue.visible:
 		if casino.visible:
-			casino.visible = false
+			casino._close()
 		else:
 			casino.open()
 		return
 	if _busy():
 		return
+	if casino != null and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_E, KEY_SPACE, KEY_ENTER]:
+		var game := _casino_game_near()
+		if game != "":
+			casino.open(game)
+			return
 	if event is InputEventMouseMotion:
 		view.hover_person = _person_at(view.get_global_mouse_position())
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -176,6 +182,20 @@ func _talk(id: String) -> void:
 
 
 ## Furniture next to you that does something (bed, safe, coffin, altar, front desk).
+## Casino: which game the machine or table next to you plays ("" if none).
+func _casino_game_near() -> String:
+	var me := _tile_of(view.player_pos)
+	for f in room.furniture:
+		var r: Rect2i = f[0]
+		if not r.grow(1).has_point(me):
+			continue
+		match str(f[1]):
+			"slots": return "slots"
+			"bar": return "lou"
+			"pokertable": return "poker" if r.position.y >= 8 or r.position.x == 12 else "floor"
+	return ""
+
+
 func _prop_near() -> String:
 	var me := _tile_of(view.player_pos)
 	for f in room.furniture:

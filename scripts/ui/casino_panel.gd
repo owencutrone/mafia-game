@@ -7,6 +7,7 @@ var tab := "floor"
 var bet := 25
 var msg := ""
 var cheat := false
+var pick := 17          # the number for a straight-up roulette bet
 var rng := RandomNumberGenerator.new()
 
 
@@ -18,7 +19,9 @@ func _ready() -> void:
 	visible = false
 
 
-func open() -> void:
+func open(to_tab := "") -> void:
+	if to_tab != "":
+		tab = to_tab
 	visible = true
 	msg = Casino.owner_line(Game)
 	_build()
@@ -33,6 +36,20 @@ func _btn(col: Control, text: String, f: Callable, wide := 200, tip := "") -> vo
 		if visible:
 			_build())
 	col.add_child(b)
+
+
+func _close() -> void:
+	if int(Casino.slot_state(Game).gamble) > 0:
+		Casino.slot_collect(Game)   # never walk out with a win left on the machine
+	visible = false
+
+
+## "10 K ?" for a hand; hide the dealer's hole card while the hand is live.
+func _cards(cs: Array, hide_hole: bool) -> String:
+	var out := []
+	for i in cs.size():
+		out.append("?" if hide_hole and i == 1 else ("A" if int(cs[i]) == 11 else str(cs[i])))
+	return "  ".join(out)
 
 
 func _row(col: Control) -> HBoxContainer:
@@ -52,14 +69,17 @@ func _build() -> void:
 	bet = mini(bet, Casino.limit(Game, back))
 	col.add_child(Retro.header("The Golden Horseshoe", Game.money, "Lou's place. House always wins, mostly."))
 	var tabs := _row(col)
-	_btn(tabs, ("> " if tab == "floor" else "") + "Main floor", func(): tab = "floor", 180)
-	_btn(tabs, ("> " if back else "") + "Back room", func(): tab = "back", 180, "High stakes, up to $%d. Lou has to like you." % Casino.BACK_MAX)
-	_btn(tabs, ("> " if tab == "poker" else "") + "Poker room", func(): tab = "poker", 180, "Texas hold'em against four regulars.")
-	_btn(tabs, ("> " if tab == "lou" else "") + "Lou's office", func(): tab = "lou"; msg = Casino.owner_line(Game), 180)
+	_btn(tabs, ("> " if tab == "floor" else "") + "Tables", func(): tab = "floor", 130, "Blackjack and roulette.")
+	_btn(tabs, ("> " if tab == "slots" else "") + "Slots", func(): tab = "slots", 110, "The Lucky Horseshoe: 5 reels, 10 lines, free spins.")
+	_btn(tabs, ("> " if back else "") + "Back room", func(): tab = "back", 150, "High stakes, up to $%d. Lou has to like you." % Casino.BACK_MAX)
+	_btn(tabs, ("> " if tab == "poker" else "") + "Poker", func(): tab = "poker", 110, "Texas hold'em against four regulars.")
+	_btn(tabs, ("> " if tab == "lou" else "") + "Lou's office", func(): tab = "lou"; msg = Casino.owner_line(Game), 150)
 	if tab == "back" and not Casino.back_room_open(Game):
 		col.add_child(Retro.label("A big man at the curtain: \"Friends of Lou only.\" (Lose some money here, or earn respect on the street.)", 15, Retro.DIM))
 	elif tab == "poker":
 		PokerView.build(self, col, rng)
+	elif tab == "slots":
+		SlotsView.build(self, col, rng)
 	elif tab == "lou":
 		_btn(col, "Launder $1,000 through Lou's books (15% fee)", func(): msg = Casino.launder_books(Game, 1000), 520, "Safe. Weekly limit. Cools business heat.")
 		_btn(col, "Wash $500 through the chips yourself (5% lost)", func(): msg = Casino.launder_chips(Game, 500, rng), 520, "Cheap, but the floor boss gets suspicious.")
@@ -75,26 +95,41 @@ func _build() -> void:
 			_btn(br, ("> " if bet == vv else "") + "$%d" % vv, func(): bet = vv, 90)
 		_btn(br, ("[x] " if cheat else "[ ] ") + "Cheat", func(): cheat = not cheat, 130, "Better odds. The eye in the sky is watching.")
 		var h: Dictionary = Casino.hand(Game)
+		col.add_child(Retro.section("BLACKJACK"))
+		if not h.is_empty():
+			var live: bool = not h.get("done", true)
+			col.add_child(Retro.label("Dealer: %s" % (_cards(h.dealer, live)) + ("" if live else "  = %d" % Casino.total(h.dealer)), 20, Retro.TEXT, true))
+			col.add_child(Retro.label("You:      %s  = %d%s" % [_cards(h.player, false), Casino.total(h.player), "   (bet $%d)" % int(h.bet)], 20, Retro.EDGE, true))
 		var bj := _row(col)
 		if h.is_empty() or h.get("done", true):
-			_btn(bj, "Blackjack: deal", func(): msg = Casino.bj_deal(Game, bet, rng, back, cheat), 220, "Pays 3:2 on blackjack. Cheat = count cards.")
+			_btn(bj, "Deal $%d" % bet, func(): msg = Casino.bj_deal(Game, bet, rng, back, cheat), 180, "Pays 3:2 on blackjack. Cheat = count cards.")
 		else:
-			_btn(bj, "Hit", func(): msg = Casino.bj_hit(Game, rng), 120)
-			_btn(bj, "Stand", func(): msg = Casino.bj_stand(Game, rng), 120)
+			_btn(bj, "Hit", func(): msg = Casino.bj_hit(Game, rng), 110)
+			_btn(bj, "Stand", func(): msg = Casino.bj_stand(Game, rng), 110)
+			if h.player.size() == 2:
+				_btn(bj, "Double down", func(): msg = Casino.bj_double(Game, rng), 170, "Double the bet, one more card.")
+		col.add_child(Retro.section("ROULETTE"))
+		var spins: Array = Casino.state(Game).get("spins", [])
+		if not spins.is_empty():
+			col.add_child(Retro.label("Last numbers: " + "  ".join(spins.slice(maxi(0, spins.size() - 10)).map(func(n): return "%d%s" % [int(n), "g" if int(n) == 0 else ("r" if int(n) in Casino.RED else "b")])), 15, Retro.DIM))
 		var ro := _row(col)
-		ro.add_child(Retro.row_label("ROULETTE", 24, 110, Retro.EDGE, true))
-		for k in [["red", "Red"], ["black", "Black"], ["odd", "Odd"], ["even", "Even"], ["dozen1", "1-12"], ["number", "On 17"]]:
+		for k in [["red", "Red"], ["black", "Black"], ["odd", "Odd"], ["even", "Even"], ["low", "1-18"], ["high", "19-36"]]:
 			var kk: String = k[0]
-			_btn(ro, k[1], func(): msg = Casino.roulette(Game, bet, kk, 17, rng, back, cheat), 100, "1:1, dozens 2:1, a single number 35:1. Cheat = past-posting.")
-		if not back:
-			_btn(col, "Pull the slot machine", func(): msg = Casino.slots(Game, mini(bet, 25), rng, cheat), 300, "Up to $25 a pull. Ace-Ace-Ace pays 250x. Cheat = magnet.")
+			_btn(ro, k[1], func(): msg = Casino.roulette(Game, bet, kk, pick, rng, back, cheat), 92, "Pays 1:1. Cheat = past-posting.")
+		var ro2 := _row(col)
+		for k in [["dozen1", "1-12"], ["dozen2", "13-24"], ["dozen3", "25-36"]]:
+			var kk: String = k[0]
+			_btn(ro2, k[1], func(): msg = Casino.roulette(Game, bet, kk, pick, rng, back, cheat), 92, "Pays 2:1.")
+		_btn(ro2, "-", func(): pick = (pick + 36) % 37, 50)
+		_btn(ro2, "Straight up on %d" % pick, func(): msg = Casino.roulette(Game, bet, "number", pick, rng, back, cheat), 220, "Pays 35:1. Use - and + to choose the number (0-36).")
+		_btn(ro2, "+", func(): pick = (pick + 1) % 37, 50)
 	if msg != "":
 		col.add_child(Retro.banner(msg, Retro.EDGE))
 	var close := Retro.button("Leave the casino", 240)
 	close.pressed.connect(func():
 		if not Poker.t(Game).is_empty() and Poker.t(Game).street == "done":
 			msg = Poker.leave(Game)   # never walk out with chips on the table
-		visible = false)
+		_close())
 	col.add_child(close)
 	size = Vector2.ZERO
 	await get_tree().process_frame
