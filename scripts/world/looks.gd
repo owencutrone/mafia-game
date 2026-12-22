@@ -3,7 +3,7 @@ extends RefCounted
 ## Shared character look data, mirrored from tools/portraits/make_portraits.py CAST.
 ## Portraits and pixel sprites both read this idea: keep the two in sync (add new candidates here AND in CAST).
 
-const SKIN := {"dark": "#7a4a2e", "light": "#f1c9a5", "tan": "#d9a273", "olive": "#c68e5f", "brown": "#a8693f", "pale": "#f4d6bf"}
+const SKIN := {"dark": "#7a4a2e", "light": "#f1c9a5", "tan": "#d9a273", "olive": "#c68e5f", "brown": "#a8693f", "pale": "#f4d6bf", "deep": "#5e3a22"}
 
 const CAST := {
 	"player": {"skin": "tan", "hair": "#2a1d14", "style": "short", "face": "none", "outfit": "#264653", "accent": "#e76f51", "collar": "open", "extras": [], "hat": "none"},
@@ -80,5 +80,44 @@ const CAST := {
 }
 
 
+## Santo Perro cast (campaign "perro"). Kept apart from CAST so the Made Man voice test stays green until Perro voices are wired in.
+const PERRO_CAST := {
+	"shawn": {"skin": "brown", "hair": "#1a1410", "style": "short", "face": "none", "outfit": "#4a5560", "accent": "#101014", "collar": "open", "extras": ["tee", "scar"], "hat": "none"},
+	"edie": {"skin": "dark", "hair": "#cfcfcf", "style": "bun", "face": "none", "outfit": "#7a4a6a", "accent": "#f4ead0", "collar": "blouse", "extras": ["glasses", "dress"], "hat": "none"},
+	"lisa": {"skin": "brown", "hair": "#2a1d14", "style": "bun", "face": "none", "outfit": "#8fa6b8", "accent": "#e8e8e8", "collar": "blouse", "extras": ["lanyard"], "hat": "none"},
+	"marcus_jr": {"skin": "brown", "hair": "#1a1410", "style": "short", "face": "none", "outfit": "#c0392b", "accent": "#f4d94a", "collar": "open", "extras": ["toy"], "hat": "none", "kid": true},
+	"tre": {"skin": "dark", "hair": "#1a1410", "style": "messy", "face": "none", "outfit": "#f0b429", "accent": "#e9c46a", "collar": "open", "extras": ["chain", "straps", "motion"], "hat": "none"},
+	"moss": {"skin": "deep", "hair": "#9a9a9a", "style": "short", "face": "beard", "outfit": "#f1f1f1", "accent": "#c9c9c0", "collar": "open", "extras": ["glasses", "smock"], "hat": "none"},
+	"dice": {"skin": "brown", "hair": "#1a1410", "style": "short", "face": "goatee", "outfit": "#5a4a3a", "accent": "#e9c46a", "collar": "open", "extras": ["earring"], "hat": "flatcap", "hatc": "#3a3028"},
+	"kee": {"skin": "deep", "hair": "#1a1410", "style": "long", "face": "none", "outfit": "#2a2a2a", "accent": "#e9c46a", "collar": "open", "extras": ["lips", "glasses", "ledger"], "hat": "none"},
+	"rayray": {"skin": "deep", "hair": "#d8d8d8", "style": "short", "face": "beard", "outfit": "#6a6a6a", "accent": "#d9c89a", "collar": "open", "extras": ["crow"], "hat": "flatcap", "hatc": "#4a4a4a"},
+	"pudge": {"skin": "brown", "hair": "#2a1d14", "style": "short", "face": "stubble", "outfit": "#a09a8a", "accent": "#c0392b", "collar": "open", "extras": ["grease", "photo"], "hat": "none", "wide": 1.1},
+	"aunt_dee": {"skin": "dark", "hair": "#1a1410", "style": "long", "face": "none", "outfit": "#c06a8a", "accent": "#e9c46a", "collar": "blouse", "extras": ["lips", "hoops"], "hat": "none"},
+	"fish": {"skin": "light", "hair": "#cfcfcf", "style": "short", "face": "beard", "outfit": "#6a7a4a", "accent": "#c9a45a", "collar": "open", "extras": ["waders", "gun", "crow"], "hat": "wide", "hatc": "#8a9a5a"},
+	"dbo": {"skin": "dark", "hair": "#1a1410", "style": "short", "face": "none", "outfit": "#0e9aa7", "accent": "#f28c28", "collar": "open", "extras": ["jersey", "ledger"], "hat": "none"},
+	"gianni": {"skin": "light", "hair": "#2a1d14", "style": "slick", "face": "none", "outfit": "#f4f4f4", "accent": "#ffffff", "collar": "tie", "extras": ["sq", "ring"], "hat": "none"},
+	"aurelio": {"skin": "light", "hair": "#d8d8d8", "style": "side", "face": "none", "outfit": "#2a2a30", "accent": "#c0c0c8", "collar": "tie", "extras": ["chair", "cane", "pinstripe"], "hat": "none"},
+	"sally": {"skin": "light", "hair": "#2a2a2a", "style": "slick", "face": "stubble", "outfit": "#4a4a4a", "accent": "#e9c46a", "collar": "tie", "extras": ["pinstripe"], "hat": "none"},
+	"elena": {"skin": "olive", "hair": "#cfd2d6", "style": "bun", "face": "none", "outfit": "#6a6a74", "accent": "#e8e8e8", "collar": "blouse", "extras": ["watch"], "hat": "none"},
+	"gordo": {"skin": "olive", "hair": "#1c1c1c", "style": "slick", "face": "stache", "outfit": "#2a1a3a", "accent": "#e9c46a", "collar": "tie", "extras": ["napkin", "plate", "cigar"], "hat": "none", "wide": 1.22},
+	"tito": {"skin": "olive", "hair": "#1c1c1c", "style": "short", "face": "stubble", "outfit": "#8a8a6a", "accent": "#e9c46a", "collar": "open", "extras": ["scar"], "hat": "none"},
+	"copper": {"skin": "dark", "hair": "#cfcfcf", "style": "short", "face": "goatee", "outfit": "#2e8b57", "accent": "#e9c46a", "collar": "open", "extras": ["mink", "gold", "glasses", "cane"], "hat": "fedora", "hatc": "#1e6b45"},
+	"jazz": {"skin": "brown", "hair": "#1a1410", "style": "long", "face": "none", "outfit": "#1e6b45", "accent": "#e9c46a", "collar": "blouse", "extras": ["lips", "hoops", "gold"], "hat": "none"},
+	"soup": {"skin": "dark", "hair": "#1a1410", "style": "bald", "face": "none", "outfit": "#e8e0d0", "accent": "#2e8b57", "collar": "open", "extras": ["apron"], "hat": "none", "wide": 1.25},
+	"finn": {"skin": "light", "hair": "#9a9a9a", "style": "messy", "face": "stubble", "outfit": "#2a4a7a", "accent": "#f5f5f0", "collar": "priest", "extras": ["glass"], "hat": "none", "wide": 1.06},
+	"nellie": {"skin": "light", "hair": "#a0522d", "style": "long", "face": "none", "outfit": "#3a6aa0", "accent": "#f4ead0", "collar": "blouse", "extras": ["lips"], "hat": "none"},
+	"henry": {"skin": "light", "hair": "#7a4a22", "style": "short", "face": "none", "outfit": "#4a5a6a", "accent": "#e9c46a", "collar": "open", "extras": [], "hat": "flatcap", "hatc": "#3a4450"},
+	"vaughn": {"skin": "light", "hair": "#5a3a1f", "style": "messy", "face": "stubble", "outfit": "#7a6a5a", "accent": "#8a6a4a", "collar": "tie", "extras": ["coffee"], "hat": "none"},
+	"klein": {"skin": "light", "hair": "#6a5a3a", "style": "side", "face": "none", "outfit": "#8a6a3a", "accent": "#e9c46a", "collar": "tie", "extras": ["glasses", "pencil"], "hat": "none"},
+	"chef_bruno": {"skin": "light", "hair": "#2a1d14", "style": "short", "face": "stache", "outfit": "#f1f1f1", "accent": "#c0392b", "collar": "open", "extras": ["apron"], "hat": "paper"}
+}
+
+
 static func has(id: String) -> bool:
-	return CAST.has(id)
+	return CAST.has(id) or PERRO_CAST.has(id)
+
+
+## Look entry for an id from either table (empty if unknown).
+static func entry(id: String) -> Dictionary:
+	if CAST.has(id): return CAST[id]
+	return PERRO_CAST.get(id, {})

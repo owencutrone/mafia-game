@@ -5,7 +5,7 @@ Add a character: add an entry to CAST. Fields: skin, hair (color), style, face (
 import os, colorsys
 
 BG = "#3b2417"; INK = "#2a1d14"
-SKIN = {"dark": "#7a4a2e", "light": "#f1c9a5", "tan": "#d9a273", "olive": "#c68e5f", "brown": "#a8693f", "pale": "#f4d6bf"}
+SKIN = {"dark": "#7a4a2e", "light": "#f1c9a5", "tan": "#d9a273", "olive": "#c68e5f", "brown": "#a8693f", "pale": "#f4d6bf", "deep": "#5e3a22"}
 
 def dk(h, f=0.7):
     h = h.lstrip("#"); r, g, b = (int(h[i:i+2], 16) for i in (0, 2, 4))
@@ -97,9 +97,46 @@ CAST.update({
  "denise":  dict(skin="dark", hair="#1c1c1c", style="messy", face="none", outfit="#5a2a3a", accent="#e9c46a", collar="blouse", extras=["lips","glasses"], brow=1),
 })
 
+# --- Santo Perro cast (campaign "perro"); notes from owen-gdd-docs.md "visual design notes" ---
+CAST.update({
+ # Chapter 1. Shawn never changes clothes: broken-zip windbreaker, black tee, jeans. Scar through left eyebrow.
+ "shawn":    dict(skin="brown", hair="#1a1410", style="short", face="none", outfit="#4a5560", accent="#101014", collar="open", extras=["tee","scar"], brow=1),
+ "edie":     dict(skin="dark", hair="#cfcfcf", style="bun", face="none", outfit="#7a4a6a", accent="#f4ead0", collar="blouse", extras=["glasses","dress"]),
+ "lisa":     dict(skin="brown", hair="#2a1d14", style="bun", face="none", outfit="#8fa6b8", accent="#e8e8e8", collar="blouse", extras=["lanyard"], bags=1),
+ "marcus_jr":dict(skin="brown", hair="#1a1410", style="short", face="none", outfit="#c0392b", accent="#f4d94a", collar="open", extras=["toy"], kid=True),
+ "tre":      dict(skin="dark", hair="#1a1410", style="messy", face="none", outfit="#f0b429", accent="#e9c46a", collar="open", extras=["chain","straps","motion"]),
+ "moss":     dict(skin="deep", hair="#9a9a9a", style="short", face="beard", outfit="#f1f1f1", accent="#c9c9c0", collar="open", extras=["glasses","smock"], brow=1),
+ "dice":     dict(skin="brown", hair="#1a1410", style="short", face="goatee", outfit="#5a4a3a", accent="#e9c46a", collar="open", extras=["earring"], hat="flatcap", hatc="#3a3028"),
+ "kee":      dict(skin="deep", hair="#1a1410", style="long", face="none", outfit="#2a2a2a", accent="#e9c46a", collar="open", extras=["lips","glasses","ledger"], brow=1),
+ "rayray":   dict(skin="deep", hair="#d8d8d8", style="short", face="beard", outfit="#6a6a6a", accent="#d9c89a", collar="open", extras=["crow"], hat="flatcap", hatc="#4a4a4a", bags=1),
+ "pudge":    dict(skin="brown", hair="#2a1d14", style="short", face="stubble", outfit="#a09a8a", accent="#c0392b", collar="open", extras=["grease","photo"], wide=1.1),
+ "aunt_dee": dict(skin="dark", hair="#1a1410", style="long", face="none", outfit="#c06a8a", accent="#e9c46a", collar="blouse", extras=["lips","hoops"]),
+ "fish":     dict(skin="light", hair="#cfcfcf", style="short", face="beard", outfit="#6a7a4a", accent="#c9a45a", collar="open", extras=["waders","gun","crow"], hat="wide", hatc="#8a9a5a", bags=1),
+ # Rest of the core cast.
+ "dbo":      dict(skin="dark", hair="#1a1410", style="short", face="none", outfit="#0e9aa7", accent="#f28c28", collar="open", extras=["jersey","ledger"]),
+ "gianni":   dict(skin="light", hair="#2a1d14", style="slick", face="none", outfit="#f4f4f4", accent="#ffffff", collar="tie", extras=["sq","ring"]),
+ "aurelio":  dict(skin="light", hair="#d8d8d8", style="side", face="none", outfit="#2a2a30", accent="#c0c0c8", collar="tie", extras=["chair","cane","pinstripe"], bags=1),
+ "sally":    dict(skin="light", hair="#2a2a2a", style="slick", face="stubble", outfit="#4a4a4a", accent="#e9c46a", collar="tie", extras=["pinstripe"], brow=1),
+ "elena":    dict(skin="olive", hair="#cfd2d6", style="bun", face="none", outfit="#6a6a74", accent="#e8e8e8", collar="blouse", extras=["watch"]),
+ "gordo":    dict(skin="olive", hair="#1c1c1c", style="slick", face="stache", outfit="#2a1a3a", accent="#e9c46a", collar="tie", extras=["napkin","plate","cigar"], wide=1.22),
+ "tito":     dict(skin="olive", hair="#1c1c1c", style="short", face="stubble", outfit="#8a8a6a", accent="#e9c46a", collar="open", extras=["scar"], brow=1),
+ "copper":   dict(skin="dark", hair="#cfcfcf", style="short", face="goatee", outfit="#2e8b57", accent="#e9c46a", collar="open", extras=["mink","gold","glasses","cane"], hat="fedora", hatc="#1e6b45"),
+ "jazz":     dict(skin="brown", hair="#1a1410", style="long", face="none", outfit="#1e6b45", accent="#e9c46a", collar="blouse", extras=["lips","hoops","gold"]),
+ "soup":     dict(skin="dark", hair="#1a1410", style="bald", face="none", outfit="#e8e0d0", accent="#2e8b57", collar="open", extras=["apron"], wide=1.25),
+ "finn":     dict(skin="light", hair="#9a9a9a", style="messy", face="stubble", outfit="#2a4a7a", accent="#f5f5f0", collar="priest", extras=["glass"], bags=1, wide=1.06),
+ "nellie":   dict(skin="light", hair="#a0522d", style="long", face="none", outfit="#3a6aa0", accent="#f4ead0", collar="blouse", extras=["lips"]),
+ "henry":    dict(skin="light", hair="#7a4a22", style="short", face="none", outfit="#4a5a6a", accent="#e9c46a", collar="open", extras=[], hat="flatcap", hatc="#3a4450"),
+ "vaughn":   dict(skin="light", hair="#5a3a1f", style="messy", face="stubble", outfit="#7a6a5a", accent="#8a6a4a", collar="tie", extras=["coffee"], bags=1),
+ "klein":    dict(skin="light", hair="#6a5a3a", style="side", face="none", outfit="#8a6a3a", accent="#e9c46a", collar="tie", extras=["glasses","pencil"]),
+ "chef_bruno":dict(skin="light", hair="#2a1d14", style="short", face="stache", outfit="#f1f1f1", accent="#c0392b", collar="open", extras=["apron"], hat="paper"),
+})
+
 def face_svg(c, ex):
     s = SKIN[c["skin"]]; sd = dk(s, .82); hair = c["hair"]; o = []
     st = c["style"]; hat = c.get("hat", "none")
+    X0 = c.get("extras", [])
+    if "chair" in X0: o.append('<path d="M40 256 L44 40 Q128 14 212 40 L216 256Z" fill="#5a1f24"/><path d="M52 60 Q128 36 204 60" stroke="#8a3a3a" stroke-width="6" fill="none"/><circle cx="60" cy="90" r="4" fill="#e9c46a"/><circle cx="196" cy="90" r="4" fill="#e9c46a"/>')
+    if "hood" in X0: o.append('<path d="M60 200 Q56 150 100 140 L156 140 Q200 150 196 200Z" fill="#3a3a44"/>')
     # long hair back layer
     if st == "long": o.append(f'<path d="M72 120 Q60 60 128 52 Q196 60 184 120 L190 205 L66 205Z" fill="{hair}"/>')
     # shoulders / outfit (with 70s darker side offset)
@@ -133,6 +170,27 @@ def face_svg(c, ex):
     if "crumbs" in X: o.append(''.join(f'<circle cx="{x}" cy="{y}" r="3" fill="#e0c07a"/>' for x,y in ((70,224),(96,244),(150,232),(180,248),(120,238),(200,226))))
     if "badge" in X: o.append('<path d="M158 204 l8 -2 l4 8 l-10 6z" fill="#e9c46a"/>')
     if "rag" in X: o.append('<path d="M60 196 Q70 190 92 200 L84 240 L58 232Z" fill="#d8d0c0"/>')
+    if "tee" in X: o.append('<path d="M110 178 L128 208 L146 178Z" fill="#101014"/><path d="M98 180 L100 256 M158 180 L156 256" stroke="#00000055" stroke-width="3"/><path d="M128 208 L130 256" stroke="#9a9a9a" stroke-width="2" stroke-dasharray="4 3"/>')
+    if "jersey" in X: o.append('<path d="M34 244 L222 244 L226 256 L30 256Z" fill="#f28c28"/><path d="M42 214 Q60 196 98 184 M214 214 Q196 196 158 184" stroke="#f28c28" stroke-width="7" fill="none"/><text x="128" y="236" font-family="Impact,Arial Black,sans-serif" font-size="30" font-weight="900" fill="#f28c28" text-anchor="middle" stroke="#fff" stroke-width="1.5">88</text>' + ''.join(f'<rect x="{x}" y="{y}" width="5" height="5" fill="{cc}" transform="rotate({r} {x} {y})"/>' for x,y,cc,r in ((70,60,"#f28c28",20),(190,52,"#fff",-15),(60,150,"#fff",35),(200,160,"#f28c28",10))))
+    if "smock" in X: o.append('<path d="M96 180 L128 232 L160 180 L152 176 L128 214 L104 176Z" fill="#dcdcd4"/><path d="M128 214 V256" stroke="#cfcfc4" stroke-width="3"/><path d="M60 214 h26 M170 214 h26" stroke="#cfcfc4" stroke-width="3"/>')
+    if "mink" in X: o.append('<path d="M30 256 Q34 186 96 176 Q128 196 160 176 Q222 186 226 256 L204 256 Q196 206 160 196 L96 196 Q60 206 52 256Z" fill="#6a4a30"/>' + ''.join(f'<circle cx="{x}" cy="{y}" r="9" fill="#7d5a3c"/>' for x,y in ((60,214),(84,196),(172,196),(196,214),(48,240),(208,240))))
+    if "gold" in X: o.append('<path d="M100 186 Q128 224 156 186" stroke="#e9c46a" stroke-width="5" fill="none"/><circle cx="128" cy="222" r="7" fill="#e9c46a"/><circle cx="214" cy="236" r="6" fill="#e9c46a"/>')
+    if "napkin" in X: o.append('<path d="M104 180 L152 180 L146 214 L110 214Z" fill="#fdfdf6"/><path d="M110 192 H146 M112 202 H144" stroke="#d8d8cc" stroke-width="2"/>')
+    if "plate" in X: o.append('<ellipse cx="190" cy="236" rx="30" ry="12" fill="#f4f0e4" stroke="#bbb" stroke-width="2"/><circle cx="184" cy="232" r="7" fill="#c0392b"/><circle cx="198" cy="234" r="6" fill="#d9a23a"/><path d="M148 214 L176 232 M152 210 L156 216" stroke="#cfd8dc" stroke-width="3"/>')
+    if "glass" in X: o.append('<path d="M176 204 L204 204 L200 242 L180 242Z" fill="#fff" fill-opacity=".35" stroke="#cfd8dc" stroke-width="3"/><path d="M178 222 L202 222 L200 242 L180 242Z" fill="#c9852a"/>')
+    if "coffee" in X: o.append('<path d="M176 210 L204 210 L200 246 L180 246Z" fill="#f4f0e4" stroke="#bbb" stroke-width="2"/><rect x="176" y="204" width="28" height="8" fill="#2a1d14"/><path d="M204 218 q12 4 0 14" stroke="#f4f0e4" stroke-width="4" fill="none"/>')
+    if "cane" in X: o.append('<path d="M206 256 L200 196 Q200 186 212 190" stroke="#3a2a1a" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="212" cy="190" r="5" fill="#e9c46a"/>')
+    if "photo" in X: o.append('<rect x="170" y="206" width="36" height="42" fill="#f4f0e4" transform="rotate(8 188 226)"/><rect x="175" y="211" width="26" height="26" fill="#6a7a8a" transform="rotate(8 188 226)"/>')
+    if "ledger" in X: o.append('<rect x="172" y="212" width="34" height="42" rx="3" fill="#15151c" stroke="#e9c46a" stroke-width="2" transform="rotate(-6 188 232)"/><path d="M178 222 h22" stroke="#e9c46a" stroke-width="3"/>')
+    if "gun" in X: o.append('<path d="M166 232 L214 220 L218 232 L186 246Z" fill="#2a2a30"/><path d="M186 246 L180 262" stroke="#5a3a1f" stroke-width="10"/>')
+    if "waders" in X: o.append('<path d="M96 178 L100 256 M160 178 L156 256" stroke="#6a7a4a" stroke-width="12"/><rect x="92" y="236" width="14" height="10" fill="#c9a45a"/><rect x="150" y="236" width="14" height="10" fill="#c9a45a"/>')
+    if "toy" in X: o.append('<path d="M168 238 L214 238 L210 224 L190 218 L176 226Z" fill="#c0392b"/><circle cx="182" cy="242" r="8" fill="#15151c"/><circle cx="204" cy="242" r="8" fill="#15151c"/>')
+    if "lanyard" in X: o.append('<path d="M104 178 L124 222 M152 178 L132 222" stroke="#c0392b" stroke-width="4"/><rect x="118" y="222" width="20" height="26" rx="3" fill="#f4f0e4" stroke="#8a8a8a" stroke-width="2"/>')
+    if "straps" in X: o.append('<path d="M92 190 L84 256 M164 190 L172 256" stroke="#2a2a2a" stroke-width="12"/>')
+    if "motion" in X: o.append('<path d="M34 90 L56 96 M28 120 L52 122 M34 152 L56 146 M222 90 L200 96 M228 120 L204 122 M222 152 L200 146" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/><path d="M60 40 l8 14 M196 40 l-8 14" stroke="#e9c46a" stroke-width="4" stroke-linecap="round"/>')
+    if "sq" in X: o.append('<path d="M150 200 L168 198 L166 214 L152 214Z" fill="#fff"/>')
+    if "ring" in X: o.append('<circle cx="200" cy="244" r="6" fill="none" stroke="#e9c46a" stroke-width="3"/>')
+    if "dress" in X: o.append('<path d="M96 178 Q128 200 160 178" stroke="#e9c46a" stroke-width="3" fill="none"/><circle cx="128" cy="204" r="5" fill="#f4ead0"/>')
     if "pinstripe" in X: o.append(''.join(f'<path d="M{x} 182 L{x-8+ (x-128)//4} 256" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>' for x in range(52,210,16)))
     if "guayabera" in X: o.append('<path d="M92 190 V256 M164 190 V256" stroke="#d9c89a" stroke-width="3"/><path d="M82 220 h18 M156 220 h18" stroke="#d9c89a" stroke-width="3"/>')
     if "barong" in X: o.append('<path d="M128 200 V256 M100 192 V256 M156 192 V256" stroke="#b08d4a" stroke-width="3" opacity=".6"/>')
@@ -222,6 +280,7 @@ def feat_svg(c, ex):
 def svg(cid, ex):
     c = CAST[cid]
     body = face_svg(c, ex) + feat_svg(c, ex)
+    if c.get("wide"): body = f'<g transform="translate(128 0) scale({c["wide"]} 1) translate(-128 0)">{body}</g>'
     if c.get("kid"): body = f'<g transform="translate(128 256) scale(.78) translate(-128 -256)">{body}</g>'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 0 192 256" width="192" height="256">'
             f'{body}</svg>')
