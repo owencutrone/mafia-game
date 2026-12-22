@@ -10,7 +10,7 @@ const PATHS := {
 		"text": "Six districts, one name. Every corner, every truck, every envelope. You built an empire out of a borrowed pizza car."},
 	"retire": {"title": "The Quiet Life", "need": "Have $1,000,000 and no open case on you.",
 		"text": "You sell the business to someone younger and hungrier. A house by the water, tomatoes in the garden. Nobody calls. Some nights, you miss it."},
-	"skyline": {"title": "The Skyline", "need": "Open Santoro Tower with at least 4 floors let.",
+	"skyline": {"title": "The Skyline", "need": "Open your tower with at least 4 floors let.",
 		"text": "Your name is in steel on the 40th storey. Tenants pay rent to a family that used to wash dishes. The mayor cuts the ribbon himself and doesn't look you in the eye. Down on the street, a kid points up."},
 	"city_hall": {"title": "Own City Hall", "need": "Get your candidate elected mayor, twice.",
 		"text": "Two elections, two wins. Permits, patrols, contracts: nothing moves in this city without a phone call to you first. The mayor says it's a partnership. You let him say it."},
