@@ -155,7 +155,7 @@ static func start(ending_id: String) -> bool:
 	# people: Dice and Kee come with A, B (cold) and D (Kee only). C is alone.
 	Game.crew = Crew.new()
 	var crew_ids: Array = {"A": ["dice", "kee"], "B": ["dice", "kee"], "C": [], "D": ["kee"]}[e]
-	if e == "A" and Missions.flag("pudge_helped"):
+	if e == "A" and Missions.flag("pudge_ally"):
 		crew_ids.append("pudge")
 	for id in crew_ids:
 		if Game.people.has(id) and Game.people[id].alive:
