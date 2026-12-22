@@ -237,6 +237,7 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 		if reload_t >= (1.4 if weapon == "pistol" else float(Arms.weapon(weapon).get("reload", 1.4))):
 			reload_t = -1.0
 			ammo = mag
+			Audio.reload_done()
 	if dodge_t > 0.0: # the dodge-step: a short fast slide, hits miss you while it lasts
 		dodge_t -= delta
 		_step_to(player, dodge_dir, 520.0, delta)
@@ -250,6 +251,7 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 		if cd <= 0.0 and reload_t < 0.0:
 			if ammo <= 0:
 				reload_t = 0.0
+				Audio.reload_start()
 			else:
 				_fire(shoot_at)
 	for a in allies:

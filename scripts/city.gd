@@ -536,6 +536,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var here: Vector2i = view.tile_at(view.player_pos)
 		var msg := ""
 		if event.physical_keycode == KEY_F:
+			Audio.car_door()
 			msg = Cars.unpark(Game, here) if Game.vehicle == "" else Cars.park(Game, here) + " " + CarTrouble.park_ticket(Game, city.district_key(Vector2i(clampi(here.x / City.BLOCK, 0, City.BW - 1), clampi(here.y / City.BLOCK, 0, City.BH - 1))) in ["D"], _dir_rng)
 		elif Game.vehicle == "" and not Game.facts.has("parked") and _near_traffic():
 			var jr := RandomNumberGenerator.new()

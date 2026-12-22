@@ -25,7 +25,7 @@ func _ready() -> void:
 		check(ResourceLoader.exists("res://assets/audio/music/bed_%s.ogg" % mood), "bed file %s" % mood)
 	Audio.scene_place("warehouse"); check(Audio.bed_name() == "tense", "scene_place sets bed")
 	Audio.scene_end(); check(Audio.bed_name() == "", "scene_end clears bed")
-	for fn in ["clippers", "church_bell", "crowd_cheer", "heartbeat", "sizzle", "monitor_beep"]:
+	for fn in ["menu_confirm", "menu_back", "menu_error", "tab_switch", "pickup", "car_door", "engine_start", "tire_screech", "explosion", "glass_break", "ricochet", "swing", "dry_fire", "reload_start", "reload_done", "clippers", "church_bell", "crowd_cheer", "heartbeat", "sizzle", "monitor_beep"]:
 		check(Audio.has_method(fn), "Audio.%s exists" % fn); Audio.call(fn)
 	for k in ["pistol", "revolver", "shotgun", "tommy", "rifle"]:
 		Audio.gunshot(k)
