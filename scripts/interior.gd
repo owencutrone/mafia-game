@@ -33,6 +33,8 @@ func _ready() -> void:
 		for e in Shops.apartment_extras(Game):
 			room.furniture.append([e[0], e[1]])
 	room.people = Schedule.people_in(Game.location, Game) # who is here today (scripts/world/schedule.gd)
+	if Game.is_perro():
+		Missions.place_people(room, Game.location)
 	room.extras = Schedule.extras_in(Game.location, Game) # crowd depends on day and hour
 	if Game.location.begins_with("front_"): # your own front: its sign, its staff and regulars stand around
 		room = FrontRooms.fill(room, Game.location.substr(6), Game)
@@ -79,6 +81,9 @@ func _ready() -> void:
 		cl.add_child(casino)
 		hud.hint.text += "   ·   Walk up to a slot machine or table and press E (or G) to gamble. Open all hours."
 		hud.show_news("The Golden Horseshoe never closes. Walk up to a machine or table and press E.")
+	if Game.is_perro():
+		Game.changed.connect(_refresh_target)
+		add_child(MissionDriver.new())
 	_refresh_target()
 	Audio.set_district("")
 	if Game.story == 0 and not Game.facts.has("intro_seen"):
@@ -176,6 +181,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Talk to someone; the stadium cousin mission (scripts/world/stadium_job.gd) may take over first.
 func _talk(id: String) -> void:
+	if Game.is_perro() and Missions.on_talk(id): # the mission takes it from here
+		return
 	if StadiumJob.wants(id):
 		_intro = Control.new() # blocks walking while the scene plays
 		await StadiumJob.talk(self, id)

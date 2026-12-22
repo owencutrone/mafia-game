@@ -5,7 +5,7 @@ extends RefCounted
 
 const SKIN := {"dark": "#7a4a2e", "light": "#f1c9a5", "tan": "#d9a273", "olive": "#c68e5f", "brown": "#a8693f", "pale": "#f4d6bf", "deep": "#5e3a22"}
 
-const CAST := {
+static var CAST := {
 	"player": {"skin": "tan", "hair": "#2a1d14", "style": "short", "face": "none", "outfit": "#264653", "accent": "#e76f51", "collar": "open", "extras": [], "hat": "none"},
 	"sal": {"skin": "light", "hair": "#cfcfcf", "style": "slick", "face": "stache", "outfit": "#1f1f2b", "accent": "#e76f51", "collar": "tie", "extras": ["cigar", "pinstripe"], "hat": "fedora"},
 	"tony": {"skin": "light", "hair": "#2a1d14", "style": "slick", "face": "stubble", "outfit": "#2f3e46", "accent": "#e9c46a", "collar": "tie", "extras": ["scar", "pinstripe"], "hat": "none"},
