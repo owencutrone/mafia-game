@@ -104,6 +104,8 @@ func _ready() -> void:
 	msg.position = Vector2(20, 12)
 	msg.add_theme_font_size_override("font_size", 18)
 	cl.add_child(msg)
+	if story:
+		Coach.banner(cl, "fight", Vector2(20, H - 40))
 	Audio.chase_start()
 
 
