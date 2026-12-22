@@ -109,6 +109,7 @@ static func price(b: Dictionary, d: String, g: String) -> int:
 	if ev.get("good", "") == g and ev.get("district", "") == d:
 		mult *= float(ev.mult)
 	mult *= 0.7 + float(b.rep[d]) / 166.0
+	mult *= Shakedown.tag_mult(d, g)
 	return maxi(1, roundi(base * clampf(mult, 0.4, 2.5)))
 
 
@@ -232,6 +233,8 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	if int(b.week_day) >= 7:
 		b.week_day = 0
 		msg += "\n" + week(b, game, rng)
+		for ln in Shakedown.week(b, game, rng):
+			msg += "\n" + ln
 		var settled := BizOptions.settle_week(b, game, rng)
 		if settled != "":
 			msg += "\n" + settled
@@ -251,6 +254,8 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	if game.crew != null:
 		lines.append(["Crew wages", BizDepth.wages(game)])
 	var bribe := roundi(float(b.heat)) * BRIBE_PER_HEAT
+	if Shakedown.has_spec(game, "accountant"):
+		bribe = roundi(bribe * 0.75)
 	if bribe > 0:
 		lines.append(["Envelope for the sergeant", bribe])
 	if int(b.debt) > 0:

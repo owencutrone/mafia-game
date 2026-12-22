@@ -128,7 +128,7 @@ func _build() -> void:
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
 	var tabs := HFlowContainer.new()
 	col.add_child(tabs)
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["van", "Deliveries"], ["heat", "Heat & hideout"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["van", "Deliveries"], ["shake", "Shakedown"], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
 		_btn(tabs, ("> " if tab == tid else "") + t[1], func(): tab = tid; msg = "", 180)
 	match tab:
@@ -237,6 +237,27 @@ func _build() -> void:
 					col.add_child(Retro.label("  %s: %s (%s), wage $%d" % [Game.PEOPLE.get(id, {}).get("name", id), tr.name, tr.tip, BizDepth.wage_of(str(id))], 13, Retro.DIM))
 			for l in b.ledger:
 				col.add_child(Retro.label("  Last week: %s  $%d" % [l[0], int(l[1])], 14, Retro.DIM))
+		"shake":
+			col.add_child(Retro.label("Lean on shops in free or your own turf. Pressure pays weekly but the shop gets angrier; at 85 mood they call the cops. Rival turf is off limits.", 15, Retro.DIM))
+			col.add_child(Retro.label("Shop income last week: $%d. Family envelope is due weekly until you hold %d districts." % [int(Shakedown.state(b).last_income), Shakedown.TRIBUTE_UNTIL_DISTRICTS], 15))
+			for d in Business.MARKETS:
+				var by := Shakedown.blocked_by(b, Game, d)
+				col.add_child(Retro.label("%s  [%s]%s" % [Business.MARKET_NAMES[d], ", ".join(Shakedown.tags(d)), ("  (%s's turf)" % by) if by != "" else ""], 17))
+				if by != "":
+					continue
+				for k in Shakedown.keys(d):
+					var kk: String = k
+					var sh := Shakedown.shop(b, kk)
+					var row := HBoxContainer.new()
+					col.add_child(row)
+					row.add_child(Retro.label("  %s: %s, mood %d" % [Shakedown.shop_name(d, int(kk.get_slice(":", 1))), Shakedown.LEVELS[int(sh.p)], int(sh.mood)], 14, Retro.DIM))
+					_btn(row, "Push", func(): msg = Shakedown.press(b, Game, kk, "up"), 90, "Raise the pressure one level.")
+					_btn(row, "Ease off", func(): msg = Shakedown.press(b, Game, kk, "down"), 110, "Lower pressure, calm them down.")
+					_btn(row, "Fruit basket $30", func(): msg = Shakedown.press(b, Game, kk, "gift"), 200, "Costs $30, takes a lot of anger off.")
+			if Game.crew != null:
+				for id in Game.crew.alive_ids():
+					var sp := Shakedown.specialist_of(str(id))
+					col.add_child(Retro.label("  %s is your %s: %s" % [Game.PEOPLE.get(id, {}).get("name", id), sp, Shakedown.SPEC_TIPS[sp]], 13, Retro.DIM))
 		"van":
 			if b.has("contract"):
 				var ct: Dictionary = b.contract
