@@ -9,7 +9,7 @@ const APPS := [
 	["jobs", "Jobs", Color("ff453a")], ["notes", "Notes", Color("bf5af2")],
 	["gangs", "Gangs", Color("0a84ff")], ["cash", "Wallet", Color("30d158")],
 	["cars", "Cars", Color("ffb340")], ["homes", "Homes", Color("ff6b57")],
-	["life", "Life", Color("d6477f")], ["stats", "Stats", Color("5e60ce")], ["medals", "Medals", Color("e9c46a")], ["hustle", "Hustles", Color("f4a261")], ["services", "Services", Color("2ec4b6")], ["heists", "Heists", Color("e63946")],
+	["life", "Life", Color("d6477f")], ["stats", "Stats", Color("5e60ce")], ["medals", "Medals", Color("e9c46a")], ["perks", "Perks", Color("8ac926")], ["hustle", "Hustles", Color("f4a261")], ["services", "Services", Color("2ec4b6")], ["heists", "Heists", Color("e63946")],
 ]
 const DOCK := ["messages", "contacts", "jobs", "cash"]
 const PHONE := Vector2(392, 716)
@@ -264,6 +264,7 @@ func _page() -> void:
 		"cash": _wallet(v)
 		"stats": _stats(v)
 		"medals": _medals(v)
+		"perks": _perks(v)
 		"hustle": _hustle(v)
 		"services": _services(v)
 		"heists": _heists(v)
@@ -472,6 +473,21 @@ func _medals(v: VBoxContainer) -> void:
 				continue
 			var got: bool = d.id in have
 			v.add_child(PK.note(d.name if got else "???  " + d.name, (d.line + "  " if got and d.line != "" else "") + d.need, PK.GOLD if got else Color(0, 0, 0, 0)))
+
+
+func _perks(v: VBoxContainer) -> void:
+	_say(v)
+	v.add_child(PK.note("PERK POINTS", "%d to spend. One per rank, one per 3 medals." % Perks.points(Game), PK.GOLD))
+	for k in Perks.SKILLS:
+		var d: Dictionary = Perks.SKILLS[k]
+		var lv := Perks.level(Game, k)
+		var b := PK.button("%s  %s  (%d/%d)" % [d.name, "●".repeat(lv) + "○".repeat(Perks.MAX - lv), lv, Perks.MAX])
+		b.disabled = Perks.points(Game) <= 0 or lv >= Perks.MAX
+		b.pressed.connect(func():
+			_msg = Perks.spend(Game, k)
+			_draw())
+		v.add_child(b)
+		v.add_child(PK.text(d.line, 12, PK.MUTE))
 
 
 func _wallet(v: VBoxContainer) -> void:

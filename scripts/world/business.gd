@@ -143,7 +143,7 @@ static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> Str
 	var bad_sup := ""
 	for i in n:
 		var p := price(b, d, g)
-		earned += p
+		earned += roundi(p * Perks.sell_mult(game))
 		b.supply[d + ":" + g] = float(b.supply[d + ":" + g]) + 1.0
 		for l in b.lots:
 			if l.good == g and int(l.qty) > 0:
