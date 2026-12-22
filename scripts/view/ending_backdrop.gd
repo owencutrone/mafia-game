@@ -26,6 +26,8 @@ func _draw() -> void:
 	match kind:
 		"top_family": _skyline(s, true)
 		"kingpin": _skyline(s, false)
+		"skyline": _skyline(s, true)
+		"city_hall": _skyline(s, false)
 		"retire": _porch(s)
 		"escape": _beach(s)
 		"taken_down": _prison(s)

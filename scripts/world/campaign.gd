@@ -13,9 +13,9 @@ const RANKS := [
 	{"id": "boss", "name": "Boss", "need": {"turf": 4, "props": 2, "place": 3}},
 	{"id": "city_boss", "name": "Boss of the City", "need": {"turf": 5, "cash": 500000, "place": 1}},
 ]
-const NEED_NAMES := {"crew": "crew", "cash": "cash", "turf": "districts", "props": "properties", "place": "standing (top N)"}
+const NEED_NAMES := {"tower_floors": "tower floors let", "tower_open": "tower open", "mayor_wins": "elections won", "mayor_office": "your mayor in office", "crew": "crew", "cash": "cash", "turf": "districts", "props": "properties", "place": "standing (top N)"}
 
-## Long-term objectives. "path" ties an objective to one of the five endings.
+## Long-term objectives. "path" ties an objective to one of the seven endings.
 const OBJECTIVES := [
 	{"id": "corner", "title": "First Corner", "desc": "Hold 1 district.", "need": {"turf": 1}, "reward": 5000},
 	{"id": "four_walls", "title": "Four Walls", "desc": "Own a property.", "need": {"props": 1}, "reward": 3000},
@@ -26,6 +26,8 @@ const OBJECTIVES := [
 	{"id": "six_corners", "title": "Six Corners", "desc": "Control 6 districts.", "need": {"turf": 6}, "reward": 0, "path": "kingpin"},
 	{"id": "nest_egg", "title": "Nest Egg", "desc": "Have $1,000,000 and no open case.", "need": {"cash": 1000000, "clean": 1}, "reward": 0, "path": "retire"},
 	{"id": "runaway", "title": "Runaway Fund", "desc": "Survive two raids and keep $400,000.", "need": {"raids": 2, "cash": 400000}, "reward": 0, "path": "escape"},
+	{"id": "skyline", "title": "The Skyline", "desc": "Open Santoro Tower with 4 floors let.", "need": {"tower_floors": 4, "tower_open": 1}, "reward": 0, "path": "skyline"},
+	{"id": "city_hall", "title": "Own City Hall", "desc": "Get your candidate elected mayor twice.", "need": {"mayor_wins": 2, "mayor_office": 1}, "reward": 0, "path": "city_hall"},
 ]
 ## Side goals (not needed for any ending). Checked as streaks or one-week results.
 const CHALLENGES := [
@@ -84,7 +86,9 @@ static func metrics(b: Dictionary, game: Node) -> Dictionary:
 	return {"crew": game.crew.alive_ids().size() if game.crew != null else 0, "cash": game.money,
 		"turf": Turf.yours(b).size(), "props": Property.owned(game).size(),
 		"deals": Turf.state(b).deals.size(), "top_weeks": int(b.get("top_weeks", 0)),
-		"raids": int(HeatCase.case(b).raids), "clean": 1 if HeatCase.stage(b) == 0 else 0,
+		"raids": int(HeatCase.case(b).raids),
+		"tower_floors": Endgame.tower_floors(b), "tower_open": 1 if bool(Tower.tw(b).open) else 0,
+		"mayor_wins": int(Politics.pol(b).wins), "mayor_office": 1 if bool(Politics.pol(b).office) else 0, "clean": 1 if HeatCase.stage(b) == 0 else 0,
 		"place": place, "heat": float(b.heat), "cool_weeks": int(c.cool_weeks), "week_gain": int(c.week_gain)}
 
 static func met(need: Dictionary, m: Dictionary) -> bool:
