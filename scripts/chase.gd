@@ -8,6 +8,18 @@ const W := 640.0
 const H := 720.0
 const ROAD := Rect2(120, 0, 400, 720) # four lanes
 const DURATION := 40.0
+const PERRO := true
+## Santo Perro story chase. `cfg` comes from the mission step (FightCfg.read()), or a test sets it before add_child. All keys optional:
+##   length seconds (default 40), vehicle "sedan" (default) | "boat" | "lowrider" | "van" | "hatchback", hp, cops (most at once, default 2 + a bit over time),
+##   lines [["d"|"y", "text"], ...] (the driver / you, spread evenly over the chase; "ride" sets who drives), title, why_fail "text".
+## Result: Missions.finish_action(ok, {why, flags: {hp_left}}) then Missions.leave.
+const VEHICLES := { # steer = sideways top speed, grip = sideways accel, hp, body colour
+	"sedan": {"steer": 260.0, "grip": 900.0, "hp": 5, "col": "1e1e24", "name": "DeLuca Sedan"},
+	"boat": {"steer": 215.0, "grip": 650.0, "hp": 7, "col": "6a3b2a", "name": "The Boat"},
+	"lowrider": {"steer": 250.0, "grip": 1000.0, "hp": 5, "col": "7a2a8a", "name": "El Tri Lowrider"},
+	"van": {"steer": 205.0, "grip": 620.0, "hp": 6, "col": "d8d4c4", "name": "Stingrays Van"},
+	"hatchback": {"steer": 300.0, "grip": 1150.0, "hp": 4, "col": "2a6a9a", "name": "Hatchback"},
+}
 const CAR := Vector2(22, 38)
 
 var car := Vector2(320, 600)
@@ -27,11 +39,35 @@ var rng := RandomNumberGenerator.new()
 var shake := 0.0
 var msg: Label
 var pay := 0
+var cfg := {}
+var story := false
+var length := DURATION
+var steer := 260.0
+var grip := 900.0
+var max_cops := 0
+var car_col := Color("1e1e24")
+var lines: Array = []
+var line_i := 0
+var line_text := ""
+var line_t := 0.0
 
 
 func _ready() -> void:
 	rng.randomize()
 	pay = int(Game.facts.get("chase_pay", 0))
+	if cfg.is_empty():
+		cfg = FightCfg.read()
+	story = not cfg.is_empty()
+	if story:
+		var v: Dictionary = VEHICLES.get(str(cfg.get("vehicle", "sedan")), VEHICLES.sedan)
+		length = float(cfg.get("length", DURATION))
+		steer = float(v.steer)
+		grip = float(v.grip)
+		hp = int(cfg.get("hp", v.hp))
+		max_cops = int(cfg.get("cops", 0))
+		car_col = Color(str(v.col))
+		lines = cfg.get("lines", [])
+		pay = 0
 	var cl := CanvasLayer.new()
 	add_child(cl)
 	msg = Label.new()
@@ -64,12 +100,12 @@ func step(delta: float, d: Vector2, drift := false) -> void:
 	t += delta
 	_inv = maxf(0.0, _inv - delta)
 	shake = maxf(0.0, shake - delta * 2.0)
-	var accel := 900.0 * (1.5 if drift else 1.0)
-	vel.x = move_toward(vel.x, d.x * 260.0, accel * delta) # sideways steering has momentum
+	var accel := grip * (1.5 if drift else 1.0)
+	vel.x = move_toward(vel.x, d.x * steer, accel * delta) # sideways steering has momentum
 	vel.y = move_toward(vel.y, d.y * 150.0, 500.0 * delta)
 	car += vel * delta
 	car.y = clampf(car.y, 120.0, H - 40.0)
-	var speed := 420.0 + 60.0 * (t / DURATION)
+	var speed := 420.0 + 60.0 * (t / length)
 	scroll += speed * delta
 	if car.x < ROAD.position.x + CAR.x / 2.0 or car.x > ROAD.end.x - CAR.x / 2.0:
 		car.x = clampf(car.x, ROAD.position.x + CAR.x / 2.0, ROAD.end.x - CAR.x / 2.0) # curb: scrape, lose speed
@@ -77,7 +113,7 @@ func step(delta: float, d: Vector2, drift := false) -> void:
 		_hurt(false)
 	# cops: spawn behind and weave toward you
 	_spawn -= delta
-	if _spawn <= 0.0 and cops.size() < 2 + int(t / 20.0):
+	if _spawn <= 0.0 and cops.size() < (max_cops if max_cops > 0 else 2 + int(t / 20.0)):
 		_spawn = rng.randf_range(2.5, 4.0)
 		cops.append({"pos": Vector2(rng.randf_range(ROAD.position.x + 40, ROAD.end.x - 40), H + 60), "vel": Vector2.ZERO})
 	for c in cops:
@@ -115,9 +151,22 @@ func step(delta: float, d: Vector2, drift := false) -> void:
 	if hp <= 0:
 		done = true
 		won = false
-	elif t >= DURATION:
+	elif t >= length:
 		done = true
 		won = true
+	_tick_lines(delta)
+
+
+## Passenger / driver lines, spread evenly over the chase: each shows for a few seconds under the HUD.
+func _tick_lines(delta: float) -> void:
+	line_t -= delta
+	if line_t <= 0.0:
+		line_text = ""
+	if line_i < lines.size() and t >= length * float(line_i + 1) / float(lines.size() + 1):
+		var l = lines[line_i]
+		line_i += 1
+		line_text = ("%s: %s" % [("Driver" if str(l[0]) == "d" else "You"), str(l[1])]) if l is Array and l.size() >= 2 else str(l)
+		line_t = 3.5
 
 
 func _hurt(big: bool) -> void:
@@ -134,6 +183,14 @@ func _hurt(big: bool) -> void:
 
 func _finish() -> void:
 	Audio.chase_end()
+	if story:
+		msg.text = "You lost them." if won else str(cfg.get("why_fail", "The car's wrecked and the cops are on you."))
+		msg.text += "\n\n(click or press a key)"
+		await get_tree().create_timer(0.6).timeout
+		await _any_input()
+		if not FightCfg.finish(get_tree(), won, "" if won else str(cfg.get("why_fail", "The car gave out.")), {"hp_left": hp}):
+			get_tree().change_scene_to_file("res://scenes/city.tscn")
+		return
 	var cut := 0
 	if won:
 		msg.text = "You lost them! Clean getaway."
@@ -181,7 +238,9 @@ func _draw() -> void:
 	var o := Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 5.0 * shake
 	var blink: bool = _inv > 0.0 and int(t * 20.0) % 2 == 0
 	if not blink:
-		draw_rect(Rect2(car - CAR / 2.0 + o, CAR), Color("1e1e24"))
+		draw_rect(Rect2(car - CAR / 2.0 + o, CAR), car_col)
 		draw_rect(Rect2(car - Vector2(8, 10) + o, Vector2(16, 14)), Color("5a6a7a"))
 	if msg != null and not done:
-		msg.text = "GETAWAY   car %s   %ds" % ["|".repeat(maxi(hp, 0)), int(ceil(DURATION - t))]
+		msg.text = "%s   car %s   %ds" % [str(cfg.get("title", "GETAWAY")) if story else "GETAWAY", "|".repeat(maxi(hp, 0)), int(ceil(length - t))]
+		if line_text != "":
+			msg.text += "\n" + line_text
