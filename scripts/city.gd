@@ -554,7 +554,12 @@ func _maybe_chapter_card() -> void:
 		return
 	_card_busy = true
 	Game.facts["card_shown"] = Game.chapter()
-	await ChapterCard.play(self, Game.chapter())
+	if Game.is_perro() and PerroBiz.part2() != "": # Part 2 has its own card per ending, not the old chapter five
+		Hud.hide_all(get_tree(), "card")
+		await load("res://scripts/ui/perro_cards.gd").part2(self, PerroBiz.part2())
+		Hud.show_all(get_tree(), "card")
+	else:
+		await ChapterCard.play(self, Game.chapter())
 	await Rides.play_moment(Game, self, "chapter_open", str(Game.chapter()), "chapter_%d" % Game.chapter())
 	_card_busy = false
 
