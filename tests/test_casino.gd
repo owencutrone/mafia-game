@@ -27,7 +27,7 @@ func _ready() -> void:
 	print("roulette house edge: %.3f" % edge)
 	check(edge > -0.03 and edge < 0.08, "roulette edge small and positive-ish")
 	# limits and back room
-	check(Casino.roulette(Game, 500, "red", 0, rng).begins_with("Table limit"), "floor limit")
+	check(Casino.roulette(Game, 5000, "red", 0, rng).begins_with("Table limit"), "floor limit")
 	Game.facts.casino.rel = 0; Game.respect = 0
 	check(Casino.bj_deal(Game, 500, rng, true).begins_with("The back room"), "back room closed")
 	Game.facts.casino.rel = 30
@@ -94,11 +94,38 @@ func _ready() -> void:
 			Casino.bj_double(Game, rng)
 			check(Casino.hand(Game).done and int(Casino.hand(Game).bet) == 20 and Casino.hand(Game).player.size() == 3, "double down: bet x2, one card")
 			break
+	# craps, VIP comps, stake and skim
+	Game.money = 100000
+	Game.facts.casino.banned_until = -1
+	var wins := 0
+	var start_m := Game.money
+	for i in 3000:
+		CasinoExtra.craps(Game, "pass", 10, rng)
+		while CasinoExtra.craps_line(Game) != "":
+			CasinoExtra.craps(Game, "pass", 10, rng)
+	var cedge := float(start_m - Game.money) / 30000.0
+	print("craps pass-line edge: %.3f" % cedge)
+	check(cedge > -0.05 and cedge < 0.08, "craps pass line edge about 1.4%")
+	check(CasinoExtra.craps(Game, "field", 10, rng).begins_with("Dice"), "field bet rolls")
+	Game.facts.casino.vip.handle = 7000
+	check(CasinoExtra.tier_name(Game) == "Gold" and Casino.limit(Game, false) == 400, "Gold VIP: higher floor limit")
+	Game.facts.casino.vip.spent = 0
+	check(CasinoExtra.points(Game) == 350, "comp points from handle")
+	CasinoExtra.redeem(Game, "cashback")
+	check(CasinoExtra.points(Game) == 100, "comp redeemed")
+	check(CasinoExtra.buy_stake(Game).begins_with("Lou shakes"), "buy stake")
+	for i in 40:
+		Game.facts.casino.banned_until = -1
+		CasinoExtra.skim(Game, rng)
+		if not Game.facts.casino.vip.stake:
+			break
+	check(Game.facts.casino.vip.stake == false or Game.facts.get("casino_heist_ready", false), "skim ends in heist hook or getting caught")
+	Game.facts.casino.banned_until = -1
 	# the panel builds every tab
 	var layer := CanvasLayer.new(); add_child(layer)
 	var p := CasinoPanel.new(); layer.add_child(p)
 	p.open()
-	for t in ["floor", "slots", "back", "lou", "poker"]:
+	for t in ["floor", "slots", "craps", "back", "lou", "poker"]:
 		p.tab = t; p._build()
 	await get_tree().process_frame
 	check(p.get_child_count() > 0, "panel builds")

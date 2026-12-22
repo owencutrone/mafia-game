@@ -40,7 +40,7 @@ static func back_room_open(game: Node) -> bool:
 	return int(state(game).rel) >= BACK_ROOM_REL or game.respect >= BACK_ROOM_RESPECT
 
 static func limit(game: Node, back: bool) -> int:
-	return BACK_MAX if back else FLOOR_MAX
+	return BACK_MAX if back else CasinoExtra.floor_limit(game)
 
 ## Checks a bet; returns "" if fine, else why not.
 static func _check(game: Node, bet: int, back: bool) -> String:
@@ -58,6 +58,7 @@ static func _settle(game: Node, net: int, what: String) -> void:
 	if net != 0:
 		game._cash(net, "Casino: " + what)
 	state(game).won = int(state(game).won) + net
+	CasinoExtra.add_handle(game, net)
 	if net < 0:   # the house likes losers
 		state(game).rel = mini(100, int(state(game).rel) + maxi(1, -net / 100))
 
@@ -84,6 +85,10 @@ static func _cheat(game: Node, amount: float, rng: RandomNumberGenerator, bet: i
 static func cool_down(game: Node) -> void:   # call daily: suspicion fades
 	var st := state(game)
 	st.suspicion = maxf(0.0, float(st.suspicion) - 5.0)
+	if game.day % 7 == 0:
+		var line := CasinoExtra.weekly(game, RandomNumberGenerator.new())
+		if line != "":
+			game.remember(line)
 
 
 # ---------- roulette (single zero) ----------
@@ -191,6 +196,7 @@ static func slot_spin(game: Node, line_bet: int, rng: RandomNumberGenerator, che
 	else:
 		game._cash(-total_bet, "Casino: slot machine")
 		sl.line_bet = line_bet
+		CasinoExtra.add_handle(game, total_bet)
 	var grid := SlotMachine.random_grid(rng)
 	var r := SlotMachine.score(grid, line_bet, mult)
 	if cheat and int(r.total) == 0 and rng.randf() < CHEAT_SLOTS:   # the magnet trick: a row of cherries
