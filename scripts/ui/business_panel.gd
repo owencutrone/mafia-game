@@ -28,6 +28,26 @@ const GUIDE := [
 ]
 
 
+## Tabs in display order. The first four are open on day one; the rest unlock as the player gets there.
+const TABS := [["sell", "Sell"], ["buy", "Buy stock"], ["make", "Production"], ["hire", "Hire"], ["home", "Hideout & bills"], ["van", "Deliveries"], ["turf", "Turf & rivals"], ["heat", "Heat & hideout"], ["report", "Weekly report"]]
+
+
+## Is a tab shown yet? Day one shows 4. Bills after the guide, the rest by day or when they matter.
+static func tab_unlocked(id: String, b: Dictionary, day: int) -> bool:
+	match id:
+		"sell", "buy", "make", "hire":
+			return true
+		"home":
+			return int(b.get("guide", 0)) >= 2 or day >= 2
+		"van":
+			return b.has("van") or day >= 4
+		"turf", "report":
+			return day >= 4
+		"heat":
+			return float(b.get("heat", 0)) > 0 or day >= 4
+	return true
+
+
 func _guide_step(b: Dictionary) -> int:
 	var g := int(b.get("guide", 0))
 	if g == 0 and Business.stock(b) > 0: g = 1
@@ -111,10 +131,15 @@ func _build() -> void:
 	var gs := _guide_step(b)
 	if gs < GUIDE.size():
 		col.add_child(Retro.label(GUIDE[gs][0], 17, Retro.HOT))
+		var go: String = GUIDE[gs][1]
+		if go != "" and go != tab:
+			_btn(col, "Take me there", func(): tab = go; msg = "", 200)
 	var tabs := HBoxContainer.new()
 	col.add_child(tabs)
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["van", "Deliveries"], ["heat", "Heat & hideout"]]:
+	for t in TABS:
 		var tid: String = t[0]
+		if not tab_unlocked(tid, b, Game.day):
+			continue
 		_btn(tabs, ("> " if tab == tid else "") + t[1], func(): tab = tid; msg = "", 180)
 	match tab:
 		"sell":
