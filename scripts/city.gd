@@ -12,6 +12,8 @@ var hud: Hud
 var dialogue: DialogueBox
 var pause: PauseMenu
 var path: Array = []
+var _enter_hint: Label
+var _hint_t := 0.0
 var arrive_action := "" # "place:<id>" or "talk:<id>" once the walk ends
 var _menu: PanelContainer
 var biz: BusinessPanel
@@ -137,8 +139,10 @@ var _pull_cool := 0.0
 
 ## Storyteller cards and cop pull-overs open only once you have stopped (Owen: nothing interrupts driving).
 func _maybe_event() -> void:
-	if not can_interrupt() or Game.story < 2 or Game.facts.has("event_card"):
+	if not can_interrupt() or Game.story < 2:
 		return
+	if Game.facts.has("event_card"): # dialogue was closed without choosing: drop the stale card so events keep coming
+		Game.facts.erase("event_card")
 	_pull_cool -= 0.3
 	if _pull_cool <= 0.0 and Game.facts.has("biz") and view.cop_near(90.0):
 		_pull_cool = 90.0
@@ -280,6 +284,7 @@ func _process(delta: float) -> void:
 			if rl != "":
 				Game.news.emit(rl)
 	_van_tick(delta)
+	_update_enter_hint(delta)
 	_check_waypoint_reached()
 	_wasd_drive()
 	cam.set("follow_pos", view.player_pos)
@@ -296,6 +301,9 @@ func _process(delta: float) -> void:
 	if view.player_pos.distance_to(target) < 1.0:
 		Game.player_tile = path.pop_front()
 		Game.pass_time(0.03) # about two minutes a block
+		var _fl := CarTrouble.roll_flat(Game, _dir_rng)
+		if _fl != "":
+			Game.news.emit(_fl)
 		var tk: Vector2i = Game.player_tile
 		Game.explore(city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))))
 		if tk in city.gates and not Game.facts.has("gate_toast"):
@@ -367,7 +375,7 @@ func _vehicle_mult() -> float:
 	if Game.vehicle in LENT_CARS:
 		return 0.3
 	var bad: bool = Weather.rain(Game.day, Game.hour()) > 0.5 or Weather.fog(Game.day, Game.hour()) > 0.5
-	return Cars.speed(Game, Game.vehicle) * Cars.damage_mult(Game, Game.vehicle) * _throttle * (0.85 if bad else 1.0) # bought cars differ (scripts/world/cars.gd); rain and fog slow you
+	return Cars.speed(Game, Game.vehicle) * Cars.damage_mult(Game, Game.vehicle) * CarTrouble.speed_mult(Game) * _throttle * (0.85 if bad else 1.0) # bought cars differ (scripts/world/cars.gd); rain and fog slow you
 
 
 ## WASD drives one road tile at a time; it cancels a click route at the next tile.
@@ -499,7 +507,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var here: Vector2i = view.tile_at(view.player_pos)
 		var msg := ""
 		if event.physical_keycode == KEY_F:
-			msg = Cars.unpark(Game, here) if Game.vehicle == "" else Cars.park(Game, here)
+			msg = Cars.unpark(Game, here) if Game.vehicle == "" else Cars.park(Game, here) + " " + CarTrouble.park_ticket(Game, city.district_key(Vector2i(clampi(here.x / City.BLOCK, 0, City.BW - 1), clampi(here.y / City.BLOCK, 0, City.BH - 1))) in ["D"], _dir_rng)
 		elif Game.vehicle == "" and not Game.facts.has("parked") and _near_traffic():
 			var jr := RandomNumberGenerator.new()
 			jr.randomize()
@@ -509,6 +517,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			Game.changed.emit()
 		return
 	if _busy():
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+		enter_nearby()
 		return
 	if event is InputEventMouseMotion:
 		var t: Vector2i = view.tile_at(view.get_global_mouse_position())
@@ -546,12 +557,52 @@ func _unhandled_input(event: InputEvent) -> void:
 			_go(t, "")
 
 
+## The place whose door you are standing at (or one tile from), or "".
+func nearby_place() -> String:
+	var here: Vector2i = view.tile_at(view.player_pos)
+	for id in city.places:
+		var d: Vector2i = city.places[id].door
+		if absi(d.x - here.x) <= 1 and absi(d.y - here.y) <= 1:
+			return id
+	return ""
+
+
+## E: go inside the building you're at. Cancels any auto-drive first. Returns true if it opened one.
+func enter_nearby() -> bool:
+	var pid := nearby_place()
+	if pid == "":
+		return false
+	path.clear()
+	arrive_action = ""
+	_open_place(pid)
+	return true
+
+
+func _update_enter_hint(delta: float) -> void:
+	_hint_t -= delta
+	if _hint_t > 0.0:
+		return
+	_hint_t = 0.15
+	if _enter_hint == null:
+		_enter_hint = Retro.label("", 20)
+		_enter_hint.add_theme_color_override("font_outline_color", Color.BLACK)
+		_enter_hint.add_theme_constant_override("outline_size", 6)
+		_enter_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		_enter_hint.position.y -= 130
+		_enter_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_tip.get_parent().add_child(_enter_hint)
+	var pid := "" if _busy() or _cutscene else nearby_place()
+	_enter_hint.text = "" if pid == "" else "E: enter %s" % city.places[pid].name
+
+
 func _go(to: Vector2i, action: String) -> void:
 	var here: Vector2i = view.tile_at(view.player_pos) # mid-drive, start from where the car really is
 	if city.is_road(here):
 		Game.player_tile = here
 	path = city.road_path(Game.player_tile, to)
 	if path.is_empty() and Game.player_tile != to:
+		arrive_action = "" # no route: stop, don't keep driving the old one
+		hud.show_news("No road leads there from here.")
 		return
 	if not path.is_empty() and path[0] == Game.player_tile:
 		path.pop_front()

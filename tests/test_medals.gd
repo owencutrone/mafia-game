@@ -18,6 +18,9 @@ func _ready() -> void:
 	Game.respect = 200
 	print(Perks.spend(Game, "driving"))
 	ok = ok and Perks.level(Game, "driving") == 1 and absf(Perks.driving_mult(Game) - 1.06) < 0.001
+	var lg := Endgame.legacy(Game.facts.get("biz", {}), Game)
+	print("legacy ", lg, " lines ", Endgame.epilogue(Game.facts.get("biz", {}), Game).size())
+	ok = ok and lg >= 0 and lg <= 100
 	Game.save_game()
 	print("MEDALS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()

@@ -11,7 +11,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	Game.new_game("romano", "")
 	Game.facts.biz = Business.start(true, 9999)
-	Game.money = 100000
+	Game.money = 30000000
 	var r0: int = Game.respect
 	Game.facts.biz.heat = 50.0
 	print(Lifestyle.buy(Game, "church_plate"))

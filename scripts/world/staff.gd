@@ -5,21 +5,21 @@ extends RefCounted
 ## Data on each front dict: staff [{role, name, mood}], regs [{i, loy}], chat_day.
 
 const ROLES := {
-	"manager": {"name": "Manager", "wage": 90, "blurb": "Runs the floor: honest income +15%."},
-	"bookkeeper": {"name": "Bookkeeper", "wage": 70, "blurb": "Keeps two sets of books: scrutiny -0.4 a day."},
-	"lookout": {"name": "Lookout", "wage": 50, "blurb": "Watches the street: heat -0.6 a day."},
+	"manager": {"name": "Manager", "wage": 900, "blurb": "Runs the floor: honest income +15%."},
+	"bookkeeper": {"name": "Bookkeeper", "wage": 700, "blurb": "Keeps two sets of books: scrutiny -0.4 a day."},
+	"lookout": {"name": "Lookout", "wage": 500, "blurb": "Watches the street: heat -0.6 a day."},
 }
 const NAMES := ["Dolores", "Big Stan", "Little Stan", "Marisol", "Gus", "Hettie", "Nunzio", "Bao", "Ferdie", "Yolanda", "Cheryl", "Mr. Okonkwo", "Lenore", "Teddy", "Ruth"]
 const QUIT_MOOD := 20
 ## Two regulars per front type: name, quirk line, perk (gift = weekly cash, alibi = better in court, gossip = warns and cools scrutiny).
 const REGULARS := {
-	"vending": [["Marvin the route inspector", "He counts the change twice and tips his hat.", "gossip", 0], ["Dottie from the bus depot", "She leaves a thank-you note in every machine.", "gift", 30]],
+	"vending": [["Marvin the route inspector", "He counts the change twice and tips his hat.", "gossip", 0], ["Dottie from the bus depot", "She leaves a thank-you note in every machine.", "gift", 300]],
 	"laundromat": [["Mrs. Kowalczyk", "She's been doing the same load since 1962 and knows everyone's business.", "gossip", 0], ["Sparky, the retired fireman", "Sits by the dryers and tells fire stories nobody asked for.", "alibi", 0]],
-	"carwash": [["Officer Duffy, off duty", "Gets the same wash every Friday. Never asks about the back room.", "gossip", 0], ["Tomasz the taxi driver", "Pays in cash, tips in conspiracy theories.", "gift", 40]],
-	"pizzeria": [["Father Benedetto", "Blesses the oven. Eats three slices. Prays for you.", "alibi", 0], ["Little Mikey, age 9", "Eats free every day and promises he'll never talk.", "gift", 50]],
-	"funeral": [["Widow Calloway", "Comes to every service, sits in the back, brings casseroles.", "alibi", 0], ["Old Mr. Pruitt, pre-paying", "Has been planning his funeral for eleven years.", "gift", 30]],
-	"nightclub": [["Candy the singer", "Does the 11 o'clock set and knows every secret in the room.", "gossip", 0], ["Judge's brother-in-law, Sid", "Keeps a standing table and a tab nobody checks.", "gift", 50]],
-	"freight": [["Capt. Ostrander of the Mary Ann", "A sea captain who has never once looked in a crate.", "gossip", 0], ["Miss Lindqvist, customs clerk", "Takes long lunches. Always at your restaurant.", "gift", 60]],
+	"carwash": [["Officer Duffy, off duty", "Gets the same wash every Friday. Never asks about the back room.", "gossip", 0], ["Tomasz the taxi driver", "Pays in cash, tips in conspiracy theories.", "gift", 400]],
+	"pizzeria": [["Father Benedetto", "Blesses the oven. Eats three slices. Prays for you.", "alibi", 0], ["Little Mikey, age 9", "Eats free every day and promises he'll never talk.", "gift", 500]],
+	"funeral": [["Widow Calloway", "Comes to every service, sits in the back, brings casseroles.", "alibi", 0], ["Old Mr. Pruitt, pre-paying", "Has been planning his funeral for eleven years.", "gift", 300]],
+	"nightclub": [["Candy the singer", "Does the 11 o'clock set and knows every secret in the room.", "gossip", 0], ["Judge's brother-in-law, Sid", "Keeps a standing table and a tab nobody checks.", "gift", 500]],
+	"freight": [["Capt. Ostrander of the Mary Ann", "A sea captain who has never once looked in a crate.", "gossip", 0], ["Miss Lindqvist, customs clerk", "Takes long lunches. Always at your restaurant.", "gift", 600]],
 }
 const FIRST_REG_DAYS := 7
 const SECOND_REG_DAYS := 21
@@ -132,7 +132,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			var st: Dictionary = f.staff[i]
 			st.mood = clampf(float(st.mood) - 0.4, 0.0, 100.0)
 			if float(st.mood) < QUIT_MOOD and rng.randf() < 0.25:
-				var took := mini(game.money, Fronts.px(b, 150))
+				var took := mini(game.money, Fronts.px(b, 1500))
 				game._cash(-took, "%s skimmed the till" % st.name)
 				out.append("%s quit %s and left with $%d from the till. Nobody paid him enough, or listened." % [st.name, f.name, took])
 				f.staff.remove_at(i)

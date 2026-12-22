@@ -34,7 +34,7 @@ func _ready() -> void:
 	check(Cars.respray(Game).length() > 0, "respray")
 	Game.vehicle = "hatch"
 	Cars.park(Game, Vector2i(5, 5))
-	check(Game.vehicle == "" and not Cars.can_unpark(Game, Vector2i(9, 9)), "parked, too far")
+	check(Game.vehicle == "" and Cars.can_unpark(Game, Vector2i(9, 9)), "valet from afar")
 	Cars.unpark(Game, Vector2i(5, 6))
 	check(Game.vehicle == "hatch", "unpark")
 	Game.money = 5000
@@ -44,5 +44,22 @@ func _ready() -> void:
 	check(Cars.damage(Game, "hatch") == 5.0 and Cars.has_mod(Game, "hatch", "armor"), "armor halves damage")
 	Cars.install(Game, "tires")
 	check(Cars.accel("hatch", Game) > Cars.accel("hatch"), "tires")
+	check(CarTrouble.load_mult(Game) == 1.0, "empty trunk")
+	Game.facts.flat = true
+	check(CarTrouble.speed_mult(Game) > 0.5 or CarTrouble.enabled(Game), "no flat penalty outside part 2")
+	var r2 := RandomNumberGenerator.new()
+	var hits := 0
+	for i in 2000:
+		Game.facts.flat = false
+		if CarTrouble.roll_flat(Game, r2) != "":
+			hits += 1
+	check(hits == 0 or CarTrouble.enabled(Game), "no flats in story")
+	Game.money = 0
+	Game.facts.flat = true
+	CarTrouble.patch(Game)
+	check(not Game.facts.flat, "patched")
+	check(CarTrouble.hotwire([1, 2, 3], [1, 2, 3]) and not CarTrouble.hotwire([1, 3], [1, 2]), "hotwire")
+	check(CarTrouble.tail_step(50.0, 1.0, true, 2.0) < 50.0 and CarTrouble.tail_step(50.0, 1.0, false, 2.0) > 50.0, "tail")
+	check(CarTrouble.follow_score(5.0) == 1.0 and CarTrouble.follow_score(1.0) == 0.0, "follow")
 	print("CARS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()

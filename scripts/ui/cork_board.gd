@@ -71,6 +71,11 @@ static func know(id: String) -> int:
 	return 0
 
 
+## True when assets/portraits has a face for this id (PEOPLE, street regulars and hires all count).
+static func has_portrait(id: String) -> bool:
+	return id != "" and (ResourceLoader.exists("res://assets/portraits/%s_neutral.png" % id) or ResourceLoader.exists("res://assets/portraits/%s.png" % id))
+
+
 ## A face and name show once you have at least heard of them. Your starting family never shows.
 static func is_pinned(id: String, gang := "") -> bool:
 	return id != "" and know(id) >= 1 and (gang == OWN or not hidden(id))
@@ -270,7 +275,7 @@ func _pin(id: String, center: Vector2, slot_label: String) -> void:
 	col.add_theme_constant_override("separation", 2)
 	card.add_child(col)
 	if lvl >= 1:
-		var face_ok: bool = lvl >= 2 and Game.PEOPLE.has(id)
+		var face_ok: bool = lvl >= 2 and has_portrait(id)
 		var face := Portrait.new()
 		face.frame = Portrait.Frame.POLAROID
 		face.person = id if face_ok else ""

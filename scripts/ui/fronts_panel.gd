@@ -240,7 +240,7 @@ static func _rival(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenera
 		var row2 := HFlowContainer.new()
 		col.add_child(row2)
 		row2.add_child(Retro.row_label(s.fronts[id].name, 15, 200))
-		p._btn(row2, "Throw a party $600", func(): p.msg = Sabotage.party(b, Game, fid), 230, "Respect, reputation and scrutiny.")
+		p._btn(row2, "Throw a party $6,000", func(): p.msg = Sabotage.party(b, Game, fid), 230, "Respect, reputation and scrutiny.")
 		p._btn(row2, "Burn it for the insurance", func(): p.msg = Sabotage.torch(b, Game, fid, rng), 270, "Illegal. Needs insurance on. 35% you get caught.")
 
 
@@ -256,10 +256,10 @@ static func _money(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenera
 	_line(col, "Safe from raids, robbers and seizures. 5% to send, 0.15% a week interest. A rich account on a nervous bank can get frozen when scrutiny is high.", 14, Retro.DIM)
 	var orow := HFlowContainer.new()
 	col.add_child(orow)
-	for amt in [1000, 5000, 20000]:
+	for amt in [10000, 50000, 200000]:
 		var aa: int = amt
 		p._btn(orow, "Send $%s" % Retro.fmt(aa), func(): p.msg = Finance.deposit(b, Game, aa), 160)
-	for amt in [1000, 5000, 20000]:
+	for amt in [10000, 50000, 200000]:
 		var aa2: int = amt
 		p._btn(orow, "Bring back $%s" % Retro.fmt(aa2), func(): p.msg = Finance.withdraw(b, Game, aa2), 200)
 	col.add_child(Retro.section("Stock market (portfolio $%s)" % Retro.fmt(Finance.portfolio(b))))

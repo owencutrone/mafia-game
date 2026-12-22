@@ -28,6 +28,7 @@ func _ready() -> void:
 		print(lines)
 	check(Shakedown.tag_mult("H", "guns") > 1.0 and Shakedown.tag_mult("H", "weed") == 1.0, "tags")
 	Game.money = 0
+	b.day = 20
 	for k in Shakedown.state(b).shops:
 		Shakedown.state(b).shops[k].p = 0
 	Shakedown.week(b, Game, rng)

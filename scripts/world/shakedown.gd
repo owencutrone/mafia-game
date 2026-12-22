@@ -110,7 +110,7 @@ static func weekly_income(b: Dictionary, d: String) -> int:
 		n += PAY[int(shop(b, k).p)]
 	if "nightlife" in tags(d):
 		n = roundi(n * 1.5)
-	return n
+	return roundi(n * House.shop_mult(b))
 
 
 ## Called once a week from Business.week. Returns news lines.
@@ -156,8 +156,8 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Array
 ## Until you own 3 districts, the family still expects an envelope. Missing it is a story, not game over.
 static func _tribute(b: Dictionary, game: Node) -> Array:
 	var s := state(b)
-	if Turf.yours(b).size() >= TRIBUTE_UNTIL_DISTRICTS:
-		return []
+	if Turf.yours(b).size() >= TRIBUTE_UNTIL_DISTRICTS or int(b.get("day", 0)) < 14:
+		return []   # two weeks' grace so a new outfit can find its feet
 	if game.money >= TRIBUTE:
 		game._cash(-TRIBUTE, "Envelope for the family")
 		s.tribute_missed = 0

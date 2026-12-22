@@ -12,7 +12,7 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	Game.new_game("romano", "")
-	Game.money = 200000
+	Game.money = 20000000
 	Game._start_outfit(true)
 	var b: Dictionary = Game.facts.biz
 	Game.crew = Crew.new()
@@ -63,7 +63,7 @@ func _ready() -> void:
 					s.fronts[k] = {"lvl": 1, "name": "T" + k, "shut": -1, "bld": false, "guard": false, "bought": 0}
 			if not s.sources.has("brewery"):
 				s.sources.append("brewery")
-			Game.money = 100000
+			Game.money = 20000000
 			FxEvents.start(b, Game, e.id, "")
 			var r := FxEvents.decide(b, Game, i, rng)
 			check(r != "", e.id + " decide " + str(i))
@@ -71,7 +71,7 @@ func _ready() -> void:
 	for id in Legal.OFFICIALS:
 		print(Legal.bribe(b, Game, id))
 		check(Legal.official(b, id), id + " bribed")
-	Game.money = 100000
+	Game.money = 20000000
 	Legal.hire_lawyer(b, Game, 2)
 	Legal.hire_accountant(b, Game, 2)
 	check(Legal.fee_rate(b) < 0.1, "accountant lowers fee")
@@ -91,7 +91,7 @@ func _ready() -> void:
 	s.week_clean = 1000
 	print(Fronts.week(b, Game, rng))
 	# realty
-	Game.money = 100000
+	Game.money = 20000000
 	print(Fronts._realty_week(b, Game, rng))
 	check(s.listings.size() == 3, "listings")
 	print(Fronts.buy_prop(b, Game, 0))
@@ -107,7 +107,7 @@ func _ready() -> void:
 	Game.day = 56 - 10
 	check(CityHall.campaigning(Game), "campaign window")
 	check(CityHall.candidates(b, Game, rng).size() == 2, "two candidates")
-	Game.money = 50000
+	Game.money = 20000000
 	print(CityHall.back(b, Game, 0, 1, rng))
 	Game.day = 56
 	print(CityHall.end_day(b, Game, rng))
@@ -134,9 +134,9 @@ func _ready() -> void:
 	print(Sabotage.party(b, Game, s.fronts.keys()[0]))
 	print(Sabotage.torch(b, Game, s.fronts.keys()[0], rng))
 	# shells, offshore, stocks
-	Game.money = 80000
+	Game.money = 20000000
 	print(Finance.buy_shell(b, Game, rng))
-	check(Finance.shells(b) == 1 and Finance.extra_cap(b) == 150, "shell")
+	check(Finance.shells(b) == 1 and Finance.extra_cap(b) == Finance.SHELL_CAP, "shell")
 	var cash2: int = Game.money
 	print(Finance.deposit(b, Game, 10000))
 	check(int(Finance.fin(b).offshore) == 9500 and Game.money == cash2 - 10000, "offshore deposit")
@@ -163,7 +163,7 @@ func _ready() -> void:
 	for i in 20:
 		Staff.end_day(b, Game, rng)
 	# trade
-	Game.money = 80000
+	Game.money = 20000000
 	b.lots = []
 	b.storage = 3
 	print(Trade.buy_truck(b, Game))
@@ -178,7 +178,7 @@ func _ready() -> void:
 	for id in Fronts.FRONTS:
 		check(float(Fronts.FRONTS[id].inc) / float(Fronts.FRONTS[id].price) <= 0.01, id + " income under 1% a day of its price")
 	for id in Legal.OFFICIALS:
-		check(int(Legal.OFFICIALS[id].week) <= 250, id + " retainer in scale")
+		check(int(Legal.OFFICIALS[id].week) <= 2500, id + " retainer in scale")
 	for k in ["laundromat", "pizzeria", "funeral", "carwash", "vending", "freight"]:
 		check(Interiors.ROOMS.has("front_" + k), "room " + k)
 	var room: Dictionary = FrontRooms.fill(Interiors.ROOMS["front_" + fid].duplicate(), fid, Game)
@@ -193,12 +193,12 @@ func _ready() -> void:
 	var tb := Business.start(true, 0)
 	Game.facts.biz = tb
 	var ts := Fronts.st(tb)
-	Game.money = 4000000
+	Game.money = 20000000
 	check(not Tower.offered(tb, Game), "tower not offered early")
 	for i in 3:
 		ts.props.append({"name": "x", "d": "D", "paid": 1000, "value": 100000, "reno": 0, "rented": false})
 	check(Tower.offered(tb, Game), "tower offered at net worth")
-	ts.dirty = 3900000
+	ts.dirty = Game.money - 100000
 	check(Tower.buy_lot(tb, Game).contains("dirty"), "dirty cash cannot buy tower")
 	ts.dirty = 0
 	print(Tower.buy_lot(tb, Game))
@@ -222,12 +222,12 @@ func _ready() -> void:
 		Game.day += 1
 		Tower.end_day(tb, Game, rng)
 	check(Tower.is_open(tb), "tower open")
-	check(Tower.wash_cap(tb) == 50000, "mega wash cap with back office")
+	check(Tower.wash_cap(tb) == Tower.MEGA_WASH + 10000, "mega wash cap with back office")
 	check(float(Tower.rent_week(tb)) / 7.0 / float(Tower.tw(tb).spent) < 0.01, "tower income under 1% a day")
 	print(Tower.week(tb, Game))
 	# political campaign
 	Game.facts.biz = tb
-	Game.money = 5000000
+	Game.money = 20000000
 	ts.dirty = 0
 	Game.day = 100
 	check(Politics.offered(tb, Game), "campaign offered")
@@ -254,7 +254,7 @@ func _ready() -> void:
 	print(Politics.week(tb, Game, rng))
 	Game.facts.biz = b
 	# full days with everything on
-	Game.money = 50000
+	Game.money = 20000000
 	for i in 40:
 		Game.sleep()
 	check(Game.money != 0, "ran 40 days")
