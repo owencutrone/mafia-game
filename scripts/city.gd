@@ -560,7 +560,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if pid != "":
 				tip = city.places[pid].name + "  ·  " + tip + "  ·  shift-click: taxi"
 			for id in City.STREET_PEOPLE:
-				if City.STREET_PEOPLE[id] == t and Game.people[id].alive:
+				if City.STREET_PEOPLE[id] == t and Game.people[id].alive and not Missions.away(id):
 					tip = Game.PEOPLE[id].name + "  ·  click to talk"
 		_tip.text = tip
 		_tip.position = event.position + Vector2(18, 18)
@@ -577,7 +577,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## A left click on a map tile: talk to the person there, go to the place there, or drive to the road tile.
 func _click_tile(t: Vector2i) -> void:
 	for id in City.STREET_PEOPLE:
-		if City.STREET_PEOPLE[id] == t and Game.people[id].alive:
+		if City.STREET_PEOPLE[id] == t and Game.people[id].alive and not Missions.away(id):
 			_go(t + Vector2i.UP if city.is_road(t + Vector2i.UP) else t + Vector2i.DOWN, "talk:" + id)
 			return
 	var pid := city.place_at(t)
