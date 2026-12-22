@@ -101,6 +101,14 @@ static func answer(b: Dictionary, game: Node, idx: int, opt: int) -> String:
 
 
 ## Weekly: missed agenda items fester, laws pay and charge, then a fresh agenda is drawn.
+static func open_items(b: Dictionary) -> int:
+	var n := 0
+	for a in st(b).agenda:
+		if not a.get("done", false):
+			n += 1
+	return n
+
+
 static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Array:
 	var out: Array = []
 	var s := st(b)
@@ -108,7 +116,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Array
 	for a in s.agenda:
 		if not a.get("done", false):
 			open += 1
-	if open > 0:
+	if open > 0 and s.get("seen", false):
 		s.missed = int(s.missed) + open
 		_shift(b, "honour", -open)
 		if game.crew != null:
