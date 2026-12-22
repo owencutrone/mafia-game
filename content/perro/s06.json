@@ -6,6 +6,9 @@
  "after": [
   "m15"
  ],
+ "closes": {
+  "sweetheart": true
+ },
  "ask": "Mr. Fish. You said you had something for me.",
  "offer": "I want to see my six. Come by. It's not a job. It's a... census.",
  "scenes": {
