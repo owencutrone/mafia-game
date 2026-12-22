@@ -15,13 +15,15 @@ func _ready() -> void:
 		f._spawn(Vector2(1020, 100 + i * 140))
 	f.started = 4
 	var me := {"pos": Vector2(120, 320)}
-	var e1 := {"pos": Vector2(500, 320), "hp": 2, "max_hp": 2, "id": 1, "retreated": 0}
+	var e1 := {"pos": Vector2(500, 320), "hp": 2.0, "max_hp": 2.0, "id": 1, "retreated": 0}
 	check(EnemyAI.choose(e1, me, 4) == "flank", "odd id flanks")
-	var e2 := {"pos": Vector2(500, 320), "hp": 2, "max_hp": 2, "id": 2, "retreated": 0}
+	var e2 := {"pos": Vector2(500, 320), "hp": 2.0, "max_hp": 2.0, "id": 2, "retreated": 0}
 	check(EnemyAI.choose(e2, me, 4) == "advance", "even id advances")
-	e2.hp = 1
+	e2.hp = 1.0
 	check(EnemyAI.choose(e2, me, 4) == "retreat", "hurt retreats")
 	check(EnemyAI.wants_backup(2, 4, false) and not EnemyAI.wants_backup(2, 4, true), "backup once")
+	check(f.foes[0].kind == 'thug' and f.foes[2].kind == 'gang_soldier', 'enemy mix comes from Arms')
+	check(f.foes[2].armor == 'vest', 'soldier wears a vest')
 	# kill two of four: backup is called
 	f.foes[0].dead = true
 	f.foes[1].dead = true

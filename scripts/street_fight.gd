@@ -29,7 +29,7 @@ var _hit_t := 9.0
 func _ready() -> void:
 	rng.randomize()
 	for i in 4:
-		_spawn(Vector2(W - 80, 100 + i * 140))
+		_spawn(Vector2(W - 80, 100 + i * 140), _kind_for(i))
 	started = foes.size()
 	var cam := Camera2D.new()
 	cam.position = Vector2(W / 2.0, H / 2.0)
@@ -43,9 +43,19 @@ func _ready() -> void:
 	Audio.chase_start()
 
 
-func _spawn(p: Vector2) -> void:
-	var st := EnemyAI.stats("thug")
-	foes.append({"pos": p, "hp": int(st.hp), "max_hp": int(st.hp), "id": foes.size() + 1, "state": "advance", "cd": rng.randf_range(0.8, 1.6), "aim": 0.0, "speed": float(st.speed), "acc": float(st.acc), "dead": false, "retreated": 0})
+## Who turns up depends on the heat: thugs and gang soldiers on the street, a lieutenant when you're hot.
+func _kind_for(i: int) -> String:
+	var heat: float = float(Game.facts.get("biz", {}).get("heat", 0.0)) if Game.facts.get("biz", null) is Dictionary else 0.0
+	if heat >= 60.0 and i % 4 == 3:
+		return "gang_lieutenant"
+	return "gang_soldier" if i % 3 == 2 else "thug"
+
+
+func _spawn(p: Vector2, kind := "") -> void:
+	if kind == "":
+		kind = _kind_for(foes.size())
+	var st := EnemyAI.stats(kind)
+	foes.append({"pos": p, "kind": kind, "hp": float(st.hp), "max_hp": float(st.hp), "armor": str(st.armor), "helmet": bool(st.helmet), "id": foes.size() + 1, "state": "advance", "cd": rng.randf_range(0.8, 1.6), "aim": 0.0, "speed": 70.0 * float(st.speed), "acc": float(st.acc), "sight": float(st.sight), "dead": false, "retreated": 0})
 
 
 func _blocked(p: Vector2) -> bool:
@@ -109,7 +119,7 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 			_step_to(e, (g - e.pos).normalized(), e.speed * (1.3 if e.state == "retreat" else 1.0), delta)
 		elif e.state == "retreat":
 			e.hid = true
-		var see: bool = _los(e.pos, player.pos) and e.pos.distance_to(player.pos) < 480.0
+		var see: bool = _los(e.pos, player.pos) and e.pos.distance_to(player.pos) < minf(480.0, e.sight + 100.0)
 		e.cd -= delta
 		if see and e.aim <= 0.0 and e.cd <= 0.0:
 			e.aim = 0.45
@@ -169,8 +179,14 @@ func _fire(at: Vector2) -> void:
 	tracers.append({"a": player.pos, "b": end, "t": 0.08, "col": Color(1, 0.9, 0.5)})
 	Audio.gunshot("pistol")
 	if not hit.is_empty():
-		hit.hp -= 1
-		Audio.hit()
+		var roll := rng.randf()
+		var zone := "head" if roll < 0.12 else ("limb" if roll > 0.88 else "chest")
+		hit.hp -= Arms.hit_damage("pistol", zone, hit.armor, hit.helmet)
+		hit.hurt = hit.get("hurt", 0) + 1
+		if hit.helmet and zone == "head":
+			Audio.play_sfx("hit_punch", 6.0, -6.0) # a clang
+		else:
+			Audio.hit()
 		if hit.hp <= 0:
 			hit.dead = true
 			Audio.body_fall()
@@ -185,7 +201,7 @@ func _process(delta: float) -> void:
 	var sh := get_global_mouse_position() if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else Vector2.INF
 	step(delta, d, sh)
 	if not done:
-		msg.text = "STREET FIGHT   hp %d   ammo %d/%d%s   thugs %d" % [player.hp, ammo, MAG, " (reloading)" if reload_t >= 0.0 else "", foes.filter(func(e): return not e.dead).size()]
+		msg.text = "STREET FIGHT   hp %d   ammo %d/%d%s   foes %d" % [player.hp, ammo, MAG, " (reloading)" if reload_t >= 0.0 else "", foes.filter(func(e): return not e.dead).size()]
 	elif not msg.text.begins_with("Done"):
 		_finish()
 	queue_redraw()

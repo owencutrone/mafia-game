@@ -17,6 +17,7 @@ const SAVE_KEY := "heist_result"
 const CRACK_BASE := 50.0 # seconds of holding E on the safe (the vault is slow on purpose)
 const PANEL_BASE := 6.0 # seconds to cut the alarm panel (the stealth option)
 const NOWHERE := Vector2(-9999, -9999)
+const ENEMY_FOR_TIER := ["guard", "beat_cop", "swat"] # stats come from Arms (scripts/world/arms.gd)
 const TIER_HP := [2, 3, 4] # 0 security, 1 police, 2 SWAT
 const TIER_NAME := ["Security", "Police", "SWAT"]
 
@@ -172,7 +173,7 @@ func _tc(t: Vector2i) -> Vector2:
 
 func _guard(p: Vector2, q: Vector2, alert := false, tier := 0) -> Dictionary:
 	var cols := [Color("2e2e3a"), Color("1c3a7a"), Color("101014")]
-	return {"tier": tier, "pos": p, "a": p, "b": q, "to_b": true, "hp": TIER_HP[tier], "alert": alert, "seen": player.get("pos", p), "cd": 1.0, "dead": false, "face": Vector2.DOWN,
+	return {"tier": tier, "pos": p, "a": p, "b": q, "to_b": true, "hp": float(Arms.enemy(ENEMY_FOR_TIER[tier]).hp), "armor": str(Arms.enemy(ENEMY_FOR_TIER[tier]).armor), "helmet": bool(Arms.enemy(ENEMY_FOR_TIER[tier]).helmet), "alert": alert, "seen": player.get("pos", p), "cd": 1.0, "dead": false, "face": Vector2.DOWN,
 		"look": PixelPerson.look_extra(cols[tier], Color(["e8c4a0", "c8946a", "7a4a2e", "eccaa4"][guards.size() % 4])), "shot_t": 9.0, "hit_t": 9.0, "fall": 0.0}
 
 
@@ -836,7 +837,9 @@ func shoot(at: Vector2) -> void:
 
 func _hurt_guard(i: int) -> void:
 	var g: Dictionary = guards[i]
-	g.hp -= 1
+	var roll := rng.randf()
+	var zone := "head" if roll < 0.12 else ("limb" if roll > 0.88 else "chest")
+	g.hp -= Arms.hit_damage("pistol", zone, str(g.get("armor", "none")), bool(g.get("helmet", false)))
 	g.hit_t = 0.0
 	g.aim = 0.0 # a hit breaks his aim
 	g.cd = maxf(g.cd, 0.5)
