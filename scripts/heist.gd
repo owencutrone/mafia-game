@@ -302,10 +302,10 @@ func _build_floor(base: Dictionary, idx: int, count := 3) -> Dictionary:
 	var spots: Array = []
 	var tiers: Array = []
 	if i == 0:
-		spots = [Vector2(0.25, 0.3), Vector2(0.7, 0.35), Vector2(0.5, 0.55), Vector2(0.8, 0.7)]
+		spots = [Vector2(0.25, 0.3), Vector2(0.7, 0.3), Vector2(0.45, 0.32), Vector2(0.82, 0.45)] # none within a few tiles of the front door
 		tiers = [0, 0, 0, 0]
 	elif i == 1:
-		spots = [Vector2(0.2, 0.25), Vector2(0.5, 0.3), Vector2(0.8, 0.3), Vector2(0.35, 0.7)]
+		spots = [Vector2(0.2, 0.25), Vector2(0.5, 0.3), Vector2(0.66, 0.62), Vector2(0.35, 0.7)] # none on the stairs you arrive by
 		tiers = [0, 1, 1, 1]
 	else:
 		for e in base.heist.enemies:
