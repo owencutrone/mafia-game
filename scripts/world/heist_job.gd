@@ -13,7 +13,7 @@ const TARGETS := {
 	"pawn": {"name": "Honest Abe's Pawn", "pay": 3500, "strength": 1, "blurb": "One owner, one dog, one shotgun that has never been fired. A warm-up job."},
 	"racetrack": {"name": "Eastside Racetrack Counting Room", "pay": 13000, "strength": 2, "blurb": "Race-day cash in a room above the stables. The guards love horses more than the money."},
 	"depot": {"name": "Armored Car Depot", "pay": 21000, "strength": 3, "blurb": "Trucks come and go all night. Lots of guns, lots of schedules, and a very good camera system."},
-	"museum": {"name": "Harbor Museum Gala", "pay": 26000, "strength": 2, "blurb": "Tuxedos, canapes, and a necklace nobody can pronounce. Charm beats force here."},
+	"museum": {"name": "Harbor Museum Gala", "pay": 18000, "strength": 2, "blurb": "Tuxedos, canapes, and a necklace nobody can pronounce. Charm beats force here."},
 	"bank": {"name": "First National Night Vault", "pay": 34000, "strength": 3, "blurb": "Police-grade guards all the way up. The big one."},
 }
 const COOLDOWN := 5
