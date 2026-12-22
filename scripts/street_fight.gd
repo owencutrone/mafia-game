@@ -96,6 +96,10 @@ func _ready() -> void:
 	if story:
 		_setup_story()
 	else:
+		weapon = Inventory.best_gun(Game) # what you carry is what you fight with
+		mag = maxi(int(Arms.weapon(weapon).get("mag", MAG)), 1) if weapon != "pistol" else MAG
+		mag = int(mag * (1.5 if _owns("ext_mag") else 1.0))
+		ammo = mag
 		for i in (3 if raid else 4):
 			_spawn(Vector2(W - 80, 100 + i * 140), _kind_for(i))
 	started = foes.size()
@@ -334,7 +338,7 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 			_wave_t = 9.0
 			_spawn(Vector2(W - 40, 100 + rng.randf() * (H - 200.0)), _kind_for(started))
 			started += 1
-	if not raid and not story and EnemyAI.wants_backup(alive, started, backup_called):
+	if not raid and not story and not _owns("suppressor") and EnemyAI.wants_backup(alive, started, backup_called):
 		backup_called = true
 		backup_t = 3.0
 		msg.text = "One of them is on the phone: more are coming!"
@@ -420,6 +424,10 @@ func _damage_foe(e: Dictionary, dmg: float) -> bool:
 		else:
 			kills += 1
 		Audio.body_fall()
+		if not story and str(e.get("style", "shoot")) != "shoot" and rng.randf() < 0.35: # heavy hitters drop what they carried
+			var gid: String = str(Arms.enemy(str(e.kind)).weapon)
+			if Inventory.ITEMS.has(gid) and Inventory.add(Game, gid) != "":
+				loot.append(str(Arms.weapon(gid).name))
 		return true
 	return false
 
@@ -475,13 +483,23 @@ func dodge(d := Vector2.ZERO) -> bool:
 	return true
 
 
+func _owns(att: String) -> bool:
+	return att in Game.facts.get("shop", {}).get("owned", [])
+
+
+const AMMO_COST := {"pistol": 3, "revolver": 4, "smg": 3, "shotgun": 6, "rifle": 6, "lmg": 5, "sniper": 12, "launcher": 400} ## dollars a round, money-scale
+var shots := 0
+var loot: Array = []
+
+
 func _fire(at: Vector2) -> void:
 	ammo -= 1
+	shots += 1
 	var w: Dictionary = Arms.weapon(weapon)
 	cd = 0.25 if weapon == "pistol" else 1.0 / maxf(float(w.rate), 0.5)
 	var pellets: int = int(w.get("pellets", 1))
-	var spread: float = 0.05 if weapon == "pistol" else float(w.get("spread", 0.05))
-	var range_px: float = 700.0 if weapon == "pistol" else float(w.range) + 120.0
+	var spread: float = (0.05 if weapon == "pistol" else float(w.get("spread", 0.05))) * (0.7 if not story and _owns("scope") else 1.0)
+	var range_px: float = (700.0 if weapon == "pistol" else float(w.range) + 120.0) * (1.3 if not story and _owns("scope") else 1.0)
 	var sound := "pistol" if weapon == "pistol" or str(w["class"]) in ["pistol", "revolver"] else ("shotgun" if str(w["class"]) == "shotgun" else "revolver")
 	var end: Vector2 = at
 	for pi in pellets:
@@ -570,13 +588,19 @@ func _finish() -> void:
 			get_tree().change_scene_to_file("res://scenes/city.tscn")
 		return
 	if won:
-		Game._gain(150 if not raid else 400, 5 if not raid else 15, "Street fight")
-		msg.text = "Done. They won't bother you again. (+$%d)" % (400 if raid else 150)
+		Game._gain(600 if not raid else 1500, 5 if not raid else 15, "Street fight")
+		msg.text = "Done. They won't bother you again. (+$%d)" % (1500 if raid else 600)
+		if not loot.is_empty():
+			msg.text += "\nYou pick up: %s." % ", ".join(loot)
 	else:
 		var lost: int = int(Game.money * 0.1)
 		if lost > 0:
 			Game._gain(-lost, 0, "Rolled in a street fight")
 		msg.text = "Done. You wake up in an alley, lighter by $%s." % Retro.fmt(int(lost))
+	var bill: int = shots * int(AMMO_COST.get(str(Arms.weapon(weapon)["class"]), 3))
+	if bill > 0 and weapon != "fists":
+		Game._gain(-mini(bill, maxi(Game.money, 0)), 0, "Ammo")
+		msg.text += "\nAmmo: -$%d." % bill
 	msg.text += "\n\n(click or press a key)"
 	await get_tree().create_timer(0.6).timeout
 	_pressed = false
