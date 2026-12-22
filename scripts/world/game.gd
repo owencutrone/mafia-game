@@ -100,6 +100,8 @@ const PEOPLE := {
 	"tal": {"name": "Tal Pastel", "role": "Head of the Pastel Bratva", "faction": "pastel", "suit": "4a5a3a", "skin": "f0c8a8", "hat": false},
 	"gabriel": {"name": "Gabriel Hernandez", "role": "Head of the Hernandez Cartel", "faction": "hernandez", "suit": "7a3a22", "skin": "a8714a", "hat": false},
 	"dooho": {"name": "Dooho Kim", "role": "Head of the Kim Syndicate", "faction": "kim", "suit": "22303a", "skin": "eccaa4", "hat": false},
+	"sascha": {"name": "Sascha Akabane", "role": "Owns Paper Tiger Cards. Treats trading cards like securities.", "faction": "", "suit": "3a4a6a", "skin": "f0c8a8", "hat": false},
+	"dkim": {"name": "Dooho Kim Jr.", "role": "The Kim boss's son. Rich, loud, never early. Bad-idea investor.", "faction": "kim", "suit": "e9c46a", "skin": "eccaa4", "hat": false},
 }
 
 ## Free runs after chapter one, by rank tier (0 = starting runs): [person, place, what you carry]. Each run is offered once;
@@ -152,6 +154,10 @@ const ENCOUNTERS := [
 		[["Wait for him to move", 0, 0, "After four minutes he moves. You suspect he decided, not you."], ["Share your sandwich", 0, 2, "Biscuit escorts you to the end of the road. Somewhere, a Dixon hears about it."]]],
 	["F", "A woman with a parrot", "A woman flags you down holding a parrot in a cage. \"Ocampo party, two streets over, I'm late, the bird is the gift.\" The parrot says something rude.",
 		[["Drive her over", 10, 1, "She pays in cash and ube jam. The parrot learns your name. It uses it rudely."], ["Say you're busy", 0, 0, "The parrot repeats 'busy, busy, busy' until you're out of earshot."]]],
+	["D", "A kid in a gold jacket", "A convertible stops at the light. The kid inside, DK Kim Jr., is filming himself. \"Hey! You look broke. In a charming way. Hold my phone.\"",
+		[["Hold the phone", 0, 1, "He tips you $0 and a lot of compliments. You find a hundred in your pocket later. He is a menace, and generous."], ["Tell him to move", 0, 0, "\"Wow. Honest. I love it.\" He drives off, filming the whole thing."]]],
+	["U", "A person with a binder", "A shopkeeper in a Paper Tiger Cards apron is selling single cards off a folding table. \"Sascha's rules: buy low, sleeve everything, never lick a holo.\"",
+		[["Buy a common ($3)", -3, 0, "A Stoop Cat, sleeved. Back at the shop, Sascha approves, in the way that looks like disapproval."], ["Just browse", 0, 1, "Sascha: \"Browsers are future buyers. I can wait. I have a very long timeline.\""]]],
 	["", "A man with a map", "A tourist with a giant paper map asks how to get to 'the famous gangster restaurant'. He is pointing at Nonna Lucia's.",
 		[["Give him directions", 0, 1, "Somewhere, Nonna gets a big tipper and never knows why."], ["Send him the long way", 0, 0, "He thanks you. He'll see the whole city. He'll love it, honestly."]]],
 	["", "A cop on foot", "A beat cop leans on your hood. \"Nice car. Yours?\" He's smiling. You're not sure that's good.",
@@ -886,10 +892,10 @@ func talk(id: String, choice := "") -> Dictionary:
 				facts["lesson_" + str(job.lesson)] = true
 				r.text += "\n\n(Practice done. Report back to your boss.)"
 			var boss: String = job.get("boss", "sal")
-			if not job.has("lesson"):
+			if not job.has("lesson") and boss != "rayven":
 				facts.run_boss = boss
 				r.options = [["Anything else to carry? (no walk back)", "more_run"]]
-			var bp: String = {"sal": "docks", "dooho": "karaoke", "gabriel": "produce"}.get(boss, "docks")
+			var bp: String = {"sal": "docks", "dooho": "karaoke", "gabriel": "produce", "rayven": "grocery"}.get(boss, "docks")
 			_set_job("Free runs", "Ask %s for more work, or explore the city and meet people.%s" % [person_name(boss), next_goal()], bp, boss)
 		_check_chapter()
 		return r
@@ -1871,6 +1877,18 @@ func _boss_line(r: Dictionary, f: String, lines: Array) -> void:
 	var v: int = reps[f]
 	r.text = lines[0] if v <= -15 else (lines[2] if v >= 20 else lines[1])
 	r.text += "\n\n(%s: %s)" % [FACTIONS[f].name, stance(v)]
+
+
+func _talk_sascha(r: Dictionary, c: String, first: bool) -> void:
+	Cameos.talk_sascha(self, r, c, first)
+
+
+func _talk_dkim(r: Dictionary, c: String, first: bool) -> void:
+	Cameos.talk_dk(self, r, c, first)
+
+
+func _talk_rayven(r: Dictionary, c: String, first: bool) -> void:
+	Cameos.talk_rayven(self, r, c, first)
 
 
 func _talk_rosa(r: Dictionary, _c: String, _first: bool) -> void:

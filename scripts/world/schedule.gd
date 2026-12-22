@@ -22,6 +22,9 @@ const VISITS := {
 	"carmen": {0: ["kitchen", Vector2i(8, 4)], 3: ["diner", Vector2i(10, 3)]},          # Sunday with Nonna, swapping recipes
 	"lalo": {2: ["nightclub", Vector2i(9, 6)], 6: ["kitchen", Vector2i(10, 6)]},
 	"han": {2: ["diner", Vector2i(11, 3)]},
+	"dkim": {2: ["karaoke", Vector2i(12, 8)], 3: ["casino", Vector2i(10, 6)], 5: ["casino", Vector2i(10, 6)]},   # Tuesday: yelled at by the family; Wed/Fri: high-roller table
+	"rayven": {3: ["karaoke", Vector2i(6, 3)], 6: ["nightclub", Vector2i(11, 8)]},                              # Wednesday karaoke night, Saturday dancing
+	"sascha": {6: ["diner", Vector2i(10, 5)]},                                                                # Saturday: lunch, alone, with a binder
 }
 
 
@@ -31,7 +34,7 @@ const SHIFTS := {
 	"lucia": [6.0, 22.0], "gino": [6.0, 23.0], "hector": [8.0, 21.0],
 	"han": [17.0, 27.0], "danny": [18.0, 28.0], "minjun": [16.0, 27.0], "sujin": [10.0, 23.0],
 	"rosa": [19.0, 29.0], "lalo": [18.0, 28.0], "carmen": [8.0, 22.0],
-	"vince": [9.0, 26.0], "paulie": [8.0, 25.0], "tony": [10.0, 27.0],
+	"sascha": [10.0, 21.0], "rayven": [8.0, 22.0], "dkim": [20.0, 31.0], "vince": [9.0, 26.0], "paulie": [8.0, 25.0], "tony": [10.0, 27.0],
 }
 const NIGHT_ROOMS := ["karaoke", "nightclub", "casino"]
 

@@ -91,6 +91,20 @@
   "age": "20s",
   "look": "Lean, short dark hair, open collar shirt, lime-green cap, restless grin."
  },
+ "sascha": {
+  "name": "Sascha Akabane",
+  "gang": "none",
+  "culture": "Japanese-American",
+  "age": "30s",
+  "look": "Messy dark hair, round glasses, a jeweler's loupe on a cord, cardigan with a pencil in the pocket."
+ },
+ "dkim": {
+  "name": "Dooho Kim Jr.",
+  "gang": "kim",
+  "culture": "Korean",
+  "age": "20s",
+  "look": "Purple-dyed slick hair, gold jacket, chains, shades on his head, filming himself."
+ },
  "dooho": {
   "name": "Dooho Kim",
   "gang": "kim",

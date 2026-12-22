@@ -9,6 +9,8 @@
  "dom":{"sentences":"calm, gentle, ends with a small joke","likes":["my son","confession","doughnut"],"taboo":["hurry","gossip"]},
  "lucia":{"sentences":"warm, bossy, food first","likes":["eat","good boy","my son"],"taboo":["drugs","gun"]},
  "dooho":{"sentences":"calm, exact, no wasted words","likes":["on time","precisely","respect"],"taboo":["maybe","sorry"]},
+ "sascha":{"sentences":"dry, exact, treats everything as an asset class","likes":["sealed","mint condition","market"],"taboo":["whatever","bent corner"]},
+ "dkim":{"sentences":"loud, delighted, name-drops his own money","likes":["literally","my guy","it is on me"],"taboo":["budget","early"]},
  "gabriel":{"sentences":"smooth, generous, polite threats","likes":["amigo","family","fresh"],"taboo":["rush"]},
  "rosa":{"sentences":"loud, warm, musical","likes":["mi amor","dance","eat"],"taboo":["quiet"]},
  "rayven":{"sentences":"theatrical, joyful, always offering food","likes":["family","eat","sing"],"taboo":["sad"]},
