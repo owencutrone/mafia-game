@@ -37,5 +37,12 @@ func _ready() -> void:
 	check(Game.vehicle == "" and not Cars.can_unpark(Game, Vector2i(9, 9)), "parked, too far")
 	Cars.unpark(Game, Vector2i(5, 6))
 	check(Game.vehicle == "hatch", "unpark")
+	Game.money = 5000
+	Game.vehicle = "hatch"
+	Cars.install(Game, "armor")
+	Cars.hit(Game, "hatch", 10.0)
+	check(Cars.damage(Game, "hatch") == 5.0 and Cars.has_mod(Game, "hatch", "armor"), "armor halves damage")
+	Cars.install(Game, "tires")
+	check(Cars.accel("hatch", Game) > Cars.accel("hatch"), "tires")
 	print("CARS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()
