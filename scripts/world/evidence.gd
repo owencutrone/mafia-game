@@ -64,13 +64,13 @@ static func remove(game: Node, i: int, cleaner: String, rng: RandomNumberGenerat
 	var kind: String = t[i].kind
 	var cost := price(game, kind, cleaner)
 	if game.money < cost:
-		return "%s wants $%d for that." % [CLEANERS[cleaner].name, cost]
+		return "%s wants $%s for that." % [CLEANERS[cleaner].name, Retro.fmt(int(cost))]
 	game._cash(-cost, "%s: %s" % [CLEANERS[cleaner].name, KINDS[kind].name])
 	if rng.randf() < float(CLEANERS[cleaner].ok):
 		t.remove_at(i)
-		return "%s Gone. ($%d)" % [CLEANERS[cleaner].line, cost]
+		return "%s Gone. ($%s)" % [CLEANERS[cleaner].line, Retro.fmt(int(cost))]
 	game.facts.biz.heat = float(game.facts.biz.heat) + float(CLEANERS[cleaner].fail)
-	return "%s made it worse: now there are footprints too. Heat up. ($%d)" % [CLEANERS[cleaner].name, cost]
+	return "%s made it worse: now there are footprints too. Heat up. ($%s)" % [CLEANERS[cleaner].name, Retro.fmt(int(cost))]
 
 
 ## Cops lean on the board: 0 none .. 3 heavy.

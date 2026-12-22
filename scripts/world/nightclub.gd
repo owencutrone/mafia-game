@@ -247,7 +247,7 @@ static func hire_bouncer(b: Dictionary, game: Node, id: String) -> String:
 	game._cash(-BOUNCER_HIRE, "Hired a bouncer")
 	var bn := _bouncer(c.bouncers.size() + 1)
 	c.bouncers.append(bn)
-	return "%s signs on. $%d a night. Strength %d, eyes %d, discretion %d, loyalty %d." % [bn.name, BOUNCER_NIGHT, bn.str, bn.eyes, bn.disc, bn.loy]
+	return "%s signs on. $%s a night. Strength %d, eyes %d, discretion %d, loyalty %d." % [bn.name, Retro.fmt(int(BOUNCER_NIGHT)), bn.str, bn.eyes, bn.disc, bn.loy]
 
 
 static func fire_bouncer(b: Dictionary, id: String) -> void:
@@ -369,7 +369,7 @@ static func contract(b: Dictionary, game: Node, id: String, dj: String) -> Strin
 	var d := djdef(dj)
 	var cost: int = dj_fee(b, id, dj) * 8
 	if game.money < cost:
-		return "Locking up %s for four weeks costs $%d." % [d.name, cost]
+		return "Locking up %s for four weeks costs $%s." % [d.name, Retro.fmt(int(cost))]
 	game._cash(-cost, "Contract: " + d.name)
 	c.contract[dj] = 28
 	return "%s is yours exclusively for 4 weeks. No rival can poach them." % d.name
@@ -811,7 +811,7 @@ static func _rivals_day(b: Dictionary, game: Node, rng: RandomNumberGenerator, o
 		"legal":
 			var fine: int = Fronts.px(b, 700)
 			game._cash(-mini(fine, game.money), "Legal harassment")
-			out.append("LEGAL: %s's lawyer filed a noise petition. $%d in legal fees." % [nm, fine])
+			out.append("LEGAL: %s's lawyer filed a noise petition. $%s in legal fees." % [nm, Retro.fmt(int(fine))])
 		"takeover":
 			var offer := roundi(float(price_of(b, me)) * 0.5)
 			s.pending_offer = {"club": me, "rival": rid, "offer": offer}
@@ -832,7 +832,7 @@ static func counter_poach(b: Dictionary, game: Node, accept: bool) -> String:
 		if game.money < cost:
 			return "You can't afford the counter-offer ($%d)." % cost
 		game._cash(-cost, "Counter-offer: " + d.name)
-		return "%s stays. It cost $%d and you've made a point." % [d.name, cost]
+		return "%s stays. It cost $%s and you've made a point." % [d.name, Retro.fmt(int(cost))]
 	c.slots[p.slot] = ""
 	c.gone.append(p.dj)
 	club(b, p.rival).rdj = p.dj

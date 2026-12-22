@@ -112,7 +112,7 @@ static func hire(game: Node, id: String) -> String:
 	if game.facts.get("hires", {}).has(id):
 		return "%s already works for you." % c.name
 	if game.money < int(c.fee):
-		return "You can't cover %s's signing money ($%d)." % [c.name, int(c.fee)]
+		return "You can't cover %s's signing money ($%s)." % [c.name, Retro.fmt(int(c.fee))]
 	game._cash(-int(c.fee), "Signed " + c.name)
 	if game.crew == null:
 		game.crew = Crew.new()

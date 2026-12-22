@@ -28,4 +28,4 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 		if HeatCase.has(b, id):
 			col.add_child(Retro.label("  Have: %s. %s" % [u.name, u.tip], 14, Retro.DIM))
 		else:
-			p._btn(col, "%s: $%d. %s" % [u.name, int(u.cost), u.tip], func(): p.msg = HeatCase.buy(b, Game, ii), 740)
+			p._btn(col, "%s: $%s. %s" % [u.name, Retro.fmt(int(u.cost)), u.tip], func(): p.msg = HeatCase.buy(b, Game, ii), 740)

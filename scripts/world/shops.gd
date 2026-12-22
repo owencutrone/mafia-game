@@ -160,7 +160,7 @@ static func buy(game: Node, store: String, id: String) -> String:
 		if int(it.get("respect", 0)) > 0:
 			game.respect += int(it.respect)
 			msg += " (+%d respect)" % int(it.respect)
-	game.remember("Spent $%d at %s." % [int(it.price), STORES[store].name])
+	game.remember("Spent $%s at %s." % [Retro.fmt(int(it.price)), STORES[store].name])
 	game.changed.emit()
 	return msg
 

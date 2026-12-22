@@ -128,7 +128,7 @@ static func buy_up(b: Dictionary, game: Node, id: String) -> String:
 		return "Not available."
 	var cost := Fronts.px(b, int(UPGRADES[id].price))
 	if game.money < cost:
-		return "%s costs $%d." % [UPGRADES[id].name, cost]
+		return "%s costs $%s." % [UPGRADES[id].name, Retro.fmt(int(cost))]
 	game._cash(-cost, UPGRADES[id].name)
 	s.up.append(id)
 	return "%s installed." % UPGRADES[id].name
@@ -168,7 +168,7 @@ static func hire(b: Dictionary, game: Node, what: String) -> String:
 		return "That costs $%d." % cost
 	game._cash(-cost, "Hired a " + what)
 	s[key] = int(s[key]) + 1
-	return "Hired a %s (wage $%d a week)." % [what, Fronts.px(b, DEALER_WEEK if what == "dealer" else BOUNCER_WEEK)]
+	return "Hired a %s (wage $%s a week)." % [what, Retro.fmt(int(Fronts.px(b, DEALER_WEEK if what == "dealer" else BOUNCER_WEEK)))]
 
 
 static func fire(b: Dictionary, what: String) -> String:
@@ -311,7 +311,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			s.wk.deal = int(s.wk.deal) + deal
 		if rake + deal > 0:
 			s.earned = int(s.earned) + rake + deal
-			out.append("Back room: rake $%d, sales $%d." % [rake, deal])
+			out.append("Back room: rake $%s, sales $%s." % [Retro.fmt(int(rake)), Retro.fmt(int(deal))])
 	# the till
 	var cap := 0 if shut else till_cap(b)
 	Fronts.set_external_wash(b, "backroom", cap)
@@ -348,7 +348,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 			out.append("A rat. Somebody on your payroll is talking to the cops. Find him before they act.")
 	if rng.randf() < 0.03 + float(s.exp) / 2500.0:
 		out.append(rival_hit(b, game, "tip" if rng.randf() < 0.7 else "dealer"))
-	out.append("BACK ROOM WEEK: rake $%d, sales $%d, wages $%d. Exposure: %s." % [int(s.wk.rake), int(s.wk.deal), wages, exposure_word(b)])
+	out.append("BACK ROOM WEEK: rake $%s, sales $%s, wages $%s. Exposure: %s." % [Retro.fmt(int(s.wk.rake)), Retro.fmt(int(s.wk.deal)), Retro.fmt(int(wages)), exposure_word(b)])
 	s.wk = {"rake": 0, "deal": 0, "wages": 0}
 	return "\n".join(out)
 

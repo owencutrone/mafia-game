@@ -214,7 +214,7 @@ static func slot_spin(game: Node, line_bet: int, rng: RandomNumberGenerator, che
 	state(game).won = int(state(game).won) - (0 if free else total_bet)
 	if win == 0 and not free:
 		state(game).rel = mini(100, int(state(game).rel) + maxi(0, total_bet / 100))
-	var msg := "Nothing. The machine hums at you." if win == 0 else "WIN $%d!  %s" % [win, SlotMachine.win_text(r)]
+	var msg := "Nothing. The machine hums at you." if win == 0 else "WIN $%s!  %s" % [Retro.fmt(int(win)), SlotMachine.win_text(r)]
 	if free:
 		msg = "FREE SPIN (%d left, pays double). " % sl.free + msg
 	if win >= total_bet * 50:
@@ -247,10 +247,10 @@ static func slot_gamble(game: Node, red: bool, rng: RandomNumberGenerator) -> St
 	var is_red := rng.randi() % 2 == 0
 	if is_red == red:
 		sl.gamble = int(sl.gamble) * 2
-		return "%s! Doubled to $%d." % ["Red" if is_red else "Black", int(sl.gamble)]
+		return "%s! Doubled to $%s." % ["Red" if is_red else "Black", Retro.fmt(int(sl.gamble))]
 	var lost := int(sl.gamble)
 	sl.gamble = 0
-	return "%s. You lose the $%d." % ["Red" if is_red else "Black", lost]
+	return "%s. You lose the $%s." % ["Red" if is_red else "Black", Retro.fmt(int(lost))]
 
 
 # ---------- blackjack ----------
@@ -381,7 +381,7 @@ static func launder_books(game: Node, amount: int) -> String:
 	st.laundered = int(st.laundered) + amount
 	st.rel = mini(100, int(st.rel) + 2)
 	var cooled := _cool_heat(game, amount)
-	return "Lou runs $%d through the casino books as \"winnings\". His cut: $%d.%s" % [amount, fee, cooled]
+	return "Lou runs $%s through the casino books as \"winnings\". His cut: $%s.%s" % [Retro.fmt(int(amount)), Retro.fmt(int(fee)), cooled]
 
 ## Wash it yourself: buy chips, play a little, cash out. 5% lost, $500 max a visit, suspicion rises.
 static func launder_chips(game: Node, amount: int, rng: RandomNumberGenerator) -> String:
@@ -393,7 +393,7 @@ static func launder_chips(game: Node, amount: int, rng: RandomNumberGenerator) -
 	var lost := roundi(amount * CHIP_FEE)
 	game._cash(-lost, "Chip washing")
 	var cooled := _cool_heat(game, amount)
-	var msg := "You buy $%d in chips, lose $%d at the tables to look natural, and cash out clean.%s" % [amount, lost, cooled]
+	var msg := "You buy $%s in chips, lose $%s at the tables to look natural, and cash out clean.%s" % [Retro.fmt(int(amount)), Retro.fmt(int(lost)), cooled]
 	var caught := _cheat(game, 10.0, rng, 0)
 	return msg + ("\n" + caught if caught != "" else "")
 

@@ -82,7 +82,7 @@ static func build(p, col: VBoxContainer, b: Dictionary, tab: String, rng: Random
 		row.add_child(Retro.chip("%s%s" % [Game.stance(Turf.feeling(b, gang)), " [%s]" % dl.kind if not dl.is_empty() else ""], Retro.CREAM.darkened(0.6), 15))
 		for target in Turf.HIT_DANGER:
 			var tt: String = target
-			p._btn(row, "Hit %s $%d" % [Turf.HIT_NAMES[tt].trim_prefix("a ").trim_prefix("the "), int(Turf.HIT_PAY[tt])],
+			p._btn(row, "Hit %s $%s" % [Turf.HIT_NAMES[tt].trim_prefix("a ").trim_prefix("the "), Retro.fmt(int(Turf.HIT_PAY[tt]))],
 				func(): p.msg = Turf.hit(b, Game, gg, tt, _man(p), rng), 190, "Danger %d. They will want blood." % int(Turf.HIT_DANGER[tt]))
 		for kind in Turf.DEALS:
 			var kk: String = kind

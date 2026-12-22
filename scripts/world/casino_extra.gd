@@ -135,7 +135,7 @@ static func craps_line(game: Node) -> String:
 	var cr: Dictionary = _st(game).craps
 	if int(cr.bet) <= 0:
 		return ""
-	return "%s bet $%d, %s" % ["Don't pass" if cr.dont else "Pass line", int(cr.bet), "point %d" % int(cr.point) if int(cr.point) > 0 else "come-out roll"]
+	return "%s bet $%s, %s" % ["Don't pass" if cr.dont else "Pass line", Retro.fmt(int(cr.bet)), "point %d" % int(cr.point) if int(cr.point) > 0 else "come-out roll"]
 
 
 # ---------- owning a piece of the Horseshoe, and skimming it ----------

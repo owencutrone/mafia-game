@@ -61,7 +61,7 @@ static func book_lines(b: Dictionary, n := 7) -> Array:
 	for i in range(books.size() - 1, maxi(-1, books.size() - 1 - n), -1):
 		var e: Dictionary = books[i]
 		var p: int = int(e["in"]) - int(e["out"])
-		out.append("Day %d: in $%d, out $%d, %s $%d" % [int(e.day), int(e["in"]), int(e["out"]), "up" if p >= 0 else "down", absi(p)])
+		out.append("Day %d: in $%s, out $%s, %s $%s" % [int(e.day), Retro.fmt(int(e["in"])), Retro.fmt(int(e["out"])), "up" if p >= 0 else "down", Retro.fmt(int(absi(p)))])
 	return out
 
 
@@ -93,10 +93,10 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 						var amt := rng.randi_range(20, 60)
 						if rng.randf() < 0.5 and game.money >= amt:
 							game._cash(-amt, nm + " lost it at cards")
-							out.append("%s lost $%d of the till at a card game. He swears it was a sure thing." % [nm, amt])
+							out.append("%s lost $%s of the till at a card game. He swears it was a sure thing." % [nm, Retro.fmt(int(amt))])
 						else:
 							game._cash(amt, nm + " won at cards")
-							out.append("%s came back $%d up from a card game and tipped the house." % [nm, amt])
+							out.append("%s came back $%s up from a card game and tipped the house." % [nm, Retro.fmt(int(amt))])
 	out.append_array(_rival_reactions(b, game, rng))
 	var ev := _event(b, game, rng)
 	if ev != "":
