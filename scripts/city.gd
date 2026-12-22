@@ -232,6 +232,11 @@ func _process(delta: float) -> void:
 		Game.facts.erase("taxi_to")
 		if city.places.has(to):
 			_taxi(to)
+	if Game.facts.has("ride_along") and not _busy() and not get_tree().paused:
+		var ra: Dictionary = Game.facts.ride_along
+		Game.facts.erase("ride_along")
+		if city.places.has(ra.get("to", "")):
+			ride_along(ra.to, ra.get("driver", ""), ra.get("lines", []))
 	_bark_t -= delta
 	if _bark_t <= 0.0 and not _busy():
 		_bark_t = randf_range(18.0, 30.0)
@@ -542,9 +547,71 @@ func _ride(from_id: String, to_id: String) -> void:
 
 ## Phone taxi (Services app): already paid, so just fade, move you, and show the line.
 func _taxi(to_id: String) -> void:
-	var d: float = Vector2(Game.player_tile).distance_to(Vector2(city.places[to_id].door))
-	var hours := 0.1 + d * 0.003
-	await _travel(to_id, hours, "taxi", "The cab drops you at %s (%d min)." % [city.places[to_id].name, int(hours * 60)])
+	await ride_along(to_id, "", [])
+
+
+## You are the passenger: someone else drives, the camera follows the car through the real city and
+## they talk (captions, no interruption of any controls). Space or Esc skips ahead. lines: [[speaker, text], ...]
+func ride_along(to_id: String, driver: String, lines: Array) -> void:
+	var door: Vector2i = city.places[to_id].door
+	var here: Vector2i = view.tile_at(view.player_pos)
+	if city.is_road(here):
+		Game.player_tile = here
+	var route: Array = city.road_path(Game.player_tile, door)
+	path.clear()
+	arrive_action = ""
+	if route.size() < 3:
+		Game.player_tile = door
+		view.player_pos = view.tile_center(door)
+		return
+	if lines.is_empty():
+		lines = RideTalk.lines(driver, Game)
+	var who: String = "Driver" if driver == "" else str(Game.PEOPLE[driver].name).split(" ")[0]
+	_cutscene = true
+	var saved: String = Game.vehicle
+	Game.vehicle = "sedan"
+	var layer := CanvasLayer.new()
+	layer.layer = 55
+	add_child(layer)
+	var cap := Label.new()
+	cap.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	cap.offset_top = -90
+	cap.offset_bottom = -30
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cap.add_theme_font_size_override("font_size", 20)
+	cap.add_theme_color_override("font_color", Color("f1ede4"))
+	cap.add_theme_color_override("font_outline_color", Color.BLACK)
+	cap.add_theme_constant_override("outline_size", 6)
+	layer.add_child(cap)
+	var step := maxi(1, route.size() / (lines.size() + 1))
+	var li := 0
+	var skip := false
+	for i in route.size():
+		if i > 0 and i % step == 0 and li < lines.size():
+			var ln: Array = lines[li]
+			cap.text = "%s: %s" % [who if ln[0] == "d" else "You", ln[1]]
+			li += 1
+		var tgt: Vector2 = view.tile_center(route[i])
+		if tgt != view.player_pos:
+			view.player_dir = (tgt - view.player_pos).normalized()
+		while view.player_pos.distance_to(tgt) > 1.0 and not skip:
+			view.player_pos = view.player_pos.move_toward(tgt, 4.0 * 48.0 * get_process_delta_time())
+			cam.set("follow_pos", view.player_pos)
+			if Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_ESCAPE):
+				skip = true
+			await get_tree().process_frame
+		Game.pass_time(0.03)
+		Game.player_tile = route[i]
+		if skip:
+			break
+	Game.player_tile = door
+	view.player_pos = view.tile_center(door)
+	Game.explore(city.district_key(Vector2i(clampi(door.x / City.BLOCK, 0, City.BW - 1), clampi(door.y / City.BLOCK, 0, City.BH - 1))))
+	Game.vehicle = saved
+	layer.queue_free()
+	_cutscene = false
+	hud.show_news("%s drops you at %s." % [who, city.places[to_id].name])
 
 
 func _travel(to_id: String, hours: float, kind: String, news: String) -> void:
