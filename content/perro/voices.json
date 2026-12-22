@@ -1,0 +1,328 @@
+{
+ "_rules": "Same schema as content/voices.json. Speech patterns from the character bible.",
+ "player": {
+  "sentences": "short, clipped, street, swears only when angry",
+  "likes": [
+   "man",
+   "aight",
+   "that's not"
+  ],
+  "taboo": [
+   "feelings speeches"
+  ]
+ },
+ "shawn": {
+  "sentences": "short, clipped, street, swears only when angry",
+  "likes": [
+   "man",
+   "aight",
+   "that's not"
+  ],
+  "taboo": [
+   "feelings speeches"
+  ]
+ },
+ "edie": {
+  "sentences": "warm, bossy, food first",
+  "likes": [
+   "baby",
+   "eat",
+   "you eat yet"
+  ],
+  "taboo": [
+   "drugs",
+   "guns in my house"
+  ]
+ },
+ "lisa": {
+  "sentences": "direct, asks it straight, full-name warning",
+  "likes": [
+   "Shawn",
+   "I mean it",
+   "you gonna"
+  ],
+  "taboo": [
+   "excuses"
+  ]
+ },
+ "marcus_jr": {
+  "sentences": "six years old, excited, asks why",
+  "likes": [
+   "Shawn",
+   "can I",
+   "why"
+  ],
+  "taboo": [
+   "quiet"
+  ]
+ },
+ "tre": {
+  "sentences": "fast, never finishes a sentence, starts the next",
+  "likes": [
+   "bro",
+   "yo",
+   "listen listen listen",
+   "I got a plan",
+   "it's not what you think"
+  ],
+  "taboo": [
+   "slow"
+  ]
+ },
+ "dbo": {
+  "sentences": "quick, smooth, media-trained; drops it to a kid from the Terrace in private",
+  "likes": [
+   "bro",
+   "man",
+   "you know what I'm sayin",
+   "we're good"
+  ],
+  "taboo": [
+   "the ledger"
+  ]
+ },
+ "moss": {
+  "sentences": "slow, deliberate, philosophical, never raises his voice",
+  "likes": [
+   "Shawn",
+   "last",
+   "who you gotta become"
+  ],
+  "taboo": [
+   "cursing"
+  ]
+ },
+ "dice": {
+  "sentences": "talks constantly, mostly nonsense, sometimes profound",
+  "likes": [
+   "the Boat",
+   "shortcut",
+   "lady"
+  ],
+  "taboo": [
+   "quiet"
+  ]
+ },
+ "kee": {
+  "sentences": "sharp, skeptical, numbers first",
+  "likes": [
+   "on the table",
+   "rumor",
+   "tribute"
+  ],
+  "taboo": [
+   "maybe",
+   "vibes"
+  ]
+ },
+ "rayray": {
+  "sentences": "plain and slow, says the thing nobody wants to hear",
+  "likes": [
+   "be different",
+   "named like a dog"
+  ],
+  "taboo": [
+   "guns"
+  ]
+ },
+ "pudge": {
+  "sentences": "sheepish, big and gentle, apologizes first",
+  "likes": [
+   "I ain't got it",
+   "my daughter"
+  ],
+  "taboo": [
+   "fighting"
+  ]
+ },
+ "aunt_dee": {
+  "sentences": "brisk, businesslike, hums",
+  "likes": [
+   "dryer",
+   "cash",
+   "hon"
+  ],
+  "taboo": [
+   "questions"
+  ]
+ },
+ "fish": {
+  "sentences": "weird, whispers, talks to guns like people",
+  "likes": [
+   "my babies",
+   "she",
+   "treat her right"
+  ],
+  "taboo": [
+   "the cops"
+  ]
+ },
+ "gianni": {
+  "sentences": "fast, charming, theatrical; goes quiet when angry",
+  "likes": [
+   "baby",
+   "sweetheart",
+   "come on",
+   "you're rude"
+  ],
+  "taboo": [
+   "being ignored"
+  ]
+ },
+ "aurelio": {
+  "sentences": "slow, dignified, tired",
+  "likes": [
+   "your father's eyes",
+   "finish your meeting"
+  ],
+  "taboo": [
+   "chefs at sit-downs"
+  ]
+ },
+ "sally": {
+  "sentences": "measured, dry, pragmatic",
+  "likes": [
+   "careful",
+   "the family",
+   "history"
+  ],
+  "taboo": [
+   "Gianni's jokes"
+  ]
+ },
+ "elena": {
+  "sentences": "soft, measured, never repeats herself, silence as a weapon",
+  "likes": [
+   "Shawn",
+   "a business",
+   "families die"
+  ],
+  "taboo": [
+   "hurry"
+  ]
+ },
+ "gordo": {
+  "sentences": "jovial, theatrical, loves food and opera",
+  "likes": [
+   "sit",
+   "sit",
+   "eat",
+   "my mother",
+   "armor"
+  ],
+  "taboo": [
+   "dying during the first course"
+  ]
+ },
+ "tito": {
+  "sentences": "anxious, meticulous, laminated",
+  "likes": [
+   "schedule",
+   "truck",
+   "per the"
+  ],
+  "taboo": [
+   "improvising"
+  ]
+ },
+ "copper": {
+  "sentences": "flamboyant, theatrical, always performing",
+  "likes": [
+   "baby",
+   "sweetheart",
+   "the show don't stop",
+   "couture"
+  ],
+  "taboo": [
+   "small print"
+  ]
+ },
+ "jazz": {
+  "sentences": "sharp, funny, furious at her father",
+  "likes": [
+   "my daddy",
+   "marketing",
+   "the label"
+  ],
+  "taboo": [
+   "being called a marketing department"
+  ]
+ },
+ "soup": {
+  "sentences": "slow, quiet, gentle, speaks mostly about food",
+  "likes": [
+   "little man",
+   "oxtail",
+   "need that arm back"
+  ],
+  "taboo": [
+   "shouting"
+  ]
+ },
+ "finn": {
+  "sentences": "priest cadence, slow, guilty, whiskey in hand",
+  "likes": [
+   "the building",
+   "I stopped believing",
+   "is that enough"
+  ],
+  "taboo": [
+   "the cartel"
+  ]
+ },
+ "nellie": {
+  "sentences": "quick, practical, tired of being under a thumb",
+  "likes": [
+   "the docks",
+   "uncle",
+   "the tunnel"
+  ],
+  "taboo": [
+   "the cartel"
+  ]
+ },
+ "henry": {
+  "sentences": "plain, weary, thirty-one years of not looking",
+  "likes": [
+   "the wall",
+   "the chair",
+   "two Nights of the Bond"
+  ],
+  "taboo": [
+   "the money"
+  ]
+ },
+ "vaughn": {
+  "sentences": "tired, matter-of-fact, polite",
+  "likes": [
+   "ten years",
+   "understand you",
+   "a plate of fish"
+  ],
+  "taboo": [
+   "corruption"
+  ]
+ },
+ "klein": {
+  "sentences": "oily, cheerful, odds first",
+  "likes": [
+   "the ticket",
+   "action",
+   "the spread"
+  ],
+  "taboo": [
+   "losing"
+  ]
+ },
+ "chef_bruno": {
+  "sentences": "martyred, dramatic about food",
+  "likes": [
+   "my sauce",
+   "the portions",
+   "I quit"
+  ],
+  "taboo": [
+   "sit-downs"
+  ]
+ }
+}
