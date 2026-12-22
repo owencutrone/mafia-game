@@ -30,6 +30,17 @@ func _ready() -> void:
 			var lines := [p.name] if cut == 0 else [" ".join(words.slice(0, cut)), " ".join(words.slice(cut))]
 			best = maxi(best, Exteriors._fit(lines, font, b.sign_box.size))
 		check(best >= 7, "%s sign letters are big enough (%d)" % [id, best])
+	var shared := {}
+	for b: Dictionary in city.buildings:
+		if b.place == "":
+			shared["%s %s" % [ExtFiller.key(b), b.rect.size]] = b
+	for k: String in shared: # the ordinary buildings in between
+		var size: Vector2i = shared[k].rect.size * 48
+		var t0 := Time.get_ticks_msec()
+		var b := Exteriors.paint(ExtFiller.key(shared[k]), size)
+		slowest = maxi(slowest, Time.get_ticks_msec() - t0)
+		check(b.img.get_size() == size * BPaint.S and not b.img.is_invisible(), "%s is painted to its lot" % k)
+	print("ordinary buildings: %d pictures" % shared.size())
 	print("slowest building to paint: %d ms" % slowest)
 	print("EXTERIORS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()
