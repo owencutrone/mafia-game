@@ -31,6 +31,8 @@ static var CAST := {
 	"nicky": {"skin": "tan", "hair": "#2a1d14", "style": "slick", "face": "stache", "outfit": "#a07a3a", "accent": "#e9c46a", "collar": "tie", "extras": ["pinstripe"], "hat": "fedora", "hatc": "#6b4f2a"},
 	"gino": {"skin": "tan", "hair": "#5a5a5a", "style": "bald", "face": "stache", "outfit": "#f1ede4", "accent": "#c0392b", "collar": "open", "extras": ["apron"], "hat": "none"},
 	"park": {"skin": "pale", "hair": "#1c1c1c", "style": "side", "face": "none", "outfit": "#e9e2cf", "accent": "#2a9d8f", "collar": "tie", "extras": ["glasses"], "hat": "none"},
+	"sascha": {"skin": "light", "hair": "#2a2a38", "style": "messy", "face": "none", "outfit": "#3a4a6a", "accent": "#e9c46a", "collar": "open", "extras": ["glasses", "loupe"], "hat": "none"},
+	"dkim": {"skin": "pale", "hair": "#6a1b9a", "style": "slick", "face": "none", "outfit": "#e9c46a", "accent": "#c1121f", "collar": "open", "extras": ["chain", "shades_up"], "hat": "none"},
 	"walter": {"skin": "dark", "hair": "#9a9a9a", "style": "short", "face": "beard", "outfit": "#2e3a5a", "accent": "#e9c46a", "collar": "tie", "extras": ["glasses", "watch"], "hat": "fedora", "hatc": "#5b4a3a"},
 	"grunt_1": {"skin": "tan", "hair": "#1c1c1c", "style": "short", "face": "none", "outfit": "#444444", "accent": "#bbbbbb", "collar": "open", "extras": [], "hat": "flat"},
 	"grunt_2": {"skin": "brown", "hair": "#1c1c1c", "style": "bald", "face": "stubble", "outfit": "#5c3d2e", "accent": "#e9c46a", "collar": "open", "extras": [], "hat": "none"},

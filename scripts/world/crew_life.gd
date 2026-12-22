@@ -46,7 +46,7 @@ func _p(id: String) -> Dictionary:
 
 ## Standard weekly wage from skill.
 static func wage_for(skill: float) -> int:
-	return 20 + int(round(skill)) * 5
+	return 200 + int(round(skill)) * 50
 
 func set_want(id: String, want: String) -> void:
 	_p(id)["want"] = want

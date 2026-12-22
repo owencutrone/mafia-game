@@ -7,14 +7,14 @@ extends RefCounted
 ## suppressors quiet the shots, ride decides how the getaway goes. Real odds stay hidden: Low/Medium/High only.
 
 const TARGETS := {
-	"jeweler": {"name": "Fifth Avenue Jewelers", "pay": 7000, "strength": 1, "blurb": "Rent-a-cops and a safe older than you. Small, quick, forgiving."},
-	"payroll": {"name": "Union Payroll Office", "pay": 16000, "strength": 2, "blurb": "Friday's wages in cash. Real security on the upper floors."},
-	"casino": {"name": "Golden Horseshoe Vault", "pay": 48000, "strength": 3, "needs": "casino_heist_ready", "blurb": "You skimmed the count room, so you know the schedule. Lou will never forgive you."},
-	"pawn": {"name": "Honest Abe's Pawn", "pay": 3500, "strength": 1, "blurb": "One owner, one dog, one shotgun that has never been fired. A warm-up job."},
-	"racetrack": {"name": "Eastside Racetrack Counting Room", "pay": 13000, "strength": 2, "blurb": "Race-day cash in a room above the stables. The guards love horses more than the money."},
-	"depot": {"name": "Armored Car Depot", "pay": 21000, "strength": 3, "blurb": "Trucks come and go all night. Lots of guns, lots of schedules, and a very good camera system."},
-	"museum": {"name": "Harbor Museum Gala", "pay": 18000, "strength": 2, "blurb": "Tuxedos, canapes, and a necklace nobody can pronounce. Charm beats force here."},
-	"bank": {"name": "First National Night Vault", "pay": 34000, "strength": 3, "blurb": "Police-grade guards all the way up. The big one."},
+	"jeweler": {"name": "Fifth Avenue Jewelers", "pay": 70000, "strength": 1, "blurb": "Rent-a-cops and a safe older than you. Small, quick, forgiving."},
+	"payroll": {"name": "Union Payroll Office", "pay": 160000, "strength": 2, "blurb": "Friday's wages in cash. Real security on the upper floors."},
+	"casino": {"name": "Golden Horseshoe Vault", "pay": 480000, "strength": 3, "needs": "casino_heist_ready", "blurb": "You skimmed the count room, so you know the schedule. Lou will never forgive you."},
+	"pawn": {"name": "Honest Abe's Pawn", "pay": 35000, "strength": 1, "blurb": "One owner, one dog, one shotgun that has never been fired. A warm-up job."},
+	"racetrack": {"name": "Eastside Racetrack Counting Room", "pay": 130000, "strength": 2, "blurb": "Race-day cash in a room above the stables. The guards love horses more than the money."},
+	"depot": {"name": "Armored Car Depot", "pay": 210000, "strength": 3, "blurb": "Trucks come and go all night. Lots of guns, lots of schedules, and a very good camera system."},
+	"museum": {"name": "Harbor Museum Gala", "pay": 180000, "strength": 2, "blurb": "Tuxedos, canapes, and a necklace nobody can pronounce. Charm beats force here."},
+	"bank": {"name": "First National Night Vault", "pay": 340000, "strength": 3, "blurb": "Police-grade guards all the way up. The big one."},
 }
 const COOLDOWN := 5
 const CUT := 0.10 # each hired specialist takes this share of the haul
@@ -87,14 +87,14 @@ static func prep_options(game: Node) -> Array:
 	var has_car: bool = Cars.CARS.has(game.vehicle)
 	o.append_array([
 		{"id": "case", "group": "Scout", "name": "Case it yourself", "desc": "Free, takes half a day. Someone might notice you loitering.", "cost": 0, "risk": "Medium"},
-		{"id": "lookout", "group": "Scout", "name": "Hire a lookout", "desc": "A kid with a notebook. Guard schedule for a price.", "cost": 300, "risk": "Low"},
-		{"id": "blueprints", "group": "Scout", "name": "Buy the blueprints", "desc": "The fixer finds the plans. Best intel.", "cost": 800, "risk": "Low"},
+		{"id": "lookout", "group": "Scout", "name": "Hire a lookout", "desc": "A kid with a notebook. Guard schedule for a price.", "cost": 3000, "risk": "Low"},
+		{"id": "blueprints", "group": "Scout", "name": "Buy the blueprints", "desc": "The fixer finds the plans. Best intel.", "cost": 8000, "risk": "Low"},
 		{"id": "own_car", "group": "Getaway", "name": "Use your own car", "desc": "Free. As fast as it is, and it's yours to lose.", "cost": 0, "risk": "Low"},
 		{"id": "steal_car", "group": "Getaway", "name": "Steal a fast car", "desc": "Free. Someone may see you take it.", "cost": 0, "risk": "Medium"},
-		{"id": "wheelman", "group": "Getaway", "name": "Hire a wheelman", "desc": "A driver with a tuned car and no questions.", "cost": 500, "risk": "Low"},
-		{"id": "safecracker", "group": "Crew", "name": "Hire a master safecracker", "desc": "Opens the safe in a fraction of the time. Takes a cut.", "cost": 600, "risk": "Low"},
-		{"id": "cheap_cracker", "group": "Crew", "name": "Hire a cheap safecracker", "desc": "Faster than you, slower than the pro. Takes a cut. Might talk.", "cost": 250, "risk": "Medium"},
-		{"id": "insider", "group": "Crew", "name": "Bribe an inside man", "desc": "A guard looks the other way. Takes a cut. Might sell you out.", "cost": 500, "risk": "Medium"},
+		{"id": "wheelman", "group": "Getaway", "name": "Hire a wheelman", "desc": "A driver with a tuned car and no questions.", "cost": 5000, "risk": "Low"},
+		{"id": "safecracker", "group": "Crew", "name": "Hire a master safecracker", "desc": "Opens the safe in a fraction of the time. Takes a cut.", "cost": 6000, "risk": "Low"},
+		{"id": "cheap_cracker", "group": "Crew", "name": "Hire a cheap safecracker", "desc": "Faster than you, slower than the pro. Takes a cut. Might talk.", "cost": 2500, "risk": "Medium"},
+		{"id": "insider", "group": "Crew", "name": "Bribe an inside man", "desc": "A guard looks the other way. Takes a cut. Might sell you out.", "cost": 5000, "risk": "Medium"},
 	])
 	for d in o:
 		d.ok = true

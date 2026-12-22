@@ -343,7 +343,7 @@ func _build() -> void:
 					row.add_child(sl)
 					_btn(row, "Push", func(): msg = Shakedown.press(b, Game, kk, "up"), 90, "Raise the pressure one level.")
 					_btn(row, "Ease off", func(): msg = Shakedown.press(b, Game, kk, "down"), 110, "Lower pressure, calm them down.")
-					_btn(row, "Fruit basket $30", func(): msg = Shakedown.press(b, Game, kk, "gift"), 200, "Costs $30, takes a lot of anger off.")
+					_btn(row, "Fruit basket $300", func(): msg = Shakedown.press(b, Game, kk, "gift"), 200, "Costs $300, takes a lot of anger off.")
 			if Game.crew != null:
 				for id in Game.crew.alive_ids():
 					var sp := Shakedown.specialist_of(str(id))

@@ -97,8 +97,8 @@
    "text": "Your phone rings. A stranger insists you owe them for a pizza.",
    "options": [
     {
-     "text": "Pay him $10",
-     "result": "+1 karma, -$10."
+     "text": "Pay him $100",
+     "result": "+1 karma, -$100."
     },
     {
      "text": "Hang up",
@@ -117,7 +117,7 @@
     },
     {
      "text": "Let go",
-     "result": "You're $20 poorer."
+     "result": "You're $200 poorer."
     }
    ]
   },
@@ -157,7 +157,7 @@
    "text": "A man asks for change, then adds he used to work for a gang.",
    "options": [
     {
-     "text": "Give $5",
+     "text": "Give $50",
      "result": "He whispers a rumor."
     },
     {
@@ -202,7 +202,7 @@
    "text": "A man with a clipboard collects donations for the 'Seagull Rescue Fund'.",
    "options": [
     {
-     "text": "Donate $5",
+     "text": "Donate $50",
      "result": "He gives you a pin. The pin is a seagull."
     },
     {

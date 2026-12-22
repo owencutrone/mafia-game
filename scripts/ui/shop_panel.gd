@@ -139,7 +139,7 @@ static func open_store(parent: Node, store: String) -> ShopPanel:
 	return _open(parent, p)
 
 
-## The car lot (in person) or the Cars app (remote = true: $40 delivery, no test drive).
+## The car lot (in person) or the Cars app (remote = true: $400 delivery, no test drive).
 static func open_cars(parent: Node, remote: bool) -> ShopPanel:
 	var p := ShopPanel.new()
 	p.title = "Cars app" if remote else "Sunset Motors"

@@ -16,7 +16,7 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9
 	Game.new_game("romano", "")
-	Game.money = 3500
+	Game.money = 35000
 	Game._start_outfit(false)
 	var b: Dictionary = Game.facts.biz
 	Game.crew = Crew.new()
@@ -24,7 +24,7 @@ func _ready() -> void:
 	check(Campaign.rank_name(b) == "Associate", "starts as Associate")
 	Game.pending_texts.clear()
 	Campaign.week(b, Game, rng)
-	check(Campaign.rank_name(b) == "Soldier", "2 crew + $3k promotes to Soldier")
+	check(Campaign.rank_name(b) == "Soldier", "2 crew + $30k promotes to Soldier")
 	check(not Campaign.state(b).goal_offer.is_empty(), "a weekly goal is offered")
 	check(Game.pending_texts.size() >= 1, "goal arrives as a text")
 	# accept and win a cash goal
@@ -32,7 +32,7 @@ func _ready() -> void:
 	Campaign.replied(b, Game, "goal_yes")
 	check(Campaign.state(b).goal_offer.is_empty() and not Campaign.state(b).goal.is_empty(), "accepting sets the goal")
 	var before: int = Game.money
-	Game.money += 1600
+	Game.money += 16000
 	var lines := Campaign.week(b, Game, rng)
 	check(Game.money >= before + 1600 + 400, "goal bonus paid")
 	check(int(Campaign.state(b).goals_done) == 1, "goal counted")
@@ -47,7 +47,7 @@ func _ready() -> void:
 	check(Campaign.state(b).goal_offer.is_empty(), "pass clears offer")
 	# turf + property -> corner, four walls, capo
 	Turf.buy_in(b, Game, "S")
-	Game.money += 5000
+	Game.money += 500000
 	Property.buy(Game, "bakery")
 	Game.crew.hire_known("vince")
 	lines = Campaign.week(b, Game, rng)

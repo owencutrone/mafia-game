@@ -44,7 +44,7 @@ static var ROOMS := {
 			[Rect2i(12, 1, 1, 1), "speaker"], [Rect2i(15, 1, 2, 3), "couch"], [Rect2i(1, 4, 2, 2), "couch"],
 			[Rect2i(1, 8, 2, 1), "couch"], [Rect2i(15, 6, 2, 2), "couch"], [Rect2i(16, 9, 1, 1), "jukebox"]],
 		"decor": [[Rect2i(5, 3, 8, 5), "dance"]],
-		"people": {"rosa": Vector2i(14, 5)},
+		"people": {"rosa": Vector2i(14, 5), "dkim": Vector2i(7, 9)},
 		"extras": [[Vector2i(9, 2), "e9c46a", "c8946a"], [Vector2i(7, 5), "b0303a", "e8c4a0"], [Vector2i(10, 6), "2a9d8f", "a8714a"],
 			[Vector2i(3, 3), "f4a261", "e0b090"], [Vector2i(12, 4), "264653", "e4b890"]],
 	},
@@ -75,7 +75,7 @@ static var ROOMS := {
 		"furniture": [[Rect2i(1, 1, 4, 1), "shelf"], [Rect2i(6, 1, 3, 1), "shelf"], [Rect2i(10, 1, 2, 1), "machine"], [Rect2i(13, 1, 2, 1), "shelf"],
 			[Rect2i(3, 3, 1, 3), "shelf"], [Rect2i(6, 3, 1, 3), "shelf"], [Rect2i(9, 3, 1, 3), "shelf"],
 			[Rect2i(12, 4, 3, 1), "crates"], [Rect2i(1, 7, 2, 1), "table"], [Rect2i(11, 7, 3, 1), "desk"], [Rect2i(14, 6, 1, 1), "barrels"]],
-		"people": {},
+		"people": {"rayven": Vector2i(10, 7)},
 		"extras": [[Vector2i(12, 8), "5a8a5a", "c8946a"], [Vector2i(5, 6), "d45d8a", "e0b090"]],
 	},
 	"hideout_warehouse": {
@@ -263,6 +263,14 @@ static var ROOMS := {
 		"kind": "tile", "wall": "5a6a7a", "wall_props": [[2, "window"], [5, "sign"], [9, "clock"]], "lights": [[Vector2i(4, 4), 4, "ffe8b0"], [Vector2i(8, 4), 4, "ffe8b0"]],
 		"furniture": [[Rect2i(1, 2, 10, 1), "register"], [Rect2i(1, 4, 2, 1), "booth"], [Rect2i(5, 4, 2, 1), "booth"], [Rect2i(9, 4, 2, 1), "booth"]],
 		"people": {"walter": Vector2i(8, 1)}, "extras": [],
+	},
+	"cardshop": {
+		"name": "Paper Tiger Cards", "place": "cardshop", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
+		"spawn": Vector2i(6, 6), "floor": "b9a98c", "checker": true,
+		"kind": "tile", "wall": "6a4a7a", "wall_props": [[2, "poster"], [5, "sign"], [9, "poster"]], "lights": [[Vector2i(4, 4), 4, "ffe8b0"], [Vector2i(8, 4), 4, "ffd0e0"]],
+		"furniture": [[Rect2i(1, 2, 10, 1), "register"], [Rect2i(1, 1, 3, 1), "shelf"], [Rect2i(8, 1, 3, 1), "shelf"],
+			[Rect2i(1, 4, 2, 2), "table"], [Rect2i(9, 4, 2, 2), "table"]],
+		"people": {"sascha": Vector2i(6, 1)}, "extras": [[Vector2i(4, 5), "3a4a6a", "e0b090"]],
 	},
 	"showroom": {
 		"name": "Sunset Motors", "place": "dealer", "shop": "cars", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),

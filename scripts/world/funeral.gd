@@ -89,7 +89,7 @@ static func shots(game: Node, id: String) -> Array:
 		"pay": "%s sit in the front row. The money helped. It didn't help enough." % fam}.get(lt, "%s sit in the front row." % fam)})
 	out.append({"ask": [
 		{"text": "Lay a flower on the coffin and say goodbye.", "reply": [{"say": "", "text": "You stay a moment longer than you meant to."}]},
-		{"text": "Slip an envelope to the family ($300).", "reply": [{"say": "", "text": "A hand squeezes yours. Nobody says what it's for."}]},
+		{"text": "Slip an envelope to the family ($3000).", "reply": [{"say": "", "text": "A hand squeezes yours. Nobody says what it's for."}]},
 		{"text": "Stand with the crew and say nothing.", "reply": [{"say": "", "text": "Shoulder to shoulder. It's enough."}]}]})
 	out.append({"say": "", "text": "Afterwards you drive past his usual corner. You catch yourself looking for him."})
 	return out
@@ -121,8 +121,8 @@ static func settle(game: Node, id: String, picks: Array, skipped: bool) -> Strin
 			_crew_loyalty(game, 4)
 		elif tone != "":
 			game.respect += 2
-		if tail == 1 and game.money >= 300:
-			game._cash(-300, "For %s's family" % n)
+		if tail == 1 and game.money >= 3000:
+			game._cash(-3000, "For %s's family" % n)
 			game.respect += 3
 			for fid in ["sal", "donna"]:
 				if game.people.has(fid) and game.people[fid].alive:

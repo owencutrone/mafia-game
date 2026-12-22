@@ -12,7 +12,7 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	Game.new_game("romano", "")
-	Game.money = 300
+	Game.money = 3000
 	Game._start_outfit(false)
 	var b: Dictionary = Game.facts.biz
 	check(Business.storage(b).id == "trailer", "leave starts in the trailer")
@@ -29,15 +29,15 @@ func _ready() -> void:
 	var m := Business.sell(b, Game, "H", "cigarettes", 3)
 	print(m)
 	check(float(b.rep.H) < rep and "BAD BATCH" in m, "bad batch hurts reputation")
-	Game.money = 5
+	Game.money = 50
 	for i in 14: # two weeks: at least one weekly bill lands while the purse is empty
-		Game.money = 5 # random nightly income (events, sales) must not rescue the bills
+		Game.money = 50 # random nightly income (events, sales) must not rescue the bills
 		var news := Game.sleep()
 		if i == 13:
 			print(news)
 	check(int(b.debt) > 0 and Game.money >= 0, "short on bills -> loan shark")
 	check(str(b.news) != "", "headline with a cause")
-	Game.money = 1000
+	Game.money = 10000
 	print(Business.upgrade(b, Game))
 	check(Business.storage(b).id == "lockup", "upgrade to lockup")
 	check(Game.save_game() and Game.load_game() and Game.facts.has("biz") and Business.stock(Game.facts.biz) == Business.stock(b), "save/load business")
@@ -66,7 +66,7 @@ func _ready() -> void:
 	check(Game.facts.has("territory") and Game.facts.territory.size() == City.DISTRICTS.size(), "territory feed")
 	Game.facts.biz.problem = Game.content.part2_events.events[0].id
 	check(not Business.problem(Game.facts.biz, Game).is_empty(), "problem on the desk")
-	Game.money = 1000
+	Game.money = 10000
 	print(Business.solve(Game.facts.biz, Game, 0))
 	check(not Game.facts.biz.has("problem"), "problem solved")
 	Game.pending_texts.clear()

@@ -5,17 +5,17 @@ extends RefCounted
 ## Also: lay-low actions that clear heat, and raid defense (guards at the door).
 
 const SITES := {
-	"cellar": {"name": "Cellar under the bakery", "district": "H", "cap": 20, "floor": 1, "rent": 40, "price": 2000},
-	"garage": {"name": "Body shop back room", "district": "X", "cap": 40, "floor": 1, "rent": 80, "price": 5000},
-	"farm": {"name": "Farmhouse in Cedar Flats", "district": "B", "cap": 60, "floor": 2, "rent": 110, "price": 9000},
-	"penthouse": {"name": "Penthouse stash downtown", "district": "D", "cap": 30, "floor": 1, "rent": 200, "price": 14000},
+	"cellar": {"name": "Cellar under the bakery", "district": "H", "cap": 20, "floor": 1, "rent": 400, "price": 20000},
+	"garage": {"name": "Body shop back room", "district": "X", "cap": 40, "floor": 1, "rent": 800, "price": 50000},
+	"farm": {"name": "Farmhouse in Cedar Flats", "district": "B", "cap": 60, "floor": 2, "rent": 1100, "price": 90000},
+	"penthouse": {"name": "Penthouse stash downtown", "district": "D", "cap": 30, "floor": 1, "rent": 2000, "price": 140000},
 }
 const LAYLOW := {
-	"bribe": {"name": "Slip a detective an envelope", "cost": 400, "heat": 15, "danger": 0, "blurb": "Safe. Expensive."},
+	"bribe": {"name": "Slip a detective an envelope", "cost": 4000, "heat": 15, "danger": 0, "blurb": "Safe. Expensive."},
 	"clean": {"name": "Scrub the place and dump the evidence", "cost": 0, "heat": 10, "danger": 2, "blurb": "Free. A man does the dirty work."},
 	"rumor": {"name": "Feed the cops a rival's name", "cost": 0, "heat": 20, "danger": 5, "blurb": "Biggest drop. Can backfire if the tip is traced to you."},
 }
-const GUARD_COST := 350
+const GUARD_COST := 3500
 
 
 static func owned(b: Dictionary) -> Array:

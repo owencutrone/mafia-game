@@ -111,5 +111,5 @@ static func _war(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerato
 		var gg: String = gang
 		var row2 := _card_row(col, Retro.EDGE, str(Game.FACTIONS[gg].name), RivalWar.racket_line(b, gg))
 		p._btn(row2, "Tip off cops [Risk: Low]", func(): p.msg = RivalWar.sabotage(b, Game, gg, "tipoff", "", rng), 230, "Anonymous. Small damage.")
-		p._btn(row2, "Bribe driver $300 [Risk: Medium]", func(): p.msg = RivalWar.sabotage(b, Game, gg, "bribe", "", rng), 280, "They may find out.")
+		p._btn(row2, "Bribe driver $3000 [Risk: Medium]", func(): p.msg = RivalWar.sabotage(b, Game, gg, "bribe", "", rng), 280, "They may find out.")
 		p._btn(row2, "Torch it [Risk: %s]" % RivalWar.fight_risk(Game, _man(p), gg, b), func(): p.msg = RivalWar.sabotage(b, Game, gg, "torch", _man(p), rng), 260, "Big damage, big grudge.")

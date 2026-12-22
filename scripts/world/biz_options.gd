@@ -23,7 +23,7 @@ const STASHES := {
 	"friend": {"name": "a friend's basement", "cap": 10, "risk": 0.05},   # free, the friend may get nervous
 	"trunk": {"name": "your car trunk", "cap": 5, "risk": 0.0},           # traffic stops scale with heat
 }
-const CAPTAIN_PER_HEAT := 8
+const CAPTAIN_PER_HEAT := 80
 const BENNY_JOB_DANGER := 6
 
 ## For the panel: every action and its options, with a one-line risk/payoff.

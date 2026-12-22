@@ -36,7 +36,7 @@
     "place": "church",
     "when": "",
     "text": "My cousin's baby is getting christened. I need a plus-one so my aunt stops introducing me to girls.",
-    "pay": 20,
+    "pay": 200,
     "choices": [
      {
       "text": "Go and be his plus-one",
@@ -61,7 +61,7 @@
     "place": "paulie_apt",
     "when": "",
     "text": "Paulie is moving to a ground-floor apartment. Because of the knee. He needs a couch moved up four flights to a place he's leaving.",
-    "pay": 25,
+    "pay": 250,
     "choices": [
      {
       "text": "Carry the couch",
@@ -111,7 +111,7 @@
     "place": "cleaners",
     "when": "",
     "text": "Tony's navy suit again. Different cleaner, same problem. They have a green one. It's not his. He's going to wear it.",
-    "pay": 10,
+    "pay": 100,
     "choices": [
      {
       "text": "Bring the right suit",
@@ -188,7 +188,7 @@
     "place": "bakery",
     "when": "",
     "text": "Easter orders. Forty trays of pastries, three hours, one oven that sulks. Help me, or the whole neighborhood eats store-bought.",
-    "pay": 30,
+    "pay": 300,
     "choices": [
      {
       "text": "Work the oven",
@@ -214,7 +214,7 @@
     "when": "",
     "min_story": 8,
     "text": "Dooho Kim: 'Sit. Sing one song. If it is bad, I will respect that you tried.'",
-    "pay": 15,
+    "pay": 150,
     "choices": [
      {
       "text": "Sing 'My Way'",
@@ -240,7 +240,7 @@
     "when": "",
     "min_story": 8,
     "text": "Manager Han: 'Forty dollars gone from the till. I want a friend, not an accountant.'",
-    "pay": 30,
+    "pay": 300,
     "choices": [
      {
       "text": "Find the leak quietly",
@@ -269,7 +269,7 @@
     "when": "",
     "min_story": 8,
     "text": "Joon: 'I wrote a song. It is nine minutes. Please, tell me the truth. Or lie nicely.'",
-    "pay": 20,
+    "pay": 200,
     "choices": [
      {
       "text": "Lie nicely",
@@ -328,7 +328,7 @@
     "when": "",
     "min_story": 8,
     "text": "Dooho Kim: 'You have been a good guest. I offer a standing table and a quiet friendship. What say you?'",
-    "pay": 120,
+    "pay": 1200,
     "choices": [
      {
       "text": "Accept a quiet friendship",
@@ -355,7 +355,7 @@
     "when": "",
     "min_story": 8,
     "text": "Gabriel Hernandez: 'Amigo, I have a crate of limes. They need a friend with a car.'",
-    "pay": 20,
+    "pay": 200,
     "choices": [
      {
       "text": "Drive the limes",
@@ -382,7 +382,7 @@
     "when": "",
     "min_story": 8,
     "text": "Mateo texts: 'There is a quinceanera. I cannot dance. My cousin says I am a danger. Please.'",
-    "pay": 15,
+    "pay": 150,
     "choices": [
      {
       "text": "Teach him the basics",
@@ -440,7 +440,7 @@
     "when": "",
     "min_story": 8,
     "text": "Ernesto Ruiz: 'Taste my new salsa. Tell me it is not too hot. Do not lie. I will know.'",
-    "pay": 15,
+    "pay": 150,
     "choices": [
      {
       "text": "Eat all of it",
@@ -467,7 +467,7 @@
     "when": "",
     "min_story": 8,
     "text": "Gabriel Hernandez: 'We eat at my table tonight. You sit at my left. Say something short and true.'",
-    "pay": 100,
+    "pay": 1000,
     "choices": [
      {
       "text": "Toast to the limes",
@@ -494,7 +494,7 @@
     "when": "",
     "min_story": 8,
     "text": "Rosa Santos: 'Come at noon. I take my coffee black and my guests honest.'",
-    "pay": 20,
+    "pay": 200,
     "choices": [
      {
       "text": "Tell her the truth",
@@ -520,7 +520,7 @@
     "when": "",
     "min_story": 8,
     "text": "Rosa Santos: 'My DJ has vanished. You have a car. Find him. He will be at one of three bars.'",
-    "pay": 40,
+    "pay": 400,
     "choices": [
      {
       "text": "Find the DJ",
@@ -547,7 +547,7 @@
     "when": "",
     "min_story": 8,
     "text": "Rosa Santos: 'The Bellini tailor has my dress. I do not trust him with scissors. Go.'",
-    "pay": 30,
+    "pay": 300,
     "choices": [
      {
       "text": "Pick up the dress",
@@ -605,7 +605,7 @@
     "when": "",
     "min_story": 8,
     "text": "Rosa Santos: 'You have earned a seat. One free favor from me, whenever. Do you want it now, or later?'",
-    "pay": 90,
+    "pay": 900,
     "choices": [
      {
       "text": "Later, save it",
@@ -632,7 +632,7 @@
     "when": "",
     "min_story": 8,
     "text": "Tal Pastel: 'Come. Samovar is hot. We talk like human beings, no?'",
-    "pay": 15,
+    "pay": 150,
     "choices": [
      {
       "text": "Drink the tea",
@@ -685,7 +685,7 @@
     "when": "",
     "min_story": 8,
     "text": "Tal Pastel: 'A bottle of vodka for your Don. Do not drink it. Do not open it. Do not look at it with interest.'",
-    "pay": 40,
+    "pay": 400,
     "choices": [
      {
       "text": "Deliver it sealed",
@@ -744,7 +744,7 @@
     "when": "",
     "min_story": 8,
     "text": "Tal Pastel: 'You are no Slav, but you eat like one. A friendship, yes?'",
-    "pay": 110,
+    "pay": 1100,
     "choices": [
      {
       "text": "Accept a friendship",
@@ -771,7 +771,7 @@
     "when": "",
     "min_story": 8,
     "text": "Walter Jackson: 'Sit in the chair. You look like a man who needs a trim. Everybody talks in my chair.'",
-    "pay": 15,
+    "pay": 150,
     "choices": [
      {
       "text": "Get the cut",
@@ -824,7 +824,7 @@
     "when": "",
     "min_story": 8,
     "text": "Walter Jackson: 'My old friend passed. The home needs flowers. Do not bring carnations. He hated carnations.'",
-    "pay": 30,
+    "pay": 300,
     "choices": [
      {
       "text": "Bring lilies",
@@ -882,7 +882,7 @@
     "when": "",
     "min_story": 8,
     "text": "Walter Jackson: 'You have sat in my chair and eaten at my table. There is a seat for you, whenever you want it.'",
-    "pay": 100,
+    "pay": 1000,
     "choices": [
      {
       "text": "Accept the seat",
@@ -909,7 +909,7 @@
     "when": "",
     "min_story": 8,
     "text": "Rayven Ocampo: 'My friend! A crate of ube jam, purple like a bruise but sweeter. Take it to the grocery. Do not ask whose birthday.'",
-    "pay": 25,
+    "pay": 250,
     "choices": [
      {
       "text": "Carry the jam",
@@ -962,7 +962,7 @@
     "when": "",
     "min_story": 8,
     "text": "Rayven Ocampo: 'The parrot's name is Mr. Mayor. He knows two jokes and one threat. Rent him for the night. Be kind.'",
-    "pay": 20,
+    "pay": 200,
     "choices": [
      {
       "text": "Rent Mr. Mayor",
@@ -1020,7 +1020,7 @@
     "when": "",
     "min_story": 8,
     "text": "Rayven Ocampo: 'You are invited to the biggest party this city has seen. There will be lechon, karaoke, and forty cousins. Bring nothing.'",
-    "pay": 80,
+    "pay": 800,
     "choices": [
      {
       "text": "Sing a song",
@@ -1101,7 +1101,7 @@
     "place": "apartment",
     "when": "",
     "text": "Han's cousin, a dentist, is moving offices. Forty boxes of molds. Do not drop the molds.",
-    "pay": 25,
+    "pay": 250,
     "choices": [
      {
       "text": "Carry the molds gently",
@@ -1152,7 +1152,7 @@
     "place": "church",
     "when": "",
     "text": "Han's cousin is the pastor. He wants a ride to the airport and does not want to talk about it. He will talk about it.",
-    "pay": 15,
+    "pay": 150,
     "choices": [
      {
       "text": "Listen the whole drive",
@@ -1202,7 +1202,7 @@
     "place": "cleaners",
     "when": "",
     "text": "Dooho's suit goes to the cleaner every Friday. Pick it up. It will have a note pinned to it. Do not read the note.",
-    "pay": 10,
+    "pay": 100,
     "choices": [
      {
       "text": "Don't read the note",
@@ -1306,7 +1306,7 @@
     "place": "apartment",
     "when": "",
     "text": "Mateo is moving. Two couches, one piano, one very large aunt's statue. The truck is bigger than the doorway.",
-    "pay": 25,
+    "pay": 250,
     "choices": [
      {
       "text": "Take the piano",
@@ -1381,7 +1381,7 @@
     "place": "market",
     "when": "",
     "text": "Abuela needs eight things from the market. She will not write them down. She will say them once, quickly.",
-    "pay": 10,
+    "pay": 100,
     "choices": [
      {
       "text": "Remember all eight",

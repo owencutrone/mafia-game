@@ -9,7 +9,7 @@
    "options": [
     {
      "text": "Hire an exterminator",
-     "cost": -80,
+     "cost": -800,
      "result": "Rat gone. Stock saved."
     },
     {
@@ -32,7 +32,7 @@
    "options": [
     {
      "text": "Bribe him",
-     "cost": -120,
+     "cost": -1200,
      "result": "He leaves, whistling."
     },
     {
@@ -42,7 +42,7 @@
     },
     {
      "text": "Offer a sandwich",
-     "cost": -5,
+     "cost": -50,
      "result": "He eats. He forgets."
     }
    ]
@@ -83,12 +83,12 @@
     },
     {
      "text": "Hunt it down",
-     "cost": -50,
+     "cost": -500,
      "result": "You find it. It has a new paint job."
     },
     {
      "text": "Let it go",
-     "cost": -200,
+     "cost": -2000,
      "result": "Truck gone. Insurance? Not covered."
     }
    ]
@@ -101,7 +101,7 @@
    "options": [
     {
      "text": "Keep it",
-     "cost": 300,
+     "cost": 3000,
      "result": "Heat up slightly."
     },
     {
@@ -124,7 +124,7 @@
    "options": [
     {
      "text": "Investigate",
-     "cost": -30,
+     "cost": -300,
      "result": "You find the culprit."
     },
     {
@@ -134,7 +134,7 @@
     },
     {
      "text": "Shuffle the crew",
-     "cost": -60,
+     "cost": -600,
      "result": "Problem reduced."
     }
    ]
@@ -147,12 +147,12 @@
    "options": [
     {
      "text": "Pay for a generator",
-     "cost": -100,
+     "cost": -1000,
      "result": "Food saved."
     },
     {
      "text": "Move stock",
-     "cost": -40,
+     "cost": -400,
      "result": "Half saved."
     },
     {
@@ -170,7 +170,7 @@
    "options": [
     {
      "text": "Hire him",
-     "cost": -40,
+     "cost": -400,
      "result": "He's terrible. He's loyal."
     },
     {
@@ -193,17 +193,17 @@
    "options": [
     {
      "text": "Recall it",
-     "cost": -150,
+     "cost": -1500,
      "result": "Rep saved."
     },
     {
      "text": "Sell anyway",
-     "cost": 200,
+     "cost": 2000,
      "result": "Rep drops."
     },
     {
      "text": "Mix with good stock",
-     "cost": -30,
+     "cost": -300,
      "result": "Risky. Mostly fine."
     }
    ]
@@ -216,7 +216,7 @@
    "options": [
     {
      "text": "Open a stall",
-     "cost": -60,
+     "cost": -600,
      "result": "Sales spike."
     },
     {
@@ -244,7 +244,7 @@
     },
     {
      "text": "Sell it",
-     "cost": 120,
+     "cost": 1200,
      "result": "Buyer happy."
     },
     {
@@ -262,7 +262,7 @@
    "options": [
     {
      "text": "Match the price",
-     "cost": -80,
+     "cost": -800,
      "result": "Margin down."
     },
     {
@@ -290,12 +290,12 @@
     },
     {
      "text": "Call the fire dept",
-     "cost": -20,
+     "cost": -200,
      "result": "They laugh."
     },
     {
      "text": "Hire a raccoon trapper",
-     "cost": -40,
+     "cost": -400,
      "result": "Raccoon relocated."
     }
    ]
@@ -308,12 +308,12 @@
    "options": [
     {
      "text": "Search",
-     "cost": -30,
+     "cost": -300,
      "result": "He's at his mother's."
     },
     {
      "text": "Replace him",
-     "cost": -60,
+     "cost": -600,
      "result": "New hire, new risk."
     },
     {
@@ -336,12 +336,12 @@
     },
     {
      "text": "Bribe",
-     "cost": -200,
+     "cost": -2000,
      "result": "She leaves."
     },
     {
      "text": "Call Donna-style fixer",
-     "cost": -100,
+     "cost": -1000,
      "result": "Fixed. You owe a favor."
     }
    ]
@@ -354,7 +354,7 @@
    "options": [
     {
      "text": "Fix it",
-     "cost": -30,
+     "cost": -300,
      "result": "Late. Fine."
     },
     {
@@ -377,12 +377,12 @@
    "options": [
     {
      "text": "Give generously",
-     "cost": -100,
+     "cost": -1000,
      "result": "Family loyal."
     },
     {
      "text": "Give little",
-     "cost": -20,
+     "cost": -200,
      "result": "Whispers."
     },
     {
@@ -400,7 +400,7 @@
    "options": [
     {
      "text": "Buy it",
-     "cost": -80,
+     "cost": -800,
      "result": "It's a clock. A lovely clock."
     },
     {
@@ -410,7 +410,7 @@
     },
     {
      "text": "Haggle",
-     "cost": -40,
+     "cost": -400,
      "result": "You get a better clock."
     }
    ]
@@ -423,7 +423,7 @@
    "options": [
     {
      "text": "Bring flowers",
-     "cost": -15,
+     "cost": -150,
      "result": "She forgives you."
     },
     {
@@ -433,7 +433,7 @@
     },
     {
      "text": "Hire her as lookout",
-     "cost": -30,
+     "cost": -300,
      "result": "She's terrifyingly good."
     }
    ]
@@ -446,7 +446,7 @@
    "options": [
     {
      "text": "Open it",
-     "cost": 120,
+     "cost": 1200,
      "result": "Cash and a clock."
     },
     {
@@ -456,7 +456,7 @@
     },
     {
      "text": "Sell it",
-     "cost": 60,
+     "cost": 600,
      "result": "Okay money."
     }
    ]

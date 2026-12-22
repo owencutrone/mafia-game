@@ -12,7 +12,7 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	Game.new_game("romano", "")
-	Game.money = 10000
+	Game.money = 100000
 	Game._start_outfit(false)
 	Game.crew = Crew.new()
 	Game.crew.hire_known("tony")
@@ -26,7 +26,7 @@ func _ready() -> void:
 	# services change things
 	b.heat = 30.0
 	var cash := Game.money
-	check(Services.use(Game, "cleaner", "quick", rng) != "" and b.heat == 25.0 and Game.money == cash - 150, "quick clean: -5 heat, $150")
+	check(Services.use(Game, "cleaner", "quick", rng) != "" and b.heat == 25.0 and Game.money == cash - 1500, "quick clean: -5 heat, $1500")
 	check(Services.options(Game, "cleaner")[0].ok == false, "cooldown blocks a second wipe-down")
 	Services.use(Game, "fixer", "cop", rng)
 	check(b.heat == 17.0, "beat cop -8 heat")
@@ -39,12 +39,12 @@ func _ready() -> void:
 	check(not Services.options(Game, "dealer")[1].ok, "no gun yet, no vest")
 	Game.facts.first_gun = true
 	Services.use(Game, "dealer", "vest", rng)
-	check(Shops.heist_hp(Game) == 4 and Game.money == cash - 250, "vest bought once, charged once")
+	check(Shops.heist_hp(Game) == 4 and Game.money == cash - 2500, "vest bought once, charged once")
 	Services.use(Game, "taxi", "cab:docks", rng)
 	check(Game.facts.taxi_to == "docks", "taxi sets destination")
-	Game.money = 5
+	Game.money = 50
 	check(not Services.options(Game, "dealer")[1].ok, "too poor for sights")
-	Game.money = 10000
+	Game.money = 100000
 	# heist prep
 	check(HeistJob.start(Game, "bank") != "", "plan the bank")
 	var p := HeistJob.plan(Game)

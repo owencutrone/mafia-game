@@ -12,7 +12,7 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	Game.new_game("romano", "")
-	Game.money = 500
+	Game.money = 5000
 	Game._start_outfit(false)
 	var b: Dictionary = Game.facts.biz
 	Game.crew = Crew.new()
@@ -43,7 +43,7 @@ func _ready() -> void:
 	Game.money = 0
 	print(BizOptions.settle_week(b, Game, rng))
 	check(b.cut_off and BizOptions.credit(b, Game, "booze").begins_with("Old Marco doesn't"), "cut off")
-	Game.money = 500
+	Game.money = 5000
 
 	# fence: instant, half price, no heat
 	var heat := float(b.heat)

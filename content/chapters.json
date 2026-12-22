@@ -32,7 +32,7 @@
      "person": "ray",
      "place": "diner",
      "item": "an envelope of \"parking tickets\"",
-     "pay": 30
+     "pay": 300
     },
     "reveal": [
      "D",
@@ -47,7 +47,7 @@
      "person": "rosa",
      "place": "club",
      "item": "a bouquet (no carnations)",
-     "pay": 35
+     "pay": 350
     },
     "reveal": [
      "U",
@@ -62,7 +62,7 @@
      "person": "tal",
      "place": "bathhouse",
      "item": "a polite reminder in an envelope",
-     "pay": 40
+     "pay": 400
     },
     "reveal": [
      "Y",
@@ -85,7 +85,7 @@
      "person": "donna",
      "place": "docks",
      "item": "the week's ledger",
-     "pay": 40
+     "pay": 400
     }
    },
    {
@@ -96,7 +96,7 @@
      "person": "gino",
      "place": "pizzeria",
      "item": "a box of \"tomatoes\"",
-     "pay": 45
+     "pay": 450
     }
    },
    {
@@ -107,7 +107,7 @@
      "person": "dooho",
      "place": "karaoke",
      "item": "a very good bottle of wine",
-     "pay": 50
+     "pay": 500
     }
    },
    {
@@ -118,7 +118,7 @@
      "person": "lucia",
      "place": "lucia",
      "item": "Nonna's good olive oil",
-     "pay": 50
+     "pay": 500
     }
    }
   ],
@@ -133,7 +133,7 @@
   },
   "heist": {
    "title": "The Harbor Vault",
-   "pay": 45000,
+   "pay": 450000,
    "steps": [
     {
      "person": "ray",
@@ -172,7 +172,7 @@
      "person": "joon",
      "place": "starbar",
      "item": "a sealed menu folder",
-     "pay": 30
+     "pay": 300
     },
     "reveal": [
      "D",
@@ -188,7 +188,7 @@
      "person": "park",
      "place": "cleaners",
      "item": "a garment bag",
-     "pay": 35
+     "pay": 350
     },
     "reveal": [
      "F",
@@ -204,7 +204,7 @@
      "person": "ray",
      "place": "diner",
      "item": "an envelope of \"parking tickets\"",
-     "pay": 40
+     "pay": 400
     },
     "reveal": [
      "H",
@@ -226,7 +226,7 @@
      "person": "han",
      "place": "karaoke",
      "item": "tonight's receipts",
-     "pay": 40
+     "pay": 400
     }
    },
    {
@@ -237,7 +237,7 @@
      "person": "joon",
      "place": "starbar",
      "item": "a very polite fruit basket",
-     "pay": 45
+     "pay": 450
     }
    },
    {
@@ -248,7 +248,7 @@
      "person": "tal",
      "place": "bathhouse",
      "item": "a box of premium beef",
-     "pay": 50
+     "pay": 500
     }
    },
    {
@@ -259,7 +259,7 @@
      "person": "ray",
      "place": "diner",
      "item": "a karaoke gift card (very large)",
-     "pay": 50
+     "pay": 500
     }
    }
   ],
@@ -274,7 +274,7 @@
   },
   "heist": {
    "title": "The Midnight Menu",
-   "pay": 45000,
+   "pay": 450000,
    "steps": [
     {
      "person": "joon",
@@ -313,7 +313,7 @@
      "person": "ernesto",
      "place": "taqueria",
      "item": "a crate of limes",
-     "pay": 30
+     "pay": 300
     },
     "reveal": [
      "E",
@@ -328,7 +328,7 @@
      "person": "rosa",
      "place": "club",
      "item": "a pot of mole",
-     "pay": 35
+     "pay": 350
     },
     "reveal": [
      "U",
@@ -344,7 +344,7 @@
      "person": "ray",
      "place": "diner",
      "item": "an envelope of \"parking tickets\"",
-     "pay": 40
+     "pay": 400
     },
     "reveal": [
      "M",
@@ -366,7 +366,7 @@
      "person": "ernesto",
      "place": "taqueria",
      "item": "a trucking manifest",
-     "pay": 40
+     "pay": 400
     }
    },
    {
@@ -377,7 +377,7 @@
      "person": "park",
      "place": "cleaners",
      "item": "a bag of \"laundry\"",
-     "pay": 45
+     "pay": 450
     }
    },
    {
@@ -388,7 +388,7 @@
      "person": "dooho",
      "place": "karaoke",
      "item": "a cooler of tamales",
-     "pay": 50
+     "pay": 500
     }
    },
    {
@@ -399,7 +399,7 @@
      "person": "ray",
      "place": "diner",
      "item": "abuela's cookies",
-     "pay": 50
+     "pay": 500
     }
    }
   ],
@@ -414,7 +414,7 @@
   },
   "heist": {
    "title": "The Border Crossing",
-   "pay": 45000,
+   "pay": 450000,
    "steps": [
     {
      "person": "ray",

@@ -10,7 +10,7 @@ func check(c: bool, what: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	Game.new_game("romano", "")
-	Game.money = 2000
+	Game.money = 20000
 	Game.people.nicky.met = true
 	Game.people.nicky.alive = false
 	check(Funeral.tier(Game, "nicky") == "full", "scripted death = full funeral")
@@ -34,7 +34,7 @@ func _ready() -> void:
 	check(asks == 1 and shots[1].place == "church", "eulogy + respects in a church")
 	var r0 := Game.respect
 	Funeral.settle(Game, "nicky", [1], false)
-	check(Game.respect >= r0 + 8 and Game.money == 1700 and "nicky" in Game.facts.buried, "vow + envelope: respect, $300, buried")
+	check(Game.respect >= r0 + 8 and Game.money == 17000 and "nicky" in Game.facts.buried, "vow + envelope: respect, $3,000 buried")
 	check(Game.facts.empty_seat.size() == 1 and Game.facts.fallen[-1].has("bond"), "vengeance, empty seat, wall")
 	Game.facts.vince_mourned = true
 	check(Funeral.due(Game) != "vince", "Vince's funeral waits for Nonna's table")

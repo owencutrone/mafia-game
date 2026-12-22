@@ -5,7 +5,7 @@ extends RefCounted
 ## State: Game.facts.biz.van = {good, qty, to, route, driver} while a run is out; biz.has_van once bought.
 ## Routes: main roads = fast, police stops scale with heat; back streets = slower, hijack risk.
 
-const VAN_PRICE := 900
+const VAN_PRICE := 9000
 const VAN_CAP := 20
 const ROUTES := {
 	"main": {"name": "Main roads", "speed": 1.4, "stop": 0.10, "hijack": 0.03},
