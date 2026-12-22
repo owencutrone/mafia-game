@@ -22,7 +22,7 @@ const FAKE := {"id": "m01", "chapter": 1, "title": "Two Weeks", "story_day": 1, 
 		{"do": "mini", "game": "not_built_yet"},
 		{"do": "biz", "unlock": "goods"},
 		{"do": "set", "if": {"style.force": {"min": 1}}, "flags": {"mean": true}},
-		{"do": "set", "gossip": "The kid pays his own way.", "proof": "ledger", "rel": {"moss": 3}},
+		{"do": "set", "gossip": "The kid pays his own way.", "proof": "clipping", "rel": {"moss": 3}},
 		{"do": "scene", "id": "after"}]}
 const SECOND := {"id": "m02", "chapter": 2, "title": "Pudge Problems", "story_day": 4, "requires": ["m01"], "steps": [
 	{"do": "go", "place": "home", "text": "Go home."}, {"do": "fight", "cfg": {}, "on_fail": "continue", "lose": {"flags": {"beaten": true}}}]}
@@ -48,6 +48,7 @@ func _fresh(list: Array) -> void:
 
 func _run() -> void:
 	_rules()
+	_story_memory()
 	_failing()
 	_switching()
 	await _on_screen()
@@ -89,7 +90,7 @@ func _rules() -> void:
 		check(Missions.flag("m01_style") == ["heart", "force"][pick], "style remembered")
 		check(Missions.flag("pudge_solution") == ["heart", "force"][pick] and Missions.flag("style.force") == pick, "the pick is kept under its key")
 		check(Missions.flag("mean") == (pick == 1) and Missions.flag("won_fight") == (pick == 1), "if and win effects")
-		check(Missions.flag("proofs") == 1 and Missions.flag("proof.ledger") and Missions.flag("done.m01"), "proof and done")
+		check(Missions.flag("proofs") == 1 and Missions.flag("proof.clipping") and Missions.flag("done.m01"), "proof and done")
 		check(Missions.unlocked("goods") and not Missions.unlocked("law"), "business unlock")
 		check(Missions.st().mission == "m02" and Game.chapter() == 2 and int(Missions.st().story_day) == 4, "next mission starts, chapter and day follow")
 	# a side mission parks the main one
@@ -102,6 +103,37 @@ func _rules() -> void:
 	check(Missions.flag("beaten") and Missions.st().ended, "losing can be part of the story; then the story ends")
 	check(Missions.sim_step() == "", "nothing left to play")
 	_reload()
+
+
+func _story_memory() -> void:
+	var heard: Array = []
+	var ear := func(kind: String, _d: Dictionary): heard.append(kind)
+	Game.story_event.connect(ear)
+	_fresh([{"id": "m01", "chapter": 1, "title": "T", "scenes": {"s": [{"say": "", "text": "Always."}, {"say": "", "text": "Only if kind.", "if": {"style": "heart"}}]},
+		"steps": [{"do": "choice", "options": [{"text": "a", "style": "heart"}]}, {"do": "choice", "options": [{"text": "b", "style": "heart", "proof": "ball"}]}, {"do": "scene", "id": "s"}, {"do": "fight", "cfg": {}}]}])
+	check(Missions.reputation().title == "Who?" and Missions.shots("s").size() == 1, "nobody knows you yet, and the kind line stays out")
+	Missions.sim_step(0)
+	Missions.sim_step(0)
+	check(Missions.reputation().title == "Moss's new guy" and Missions.shots("s").size() == 2, "the city noticed, and the kind line plays")
+	check(not Missions.enough_proof(), "one proof is not enough")
+	Missions.apply({"proof": "silence"})
+	check(Missions.enough_proof(), "two proofs are")
+	Missions.sim_step()
+	Missions.sim_step(-1, false)
+	Game.story_event.disconnect(ear)
+	check(heard == ["mission_started", "choice", "proof", "choice", "reputation", "proof", "failed"], "events: %s" % [heard])
+	check(Missions.problems({"id": "m09", "title": "T", "steps": [{"do": "set", "proof": "nope"}]}).size() == 1, "unknown proof is caught")
+	# the debug console
+	check(not PerroConsole.allowed(), "console is off for players")
+	PerroConsole.run("mission m01 2")
+	check(int(Missions.st().step) == 2, "console jumps to a step")
+	PerroConsole.run("choice pudge_solution heart")
+	PerroConsole.run("money 1234")
+	check(Missions.flag("pudge_solution") == "heart" and Game.money == 1234, "console sets things")
+	for bad in ["", "mission", "mission zz", "go nowhere", "proof x", "style x 1", "banana"]:
+		PerroConsole.run(bad)
+	PerroConsole.run("win")
+	check(int(Missions.st().step) == 3, "console plays a step")
 
 
 func _failing() -> void:

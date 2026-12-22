@@ -6,6 +6,7 @@ extends Node
 signal payout(title: String, lines: Array) # envelope: [[label, amount, kind], ...]
 signal changed # money, respect, job, people or gangs moved: refresh the HUD
 signal news(text: String) # something happened that the player should hear about
+signal story_event(kind: String, data: Dictionary) # Santo Perro: mission_started, mission_done, choice, proof, reputation, failed (missions.gd)
 signal text_received # a text was queued in pending_texts: the phone UI shows it
 signal text_replied(id: String, key: String) # the player picked a reply option
 
