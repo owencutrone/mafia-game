@@ -44,6 +44,8 @@ static func tab_unlocked(id: String, b: Dictionary, day: int, alert := false) ->
 			return int(b.get("guide", 0)) >= 2 or day >= 2
 		"van":
 			return b.has("van") or day >= 3
+		"nightlife":
+			return day >= 6 or not Nightclub.mine(b).is_empty()
 		"turf", "report", "heat":
 			return day >= 4 or float(b.get("heat", 0)) > 0
 	return day >= 7
