@@ -128,15 +128,19 @@ func _process(delta: float) -> void:
 
 
 func _input(ev: InputEvent) -> void:
+	# Whatever the range uses is used up here: a click must not also drive the car behind it, Esc must not also open the pause menu.
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		get_viewport().set_input_as_handled()
 		if done:
 			finish()
 		else:
 			_fire()
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		if ev.physical_keycode == KEY_R and not done:
+			get_viewport().set_input_as_handled()
 			_reload()
 		elif ev.physical_keycode == KEY_ESCAPE or (done and ev.physical_keycode in [KEY_SPACE, KEY_ENTER, KEY_E]):
+			get_viewport().set_input_as_handled()
 			finish()
 
 

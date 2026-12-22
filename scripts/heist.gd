@@ -1474,8 +1474,8 @@ func _draw_actors() -> void:
 
 
 func _draw() -> void:
-	if not room.is_empty():
-		return
+	if not room.is_empty() or walls.is_empty():
+		return # (walls stay empty when a story job wins itself in _ready before the level is built)
 	draw_rect(Rect2(0, 0, W * TS, H * TS), Color("3a342c"))
 	draw_rect(_zone(VAULT), Color("4a4238"))
 	var ex := exit_rect
