@@ -9,7 +9,7 @@ const APPS := [
 	["jobs", "Jobs", Color("ff453a")], ["notes", "Notes", Color("bf5af2")],
 	["gangs", "Gangs", Color("0a84ff")], ["cash", "Wallet", Color("30d158")],
 	["cars", "Cars", Color("ffb340")], ["homes", "Homes", Color("ff6b57")],
-	["services", "Services", Color("2ec4b6")], ["heists", "Heists", Color("e63946")],
+	["life", "Life", Color("d6477f")], ["services", "Services", Color("2ec4b6")], ["heists", "Heists", Color("e63946")],
 ]
 const DOCK := ["messages", "contacts", "jobs", "cash"]
 const PHONE := Vector2(392, 716)
@@ -139,10 +139,12 @@ func _icon(a: Array, px: float) -> Button:
 	var id: String = a[0]
 	b.pressed.connect(func():
 		Audio.play_sfx("phone_tap")
-		if id == "cars" or id == "homes": # shop windows pause the game themselves
+		if id == "cars" or id == "homes" or id == "life": # shop windows pause the game themselves
 			close()
 			if id == "cars":
 				ShopPanel.open_cars(get_parent(), true)
+			elif id == "life":
+				ShopPanel.open_life(get_parent(), "homes")
 			else:
 				ShopPanel.open_homes(get_parent())
 			return
@@ -193,6 +195,8 @@ func _home() -> void:
 	for a in APPS:
 		if a[0] in DOCK or (a[0] in ["services", "heists"] and not Services.available(Game)):
 			continue # Part 2 only: you need a business first
+		if a[0] == "life" and not Lifestyle.available(Game):
+			continue
 		var cell := VBoxContainer.new()
 		cell.add_theme_constant_override("separation", 5)
 		cell.add_child(_icon(a, 74))

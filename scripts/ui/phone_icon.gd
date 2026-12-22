@@ -51,6 +51,10 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([o + Vector2(50, 18) * u, o + Vector2(90, 50) * u, o + Vector2(10, 50) * u]), ink)
 			draw_rect(Rect2(o + Vector2(20, 50) * u, Vector2(60, 34) * u), ink)
 			draw_rect(Rect2(o + Vector2(43, 62) * u, Vector2(14, 22) * u), tint)
+		"life": # a champagne coupe
+			draw_colored_polygon(PackedVector2Array([o + Vector2(24, 22) * u, o + Vector2(76, 22) * u, o + Vector2(50, 56) * u]), ink)
+			draw_rect(Rect2(o + Vector2(47, 54) * u, Vector2(6, 26) * u), ink)
+			draw_rect(Rect2(o + Vector2(30, 78) * u, Vector2(40, 6) * u), ink)
 		"services": # a bell on a desk: ring for help
 			draw_colored_polygon(_arc(o + Vector2(50, 62) * u, 28 * u, PI, TAU), ink)
 			draw_rect(Rect2(o + Vector2(18, 62) * u, Vector2(64, 8) * u), ink)
