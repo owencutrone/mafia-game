@@ -465,22 +465,26 @@ func _spread_places(rng: RandomNumberGenerator, taken: Dictionary) -> void:
 					cand[k] = []
 				cand[k].append(Vector2i(x, y))
 	for spec in SPREAD:
-		var list: Array = cand.get(spec[2], [])
-		var done := false
-		var tries := 0
-		while not done and tries < 900 and not list.is_empty():
-			tries += 1
-			var c: Vector2i = list[rng.randi() % list.size()]
-			var r := Rect2i(c.x, c.y - spec[4], spec[3], spec[4]) # the building sits just above the road tile, door below it
-			if not _free_lot(r, 1, taken):
-				continue
+		var list: Array = cand.get(spec[2], []).duplicate()
+		# deterministic shuffle, then take the first spot where the building fits above or below the road
+		for i in range(list.size() - 1, 0, -1):
+			var j := rng.randi() % (i + 1)
+			var tmp: Vector2i = list[i]
+			list[i] = list[j]
+			list[j] = tmp
+		for c: Vector2i in list:
 			if spec[0] in ["marina", "yacht_club"] and c.y < BH * BLOCK - 6:
 				continue
-			if district_key(Vector2i(r.get_center().x / BLOCK, r.get_center().y / BLOCK)) != spec[2]:
-				continue
-			var d := {"name": spec[1], "faction": "", "people": [], "floors": spec[5], "interior": spec[6]}
-			_add_place(spec[0], d, r, taken, rng, "shop")
-			done = true
+			for r: Rect2i in [Rect2i(c.x, c.y - spec[4], spec[3], spec[4]), Rect2i(c.x, c.y + 1, spec[3], spec[4])]:
+				if not _free_lot(r, 1, taken):
+					continue
+				if district_key(Vector2i(r.get_center().x / BLOCK, r.get_center().y / BLOCK)) != spec[2]:
+					continue
+				var d := {"name": spec[1], "faction": "", "people": [], "floors": spec[5], "interior": spec[6]}
+				_add_place(spec[0], d, r, taken, rng, "shop")
+				break
+			if places.has(spec[0]):
+				break
 
 
 ## Every road tile with forest at the end of it gets a barricade.
