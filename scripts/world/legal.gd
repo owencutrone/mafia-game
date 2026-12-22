@@ -184,9 +184,8 @@ static func missed_payment(b: Dictionary, game: Node) -> String:
 				for fid in s.fronts:
 					s.fronts[fid].shut = game.day + 2
 				out += " %s called a strike: your fronts are shut two days." % o.name
-		if randf() < 0.5:
-			s.officials.erase(id)
-			out += " (%s is off the payroll.)" % o.name
+		s.officials.erase(id)
+		out += " (%s is off the payroll.)" % o.name
 	return out
 
 

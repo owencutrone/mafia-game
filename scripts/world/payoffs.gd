@@ -1,64 +1,60 @@
 class_name Payoffs
 extends RefCounted
-## Weekly payoff slots (phone Services > Payoffs). Each costs more as heat rises. Paid slots help all week;
-## a slot you stop paying bites back with its own specific problem. State: Game.facts.payoffs = {id: true}.
+## Weekly payoffs, shown in the phone (Services > Payoffs). This is the phone face of the bribed officials in
+## legal.gd (state in biz.fx.officials), so there is ONE system: pay an official and he helps all week; stop paying
+## (or can't cover the bills) and he bites back with his own problem (Legal.missed_payment).
+## Price rises with heat and inflation (Legal.official_cost). Aliases below keep older code (director, evidence) working.
 
+const OFFICIAL := {"cops": "sergeant", "judge": "judge", "paper": "editor", "inspector": "inspector", "detective": "detective", "alderman": "alderman", "union": "union"}
 const SLOTS := {
-	"cops": {"name": "The precinct", "base": 80, "help": "Heat cools faster, and patrol cars wave you past.", "lapse": "The sergeant stops waving. A cruiser sits on your corner all week. (+8 heat)"},
-	"judge": {"name": "Judge Harmon", "base": 120, "help": "Evidence and the case grow at half speed.", "lapse": "Judge Harmon signs the warrant he was sitting on. (case +10)"},
-	"paper": {"name": "The Ledger newspaper", "base": 60, "help": "No front-page photos of you.", "lapse": "The Ledger prints your photo, third page, flattering angle: none. (+5 heat)"},
+	"cops": {"name": "Sgt. Dugan, the precinct", "help": "Heat cools 3 extra a day, and patrol cars wave you past."},
+	"judge": {"name": "Judge Halloran", "help": "+30% to win any trial, and evidence grows at half speed."},
+	"paper": {"name": "Marty Kline at the newspaper", "help": "Heat -1 a day, scrutiny -0.5 a day. No front-page photos."},
+	"inspector": {"name": "Inspector Pruitt", "help": "Scrutiny falls 1 extra a day. Imports get through customs more often."},
+	"detective": {"name": "Detective Brennan's partner", "help": "The case against you shrinks 1.5 a day. Risky."},
+	"alderman": {"name": "Alderman Reyes", "help": "Fronts wash 12% more, buildings gain value."},
+	"union": {"name": "Big Lou Brandt, the union", "help": "Honest income +15% and no strikes."},
 }
 
 
-static func slots(game: Node) -> Dictionary:
-	if not game.facts.has("payoffs"):
-		game.facts.payoffs = {}
-	return game.facts.payoffs
+static func _b(game: Node) -> Dictionary:
+	return game.facts.biz if game.facts.has("biz") else {}
 
 
 static func paid(game: Node, id: String) -> bool:
-	return bool(slots(game).get(id, false))
+	var b := _b(game)
+	return not b.is_empty() and Legal.official(b, OFFICIAL[id])
 
 
 static func price(game: Node, id: String) -> int:
-	var heat: float = float(game.facts.biz.heat) if game.facts.has("biz") else 0.0
-	return roundi(float(SLOTS[id].base) * (1.0 + heat / 40.0) / 5.0) * 5
+	var b := _b(game)
+	if b.is_empty():
+		return int(Legal.OFFICIALS[OFFICIAL[id]].week)
+	return Legal.official_cost(b, OFFICIAL[id])
 
 
 static func toggle(game: Node, id: String) -> String:
-	if not SLOTS.has(id):
+	var b := _b(game)
+	if not OFFICIAL.has(id) or b.is_empty():
 		return ""
-	var s := slots(game)
-	s[id] = not bool(s.get(id, false))
-	if s[id]:
-		return "%s is on the list: $%d a week. %s" % [SLOTS[id].name, price(game, id), SLOTS[id].help]
-	return "You stop paying %s. They will notice." % SLOTS[id].name
+	if paid(game, id):
+		return Legal.drop(b, OFFICIAL[id])
+	return Legal.bribe(b, game, OFFICIAL[id])
 
 
-## Extra weekly-bill lines, called from Business.week before the total.
+## Weekly bill lines for officials, lawyer and accountant (Business.week adds them to the bills).
 static func ledger_lines(game: Node) -> Array:
-	var out: Array = []
-	for id in SLOTS:
-		if paid(game, id):
-			out.append(["Payoff: " + SLOTS[id].name, price(game, id)])
-	return out
+	var b := _b(game)
+	return [] if b.is_empty() else Legal.week_lines(b)
 
 
-## Called once a week: anyone you could not or would not pay bites back. `unpaid` = ids dropped for lack of cash.
+## Can't cover the bills: every payoff lapses, each with its own problem.
 static func week(game: Node, unpaid: Array) -> String:
-	var b: Dictionary = game.facts.biz
-	var out: Array = []
-	for id in unpaid:
-		slots(game)[id] = false
-		match id:
-			"cops": b.heat = float(b.heat) + 8.0
-			"judge": HeatCase.add(b, 10.0)
-			"paper": b.heat = float(b.heat) + 5.0
-		out.append(SLOTS[id].lapse)
-	return "\n".join(out)
+	var b := _b(game)
+	if b.is_empty() or unpaid.is_empty():
+		return ""
+	return "The payoffs lapse." + Legal.missed_payment(b, game)
 
 
-## Daily: the precinct's friendship cools heat.
-static func end_day(game: Node) -> void:
-	if paid(game, "cops") and game.facts.has("biz"):
-		game.facts.biz.heat = maxf(0.0, float(game.facts.biz.heat) - 2.0)
+static func end_day(_game: Node) -> void:
+	pass # the officials' daily effects run in Legal.end_day

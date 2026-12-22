@@ -31,6 +31,7 @@ func _ready() -> void:
 	check(Evidence.count(Game) == 0, "old files close")
 	# payoffs
 	check(Payoffs.price(Game, "cops") >= 80, "payoff price")
+	Game.money = 1000
 	Payoffs.toggle(Game, "cops")
 	check(Payoffs.paid(Game, "cops"), "payoff on")
 	check(Payoffs.ledger_lines(Game).size() == 1, "ledger line")
