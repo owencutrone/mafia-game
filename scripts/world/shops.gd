@@ -45,6 +45,8 @@ const STORES := {
 		{"id": "spare_vest", "name": "Spare Kevlar vest", "price": 2500, "desc": "For a crewman. Yours is separate.", "gun": "vest"},
 		{"id": "engraved", "name": "Engraved pistol", "price": 3000, "desc": "Pearl grip. Doesn't shoot better. Looks incredible.", "respect": 2}]},
 	"pawn": {"name": "Lucky Strike Pawn", "blurb": "Bats, knives, cheap iron. Stock changes. Nobody asks.", "arms_stock": "pawn", "items": []},
+	"blackmarket": {"name": "Dockside Dealer", "blurb": "Anything, at a markup. Silenced, automatic, no paper.", "arms_stock": "black", "items": []},
+	"armory": {"name": "Fort Weller Surplus Armory", "blurb": "Heavy gear. Capos and up, or a big favour.", "arms_stock": "armory", "items": []},
 	"furniture": {"name": "Marconi Hi-Fi & Furniture", "blurb": "Make the apartment feel like yours. Delivered to your door.", "items": [
 		{"id": "f_tv", "name": "Color television", "price": 1400, "desc": "Wood-grain cabinet. Two channels, both snow."},
 		{"id": "f_record", "name": "Record player", "price": 900, "desc": "Sinatra, mostly."},
@@ -117,6 +119,8 @@ static func buy(game: Node, store: String, id: String) -> String:
 		return ""
 	if store == "arms" and not GunRange.has_gun(game):
 		return "The clerk squints. \"You ever even held one, kid? Go see Frankie. Sarge's range. Then come back.\""
+	if store == "armory" and game.rank_index() < 2:
+		return "The quartermaster looks past you. \"Capos only. Come back with some rank.\""
 	var st: Dictionary = state(game)
 	if it.has("color") and id in st.owned: # already own it: wear it again for free
 		st.outfit = it.color
