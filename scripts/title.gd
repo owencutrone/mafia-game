@@ -100,6 +100,9 @@ func _build_ui() -> void:
 		skip_b.tooltip_text = "Testing only: start already in Part 2 (your own outfit)."
 		skip_b.pressed.connect(_start_dev)
 		_menu.add_child(skip_b)
+		var perro_b := Retro.button("[TEST] Santo Perro", 320)
+		perro_b.pressed.connect(_start_perro)
+		_menu.add_child(perro_b)
 	var cont := Retro.button("Continue", 320)
 	cont.disabled = not Game.has_save()
 	cont.pressed.connect(_continue)
@@ -271,6 +274,12 @@ func _start(id: String, ult := "") -> void:
 		get_tree().change_scene_to_file("res://scenes/city.tscn")
 		return
 	get_tree().change_scene_to_file("res://scenes/interior.tscn")
+
+
+func _start_perro() -> void:
+	Game.save_slot = Game.free_slot()
+	Game.new_game("jackson", "", false, "perro")
+	get_tree().change_scene_to_file("res://scenes/city.tscn")
 
 
 func _start_dev() -> void: # temporary: see Game.DEV_SKIP

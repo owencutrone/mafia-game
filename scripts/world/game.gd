@@ -15,7 +15,7 @@ var save_slot := 1
 const META_PATH := "user://made_man_meta.json" ## outlives saves: which families you finished
 ## Rank ladder. Index 0-3 are earned with respect; 4 (right hand) and 5 (boss) are seats, not promotions.
 ## Names follow each gang's culture. Gangs not listed use "default".
-const RANK_NAMES := {
+static var RANK_NAMES := {
 	"romano": ["Errand Boy", "Associate", "Soldier", "Capo", "Underboss", "Don"],
 	"kim": ["Runner", "Sikgu", "Enforcer", "Captain", "Underboss", "Hoejang"],
 	"hernandez": ["Halcon", "Soldado", "Encargado", "Jefe de Plaza", "Lugarteniente", "Patron"],
@@ -25,7 +25,7 @@ const RANK_RESPECT := [0, 30, 80, 160] # respect to reach player ranks 0..3
 ## What each player rank unlocks (shown on promotion).
 const RANK_PERKS := ["", "Bosses trust you with better-paying runs.", "You get one guy of your own to send on jobs.", "A second guy, and you can name a right-hand."]
 ## Where known people sit in their gang (index into RANK_NAMES). People not listed are outside the ladder.
-const RANK_OF := {
+static var RANK_OF := {
 	"sal": 5, "tony": 4, "paulie": 2, "vince": 1,
 	"dooho": 5, "han": 4, "joon": 1,
 	"gabriel": 5, "mateo": 4, "ernesto": 1,
@@ -41,12 +41,12 @@ const DEV_ARENA := true
 ## TEMPORARY testing aid: shows "[TEST] Skip to business" on the title screen. Set false (or delete dev_skip_to_business) to remove it.
 const DEV_SKIP := true
 ## The one named hero: look is Looks.CAST["player"], voice is voices.json "player".
-const HERO := {"id": "player", "name": "Rocco Santoro", "short": "Rocco"}
+static var HERO := {"id": "player", "name": "Rocco Santoro", "short": "Rocco"}
 
 ## The 7 gangs. playable ones (Santoro, Kim, Hernandez) appear at New Game; ready = intro is built.
 ## The rest live in the world as rivals and side characters (Ocampo is never playable).
 ## rel = how this gang starts out feeling about a Santoro recruit (rival -30, ally +20).
-const FACTIONS := {
+var FACTIONS := {
 	"romano": {"name": "The Santoro Family", "culture": "Italian", "leader": "Sal Santoro", "boss": "sal", "color": "e76f51", "playable": true, "ready": true, "rel": 20,
 		"pitch": "You wash dishes at Nonna Lucia's in Little Harbor. One night she hands you a bakery box for Mr. Santoro."},
 	"hernandez": {"name": "The Hernandez Cartel", "culture": "Mexican", "leader": "Gabriel Hernandez", "boss": "gabriel", "color": "f4a261", "playable": true, "ready": true, "rel": -30,
@@ -66,7 +66,7 @@ const FACTIONS := {
 }
 
 ## suit, skin, hat: how each person looks in the views. gang "" = nobody's.
-const PEOPLE := {
+var PEOPLE := {
 	"lucia": {"name": "Nonna Lucia", "role": "Runs the restaurant. Knows all the gossip.", "faction": "romano", "suit": "2b2b2b", "skin": "e8c4a0", "hat": false},
 	"sal": {"name": "Sal Santoro", "role": "Boss of the Santoro family", "faction": "romano", "suit": "3b2f2a", "skin": "e0b48c", "hat": true},
 	"tony": {"name": "Tony \"Tone\" Marchetti", "role": "Sal's right-hand man", "faction": "romano", "suit": "264653", "skin": "d9a77e", "hat": false},
@@ -104,7 +104,7 @@ const PEOPLE := {
 
 ## Free runs after chapter one, by rank tier (0 = starting runs): [person, place, what you carry]. Each run is offered once;
 ## finish a tier's runs and you are promoted to the next rank, with harder, better-paid work.
-const RUN_TIERS := [
+static var RUN_TIERS := [
 	[["gino", "pizzeria", "a box of \"tomatoes\""], ["park", "cleaners", "a bag of \"laundry\""], ["tal", "bathhouse", "a sealed note"],
 		["ray", "diner", "an envelope of \"parking tickets\""], ["dooho", "karaoke", "a very polite fruit basket"]],
 	[["joon", "starbar", "a case of \"mineral water\""], ["ernesto", "taqueria", "a cooler that hums"], ["rosa", "club", "a garment bag with a lot of weight in it"],
@@ -119,14 +119,14 @@ const RUN_PAY := [[10, 25], [25, 45], [45, 80], [80, 140]]
 ## The Ultimates a player can lock in at the start (all 10 are in content/ultimates.json).
 const PLAYER_ULTIMATES := ["silver_tongue", "wheelman", "iron_nerve"]
 ## Crew jobs Tony hands out once you have boys of your own. tags feed Crew Ultimates.
-const CREW_JOBS := [
+static var CREW_JOBS := [
 	{"title": "Envelope to Father Dom", "danger": 2, "tags": [], "pay": 30, "comic": "Father Dom counts it twice and blesses it once."},
 	{"title": "Collect from a bookie in the Rough", "danger": 4, "tags": ["fight"], "pay": 50, "comic": "The bookie offers odds on whether your guy makes it back."},
 	{"title": "Move a crate past the Hernandez yard", "danger": 5, "tags": ["driving"], "pay": 70, "comic": "The crate rattles, and sometimes clucks. Nobody explains."},
 	{"title": "Pick up a package out in Cedar Flats", "danger": 6, "tags": ["driving"], "pay": 90, "comic": "Earl Dixon's dog Biscuit escorts the car off the property. Slowly."},
 	{"title": "Lean on a Hernandez debtor", "danger": 7, "tags": ["fight"], "pay": 120, "comic": "He owes everybody. The last three collectors are still in the hospital."},
 ]
-const CREW_INTRO := {
+static var CREW_INTRO := {
 	"minjun": "Choi Minjun. Han assigned me to you. I will be where you need me.",
 	"sujin": "Lee Sujin. We have not met. You will forget me by tomorrow. That is the idea.",
 	"danny": "Danny! Danny Yoon! Honestly, I'm so glad it's you. Don't tell Han I said that.",
@@ -134,12 +134,12 @@ const CREW_INTRO := {
 	"carmen": "Carmen Reyes. Sit down. Let me look at you. Good, you'll live.",
 	"lalo": "Lalo. Sorry, I'm in the doorway. I'm always in the doorway.",
 }
-const FAMILY := {"vince": "Mrs. Ricci, his mother", "paulie": "Carla, his sister", "tony": "Angela, his wife",
+static var FAMILY := {"vince": "Mrs. Ricci, his mother", "paulie": "Carla, his sister", "tony": "Angela, his wife",
 	"danny": "Mrs. Yoon, his mother", "sujin": "Lee Haneul, her little brother", "minjun": "Soyeon, his wife",
 	"lalo": "Abuela Ortega, his grandmother", "hector": "Rosario, his wife", "carmen": "Inés, her daughter"}
 
 ## Street encounters: [districts ("" = anywhere), who, situation, [[choice, money, respect, outcome], ...]].
-const ENCOUNTERS := [
+static var ENCOUNTERS := [
 	["R", "A kid with a cardboard sign", "A kid steps in front of your car with a sign: CAR WASH $2. He has no bucket. He has no water. He has a very confident smile.",
 		[["Pay the two dollars", -2, 1, "He wipes one headlight with his sleeve, salutes, and vanishes. You feel strangely respected."], ["Drive around him", 0, 0, "He yells a review of your driving that follows you for two blocks."]]],
 	["R", "Two men by a pawn shop", "Two guys are carrying a television out of a pawn shop that is very clearly closed. One of them nods at you like you're in on it.",
@@ -158,6 +158,10 @@ const ENCOUNTERS := [
 		[["\"Borrowed, officer.\"", 0, 0, "\"Hm. Bring it back clean.\" He pats the hood twice and wanders off."], ["Slip him $10 for 'the policeman's ball'", -10, 1, "\"There's no ball,\" he says, pocketing it. \"But there will be now.\""]]],
 ]
 
+## Which story this save plays: "santoro" (the original, kept dormant) or "perro" (Santo Perro, run by scripts/world/missions.gd).
+## The tables above (and City, Interiors, Looks) are vars, not consts, so a campaign can load its own cast and names over them.
+var campaign := "santoro"
+const PERRO_PACK := "res://scripts/world/perro.gd" ## optional: static func apply(game, campaign), called before every new game or load
 var gang := "romano"
 var vehicle := "" # borrowed or owned car id ("pizza_car" from Nonna). Empty = on foot.
 var owns_gang := false # until you run your own outfit, your boss pays family costs
@@ -338,7 +342,7 @@ func sync_territory() -> void:
 func trigger_text(trigger: String, chance := 1.0, who_lost := "") -> void:
 	if randf() > chance:
 		return
-	var pool: Array = content.get("texts", {}).get("texts", []).filter(func(t): return t.trigger == trigger and PEOPLE.has(t.from) and people.has(t.from) and people[t.from].alive)
+	var pool: Array = content.get("texts", {}).get("texts", []).filter(func(t): return t.trigger == trigger and PEOPLE.has(t.from) and people.has(t.from) and people[t.from].alive and not dormant(t.from))
 	if pool.is_empty():
 		return
 	var t: Dictionary = pool[randi() % pool.size()]
@@ -395,8 +399,40 @@ func ultimate_info(id: String) -> Dictionary:
 	return {"id": id, "name": id.capitalize(), "desc": ""}
 
 
-func new_game(start_gang := "romano", ult := "", keep_gang := false) -> void:
+func is_perro() -> bool:
+	return campaign == "perro"
+
+
+## Swap the content pack. The pack restores its own copy of the original tables for "santoro", so saves never mix casts.
+func set_campaign(camp: String) -> void:
+	campaign = camp if camp == "perro" else "santoro"
+	if ResourceLoader.exists(PERRO_PACK):
+		load(PERRO_PACK).call("apply", self, campaign)
+	_name_re = {} # names may have changed
+	Missions.reset()
+
+
+## People of the other campaign stay in `people` (old code names them directly) but must never show up on screen.
+func dormant(id: String) -> bool:
+	return bool(PEOPLE.get(id, {}).get("dormant", false))
+
+
+## Santo Perro: every step after this comes from content/perro/mNN.json.
+func _new_perro() -> void:
+	reps[gang] = 30
+	money = 40
+	player_tile = City.new().places.home.door
+	location = ""
+	job = {}
+	facts.intro_seen = true # the old opening cards belong to the old story
+	Missions.st()
+
+
+func new_game(start_gang := "romano", ult := "", keep_gang := false, camp := "santoro") -> void:
+	set_campaign(camp)
 	gang = start_gang if (MULTI_FAMILY or keep_gang) else "romano" # saves keep their family
+	if is_perro():
+		gang = "jackson" # the Terrace Kings use the Jackson gang id
 	ultimate = ult if Crew.ABILITIES else "" # player Ultimate is only live while Crew.ABILITIES
 	crew = null
 	vehicle = ""
@@ -417,9 +453,14 @@ func new_game(start_gang := "romano", ult := "", keep_gang := false) -> void:
 	people = {}
 	for id in PEOPLE:
 		people[id] = {"met": false, "alive": true, "rel": 0, "know": 0}
+		if dormant(id):
+			people[id].dormant = true
 	reps = {}
 	for f in FACTIONS:
 		reps[f] = FACTIONS[f].rel
+	if is_perro():
+		_new_perro()
+		return
 	if gang != "romano": # start relations follow your own family's rivals and allies
 		reps.romano = -30 if gang == "hernandez" else 0
 		reps[gang] = 30
@@ -483,7 +524,7 @@ static func rank_of(id: String) -> int: # -1 = not in a gang's ladder
 func hierarchy(g: String) -> Array:
 	var out := []
 	for id in RANK_OF:
-		if PEOPLE[id].faction == g:
+		if PEOPLE.has(id) and PEOPLE[id].faction == g and not dormant(id):
 			out.append({"id": id, "rank": RANK_OF[id], "title": rank_title(g, RANK_OF[id])})
 	if g == gang:
 		out.append({"id": "you", "rank": rank_index(), "title": rank()})
@@ -511,7 +552,7 @@ static func stance(v: int) -> String:
 ## Mark a person as met (shows on the cork board). Safe for ids that are not in PEOPLE.
 ## know: 1 = heard the name, 2 = met (role and gang known), 3 = met again on another day (rank and ties known).
 func meet(id: String, level := 2) -> void:
-	if not people.has(id):
+	if not people.has(id) or dormant(id):
 		return
 	var p: Dictionary = people[id]
 	var before := [p.met, int(p.get("know", 0))]
@@ -531,7 +572,7 @@ func meet(id: String, level := 2) -> void:
 func mention(text: String) -> void:
 	if _name_re.is_empty():
 		for id in PEOPLE:
-			if id == "stranger":
+			if id == "stranger" or dormant(id):
 				continue
 			var toks: Array = []
 			for t in str(PEOPLE[id].name).replace("\"", "").split(" "):
@@ -557,7 +598,7 @@ func meet_speakers(text: String) -> void:
 		if head == line or head.length() > 24 or head != head.to_upper():
 			continue
 		for id in PEOPLE:
-			if id != "stranger" and head == PEOPLE[id].name.get_slice(" ", 0).to_upper():
+			if id != "stranger" and not dormant(id) and head == PEOPLE[id].name.get_slice(" ", 0).to_upper():
 				meet(id)
 
 
@@ -653,7 +694,8 @@ func sleep() -> String:
 		_set_job("See Sal", "Something has happened. Sal wants you at the Pier 9 Warehouse.", "docks", "sal")
 	if day % 7 == 0:
 		trigger_text("sunday", 0.5)
-		FamilyTouches.sunday(self)
+		if not is_perro():
+			FamilyTouches.sunday(self)
 	_press_morning()
 	var rent_line := Property.morning(self)
 	if rent_line != "":
@@ -854,6 +896,8 @@ func ignore_call() -> void:
 func talk(id: String, choice := "") -> Dictionary:
 	var first: bool = not people[id].met
 	meet(id)
+	if is_perro() and id != "stranger":
+		return Missions.talk(id)
 	var r := {"name": person_name(id), "text": "", "options": []}
 	if choice == "more_run" and facts.has("run_boss") and not job.get("run", false): # next run handed over on the spot, no trip back
 		r.text = "%s left word with me. " % _short(str(facts.run_boss))
@@ -945,6 +989,8 @@ func _chap(key: String):
 func knows_district(key: String) -> bool:
 	if chapter() >= 4:
 		return true
+	if is_perro() and not facts.has("known"):
+		facts.known = ["J"] # home; missions teach you the rest as they send you there
 	if not facts.has("known"):
 		facts.known = content.get("chapters", {}).get("start_known", {}).get(gang, []).duplicate()
 	return key in facts.known
@@ -1003,6 +1049,8 @@ func next_goal() -> String:
 
 
 func _check_chapter() -> void:
+	if is_perro(): # missions set the chapter
+		return
 	var ch := chapter()
 	if ch == 1 and story >= 12:
 		_set_chapter(2)
@@ -1923,7 +1971,7 @@ func autosave() -> void:
 
 
 func save_game() -> bool:
-	var data := {"version": SAVE_VERSION, "gang": gang, "vehicle": vehicle, "owns_gang": owns_gang, "ultimate": ultimate, "crew": crew.to_dict() if crew != null else {}, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
+	var data := {"version": SAVE_VERSION, "campaign": campaign, "gang": gang, "vehicle": vehicle, "owns_gang": owns_gang, "ultimate": ultimate, "crew": crew.to_dict() if crew != null else {}, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
 		"facts": facts, "people": people, "reps": reps, "memories": memories, "text_log": text_log, "ledger": ledger,
 		"tile": [player_tile.x, player_tile.y], "map": 2, "location": location, "call": pending_call}
 	return _write_safely(slot_path(save_slot), JSON.stringify(data))
@@ -2042,6 +2090,9 @@ func slot_summary(n: int) -> Dictionary:
 	var where := "Part Two" if ch >= 5 else "Chapter %d" % ch
 	if ch < names.size() and names[ch] != "":
 		where += ": " + str(names[ch])
+	if d.get("campaign", "santoro") == "perro":
+		var nm := Missions.title_of(str(d.get("facts", {}).get("perro", {}).get("mission", "")))
+		where = "Santo Perro  ·  " + ("Part Two" if ch >= 5 else "Chapter %d" % ch) + (": " + nm if nm != "" else "")
 	var rk := 0
 	for i in RANK_RESPECT.size():
 		if int(d.get("respect", 0)) >= RANK_RESPECT[i]:
@@ -2065,7 +2116,7 @@ func load_game(slot := 0) -> bool:
 		return false
 	d = _migrate(d)
 	save_slot = slot
-	new_game(d.get("gang", "romano"), d.get("ultimate", ""), true)
+	new_game(d.get("gang", "romano"), d.get("ultimate", ""), true, str(d.get("campaign", "santoro")))
 	vehicle = d.get("vehicle", "")
 	owns_gang = d.get("owns_gang", false)
 	if not d.get("crew", {}).is_empty():
@@ -2088,6 +2139,8 @@ func load_game(slot := 0) -> bool:
 			var sp: Dictionary = saved_people[id]
 			var met := bool(sp.get("met", false))
 			people[id] = {"met": met, "alive": bool(sp.get("alive", true)), "rel": int(sp.get("rel", 0)), "know": int(sp.get("know", 2 if met else 0))}
+			if dormant(id):
+				people[id].dormant = true
 	# saves from before this fix: anyone you have a relationship with, or who works for you, is met
 	for id in people:
 		if int(people[id].rel) != 0:

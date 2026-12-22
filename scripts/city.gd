@@ -101,6 +101,8 @@ func _ready() -> void:
 	_maybe_funeral.call_deferred()
 	_maybe_chapter_card.call_deferred()
 	_refresh()
+	if Game.is_perro():
+		add_child(MissionDriver.new())
 	Audio.play_music("city")
 	if Game.story == 0 and Game.location == "" and not Game.facts.has("intro_seen"):
 		_intro_card()
@@ -805,6 +807,11 @@ func _travel(to_id: String, hours: float, kind: String, news: String) -> void:
 
 
 func _open_place(pid: String) -> void:
+	if Game.is_perro() and Missions.on_place(pid): # this is where the mission sent you
+		if Game.location != "":
+			Audio.door_open()
+			Iris.go(get_tree(), INTERIOR_SCENE)
+		return
 	var p: Dictionary = city.places[pid]
 	for c in _menu.get_children():
 		c.queue_free()

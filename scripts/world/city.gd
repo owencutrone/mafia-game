@@ -38,7 +38,7 @@ const LAYOUT := [
 	"LLLLLWWWHHSXXYYYSSEEEBBBBBLL",
 ]
 ## style: how buildings look. floors: [min, max]. faction "" = nobody's turf.
-const DISTRICTS := {
+static var DISTRICTS := {
 	"D": {"name": "Downtown", "faction": "", "style": "tower", "floors": [6, 16], "ground": "6e6450"},
 	"M": {"name": "Midtown", "faction": "kim", "style": "shop", "floors": [2, 4], "ground": "7a6a3a"},
 	"H": {"name": "Little Harbor", "faction": "romano", "style": "shop", "floors": [1, 3], "ground": "7a6a3a"},
@@ -67,7 +67,7 @@ const NEW_PARKS := [Vector2i(14, 3), Vector2i(10, 4), Vector2i(3, 6), Vector2i(1
 
 ## Named places. block = which block, lot = 0..3 (2x2 corner lots) or -1 for the whole block.
 ## faction = whose place it is (see Game.FACTIONS). interior = a walkable room in Interiors.ROOMS.
-const PLACE_DEFS := {
+static var PLACE_DEFS := {
 	"lucia": {"name": "Nonna Lucia's", "block": Vector2i(1, 4), "lot": 1, "faction": "romano", "people": [], "interior": "kitchen", "floors": 2},
 	"docks": {"name": "Pier 9 Warehouse", "block": Vector2i(1, 5), "lot": -1, "faction": "romano", "people": [], "interior": "warehouse", "floors": 2},
 	"home": {"name": "Your Apartment", "block": Vector2i(0, 5), "lot": 0, "faction": "", "people": [], "floors": 3},
@@ -127,7 +127,7 @@ const PLACE_DEFS := {
 }
 
 ## People who hang around on the street rather than in a building.
-const STREET_PEOPLE := {"nicky": Vector2i(10, 17) + ORG, "mateo": Vector2i(15, 22) + ORG}
+static var STREET_PEOPLE := {"nicky": Vector2i(10, 17) + ORG, "mateo": Vector2i(15, 22) + ORG}
 
 var tiles: Array = [] # tiles[y][x]
 var buildings: Array = [] # {rect: Rect2i, floors, tint, place, style}
