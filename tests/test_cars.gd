@@ -44,5 +44,14 @@ func _ready() -> void:
 	check(Cars.damage(Game, "hatch") == 5.0 and Cars.has_mod(Game, "hatch", "armor"), "armor halves damage")
 	Cars.install(Game, "tires")
 	check(Cars.accel("hatch", Game) > Cars.accel("hatch"), "tires")
+	check(CarTrouble.load_mult(Game) == 1.0, "empty trunk")
+	Game.facts.flat = true
+	check(CarTrouble.speed_mult(Game) < 0.5, "flat slows")
+	Game.money = 100
+	CarTrouble.patch(Game)
+	check(not Game.facts.flat, "patched")
+	check(CarTrouble.hotwire([1, 2, 3], [1, 2, 3]) and not CarTrouble.hotwire([1, 3], [1, 2]), "hotwire")
+	check(CarTrouble.tail_step(50.0, 1.0, true, 2.0) < 50.0 and CarTrouble.tail_step(50.0, 1.0, false, 2.0) > 50.0, "tail")
+	check(CarTrouble.follow_score(5.0) == 1.0 and CarTrouble.follow_score(1.0) == 0.0, "follow")
 	print("CARS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()
