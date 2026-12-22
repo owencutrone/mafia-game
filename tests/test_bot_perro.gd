@@ -7,6 +7,7 @@ var ok := true
 var verbose := OS.get_environment("BOT_VERBOSE") == "1"
 var shots := OS.get_environment("BOT_SHOTS")
 var until := OS.get_environment("BOT_UNTIL") if OS.get_environment("BOT_UNTIL") != "" else "end"
+var want_end := OS.get_environment("BOT_ENDING") # A, B, C or D: which ending the bot picks (default: the first option, A)
 var t_real := 0.0
 var last_progress := 0.0
 var last_sig := ""
@@ -146,6 +147,9 @@ func finish() -> void:
 		check(Missions.st().ended, "story ended")
 		check(Game.owns_gang and Game.facts.get("biz", {}).get("campaign", false), "Part 2 business exists")
 		note("part 2 = %s, money %d" % [Missions.st().part2, Game.money])
+		var letter := want_end if want_end != "" else "A"
+		check(Missions.st().part2 == letter, "Part 2 starts as ending %s, got %s" % [letter, Missions.st().part2])
+		check(Game.money >= 0 and Game.money <= {"A": 15000, "B": 60000, "C": 40, "D": 25000}[letter] * 2 + 5000, "Part 2 starting money sane: %d" % Game.money)
 		var d0: int = Game.day
 		for i in 14: # two business weeks
 			Game.pass_time(24.0)
@@ -233,6 +237,11 @@ func tick() -> void:
 	var ob := overlay_buttons(sc)
 	if not ob.is_empty():
 		var pick: Button = ob[0]
+		if want_end != "" and Missions.step().get("key", "") == "ending_pick":
+			var opts: Array = Missions.options()
+			for i in opts.size():
+				if str(opts[i].get("value", "")) == want_end and i < ob.size():
+					pick = ob[i]
 		for b: Button in ob:
 			if "skip" in b.text.to_lower() or "part 2" in b.text.to_lower():
 				pick = b # a mini-game or fight the bot cannot play: take the skip once offered
