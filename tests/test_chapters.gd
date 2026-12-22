@@ -31,12 +31,14 @@ func play(g: String, stay: bool) -> void:
 	Game.new_game(g, "wheelman")
 	Game.story = 12
 	Game.respect = 30
+	Game.facts.scenes_seen = {"story_c2_napkin_map": true, "story_c2_nonna_night": true} # the Santoro scenes that gate chapter 2
 	Game.talk(boss(), "")
 	check(Game.chapter() == 2, g + " ch2 starts")
 	check(not Game.knows_district("B"), g + " boonies unknown at first")
 	lessons()
 	check(Game.chapter() == 3, g + " ch3 starts (got %d)" % Game.chapter())
 	check(Game.knows_district("B"), g + " boonies learned")
+	Game.facts.scenes_seen["story_c3_gun_range"] = true # the Santoro range comes before the offer
 	lessons()
 	check(Game.facts.has("choice_ready"), g + " choice ready")
 	var r: Dictionary = Game.talk(boss(), "")

@@ -431,6 +431,7 @@ func _maybe_chapter_card() -> void:
 
 ## Rocco's story scenes (content/story_scenes.json): the next due one plays on the map when nothing else is going on.
 func _maybe_story() -> void:
+	StoryScenes.guide()
 	if _card_busy or not can_interrupt() or Game.location != "" or not Game.facts.get("mourn", []).is_empty():
 		return
 	var id := StoryScenes.next(view.tile_at(view.player_pos), city)
