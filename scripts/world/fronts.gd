@@ -344,7 +344,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var e := FxEvents.roll(b, game, rng)
 	if e != "":
 		out.append(e)
-	for part in [Tower.end_day(b, game, rng), Staff.end_day(b, game, rng), Finance.end_day(b, game, rng), Trade.end_day(b, game, rng)]:
+	for part in [Politics.end_day(b, game, rng), Tower.end_day(b, game, rng), Staff.end_day(b, game, rng), Finance.end_day(b, game, rng), Trade.end_day(b, game, rng)]:
 		if part != "":
 			out.append(part)
 	var r := Sabotage.end_day(b, game, rng)
@@ -395,6 +395,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	msg += CityHall.week(b, game)
 	msg += Finance.week(b, game)
 	msg += Tower.week(b, game)
+	msg += Politics.week(b, game, rng)
 	msg += Staff.week(b, game, paid)
 	msg += _realty_week(b, game, rng)
 	s.week_clean = 0

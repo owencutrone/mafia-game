@@ -97,6 +97,7 @@ func _process(delta: float) -> void:
 	market_on = Weather.market(dy, hr)
 	crews = Weather.crew_working(dy, hr)
 	var stars_n := CityTraffic.stars(wanted_heat())
+	_traffic.on_break = CityTraffic.donut_hour(hr)
 	_traffic.update(delta, player_pos, stars_n, _vr)
 	_gawk_t -= delta
 	if _gawk_t <= 0.0:
@@ -157,6 +158,7 @@ func _draw() -> void:
 		CityLife.person(self, tile_center(street_people[id]) + Vector2(0, 12), PixelPerson.look_for(id), 0, 0.0, false, 0.5)
 	_life.draw_peds(self, vr, zoom)
 	_draw_van()
+	_draw_stakeout_van()
 	_draw_rival_vans()
 	if show_player:
 		_draw_player()
@@ -553,6 +555,29 @@ func _draw_cars() -> void:
 			_lights.append({"p": front, "r": 34.0})
 			var fd := Vector2(0, car.dir) if not car.h else Vector2(car.dir, 0)
 			_beams.append({"p": front, "d": fd, "len": 70.0, "c": Color(1.0, 0.92, 0.65, 0.34 * night)})
+
+
+## The detective's unmarked van, parked on the road outside your apartment while a case is open.
+func _draw_stakeout_van() -> void:
+	if not Surveillance.active(Game) or not city.places.has("home"):
+		return
+	var d: Vector2i = city.places["home"].door
+	var best := d
+	var bd := 99.0
+	for y in range(d.y - 3, d.y + 4):
+		for x in range(d.x - 3, d.x + 4):
+			var t := Vector2i(x, y)
+			if city.is_road(t) and Vector2(t).distance_to(Vector2(d)) < bd:
+				bd = Vector2(t).distance_to(Vector2(d))
+				best = t
+	var p := tile_center(best) + Vector2(0, 14)
+	if not _vr.grow(60).has_point(p):
+		return
+	draw_rect(Rect2(p + Vector2(-16, -9) + Vector2(3, 4), Vector2(32, 18)), Pal.SHADOW)
+	draw_rect(Rect2(p + Vector2(-16, -9), Vector2(32, 18)), Color("6a7480"))
+	draw_rect(Rect2(p + Vector2(6, -8), Vector2(9, 16)), Color("2a2e36"))
+	draw_rect(Rect2(p + Vector2(-12, -3), Vector2(14, 6)), Color("d9d4c0")) # PLUMBING
+	draw_line(p + Vector2(-8, -9), p + Vector2(-8, -17), Color("2a2e36"), 2.0) # antenna
 
 
 func _draw_van() -> void:

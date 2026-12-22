@@ -548,6 +548,9 @@ func _services(v: VBoxContainer) -> void:
 	if _svc == "payoffs":
 		_payoffs(v)
 		return
+	if _svc == "van":
+		_van(v)
+		return
 	for d in Services.options(Game, _svc):
 		_opt_row(v, d, func():
 			_msg = Services.use(Game, _svc, d.id, _rng)
@@ -572,6 +575,18 @@ func _evidence(v: VBoxContainer) -> void:
 				_msg = Evidence.remove(Game, idx, cl, _rng)
 				_draw())
 			v.add_child(b)
+
+
+func _van(v: VBoxContainer) -> void:
+	if not Surveillance.active(Game):
+		v.add_child(Retro.label("No van outside. Enjoy it while it lasts.", 13, Retro.DIM))
+		return
+	for o in Surveillance.OPTS:
+		var d: Dictionary = o.duplicate()
+		d.ok = Game.money >= int(d.cost)
+		d.why = "Costs $%d." % int(d.cost)
+		var oid: String = d.id
+		_opt_row(v, d, func(): _msg = Surveillance.use(Game, oid, _rng))
 
 
 func _payoffs(v: VBoxContainer) -> void:
