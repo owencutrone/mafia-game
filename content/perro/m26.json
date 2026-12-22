@@ -216,7 +216,7 @@
  },
  "steps": [
   {"do": "scene", "id": "enter"},
-  {"do": "fight", "text": "Everybody's got a gun on everybody. Hold the floor till it quiets.", "cfg": {"title": "THE CISTERN", "map": "bank_lobby", "enemies": [{"kind": "thug", "n": 2}, {"kind": "gang_soldier", "n": 2}, {"kind": "gang_shotgunner", "n": 1}, {"kind": "gang_heavy", "n": 1}], "names": ["White Suit", "White Suit", "White Suit", "White Suit", "White Suit", "White Suit"], "allies": [{"name": "Soup", "hp": 7}, {"name": "Dice"}, {"name": "Kee"}], "goal": "hold", "secs": 45, "foe_acc": 0.85, "nonlethal": true, "why_fail": "You went down in the aisle. Get up."}},
+  {"do": "fight", "text": "Everybody's got a gun on everybody. Hold the floor till it quiets.", "cfg": {"title": "THE CISTERN", "map": "bank_lobby", "enemies": [{"kind": "thug", "n": 2}, {"kind": "gang_soldier", "n": 2}, {"kind": "gang_shotgunner", "n": 1}, {"kind": "gang_heavy", "n": 1}], "names": ["White Suit", "White Suit", "White Suit", "White Suit", "White Suit", "White Suit"], "allies": [{"name": "Soup", "hp": 7}, {"name": "Dice"}, {"name": "Kee"}], "hp_mult": 0.7, "goal": "hold", "secs": 40, "foe_acc": 0.65, "nonlethal": true, "why_fail": "You went down in the aisle. Get up."}},
   {"do": "scene", "id": "gordo"},
   {"do": "set", "kill": "gordo", "flags": {"gordo_dead": true}, "rep": {"hernandez": 6}},
   {"do": "choice", "key": "proof_pick", "prompt": {"say": "elena", "text": "Do you have proof?", "name": "LA REINA"}, "options": [{"text": "I do.", "hint": "The Clipping, the Silence, the Ball.", "value": "yes", "if": {"proofs": {"min": 2}}, "goto": "proof_show"}, {"text": "Say nothing.", "hint": "You can't prove it. Not tonight. Or you won't.", "value": "no", "goto": "no_proof"}]},

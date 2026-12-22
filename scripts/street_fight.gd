@@ -34,6 +34,8 @@ const WEAPON_ALIAS := {"deluca_special": "pistol", "precious": "revolver", "swee
 const MELEE_REACH := 40.0 ## fist fights: how close a foe must be to swing
 const STYLE_AIM := {"shotgun": 0.65, "burst": 0.3, "snipe": 0.9} ## enemy wind-up before a shot, by style (see Arms.ENEMIES)
 const STYLE_CD := {"shotgun": 1.5, "burst": 0.5, "snipe": 2.0} ## and how long before the next one
+const OPEN_ACC := 0.33 ## street shootouts (random encounters) are not story set pieces: a human with 4 HP must be able to win them
+const OPEN_ACC_RAID := 0.45 ## police raids hit harder than street thugs
 const DODGE_T := 0.16
 const DODGE_CD := 0.55
 
@@ -198,7 +200,7 @@ func _spawn(p: Vector2, kind := "") -> void:
 	if kind == "":
 		kind = _kind_for(foes.size())
 	var st := EnemyAI.stats(kind)
-	foes.append({"pos": p, "kind": kind, "hp": float(st.hp), "max_hp": float(st.hp), "armor": str(st.armor), "helmet": bool(st.helmet), "id": foes.size() + 1, "state": "advance", "cd": rng.randf_range(0.8, 1.6), "aim": 0.0, "speed": 70.0 * float(st.speed), "acc": float(st.acc), "sight": float(st.sight), "dead": false, "retreated": 0, "style": str(st.get("style", "shoot"))})
+	foes.append({"pos": p, "kind": kind, "hp": float(st.hp), "max_hp": float(st.hp), "armor": str(st.armor), "helmet": bool(st.helmet), "id": foes.size() + 1, "state": "advance", "cd": rng.randf_range(0.8, 1.6), "aim": 0.0, "speed": 70.0 * float(st.speed), "acc": float(st.acc) * (1.0 if story else (OPEN_ACC_RAID if raid else OPEN_ACC)), "sight": float(st.sight), "dead": false, "retreated": 0, "style": str(st.get("style", "shoot"))})
 
 
 func _blocked(p: Vector2) -> bool:
