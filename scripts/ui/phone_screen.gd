@@ -9,7 +9,7 @@ const APPS := [
 	["jobs", "Jobs", Color("ff453a")], ["notes", "Notes", Color("bf5af2")],
 	["gangs", "Gangs", Color("0a84ff")], ["cash", "Wallet", Color("30d158")],
 	["cars", "Cars", Color("ffb340")], ["homes", "Homes", Color("ff6b57")],
-	["life", "Life", Color("d6477f")], ["stats", "Stats", Color("5e60ce")], ["hustle", "Hustles", Color("f4a261")], ["services", "Services", Color("2ec4b6")], ["heists", "Heists", Color("e63946")],
+	["life", "Life", Color("d6477f")], ["stats", "Stats", Color("5e60ce")], ["medals", "Medals", Color("e9c46a")], ["hustle", "Hustles", Color("f4a261")], ["services", "Services", Color("2ec4b6")], ["heists", "Heists", Color("e63946")],
 ]
 const DOCK := ["messages", "contacts", "jobs", "cash"]
 const PHONE := Vector2(392, 716)
@@ -263,6 +263,7 @@ func _page() -> void:
 		"gangs": _gangs(v)
 		"cash": _wallet(v)
 		"stats": _stats(v)
+		"medals": _medals(v)
 		"hustle": _hustle(v)
 		"services": _services(v)
 		"heists": _heists(v)
@@ -440,7 +441,9 @@ func _stats(v: VBoxContainer) -> void:
 		["CREW", str(Game.crew.alive_ids().size()) if Game.crew != null else "0", PK.WHITE],
 		["HEAT", str(roundi(float(b.get("heat", 0)))), PK.RED],
 		["PEOPLE MET", str(met), PK.WHITE], ["LOST", str(gone), PK.RED],
-		["FAVOURS DONE", str((Game.facts.get("side_done", []) as Array).size()), PK.WHITE]]
+		["FAVOURS DONE", str((Game.facts.get("side_done", []) as Array).size()), PK.WHITE],
+		["EARNED, ALL TIME", "$" + Retro.fmt(int(Medals.life(Game).get("earned", 0))), PK.GREEN],
+		["MEDALS", "%d / %d" % [Medals.earned(Game).size(), Medals.defs().size()], PK.GOLD]]
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 9)
@@ -455,6 +458,20 @@ func _stats(v: VBoxContainer) -> void:
 		col.add_child(PK.display(r[1], 30, r[2]))
 		g.add_child(c)
 	v.add_child(g)
+
+
+func _medals(v: VBoxContainer) -> void:
+	Medals.check(Game)
+	var have := Medals.earned(Game)
+	var ever := Medals.meta_ids()
+	v.add_child(PK.text("%d of %d medals this life. %d ever." % [have.size(), Medals.defs().size(), ever.size()], 12, PK.MUTE))
+	for set_name in Medals.SETS:
+		v.add_child(PK.text(set_name.to_upper(), 11, PK.GOLD, 800))
+		for d in Medals.defs():
+			if d.set != set_name:
+				continue
+			var got: bool = d.id in have
+			v.add_child(PK.note(d.name if got else "???  " + d.name, (d.line + "  " if got and d.line != "" else "") + d.need, PK.GOLD if got else Color(0, 0, 0, 0)))
 
 
 func _wallet(v: VBoxContainer) -> void:
