@@ -658,6 +658,7 @@ static var ROOMS := {
 			[Rect2i(4, 4, 1, 3), "shelf"], [Rect2i(11, 4, 1, 3), "shelf"], [Rect2i(7, 7, 2, 1), "cart"]],
 		"people": {}, "extras": [],
 		"heist": {"player": [Vector2i(8, 8)], "crew": [Vector2i(7, 8), Vector2i(9, 8)], "enemies": [Vector2i(3, 7), Vector2i(12, 7), Vector2i(8, 4)], "loot": Vector2i(8, 3)},
+<<<<<<< HEAD
 	},
 	"locker_room": {
 		"name": "Eastside Stadium: Locker Room", "place": "stadium", "size": Vector2i(16, 9), "exit": Vector2i(8, 8),
@@ -713,6 +714,8 @@ static var ROOMS := {
 			[Rect2i(8, 1, 3, 1), "machine"], [Rect2i(1, 10, 2, 1), "crates"]],
 		"people": {}, "extras": [],
 		"heist": {"player": [Vector2i(13, 10)], "crew": [Vector2i(12, 10)], "enemies": [Vector2i(5, 3), Vector2i(13, 5), Vector2i(22, 3), Vector2i(8, 8), Vector2i(18, 8)], "loot": Vector2i(22, 3)},
+=======
+>>>>>>> 70924d40bd681fd2823491439463a41b0206d6e7
 	}
 }
 
@@ -727,5 +730,9 @@ const KINDS := {
 	"tree": ["2f6b2e", 10], "bench": ["a8774a", 10], "lamppost": ["2a2a2e", 10], "trash": ["6a6e72", 10], "hedge": ["2f6b2e", 10], "fountain": ["8a8a84", 10],
 	"container": ["a8432a", 10], "car": ["2a6a8a", 10], "wreck": ["6a4a3a", 10], "bollard": ["3a3a3a", 10],
 	"barrier": ["9a9a9a", 10], "sandbags": ["a89460", 10], "pokertable": ["2f6b45", 10], "vault": ["8a8e94", 10], "safe": ["4a4e54", 10], "cart": ["c8ccd2", 10],
+<<<<<<< HEAD
 	"checkpoint": ["d8d0a8", 10], "boomgate": ["e76f51", 10], "safe_room": ["3a3a40", 14], "long_table": ["8a5a30", 10], "shrine": ["3b2417", 12], "slots": ["b0303a", 20], "pooltable": ["2f6b45", 12], "dartboard": ["b33a30", 6], "dicetable": ["5a3a22", 10], "punchbag": ["8a5a30", 24], "bed": ["8a4a3a", 8], "register": ["8a5a30", 12], "tv": ["2a2a30", 14], "plant": ["2f6b2e", 12], "pew": ["6a4a2a", 10], "altar": ["d8d0b8", 12], "coffin": ["5a3a22", 10], "cell": ["8a8e94", 6], "filing": ["6a7078", 18], "piano": ["2a2024", 14], "freezer": ["c8dce4", 20], "tank": ["5a9ab0", 14], "tires": ["2a2a2e", 14], "billboard": ["d46a2a", 30], "sign_post": ["2a6a3a", 24],
+=======
+	"checkpoint": ["d8d0a8", 10], "boomgate": ["e76f51", 10], "safe_room": ["3a3a40", 14], "long_table": ["8a5a30", 10], "shrine": ["3b2417", 12], "slots": ["b0303a", 20], "pooltable": ["2f6b45", 12], "dartboard": ["b33a30", 6], "dicetable": ["5a3a22", 10], "punchbag": ["8a5a30", 24], "bed": ["8a4a3a", 8], "register": ["8a5a30", 12], "tv": ["2a2a30", 14], "plant": ["2f6b2e", 12], "pew": ["6a4a2a", 10], "altar": ["d8d0b8", 12], "coffin": ["5a3a22", 10], "cell": ["8a8e94", 6], "filing": ["6a7078", 18], "piano": ["2a2024", 14], "freezer": ["c8dce4", 20], "tank": ["5a9ab0", 14], "tires": ["2a2a2e", 14], "billboard": ["d46a2a", 30],
+>>>>>>> 70924d40bd681fd2823491439463a41b0206d6e7
 }
