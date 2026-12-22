@@ -18,8 +18,8 @@ static func look_for(id: String) -> Dictionary:
 
 
 static func _base_look(id: String) -> Dictionary:
-	if Looks.CAST.has(id):
-		var c: Dictionary = Looks.CAST[id]
+	if Looks.has(id):
+		var c: Dictionary = Looks.entry(id)
 		var skin := Color(Looks.SKIN[c.skin])
 		var kind: String = c.get("hat", "none")
 		var hc := Color(c.get("hatc", "")) if c.has("hatc") else Color(c.outfit).darkened(0.55)
