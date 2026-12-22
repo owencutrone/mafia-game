@@ -61,7 +61,7 @@ static func _item(col: VBoxContainer, o: Dictionary, c: Dictionary, m: Dictionar
 	if o.has("path"):
 		tail = "  (leads to: %s)" % Endgame.PATHS[o.path].title
 	elif int(o.reward) > 0:
-		tail = "  (+$%d)" % int(o.reward)
+		tail = "  (+$%s)" % Retro.fmt(int(o.reward))
 	var head := "%s %s: %s%s" % ["[x]" if done else "[ ]", o.title, o.desc, tail]
 	_line(col, head, 14, Retro.DIM if done else Retro.EDGE)
 	if not done:

@@ -47,7 +47,7 @@ static func act(b: Dictionary, game: Node, g: String, k: String, man: String, rn
 	if int(s.cd.get("sab_" + g + k, -1)) >= 0:
 		return "You just did that. Give it a few days."
 	if game.money < int(a.cost):
-		return "That costs $%d." % int(a.cost)
+		return "That costs $%s." % Retro.fmt(int(a.cost))
 	if int(a.danger) > 0 and (game.crew == null or man == ""):
 		return "You need a free man for that."
 	if int(a.cost) > 0:
@@ -71,7 +71,7 @@ static func act(b: Dictionary, game: Node, g: String, k: String, man: String, rn
 		var gain := roundi(int(a.gain) * q * rng.randf_range(0.8, 1.3))
 		game._cash(gain, "Taken from " + gname)
 		s.dirty = int(s.dirty) + gain
-		msg += " You take $%d." % gain
+		msg += " You take $%s." % Retro.fmt(int(gain))
 	if a.has("heat"):
 		b.heat = float(b.heat) + float(a.heat)
 	if rng.randf() < float(a.trace):

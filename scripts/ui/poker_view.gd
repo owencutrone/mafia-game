@@ -71,7 +71,7 @@ static func build(p, col: VBoxContainer, rng: RandomNumberGenerator) -> void:
 		var need := Poker.to_call(tb, 0)
 		var bb: int = int(Poker.blinds(tb)[1])
 		p._btn(row, "Fold", func(): Poker.act(Game, "fold", 0, rng), 110)
-		p._btn(row, "Check" if need == 0 else "Call $%d" % need, func(): Poker.act(Game, "call", 0, rng), 150)
+		p._btn(row, "Check" if need == 0 else "Call $%s" % Retro.fmt(int(need)), func(): Poker.act(Game, "call", 0, rng), 150)
 		p._btn(row, "Raise to $%d" % (int(tb.bet) + bb * 2), func(): Poker.act(Game, "raise", int(tb.bet) + bb * 2, rng), 190)
 		p._btn(row, "Pot-size bluff", func(): Poker.act(Game, "raise", int(tb.bet) + Poker.pot(tb), rng), 180, "Big bets make careful players fold. Bluffers call.")
 

@@ -285,7 +285,7 @@ func add_minimap(m: Control) -> void:
 func _set_stats() -> void:
 	var nr := Game.next_rank()
 	var carry := "   ·   Carrying: %s" % Game.item if Game.item != "" else ""
-	_cash_lbl.text = "$%d" % int(round(_shown_money))
+	_cash_lbl.text = "$%s" % Retro.fmt(int(round(_shown_money)))
 	_clock_lbl.text = Clock.label(Game.hour())
 	_day_lbl.text = "%s · DAY %d" % [Weather.DAYS[Weather.weekday(Game.day)].to_upper(), Game.day]
 	_clock_icon.night = Clock.night(Game.hour())

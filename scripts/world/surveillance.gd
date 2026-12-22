@@ -34,7 +34,7 @@ static func use(game: Node, oid: String, rng: RandomNumberGenerator) -> String:
 	if o.is_empty():
 		return ""
 	if game.money < int(o.cost):
-		return "That costs $%d." % int(o.cost)
+		return "That costs $%s." % Retro.fmt(int(o.cost))
 	if int(o.cost) > 0:
 		game._cash(-int(o.cost), "Surveillance van: " + str(o.name))
 	match oid:

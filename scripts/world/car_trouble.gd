@@ -66,7 +66,7 @@ static func hotwire(presses: Array, wires: Array) -> bool:
 static func park_ticket(game: Node, busy: bool, rng: RandomNumberGenerator) -> String:
 	if enabled(game) and busy and rng.randf() < TICKET_CHANCE:
 		game._cash(-TICKET, "Parking ticket")
-		return "A parking ticket on the windshield: $%d." % TICKET
+		return "A parking ticket on the windshield: $%s." % Retro.fmt(int(TICKET))
 	return ""
 
 

@@ -18,7 +18,7 @@ static func buy_van(b: Dictionary, game: Node) -> String:
 	if b.get("has_van", false):
 		return "You already have a van."
 	if game.money < VAN_PRICE:
-		return "A van costs $%d." % VAN_PRICE
+		return "A van costs $%s." % Retro.fmt(int(VAN_PRICE))
 	game._cash(-VAN_PRICE, "Bought a delivery van")
 	b.has_van = true
 	return "You bought a beat-up delivery van. It says 'FLOWERS' on the side. It has never carried flowers."

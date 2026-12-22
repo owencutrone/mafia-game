@@ -15,7 +15,7 @@ static func actions(kind: String, location: String, game: Node) -> Array:
 		"bed":
 			out.append(["Sleep until morning", "sleep"])
 		"safe":
-			out.append(["Stash $100 in the safe (holding $%d)" % int(game.facts.get("safe", 0)), "stash"])
+			out.append(["Stash $100 in the safe (holding $%s)" % Retro.fmt(int(game.facts.get("safe", 0))), "stash"])
 			out.append(["Stash half your cash", "stash_half"])
 			if int(game.facts.get("safe", 0)) > 0:
 				out.append(["Take it all out", "take"])
@@ -62,7 +62,7 @@ static func do(action: String, game: Node) -> String:
 			var s: int = int(f.get("safe", 0))
 			f.safe = 0
 			game._cash(s, "Out of the safe")
-			return "You take $%d out of the safe." % s
+			return "You take $%s out of the safe." % Retro.fmt(int(s))
 		"candle":
 			return "You light a candle. The flame doesn't move. Neither do you, for a while."
 		"ask":
@@ -84,7 +84,7 @@ static func funeral(game: Node, id: String, proper: bool) -> String:
 	var cost: int = PROPER if proper else SIMPLE
 	var payer_is_boss: bool = not game.owns_gang
 	if not payer_is_boss and game.money < cost:
-		return "A funeral costs $%d. You don't have it." % cost
+		return "A funeral costs $%s. You don't have it." % Retro.fmt(int(cost))
 	if not payer_is_boss:
 		game._cash(-cost, "Funeral for " + game.person_name(id))
 	var f: Dictionary = game.facts

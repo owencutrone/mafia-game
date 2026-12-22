@@ -69,7 +69,7 @@ static func answer(b: Dictionary, game: Node, idx: int, opt: int) -> String:
 	var o: Array = item.opts[opt]
 	var cost: int = int(o[1])
 	if cost > game.money:
-		return "You can't cover $%d." % cost
+		return "You can't cover $%s." % Retro.fmt(int(cost))
 	if cost > 0:
 		game._cash(-cost, item.title)
 	s.agenda[idx].done = true

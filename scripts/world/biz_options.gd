@@ -247,10 +247,10 @@ static func settle_week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -
 	if owed > 0:
 		if game.money >= owed:
 			game._cash(-owed, "Paid Old Marco for fronted goods")
-			out.append("Paid Marco the $%d you owed." % owed)
+			out.append("Paid Marco the $%s you owed." % Retro.fmt(int(owed)))
 		else:
 			b.cut_off = true
-			out.append("You couldn't pay Marco's $%d. He won't front you again, and he's telling people." % owed)
+			out.append("You couldn't pay Marco's $%s. He won't front you again, and he's telling people." % Retro.fmt(int(owed)))
 			for d in Business.MARKETS:
 				b.rep[d] = maxf(0.0, float(b.rep[d]) - 5.0)
 		b.owed_marco = 0
@@ -260,7 +260,7 @@ static func settle_week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -
 			var fee := mini(game.money, maxi(50, int(b.debt) / 5))
 			game._cash(-fee, "Benny's guys took a fee")
 			game.day += 1
-			out.append("Benny's guys found you. They took $%d and you lost a day in bed." % fee)
+			out.append("Benny's guys found you. They took $%s and you lost a day in bed." % Retro.fmt(int(fee)))
 		else:
 			out.append("Benny's guys came by your place. You weren't home. This time.")
 	var turf := Turf.week(b, game, rng)   # rival attacks, protection fees (scripts/world/turf.gd)
@@ -326,7 +326,7 @@ static func payoff_captain(b: Dictionary, game: Node) -> String:
 		return "The captain wants $%s. You have $%s." % [Retro.fmt(int(cost)), Retro.fmt(int(game.money))]
 	game._cash(-cost, "Paid off the raid captain")
 	b.heat = 15.0
-	return "The captain counts $%d, slowly. The raid gets \"rescheduled\"." % cost
+	return "The captain counts $%s, slowly. The raid gets \"rescheduled\"." % Retro.fmt(int(cost))
 
 
 # ---------- the loan ----------

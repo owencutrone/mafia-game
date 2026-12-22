@@ -73,7 +73,9 @@ func open() -> void:
 		tab = "buy"
 	_build()
 	Audio.ui_open()
-	Coach.once("biz", get_tree().current_scene.get("hud"))
+	var scene := get_tree().current_scene
+	if scene != null:
+		Coach.once("biz", scene.get("hud"))
 
 
 func _b() -> Dictionary:
@@ -358,7 +360,7 @@ func _build() -> void:
 					var mm: String = mk
 					_btn(cr, "%s (risk %s)" % [Contracts.METHODS[mk].name, Contracts.risk(Game, mm, _man())], func(): msg = Contracts.fulfil(b, Game, mm, _man(), rng), 380, Contracts.METHODS[mk].blurb)
 			if not b.get("has_van", false):
-				_btn(col, "Buy a delivery van ($%d)" % Delivery.VAN_PRICE, func(): msg = Delivery.buy_van(b, Game), 400)
+				_btn(col, "Buy a delivery van ($%s)" % Retro.fmt(int(Delivery.VAN_PRICE)), func(): msg = Delivery.buy_van(b, Game), 400)
 			elif b.has("van"):
 				col.add_child(Retro.banner("The van is out: %d boxes to %s. Watch it on the map." % [int(b.van.qty), Business.MARKET_NAMES.get(b.van.to, "")], Retro.GREEN))
 			else:
@@ -411,11 +413,11 @@ func _build() -> void:
 				var rs := HFlowContainer.new()
 				cc.add_child(rs)
 				var scost := Production.supply_cost(l)
-				_btn(rs, "Buy supplies $%d" % scost, func(): msg = Production.resupply(b, Game, li, "buy", "", rng), 200, "Safe and instant.")
+				_btn(rs, "Buy supplies $%s" % Retro.fmt(int(scost)), func(): msg = Production.resupply(b, Game, li, "buy", "", rng), 200, "Safe and instant.")
 				_btn(rs, "Steal a truck (risk %s)" % Contracts.risk(Game, "convoy", _man()).replace("Low", "Low").to_lower(), func(): msg = Production.resupply(b, Game, li, "steal", _man(), rng), 260, "Free supplies. A man goes out; he can get hurt or caught, and heat rises.")
 				_btn(rs, "Take it on credit", func(): msg = Production.resupply(b, Game, li, "credit", "", rng), 190, "Nothing now. Marco wants 30% more next week.")
 				if int(l.get("staff", 0)) < 2:
-					_btn(rs, "Add a work station $%d" % Production.staff_cost(l), func(): msg = Production.add_station(b, Game, li), 230, "Room for one more person on this line.")
+					_btn(rs, "Add a work station $%s" % Retro.fmt(int(Production.staff_cost(l))), func(): msg = Production.add_station(b, Game, li), 230, "Room for one more person on this line.")
 				if int(l.get("equip", 0)) < Production.MAX_EQUIP:
 					_btn(rs, "%s $%s" % [Production.EQUIP_NAMES[int(l.get("equip", 0)) + 1], Retro.fmt(int(Production.equip_cost(l)))], func(): msg = Production.equip(b, Game, li), 260, "Faster production and bigger yield.")
 			col.add_child(Retro.section("Start a new line"))

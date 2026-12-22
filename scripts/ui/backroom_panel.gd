@@ -38,7 +38,7 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 	col.add_child(Retro.section("Dealing (%d dealers, $%s a week each)" % [int(s.dealers), Retro.fmt(int(Fronts.px(b, Backroom.DEALER_WEEK)))]))
 	var r2 := HFlowContainer.new()
 	col.add_child(r2)
-	p._btn(r2, "Hire dealer ($%d)" % Fronts.px(b, Backroom.DEALER_HIRE), func(): p.msg = Backroom.hire(b, Game, "dealer"), 220)
+	p._btn(r2, "Hire dealer ($%s)" % Retro.fmt(int(Fronts.px(b, Backroom.DEALER_HIRE))), func(): p.msg = Backroom.hire(b, Game, "dealer"), 220)
 	p._btn(r2, "Let one go", func(): p.msg = Backroom.fire(b, "dealer"), 160)
 	for g in ["off", "pills", "powder"]:
 		var gg: String = g
@@ -47,7 +47,7 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 	col.add_child(Retro.section("Door muscle (%d bouncers, $%s a week each)" % [int(s.bouncers), Retro.fmt(int(Fronts.px(b, Backroom.BOUNCER_WEEK)))]))
 	var r3 := HFlowContainer.new()
 	col.add_child(r3)
-	p._btn(r3, "Hire bouncer ($%d)" % Fronts.px(b, Backroom.BOUNCER_HIRE), func(): p.msg = Backroom.hire(b, Game, "bouncer"), 240)
+	p._btn(r3, "Hire bouncer ($%s)" % Retro.fmt(int(Fronts.px(b, Backroom.BOUNCER_HIRE))), func(): p.msg = Backroom.hire(b, Game, "bouncer"), 240)
 	p._btn(r3, "Let one go", func(): p.msg = Backroom.fire(b, "bouncer"), 160)
 	for id in Backroom.UPGRADES:
 		var uid: String = id

@@ -23,7 +23,7 @@ static func buy(game: Node, id: String) -> String:
 	if id in owned(game):
 		return "You already own the %s." % str(p.name)
 	if game.money < int(p.price):
-		return "$%d. The agent says he'll hold it for you. He won't." % int(p.price)
+		return "$%s. The agent says he'll hold it for you. He won't." % Retro.fmt(int(p.price))
 	game._cash(-int(p.price), "Bought: " + str(p.name))
 	owned(game).append(id)
 	game.remember("Bought %s." % str(p.name))
@@ -48,4 +48,4 @@ static func morning(game: Node) -> String:
 	if rent <= 0:
 		return ""
 	game._cash(rent, "Rent from your properties")
-	return "Rent came in from your properties: $%d." % rent
+	return "Rent came in from your properties: $%s." % Retro.fmt(int(rent))
