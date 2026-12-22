@@ -15,14 +15,9 @@ static var _spent := 0
 static var _first := -1
 
 
-## Still drawn the old way until their pictures are done.
-const LATER := ["docks", "stadium", "railyard", "truckstop", "gasstation", "feedstore", "junkyard", "manor_whitfield", "manor_carrington",
-	"manor_vandermeer", "country_club", "academy", "library", "mall", "gas_go", "chapel", "elementary", "farm_hollis", "orchard", "motel",
-	"fruit_stand", "cannery", "dock12", "scrap", "marina", "yacht_club"]
-
-
+## Every place has painted art; one nobody has designed yet gets a made-up shop (ExtShops._made_up).
 static func has(pid: String) -> bool:
-	return pid != "" and not pid in LATER
+	return pid != ""
 
 
 static func paint(pid: String, size: Vector2i) -> BPaint:
@@ -31,6 +26,10 @@ static func paint(pid: String, size: Vector2i) -> BPaint:
 		ExtCivic.paint(pid, b)
 	elif pid in ExtNight.IDS:
 		ExtNight.paint(pid, b)
+	elif pid in ExtEstates.IDS:
+		ExtEstates.paint(pid, b)
+	elif pid in ExtIndustry.IDS:
+		ExtIndustry.paint(pid, b)
 	else:
 		ExtShops.paint(pid, b)
 	return b
