@@ -33,6 +33,8 @@ static func cast_rows() -> Dictionary:
 	for id in rows:
 		var r: Dictionary = rows[id]
 		out[id] = {"name": r.name, "role": r.role, "faction": r.faction, "suit": r.suit, "skin": r.skin, "hat": r.hat}
+		if r.has("lines"):
+			out[id]["lines"] = r.lines # small talk: plain text or {text, if}
 	return out
 
 static func cast_ids() -> Array:

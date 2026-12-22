@@ -12,7 +12,7 @@ func _ready() -> void:
 	Game.new_game("romano", "")
 	Game.vehicle = "pizza_car"
 	Game.money = 1000
-	check(Cars.buy(Game, "hatch").contains("$7000"), "too poor")
+	check(Cars.buy(Game, "hatch").contains("$7,000"), "too poor")
 	Game.money = 100000
 	print(Cars.buy(Game, "hatch"))
 	check(Game.vehicle == "hatch" and "hatch" in Cars.garage(Game), "bought hatch")

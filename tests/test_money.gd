@@ -11,7 +11,7 @@ func check(cond: bool, msg: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	Game.new_game("romano", "wheelman")
-	Game.money = 20 # a replay file left by other tests adds a nest egg; this test wants the plain start
+	Game.money = 200 # a replay file left by other tests adds a nest egg; this test wants the plain start
 	Game.ledger = []
 	Game.payout.connect(func(t, l): got = l)
 	Game._gain(300, 3, "Test job")
