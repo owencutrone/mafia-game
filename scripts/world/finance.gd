@@ -4,9 +4,9 @@ extends RefCounted
 ## (safe from raids and robberies, can be frozen) and a small stock market with insider tips.
 ## State: biz.fx.fin (created on first use). Hooks: Fronts.end_day / Fronts.week.
 
-const SHELL_PRICE := 1500
-const SHELL_RENT := 60
-const SHELL_CAP := 150          # extra washing per day per shell
+const SHELL_PRICE := 15000
+const SHELL_RENT := 600
+const SHELL_CAP := 15000          # extra washing per day per shell
 const SHELL_FEE := 0.15
 const SHELL_MAX := 3
 const OFFSHORE_FEE := 0.05
@@ -17,11 +17,11 @@ const TRADE_FEE := 0.01
 const SHELL_NAMES := ["Larkspur Holdings", "Blue Heron Consulting", "Quill & Marrow Trading", "Gentle Giants Staffing", "Seventh Avenue Ventures", "Pelican Point Partners",
 	"Meridian Paper Co.", "Tuesday Capital", "Northgate Novelties", "Mulberry Street Imports"]
 const STOCKS := {
-	"HST": {"name": "Harbor Steel", "vol": 0.03, "start": 40.0},
-	"DSC": {"name": "Disco Records Inc.", "vol": 0.05, "start": 22.0},
-	"CLX": {"name": "Crown Casinos", "vol": 0.04, "start": 55.0},
-	"PHR": {"name": "Pelham Pharma", "vol": 0.035, "start": 70.0},
-	"ATL": {"name": "Atlas Airways", "vol": 0.045, "start": 30.0},
+	"HST": {"name": "Harbor Steel", "vol": 0.03, "start": 400.0},
+	"DSC": {"name": "Disco Records Inc.", "vol": 0.05, "start": 220.0},
+	"CLX": {"name": "Crown Casinos", "vol": 0.04, "start": 550.0},
+	"PHR": {"name": "Pelham Pharma", "vol": 0.035, "start": 700.0},
+	"ATL": {"name": "Atlas Airways", "vol": 0.045, "start": 300.0},
 }
 const NEWS_UP := ["announced a record quarter", "won a big city contract", "was praised by a TV financial host", "had a rival's factory flood"]
 const NEWS_DOWN := ["got hit by a strike", "had its CEO photographed somewhere he shouldn't be", "recalled a product", "lost a big customer"]
@@ -98,7 +98,7 @@ static func withdraw(b: Dictionary, game: Node, amt: int) -> String:
 	game._cash(amt, "From the offshore account")
 	# it comes back as \"consulting fees\": scrutiny nudges up for big pulls
 	var s := Fronts.st(b)
-	s.scr = minf(100.0, float(s.scr) + float(amt) / 5000.0)
+	s.scr = minf(100.0, float(s.scr) + float(amt) / 50000.0)
 	return "$%d wired home as \"consulting fees\"." % amt
 
 
@@ -180,7 +180,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			f.news = "%s %s" % [STOCKS[k].name, (NEWS_UP if up else NEWS_DOWN)[rng.randi() % 4]]
 			if f.hold.has(k):
 				out.append("Market: %s. (%s %s)" % [f.news, k, "UP" if up else "DOWN"])
-		f.prices[k] = clampf(float(f.prices[k]) * (1.0 + move), 3.0, 400.0)
+		f.prices[k] = clampf(float(f.prices[k]) * (1.0 + move), 30.0, 4000.0)
 	# a contact whispers a tip: accountant, editor or just a guy at the bar
 	if f.tip.is_empty() and rng.randf() < (0.05 + 0.03 * int(Fronts.st(b).acct) + Tower.tip_bonus(b)):
 		var ks: Array = STOCKS.keys()
@@ -188,7 +188,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		f.tip[k] = 3
 		out.append("TIP: your %s says %s is about to jump in the next 3 days. Buying on it is... not exactly legal." % ["accountant" if int(Fronts.st(b).acct) > 0 else "cousin's bartender", STOCKS[k].name])
 	# frozen account: a rich shady account on a nervous bank
-	if int(f.offshore) > 20000 and float(Fronts.st(b).scr) >= 50.0 and not frozen(b, game) and rng.randf() < 0.03:
+	if int(f.offshore) > 200000 and float(Fronts.st(b).scr) >= 50.0 and not frozen(b, game) and rng.randf() < 0.03:
 		f.frozen = game.day + FREEZE_DAYS
 		out.append("FROZEN: a federal request freezes your offshore account for %d days. A good lawyer helps next time." % FREEZE_DAYS)
 	return "\n".join(out)

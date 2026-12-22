@@ -6,7 +6,7 @@ extends RefCounted
 
 const ELECTION_EVERY := 56
 const CAMPAIGN_DAYS := 14
-const TIERS := [500, 1500, 3000]
+const TIERS := [5000, 15000, 30000]
 const POOL := [
 	{"name": "Frank Delaney", "kind": "law-and-order", "strict": 1.4, "tax": 0.9, "line": "\"I'll put every crook in the city behind bars!\""},
 	{"name": "Rita Okafor", "kind": "reformer", "strict": 1.1, "tax": 1.15, "line": "\"Clean books, clean streets, clean ballot boxes.\""},
