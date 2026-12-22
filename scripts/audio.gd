@@ -137,7 +137,7 @@ func _on_node_added(node: Node) -> void:
 const AMBIENCE_DB := -14.0
 const DISTRICT_AMBIENCE := {
 	"D": "downtown", "M": "street", "U": "street", "Y": "street", "X": "street",
-	"H": "harbor", "F": "harbor", "E": "industrial", "S": "suburbs", "R": "rough", "B": "boonies",
+	"H": "harbor", "F": "harbor", "E": "industrial", "S": "suburbs", "N": "suburbs", "Q": "suburbs", "R": "rough", "B": "boonies", "L": "boonies", "W": "harbor",
 	"RAIL": "railyard", # the rail yard and its tracks (set by city.gd near the yard)
 }
 var _amb_a := AudioStreamPlayer.new()

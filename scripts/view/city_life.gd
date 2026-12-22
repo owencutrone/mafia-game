@@ -37,7 +37,7 @@ func setup(c: City) -> void:
 		for bx in City.BW:
 			var b := Vector2i(bx, by)
 			var dist: Dictionary = City.DISTRICTS[c.district_key(b)]
-			if dist.style == "trailer":
+			if dist.style == "trailer" or not c.is_grid_block(b):
 				continue
 			var dkey := c.district_key(b)
 			var busy := maxi({"tower": 3, "shop": 2, "brick": 2, "warehouse": 1, "house": 1, "rough": 1}.get(dist.style, 1) as int, {"C": 3, "O": 3, "D": 3}.get(dkey, 0) as int)
@@ -64,21 +64,31 @@ func setup(c: City) -> void:
 			for i in 6:
 				var sd := (float(i) + rng.randf_range(0.2, 0.8)) / 6.0 * 16.0 * TS
 				props.append({"pos": _perimeter(o, sd, 3.0), "kind": kinds[i], "seed": rng.randi()})
-	# parked cars along the curbs, mid-block only, on the paved part
-	var paved_w := City.PAVED_W
-	for line in range(0, City.BH * City.BLOCK + 1, City.BLOCK):   # horizontal streets
-		for blk in range(0, 13):
+	# parked cars along the curbs of the square streets, mid-block only
+	for line in range(0, City.BH * City.BLOCK, City.BLOCK):   # horizontal streets
+		for blk in range(0, City.BW):
 			for side in [-1.0, 1.0]:
 				if rng.randf() < 0.45:
 					var x := (blk * City.BLOCK + rng.randf_range(1.8, 3.8)) * TS
-					if x < paved_w * TS and line < City.BH * City.BLOCK:
+					if _paved_run(c, int(x / TS), line, true):
 						parked.append(_parked_car(Vector2(x, line * TS + TS / 2 + side * 17.0), false, rng))
-	for line in range(0, paved_w + 1, City.BLOCK):   # vertical streets
+	for line in range(0, City.W, City.BLOCK):   # vertical streets
 		for blk in range(0, City.BH):
 			for side in [-1.0, 1.0]:
 				if rng.randf() < 0.4:
 					var y := (blk * City.BLOCK + rng.randf_range(1.8, 3.8)) * TS
-					parked.append(_parked_car(Vector2(line * TS + TS / 2 + side * 17.0, y), true, rng))
+					if _paved_run(c, line, int(y / TS), false):
+						parked.append(_parked_car(Vector2(line * TS + TS / 2 + side * 17.0, y), true, rng))
+
+
+## Is this a straight paved stretch (road both ways along it, and a grid block beside it)?
+func _paved_run(c: City, x: int, y: int, horizontal: bool) -> bool:
+	var d := Vector2i(1, 0) if horizontal else Vector2i(0, 1)
+	for k in range(-1, 2):
+		var t := Vector2i(x, y) + d * k
+		if t.x < 0 or t.y < 0 or t.x >= City.W or t.y >= City.H or c.tiles[t.y][t.x] != City.ROAD:
+			return false
+	return c.is_grid_block(Vector2i(x / City.BLOCK, y / City.BLOCK)) or c.is_grid_block(Vector2i(maxi(x / City.BLOCK - (0 if horizontal else 1), 0), maxi(y / City.BLOCK - (1 if horizontal else 0), 0)))
 
 
 func _parked_car(pos: Vector2, vertical: bool, rng: RandomNumberGenerator) -> Dictionary:

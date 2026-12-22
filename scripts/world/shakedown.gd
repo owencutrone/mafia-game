@@ -16,7 +16,7 @@ const SPEC_TIPS := {"lookout": "Fewer break-ins and shakedown tips", "accountant
 ## District tags favour goods: matching tag = price x1.2 (shakedown cash x1.5 for nightlife)
 const TAGS := {"D": ["nightlife"], "M": ["nightlife"], "H": ["dockside"], "E": ["industrial", "dockside"], "J": ["residential"],
 	"F": ["dockside"], "Y": ["nightlife"], "X": ["residential"], "U": ["nightlife"], "S": ["residential"], "R": ["industrial"],
-	"O": ["residential"], "C": ["nightlife"], "B": ["residential"]}
+	"O": ["residential"], "C": ["nightlife"], "B": ["residential"], "Q": ["residential"], "N": ["residential"], "L": ["residential"], "W": ["dockside", "industrial"]}
 const TAG_GOODS := {"nightlife": ["powder", "pills", "booze"], "dockside": ["stereos", "guns", "cigarettes"],
 	"residential": ["weed", "fakes", "cigarettes"], "industrial": ["guns", "stereos"]}
 const TRIBUTE := 60
