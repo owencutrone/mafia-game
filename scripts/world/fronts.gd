@@ -348,7 +348,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		lines.append(["Insurance", px(b, INSURANCE_WEEK)])
 	for gl in s.fronts.values().filter(func(f): return f.guard):
 		lines.append(["Guards: " + gl.name, px(b, 70)])
-	lines.append_array(Legal.week_lines(b))
+	# officials, lawyer and accountant are billed in Business.week through Payoffs.ledger_lines
 	lines.append_array(Finance.week_lines(b))
 	lines.append_array(Trade.week_lines(b))
 	lines.append_array(Staff.week_lines(b))
@@ -365,7 +365,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		game._cash(-pay, "Weekly front, retainers and taxes")
 		msg = "Fronts and law: $%d out this week." % total
 		if pay < total:
-			msg += " You couldn't cover all of it." + Legal.missed_payment(b, game)
+			msg += " You couldn't cover all of it: the staff are grumbling."
 		b.ledger.append_array(lines)
 	msg += Legal.week(b, game, rng)
 	msg += CityHall.week(b, game)
