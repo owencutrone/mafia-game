@@ -200,7 +200,7 @@ func _prop_near() -> String:
 	var me := _tile_of(view.player_pos)
 	for f in room.furniture:
 		var r: Rect2i = f[0]
-		if not str(f[1]) in ["bed", "safe", "coffin", "altar", "counter", "register"]:
+		if not str(f[1]) in ["bed", "safe", "coffin", "altar", "counter", "register"] and SideGames.station(str(f[1]), Game.location) == "":
 			continue
 		if r.grow(1).has_point(me):
 			return str(f[1])
@@ -208,6 +208,15 @@ func _prop_near() -> String:
 
 
 func _prop_menu(kind: String) -> void:
+	var side := SideGames.station(kind, Game.location) # darts, pool, dice, bag, stove, barber chair (scripts/world/side_games.gd)
+	if side != "":
+		_intro = Control.new() # blocks walking while the game plays
+		var line: String = await SideGames.run(self, side)
+		_intro.queue_free()
+		_intro = null
+		if line != "":
+			hud.show_news(line)
+		return
 	if kind == "register" and room.has("life"): # a Life place: the counter opens that Life tab (Lifestyle.CATS)
 		ShopPanel.open_life(self, str(room.life))
 		return

@@ -371,6 +371,14 @@ const ROOMS := {
 		"people": {"park": Vector2i(6, 2)},
 		"extras": [[Vector2i(4, 5), "2b2b2b", "e0b090"]],
 	},
+	"pub": {
+		"name": "The Anchor Pub", "place": "pub", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
+		"spawn": Vector2i(8, 8), "floor": "6a4a30", "checker": false,
+		"kind": "planks", "wall": "4a3224", "wall_props": [[2, "sign"], [6, "clock"], [10, "poster"], [13, "window"]], "lights": [[Vector2i(4, 4), 5, "ffc878"], [Vector2i(11, 4), 5, "ffc878"]],
+		"furniture": [[Rect2i(1, 1, 7, 1), "bar"], [Rect2i(11, 1, 1, 1), "dartboard"], [Rect2i(5, 4, 3, 2), "pooltable"], [Rect2i(11, 5, 2, 2), "dicetable"], [Rect2i(14, 2, 1, 1), "punchbag"], [Rect2i(1, 5, 2, 1), "booth"], [Rect2i(1, 7, 2, 1), "booth"]],
+		"people": {},
+		"extras": [[Vector2i(3, 2), "6b5a45", "e4b890"], [Vector2i(9, 7), "5a3a3a", "e0b090"]],
+	},
 	"diner": {
 		"name": "Rosie's Diner", "place": "diner", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(7, 7), "floor": "d8cfae", "checker": true,
@@ -507,5 +515,5 @@ const KINDS := {
 	"tree": ["2f6b2e", 10], "bench": ["a8774a", 10], "lamppost": ["2a2a2e", 10], "trash": ["6a6e72", 10], "hedge": ["2f6b2e", 10], "fountain": ["8a8a84", 10],
 	"container": ["a8432a", 10], "car": ["2a6a8a", 10], "wreck": ["6a4a3a", 10], "bollard": ["3a3a3a", 10],
 	"barrier": ["9a9a9a", 10], "sandbags": ["a89460", 10], "pokertable": ["2f6b45", 10], "vault": ["8a8e94", 10], "safe": ["4a4e54", 10], "cart": ["c8ccd2", 10],
-	"checkpoint": ["d8d0a8", 10], "boomgate": ["e76f51", 10], "safe_room": ["3a3a40", 14], "long_table": ["8a5a30", 10], "shrine": ["3b2417", 12], "slots": ["b0303a", 20], "bed": ["8a4a3a", 8], "register": ["8a5a30", 12], "tv": ["2a2a30", 14], "plant": ["2f6b2e", 12], "pew": ["6a4a2a", 10], "altar": ["d8d0b8", 12], "coffin": ["5a3a22", 10], "cell": ["8a8e94", 6], "filing": ["6a7078", 18],
+	"checkpoint": ["d8d0a8", 10], "boomgate": ["e76f51", 10], "safe_room": ["3a3a40", 14], "long_table": ["8a5a30", 10], "shrine": ["3b2417", 12], "slots": ["b0303a", 20], "pooltable": ["2f6b45", 12], "dartboard": ["b33a30", 6], "dicetable": ["5a3a22", 10], "punchbag": ["8a5a30", 24], "bed": ["8a4a3a", 8], "register": ["8a5a30", 12], "tv": ["2a2a30", 14], "plant": ["2f6b2e", 12], "pew": ["6a4a2a", 10], "altar": ["d8d0b8", 12], "coffin": ["5a3a22", 10], "cell": ["8a8e94", 6], "filing": ["6a7078", 18],
 }
