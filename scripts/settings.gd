@@ -14,11 +14,14 @@ var load_on_start := false # set by the title screen's Continue, read once by th
 const UI_SCALES := [["Small", 0.85], ["Normal", 1.0], ["Large", 1.2], ["Huge", 1.4]] # multiplies the whole UI
 
 var fullscreen := false
+var low_graphics := false # city: no rain reflections, no window glow pools, no headlight cones, no ground detail
 var ui_scale := 1 # index into UI_SCALES
 var look := 0 # which art style (see Look.STYLES), picked in Settings
 
 
 func _ready() -> void:
+	if OS.is_debug_build():
+		_add_fps_counter()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_fit_window()
 	for n in ["Music", "Effects", "Ambience"]:
@@ -51,6 +54,9 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F11:
 		toggle_fullscreen()
 		get_viewport().set_input_as_handled()
+	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F3 and has_meta("fps_label"):
+		var lab: Label = get_meta("fps_label") # debug builds: F3 hides the fps counter
+		lab.visible = not lab.visible
 
 
 func set_volume(bus: String, v: float) -> void:
@@ -65,6 +71,7 @@ func save() -> void:
 	cfg.set_value("video", "look", look)
 	cfg.set_value("text", "speed", text_speed)
 	cfg.set_value("video", "fullscreen", fullscreen)
+	cfg.set_value("video", "low_graphics", low_graphics)
 	cfg.set_value("video", "ui_scale", ui_scale)
 	cfg.set_value("text", "babble", babble)
 	cfg.save(PATH)
@@ -78,6 +85,7 @@ func _load() -> void:
 		volumes[b] = clampf(float(cfg.get_value("volume", b, volumes[b])), 0.0, 1.0)
 	look = int(cfg.get_value("video", "look", 0))
 	fullscreen = bool(cfg.get_value("video", "fullscreen", false))
+	low_graphics = bool(cfg.get_value("video", "low_graphics", false))
 	ui_scale = clampi(int(cfg.get_value("video", "ui_scale", 1)), 0, UI_SCALES.size() - 1)
 	babble = bool(cfg.get_value("text", "babble", true))
 	text_speed = clampi(int(cfg.get_value("text", "speed", 0)), 0, TEXT_SPEEDS.size() - 1)
@@ -103,3 +111,24 @@ func _fit_window() -> void:
 	if fit != want:
 		DisplayServer.window_set_size(fit)
 	DisplayServer.window_set_position(usable.position + (usable.size - fit) / 2)
+
+
+## Debug builds only: frames per second and city draw cost in the corner. F3 hides it.
+func _add_fps_counter() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 200
+	add_child(layer)
+	var lab := Label.new()
+	lab.position = Vector2(6, 4)
+	lab.add_theme_color_override("font_color", Color(0.6, 1.0, 0.6))
+	lab.add_theme_color_override("font_outline_color", Color.BLACK)
+	lab.add_theme_constant_override("outline_size", 4)
+	lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(lab)
+	var t := Timer.new()
+	t.wait_time = 0.5
+	t.timeout.connect(func(): lab.text = "%d fps  %.1f ms" % [Engine.get_frames_per_second(), 1000.0 / maxf(Engine.get_frames_per_second(), 1.0)])
+	add_child(t)
+	t.start()
+	set_meta("fps_label", lab)
+

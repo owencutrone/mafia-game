@@ -25,5 +25,16 @@ func _ready() -> void:
 	check(sc.enter_nearby(), "E enters")
 	check(sc.path.is_empty() and sc.arrive_action == "", "auto-drive cancelled")
 	check(sc._menu.visible or sc._menu.get_child_count() > 0, "place menu opened")
+	# buffered E: pressed away from a door, then arrive within the window
+	sc._menu.visible = false
+	for c in sc._menu.get_children():
+		c.queue_free()
+	Game.player_tile = Vector2i(0, 0)
+	sc.view.player_pos = Vector2(-500, -500)
+	check(not sc.enter_nearby(), "nothing to enter away from doors")
+	sc._e_buffer = 0.5
+	sc.view.player_pos = sc.view.tile_center(door)
+	sc._update_enter_hint(0.01)
+	check(sc._e_buffer == 0.0 and sc._menu.get_child_count() > 0, "buffered E enters on arrival")
 	print("ENTER OK" if ok else "ENTER FAILED")
 	get_tree().quit()
