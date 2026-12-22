@@ -220,6 +220,8 @@ func _until(done: Callable, what: String) -> void:
 	for i in 700:
 		if done.call():
 			return
+		for n in get_tree().get_nodes_in_group("perro_pick"): # the Santo Perro choice and retry cards
+			n.picked.emit(mini(1, n.count - 1))
 		for c in get_tree().get_nodes_in_group("cutscene"):
 			if c._asking:
 				c.pick(mini(1, c._choices.get_child_count() - 1))
