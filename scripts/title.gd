@@ -83,12 +83,16 @@ func _build_ui() -> void:
 	_menu.add_child(logo)
 	_menu.add_child(Retro.label("From the bottom of the family to the top.", 16, Retro.DIM))
 	_menu.add_child(Retro.label("A city. A family. A debt.", 14, Retro.HOT))
-	_menu.add_child(_family_strip())
+	if Game.NEW_GAME_CAMPAIGN != "perro": # the Santoro family faces belong to the dormant old story
+		_menu.add_child(_family_strip())
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 10)
 	_menu.add_child(spacer)
 	var new_b := Retro.button("New game", 320)
-	new_b.pressed.connect(_show_gangs if Game.MULTI_FAMILY else _pick_ultimate.bind("romano"))
+	if Game.NEW_GAME_CAMPAIGN == "perro":
+		new_b.pressed.connect(_start_perro)
+	else:
+		new_b.pressed.connect(_show_gangs if Game.MULTI_FAMILY else _pick_ultimate.bind("romano"))
 	_menu.add_child(new_b)
 	if Game.MULTI_FAMILY and not Game.finished_families().is_empty():
 		var again := Retro.button("Play another family", 320)
@@ -100,9 +104,6 @@ func _build_ui() -> void:
 		skip_b.tooltip_text = "Testing only: start already in Part 2 (your own outfit)."
 		skip_b.pressed.connect(_start_dev)
 		_menu.add_child(skip_b)
-		var perro_b := Retro.button("[TEST] Santo Perro", 320)
-		perro_b.pressed.connect(_start_perro)
-		_menu.add_child(perro_b)
 	if PerroKeep.has_checkpoint():
 		var rep := Retro.button("Replay The Cistern", 320)
 		rep.tooltip_text = "Santo Perro: start again from the heist, with your choices so far."
