@@ -171,7 +171,7 @@
   {"do": "set", "hours": 9},
   {"do": "go", "place": "stadium", "text": "The Reef, across town. Your cousin plays there. Kickoff's at eight."},
   {"do": "scene", "id": "gate"},
-  {"do": "stealth", "text": "Get to the locker room under the stands. You're Gary. Don't let security look at you twice.", "cfg": {"title": "Equipment Staff", "room": "stadium_tunnel", "floors": 1, "goal_text": "Get to the locker room (top right). Shift sneaks.", "goal": "reach_vault", "loadout": {"hp": 5, "armed": false, "coins": 6, "flash": 0, "smoke": 1}, "noise_scale": 0.4, "guards": 3, "tier": -1, "why_fail": "Security walked Gary and Carol out to the parking lot."}},
+  {"do": "stealth", "text": "Get to the locker room under the stands. You're Gary. Don't let security look at you twice.", "cfg": {"title": "Equipment Staff", "room": "stadium_tunnel", "floors": 1, "goal_text": "Get to the locker room (top right). Shift sneaks.", "goal": "reach_vault", "loadout": {"hp": 5, "armed": false, "coins": 6, "flash": 0, "smoke": 1}, "noise_scale": 0.4, "guards": 4, "caught_fails": true, "tier": -1, "why_fail": "Security walked Gary and Carol out to the parking lot."}},
   {"do": "scene", "id": "sock"},
   {"do": "scene", "id": "klein"},
   {"do": "scene", "id": "tunnel"},

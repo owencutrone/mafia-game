@@ -830,7 +830,7 @@ func ride_along(to_id: String, driver: String, lines: Array) -> void:
 		return
 	if lines.is_empty():
 		lines = RideTalk.lines(driver, Game)
-	var who: String = "Driver" if driver == "" else str(Game.PEOPLE[driver].name).split(" ")[0]
+	var who: String = "Driver" if driver == "" or not Game.PEOPLE.has(driver) else str(Game.PEOPLE[driver].name).split(" ")[0]
 	_cutscene = true
 	var saved: String = Game.vehicle
 	Game.vehicle = "sedan"
