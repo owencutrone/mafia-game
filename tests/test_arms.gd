@@ -33,5 +33,6 @@ func _init() -> void:
 	check(Arms.police_for_heat(0.0) == "beat_cop" and Arms.police_for_heat(90.0, 0.5) == "swat_heavy", "heat escalation")
 	check(Arms.stock("black").size() > Arms.stock("pawn").size(), "black market stocks most")
 	check(Arms.weapon("nope").dmg == 1.0, "defaults for unknown ids")
+	check(Arms.weapon("shotgun").name == "Pump shotgun", "old shotgun id aliases")
 	print("Arms test: ", "OK" if fails == 0 else "%d FAILED" % fails)
 	quit(1 if fails else 0)

@@ -87,11 +87,13 @@ const STORES := {
 	"armory": {"name": "Armory", "permit": false, "note": "Heavy gear. Needs rank Capo or a big favour."},
 }
 const BLACK_MARKUP := 1.25
+## Older item ids from before this table.
+const ALIAS := {"shotgun": "pump_shotgun"}
 
 
 static func weapon(id: String) -> Dictionary:
 	var d: Dictionary = DEFAULT_WEAPON.duplicate()
-	d.merge(WEAPONS.get(id, {}), true)
+	d.merge(WEAPONS.get(ALIAS.get(id, id), {}), true)
 	return d
 
 
