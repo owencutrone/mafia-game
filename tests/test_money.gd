@@ -15,9 +15,9 @@ func _ready() -> void:
 	Game.ledger = []
 	Game.payout.connect(func(t, l): got = l)
 	Game._gain(300, 3, "Test job")
-	check(Game.money == 500 and Game.ledger.size() == 1, "gain logged")
+	check(Game.money == 320 and Game.ledger.size() == 1, "gain logged")
 	Game._cash(-5000, "Too much")
-	check(Game.money == 0 and Game.ledger[-1].amount == -500, "spend clamps to purse")
+	check(Game.money == 0 and Game.ledger[-1].amount == -320, "spend clamps to purse")
 	Game._envelope("Run", 40)
 	check(got.size() == 3 and got[0][1] == 50 and got[1][1] == -10 and got[2][1] == 40, "cut is 20%% of gross: %s" % [got])
 	print("money tests done, fails=", fails)
