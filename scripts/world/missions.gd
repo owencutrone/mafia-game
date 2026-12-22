@@ -206,6 +206,8 @@ static func start(id: String) -> bool:
 	Game.story_event.emit("mission_started", {"id": id, "title": str(m.get("title", ""))})
 	_check_reputation()
 	_goto(0)
+	if not m.get("side", false):
+		PerroKeep.on_start(id)
 	return true
 
 
@@ -595,6 +597,8 @@ static func apply(d: Dictionary) -> void:
 		_know(str(k))
 	if d.has("vehicle"):
 		Game.vehicle = str(d.vehicle)
+		if Cars.CARS.has(Game.vehicle) and not Game.vehicle in Cars.garage(Game):
+			Cars.garage(Game).append(Game.vehicle) # the Boat goes in the garage too
 	if d.has("at"):
 		var c := Waypoint.shared_city()
 		if c.places.has(d.at.get("place", "")):

@@ -31,7 +31,14 @@ static func looseness(game: Node) -> float:
 	return 1.0 if upgraded(game) else 1.5
 
 
+static func has_revolver(game: Node) -> bool:
+	return "revolver" in game.facts.get("shop", {}).get("owned", [])
+
+
+## A revolver never jams (Arms "jam": 0.0); the Tidy .38 hardly does; the Hand-Me-Down does.
 static func jam_chance(game: Node) -> float:
+	if has_revolver(game):
+		return 0.0
 	return 0.02 if upgraded(game) else 0.09
 
 

@@ -18,6 +18,15 @@ func _ready() -> void:
 	Audio.play_sfx("does_not_exist")
 	Audio.play_music("nope")
 	Audio.set_district("ZZ")
+	# Santo Perro scene beds: every place maps to a mood whose file exists; unknown places stay silent
+	check(Audio.bed_for_place("barbershop") == "warm" and Audio.bed_for_place("funeral_home") == "sacred", "bed_for_place maps")
+	check(Audio.bed_for_place("nowhere") == "", "unknown place has no bed")
+	for mood in Audio.BED_OF:
+		check(ResourceLoader.exists("res://assets/audio/music/bed_%s.ogg" % mood), "bed file %s" % mood)
+	Audio.scene_place("warehouse"); check(Audio.bed_name() == "tense", "scene_place sets bed")
+	Audio.scene_end(); check(Audio.bed_name() == "", "scene_end clears bed")
+	for fn in ["menu_confirm", "menu_back", "menu_error", "tab_switch", "pickup", "car_door", "engine_start", "tire_screech", "explosion", "glass_break", "ricochet", "swing", "dry_fire", "reload_start", "reload_done", "clippers", "church_bell", "crowd_cheer", "heartbeat", "sizzle", "monitor_beep"]:
+		check(Audio.has_method(fn), "Audio.%s exists" % fn); Audio.call(fn)
 	for k in ["pistol", "revolver", "shotgun", "tommy", "rifle"]:
 		Audio.gunshot(k)
 	for fn in ["job_success", "job_fail", "popup", "ui_open", "ui_close", "letter_home", "letter_seal", "cash", "phone_ring",

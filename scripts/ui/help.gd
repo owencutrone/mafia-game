@@ -40,6 +40,7 @@ const TIPS := [
 ]
 
 var panel: PanelContainer
+var dim: ColorRect
 var search: LineEdit
 var rows: Array = []  # [Control, searchable text]
 
@@ -48,8 +49,13 @@ func _ready() -> void:
 	layer = 40
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	panel = PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", Retro.box())
+	panel.add_theme_stylebox_override("panel", Retro.box(Color(0.078, 0.063, 0.05, 1.0))) # opaque: the screen behind must not bleed through the text
 	panel.visible = false
+	dim = ColorRect.new() # darkens the game behind the help
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.visible = false
+	add_child(dim)
 	add_child(panel)
 	var scroll := ScrollContainer.new() # taller than a small window: scroll instead of running off the screen
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -97,6 +103,7 @@ func filter(q: String) -> void:
 
 func toggle() -> void:
 	panel.visible = not panel.visible
+	dim.visible = panel.visible
 	if panel.visible:
 		search.text = ""
 		filter("")

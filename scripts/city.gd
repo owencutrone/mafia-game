@@ -140,9 +140,15 @@ var _enc_cool := 20.0
 
 var _dir_rng := RandomNumberGenerator.new()
 var _pull_cool := 0.0
+var _street_cool := 20.0
 
 ## Storyteller cards and cop pull-overs open only once you have stopped (Owen: nothing interrupts driving).
 func _maybe_event() -> void:
+	if Game.facts.has("pending_mini") and can_interrupt():
+		var mid := str(Game.facts["pending_mini"])
+		Game.facts.erase("pending_mini")
+		_play_street_mini(mid)
+		return
 	if not can_interrupt() or Game.story < 2:
 		return
 	if _enc_key != "":
@@ -158,6 +164,23 @@ func _maybe_event() -> void:
 			return
 	if Director.open_queued(Game):
 		dialogue.open("stranger")
+		return
+	_street_cool -= 0.3 # a small street vignette once you have been standing a while (never while moving)
+	if _street_cool <= 0.0 and _still_t >= 2.0 and Game.is_perro():
+		_street_cool = randf_range(60.0, 110.0)
+		var d: Dictionary = city.district_at(Game.player_tile)
+		var dk := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
+		if StreetEvents.roll(Game, str(d.faction), dk, _dir_rng):
+			dialogue.open("stranger")
+
+
+## A street challenge (dice, pool, race...) played as the real mini-game; the map waits while it runs.
+func _play_street_mini(id: String) -> void:
+	_cutscene = true
+	var line: String = await SideGames.run(self, id)
+	_cutscene = false
+	if line != "":
+		hud.show_news(line)
 
 
 func _maybe_encounter() -> void:
@@ -195,6 +218,11 @@ func _play_encounter() -> bool:
 func _street_bark() -> void:
 	var dist: Dictionary = city.district_at(Game.player_tile)
 	if Game.is_perro():
+		if randf() < 0.25:
+			var hl := StreetEvents.hour_line(Game.hour(), _dir_rng)
+			if hl != "":
+				hud.show_news(hl)
+				return
 		var pl := PerroBarks.street(str(dist.faction), str(dist.name), RandomNumberGenerator.new())
 		if pl != "":
 			hud.show_news(pl)
@@ -202,6 +230,11 @@ func _street_bark() -> void:
 	var barks: Dictionary = Game.content.get("barks", {})
 	var key: String = "street_" + (dist.faction if dist.faction != "" else "neutral")
 	var lines: Array = barks.get(key, barks.get("street_neutral", []))
+	if randf() < 0.25:
+		var hl := StreetEvents.hour_line(Game.hour(), _dir_rng)
+		if hl != "":
+			hud.show_news(hl)
+			return
 	if lines.is_empty():
 		return
 	if randf() < 0.3:
@@ -536,6 +569,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		var here: Vector2i = view.tile_at(view.player_pos)
 		var msg := ""
 		if event.physical_keycode == KEY_F:
+			Audio.car_door()
+			if Game.vehicle == "":
+				get_tree().create_timer(0.3).timeout.connect(Audio.engine_start)
 			msg = Cars.unpark(Game, here) if Game.vehicle == "" else Cars.park(Game, here) + " " + CarTrouble.park_ticket(Game, city.district_key(Vector2i(clampi(here.x / City.BLOCK, 0, City.BW - 1), clampi(here.y / City.BLOCK, 0, City.BH - 1))) in ["D"], _dir_rng)
 		elif Game.vehicle == "" and not Game.facts.has("parked") and _near_traffic():
 			var jr := RandomNumberGenerator.new()
@@ -828,6 +864,9 @@ func _open_place(pid: String) -> void:
 	if p.faction != "":
 		var f: Dictionary = Game.FACTIONS[p.faction]
 		col.add_child(Retro.label("%s turf  ·  %s" % [f.name, Game.stance(Game.reps[p.faction])], 15, Color(f.color).lightened(0.2)))
+	var memory := StreetEvents.shop_line(Game, pid) if Game.is_perro() else ""
+	if memory != "":
+		col.add_child(Retro.label(memory, 14, Retro.EDGE))
 	var any := false
 	var wpb := Retro.button("Set waypoint here", 280)
 	wpb.pressed.connect(func():
@@ -952,6 +991,9 @@ func _crash_check() -> void:
 			Cars.hit(Game, Game.vehicle, 8.0)
 			_throttle = 0.2
 			_crash_cd = 1.5
+			Audio.tire_screech()
+			if Cars.damage(Game, Game.vehicle) >= 50.0:
+				Audio.glass_break() # a badly damaged car loses glass
 			Game.news.emit("Crunch! Your %s took a hit (%d%% damage)." % [Cars.CARS[Game.vehicle].name.to_lower(), int(Cars.damage(Game, Game.vehicle))])
 			return
 

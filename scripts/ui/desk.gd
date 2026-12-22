@@ -94,6 +94,7 @@ func _build() -> void:
 		tb.toggle_mode = true
 		tb.button_pressed = _tab == tab_def[0]
 		tb.pressed.connect(func():
+			Audio.tab_switch()
 			_tab = tab_def[0]
 			_refresh())
 		tabs.add_child(tb)
