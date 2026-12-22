@@ -261,7 +261,7 @@ func _side_morning() -> String:
 	var wd: String = ["sunday", "", "", "", "", "friday", ""][day % 7]
 	var done: Array = facts.get("side_done", [])
 	var options: Array = content.get("side_missions", {}).get("missions", {}).get(gang, []).filter(
-		func(m): return not m.id in done and people.has(m.giver) and alive(m.giver) and (m.get("when", "") == "" or m.when == wd))
+		func(m): return not m.id in done and people.has(m.giver) and alive(m.giver) and (m.get("when", "") == "" or m.when == wd) and story >= int(m.get("min_story", 0)) and (m.get("after", "") == "" or m.after in done))
 	if options.is_empty() or randf() > (0.9 if wd != "" else 0.35):
 		return ""
 	var m: Dictionary = options[randi() % options.size()]
@@ -289,6 +289,8 @@ func _side_reply(_id: String, key: String) -> void:
 				_rel(who, int(ch.rel[who]))
 		if int(m.get("pay", 0)) != 0:
 			_cash(int(m.pay), m.title)
+		if ch.has("ride"):   # a rival's driver takes you: ride-along in the city view
+			facts.ride_along = ch.ride
 		if not facts.has("side_done"):
 			facts.side_done = []
 		facts.side_done.append(mid)
