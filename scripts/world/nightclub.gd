@@ -597,6 +597,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var out: Array = []
 	_markets(b, game, rng)
 	var mains := mine(b)
+	for id in s.clubs:
+		if not id in mains:
+			Fronts.set_external_wash(b, "club_" + str(id), 0) # a sold or lost club washes nothing
 	for id in mains:
 		var c: Dictionary = s.clubs[id]
 		var rep := night(b, game, id, rng)
@@ -611,7 +614,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			c.contract[k] = int(c.contract[k]) - 1
 			if int(c.contract[k]) <= 0:
 				c.contract.erase(k)
-		Fronts.set_external_wash(b, "club_" + id, roundi(float(c.buzz) * 18.0))
+		Fronts.set_external_wash(b, "club_" + id, roundi(float(c.buzz) * 18.0) if int(c.shut) < int(game.day) else 0)
 		var inc := _incident(b, game, id, rng)
 		if inc != "":
 			out.append(inc)

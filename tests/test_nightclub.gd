@@ -112,6 +112,11 @@ func _ready() -> void:
 	check(BusinessPanel.tab_unlocked("nightlife", b, Game.day), "tab unlocks when you own a club")
 	var msg := Business.end_day(b, Game, rng)
 	check(msg.find("Velvet Room") >= 0, "end of day reports the club")
+	check(Fronts.external_cap(b) > 0, "owned club registers wash room")
+	Nightclub.club(b, "velvet").owner = "rival"
+	Nightclub.end_day(b, Game, rng)
+	check(not Fronts.st(b).get("ext", {}).has("club_velvet"), "a sold club stops washing")
+	Nightclub.club(b, "velvet").owner = "you"
 	var net_before: int = Game.money
 	check(Nightclub.buy(b, Game, "velvet").begins_with("You already"), "no double buy")
 	check(net_before == Game.money, "no charge for a double buy")
