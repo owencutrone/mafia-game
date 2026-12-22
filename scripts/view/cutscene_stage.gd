@@ -5,7 +5,7 @@ extends RefCounted
 ## Everything is drawn into a Rect2 `vp` (the screen). The wall ends at hz(vp); actors stand on the floor below it.
 ## `tod`: "day" | "dusk" | "night" | "" (auto from the game clock). Retro 70s palette, flat shapes, no outlines.
 
-const PLACES := ["lucia", "pizzeria", "church", "diner", "club", "karaoke", "bathhouse", "warehouse", "street", "harbor"]
+const PLACES := ["lucia", "pizzeria", "church", "diner", "club", "karaoke", "bathhouse", "warehouse", "street", "harbor", "edie_kitchen", "lisa_couch", "pudge_garage", "rec_steps", "bait_shop", "rooftop", "casa", "cistern", "vault", "barber", "laundromat", "terrace_street", "county_gate"]
 const AMBIENT := {"lucia": "popup", "pizzeria": "shop_bell", "church": "", "diner": "shop_bell", "warehouse": "crate_stack", "street": "", "harbor": ""}
 
 
@@ -29,8 +29,11 @@ static func backdrop(ci: CanvasItem, place: String, vp: Vector2, t: float, tod: 
 	var h := hz(vp)
 	var u := vp.y / 720.0 # layout unit: everything scales with the screen height
 	match place:
-		"street", "harbor":
+		"street", "harbor", "terrace_street", "rec_steps", "county_gate":
 			_outdoor(ci, vp, h, u, t, tod, place == "harbor")
+			_street_extras(ci, place, vp, h, u, t)
+		"rooftop":
+			_rooftop(ci, vp, h, u, t, tod)
 		_:
 			_indoor(ci, place, vp, h, u, t, tod)
 	# time-of-day grade over the whole picture
@@ -62,6 +65,15 @@ static func _indoor(ci: CanvasItem, place: String, vp: Vector2, h: float, u: flo
 		"karaoke": wall = Color("2a3a5a"); floor_a = Color("3a2a4a"); floor_b = Color("2a1a3a")
 		"bathhouse": wall = Color("7ab0a8"); floor_a = Color("a8c8c0"); floor_b = Color("88a8a0")
 		"warehouse": wall = Color("6a5a4a"); floor_a = Color("4a4036"); floor_b = Color("3e362e")
+		"edie_kitchen": wall = Color("b0885a"); floor_a = Color("c8b48a"); floor_b = Color("a89468")
+		"lisa_couch": wall = Color("6a8a8a"); floor_a = Color("9a7a5a"); floor_b = Color("8a6a4a")
+		"pudge_garage": wall = Color("6a5a4a"); floor_a = Color("7a746a"); floor_b = Color("6a645a")
+		"bait_shop": wall = Color("5a7a7a"); floor_a = Color("7a6a50"); floor_b = Color("6a5a42")
+		"casa": wall = Color("a8482a"); floor_a = Color("b88a58"); floor_b = Color("9a7444")
+		"cistern": wall = Color("4a5a6a"); floor_a = Color("b8b0a0"); floor_b = Color("8a8478")
+		"barber": wall = Color("8a3a2a"); floor_a = Color("e8dcc0"); floor_b = Color("2a2a2e")
+		"laundromat": wall = Color("8ab0c0"); floor_a = Color("d8d8d0"); floor_b = Color("b0b0a8")
+		"vault": wall = Color("4a4e54"); floor_a = Color("5a5e62"); floor_b = Color("505458")
 	_r(ci, 0, 0, vp.x, h, wall)
 	_r(ci, 0, h - 14 * u, vp.x, 14 * u, wall.darkened(0.25)) # skirting
 	# floor: checker or planks in perspective-ish bands
@@ -73,7 +85,7 @@ static func _indoor(ci: CanvasItem, place: String, vp: Vector2, h: float, u: flo
 		for c in int(vp.x / tile) + 2:
 			var chk := (c + r) % 2 == 0
 			var col := floor_a if chk else floor_b
-			if place in ["warehouse", "church", "club", "karaoke"]:
+			if place in ["warehouse", "church", "club", "karaoke", "pudge_garage", "vault", "bait_shop", "lisa_couch"]:
 				col = floor_a.lerp(floor_b, 0.5 * float((c * 7 + r * 3) % 3 == 0))
 			_r(ci, c * tile - (r % 2) * tile * 0.3, y, tile + 1, minf(bh, vp.y - y) + 1, col)
 	match place:
@@ -84,6 +96,15 @@ static func _indoor(ci: CanvasItem, place: String, vp: Vector2, h: float, u: flo
 		"club", "karaoke": _club(ci, vp, h, u, t, place == "karaoke")
 		"bathhouse": _bath(ci, vp, h, u, t)
 		"warehouse": _warehouse(ci, vp, h, u, t, night)
+		"edie_kitchen": _edie_kitchen(ci, vp, h, u, t, night)
+		"lisa_couch": _lisa_couch(ci, vp, h, u, t, night)
+		"pudge_garage": _garage(ci, vp, h, u, t, night)
+		"barber": _barber(ci, vp, h, u, t)
+		"laundromat": _laundromat(ci, vp, h, u, t)
+		"bait_shop": _bait(ci, vp, h, u, t, night)
+		"casa": _casa(ci, vp, h, u, t)
+		"cistern": _cistern(ci, vp, h, u, t)
+		"vault": _vault(ci, vp, h, u, t)
 	# soft light pooling from the top
 	_r(ci, 0, 0, vp.x, h * 0.25, Color(0, 0, 0, 0.12))
 
@@ -212,6 +233,200 @@ static func _warehouse(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float
 	_r(ci, vp.x * 0.5 - 1.5 * u, 0, 3 * u, h * 0.08, Color("14100d"))
 	ci.draw_colored_polygon(PackedVector2Array([Vector2(lx - 26 * u, h * 0.14), Vector2(lx + 26 * u, h * 0.14), Vector2(lx, h * 0.08)]), Color("2a2a2e"))
 	ci.draw_colored_polygon(PackedVector2Array([Vector2(lx - 18 * u, h * 0.14), Vector2(lx + 18 * u, h * 0.14), Vector2(lx + 150 * u, vp.y * 0.8), Vector2(lx - 150 * u, vp.y * 0.8)]), Color("ffe9a8", 0.08))
+
+
+# ---------- Santo Perro rooms ----------
+static func _frames(ci: CanvasItem, x0: float, y0: float, n: int, u: float, cols: Array) -> void:
+	for i in n: # little framed photos in a loose grid
+		var fx := x0 + (i % 4) * 54 * u
+		var fy := y0 + (i / 4) * 62 * u + (i % 3) * 3 * u
+		_r(ci, fx, fy, 44 * u, 52 * u, Color("d4a24c"))
+		_r(ci, fx + 4 * u, fy + 4 * u, 36 * u, 44 * u, Color("2b2018"))
+		ci.draw_circle(Vector2(fx + 22 * u, fy + 20 * u), 8 * u, Color(cols[i % cols.size()]))
+		_r(ci, fx + 12 * u, fy + 30 * u, 20 * u, 14 * u, Color(cols[(i + 1) % cols.size()]))
+
+
+static func _edie_kitchen(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, night: bool) -> void:
+	_window(ci, vp.x * 0.7, h * 0.16, 140 * u, 120 * u, night, u)
+	_frames(ci, vp.x * 0.08, h * 0.3, 8, u, ["8a5a3a", "e0b090", "a8714a", "c8946a"]) # the photo wall
+	_r(ci, vp.x * 0.1, h - 90 * u, vp.x * 0.5, 10 * u, Color("5a3a22")) # shelf of cans
+	# the card table, a folding one with a lamp and fanned cards
+	var tx := vp.x * 0.3
+	_r(ci, tx, h + 50 * u, vp.x * 0.4, 16 * u, Color("3a5a3a"))
+	_r(ci, tx + 20 * u, h + 66 * u, 8 * u, 50 * u, Color("2a2a2e"))
+	_r(ci, tx + vp.x * 0.4 - 28 * u, h + 66 * u, 8 * u, 50 * u, Color("2a2a2e"))
+	for i in 5:
+		_r(ci, tx + vp.x * 0.14 + i * 16 * u, h + 38 * u - absf(i - 2) * 3 * u, 20 * u, 28 * u, Color("f4ead5"))
+	_r(ci, vp.x * 0.5, h * 0.3, 40 * u, 52 * u, Color("c0392b")) # D-Bo's signed jersey photo
+	_r(ci, vp.x * 0.5 + 6 * u, h * 0.3 + 6 * u, 28 * u, 40 * u, Color("e8802a"))
+	_r(ci, vp.x * 0.58, h * 0.32, 20 * u, 24 * u, Color("e9c46a")) # Shawn at 14 with a trophy
+	for i in 8: # a rosary on a nail
+		ci.draw_circle(Vector2(vp.x * 0.64 + sin(i * 0.5) * 6 * u, h * 0.28 + i * 8 * u), 3 * u, Color("7a2a2a"))
+	for i in 4: # four odd chairs
+		_r(ci, tx - 20 * u + i * vp.x * 0.11, h + 76 * u, 34 * u, 44 * u, [Color("8a3a2a"), Color("5a7a5a"), Color("c8a878"), Color("4a5a8a")][i])
+	ci.draw_circle(Vector2(vp.x * 0.88, h * 0.62), (6 + sin(t * 8) * 1.0) * u, Color("ffb347")) # candle on the piano
+	_r(ci, vp.x * 0.8, h * 0.66, 130 * u, h * 0.34, Color("2a2024"))
+
+
+static func _lisa_couch(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, night: bool) -> void:
+	_window(ci, vp.x * 0.62, h * 0.18, 130 * u, 120 * u, night, u)
+	_r(ci, vp.x * 0.08, h - 70 * u, vp.x * 0.42, 110 * u, Color("5a6a8a")) # couch where Shawn sleeps
+	_r(ci, vp.x * 0.08, h - 110 * u, vp.x * 0.42, 44 * u, Color("4a5a7a"))
+	_r(ci, vp.x * 0.1, h - 30 * u, vp.x * 0.1, 26 * u, Color("c8a878")) # folded blanket
+	_r(ci, vp.x * 0.78, h * 0.5, 120 * u, 80 * u, Color("2a2a30")) # tv
+	_r(ci, vp.x * 0.78 + 8 * u, h * 0.5 + 8 * u, 104 * u, 64 * u, Color("5a7a9a") if int(t * 2) % 4 else Color("7a9aba"))
+	_frames(ci, vp.x * 0.3, h * 0.1, 2, u, ["8a5a3a", "c0392b"])
+
+
+static func _garage(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, night: bool) -> void:
+	_r(ci, vp.x * 0.55, h * 0.1, vp.x * 0.36, h * 0.8, Color("3a3a3e")) # roll-up door, half open
+	_r(ci, vp.x * 0.56, h * 0.5, vp.x * 0.34, h * 0.38, Color("14203a") if night else Color("e0b070"))
+	for i in 5:
+		_r(ci, vp.x * 0.55, h * 0.1 + i * h * 0.08, vp.x * 0.36, 3 * u, Color("2a2a2e"))
+	_r(ci, vp.x * 0.06, h * 0.2, vp.x * 0.4, 10 * u, Color("5a3a22")) # tool wall
+	for i in 8:
+		_r(ci, vp.x * 0.07 + i * 36 * u, h * 0.2 + 10 * u, 6 * u, (30 + (i % 3) * 14) * u, Color("8a8a92"))
+	_frames(ci, vp.x * 0.1, h * 0.46, 1, u, ["8a5a3a"]) # the photo: a girl with braces
+	_r(ci, vp.x * 0.3, h + 44 * u, vp.x * 0.2, 14 * u, Color("8a8a8a")) # folding table
+	_r(ci, vp.x * 0.05, h + 70 * u, vp.x * 0.22, 20 * u, Color("6a5a7a")) # mattress
+	_r(ci, vp.x * 0.34, h + 20 * u, 50 * u, 38 * u, Color("2a2a30")) # rabbit-ear TV
+	ci.draw_line(Vector2(vp.x * 0.34 + 25 * u, h + 20 * u), Vector2(vp.x * 0.34 + 8 * u, h - 14 * u), Color("8a8a92"), 2 * u)
+	ci.draw_line(Vector2(vp.x * 0.34 + 25 * u, h + 20 * u), Vector2(vp.x * 0.34 + 44 * u, h - 10 * u), Color("8a8a92"), 2 * u)
+	for i in 3: # tires
+		ci.draw_circle(Vector2(vp.x * 0.08 + i * 30 * u, h - 20 * u - i * 26 * u), 24 * u, Color("2a2a2e"))
+		ci.draw_circle(Vector2(vp.x * 0.08 + i * 30 * u, h - 20 * u - i * 26 * u), 10 * u, Color("5a5a62"))
+	var lx := vp.x * 0.35 + sin(t * 1.3) * 8 * u
+	_r(ci, vp.x * 0.35 - 1.5 * u, 0, 3 * u, h * 0.07, Color("14100d"))
+	ci.draw_circle(Vector2(lx, h * 0.1), 10 * u, Color("ffe9a8"))
+
+
+static func _bait(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, night: bool) -> void:
+	_window(ci, vp.x * 0.1, h * 0.18, 120 * u, 100 * u, night, u)
+	_r(ci, vp.x * 0.45, h * 0.3, vp.x * 0.22, h * 0.7, Color("c8dce4")) # the chest freezer, big and humming
+	_r(ci, vp.x * 0.45, h * 0.3, vp.x * 0.22, 8 * u, Color("8aa0aa"))
+	_r(ci, vp.x * 0.5, h * 0.4, 30 * u, 12 * u, Color("5a6a72"))
+	for i in 6: # rods on the wall
+		_r(ci, vp.x * 0.74 + i * 22 * u, h * 0.08, 4 * u, h * 0.6, Color("5a3a22"))
+	var neon := Color("ff5a9a") if int(t * 3) % 9 != 0 else Color("7a2a4a") # neon fish
+	ci.draw_circle(Vector2(vp.x * 0.3, h * 0.3), 24 * u, neon)
+	ci.draw_colored_polygon(PackedVector2Array([Vector2(vp.x * 0.3 + 18 * u, h * 0.3), Vector2(vp.x * 0.3 + 48 * u, h * 0.3 - 16 * u), Vector2(vp.x * 0.3 + 48 * u, h * 0.3 + 16 * u)]), neon)
+	_r(ci, vp.x * 0.2, h - 30 * u, vp.x * 0.2, 30 * u, Color("5a9ab0")) # bait tank
+	for i in 3:
+		ci.draw_circle(Vector2(vp.x * 0.22 + i * 40 * u + sin(t * 2 + i) * 4 * u, h - 14 * u), 3 * u, Color(1, 1, 1, 0.5))
+
+
+## D-Bo's billboard: teal and orange, smiling face, "D-BO" and "88". Kept below the letterbox bars (top 70 px).
+static func _billboard(ci: CanvasItem, x: float, y: float, w: float, hh: float, u: float) -> void:
+	_r(ci, x + w * 0.2, y + hh, 6 * u, hh * 0.9, Color("3a3a3e"))
+	_r(ci, x + w * 0.75, y + hh, 6 * u, hh * 0.9, Color("3a3a3e"))
+	_r(ci, x, y, w, hh, Color("1f8a8a"))
+	_r(ci, x + 6 * u, y + 6 * u, w - 12 * u, hh - 12 * u, Color("e8802a"))
+	var fc := Vector2(x + w * 0.24, y + hh * 0.5)
+	var fr := hh * 0.34
+	ci.draw_circle(fc, fr, Color("8a5a3a"))
+	ci.draw_circle(fc + Vector2(-fr * 0.35, -fr * 0.2), fr * 0.1, Color("1c1410"))
+	ci.draw_circle(fc + Vector2(fr * 0.35, -fr * 0.2), fr * 0.1, Color("1c1410"))
+	ci.draw_arc(fc + Vector2(0, fr * 0.05), fr * 0.55, 0.25, PI - 0.25, 12, Color("f4f4f0"), maxf(2.0, 3 * u))
+	var f := ThemeDB.fallback_font
+	ci.draw_string(f, Vector2(x + w * 0.45, y + hh * 0.52), "D-BO", HORIZONTAL_ALIGNMENT_LEFT, -1, int(hh * 0.3), Color("fdf6e3"))
+	ci.draw_string(f, Vector2(x + w * 0.45, y + hh * 0.86), "88", HORIZONTAL_ALIGNMENT_LEFT, -1, int(hh * 0.32), Color("1f8a8a"))
+
+
+static func _barber(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) -> void:
+	_r(ci, vp.x * 0.1, h * 0.12, vp.x * 0.5, h * 0.5, Color("c8dce4")) # mirror wall
+	_r(ci, vp.x * 0.1, h * 0.62, vp.x * 0.5, 12 * u, Color("3a2a22"))
+	for i in 3: # two chairs and a pole
+		_r(ci, vp.x * (0.16 + i * 0.15), h + 30 * u, 60 * u, 70 * u, Color("a8322a"))
+		_r(ci, vp.x * (0.16 + i * 0.15) + 10 * u, h + 6 * u, 40 * u, 34 * u, Color("8a2a22"))
+	for k in 8:
+		_r(ci, vp.x * 0.78, h * 0.1 + k * 22 * u, 26 * u, 11 * u, Color("c0392b") if k % 2 == 0 else Color("f4f4f0"))
+	_r(ci, vp.x * 0.7, h * 0.5, 14 * u, 40 * u, Color("e9c46a")) # gold crown sign, the Kings
+
+
+static func _laundromat(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) -> void:
+	for i in 5: # a row of dryers
+		var dx := vp.x * (0.05 + i * 0.12)
+		_r(ci, dx, h * 0.3, 90 * u, h * 0.7, Color("e8e8e0"))
+		ci.draw_circle(Vector2(dx + 45 * u, h * 0.62), 28 * u, Color("5a6a72"))
+		ci.draw_circle(Vector2(dx + 45 * u, h * 0.62), 20 * u, Color("8ab0c0"))
+		if i % 2 == 0:
+			ci.draw_circle(Vector2(dx + 45 * u + sin(t * 5 + i) * 8 * u, h * 0.62 + cos(t * 5 + i) * 8 * u), 6 * u, Color("c0392b"))
+	for i in 2: # Dee's rolling carts
+		_r(ci, vp.x * (0.7 + i * 0.12), h + 20 * u, 80 * u, 50 * u, Color("8a8a92"))
+		_r(ci, vp.x * (0.7 + i * 0.12) + 6 * u, h + 6 * u, 68 * u, 22 * u, Color("f4ead5"))
+
+
+## Street-level backdrops that sit on the existing street scene.
+static func _street_extras(ci: CanvasItem, place: String, vp: Vector2, h: float, u: float, t: float) -> void:
+	match place:
+		"terrace_street": # D-Bo's billboard above the corner of 9th and Terrace
+			_billboard(ci, vp.x * 0.5, h * 0.3, vp.x * 0.3, h * 0.36, u)
+			_r(ci, vp.x * 0.1, h * 0.55, 8 * u, 40 * u, Color("5a5a60")) # street sign
+		"rec_steps": # concrete steps up to the Rec Center doors
+			for i in 5:
+				_r(ci, vp.x * (0.2 - i * 0.015), h + 10 * u + i * 12 * u, vp.x * (0.5 + i * 0.03), 12 * u, Color("a8a49a").darkened(0.05 * i))
+			_r(ci, vp.x * 0.3, h * 0.35, vp.x * 0.3, h * 0.35, Color("5a3a22"))
+		"county_gate": # chain-link and a rolling gate, D-Bo's billboard on the hill behind
+			_billboard(ci, vp.x * 0.62, h * 0.12 + 40 * u, vp.x * 0.24, h * 0.3, u)
+			for i in int(vp.x / (22 * u)):
+				_r(ci, i * 22 * u, h * 0.3, 2 * u, h * 0.7, Color("8a8a8e", 0.6))
+			_r(ci, 0, h * 0.3, vp.x, 4 * u, Color("6a6a6e"))
+			_r(ci, vp.x * 0.42, h * 0.25, 10 * u, h * 0.75, Color("3a3a3e"))
+			_r(ci, vp.x * 0.58, h * 0.25, 10 * u, h * 0.75, Color("3a3a3e"))
+
+
+static func _casa(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) -> void:
+	for i in 4: # wall candles in tin sconces
+		var cx := vp.x * (0.12 + i * 0.25)
+		_r(ci, cx, h * 0.3, 14 * u, 40 * u, Color("2a1a10"))
+		ci.draw_circle(Vector2(cx + 7 * u, h * 0.3 - 6 * u), (6 + sin(t * 8 + i) * 1.2) * u, Color("ffb347"))
+	_r(ci, vp.x * 0.15, h + 40 * u, vp.x * 0.7, 18 * u, Color("5a3a22")) # the long table
+	for i in 6:
+		ci.draw_circle(Vector2(vp.x * 0.2 + i * vp.x * 0.1, h + 36 * u), 12 * u, Color("f4ead5"))
+
+
+static func _cistern(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) -> void:
+	for i in 5: # marble columns
+		var cx := vp.x * (0.06 + i * 0.22)
+		_r(ci, cx, 0, 36 * u, h, Color("d8d4c8"))
+		_r(ci, cx - 4 * u, h - 18 * u, 44 * u, 18 * u, Color("a8a498"))
+	_r(ci, vp.x * 0.3, h * 0.1, vp.x * 0.4, 60 * u, Color("1c2a3a")) # sign
+	_r(ci, vp.x * 0.32, h * 0.1 + 8 * u, vp.x * 0.36, 44 * u, Color("e9c46a"))
+	_r(ci, vp.x * 0.1, h + 40 * u, vp.x * 0.8, 20 * u, Color("6a5a3a")) # teller counter
+
+
+static func _vault(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) -> void:
+	# dark steel room, a round door, one bulb swinging on a cord
+	ci.draw_circle(Vector2(vp.x * 0.5, h * 0.55), 120 * u, Color("3a3e44"))
+	ci.draw_circle(Vector2(vp.x * 0.5, h * 0.55), 90 * u, Color("5a5e64"))
+	ci.draw_circle(Vector2(vp.x * 0.5, h * 0.55), 18 * u, Color("2a2e34"))
+	for i in 8:
+		var a := i * TAU / 8.0
+		_r(ci, vp.x * 0.5 + cos(a) * 62 * u - 4 * u, h * 0.55 + sin(a) * 62 * u - 4 * u, 8 * u, 8 * u, Color("8a8e94"))
+	for k in 2: # deposit-box walls
+		for i in 4:
+			for j in 3:
+				_r(ci, vp.x * (0.04 + k * 0.82) + i * 34 * u, h * 0.2 + j * 40 * u, 30 * u, 36 * u, Color("6a6e72"))
+	var lx := vp.x * 0.5 + sin(t * 1.0) * 18 * u
+	_r(ci, vp.x * 0.5 - 1.5 * u, 0, 3 * u, h * 0.12, Color("14100d"))
+	ci.draw_line(Vector2(vp.x * 0.5, h * 0.12), Vector2(lx, h * 0.2), Color("14100d"), 3 * u)
+	ci.draw_circle(Vector2(lx, h * 0.22), 9 * u, Color("fff0b0"))
+	ci.draw_colored_polygon(PackedVector2Array([Vector2(lx - 8 * u, h * 0.24), Vector2(lx + 8 * u, h * 0.24), Vector2(lx + 220 * u, vp.y * 0.95), Vector2(lx - 220 * u, vp.y * 0.95)]), Color("ffe9a8", 0.10))
+	_r(ci, 0, 0, vp.x, vp.y, Color(0, 0, 0, 0.18))
+
+
+static func _rooftop(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, tod: String) -> void:
+	var sky := Color("7ab4e0") if tod == "day" else (Color("d8703a") if tod == "dusk" else Color("0e1830"))
+	_r(ci, 0, 0, vp.x, h, sky)
+	for i in 9: # skyline
+		var bw := 70.0 * u
+		var bh := (60 + (i * 37) % 120) * u
+		_r(ci, i * bw * 1.2, h - bh, bw, bh, sky.darkened(0.45))
+	_r(ci, 0, h, vp.x, vp.y - h, Color("6a6a68")) # tar roof
+	_r(ci, 0, h - 8 * u, vp.x, 10 * u, Color("8a8a84")) # parapet
+	_billboard(ci, vp.x * 0.3, h * 0.28, vp.x * 0.42, h * 0.4, u)
+	_r(ci, vp.x * 0.1, h + 30 * u, 80 * u, 60 * u, Color("5a6a6a")) # vent
+	_r(ci, vp.x * 0.76, h + 20 * u, 70 * u, 90 * u, Color("5a9ab0")) # water tank
 
 
 # ---------- outdoors ----------
