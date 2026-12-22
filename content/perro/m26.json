@@ -1,0 +1,255 @@
+{
+ "id": "m26",
+ "chapter": 4,
+ "title": "The Cistern Job",
+ "story_day": 66,
+ "requires": ["m25"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "enter": [
+   {"hud": "hide"},
+   {"place": "cistern", "tod": "night", "stage": ["dbo", "you"], "caption": "The Cistern Vault"},
+   {"say": "", "text": "The crew steps out of the dark and the room goes still."},
+   {"say": "", "text": "White: Gianni DeLuca and Sally Two-Times and six guards in white suits. Red: La Reina in black, El Gordo at her shoulder, Tito Salazar with his laminated schedule. Green: Papa Copper in a mink in a hundred degrees, Jazz, Big Soup's empty place at the end of the row. Blue: Father Finn, alone, because everyone else on his side is a docker and nobody came. Black: the Kings."},
+   {"say": "", "text": "Forty-five million dollars in five crates on the floor between them. Five colors. One basement. It could be a painting."},
+   {"say": "gianni", "text": "Well, this is a surprise. I was going to say a nice one. Somebody tell me it's a nice one.", "name": "GIANNI"},
+   {"say": "", "text": "There's a sound on the stairs. Somebody's coming down them two at a time, with something clattering behind him."},
+   {"say": "", "text": "D-Bo. He's in his pads. He's still got the number on, and a Stingrays towel round his neck, and confetti in his hair. He stops in the door and takes the whole room in at once."},
+   {"say": "dbo", "text": "Everybody's here. Good. I'm glad. I did this on purpose.", "name": "D-BO"},
+   {"say": "", "text": "Nobody says anything. In the silence, somebody's gun clicks."},
+   {"say": "dbo", "text": "The money was never the plan. I wanted you all in one place. I've wanted it since I was nineteen. I've been on the phone with every one of you for two years, and I'm the Bookkeeper, and I'd like to put it down.", "name": "D-BO"},
+   {"say": "copper", "text": "Baby, I don't care what happens to the money. But I would've worn the good coat.", "name": "PAPA COPPER"},
+   {"say": "", "text": "Then Gianni DeLuca's smile goes sideways, and he takes a gun out from under his white jacket, and he points it at Elena Calderon."}
+  ],
+  "gordo": [
+   {"place": "cistern", "tod": "night", "stage": ["elena", "gordo", "gianni", "you"]},
+   {"say": "", "text": "Gianni fires. El Gordo has already moved. He's four hundred pounds and he's never been quick, and it doesn't matter. He's there."},
+   {"say": "", "text": "He sits down on the floor, very carefully, as if he doesn't want to wake anyone up."},
+   {"say": "gordo", "text": "Mama. Mama, it's all right. It went through the fat. That's why I'm fat. It's armor.", "name": "EL GORDO"},
+   {"say": "elena", "text": "Ruben.", "name": "LA REINA"},
+   {"say": "gordo", "text": "Mama, you were right about the opera. I should've gone. I should've gone to the one in the city. ...Did you eat? Somebody should eat. At Grandma's table there was always something.", "name": "EL GORDO"},
+   {"say": "", "text": "He goes on a little while longer, about the food at his mother's mother's table, the oxtail and the beans and the way she let you lick the spoon. Nobody interrupts. Nobody in that room could. Then he stops."},
+   {"say": "", "text": "La Reina doesn't scream. She's holding him. She isn't looking at Gianni. She's looking at Shawn."},
+   {"say": "elena", "text": "Gianni DeLuca killed Rafael in 2001. I have known for three years. I have never had proof.", "name": "LA REINA"},
+   {"say": "elena", "text": "Do you have proof?", "name": "LA REINA"}
+  ],
+  "proof_show": [
+   {"place": "cistern", "tod": "night", "stage": ["elena", "gianni", "sally", "you"]},
+   {"say": "you", "text": "I do."},
+   {"say": "", "text": "The coffee, first. He says it quietly, because it was quiet. A man in a car, radio on, coffee still hot.", "if": {"proof.silence": true}},
+   {"say": "you", "text": "He said it to me himself, in a bank. He said it to Bruno, the Sunday morning, in a kitchen, with a thermos in his hand. 'Still hot. He never got to drink it.'", "if": {"proof.silence": true}},
+   {"say": "", "text": "Sally Two-Times takes one step away from the white suits. Then another. He takes his hat off.", "if": {"proof.silence": true}},
+   {"say": "sally", "text": "Still hot. I heard it too. I've been a coward for three years. I'm sorry, Elena.", "name": "SALLY", "if": {"second_chance": "sally"}},
+   {"say": "", "text": "The photograph next. A man in a white suit, at the edge of a newspaper picture of the car, from the wrong side of the tape, with his hands in his pockets, looking at the camera like it's late for something.", "if": {"proof.clipping": true}},
+   {"say": "", "text": "And the football. Shawn takes it out of his coat and puts it on the floor between the crates, laces up. Para Rafa, in a boy's careful hand. The date: the thirtieth of September, 2001.", "if": {"proof.ball": true}},
+   {"say": "elena", "text": "He mailed that ball to a boy he'd never met. So he'd know he knew.", "name": "LA REINA"},
+   {"say": "", "text": "Papa Copper laughs out loud. It's a big, bright, wrong laugh that goes round the vault and won't stop. Finn Barry makes the sign of the cross, slowly, the way he was taught."},
+   {"say": "", "text": "The room turns to look at Gianni DeLuca, all of it, all five colors, all at once."}
+  ],
+  "gianni_breaks": [
+   {"place": "cistern", "tod": "night", "stage": ["gianni", "dbo", "you"]},
+   {"say": "", "text": "He doesn't say anything for a while. He's smiling. Then he's laughing, and then he isn't."},
+   {"say": "gianni", "text": "He was SITTING there. In his CAR. With his stupid little coffee, and everybody said, he's the one who's gonna stop it, he's the one who's gonna make a deal with my father, and I thought, I'll do it first. I'll show 'em. I'll be the guy.", "name": "GIANNI"},
+   {"say": "gianni", "text": "And then there was a war. Eleven months. Three hundred people. And all I ever wanted was for somebody to say good job.", "name": "GIANNI"},
+   {"say": "", "text": "He has the gun up again. He turns, and he turns, and every other gun in the room turns with him."}
+  ],
+  "g_dbo": [
+   {"place": "cistern", "tod": "night", "stage": ["gianni", "dbo"]},
+   {"say": "dbo", "text": "Gianni. Gianni. Look at me.", "name": "D-BO"},
+   {"say": "dbo", "text": "I'm the Bookkeeper. I've been your Bookkeeper for two years. I know every number you ever lied about and I never told a soul. Nobody on this earth's got better reason to hurt you, and I'm not going to.", "name": "D-BO"},
+   {"say": "dbo", "text": "Put it down. I'll walk you up the stairs myself. Nobody in this room is going to touch you. Everybody's looking at me, and I'm saying so, and they'll believe me. Look at them.", "name": "D-BO"},
+   {"say": "", "text": "The most trusted man in the city holds out his hand. After a long time Gianni DeLuca gives him the gun, handle first, like a man returning a pen."}
+  ],
+  "g_talk": [
+   {"place": "cistern", "tod": "night", "stage": ["gianni", "you"]},
+   {"say": "you", "text": "It's over. You know it's over."},
+   {"say": "you", "text": "Nobody here wants to hurt you. They want to hear you say it was you. You've never said it. Say it. It'll feel like putting down a suitcase."},
+   {"say": "", "text": "It takes a long time. When he says it, it's quiet. He says it the way a man reads a name on a stone."},
+   {"say": "", "text": "He puts the gun on the floor and sits down beside it."}
+  ],
+  "g_shot": [
+   {"place": "cistern", "tod": "night", "stage": ["gianni", "you"]},
+   {"say": "you", "text": "Rafael got a coffee."},
+   {"say": "", "text": "Shawn fires once. The sound goes round the brick and doesn't stop."},
+   {"say": "", "text": "The white suits don't move. After a minute Sally Two-Times walks over, and he closes Gianni's eyes with two fingers. He looks very old."},
+   {"say": "sally", "text": "Nobody here is going to take it up. That's a promise.", "name": "SALLY"},
+   {"say": "", "text": "It's quiet in the Cistern for a long time."}
+  ],
+  "no_proof": [
+   {"place": "cistern", "tod": "night", "stage": ["elena", "gianni", "you"]},
+   {"say": "you", "text": "I don't."},
+   {"say": "", "text": "Elena looks at him a long time. She doesn't look angry. That's worse."},
+   {"say": "elena", "text": "No.", "name": "LA REINA"},
+   {"say": "", "text": "Gianni lowers the gun. He tucks it into his jacket and straightens his tie. He's smiling again, a little unevenly, like a man who's got away with something and isn't sure what."},
+   {"say": "gianni", "text": "Well. That's a shame. I'd have liked to hear it. Let it be known I was gracious.", "name": "GIANNI"},
+   {"say": "", "text": "Nobody can touch him. Everybody in the room knows it, and he knows they know it."}
+  ],
+  "standoff": [
+   {"place": "cistern", "tod": "night", "stage": ["dbo", "elena", "copper", "finn", "you"]},
+   {"say": "", "text": "The shooting's over. The Cistern is full of smoke, and five colors of blood, and the bonds are in the middle. Every single person in that room is looking at Shawn Price."},
+   {"say": "", "text": "Nobody can leave with the money, and nobody can leave without it. If one crew takes its bond and walks, the others will follow, and the Peace Payment is over forever. The war starts again tonight."},
+   {"say": "dbo", "text": "I want out. I've wanted out for two years. Burn it. Burn the whole thing and let's go back to being a neighborhood and a football team and a city that doesn't have a leash.", "name": "D-BO"},
+   {"say": "elena", "text": "If you burn it, we go to war. And I will win. And then I will own this city, and your Terrace will belong to me.", "name": "LA REINA"},
+   {"say": "copper", "text": "Baby, I don't care what happens to the money. I care what happens to the show.", "name": "PAPA COPPER"},
+   {"say": "finn", "text": "I'm a priest. I don't get a vote. But I've been taking money from the cartel for six years to keep my docks open, and it's the worst thing I've ever done, and I'd like to stop.", "name": "FINN"},
+   {"say": "", "text": "Gianni's position: nothing. He's on his knees, or he's gone, or he's gone somewhere inside. Nobody asks."},
+   {"say": "kee", "text": "Price. Sixty seconds. After that they pick for you.", "name": "KEE"},
+   {"say": "", "text": "Tre's notebook, in Shawn's pocket. Page forty. HEARSE. He puts his hand flat on it, like it was a person."}
+  ],
+  "a_pick": [
+   {"place": "cistern", "tod": "night", "stage": ["dbo", "elena", "you"]},
+   {"say": "you", "text": "We give it to the Perro."},
+   {"say": "you", "text": "Not to a faction. To the blocks. The Terrace, El Faro, the Port, the Westside. Through D-Bo's Price Foundation and Old Ray-Ray's Rec Center. No crew gets a dollar. Nobody gets a bond to hold over anybody anymore."},
+   {"say": "elena", "text": "Then it's a war.", "name": "LA REINA"},
+   {"say": "you", "text": "For six months. It's going to be terrible. And then this city's going to have to learn to live without a leash."},
+   {"say": "", "text": "Papa Copper takes off his sunglasses. He puts them in his pocket."},
+   {"say": "copper", "text": "Baby, that's the first time I've been surprised in thirty years.", "name": "PAPA COPPER"},
+   {"say": "dbo", "text": "...Yeah. Okay. Yeah.", "name": "D-BO"}
+  ],
+  "b_pick": [
+   {"place": "cistern", "tod": "night", "stage": ["kee", "elena", "you"]},
+   {"say": "you", "text": "I take it. All of it."},
+   {"say": "you", "text": "I don't burn the leash. I hold it. The Terrace gets a seat at the top, and the bonds, and I keep the peace. Somebody's going to hold it. It might as well be somebody who knows what it weighs."},
+   {"say": "", "text": "Nobody speaks for a long time. Elena looks at the crate with the red stripe. Finn looks at the floor."},
+   {"say": "elena", "text": "...You'd be the first Bookkeeper from the Terrace.", "name": "LA REINA"},
+   {"say": "you", "text": "I'd be the best."},
+   {"say": "kee", "text": "That's not what I said you'd say.", "name": "KEE"}
+  ],
+  "c_pick": [
+   {"place": "cistern", "tod": "night", "stage": ["dbo", "you"]},
+   {"say": "you", "text": "Burn it."},
+   {"say": "dbo", "text": "What?", "name": "D-BO"},
+   {"say": "you", "text": "Burn it, and I'm gone. Not for the city. For me. I don't want to own any of this and I don't want to hold it."},
+   {"say": "", "text": "There's a lamp on a hook by the stairs. Shawn takes it down. Somebody, he never learns who, hands him a can."},
+   {"say": "", "text": "A hundred years of promises go up in a brick room like a grease fire. The paper's thin and it burns quickly. In ten minutes it's a bright orange rumor, and then it's ash."},
+   {"say": "dbo", "text": "Bro. Bro, I'm coming with you.", "name": "D-BO"},
+   {"say": "you", "text": "Yeah. I figured."}
+  ],
+  "d_pick": [
+   {"place": "cistern", "tod": "night", "stage": ["dbo", "kee", "elena", "you"]},
+   {"say": "you", "text": "We give it back."},
+   {"say": "you", "text": "Everybody takes the bond they came with. Nobody loses anything. Nobody wins anything. The Peace Payment survives."},
+   {"say": "elena", "text": "And who holds it?", "name": "LA REINA"},
+   {"say": "", "text": "Nobody says anything. D-Bo's already taking his towel off his neck."},
+   {"say": "dbo", "text": "Not me. I'm done.", "name": "D-BO"},
+   {"say": "kee", "text": "Price. Somebody has to keep the book.", "name": "KEE"},
+   {"say": "", "text": "Shawn picks up the pen."}
+  ],
+  "a_out": [
+   {"place": "cistern", "tod": "night", "stage": ["dbo", "dice", "you"]},
+   {"say": "", "text": "Forty-five million dollars in five crates is a lot to get up a drain. They do it anyway, in seven trips, with a fire bucket and Big Soup's back."},
+   {"say": "dice", "text": "I love you all. I love every one of you. Let's go.", "name": "DICE"}
+  ],
+  "b_out": [
+   {"place": "cistern", "tod": "night", "stage": ["kee", "dice", "you"]},
+   {"say": "", "text": "The Kings carry the crates up the drain. Nobody else offers. Nobody stops them."},
+   {"say": "kee", "text": "The hearse is at the bottom. Dice's idea. Tre's idea. It's always somebody's idea.", "name": "KEE"}
+  ],
+  "d_out": [
+   {"place": "cistern", "tod": "night", "stage": ["kee", "dice", "you"]},
+   {"say": "", "text": "Everybody takes their crate and goes up the stairs, in order, politely, the way you leave a church. In the end it's Shawn and Kee and the book."},
+   {"say": "dice", "text": "Hearse is out the drain. You want a ride, or do you want to stay and count?", "name": "DICE"},
+   {"say": "you", "text": "Both."}
+  ],
+  "c_out": [
+   {"place": "cistern", "tod": "night", "stage": ["dbo", "you"]},
+   {"say": "", "text": "They go out the tunnel, the one Finn drew. It's a long way. Neither of them speaks. D-Bo carries his pads over his shoulder and a duffel bag in his other hand. Shawn's carrying a bag with nothing in it."},
+   {"say": "", "text": "At the other end, the river, and the first light, and a bus station two blocks over."}
+  ],
+  "year_a": [
+   {"hud": "hide", "sfx": "feast_song"},
+   {"place": "rec_steps", "tod": "day", "stage": ["rayray", "you"], "caption": "A year later\nThe Feast of Santo Perro"},
+   {"say": "", "text": "The Rec Center is open. The hoop's straight. There's a line out the door of SOUP'S, down the block and round the corner, and Big Soup is crying into his own oxtail, and nobody's laughing at him."},
+   {"say": "", "text": "Lisa lets Shawn hold Marcus Jr. He doesn't know what to do with his hands. She puts them where they go.", "if": {"lisa_ash": "truth"}},
+   {"say": "", "text": "Lisa stands on the other side of the street with Marcus Jr. on her hip. She waves. It's a start.", "if": {"lisa_ash": "lie"}},
+   {"say": "", "text": "Lisa lets Shawn hold Marcus Jr. She says nothing about the ash. She doesn't have to.", "if": {"lisa_ash": "fix"}},
+   {"say": "", "text": "D-Bo's on a billboard, in street clothes, no jersey. THE PRICE FOUNDATION: FOR THE PERRO."},
+   {"say": "", "text": "Shawn is sweeping the steps of the Rec Center, where Old Ray-Ray left the broom."},
+   {"say": "rayray", "text": "You know what they call you now?", "name": "OLD RAY-RAY"},
+   {"say": "you", "text": "Don't."},
+   {"say": "rayray", "text": "Too late. They call you the Terrace Saint.", "name": "OLD RAY-RAY"},
+   {"say": "you", "text": "That's stupid."},
+   {"say": "rayray", "text": "It's a city named after a dog, son. We don't get to be not stupid.", "name": "OLD RAY-RAY"}
+  ],
+  "year_b": [
+   {"hud": "hide", "sfx": "feast_song"},
+   {"place": "cistern", "tod": "night", "stage": ["kee", "you"], "caption": "A year later\nThe Feast of Santo Perro"},
+   {"say": "", "text": "Shawn is in a white suit. A different white suit. His own. He's in the Cistern Bank, and the bonds are coming in, and he's the one who counts them."},
+   {"say": "", "text": "D-Bo has left the city. Lisa won't take his calls."},
+   {"say": "", "text": "Big Soup's restaurant opened, because Shawn paid for it. Big Soup doesn't come to the meetings anymore.", "if": {"soup_restaurant": true}},
+   {"say": "", "text": "Big Soup's restaurant never opened. Shawn was going to pay for it. He kept meaning to.", "if": {"soup_restaurant": false}},
+   {"say": "kee", "text": "You know what you are now, right?", "name": "KEE"},
+   {"say": "you", "text": "I'm the guy who keeps the peace."},
+   {"say": "kee", "text": "No. You're the guy who owns it. There's a difference, and you used to know that.", "name": "KEE"},
+   {"say": "", "text": "A pause. She closes the book."},
+   {"say": "kee", "text": "Who's gonna take it from you, Shawn?", "name": "KEE"}
+  ],
+  "year_c": [
+   {"hud": "hide"},
+   {"place": "bus_stop", "tod": "dawn", "stage": ["dbo", "you"], "caption": "A year later"},
+   {"say": "", "text": "A bus station, five in the morning, with the Feast winding down. A lot of confetti on the ground that nobody's swept."},
+   {"say": "", "text": "D-Bo, in a hoodie and a hat. No jersey. No cameras. A duffel bag with his own money in it, the money he earned from football, not from the leash."},
+   {"say": "dbo", "text": "Where are you going?", "name": "D-BO"},
+   {"say": "you", "text": "I don't know."},
+   {"say": "dbo", "text": "That's the best part.", "name": "D-BO"},
+   {"say": "", "text": "They get on the bus. The last shot is Santo Perro going by the window, the billboard with D-Bo's face on it, and the CHAMPIONSHIP YEAR sign, and the burned-out building on 14th Street."},
+   {"say": "dbo", "text": "You know they're gonna say you were a hero.", "name": "D-BO"},
+   {"say": "you", "text": "They're gonna say I was a thief."},
+   {"say": "dbo", "text": "Both's fine.", "name": "D-BO"}
+  ],
+  "year_d": [
+   {"hud": "hide"},
+   {"place": "cistern", "tod": "night", "stage": ["you"], "caption": "A year later\nThe Feast of Santo Perro"},
+   {"say": "", "text": "The Cistern Bank. The bonds are coming in. Shawn is counting them."},
+   {"say": "", "text": "D-Bo is gone. Retired, finally. Lisa's calls go to voicemail. Big Soup's restaurant never opened, because Shawn meant to pay for it and never got around to it."},
+   {"say": "", "text": "The city is at peace. The city is quiet. The city is exactly the same."},
+   {"say": "you", "text": "It's fine. It's fine. Everybody's safe."},
+   {"say": "", "text": "A long pause. The sound of the door sealing."},
+   {"say": "you", "text": "Everybody's safe."}
+  ],
+  "credits": [
+   {"bg": "black"},
+   {"title": "SANTO PERRO", "sub": "The Terrace Saint"},
+   {"bg": "black"},
+   {"title": "Thank you for playing", "sub": "Part 2 is yours: you and your business"}
+  ]
+ },
+ "steps": [
+  {"do": "scene", "id": "enter"},
+  {"do": "fight", "text": "Everybody's got a gun on everybody. Hold the floor till it quiets.", "cfg": {"title": "THE CISTERN", "map": "bank_lobby", "enemies": [{"kind": "thug", "n": 4}, {"kind": "gang_soldier", "n": 2}], "names": ["White Suit", "White Suit", "White Suit", "White Suit", "White Suit", "White Suit"], "allies": [{"name": "Soup", "hp": 7}, {"name": "Dice"}, {"name": "Kee"}], "goal": "hold", "secs": 45, "foe_acc": 1.0, "nonlethal": true, "why_fail": "You went down in the aisle. Get up."}},
+  {"do": "scene", "id": "gordo"},
+  {"do": "set", "kill": "gordo", "flags": {"gordo_dead": true}, "rep": {"hernandez": 6}},
+  {"do": "choice", "key": "proof_pick", "prompt": {"say": "elena", "text": "Do you have proof?", "name": "LA REINA"}, "options": [{"text": "I do.", "hint": "The Clipping, the Silence, the Ball.", "value": "yes", "if": {"proofs": {"min": 2}}, "goto": "proof_show"}, {"text": "Say nothing.", "hint": "You can't prove it. Not tonight. Or you won't.", "value": "no", "goto": "no_proof"}]},
+  {"do": "scene", "id": "proof_show", "label": "proof_show"},
+  {"do": "scene", "id": "gianni_breaks"},
+  {"do": "choice", "key": "gianni_end", "prompt": {"say": "", "text": "Everybody has a gun on Gianni, and Gianni has a gun on everybody."}, "options": [{"text": "Let D-Bo talk him down.", "style": "heart", "hint": "He's spent two years being the most trusted man in the city.", "flags": {"gianni_alive": true}, "goto": "g_dbo"}, {"text": "Talk to him yourself.", "style": "finesse", "hint": "Make him say it.", "flags": {"gianni_alive": true}, "goto": "g_talk"}, {"text": "Shoot him.", "style": "force", "hint": "It can't be undone.", "flags": {"gianni_dead": true}, "goto": "g_shot"}]},
+  {"do": "scene", "id": "g_dbo", "label": "g_dbo", "goto": "standoff"},
+  {"do": "scene", "id": "g_talk", "label": "g_talk", "goto": "standoff"},
+  {"do": "scene", "id": "g_shot", "label": "g_shot", "goto": "standoff"},
+  {"do": "scene", "id": "no_proof", "label": "no_proof"},
+  {"do": "set", "label": "no_proof_set", "flags": {"gianni_alive": true, "gianni_walked": true}},
+  {"do": "scene", "id": "standoff", "label": "standoff"},
+  {"do": "choice", "key": "ending_pick", "timer": 60, "timeout": "pick_d", "prompt": {"say": "", "text": "What happens to forty-five million dollars, and the leash it holds?"}, "options": [{"text": "We give it to the Perro.", "style": "heart", "hint": "The blocks get it. No crew does.", "if": {"proofs": {"min": 2}}, "value": "A", "goto": "pick_a"}, {"text": "I take it. I hold it.", "style": "force", "hint": "You become the sixth crew.", "if": {"proofs": {"min": 2}}, "value": "B", "goto": "pick_b"}, {"text": "Burn it. I'm gone.", "style": "finesse", "hint": "Not for the city. For you.", "value": "C", "goto": "pick_c"}, {"text": "We give it back. Nobody wins.", "hint": "The old way. Somebody has to keep the book.", "value": "D", "goto": "pick_d"}]},
+  {"do": "set", "label": "pick_a", "flags": {"ending": "the_terrace_saint"}, "goto": "decide"},
+  {"do": "set", "label": "pick_b", "flags": {"ending": "the_king_of_the_perro"}, "goto": "decide"},
+  {"do": "set", "label": "pick_c", "flags": {"ending": "the_ghost"}, "goto": "decide"},
+  {"do": "set", "label": "pick_d", "flags": {"ending": "the_bookkeeper"}},
+  {"do": "scene", "id": "a_pick", "label": "decide", "if": {"ending": "the_terrace_saint"}},
+  {"do": "scene", "id": "b_pick", "if": {"ending": "the_king_of_the_perro"}},
+  {"do": "scene", "id": "c_pick", "if": {"ending": "the_ghost"}},
+  {"do": "scene", "id": "d_pick", "if": {"ending": "the_bookkeeper"}},
+  {"do": "scene", "id": "a_out", "if": {"ending": "the_terrace_saint"}},
+  {"do": "scene", "id": "b_out", "if": {"ending": "the_king_of_the_perro"}},
+  {"do": "scene", "id": "d_out", "if": {"ending": "the_bookkeeper"}},
+  {"do": "scene", "id": "c_out", "if": {"ending": "the_ghost"}},
+  {"do": "chase", "text": "Nobody stops a hearse. Get everybody out through the Feast.", "if": {"ending": "the_terrace_saint"}, "cfg": {"title": "NOBODY STOPS A HEARSE", "length": 40, "vehicle": "hearse", "lines": ["Dice: Red lights, everything. Nobody stops a hearse.", "Soup: Somebody's saluting us.", "Dice: Wave back. Slow. Like we're sad.", "Kee: Tre would have loved this."], "why_fail": "The hearse is done. Find another way out."}, "goto": "after_chase"},
+  {"do": "chase", "text": "Nobody stops a hearse. Get the bonds through the Feast.", "if": {"ending": "the_king_of_the_perro"}, "cfg": {"title": "NOBODY STOPS A HEARSE", "length": 40, "vehicle": "hearse", "lines": ["Dice: Red lights, everything. Nobody stops a hearse.", "Kee: Slow down. It's a funeral.", "Dice: It IS a funeral.", "Kee: ...Whose?"], "why_fail": "The hearse is done. Find another way out."}, "goto": "after_chase"},
+  {"do": "chase", "text": "Nobody stops a hearse. Get everybody home.", "if": {"ending": "the_bookkeeper"}, "cfg": {"title": "NOBODY STOPS A HEARSE", "length": 40, "vehicle": "hearse", "lines": ["Dice: Red lights, everything. Nobody stops a hearse.", "Kee: Slower.", "Dice: It's a hearse, Kee. It only goes slow.", "Kee: Then why are we worried?"], "why_fail": "The hearse is done. Find another way out."}, "goto": "after_chase"},
+  {"do": "set", "label": "after_chase", "hours": 6},
+  {"do": "scene", "id": "year_a", "if": {"ending": "the_terrace_saint"}},
+  {"do": "scene", "id": "year_b", "if": {"ending": "the_king_of_the_perro"}},
+  {"do": "scene", "id": "year_c", "if": {"ending": "the_ghost"}},
+  {"do": "scene", "id": "year_d", "if": {"ending": "the_bookkeeper"}},
+  {"do": "scene", "id": "credits"}
+ ]
+}
