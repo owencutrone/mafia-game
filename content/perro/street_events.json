@@ -504,6 +504,49 @@
      "text": "The sign stays right where it is."
     }
    ]
+  },
+  {
+   "id": "taxi_hail",
+   "factions": [],
+   "hours": [
+    6,
+    24
+   ],
+   "title": "A hand in the air",
+   "text": "Someone steps off the curb and waves at you like a taxi. It would be rude not to be one.",
+   "choices": [
+    {
+     "label": "Take the fare",
+     "job": "fare",
+     "text": "\"Hop in.\" The meter is a figure of speech."
+    },
+    {
+     "label": "Not now",
+     "text": "They shrug and wave at a bus."
+    }
+   ]
+  },
+  {
+   "id": "tail_hint",
+   "factions": [],
+   "hours": [
+    9,
+    24
+   ],
+   "title": "The grey sedan",
+   "text": "A bartender nods at a grey sedan pulling away. \"That man has been lying to somebody. Find out who.\" $260 if you do not lose him.",
+   "choices": [
+    {
+     "label": "Follow it",
+     "job": "tail",
+     "text": "You pull out two cars behind the sedan."
+    },
+    {
+     "label": "Stay out of it",
+     "text": "\"Smart,\" says the bartender, and polishes the same glass again.",
+     "frep": {}
+    }
+   ]
   }
  ],
  "by_hour": {
