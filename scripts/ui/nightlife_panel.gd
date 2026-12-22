@@ -110,6 +110,14 @@ static func _tonight(p, col: VBoxContainer, b: Dictionary, id: String) -> void:
 	var slot: String = "wend" if we else "week"
 	var dj: String = c.slots[slot]
 	_line(col, "Act: %s. Door: %s%s, cover $%d. Doormen: %d, bartenders: %d. Expect about %d people." % [Nightclub.djdef(dj).get("name", "jukebox") if dj != "" else "jukebox", Nightclub.STRICT[int(c.strict)].to_lower(), ", dress code" if c.dress else "", int(c.cover) * Nightclub.COVER_STEP, c.bouncers.size(), int(c.bartenders), roundi(float(def.cap) * Nightclub.fill_of(c))], 15)
+	var exp_heads := roundi(float(def.cap) * Nightclub.fill_of(c))
+	var can_serve: int = int(c.bartenders) * Nightclub.SERVE_PER_BARTENDER
+	if can_serve < exp_heads * 0.85:
+		_line(col, "WARNING: your bar serves about %d of the %d people expected. Hire a bartender (Staff & licence) or the crowd gets cranky and trouble rises." % [can_serve, exp_heads], 14, Retro.HOT)
+	if dj == "":
+		_line(col, "No act booked tonight: the jukebox draws nobody. Book one in Booking.", 14, Retro.HOT)
+	if c.bouncers.is_empty():
+		_line(col, "No doormen. Fights will cost you.", 14, Retro.HOT)
 	_line(col, "Crowd: " + ", ".join(Nightclub.crowd(c).keys().filter(func(k): return Nightclub.crowd(c)[k] >= 0.1).map(func(k): return "%s %d%%" % [Nightclub.ARCH[k].name.to_lower(), roundi(Nightclub.crowd(c)[k] * 100.0)])), 14, Retro.DIM)
 	_line(col, "Press End the day to run the night. Buzz tiers: Dead under 25, Quiet, Busy 50, Hot 75, The Place 90.", 13, Retro.DIM)
 	if int(c.shut) >= Game.day:
