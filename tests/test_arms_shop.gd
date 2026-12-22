@@ -17,8 +17,15 @@ func _ready() -> void:
 	check("magnum" in ids, "Harbor Arms stocks Arms gunshop items")
 	check(ids.count("pistol") == 1 and not ("pump_shotgun" in ids) and ids.count("vest") == 1, "no duplicate pistol, shotgun or vest")
 	Game.facts.first_gun = true
-	Game.money = 1000
+	Game.money = 20000
 	check(Shops.buy(Game, "arms", "magnum").contains("Bought") and Inventory.count(Game, "carry", "magnum") == 1, "buy a magnum")
-	check(Game.money == 1000 - Arms.price("magnum"), "magnum price matches Arms")
+	check(Game.money == 20000 - Arms.price("magnum"), "magnum price matches Arms")
+	check(Shops.items_of("blackmarket").size() > Shops.items_of("pawn").size() and Shops.items_of("armory").size() > 3, "black market and armory stock rare guns")
+	Game.respect = 0
+	check(Shops.buy(Game, "armory", "lmg").contains("Capos"), "armory needs rank")
+	Game.respect = 100
+	Game.money = 100000
+	check(Shops.buy(Game, "armory", "lmg").contains("Bought"), "capo buys an LMG")
+	check(Arms.price("rpg", "black") <= 125000 and Arms.price("pistol") == 1200, "prices on the modern scale")
 	print("ARMS SHOP TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)

@@ -37,6 +37,8 @@ static var RANK_OF := {
 ## DEV FLAG: false = one hero (Rocco Santoro) in the Santoro family; Kim and Hernandez are rival NPC gangs.
 ## true brings back the family choice on the title screen and the Kim/Hernandez openings (code is kept, just gated).
 const MULTI_FAMILY := false
+## Which campaign the title's New game starts. "santoro" brings the old story back (it stays dormant in the code).
+const NEW_GAME_CAMPAIGN := "perro"
 ## DEV FLAG (temporary): true shows the "[TEST] Arena" combat test on the title screen (scripts/dev/). Remove with the arena.
 const DEV_ARENA := true
 ## TEMPORARY testing aid: shows "[TEST] Skip to business" on the title screen. Set false (or delete dev_skip_to_business) to remove it.
@@ -2019,7 +2021,7 @@ func autosave() -> void:
 func save_game() -> bool:
 	var data := {"version": SAVE_VERSION, "campaign": campaign, "gang": gang, "vehicle": vehicle, "owns_gang": owns_gang, "ultimate": ultimate, "crew": crew.to_dict() if crew != null else {}, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
 		"facts": facts, "people": people, "reps": reps, "memories": memories, "text_log": text_log, "ledger": ledger,
-		"tile": [player_tile.x, player_tile.y], "map": 2, "location": location, "call": pending_call}
+		"tile": [player_tile.x, player_tile.y], "map": 2, "location": location, "call": pending_call, "texts_waiting": pending_texts}
 	return _write_safely(slot_path(save_slot), JSON.stringify(data))
 
 
@@ -2204,5 +2206,6 @@ func load_game(slot := 0) -> bool:
 		player_tile += City.ORG # saved on the old, smaller map
 	location = d.get("location", "")
 	pending_call = d.get("call", {})
+	pending_texts = d.get("texts_waiting", [])
 	changed.emit()
 	return true

@@ -230,9 +230,9 @@
    "name": "Pudge's Garage",
    "block": [
     5,
-    2
+    3
    ],
-   "lot": 1,
+   "lot": 2,
    "faction": "",
    "people": [
     "pudge"

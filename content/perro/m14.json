@@ -15,7 +15,7 @@
   "enter": [
    {"place": "funeral_home", "tod": "day", "stage": ["lisa", "marcus_jr", "you"], "caption": "The Repast"},
    {"say": "", "text": "The casket is closed. There are white flowers from Miss Odell. She wouldn't take money for them."},
-   {"say": "", "text": "The rest of it cost first month and a deposit. Shawn paid it out of the envelope. It came out almost exactly even."},
+   {"say": "", "text": "The funeral cost almost exactly what the Alder Street deposit would have. Shawn paid it out of the envelope."},
    {"say": "", "text": "Lisa is standing at the back with Marcus Jr. She's in a black dress with the tag still tucked in, so she can return it. She sees Shawn come in."},
    {"say": "", "text": "She doesn't look away. She just stops looking at him, like you'd turn off a light in a room you're done with."},
    {"say": "marcus_jr", "text": "Uncle Shawn!", "name": "MARCUS JR."},
@@ -98,7 +98,7 @@
   "u_finesse": [
    {"place": "funeral_home", "tod": "day", "stage": ["dbo", "you"]},
    {"say": "", "text": "Shawn gets up. He holds out his hand for the card, like that had been the plan all along. D-Bo gives it to him and gets to turn his back."},
-   {"say": "you", "text": "\"Edith Price. Born in the Terrace. She leaves behind a granddaughter, two boys, and everybody on Fourteenth Street. She'd like it known that she never cheated at cards.\""},
+   {"say": "you", "text": "\"Edith Price. Born in the Terrace. She leaves behind two grandchildren, a great-grandson, a great-nephew who can catch, and everybody on Fourteenth Street. She'd like it known that she never cheated at cards.\""},
    {"say": "", "text": "It gets a laugh. It's long enough for a man to wipe his face."},
    {"say": "dbo", "text": "She'd say, you eat yet?", "name": "D-BO"}
   ],
