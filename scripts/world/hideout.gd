@@ -46,7 +46,7 @@ static func dig(b: Dictionary, game: Node, f: int, s: int) -> String:
 		return "Dig next to a room you already have."
 	var c := dig_cost(f)
 	if game.money < c:
-		return "Digging out that slot costs $%d." % c
+		return "Digging out that slot costs $%s." % Retro.fmt(int(c))
 	game._cash(-c, "Dig out a hideout room")
 	st(b).dug.append(sid(f, s))
 	return "The crew digs out a new room. Dust everywhere."
@@ -119,7 +119,7 @@ static func place(b: Dictionary, game: Node, f: int, s: int, kind: String) -> St
 		return "You only need one %s." % UTILITY[kind].name.to_lower()
 	var price := int(UTILITY[kind].price)
 	if game.money < price:
-		return "A %s costs $%d." % [UTILITY[kind].name.to_lower(), price]
+		return "A %s costs $%s." % [UTILITY[kind].name.to_lower(), Retro.fmt(int(price))]
 	game._cash(-price, "Built: " + UTILITY[kind].name)
 	h.rooms[sid(f, s)] = {"kind": kind}
 	return "You build a %s." % UTILITY[kind].name.to_lower()

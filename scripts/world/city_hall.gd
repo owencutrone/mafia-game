@@ -75,7 +75,7 @@ static func back(b: Dictionary, game: Node, ci: int, tier: int, rng: RandomNumbe
 		return "There's no campaign right now."
 	var amt: int = Fronts.px(b, TIERS[tier])
 	if game.money < amt:
-		return "A donation like that is $%d." % amt
+		return "A donation like that is $%s." % Retro.fmt(int(amt))
 	game._cash(-amt, "Campaign donation: " + cands[ci].name)
 	_s(b).election.backed[ci] = int(_s(b).election.backed[ci]) + amt
 	_s(b).scr = maxf(0.0, float(_s(b).scr) - 2.0)

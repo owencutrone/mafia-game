@@ -14,6 +14,8 @@ var view: Node2D
 var _info := {}
 var _nbrs := {}
 var _t := 0.0
+var _redraw_in := 0.0
+var _cam_key := Vector3.ZERO
 var waypoints: WaypointLayer # targets and routes to mark (set by the city scene)
 
 signal waypoint_requested(tile: Vector2i) # right-click on the minimap
@@ -39,7 +41,15 @@ func refresh() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if visible:
+	if not visible:
+		return
+	# The whole-city map is a lot to repaint: 12 times a second is plenty for the blinking and pulsing,
+	# and the camera box redraws at once when the view moves.
+	_redraw_in -= delta
+	var cam_key := Vector3(cam.position.x, cam.position.y, cam.zoom.x) if cam != null else Vector3.ZERO
+	if _redraw_in <= 0.0 or cam_key != _cam_key:
+		_redraw_in = 1.0 / 12.0
+		_cam_key = cam_key
 		queue_redraw()
 
 

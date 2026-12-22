@@ -1,5 +1,5 @@
-extends SceneTree
-## Headless test: godot --headless -s tests/test_crew.gd
+extends Node
+## Headless test: add as a Driver autoload (see other tests)
 
 var fails := 0
 
@@ -8,7 +8,7 @@ func check(cond: bool, msg: String) -> void:
 		fails += 1
 		print("FAIL: ", msg)
 
-func _init() -> void:
+func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
 	var c := Crew.new()
@@ -110,4 +110,4 @@ func _init() -> void:
 	check(k.set_right_hand("tony") and k.members["tony"]["ultimate_id"] == "iron_nerve", "starters")
 
 	print("PASS" if fails == 0 else "FAILED %d" % fails)
-	quit(fails)
+	get_tree().quit(fails)

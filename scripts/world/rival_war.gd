@@ -221,7 +221,7 @@ static func _retaliate(b: Dictionary, game: Node, gang: String, aggr: float, rng
 				b.floor_events = b.floor_events.slice(-5)
 				_van(b, game, gang, at, "arson")
 				game.press("raid", "Warehouse Fire on the Waterfront")
-				return "%s: \"%s\" Your hideout burned.%s Production is stopped until you repair it ($%d)." % [who, say(gang, "raid"), " %d boxes gone." % lost if lost > 0 else "", BURN_REPAIR]
+				return "%s: \"%s\" Your hideout burned.%s Production is stopped until you repair it ($%s)." % [who, say(gang, "raid"), " %d boxes gone." % lost if lost > 0 else "", Retro.fmt(int(BURN_REPAIR))]
 		"van":
 			var v: Dictionary = b.van
 			b.erase("van")
@@ -256,7 +256,7 @@ static func repair(b: Dictionary, game: Node) -> String:
 	if not burned(b):
 		return "Nothing to repair."
 	if game.money < BURN_REPAIR:
-		return "Repairs cost $%d." % BURN_REPAIR
+		return "Repairs cost $%s." % Retro.fmt(int(BURN_REPAIR))
 	game._cash(-BURN_REPAIR, "Repaired the burned hideout")
 	b.erase("burned")
 	return "Contractors patch the burned floor. Production can restart."
@@ -279,7 +279,7 @@ static func options(b: Dictionary, game: Node, o: Dictionary, crew_id: String = 
 	match str(o.kind):
 		"tribute":
 			return [
-				{"id": "pay", "label": "Pay $%d" % amt, "risk": "Low", "tip": "Safe. They leave you alone for three weeks."},
+				{"id": "pay", "label": "Pay $%s" % Retro.fmt(int(amt)), "risk": "Low", "tip": "Safe. They leave you alone for three weeks."},
 				{"id": "haggle", "label": "Haggle", "risk": risk(0.12 + strong * 0.2), "tip": "Might cut it in half. A bad try insults him."},
 				{"id": "refuse", "label": "Refuse", "risk": risk(0.2 + strong * 0.3), "tip": "They will come for your place."},
 				{"id": "fight", "label": "Send your man to answer", "risk": fight, "tip": "Hurts their power if it works."},
@@ -287,7 +287,7 @@ static func options(b: Dictionary, game: Node, o: Dictionary, crew_id: String = 
 		"truce":
 			return [
 				{"id": "accept", "label": "Accept the truce", "risk": "Low", "tip": "Two weeks of peace."},
-				{"id": "demand", "label": "Accept, but demand $%d" % amt, "risk": risk(0.14), "tip": "Might insult him, might get paid."},
+				{"id": "demand", "label": "Accept, but demand $%s" % Retro.fmt(int(amt)), "risk": risk(0.14), "tip": "Might insult him, might get paid."},
 				{"id": "refuse", "label": "Refuse", "risk": risk(0.18 + strong * 0.2), "tip": "The war goes on."},
 			]
 		"alliance":
@@ -299,7 +299,7 @@ static func options(b: Dictionary, game: Node, o: Dictionary, crew_id: String = 
 		_:
 			return [
 				{"id": "yield", "label": "Hand back %s" % City.DISTRICTS[o.district].name, "risk": "Low", "tip": "Lose the district, keep the peace."},
-				{"id": "pay", "label": "Pay $%d to keep it" % amt, "risk": risk(0.1 + strong * 0.15), "tip": "A fee instead of the turf."},
+				{"id": "pay", "label": "Pay $%s to keep it" % Retro.fmt(int(amt)), "risk": risk(0.1 + strong * 0.15), "tip": "A fee instead of the turf."},
 				{"id": "refuse", "label": "Refuse", "risk": risk(0.25 + strong * 0.3), "tip": "That means war."},
 			]
 
@@ -315,7 +315,7 @@ static func respond(b: Dictionary, game: Node, id: int, choice: String, crew_id:
 	match str(o.kind) + ":" + choice:
 		"tribute:pay", "giveback:pay":
 			if game.money < amt:
-				return "That costs $%d." % amt
+				return "That costs $%s." % Retro.fmt(int(amt))
 			game._cash(-amt, "Paid %s" % _name(game, gang))
 			Turf.state(b).deals[gang] = {"kind": "truce", "until": game.day + 21}
 			Turf._change(b, gang, 8)
@@ -325,11 +325,11 @@ static func respond(b: Dictionary, game: Node, id: int, choice: String, crew_id:
 				var half: int = amt / 2
 				game._cash(-mini(half, game.money), "Haggled with %s" % _name(game, gang))
 				Turf.state(b).deals[gang] = {"kind": "truce", "until": game.day + 14}
-				res = "%s grumbles and takes $%d. Two weeks of peace." % [_leader(game, gang), half]
+				res = "%s grumbles and takes $%s. Two weeks of peace." % [_leader(game, gang), Retro.fmt(int(half))]
 			else:
 				Turf._change(b, gang, -10)
 				wrong(b, gang, 10)
-				res = "%s: \"%s\" The price stays $%d and he is insulted." % [_leader(game, gang), say(gang, "insult"), amt]
+				res = "%s: \"%s\" The price stays $%s and he is insulted." % [_leader(game, gang), say(gang, "insult"), Retro.fmt(int(amt))]
 				done = false
 				o.amount = amt
 				o.until = game.day + 3
@@ -358,7 +358,7 @@ static func respond(b: Dictionary, game: Node, id: int, choice: String, crew_id:
 				game._gain(amt, 0, "Truce payment from %s" % _name(game, gang))
 				Turf.state(b).deals[gang] = {"kind": "truce", "until": game.day + 14}
 				Turf._change(b, gang, 5)
-				res = "%s pays $%d and signs. Grudgingly." % [_leader(game, gang), amt]
+				res = "%s pays $%s and signs. Grudgingly." % [_leader(game, gang), Retro.fmt(int(amt))]
 			else:
 				Turf._change(b, gang, -12)
 				res = "%s: \"%s\" No truce." % [_leader(game, gang), say(gang, "insult")]

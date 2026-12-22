@@ -99,4 +99,4 @@ static func progress(b: Dictionary, game: Node) -> Array:
 			place = i + 1
 	return ["Standing: #%d of %d families (%d weeks on top)." % [place, st.size(), int(b.get("top_weeks", 0))],
 		"Turf: %d of 6 districts for Kingpin." % Turf.yours(b).size(),
-		"Cash: $%d of $1,000,000 to retire (needs no open case)." % game.money]
+		"Cash: $%s of $1,000,000 to retire (needs no open case)." % Retro.fmt(int(game.money))]

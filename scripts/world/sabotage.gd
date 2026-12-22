@@ -47,7 +47,7 @@ static func act(b: Dictionary, game: Node, g: String, k: String, man: String, rn
 	if int(s.cd.get("sab_" + g + k, -1)) >= 0:
 		return "You just did that. Give it a few days."
 	if game.money < int(a.cost):
-		return "That costs $%d." % int(a.cost)
+		return "That costs $%s." % Retro.fmt(int(a.cost))
 	if int(a.danger) > 0 and (game.crew == null or man == ""):
 		return "You need a free man for that."
 	if int(a.cost) > 0:
@@ -71,7 +71,7 @@ static func act(b: Dictionary, game: Node, g: String, k: String, man: String, rn
 		var gain := roundi(int(a.gain) * q * rng.randf_range(0.8, 1.3))
 		game._cash(gain, "Taken from " + gname)
 		s.dirty = int(s.dirty) + gain
-		msg += " You take $%d." % gain
+		msg += " You take $%s." % Retro.fmt(int(gain))
 	if a.has("heat"):
 		b.heat = float(b.heat) + float(a.heat)
 	if rng.randf() < float(a.trace):
@@ -91,14 +91,14 @@ static func buyout(b: Dictionary, game: Node, g: String, rng: RandomNumberGenera
 	var id: String = free[rng.randi() % free.size()]
 	var cost := roundi(int(Fronts.FRONTS[id].price) * 0.5)
 	if game.money < cost:
-		return "Their %s is going for $%d, half price." % [Fronts.FRONTS[id].name.to_lower(), cost]
+		return "Their %s is going for $%s, half price." % [Fronts.FRONTS[id].name.to_lower(), Retro.fmt(int(cost))]
 	game._cash(-cost, "Bought out a rival's " + Fronts.FRONTS[id].name)
 	var gname: String = game.FACTIONS[g].name.trim_prefix("The ")
 	s.fronts[id] = {"lvl": 1, "name": Fronts.FRONTS[id].names[0], "shut": -1, "bld": false, "guard": false, "bought": game.day, "kind": id}
 	s.strength[g] = minf(100.0, strength(b, g) + 15.0)
 	s.grudge[g] = minf(100.0, grudge(b, g) + 15.0)
 	game.remember("Bought out %s's %s at half price." % [gname, Fronts.FRONTS[id].name.to_lower()])
-	return "%s's broke %s goes to you for $%d. You hang a new sign. Their old regulars still call it by the old name." % [gname, Fronts.FRONTS[id].name.to_lower(), cost]
+	return "%s's broke %s goes to you for $%s. You hang a new sign. Their old regulars still call it by the old name." % [gname, Fronts.FRONTS[id].name.to_lower(), Retro.fmt(int(cost))]
 
 
 ## Rivals recover, grudges cool, and angry rivals hit your fronts.
@@ -129,7 +129,7 @@ static func _hit(b: Dictionary, game: Node, g: String, rng: RandomNumberGenerato
 	f.shut = game.day + 4
 	s.grudge[g] = maxf(0.0, grudge(b, g) - 15.0)
 	game.press("turf", "Arson at a Neighborhood Business")
-	return "ATTACK: %s firebombed %s. It's shut for 4 days. Repairs $%d%s. A guard or insurance (Fronts & Law) would have helped." % [gname, f.name, cost, " (insurance paid most)" if s.insured else ""]
+	return "ATTACK: %s firebombed %s. It's shut for 4 days. Repairs $%s%s. A guard or insurance (Fronts & Law) would have helped." % [gname, f.name, Retro.fmt(int(cost)), " (insurance paid most)" if s.insured else ""]
 
 
 # ---------- extras ----------
@@ -171,4 +171,4 @@ static func torch(b: Dictionary, game: Node, fid: String, rng: RandomNumberGener
 		return "The adjuster smelled gasoline. %s is ash, the insurer pays a third, and you're charged." % nm
 	game._cash(pay, "Insurance payout: " + nm)
 	game.press("raid", "Fire Destroys Local Business")
-	return "%s burns down on a quiet night. The insurance pays $%d. The fire marshal wears a sad face and a new watch." % [nm, pay]
+	return "%s burns down on a quiet night. The insurance pays $%s. The fire marshal wears a sad face and a new watch." % [nm, Retro.fmt(int(pay))]

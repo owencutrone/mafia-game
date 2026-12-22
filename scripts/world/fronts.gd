@@ -162,7 +162,7 @@ static func buy(b: Dictionary, game: Node, id: String, rng: RandomNumberGenerato
 	var f: Dictionary = FRONTS[id]
 	var price := front_price(b, id)
 	if game.money < price:
-		return "A %s costs $%d." % [f.name.to_lower(), price]
+		return "A %s costs $%s." % [f.name.to_lower(), Retro.fmt(int(price))]
 	if s.fronts.size() >= 5:
 		return "Five fronts is plenty. More and the books stop making sense."
 	game._cash(-price, "Opened: " + f.name)
@@ -171,23 +171,27 @@ static func buy(b: Dictionary, game: Node, id: String, rng: RandomNumberGenerato
 	Audio.upgrade()
 	log_line(b, "Day %d: opened %s." % [game.day, nm])
 	game.remember("Opened %s, a %s." % [nm, f.name.to_lower()])
-	return "You open \"%s\", a %s. It can wash $%d a day. Rent $%d a week. Open the ribbon yourself, with the crew in the front row." % [nm, f.name.to_lower(), cap_of(b, id), rent_of(b, id)]
+	return "You open \"%s\", a %s. It can wash $%s a day. Rent $%s a week. Open the ribbon yourself, with the crew in the front row." % [nm, f.name.to_lower(), Retro.fmt(int(cap_of(b, id))), Retro.fmt(int(rent_of(b, id)))]
 
 
 static func upgrade(b: Dictionary, game: Node, id: String) -> String:
+	if not st(b).fronts.has(id):
+		return "You don't own that."
 	var f: Dictionary = st(b).fronts[id]
 	if int(f.lvl) >= MAX_LVL:
 		return "%s is as grand as it gets." % f.name
 	var cost := upgrade_cost(b, id)
 	if game.money < cost:
-		return "The upgrade costs $%d." % cost
+		return "The upgrade costs $%s." % Retro.fmt(int(cost))
 	game._cash(-cost, "Upgraded " + f.name)
 	f.lvl = int(f.lvl) + 1
 	Audio.upgrade()
-	return "%s gets a remodel (level %d): washes $%d a day, earns $%d a day honestly." % [f.name, int(f.lvl), cap_of(b, id), income_of(b, id)]
+	return "%s gets a remodel (level %d): washes $%s a day, earns $%s a day honestly." % [f.name, int(f.lvl), Retro.fmt(int(cap_of(b, id))), Retro.fmt(int(income_of(b, id)))]
 
 
 static func rename(b: Dictionary, id: String, rng: RandomNumberGenerator) -> String:
+	if not st(b).fronts.has(id):
+		return "You don't own that."
 	var f: Dictionary = st(b).fronts[id]
 	var opts: Array = FRONTS[id].names.filter(func(n): return n != f.name)
 	f.name = opts[rng.randi() % opts.size()]
@@ -195,23 +199,27 @@ static func rename(b: Dictionary, id: String, rng: RandomNumberGenerator) -> Str
 
 
 static func buy_building(b: Dictionary, game: Node, id: String) -> String:
+	if not st(b).fronts.has(id):
+		return "You don't own that."
 	var f: Dictionary = st(b).fronts[id]
 	if f.bld:
 		return "You already own the walls."
 	var c := building_cost(b, id)
 	if game.money < c:
-		return "The building costs $%d." % c
+		return "The building costs $%s." % Retro.fmt(int(c))
 	game._cash(-c, "Bought the building: " + f.name)
 	f.bld = true
 	return "You buy the building under %s. No more rent, and nobody can raise it on you." % f.name
 
 
 static func hire_guard(b: Dictionary, game: Node, id: String) -> String:
+	if not st(b).fronts.has(id):
+		return "You don't own that."
 	var f: Dictionary = st(b).fronts[id]
 	if f.guard:
 		return "Already guarded."
 	if game.money < GUARD_PRICE:
-		return "Night guards cost $%d." % GUARD_PRICE
+		return "Night guards cost $%s." % Retro.fmt(int(GUARD_PRICE))
 	game._cash(-GUARD_PRICE, "Guards for " + f.name)
 	f.guard = true
 	return "Two big guys with folding chairs now sit outside %s. Arson and shakedowns are much less likely." % f.name
@@ -220,16 +228,18 @@ static func hire_guard(b: Dictionary, game: Node, id: String) -> String:
 static func insure(b: Dictionary, game: Node) -> String:
 	var s := st(b)
 	s.insured = not s.insured
-	return "Insurance on every front: %s. ($%d a week, repairs mostly covered.)" % ["ON" if s.insured else "OFF", INSURANCE_WEEK]
+	return "Insurance on every front: %s. ($%s a week, repairs mostly covered.)" % ["ON" if s.insured else "OFF", Retro.fmt(int(INSURANCE_WEEK))]
 
 
 static func sell(b: Dictionary, game: Node, id: String) -> String:
 	var s := st(b)
+	if not s.fronts.has(id):
+		return "You don't own that."
 	var f: Dictionary = s.fronts[id]
 	var worth := roundi(float(FRONTS[id].price) * (0.5 + 0.25 * lvl(b, id)) + (building_cost(b, id) * 0.4 if f.bld else 0.0))
 	game._cash(worth, "Sold: " + f.name)
 	s.fronts.erase(id)
-	return "You sell %s for $%d. Somebody else can wash their money there now." % [f.name, worth]
+	return "You sell %s for $%s. Somebody else can wash their money there now." % [f.name, Retro.fmt(int(worth))]
 
 
 # ---------- supply sources ----------
@@ -245,11 +255,11 @@ static func buy_source(b: Dictionary, game: Node, id: String) -> String:
 	var o: Dictionary = SOURCES[id]
 	var price := px(b, int(o.price))
 	if game.money < price:
-		return "%s costs $%d." % [o.name, price]
+		return "%s costs $%s." % [o.name, Retro.fmt(int(price))]
 	game._cash(-price, "Bought: " + o.name)
 	s.sources.append(id)
 	Audio.upgrade()
-	return "%s is yours. %s Rent $%d a week." % [o.name, o.blurb, int(o.rent)]
+	return "%s is yours. %s Rent $%s a week." % [o.name, o.blurb, Retro.fmt(int(o.rent))]
 
 
 ## Discount on buy cost for good g from all sources and the freight company. Returns a multiplier.
@@ -298,7 +308,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	if honest > 0:
 		game._cash(honest, "Honest income from the fronts")
 		s.week_clean = int(s.week_clean) + honest
-		out.append("Your fronts earned $%d honestly." % honest)
+		out.append("Your fronts earned $%s honestly." % Retro.fmt(int(honest)))
 	b.heat = float(b.heat) + heat_pr
 	# 3. laundering
 	var cap := daily_cap(b, game)
@@ -315,7 +325,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		if fee > 0:
 			game._cash(-fee, "Laundering costs")
 		b.heat = maxf(0.0, float(b.heat) - float(washed) / 150.0)
-		out.append("Washed $%d through your fronts (cost $%d)." % [washed, fee])
+		out.append("Washed $%s through your fronts (cost $%s)." % [Retro.fmt(int(washed)), Retro.fmt(int(fee))])
 		if int(s.push) == 2 and washed > cap:
 			scr += 2.5
 		if int(s.push) == 0:
@@ -333,7 +343,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		var lost := roundi(pile * rng.randf_range(0.15, 0.3))
 		s.dirty = pile - lost
 		game._cash(-mini(lost, game.money), "Dirty cash stolen")
-		out.append("ROBBED: somebody found the shoebox of cash behind the water heater and took $%d. A fireproof safe (Heat & hideout) would have saved it." % lost)
+		out.append("ROBBED: somebody found the shoebox of cash behind the water heater and took $%s. A fireproof safe (Heat & hideout) would have saved it." % Retro.fmt(int(lost)))
 	# 5. officials, court, events, rival retaliation, realty
 	var ch := CityHall.end_day(b, game, rng)
 	if ch != "":
@@ -387,7 +397,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	if total > 0:
 		var pay := mini(total, game.money)
 		game._cash(-pay, "Weekly front, retainers and taxes")
-		msg = "Fronts and law: $%d out this week." % total
+		msg = "Fronts and law: $%s out this week." % Retro.fmt(int(total))
 		if pay < total:
 			msg += " You couldn't cover all of it: the staff are grumbling."
 		b.ledger.append_array(lines)
@@ -423,33 +433,39 @@ static func buy_prop(b: Dictionary, game: Node, i: int) -> String:
 		return "Six buildings is your limit. Sell one first."
 	var p: Dictionary = s.listings[i]
 	if game.money < int(p.price):
-		return "That one costs $%d." % int(p.price)
+		return "That one costs $%s." % Retro.fmt(int(p.price))
 	game._cash(-int(p.price), "Bought: " + p.name)
 	s.listings.remove_at(i)
 	s.props.append({"name": p.name, "d": p.d, "paid": int(p.price), "value": int(p.value), "reno": 0, "rented": false})
-	return "You buy the %s in %s for $%d. Appraised at $%d." % [p.name.to_lower(), Business.MARKET_NAMES[p.d], int(p.price), int(p.value)]
+	return "You buy the %s in %s for $%s. Appraised at $%s." % [p.name.to_lower(), Business.MARKET_NAMES[p.d], Retro.fmt(int(p.price)), Retro.fmt(int(p.value))]
 
 
 static func renovate(b: Dictionary, game: Node, i: int) -> String:
+	if i < 0 or i >= st(b).props.size():
+		return ""
 	var p: Dictionary = st(b).props[i]
 	if int(p.reno) >= 2:
 		return "It's as nice as that neighborhood allows."
 	var cost := roundi(int(p.paid) * 0.25)
 	if game.money < cost:
-		return "Renovation costs $%d." % cost
+		return "Renovation costs $%s." % Retro.fmt(int(cost))
 	game._cash(-cost, "Renovated " + p.name)
 	p.reno = int(p.reno) + 1
 	p.value = roundi(int(p.value) * 1.22)
-	return "Contractors (cousins of cousins) fix up the %s. Appraisal: $%d." % [p.name.to_lower(), int(p.value)]
+	return "Contractors (cousins of cousins) fix up the %s. Appraisal: $%s." % [p.name.to_lower(), Retro.fmt(int(p.value))]
 
 
 static func toggle_rent(b: Dictionary, i: int) -> String:
+	if i < 0 or i >= st(b).props.size():
+		return ""
 	var p: Dictionary = st(b).props[i]
 	p.rented = not p.rented
 	return "%s: %s." % [p.name, "rented to tenants (about $%d a week, clean)" % roundi(int(p.value) * 0.005) if p.rented else "empty again"]
 
 
 static func sell_prop(b: Dictionary, game: Node, i: int) -> String:
+	if i < 0 or i >= st(b).props.size():
+		return ""
 	var s := st(b)
 	var p: Dictionary = s.props[i]
 	var net := roundi(int(p.value) * 0.95)
@@ -458,7 +474,7 @@ static func sell_prop(b: Dictionary, game: Node, i: int) -> String:
 	# selling real estate is a legitimate source of money: it can explain some dirty cash
 	var explained := mini(int(s.dirty), net / 2)
 	s.dirty = int(s.dirty) - explained
-	return "Sold the %s for $%d (5%% agent fee). Real estate gains explain $%d of your cash on paper." % [p.name.to_lower(), net, explained]
+	return "Sold the %s for $%s (5%% agent fee). Real estate gains explain $%s of your cash on paper." % [p.name.to_lower(), Retro.fmt(int(net)), Retro.fmt(int(explained))]
 
 
 static func _realty_week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
@@ -473,5 +489,5 @@ static func _realty_week(b: Dictionary, game: Node, rng: RandomNumberGenerator) 
 			rent_total += roundi(int(p.value) * 0.005)
 	if rent_total > 0:
 		game._cash(rent_total, "Rent from your tenants")
-		out = "\nTenants paid $%d in rent (all clean)." % rent_total
+		out = "\nTenants paid $%s in rent (all clean)." % Retro.fmt(int(rent_total))
 	return out

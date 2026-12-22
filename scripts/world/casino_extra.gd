@@ -129,13 +129,13 @@ static func _line_done(game: Node, win: bool, bet: int, push := false) -> String
 	if push:
 		return "Bar twelve: push."
 	Casino._settle(game, bet if win else -bet, "craps")
-	return "You win $%d." % bet if win else "You lose $%d." % bet
+	return "You win $%d." % bet if win else "You lose $%s." % Retro.fmt(int(bet))
 
 static func craps_line(game: Node) -> String:
 	var cr: Dictionary = _st(game).craps
 	if int(cr.bet) <= 0:
 		return ""
-	return "%s bet $%d, %s" % ["Don't pass" if cr.dont else "Pass line", int(cr.bet), "point %d" % int(cr.point) if int(cr.point) > 0 else "come-out roll"]
+	return "%s bet $%s, %s" % ["Don't pass" if cr.dont else "Pass line", Retro.fmt(int(cr.bet)), "point %d" % int(cr.point) if int(cr.point) > 0 else "come-out roll"]
 
 
 # ---------- owning a piece of the Horseshoe, and skimming it ----------
@@ -147,7 +147,7 @@ static func buy_stake(game: Node) -> String:
 	if tier(game) < 2:
 		return "Lou: \"Come back when you're Gold. I don't sell to tourists.\""
 	if game.money < STAKE_COST:
-		return "A piece of the Horseshoe costs $%d." % STAKE_COST
+		return "A piece of the Horseshoe costs $%s." % Retro.fmt(int(STAKE_COST))
 	game._cash(-STAKE_COST, "Casino: bought a stake")
 	v.stake = true
 	Casino.state(game).rel = mini(100, int(Casino.state(game).rel) + 10)
@@ -161,7 +161,7 @@ static func weekly(game: Node, rng: RandomNumberGenerator) -> String:
 		return ""
 	var cut := rng.randi_range(400, 1400)
 	game._cash(cut, "Casino: your share of the house")
-	return "Your share of the Golden Horseshoe's week: $%d." % cut
+	return "Your share of the Golden Horseshoe's week: $%s." % Retro.fmt(int(cut))
 
 ## Skim the count room. Big cash, 25% Lou's accountants notice. Three clean skims open the heist.
 static func skim(game: Node, rng: RandomNumberGenerator) -> String:
@@ -182,8 +182,8 @@ static func skim(game: Node, rng: RandomNumberGenerator) -> String:
 	if int(v.skims) == HEIST_SKIMS:
 		game.facts["casino_heist_ready"] = true
 		game.remember("Three skims in and I know the vault schedule at the Horseshoe. A real score is possible.")
-		return "You pocket $%d. Three skims in, you know exactly when the vault is fullest. A casino heist is possible now." % SKIM_AMOUNT
-	return "You skim $%d from the count room. Nobody blinks." % SKIM_AMOUNT
+		return "You pocket $%s. Three skims in, you know exactly when the vault is fullest. A casino heist is possible now." % Retro.fmt(int(SKIM_AMOUNT))
+	return "You skim $%s from the count room. Nobody blinks." % Retro.fmt(int(SKIM_AMOUNT))
 
 
 # ---------- cee-lo (the pool hall dice game, brought inside) ----------

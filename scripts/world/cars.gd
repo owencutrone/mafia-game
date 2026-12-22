@@ -45,7 +45,7 @@ static func buy(game: Node, id: String) -> String:
 		game.vehicle = id
 		return "You take the %s out of the garage." % c.name.to_lower()
 	if game.money < int(c.price):
-		return "The %s is $%d. The salesman's smile fades." % [c.name.to_lower(), int(c.price)]
+		return "The %s is $%s. The salesman's smile fades." % [c.name.to_lower(), Retro.fmt(int(c.price))]
 	game._cash(-int(c.price), "Bought: " + c.name)
 	garage(game).append(id)
 	var lent: bool = game.vehicle in ["pizza_car", "delivery_van", "produce_truck"]
@@ -64,7 +64,7 @@ static func tune(game: Node) -> String:
 	if id in game.facts.tuned:
 		return "Already tuned. Any more and it'll come apart."
 	if game.money < TUNE_PRICE:
-		return "Tune-up is $%d." % TUNE_PRICE
+		return "Tune-up is $%s." % Retro.fmt(int(TUNE_PRICE))
 	game._cash(-TUNE_PRICE, "Mechanic: tune-up")
 	game.facts.tuned.append(id)
 	return "Sal the mechanic (no relation) tunes the %s. It growls now." % CARS[id].name.to_lower()
@@ -94,7 +94,7 @@ static func buy_remote(game: Node, id: String) -> String:
 		game.vehicle = id
 		return "You take the %s out of the garage." % str(c.name).to_lower()
 	if game.money < int(c.price) + DELIVERY_FEE:
-		return "The %s is $%d plus $%d delivery." % [str(c.name).to_lower(), int(c.price), DELIVERY_FEE]
+		return "The %s is $%s plus $%s delivery." % [str(c.name).to_lower(), Retro.fmt(int(c.price)), Retro.fmt(int(DELIVERY_FEE))]
 	game._cash(-DELIVERY_FEE, "Car delivery")
 	return buy(game, id)
 
@@ -113,7 +113,7 @@ static func install(game: Node, mod: String) -> String:
 	if has_mod(game, id, mod):
 		return "It already has %s." % MODS[mod].name.to_lower()
 	if game.money < int(MODS[mod].price):
-		return "%s costs $%d." % [MODS[mod].name, int(MODS[mod].price)]
+		return "%s costs $%s." % [MODS[mod].name, Retro.fmt(int(MODS[mod].price))]
 	game._cash(-int(MODS[mod].price), "Mechanic: " + MODS[mod].name.to_lower())
 	if not game.facts.has("mods"):
 		game.facts.mods = {}
@@ -161,7 +161,7 @@ static func repair(game: Node) -> String:
 	if not CARS.has(id) or cost <= 0:
 		return "Sal walks around it twice. \"Nothing wrong. Go away.\""
 	if game.money < cost:
-		return "Bodywork is $%d. Sal does not do payment plans." % cost
+		return "Bodywork is $%s. Sal does not do payment plans." % Retro.fmt(int(cost))
 	game._cash(-cost, "Mechanic: bodywork")
 	game.facts.car_damage[id] = 0.0
 	return "Sal hammers out the dents. Good as used."
@@ -175,7 +175,7 @@ static func respray(game: Node) -> String:
 	if not CARS.has(id):
 		return "Sal only paints cars you own."
 	if game.money < PAINT_PRICE:
-		return "A paint job is $%d." % PAINT_PRICE
+		return "A paint job is $%s." % Retro.fmt(int(PAINT_PRICE))
 	if not game.facts.has("paint"):
 		game.facts.paint = {}
 	var cur: String = game.facts.paint.get(id, CARS[id].color)

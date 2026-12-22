@@ -124,13 +124,26 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 		if e.dead:
 			continue
 		e.state = EnemyAI.choose(e, player, alive)
-		if e.state == "retreat" and e.get("hid", false):
-			e.hp = mini(e.hp + 0, e.max_hp) # he stays down behind the crate and pops out to fire
 		var g: Vector2 = EnemyAI.goal(e, player, cover)
+		var before: Vector2 = e.pos
+		if float(e.get("detour", 0.0)) > 0.0: # stuck on a crate: sidestep for a moment instead of grinding against it
+			e.detour -= delta
+			g = e.pos + (player.pos - e.pos).normalized().rotated(e.get("detour_dir", 1.0) * PI / 2.0) * 90.0
 		if e.pos.distance_to(g) > 8.0:
 			_step_to(e, (g - e.pos).normalized(), e.speed * (1.3 if e.state == "retreat" else 1.0), delta)
+			if e.state != "retreat" and e.pos.distance_to(before) < e.speed * delta * 0.2:
+				e.stuck_t = float(e.get("stuck_t", 0.0)) + delta
+				if e.stuck_t > 0.6:
+					e.stuck_t = 0.0
+					e.detour = 1.2
+					e.detour_dir = 1.0 if rng.randf() < 0.5 else -1.0
+			else:
+				e.stuck_t = 0.0
 		elif e.state == "retreat":
-			e.hid = true
+			e.hide_t = float(e.get("hide_t", 0.0)) + delta # catches his breath behind the crate, then fights on
+			if e.hide_t > 3.0:
+				e.hide_t = 0.0
+				e.retreated += 1
 		var see: bool = _los(e.pos, player.pos) and e.pos.distance_to(player.pos) < minf(480.0, e.sight + 100.0)
 		e.cd -= delta
 		if see and e.aim <= 0.0 and e.cd <= 0.0:
@@ -235,7 +248,7 @@ func _finish() -> void:
 		var lost: int = int(Game.money * 0.1)
 		if lost > 0:
 			Game._gain(-lost, 0, "Rolled in a street fight")
-		msg.text = "Done. You wake up in an alley, lighter by $%d." % lost
+		msg.text = "Done. You wake up in an alley, lighter by $%s." % Retro.fmt(int(lost))
 	msg.text += "\n\n(click or press a key)"
 	await get_tree().create_timer(0.6).timeout
 	_pressed = false

@@ -62,7 +62,7 @@ static func setup(b: Dictionary, game: Node, product: String, site := "") -> Str
 	if at_site(b, site).size() >= floor_space(b, site):
 		return "No floor space for another line there. Move somewhere bigger or buy another place."
 	if game.money < int(p.cost):
-		return "Setting up a %s costs $%d." % [p.name.to_lower(), int(p.cost)]
+		return "Setting up a %s costs $%s." % [p.name.to_lower(), Retro.fmt(int(p.cost))]
 	game._cash(-int(p.cost), "Set up: " + p.name)
 	lines(b).append({"id": "%s_%d" % [product, game.day], "product": product, "stage": 0, "progress": 0.0, "workers": [], "care": 0.5, "quality": 0, "supplies": 1.0, "equip": 0, "site": site})
 	return "You set up a %s. Now put somebody on it." % p.name.to_lower()
@@ -191,19 +191,19 @@ static func resupply(b: Dictionary, game: Node, i: int, how: String, id: String,
 	match how:
 		"buy":
 			if game.money < cost:
-				return "Supplies for the %s cost $%d." % [p.name.to_lower(), cost]
+				return "Supplies for the %s cost $%s." % [p.name.to_lower(), Retro.fmt(int(cost))]
 			game._cash(-cost, "Supplies: " + p.name)
 			Audio.play_sfx("supplies_in")
 			b.resupplied = true
 			l.supplies = 1.0
-			return "A delivery pulls up. Boxes of supplies carried in. The %s is full again. ($%d)" % [p.name.to_lower(), cost]
+			return "A delivery pulls up. Boxes of supplies carried in. The %s is full again. ($%s)" % [p.name.to_lower(), Retro.fmt(int(cost))]
 		"credit":
 			if b.get("cut_off", false):
 				return "Old Marco doesn't front you anymore."
 			b.owed_marco = int(b.get("owed_marco", 0)) + roundi(cost * BizOptions.CREDIT_MARKUP)
 			l.supplies = 1.0
 			b.resupplied = true
-			return "Marco fronts the supplies. You owe him $%d by the end of the week." % roundi(cost * BizOptions.CREDIT_MARKUP)
+			return "Marco fronts the supplies. You owe him $%s by the end of the week." % Retro.fmt(int(roundi(cost * BizOptions.CREDIT_MARKUP)))
 		"steal":
 			var why := BizOptions._crew_ok(game, id)
 			if why != "":
@@ -235,7 +235,7 @@ static func equip(b: Dictionary, game: Node, i: int) -> String:
 		return "That line already has the best gear money can buy."
 	var cost := equip_cost(l)
 	if game.money < cost:
-		return "%s costs $%d." % [EQUIP_NAMES[lvl + 1], cost]
+		return "%s costs $%s." % [EQUIP_NAMES[lvl + 1], Retro.fmt(int(cost))]
 	game._cash(-cost, "%s for the %s" % [EQUIP_NAMES[lvl + 1], PRODUCTS[l.product].name.to_lower()])
 	l.equip = lvl + 1
 	return "%s installed. The line runs %d%% faster and yields %d%% more." % [EQUIP_NAMES[lvl + 1], 20 * (lvl + 1), 15 * (lvl + 1)]
@@ -252,7 +252,7 @@ static func add_station(b: Dictionary, game: Node, i: int) -> String:
 		return "There's no room for another work station."
 	var cost := staff_cost(l)
 	if game.money < cost:
-		return "Another work station costs $%d." % cost
+		return "Another work station costs $%s." % Retro.fmt(int(cost))
 	game._cash(-cost, "Work station: " + PRODUCTS[l.product].name)
 	l.staff = int(l.get("staff", 0)) + 1
 	return "A new work station goes in. Room for %d on the line." % (MAX_WORKERS + int(l.staff))

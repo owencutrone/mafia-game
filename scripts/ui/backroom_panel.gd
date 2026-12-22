@@ -35,19 +35,19 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 		var sid: String = id
 		p._btn(row, ("> " if s.stakes == sid else "") + Backroom.STAKES[id].name, func(): p.msg = Backroom.set_stakes(b, sid), 300)
 	_line(col, "The house takes a rake. Bigger games bring bigger rakes, less often, and more heat. Whales want a lively club and sometimes cause a scene.")
-	col.add_child(Retro.section("Dealing (%d dealers, $%d a week each)" % [int(s.dealers), Fronts.px(b, Backroom.DEALER_WEEK)]))
+	col.add_child(Retro.section("Dealing (%d dealers, $%s a week each)" % [int(s.dealers), Retro.fmt(int(Fronts.px(b, Backroom.DEALER_WEEK)))]))
 	var r2 := HFlowContainer.new()
 	col.add_child(r2)
-	p._btn(r2, "Hire dealer ($%d)" % Fronts.px(b, Backroom.DEALER_HIRE), func(): p.msg = Backroom.hire(b, Game, "dealer"), 220)
+	p._btn(r2, "Hire dealer ($%s)" % Retro.fmt(int(Fronts.px(b, Backroom.DEALER_HIRE))), func(): p.msg = Backroom.hire(b, Game, "dealer"), 220)
 	p._btn(r2, "Let one go", func(): p.msg = Backroom.fire(b, "dealer"), 160)
 	for g in ["off", "pills", "powder"]:
 		var gg: String = g
 		p._btn(r2, ("> " if s.good == gg else "") + ("Not dealing" if gg == "off" else Backroom.DEAL_GOODS[gg]), func(): p.msg = Backroom.set_good(b, gg), 200)
 	_line(col, "Dealers sell your hideout stock to the VIP crowd at 1.5x the street price. Powder pays most and draws the most heat. A dealer may skim, or talk.")
-	col.add_child(Retro.section("Door muscle (%d bouncers, $%d a week each)" % [int(s.bouncers), Fronts.px(b, Backroom.BOUNCER_WEEK)]))
+	col.add_child(Retro.section("Door muscle (%d bouncers, $%s a week each)" % [int(s.bouncers), Retro.fmt(int(Fronts.px(b, Backroom.BOUNCER_WEEK)))]))
 	var r3 := HFlowContainer.new()
 	col.add_child(r3)
-	p._btn(r3, "Hire bouncer ($%d)" % Fronts.px(b, Backroom.BOUNCER_HIRE), func(): p.msg = Backroom.hire(b, Game, "bouncer"), 240)
+	p._btn(r3, "Hire bouncer ($%s)" % Retro.fmt(int(Fronts.px(b, Backroom.BOUNCER_HIRE))), func(): p.msg = Backroom.hire(b, Game, "bouncer"), 240)
 	p._btn(r3, "Let one go", func(): p.msg = Backroom.fire(b, "bouncer"), 160)
 	for id in Backroom.UPGRADES:
 		var uid: String = id

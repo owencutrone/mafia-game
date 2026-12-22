@@ -1,0 +1,370 @@
+{
+ "_rules": "Rows follow Game.PEOPLE (name, role, faction, suit, skin, hat). notes.secret and notes.arc are writer notes, never shown. look = Looks.CAST key when it differs from the id. rank indexes the faction rank names.",
+ "hero": {
+  "id": "player",
+  "name": "Shawn Price",
+  "short": "Shawn"
+ },
+ "keep": [
+  "stranger",
+  "rayven",
+  "dooho",
+  "sascha"
+ ],
+ "people": {
+  "shawn": {
+   "name": "DeShawn \"Shawn\" Price",
+   "role": "The Terrace Saint. Out of county with $40 and a duffel.",
+   "faction": "jackson",
+   "suit": "1a1a1a",
+   "skin": "8a5a3a",
+   "hat": false,
+   "notes": {
+    "secret": "He is not afraid of dying. He is afraid of dying small.",
+    "arc": "A guy trying to get by, then to be respected, then to get even, then a man who has to choose."
+   },
+   "look": "player"
+  },
+  "edie": {
+   "name": "Mama Edie Price",
+   "role": "Shawn's grandmother. Runs the card game in her kitchen. \"You eat yet?\"",
+   "faction": "",
+   "suit": "7a4a6a",
+   "skin": "7a4a2e",
+   "hat": false,
+   "notes": {
+    "secret": "She never doubted him, and she knew what D-Bo carried.",
+    "arc": "Feeds everyone through her door until the fire."
+   }
+  },
+  "lisa": {
+   "name": "Lisa Price",
+   "role": "Shawn's cousin. Nurse's aide at night, grocery store by day.",
+   "faction": "",
+   "suit": "3a6a8a",
+   "skin": "8a5a3a",
+   "hat": false,
+   "notes": {
+    "secret": "She has one thousand dollars saved for a deposit outside the Terrace and has never told anyone.",
+    "arc": "The one holding the line, then the one who chooses to stay or to leave."
+   }
+  },
+  "marcus_jr": {
+   "name": "Marcus Jr.",
+   "role": "Lisa's son, 6. Thinks Shawn is the coolest man alive.",
+   "faction": "",
+   "suit": "c0392b",
+   "skin": "8a5a3a",
+   "hat": false,
+   "notes": {
+    "secret": "",
+    "arc": "The one person Shawn cannot fail."
+   }
+  },
+  "tre": {
+   "name": "Tre Owens",
+   "role": "Shawn's best friend since 1998. Fast talker, terrible plans.",
+   "faction": "jackson",
+   "suit": "f0b429",
+   "skin": "7a4a2e",
+   "hat": false,
+   "notes": {
+    "secret": "He has been secretly talking to Gianni DeLuca since Chapter 2, thinking he could trade for Shawn's safety.",
+    "arc": "A guy with a plan, then a guy who tries."
+   },
+   "rank": 2
+  },
+  "dbo": {
+   "name": "Darius \"D-Bo\" Price",
+   "role": "Stingrays #88, $60 million wide receiver. Shawn's second cousin.",
+   "faction": "",
+   "suit": "0e9aa7",
+   "skin": "7a4a2e",
+   "hat": false,
+   "notes": {
+    "secret": "He is the Bookkeeper. He has held the city's leash since he was 24 and wants out.",
+    "arc": "A performer, then a man, then a free man in the good endings."
+   }
+  },
+  "moss": {
+   "name": "Moss",
+   "role": "Runs Moss's Barbershop and the Terrace Kings. Cut Shawn's hair at nine.",
+   "faction": "jackson",
+   "suit": "f1f1f1",
+   "skin": "6a4226",
+   "hat": false,
+   "notes": {
+    "secret": "He has been sick for a year, his heart, and told no one.",
+    "arc": "The boss, then the wounded, then the retired. He does not hand Shawn the crew."
+   },
+   "rank": 5
+  },
+  "dice": {
+   "name": "Dice",
+   "role": "Kings driver and mechanic. Owns a 1987 Buick LeSabre called the Boat.",
+   "faction": "jackson",
+   "suit": "5a4a3a",
+   "skin": "8a5a3a",
+   "hat": false,
+   "notes": {
+    "secret": "",
+    "arc": "Comic relief who turns out to be the friend who shows up."
+   },
+   "rank": 2
+  },
+  "kee": {
+   "name": "Keisha \"Kee\" Baptiste",
+   "role": "Keeps the Kings' books, the card game payouts and the tribute rounds.",
+   "faction": "jackson",
+   "suit": "2a2a2a",
+   "skin": "6a4226",
+   "hat": false,
+   "notes": {
+    "secret": "",
+    "arc": "From unimpressed to the one who works out how much the bonds weigh."
+   },
+   "rank": 3
+  },
+  "rayray": {
+   "name": "Old Ray-Ray",
+   "role": "Runs the Rec Center. A King before Moss was. Never carries a gun.",
+   "faction": "",
+   "suit": "6a6a6a",
+   "skin": "6a4226",
+   "hat": true,
+   "notes": {
+    "secret": "",
+    "arc": "The conscience of the neighborhood."
+   }
+  },
+  "pudge": {
+   "name": "Pudge",
+   "role": "Six-five, three hundred pounds. Owes Moss six hundred. Has a daughter.",
+   "faction": "",
+   "suit": "a09a8a",
+   "skin": "8a5a3a",
+   "hat": false,
+   "notes": {
+    "secret": "He borrowed the money for his daughter's surgery.",
+    "arc": "A man ducking a debt who may drive the getaway if Shawn showed heart."
+   }
+  },
+  "aunt_dee": {
+   "name": "Dee",
+   "role": "Runs the laundromats on the east side. Knows how dryers hide money.",
+   "faction": "jackson",
+   "suit": "c06a8a",
+   "skin": "7a4a2e",
+   "hat": false,
+   "notes": {
+    "secret": "",
+    "arc": "The Kings' washing machine."
+   }
+  },
+  "fish": {
+   "name": "Mr. Fish",
+   "role": "Runs a bait shop on the edge of the Glades. Sells guns out of a chest freezer.",
+   "faction": "",
+   "suit": "6a7a4a",
+   "skin": "e0b48c",
+   "hat": true,
+   "notes": {
+    "secret": "He has sold guns to all five crews for thirty years and knows who the Bookkeeper is. He tells Shawn for a price.",
+    "arc": "From the bait shop to the truth."
+   }
+  },
+  "gianni": {
+   "name": "Gianni DeLuca",
+   "role": "The heir. White suits, perfect hair, brings his own chef to sit-downs.",
+   "faction": "romano",
+   "suit": "f4f4f4",
+   "skin": "e8c4a0",
+   "hat": false,
+   "notes": {
+    "secret": "He killed Rafael Calderon in 2001 and started a war that killed 300 people.",
+    "arc": "Funny, then dangerous, then unhinged, then horrifying."
+   },
+   "rank": 4
+  },
+  "aurelio": {
+   "name": "Don Aurelio DeLuca",
+   "role": "Boss of the DeLucas. Sixty years in the life. Dying.",
+   "faction": "romano",
+   "suit": "2a2a30",
+   "skin": "e0b48c",
+   "hat": false,
+   "notes": {
+    "secret": "He approved the hit on Rafael Calderon and has known for three years who did it.",
+    "arc": "The old guard, then the confession."
+   },
+   "rank": 5
+  },
+  "sally": {
+   "name": "Salvatore \"Sally Two-Times\" DeLuca",
+   "role": "Consigliere. Pragmatic. Hates Gianni.",
+   "faction": "romano",
+   "suit": "4a4a4a",
+   "skin": "e0b48c",
+   "hat": false,
+   "notes": {
+    "secret": "",
+    "arc": "A quiet wildcard who may save the family from its own heir."
+   },
+   "rank": 3
+  },
+  "elena": {
+   "name": "Elena \"La Reina\" Calderon",
+   "role": "Head of El Triangulo. Dresses like a librarian, runs a corporation.",
+   "faction": "hernandez",
+   "suit": "6a6a74",
+   "skin": "c8946a",
+   "hat": false,
+   "notes": {
+    "secret": "She has known for three years that Gianni killed her husband. She has no proof.",
+    "arc": "Waiting, then acting."
+   },
+   "rank": 5
+  },
+  "gordo": {
+   "name": "Ruben \"El Gordo\" Calderon",
+   "role": "Elena's son. Enforcer. Loves opera and food. Four hundred pounds of joy.",
+   "faction": "hernandez",
+   "suit": "2a1a3a",
+   "skin": "c8946a",
+   "hat": false,
+   "notes": {
+    "secret": "None. The only person in the game with nothing hidden.",
+    "arc": "Dinner, then the bullet, then the quiet."
+   },
+   "rank": 4
+  },
+  "tito": {
+   "name": "Tito Salazar",
+   "role": "El Triangulo's logistics man. Anxious. Keeps a laminated schedule.",
+   "faction": "hernandez",
+   "suit": "8a8a6a",
+   "skin": "c8946a",
+   "hat": false,
+   "notes": {
+    "secret": "",
+    "arc": "Comic foil to the cartel's violence."
+   },
+   "rank": 2
+  },
+  "copper": {
+   "name": "Cornelius \"Papa Copper\" Copper",
+   "role": "Boss of the Marquee. Mink coat in a hundred degrees.",
+   "faction": "kim",
+   "suit": "2e8b57",
+   "skin": "7a4a2e",
+   "hat": true,
+   "notes": {
+    "secret": "He wants to adopt Shawn, literally. He adopts lonely people. Big Soup was first.",
+    "arc": "The show, then the audience, then the father."
+   },
+   "rank": 5
+  },
+  "jazz": {
+   "name": "Jazz Copper",
+   "role": "Papa Copper's daughter. Runs A&R at Copperhead Records.",
+   "faction": "kim",
+   "suit": "1e6b45",
+   "skin": "8a5a3a",
+   "hat": false,
+   "notes": {
+    "secret": "",
+    "arc": "Competent, furious, potential ally or foil."
+   },
+   "rank": 3
+  },
+  "soup": {
+   "name": "Terrell \"Big Soup\" Banks",
+   "role": "The Marquee's enforcer. A giant who dreams of a soul food restaurant.",
+   "faction": "kim",
+   "suit": "e8e0d0",
+   "skin": "7a4a2e",
+   "hat": false,
+   "notes": {
+    "secret": "None. The purest character in the game.",
+    "arc": "Muscle, then the man, then the chef."
+   },
+   "rank": 4
+  },
+  "finn": {
+   "name": "Father Finn Barry",
+   "role": "Boss of the Whitecliff Crew. A priest defrocked in 1983.",
+   "faction": "ocampo",
+   "suit": "2a4a7a",
+   "skin": "e8c4a0",
+   "hat": false,
+   "notes": {
+    "secret": "He has been on the cartel's payroll for six years.",
+    "arc": "The compromised, then the confession, then the door."
+   },
+   "rank": 5
+  },
+  "nellie": {
+   "name": "Nellie Barry",
+   "role": "Finn's niece. Actually runs the docks.",
+   "faction": "ocampo",
+   "suit": "3a6aa0",
+   "skin": "e8c4a0",
+   "hat": false,
+   "notes": {
+    "secret": "",
+    "arc": "Smarter than Finn and sick of the cartel's thumb."
+   },
+   "rank": 4
+  },
+  "henry": {
+   "name": "Henry",
+   "role": "Cistern Bank guard. Thirty-one years in the bank, two Nights of the Bond.",
+   "faction": "",
+   "suit": "4a5a6a",
+   "skin": "e0b48c",
+   "hat": true,
+   "notes": {
+    "secret": "",
+    "arc": "The man who looks at the wall."
+   }
+  },
+  "vaughn": {
+   "name": "Detective Ike Vaughn",
+   "role": "Santo Perro PD, Vice. Ten years on the five crews, two on the Payment.",
+   "faction": "",
+   "suit": "7a6a5a",
+   "skin": "e8c4a0",
+   "hat": false,
+   "notes": {
+    "secret": "He has kept a file for ten years. He has evidence, just not enough.",
+    "arc": "Waiting, then acting."
+   }
+  },
+  "klein": {
+   "name": "Morris \"The Ticket\" Klein",
+   "role": "Bookie connected to the DeLucas. D-Bo owes him.",
+   "faction": "romano",
+   "suit": "8a6a3a",
+   "skin": "e8c4a0",
+   "hat": false,
+   "notes": {
+    "secret": "",
+    "arc": "Ruined by a dropped pass."
+   },
+   "rank": 1
+  },
+  "chef_bruno": {
+   "name": "Chef Bruno",
+   "role": "Gianni's personal chef, dragged to every sit-down.",
+   "faction": "romano",
+   "suit": "f1f1f1",
+   "skin": "e0b48c",
+   "hat": false,
+   "notes": {
+    "secret": "",
+    "arc": "Pure comic relief."
+   },
+   "rank": 0
+  }
+ }
+}

@@ -101,7 +101,7 @@ static func prep_options(game: Node) -> Array:
 		d.why = ""
 		if game.money < int(d.cost):
 			d.ok = false
-			d.why = "Costs $%d." % int(d.cost)
+			d.why = "Costs $%s." % Retro.fmt(int(d.cost))
 	for d in o:
 		if not d.ok:
 			continue
@@ -334,7 +334,7 @@ static func finish(game: Node, res: Dictionary, rng: RandomNumberGenerator) -> S
 	var ev := Evidence.crime(game, "heist", bool(res.alarm)) # a quiet job leaves one piece less
 	if ev != "":
 		lines.append(ev)
-	lines.push_front("The %s job pays. (+$%d)" % [t.name, pay])
+	lines.push_front("The %s job pays. (+$%s)" % [t.name, Retro.fmt(int(pay))])
 	game._gain(pay, 10 + 10 * int(t.strength), t.name)
 	game.remember("Pulled off the %s job." % t.name)
 	game.wait_until(5.5)

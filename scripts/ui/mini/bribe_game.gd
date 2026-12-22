@@ -32,7 +32,7 @@ func step(d: float) -> void:
 
 
 func paint(r: Rect2) -> void:
-	txt("He's expecting around $%d" % int(want), r.position + Vector2(60, 110), 24, Retro.DIM)
+	txt("He's expecting around $%s" % Retro.fmt(int(want)), r.position + Vector2(60, 110), 24, Retro.DIM)
 	var e := Rect2(r.position + Vector2(r.size.x / 2.0 - 120, 200), Vector2(240, 120 + minf(amount, 600.0) * 0.1))
 	draw_rect(e, Color("d8c8a0"))
-	txt("$%d" % int(amount), r.position + Vector2(r.size.x / 2.0 - 40, 380 + minf(amount, 600.0) * 0.1), 36)
+	txt("$%s" % Retro.fmt(int(amount)), r.position + Vector2(r.size.x / 2.0 - 40, 380 + minf(amount, 600.0) * 0.1), 36)

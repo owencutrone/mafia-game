@@ -122,7 +122,7 @@ static func buy(game: Node, store: String, id: String) -> String:
 		game.changed.emit()
 		return "You change into the %s." % str(it.name).to_lower()
 	if game.money < int(it.price):
-		return "$%d. You are short. The clerk looks at your shoes, then away." % int(it.price)
+		return "$%s. You are short. The clerk looks at your shoes, then away." % Retro.fmt(int(it.price))
 	if it.has("gift") and int(st.get("gifted", -1)) == game.day:
 		return "You already brought the boss something today. Don't be that guy."
 	if it.has("gun") and Inventory.used(game, "carry") + int(Inventory.ITEMS[it.gun].size) > Inventory.CARRY_CAP \
@@ -160,7 +160,7 @@ static func buy(game: Node, store: String, id: String) -> String:
 		if int(it.get("respect", 0)) > 0:
 			game.respect += int(it.respect)
 			msg += " (+%d respect)" % int(it.respect)
-	game.remember("Spent $%d at %s." % [int(it.price), STORES[store].name])
+	game.remember("Spent $%s at %s." % [Retro.fmt(int(it.price)), STORES[store].name])
 	game.changed.emit()
 	return msg
 

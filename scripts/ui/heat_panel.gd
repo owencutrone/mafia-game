@@ -11,7 +11,7 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 	if st >= 1:
 		var row := HFlowContainer.new()
 		col.add_child(row)
-		p._btn(row, "Pay her off $%d" % HeatCase.PAYOFF[mini(st, 3)], func(): p.msg = HeatCase.pay_off(b, Game, rng), 220, "From the wiretap on, she might log it as evidence.")
+		p._btn(row, "Pay her off $%s" % Retro.fmt(int(HeatCase.PAYOFF[mini(st, 3)])), func(): p.msg = HeatCase.pay_off(b, Game, rng), 220, "From the wiretap on, she might log it as evidence.")
 		p._btn(row, "Move the stock", func(): p.msg = HeatCase.move_stock(b, Game, p._man(), rng), 190, "Into the stashes overnight. Your man can get stopped.")
 		p._btn(row, "Lay low 3 days", func(): p.msg = HeatCase.lay_low(b, Game), 190, "The case cools instead of growing.")
 		var fr := HFlowContainer.new()
@@ -28,4 +28,4 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 		if HeatCase.has(b, id):
 			col.add_child(Retro.label("  Have: %s. %s" % [u.name, u.tip], 14, Retro.DIM))
 		else:
-			p._btn(col, "%s: $%d. %s" % [u.name, int(u.cost), u.tip], func(): p.msg = HeatCase.buy(b, Game, ii), 740)
+			p._btn(col, "%s: $%s. %s" % [u.name, Retro.fmt(int(u.cost)), u.tip], func(): p.msg = HeatCase.buy(b, Game, ii), 740)

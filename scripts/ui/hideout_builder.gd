@@ -158,7 +158,7 @@ func _draw_slot(f: int, s: int) -> void:
 			draw_rect(Rect2(px, py, 8, 5), Color("3a2e24"))
 		if Hideout.can_dig(b, f, s):
 			var hot := hover == Vector2i(f, s)
-			draw_string(ThemeDB.fallback_font, r.position + Vector2(12, SH * 0.5 + 5), "Dig out  $%d" % Hideout.dig_cost(f), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Retro.EDGE if hot else Retro.DIM)
+			draw_string(ThemeDB.fallback_font, r.position + Vector2(12, SH * 0.5 + 5), "Dig out  $%s" % Retro.fmt(int(Hideout.dig_cost(f))), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Retro.EDGE if hot else Retro.DIM)
 		return
 	var room := Hideout.room_at(b, f, s)
 	var accent := Color(ACCENT.get(room.get("kind", ""), "6a6258"))
