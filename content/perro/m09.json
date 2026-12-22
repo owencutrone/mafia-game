@@ -1,0 +1,134 @@
+{
+ "id": "m09",
+ "chapter": 2,
+ "title": "The Short End",
+ "story_day": 8,
+ "requires": ["m08"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "raid": [
+   {"place": "terrace_street", "tod": "night", "stage": ["tre", "you", "dice"], "caption": "9th Street\nThe same night"},
+   {"say": "", "text": "The fireworks are still going over the stadium. People should be out on the stoops for it. There's nobody on the stoops."},
+   {"sfx": "body_fall"},
+   {"say": "", "text": "Glass. Then more glass. Klein's people all had televisions."},
+   {"stage": ["lucky", "yvonne", "dice", "you"], "looks": {"lucky": ["e07a2a", "8a5a3a"], "yvonne": ["b0407a", "7a4a2e"]}},
+   {"say": "", "who": "lucky", "name": "LUCKY", "text": "They hit the fryer! They walked in and hit it with a BAT! It's three weeks old!"},
+   {"say": "", "who": "yvonne", "name": "MISS YVONNE", "text": "The bodega, the chicken spot, my window. They said where's the cousin. I said whose cousin? Everybody down here is somebody's cousin."},
+   {"say": "", "text": "There are wigs all over the street. In the light from the fireworks they look like something worse."},
+   {"say": "dice", "text": "Six of 'em, end of the block. Kee's got the kids in the shop with the lights off."},
+   {"say": "you", "text": "Miss Yvonne. Get inside, please."},
+   {"say": "", "who": "yvonne", "name": "MISS YVONNE", "text": "That was the good wall, Shawn."}
+  ],
+  "run": [
+   {"place": "terrace_street", "tod": "night", "stage": ["dice", "tre", "you"]},
+   {"say": "", "text": "Green light. Red light. White. Between the bangs you can hear men crawling to their car, and the car not starting."},
+   {"say": "dice", "text": "Nobody touch 'em! They're leaving! Let 'em LEAVE!"},
+   {"say": "", "text": "One of them doesn't make for the car. He's the one with the bat. He looks back once, and he runs."},
+   {"say": "tre", "text": "Shawn. Shawn! Bro, let him go, it's done!"},
+   {"say": "", "text": "Shawn is already running."}
+  ],
+  "deck": [
+   {"place": "garage_roof", "tod": "night", "stage": ["paulie_k", "you"], "caption": "The top deck", "looks": {"paulie_k": ["8a6a3a", "e8c4a0"]}},
+   {"say": "", "text": "There's nowhere left to go up. The whole city is lying down there behind him, lit up and beautiful, every light in it."},
+   {"say": "", "text": "The bat's gone. The gun's empty. He's about thirty. He's got a wall against his back and five floors of air behind that."},
+   {"say": "", "who": "paulie_k", "name": "PAULIE", "text": "Okay. Okay. I'm Paulie. My name's Paulie. I only work for the guy, man."},
+   {"say": "", "who": "paulie_k", "name": "PAULIE", "text": "He's in jail. He's broke. I don't even think I get PAID for this."},
+   {"say": "", "text": "Shawn still has the .45 in his hand. It's a lot lighter than it was on the roof last night."},
+   {"say": "", "text": "The last of the fireworks are going up. In a second it'll be quiet, and whatever this is will have already happened."}
+  ],
+  "d_kill": [
+   {"place": "garage_roof", "tod": "night", "stage": ["you"]},
+   {"sfx": "gunshot"},
+   {"say": "", "text": "One more bang. From the street, nobody could have told you which one it was."},
+   {"say": "", "text": "The sky goes dark. The smoke drifts out over the water. Shawn stands there with his ears ringing, waiting to feel like somebody."},
+   {"say": "", "text": "He doesn't feel like anybody. He picks up the shell. It's hot, and he holds on to it anyway."}
+  ],
+  "d_maim": [
+   {"place": "garage_roof", "tod": "night", "stage": ["paulie_k", "you"], "looks": {"paulie_k": ["8a6a3a", "e8c4a0"]}},
+   {"say": "you", "text": "Which hand?"},
+   {"say": "", "who": "paulie_k", "name": "PAULIE", "text": "What?"},
+   {"say": "you", "text": "The bat. Which hand?"},
+   {"say": "", "text": "It takes about four seconds. The fireworks cover most of it."},
+   {"say": "you", "text": "You can still work. You can still hold your kids. You're never gonna hold a gun. When somebody asks you what happened to it, you tell them where you were standing."},
+   {"say": "", "text": "Paulie goes down five flights with his arm inside his jacket. You can hear him the whole way."}
+  ],
+  "d_let": [
+   {"place": "garage_roof", "tod": "night", "stage": ["paulie_k", "you"], "looks": {"paulie_k": ["8a6a3a", "e8c4a0"]}},
+   {"say": "", "text": "Shawn looks at the gun. He puts it away. It takes longer than taking it out did."},
+   {"say": "you", "text": "You owe Lucky a fryer. You owe Miss Yvonne a window."},
+   {"say": "", "who": "paulie_k", "name": "PAULIE", "text": "...You serious?"},
+   {"say": "you", "text": "Go tell whoever's left. The Terrace had you on a roof, and the Terrace sent you home. Tell them it won't happen twice."},
+   {"say": "", "who": "paulie_k", "name": "PAULIE", "text": "Why, though?"},
+   {"say": "you", "text": "'Cause I gotta go eat at my grandmother's table after this. Go on, Paulie."},
+   {"say": "", "text": "Paulie gets as far as the stairs. He stops and looks back, like he's trying to learn a face."}
+  ],
+  "shop_kill": [
+   {"place": "barber", "tod": "night", "stage": ["moss", "kee", "tre", "you"], "caption": "Moss's Barbershop"},
+   {"say": "", "text": "Kee is writing down what everything cost. The fryer. The window. The milk, again. She looks up at Shawn, and then she looks at his hands."},
+   {"say": "", "text": "She closes the book. She goes into the back room, and the door shuts. It isn't a slam. A slam would be better."},
+   {"say": "moss", "text": "I told you once. Money, not a body."},
+   {"say": "you", "text": "That was about Pudge."},
+   {"say": "moss", "text": "No. It wasn't."},
+   {"say": "tre", "text": "It's cool. It's cool, bro, he had a bat, he... You did what you... It's cool."},
+   {"say": "", "text": "Tre is standing completely still. Shawn has never seen that before."}
+  ],
+  "shop_maim": [
+   {"place": "barber", "tod": "night", "stage": ["moss", "kee", "tre", "you"], "caption": "Moss's Barbershop"},
+   {"say": "", "text": "Kee is writing down what everything cost. The fryer. The window. The milk, again."},
+   {"say": "kee", "text": "Is he alive?", "name": "KEE"},
+   {"say": "you", "text": "He's alive."},
+   {"say": "kee", "text": "That took you a second.", "name": "KEE"},
+   {"say": "moss", "text": "People are going to be scared of you now. That's a tool. It's a real one. You just can't ever put it down."},
+   {"say": "tre", "text": "Which hand, though?"},
+   {"say": "moss", "text": "Trevor."},
+   {"say": "tre", "text": "I'm just ASKING."}
+  ],
+  "shop_let": [
+   {"place": "barber", "tod": "night", "stage": ["moss", "kee", "tre", "you"], "caption": "Moss's Barbershop"},
+   {"say": "", "text": "Kee is writing down what everything cost. The fryer. The window. The milk, again."},
+   {"say": "kee", "text": "You had him on a roof.", "name": "KEE"},
+   {"say": "you", "text": "Yeah."},
+   {"say": "kee", "text": "And?", "name": "KEE"},
+   {"say": "you", "text": "He took the stairs."},
+   {"say": "", "text": "She looks at him for a while. She rubs something out in her book, and she writes it again in pen."},
+   {"say": "moss", "text": "Somebody will tell you that was weak. They'll be a long way from the roof when they say it."},
+   {"say": "tre", "text": "I would've let him go too. I would've let him go FASTER."}
+  ],
+  "plate": [
+   {"place": "edie_kitchen", "tod": "night", "stage": ["edie", "you"], "caption": "Mama Edie's\nOne in the morning"},
+   {"say": "", "text": "The kitchen light is on. It's always on. There's a plate with another plate on top of it."},
+   {"say": "edie", "text": "I saw you on the television. You looked thin.", "name": "MAMA EDIE"},
+   {"say": "you", "text": "I was running."},
+   {"say": "edie", "text": "I know what you were doing. You eat yet?", "name": "MAMA EDIE"},
+   {"say": "you", "text": "No, ma'am."},
+   {"say": "", "text": "She takes the top plate off. Then she sees the rest of him. The knuckles. The jacket. She doesn't ask. She has never once asked."},
+   {"say": "edie", "text": "Wash your hands.", "name": "MAMA EDIE"},
+   {"say": "", "text": "He washes them. She stands beside him with the towel, and she waits until the water runs clear."}
+  ]
+ },
+ "steps": [
+  {"do": "go", "place": "barbershop", "text": "Fireworks over the stadium. Go home."},
+  {"do": "scene", "id": "raid"},
+  {"do": "fight", "text": "Klein's people are on 9th Street. Put them off it.", "cfg": {"title": "9TH STREET", "mode": "guns", "map": "terrace_street", "weapon": "deluca_special", "enemies": 6, "names": ["Klein's man", "Klein's man", "Klein's man", "Klein's man", "Klein's man", "Klein's man"], "allies": ["dice", "tre"], "goal": "clear", "nonlethal": true}},
+  {"do": "scene", "id": "run"},
+  {"do": "fight", "text": "He's got friends in the parking garage. Go up through them.", "cfg": {"title": "THE PARKING GARAGE", "mode": "guns", "map": "garage", "weapon": "deluca_special", "enemies": 4, "names": ["Klein's man", "Klein's man", "Klein's man", "The one with the bat"], "goal": "clear", "nonlethal": true}},
+  {"do": "scene", "id": "deck"},
+  {"do": "choice", "key": "garage_solution", "prompt": {"say": "", "who": "paulie_k", "name": "PAULIE", "text": "My name's Paulie."}, "options": [
+   {"text": "Pull the trigger.", "style": "force", "value": "kill", "hint": "Nobody would ever know. You would.", "rep": {"jackson": -4, "romano": -4}, "rel": {"kee": -10, "moss": -6}, "goto": "d_kill"},
+   {"text": "Which hand held the bat?", "style": "finesse", "value": "maim", "hint": "He lives. Everybody who sees that hand gets the message.", "rep": {"romano": -2}, "rel": {"kee": -3}, "goto": "d_maim"},
+   {"text": "Send him home with a message.", "style": "heart", "value": "let_go", "hint": "He saw your face. He'll remember it.", "rep": {"jackson": 4}, "rel": {"kee": 5, "moss": 4}, "goto": "d_let"}]},
+  {"do": "scene", "id": "d_kill", "label": "d_kill"},
+  {"do": "go", "place": "barbershop", "text": "Go back to the shop."},
+  {"do": "scene", "id": "shop_kill", "goto": "plate"},
+  {"do": "scene", "id": "d_maim", "label": "d_maim"},
+  {"do": "go", "place": "barbershop", "text": "Go back to the shop.", "label": "back_m"},
+  {"do": "scene", "id": "shop_maim", "goto": "plate"},
+  {"do": "scene", "id": "d_let", "label": "d_let"},
+  {"do": "go", "place": "barbershop", "text": "Go back to the shop.", "label": "back_l"},
+  {"do": "scene", "id": "shop_let"},
+  {"do": "go", "place": "edie", "text": "There's a light on at Mama Edie's.", "label": "plate"},
+  {"do": "scene", "id": "plate"},
+  {"do": "set", "gossip": "They came for the cousin and got the whole block. Miss Yvonne found a wig on the stop sign.", "sleep": true, "at": {"place": "edie"}},
+  {"do": "set", "cash": 200, "label": "The hat went round 9th Street", "rel": {"dice": 3}}
+ ]
+}

@@ -679,7 +679,7 @@ static var ROOMS := {
 		"heist": {"player": [Vector2i(8, 8)], "crew": [Vector2i(7, 8), Vector2i(9, 8)], "enemies": [Vector2i(4, 3), Vector2i(12, 4), Vector2i(8, 6)], "loot": Vector2i(8, 3)},
 	},
 	"burning_walkup": {
-		"name": "Edie's Walk-Up, Burning", "place": "edie", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
+		"name": "Mama Edie's, After the Fire", "place": "edie", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(7, 7), "floor": "5a4a3a", "checker": false, "kind": "planks", "wall": "4a2a1a", "tint": "401008",
 		"lights": [[Vector2i(4, 3), 5, "ff7a30"], [Vector2i(10, 4), 5, "ff5a20"], [Vector2i(7, 6), 4, "ffa040"]],
 		"wall_props": [[2, "window"], [5, "photo:edie"], [8, "window"], [11, "clock"]],

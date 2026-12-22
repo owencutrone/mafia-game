@@ -1,0 +1,150 @@
+{
+ "id": "m07",
+ "chapter": 2,
+ "title": "The Sit-Down",
+ "story_day": 8,
+ "requires": ["m06"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "best": [
+   {"place": "barber", "tod": "day", "stage": ["moss", "you", "dice"], "caption": "Tuesday\nDay eight"},
+   {"say": "", "text": "Moss is wearing a tie. Nobody in the Terrace has seen the tie before. It has a small chess piece on it."},
+   {"say": "moss", "text": "He sent a car. I sent it back. We'll bring our own."},
+   {"say": "moss", "text": "That's your best?"},
+   {"say": "you", "text": "It's clean."},
+   {"say": "moss", "text": "The zipper's still broken."},
+   {"say": "you", "text": "It's a clean broken zipper."},
+   {"say": "moss", "text": "Three things. Sit where you can see the door. Count before you talk. And don't laugh unless it's funny. He hates it when you laugh and it isn't funny."},
+   {"say": "you", "text": "What if I don't laugh?"},
+   {"say": "moss", "text": "He hates that more."}
+  ],
+  "drive": [
+   {"bg": "car", "cast": ["dice", "moss"]},
+   {"say": "dice", "text": "That's the Vault up there. You hear that? That's quiet. Nobody's quiet for free."},
+   {"say": "you", "text": "You coming in with us?"},
+   {"say": "dice", "text": "Me and the Boat are gonna sit right outside and point the right way."}
+  ],
+  "hall": [
+   {"place": "palazzo", "tod": "day", "stage": ["chef_bruno"], "caption": "Palazzo DeLuca\nThe Vault"},
+   {"say": "", "text": "White marble. White curtains. White flowers. A man in a chef's hat is dragging a catering cart up a marble step, one wheel at a time, and hating every wheel."},
+   {"say": "chef_bruno", "text": "I am a chef, not a hostage. I want somebody to write that down.", "name": "CHEF BRUNO"},
+   {"stage": ["chef_bruno", "sally", "moss", "you"]},
+   {"say": "sally", "text": "Moss. You're looking well. You're looking well.", "name": "SALLY TWO-TIMES"},
+   {"say": "moss", "text": "Sally."},
+   {"say": "sally", "text": "He'll be down. He's doing his hair. He's doing his hair.", "name": "SALLY TWO-TIMES"},
+   {"stage": ["sally", "gianni", "moss", "you"]},
+   {"say": "", "text": "Gianni DeLuca comes down the stairs like there's music. White suit. White shirt. White pocket square. Perfect hair. He takes Shawn's hand and doesn't give it back."},
+   {"say": "gianni", "text": "I heard you put four of my guys on a roof. Which is rude. I like rude.", "name": "GIANNI"},
+   {"say": "gianni", "text": "And my clipboard guy. You broke his clipboard. He's very sensitive about that. It was a loaner.", "name": "GIANNI", "if": {"clipboard": "force"}},
+   {"say": "gianni", "text": "And my clipboard guy came home asking me what a vessel is. A VESSEL. He was reading out of a boat book.", "name": "GIANNI", "if": {"clipboard": "finesse"}},
+   {"say": "", "text": "Shawn takes a folded paper out of his jacket and puts it on the white tablecloth. \"Received, on behalf of Mr. G. DeLuca.\"", "if": {"clipboard": "heart"}},
+   {"say": "gianni", "text": "He gave you a RECEIPT? Sally, he's giving out receipts!", "name": "GIANNI", "if": {"clipboard": "heart"}},
+   {"say": "sally", "text": "It's very neat. It's very neat.", "name": "SALLY TWO-TIMES", "if": {"clipboard": "heart"}},
+   {"say": "gianni", "text": "Sit, sit. Come on, come ON.", "name": "GIANNI"},
+   {"say": "", "text": "He pulls out a chair for Shawn himself. Its back is to the door."}
+  ],
+  "c_wall": [
+   {"place": "palazzo", "tod": "day", "stage": ["sally", "gianni", "moss", "you"]},
+   {"say": "", "text": "Shawn walks around the table and takes the chair by the wall. He can see the door, the stairs and both of Gianni's hands."},
+   {"say": "gianni", "text": "What, you don't like my chair?", "name": "GIANNI"},
+   {"say": "you", "text": "I like this one."},
+   {"say": "", "text": "Moss doesn't look at him. But he nods, about a quarter of an inch."}
+  ],
+  "c_his": [
+   {"place": "palazzo", "tod": "day", "stage": ["sally", "gianni", "moss", "you"]},
+   {"say": "", "text": "Shawn sits. Behind him he can hear one man breathing, and then, quietly, two."},
+   {"say": "gianni", "text": "See? He sits. That's manners.", "name": "GIANNI"},
+   {"say": "", "text": "Moss moves his own chair six inches to the left. Now he can see what Shawn can't."}
+  ],
+  "offer": [
+   {"place": "palazzo", "tod": "day", "stage": ["sally", "gianni", "moss", "you"]},
+   {"say": "gianni", "text": "Okay, okay. So a barber walks into a palazzo. He looks all around. The marble, the curtains. And he says, hey. Who does your HAIR?", "name": "GIANNI"},
+   {"say": "", "text": "Nobody laughs. A clock ticks. It's a very expensive clock."},
+   {"say": "gianni", "text": "Because he's a barber.", "name": "GIANNI"},
+   {"say": "moss", "text": "I followed it."},
+   {"say": "", "text": "Something goes across Gianni's face, fast. For one second he looks about nine years old."},
+   {"say": "gianni", "text": "You're rude. You're all rude. Bruno, tell them that's a good joke.", "name": "GIANNI"},
+   {"stage": ["gianni", "chef_bruno", "moss", "you"]},
+   {"say": "chef_bruno", "text": "It has no ending.", "name": "CHEF BRUNO"},
+   {"say": "gianni", "text": "Put the rice balls down and go.", "name": "GIANNI"},
+   {"stage": ["sally", "gianni", "moss", "you"]},
+   {"say": "gianni", "text": "You see the men on that wall? Judge Farrow. Judge Pell. That's the fire inspector. That one does permits, he's got a boat, guess who bought the boat. That's what I've got, sweetheart. I've got the paper.", "name": "GIANNI"},
+   {"say": "gianni", "text": "Work for me. The Terrace gets protected. For real. DeLuca protection. You know what that's worth?", "name": "GIANNI"},
+   {"say": "moss", "text": "We're not for sale."},
+   {"say": "gianni", "text": "I wasn't asking you, Moss. I was asking the dog.", "name": "GIANNI"}
+  ],
+  "g_force": [
+   {"place": "palazzo", "tod": "day", "stage": ["sally", "gianni", "moss", "you"]},
+   {"say": "you", "text": "No."},
+   {"say": "gianni", "text": "No, what?", "name": "GIANNI"},
+   {"say": "you", "text": "No. That's all of it."},
+   {"say": "", "text": "Gianni stops moving. He stops smiling. He gets very quiet, and Shawn finally sees what's under the hair."},
+   {"say": "gianni", "text": "Say it again, sweetheart. I want to remember how you said it.", "name": "GIANNI"},
+   {"say": "you", "text": "No."},
+   {"say": "", "text": "Gianni nods slowly. He writes nothing down. He doesn't need to."}
+  ],
+  "g_finesse": [
+   {"place": "palazzo", "tod": "day", "stage": ["sally", "gianni", "moss", "you"]},
+   {"say": "you", "text": "What does it look like? The protection. Who stands where?"},
+   {"say": "gianni", "text": "See, Sally? He asks QUESTIONS.", "name": "GIANNI"},
+   {"say": "you", "text": "I'd have to think about it. A thing like that, you'd want somebody to think about it."},
+   {"say": "gianni", "text": "You would! You would want that!", "name": "GIANNI"},
+   {"say": "", "text": "He puts a rice ball on Shawn's plate with his own fingers. He's delighted. Shawn has said nothing at all, and Moss is the only one who noticed."},
+   {"say": "gianni", "text": "This one's smart. I like this one. Think about it, baby. Don't think long.", "name": "GIANNI"}
+  ],
+  "g_heart": [
+   {"place": "palazzo", "tod": "day", "stage": ["sally", "gianni", "moss", "you"]},
+   {"say": "you", "text": "I'm not for sale, but I'm not your enemy either."},
+   {"say": "gianni", "text": "That's what people say right before.", "name": "GIANNI"},
+   {"say": "you", "text": "I threw your guys out because they came into a man's shop with a kid in the chair. Don't do that, and you'll never hear about me again. That's the truth."},
+   {"say": "", "text": "Gianni opens his mouth for a joke, and there isn't one. It's possible nobody has said a plain thing to him in a while. He doesn't seem to know where to put it."},
+   {"say": "gianni", "text": "...Nobody asked you for the truth. That's rude, too.", "name": "GIANNI"}
+  ],
+  "stairs": [
+   {"place": "palazzo", "tod": "day", "stage": ["aurelio", "gianni", "moss", "you"]},
+   {"say": "", "text": "The room stands up. All of it, at once. There's an old man sitting in a chair at the top of the stairs. Nobody heard them bring him."},
+   {"say": "", "text": "Don Aurelio DeLuca looks at Shawn for a long time."},
+   {"say": "aurelio", "text": "You have Big D's eyes.", "name": "DON AURELIO"},
+   {"say": "aurelio", "text": "Finish your meeting, Gianni. You brought a chef to a sit-down. That is embarrassing.", "name": "DON AURELIO"},
+   {"say": "", "text": "They carry him back into the dark. Gianni is smiling as hard as a person can smile. There's a rice ball in his hand. There was."},
+   {"say": "sally", "text": "The family is bigger than the nephew.", "name": "SALLY TWO-TIMES"},
+   {"say": "", "text": "He says it to Shawn, at the door, very low. For once he only says it once."}
+  ],
+  "street": [
+   {"place": "street", "tod": "day", "stage": ["dice", "moss", "you"]},
+   {"say": "dice", "text": "Nobody's bleeding! That's a good meeting! Is that a rice ball?"},
+   {"say": "moss", "text": "He shook your hand."},
+   {"say": "you", "text": "Yeah."},
+   {"say": "moss", "text": "Count your fingers."},
+   {"say": "you", "text": "What'd he mean, the old man? Big D's eyes."},
+   {"say": "moss", "text": "Big D was a Price. You're a Price. Old men see things on stairs."},
+   {"say": "", "text": "It's a good answer. It just comes about one second late."},
+   {"say": "dice", "text": "This is a REALLY good rice ball."}
+  ]
+ },
+ "steps": [
+  {"do": "go", "place": "barbershop", "text": "Gianni DeLuca wants to meet you. Moss says wear your best."},
+  {"do": "scene", "id": "best"},
+  {"do": "scene", "id": "drive"},
+  {"do": "ride", "driver": "dice", "to": "alfredos", "lines": [["d", "She likes this road. Don't say anything about the road."]]},
+  {"do": "go", "place": "alfredos", "text": "Palazzo DeLuca. Go in with Moss.", "room": "alfredos"},
+  {"do": "scene", "id": "hall"},
+  {"do": "choice", "key": "gianni_chair", "prompt": {"say": "gianni", "text": "Sit, sit. Come on, come ON.", "name": "GIANNI"}, "options": [
+   {"text": "Take the chair by the wall.", "value": "wall", "hint": "Never let anybody get behind you.", "rel": {"moss": 2}, "goto": "c_wall"},
+   {"text": "Take the chair he's holding.", "value": "his", "hint": "It's his house.", "rel": {"gianni": 2}, "goto": "c_his"}]},
+  {"do": "scene", "id": "c_wall", "label": "c_wall", "goto": "offer"},
+  {"do": "scene", "id": "c_his", "label": "c_his"},
+  {"do": "scene", "id": "offer", "label": "offer"},
+  {"do": "choice", "key": "gianni_solution", "prompt": {"say": "gianni", "text": "I was asking the dog.", "name": "GIANNI"}, "options": [
+   {"text": "No.", "style": "force", "hint": "Refuse him flat, in his own house.", "rep": {"romano": -8}, "rel": {"gianni": -10}, "goto": "g_force"},
+   {"text": "What does protection look like?", "style": "finesse", "hint": "Ask questions. Promise nothing.", "rep": {"romano": 2}, "rel": {"gianni": 8}, "goto": "g_finesse"},
+   {"text": "I'm not for sale, but I'm not your enemy either.", "style": "heart", "hint": "Tell him the truth. See if he knows what it is.", "rep": {"romano": -2}, "rel": {"gianni": 2, "moss": 2}, "goto": "g_heart"}]},
+  {"do": "scene", "id": "g_force", "label": "g_force", "goto": "stairs"},
+  {"do": "scene", "id": "g_finesse", "label": "g_finesse", "goto": "stairs"},
+  {"do": "scene", "id": "g_heart", "label": "g_heart"},
+  {"do": "scene", "id": "stairs", "label": "stairs"},
+  {"do": "biz", "unlock": "law"},
+  {"do": "scene", "id": "street"},
+  {"do": "set", "rel": {"moss": 3, "dice": 2}, "know": ["D"], "at": {"place": "barbershop"}, "gossip": "Moss took his new boy to the Palazzo, and they both walked out. Somebody got a rice ball.", "remember": "Don Aurelio DeLuca says you have Big D's eyes."}
+ ]
+}

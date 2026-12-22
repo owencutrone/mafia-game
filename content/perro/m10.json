@@ -1,0 +1,174 @@
+{
+ "id": "m10",
+ "chapter": 2,
+ "title": "The Marquee",
+ "story_day": 9,
+ "requires": ["m09"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "card": [
+   {"place": "barber", "tod": "day", "stage": ["jazz", "moss", "you"], "caption": "Wednesday\nDay nine"},
+   {"say": "", "text": "There's a green car outside the shop, and a woman in the doorway with two phones and no time."},
+   {"say": "jazz", "text": "Jazz Copper. My father wants to meet the man from the television. I want to go home and sleep. One of us is getting what we want."},
+   {"say": "moss", "text": "Papa Copper."},
+   {"say": "jazz", "text": "He's got a speech ready. Laugh at the coat, he likes that. Don't touch the coat."}
+  ],
+  "kee_talk": [
+   {"place": "barber", "tod": "day", "stage": ["kee", "you"]},
+   {"say": "kee", "text": "He'll offer you money. Then he'll offer you product to go with the money. We don't sell hard stuff in the Terrace. That's not Moss being old. That's my cousin Renee, and it's two boys from the Rec Center.", "name": "KEE"},
+   {"say": "you", "text": "I know the rule."},
+   {"say": "kee", "text": "Everybody knows the rule. It's a lot of money, Price. I'm just saying it out loud.", "name": "KEE"}
+  ],
+  "kee_note": [
+   {"place": "barber", "tod": "day", "stage": ["kee", "you"]},
+   {"say": "", "text": "Kee is at the counter with her book. She doesn't look up. She hasn't said a word to him since the garage."},
+   {"say": "", "text": "She writes something, tears off the page, and slides it along the counter with one finger."},
+   {"page": ["He'll offer you product.", "NO HARD STUFF.", "You already crossed one line."]},
+   {"say": "you", "text": "Kee."},
+   {"say": "", "text": "She turns the page. She goes back to her sums."}
+  ],
+  "pitch": [
+   {"place": "club", "tod": "night", "stage": ["copper", "jazz", "you"], "caption": "Club Marquee\nThe Strip"},
+   {"say": "", "text": "Green light. Gold records all the way up the wall. A twelve-piece band playing like the rent's due. It's a hundred degrees outside, and Papa Copper is wearing a mink coat down to the floor."},
+   {"say": "copper", "text": "There he is! Look at him! He's skinny! The television takes ten pounds OFF!", "name": "PAPA COPPER"},
+   {"say": "you", "text": "You're not hot in that?"},
+   {"say": "copper", "text": "It's called couture, baby!", "name": "PAPA COPPER"},
+   {"say": "copper", "text": "I seen the stadium. I seen the garage. You got star quality, baby. The Terrace is a neighborhood. The Marquee is a stage.", "name": "PAPA COPPER"},
+   {"say": "you", "text": "How'd you see the garage?"},
+   {"say": "copper", "text": "Sweetheart, it's my garage.", "name": "PAPA COPPER"},
+   {"say": "jazz", "text": "Daddy, he's not going to work for you. He's going to use you. There's a difference, and you should decide which one you're okay with."},
+   {"say": "copper", "text": "You see what I live with? She's the smartest person in this building. Don't tell her.", "name": "PAPA COPPER"},
+   {"say": "jazz", "text": "I'm the reason he's still rich."}
+  ],
+  "soup": [
+   {"place": "club", "tod": "night", "stage": ["soup", "you"], "caption": "The kitchen"},
+   {"say": "", "text": "The biggest man Shawn has ever seen is standing at a very small stove in a clean apron. He's stirring something with great tenderness."},
+   {"say": "", "text": "He puts a plate down. Oxtail. He puts a napkin next to it and squares up the edges."},
+   {"say": "", "text": "Shawn eats. After a while he realizes that he's stopped talking, and that he hadn't been in the middle of anything. It's incredible."},
+   {"say": "you", "text": "My grandmother makes this."},
+   {"say": "", "text": "The spoon stops."},
+   {"say": "soup", "text": "With what?", "name": "BIG SOUP"},
+   {"say": "you", "text": "She won't say."},
+   {"say": "soup", "text": "...She won't SAY?", "name": "BIG SOUP"},
+   {"say": "", "text": "He thinks about that for a long time. You can see it matters."},
+   {"say": "soup", "text": "You come by my kitchen sometime. I'll show you what real food is. And little man. You bring her.", "name": "BIG SOUP"}
+  ],
+  "offer": [
+   {"place": "club", "tod": "night", "stage": ["copper", "jazz", "you"]},
+   {"say": "copper", "text": "So here's the number. The DeLucas are gonna come at that barbershop. Everybody at this bar knows it. You put my name behind yours, and they've gotta come through me first.", "name": "PAPA COPPER"},
+   {"say": "you", "text": "And what do you get?"},
+   {"say": "copper", "text": "I get a face in the Terrace. Yours. You smile, you shake hands, you say Papa Copper sent me. I'm a patron, baby, not a boss. And a little something moves through the neighborhood, now and then.", "name": "PAPA COPPER"},
+   {"say": "you", "text": "What kind of something?"},
+   {"say": "copper", "text": "The kind that pays for coats.", "name": "PAPA COPPER"},
+   {"say": "jazz", "text": "There's no small print. He means that. It's just all in the big print, and he says it fast."},
+   {"say": "copper", "text": "Baby, the Marquee don't do small print. If you're in the show, you're in the show. And the show don't stop.", "name": "PAPA COPPER"}
+  ],
+  "m_refuse": [
+   {"place": "club", "tod": "night", "stage": ["copper", "jazz", "you"]},
+   {"say": "you", "text": "No, sir. The food was good."},
+   {"say": "", "text": "The band plays four more bars before anybody remembers to breathe."},
+   {"say": "copper", "text": "You're turning me down. In my own club. With my oxtail in you.", "name": "PAPA COPPER"},
+   {"say": "you", "text": "The Terrace has got a face. It's got about four thousand of them."},
+   {"say": "copper", "text": "...Jazz, write that down. That's a LYRIC.", "name": "PAPA COPPER"},
+   {"say": "copper", "text": "The door's open, baby. It won't always be. I'm sixty-eight.", "name": "PAPA COPPER"}
+  ],
+  "m_lie": [
+   {"place": "club", "tod": "night", "stage": ["copper", "jazz", "you"]},
+   {"say": "you", "text": "I'm in."},
+   {"say": "copper", "text": "He's IN! Somebody hit a cymbal!", "name": "PAPA COPPER"},
+   {"say": "", "text": "Somebody hits a cymbal. Papa Copper puts an envelope in Shawn's jacket and pats it twice. Behind him, Jazz is watching Shawn's face. She doesn't blink much."},
+   {"say": "jazz", "text": "You touch your eyebrow when you lie."},
+   {"say": "you", "text": "...I had an itch."},
+   {"say": "jazz", "text": "Mm-hm. I'm not going to tell him. I want to see how it comes out."}
+  ],
+  "m_take": [
+   {"place": "club", "tod": "night", "stage": ["copper", "jazz", "you"]},
+   {"say": "you", "text": "If they come for the shop, you'll be there? Not your name. You."},
+   {"say": "copper", "text": "I'll be there in the COAT.", "name": "PAPA COPPER"},
+   {"say": "", "text": "He isn't smiling when he says it. For a second there's just an old man in a hot room, hoping somebody will stay."},
+   {"say": "you", "text": "Okay. Then I'm in the show. But nothing hard goes past Ninth Street."},
+   {"say": "copper", "text": "We'll talk about it, baby.", "name": "PAPA COPPER"},
+   {"say": "jazz", "text": "You know my father's going to try to adopt you, right? Like legally?"}
+  ],
+  "favor": [
+   {"place": "street", "tod": "night", "stage": ["soup", "you"], "caption": "The alley behind the Marquee"},
+   {"say": "soup", "text": "This ain't from him. This is from me.", "name": "BIG SOUP"},
+   {"say": "soup", "text": "There's a butcher shop in the Vault. DeLuca place. They been selling insurance to the restaurants on the Strip. Lady that does the pies, she's seventy. She paid them in pies.", "name": "BIG SOUP"},
+   {"say": "soup", "text": "I'm gonna go say something about it. I don't talk good. I thought you could come and stand there.", "name": "BIG SOUP"},
+   {"say": "you", "text": "Just stand there?"},
+   {"say": "soup", "text": "At first.", "name": "BIG SOUP"}
+  ],
+  "counter": [
+   {"place": "butcher_shop", "tod": "night", "stage": ["butcher", "soup", "you"], "caption": "DeLuca & Sons, Butchers\nThe Vault", "looks": {"butcher": ["f1f1f1", "e0b48c"]}},
+   {"say": "", "text": "Sides of beef on hooks. Sawdust. Six men playing cards on a chopping block, in white coats that aren't for the meat."},
+   {"say": "", "who": "butcher", "name": "THE BUTCHER", "text": "We're closed."},
+   {"say": "soup", "text": "You sold Miss Pearl insurance.", "name": "BIG SOUP"},
+   {"say": "", "who": "butcher", "name": "THE BUTCHER", "text": "So? She buying more?"},
+   {"say": "", "text": "Big Soup takes off his watch. He folds his good towel and puts it on the counter, where it won't get anything on it."},
+   {"say": "soup", "text": "Little man. You know how to start an oxtail?", "name": "BIG SOUP"},
+   {"say": "you", "text": "...No?"},
+   {"say": "soup", "text": "You gotta brown it first.", "name": "BIG SOUP"}
+  ],
+  "recipe": [
+   {"place": "butcher_shop", "tod": "night", "stage": ["butcher", "soup", "you"], "looks": {"butcher": ["f1f1f1", "e0b48c"]}},
+   {"say": "", "text": "A man slides the whole length of the counter and knocks the register off the end. It rings. Big Soup is holding a frozen tenderloin by the thin end."},
+   {"say": "soup", "text": "See, people rush it. They put the onions in early. Don't put the onions in early.", "name": "BIG SOUP"},
+   {"say": "", "text": "He hits someone with the tenderloin. It makes a noise like a church door."},
+   {"say": "soup", "text": "Low heat. Three hours. You don't lift the lid. Everybody wants to lift the lid.", "name": "BIG SOUP"},
+   {"say": "", "who": "butcher", "name": "THE BUTCHER", "text": "Get the guys from upstairs!"},
+   {"say": "soup", "text": "That's your garlic. Garlic goes in now.", "name": "BIG SOUP"}
+  ],
+  "sausage": [
+   {"place": "butcher_shop", "tod": "night", "stage": ["butcher", "soup", "you"], "looks": {"butcher": ["f1f1f1", "e0b48c"]}},
+   {"say": "", "text": "The sausage machine has the butcher's tie. It's eating it slowly, with a sort of hum. His face is getting closer to the counter."},
+   {"say": "", "who": "butcher", "name": "THE BUTCHER", "text": "TURN IT OFF! TURN IT OFF!"},
+   {"say": "soup", "text": "Miss Pearl.", "name": "BIG SOUP"},
+   {"say": "", "who": "butcher", "name": "THE BUTCHER", "text": "She's INSURED! She's insured for FREE! For LIFE!"},
+   {"say": "", "text": "Soup turns it off. He takes the end of the tie and tucks it back into the man's collar for him."},
+   {"say": "soup", "text": "And then you salt it. At the end. That's all there is to it.", "name": "BIG SOUP"}
+  ],
+  "curb": [
+   {"place": "street", "tod": "night", "stage": ["soup", "you"], "caption": "Outside\nTwo in the morning"},
+   {"say": "", "text": "They sit on the curb. The curb gets lower. Soup is looking at his hands like they're somebody else's."},
+   {"say": "soup", "text": "I'm gonna open a restaurant. Soul food. Real food. Not this. I got the recipes. I got the name. I just ain't got the money.", "name": "BIG SOUP"},
+   {"say": "you", "text": "What's the name?"},
+   {"say": "soup", "text": "SOUP'S.", "name": "BIG SOUP"},
+   {"say": "you", "text": "...That's a good name."},
+   {"say": "soup", "text": "I thought about it eleven years.", "name": "BIG SOUP"},
+   {"say": "", "text": "He reaches behind him and puts something long in Shawn's lap, wrapped in a clean apron."},
+   {"say": "soup", "text": "She's a big girl. She's loud. I love her. You got people to look after.", "name": "BIG SOUP"},
+   {"say": "you", "text": "Monday. My grandmother does supper on Monday. You should come."},
+   {"say": "", "text": "The biggest man in Santo Perro has to look at the other side of the street for a minute."},
+   {"say": "soup", "text": "What do I bring?", "name": "BIG SOUP"}
+  ]
+ },
+ "steps": [
+  {"do": "go", "place": "barbershop", "text": "There's a green car outside Moss's shop."},
+  {"do": "scene", "id": "card"},
+  {"do": "scene", "id": "kee_note", "if": {"garage_solution": "kill"}},
+  {"do": "scene", "id": "kee_talk", "if": {"garage_solution": "maim"}},
+  {"do": "scene", "id": "kee_talk", "if": {"garage_solution": "let_go"}},
+  {"do": "set", "hours": 12},
+  {"do": "go", "place": "club", "text": "Club Marquee, on the Strip. Papa Copper is expecting you.", "room": "nightclub", "person": "copper"},
+  {"do": "scene", "id": "pitch"},
+  {"do": "scene", "id": "soup"},
+  {"do": "scene", "id": "offer"},
+  {"do": "choice", "key": "marquee_deal", "prompt": {"say": "copper", "text": "If you're in the show, you're in the show.", "name": "PAPA COPPER"}, "options": [
+   {"text": "No, sir.", "style": "force", "value": "refuse", "hint": "The Terrace isn't a stage. You're on your own.", "rep": {"kim": -2, "jackson": 3}, "rel": {"kee": 4, "jazz": 3}, "goto": "m_refuse"},
+   {"text": "Say yes. Don't mean it.", "style": "finesse", "value": "lie", "hint": "Take his name and his money. Leave when you can.", "cash": 1000, "label": "Papa Copper's envelope", "rep": {"kim": 4}, "rel": {"copper": 6}, "goto": "m_lie"},
+   {"text": "Say yes, and mean it.", "style": "heart", "value": "take", "hint": "He's lonely, and he means it too. It pays. It'll cost.", "cash": 1000, "label": "Papa Copper's envelope", "rep": {"kim": 8}, "rel": {"copper": 12, "kee": -3}, "goto": "m_take"}]},
+  {"do": "scene", "id": "m_refuse", "label": "m_refuse", "goto": "favor"},
+  {"do": "scene", "id": "m_lie", "label": "m_lie", "goto": "favor"},
+  {"do": "scene", "id": "m_take", "label": "m_take"},
+  {"do": "biz", "unlock": "nightlife", "label": "favor"},
+  {"do": "scene", "id": "favor"},
+  {"do": "go", "place": "cleaners", "text": "Meet Big Soup in the Vault. The butcher's is round the back of Sunshine Cleaners."},
+  {"do": "scene", "id": "counter"},
+  {"do": "fight", "text": "Brown it first.", "cfg": {"title": "DELUCA & SONS", "mode": "fists", "map": "barber", "cover": [[300, 110, 50, 130], [300, 400, 50, 130], [600, 120, 50, 130], [600, 390, 50, 130], [820, 270, 60, 100]], "enemies": 4, "names": ["White Coat", "White Coat", "White Coat", "White Coat"], "allies": [{"name": "soup", "hp": 12}], "goal": "clear", "nonlethal": true}},
+  {"do": "scene", "id": "recipe"},
+  {"do": "fight", "text": "Garlic goes in now.", "cfg": {"title": "THE GUYS FROM UPSTAIRS", "mode": "fists", "map": "barber", "cover": [[300, 110, 50, 130], [300, 400, 50, 130], [600, 120, 50, 130], [600, 390, 50, 130], [820, 270, 60, 100]], "enemies": 4, "names": ["White Coat", "White Coat", "White Coat", "White Coat"], "allies": [{"name": "soup", "hp": 12}], "goal": "clear", "nonlethal": true}},
+  {"do": "scene", "id": "sausage"},
+  {"do": "scene", "id": "curb"},
+  {"do": "set", "flags": {"big_girl": true, "soup_invited": true}, "rel": {"soup": 12, "jazz": 3}, "rep": {"kim": 3, "romano": -5}, "remember": "Big Soup gave you a shotgun wrapped in an apron. He's coming to supper on Monday.", "gossip": "Two fellas went in that DeLuca butcher's to talk about pies. The big one was giving out a recipe.", "sleep": true, "at": {"place": "edie"}}
+ ]
+}

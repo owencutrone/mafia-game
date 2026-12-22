@@ -16,6 +16,7 @@ const GUARD_HP := 2
 const SAVE_KEY := "heist_result"
 ## Santo Perro story job. Live when Missions.cfg() is not empty (or a test sets `story` before adding the node). cfg keys, all optional:
 ##   room "id" (an Interiors.ROOMS room with a heist; default: the gang's), floors 1..3, title "text",
+##   goal_text (the HUD line until you are there)
 ##   goal "crack" (crack the safe, then get out; default) | "reach_vault" (win on stepping into the vault) | "reach" (just get out) | "escort" (get out with the escort alive),
 ##   loadout {armed: false = no gun, ammo: spare mags, coins, flash, smoke, hp}, noise_scale (0.5 = quiet shots),
 ##   escort {name, id, hp}, guards (max per floor), tier (-1..+1 shift), alert (true: they start alerted), crew [ids], crack_secs, why_fail "text".
@@ -1359,7 +1360,9 @@ var _leave_pressed := false
 
 func _hud() -> void:
 	var goal: String = ((["Climb up to the vault floor: stairs up (E). Offices have an alarm panel (hold E). Shift sneaks.", "Hold E at the safe. Stay alive.", "Back down to the lobby and out: front door car, or the back door."] if not floors.is_empty() else ["Find the money.", "Hold E at the money.", "Get out the door!"]) if not room.is_empty() else ["Get into the vault (far right).", "Hold E at the safe.", "Get to the car (far left)!"])[step]
-	if not floors.is_empty():
+	if step == 0 and story.has("goal_text"): # a story job that is not a safe job says what it is
+		goal = str(story.goal_text)
+	if floors.size() > 1:
 		goal = "FLOOR %d/%d   " % [fl + 1, floors.size()] + goal
 	goal += "   %d:%02d" % [int(elapsed) / 60, int(elapsed) % 60]
 	if sneaking:
