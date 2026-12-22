@@ -415,7 +415,7 @@ var _originals := {} # the Made Man tables as written, kept so switching saves n
 func set_campaign(camp: String) -> void:
 	if _originals.is_empty():
 		_originals = {"people": PEOPLE, "factions": FACTIONS, "rank_names": RANK_NAMES, "rank_of": RANK_OF, "hero": HERO,
-			"districts": City.DISTRICTS, "places": City.PLACE_DEFS, "street": City.STREET_PEOPLE, "voices": content.get("voices", {})}
+			"districts": City.DISTRICTS, "places": City.PLACE_DEFS, "street": City.STREET_PEOPLE, "rooms": Interiors.ROOMS, "voices": content.get("voices", {})}
 	campaign = camp if camp == "perro" else "santoro"
 	var o := _originals
 	var perro := is_perro()
@@ -427,6 +427,7 @@ func set_campaign(camp: String) -> void:
 	City.DISTRICTS = Perro.districts_table(o.districts) if perro else o.districts
 	City.PLACE_DEFS = Perro.places_table(o.places) if perro else o.places
 	City.STREET_PEOPLE = o.street
+	Interiors.ROOMS = Perro.rooms_table(o.rooms) if perro else o.rooms
 	content.voices = Perro.voices_table(o.voices) if perro else o.voices
 	if perro:
 		City.STREET_PEOPLE = {}

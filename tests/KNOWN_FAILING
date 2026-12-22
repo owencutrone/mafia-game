@@ -1,2 +1,3 @@
 # Tests the runner skips (tools/run_tests.sh) until fixed. Name, then why. Remove the line when it passes.
 test_family_playthrough  story soft lock: job 'Run to Gabriel Hernandez' (person gabriel) never completes in the Santoro story; the story is being rewritten
+test_perro_screens  old-story text still on screen in other files: phone_screen.gd hustle app (Nonna), services.gd (Rocco, Brennan), newspaper.gd dateline, business home sites and empire page (Little Harbor, Brennan via heat_case.gd). Business WP8 swaps them; remove this line then

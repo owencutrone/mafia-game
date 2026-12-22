@@ -1,5 +1,5 @@
 {
- "_rules": "rename: overlays City.PLACE_DEFS by id (name, faction, people, interior). add: new places on lots no building uses, block in old-city block coordinates. Nothing moves. Interiors that do not exist yet are ignored until the Rooms thread adds them.",
+ "_rules": "rename: overlays City.PLACE_DEFS by id (name, faction, people, interior). add: new places on lots no building uses, block in old-city block coordinates. Nothing moves. Interiors that do not exist yet are ignored until the Rooms thread adds them. rooms: walk-in room names by room id. A rename entry may carry block and lot (Lisa's apartment is the one move: the Terrace needs her home).",
  "districts": {
   "J": {
    "name": "The Terrace",
@@ -73,7 +73,13 @@
    "faction": "ocampo"
   },
   "home": {
-   "name": "Lisa's Apartment"
+   "name": "Lisa's Apartment",
+   "block": [
+    4,
+    2
+   ],
+   "lot": 3,
+   "faction": "jackson"
   },
   "pizzeria": {
    "name": "Corner Slice Pizza",
@@ -285,6 +291,50 @@
     "jazz"
    ],
    "floors": 3
+  },
+  "florist": {
+   "name": "Miss Odell's Flowers",
+   "block": [
+    5,
+    2
+   ],
+   "lot": 2,
+   "faction": "",
+   "people": [],
+   "floors": 1
+  },
+  "chicken": {
+   "name": "Lucky's Chicken",
+   "block": [
+    5,
+    2
+   ],
+   "lot": 3,
+   "faction": "",
+   "people": [],
+   "floors": 1
+  },
+  "beauty": {
+   "name": "Crown Beauty Supply",
+   "block": [
+    5,
+    1
+   ],
+   "lot": 2,
+   "faction": "",
+   "people": [],
+   "floors": 1
+  },
+  "bodega": {
+   "name": "Terrace Bodega",
+   "block": [
+    5,
+    1
+   ],
+   "lot": 3,
+   "faction": "",
+   "people": [],
+   "floors": 1
   }
  },
  "street_people": {
@@ -292,5 +342,21 @@
    10,
    17
   ]
+ },
+ "rooms": {
+  "kitchen": "Dry Dock Galley",
+  "karaoke": "Neon Mile Karaoke",
+  "nightclub": "Club Marquee",
+  "ocampo_store": "Port Grocery",
+  "arms": "Mr. Fish's Bait & Tackle",
+  "barber": "Moss's Barbershop",
+  "alfredos": "Palazzo DeLuca",
+  "events_office": "The Price Foundation",
+  "church": "St. Dismas Church",
+  "rival_hernandez": "El Triangulo Stash House",
+  "park": "Port Park",
+  "stadium": "The Reef",
+  "front_laundromat": "Dee's Laundromat",
+  "truck_yard": "El Faro Truck Yard"
  }
 }
