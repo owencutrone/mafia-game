@@ -111,6 +111,7 @@ static func price(b: Dictionary, d: String, g: String) -> int:
 	mult *= 0.7 + float(b.rep[d]) / 166.0
 	mult *= Shakedown.tag_mult(d, g)
 	mult *= BossMood.demand(int(b.get("day", 0)), g)
+	mult *= House.price_mult(b, g)
 	return maxi(1, roundi(base * clampf(mult, 0.4, 2.5)))
 
 
@@ -258,6 +259,8 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		var cw := Nightclub.week(b, game, rng)
 		if cw != "":
 			msg += "\n" + cw
+		for ln in House.week(b, game, rng):
+			msg += "\n" + ln
 		for ln in Shakedown.week(b, game, rng):
 			msg += "\n" + ln
 		var settled := BizOptions.settle_week(b, game, rng)

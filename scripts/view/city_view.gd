@@ -157,6 +157,7 @@ func _draw() -> void:
 			continue
 		CityLife.person(self, tile_center(street_people[id]) + Vector2(0, 12), PixelPerson.look_for(id), 0, 0.0, false, 0.5)
 	_life.draw_peds(self, vr, zoom)
+	_life.draw_bubbles(self, _font, player_pos, zoom)
 	_draw_van()
 	_draw_stakeout_van()
 	_draw_rival_vans()
@@ -196,13 +197,23 @@ func _draw() -> void:
 			_draw_sign(id)
 
 
-func _brect(b: Dictionary) -> Rect2:
+## The ground a building may cover: its lot minus a thin strip of pavement. Nothing solid is ever
+## drawn outside this, so a building can't hang over the street (tests/test_building_bounds.gd).
+static func lot_px(b: Dictionary) -> Rect2:
 	var r: Rect2i = b.rect
-	return Rect2(Vector2(r.position) * TS + Vector2(7, 6), Vector2(r.size) * TS - Vector2(14, 20))
+	return Rect2(Vector2(r.position) * TS + Vector2(6, 5), Vector2(r.size) * TS - Vector2(12, 9))
 
 
-func _height(b: Dictionary) -> float:
-	return 6.0 + b.floors * 4.0
+## The roof: what is left of the lot above the front wall.
+static func _brect(b: Dictionary) -> Rect2:
+	var l := lot_px(b)
+	return Rect2(l.position, l.size - Vector2(0, _height(b)))
+
+
+## How tall the front wall looks. Tall buildings show more wall and less roof, up to half the lot.
+static func _height(b: Dictionary) -> float:
+	var floors: int = b.get("floors", 2)
+	return clampf(6.0 + floors * 4.0, 10.0, lot_px(b).size.y * 0.5)
 
 
 var _detail := true
@@ -382,7 +393,7 @@ func _draw_park(r: Rect2) -> void:
 func _draw_building(b: Dictionary) -> void:
 	var pid: String = b.place
 	if pid == "stadium":
-		_draw_stadium(_brect(b))
+		_draw_stadium(lot_px(b))
 		return
 	_draw_building_body(b)
 	if pid != "" and city.places[pid].station == "" and city.places[pid].faction != "dixon":
@@ -408,7 +419,7 @@ func _draw_place_trim(b: Dictionary) -> void:
 	for k in 5:
 		draw_rect(Rect2(aw.position + Vector2(k * 6, 0), Vector2(6, aw.size.y)), tint if k % 2 == 0 else Color("f4ead5"))
 	draw_rect(Rect2(aw.position + Vector2(0, aw.size.y), Vector2(aw.size.x, 2)), Color(0, 0, 0, 0.3))
-	draw_rect(Rect2(Vector2(r.position.x + r.size.x * 0.5 - 7, r.end.y + h + 1), Vector2(14, 4)), Color("7b2a2a")) # doormat
+	draw_rect(Rect2(Vector2(r.position.x + r.size.x * 0.5 - 7, r.end.y + h - 3), Vector2(14, 3)), Color("7b2a2a")) # doormat
 
 
 func _draw_building_body(b: Dictionary) -> void:
@@ -510,19 +521,49 @@ func _draw_building_body(b: Dictionary) -> void:
 		Pal.box(self, Rect2(vp, vs), c.lightened(0.25) if i % 2 == 0 else Color("b8b0a0"), 3, false)
 
 
+## Breaks a name over two lines if it must, then shrinks it, so a sign is never wider than its building.
+static func sign_lines(text: String, font: Font, max_w: float) -> Dictionary:
+	var best: Array[String] = [text]
+	var fs := 15
+	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 10.0 > max_w and " " in text:
+		var words := text.split(" ")
+		var best_w := INF
+		for cut in range(1, words.size()):
+			var a := " ".join(words.slice(0, cut))
+			var b := " ".join(words.slice(cut))
+			var w := maxf(font.get_string_size(a, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, font.get_string_size(b, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+			if w < best_w:
+				best_w = w
+				best = [a, b]
+	while fs > 9:
+		var widest := 0.0
+		for ln in best:
+			widest = maxf(widest, font.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+		if widest + 10.0 <= max_w:
+			break
+		fs -= 1
+	return {"text": best, "size": fs}
+
+
 func _draw_sign(id: String) -> void:
 	var p: Dictionary = city.places[id]
-	var r := _brect({"rect": p.rect})
-	var name_s: String = p.name
-	var fs := 15
-	var w := _font.get_string_size(name_s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 16
-	var pos := Vector2(r.get_center().x - w / 2, r.position.y - 4)
+	var r := lot_px(p)
+	var lines := sign_lines(p.name, _font, r.size.x - 6.0)
+	var fs: int = lines.size
+	var w := 0.0
+	for ln: String in lines.text:
+		w = maxf(w, _font.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+	w += 10.0
+	var pos := Vector2(r.get_center().x - w / 2, r.position.y + 2)
+	var bh: float = lines.text.size() * (fs + 1.0) + 5.0
 	var col := Pal.WALL
 	if p.faction != "":
 		col = Color(Game.FACTIONS[p.faction].color).darkened(0.45)
-	draw_rect(Rect2(pos + Vector2(3, 3), Vector2(w, 22)), Pal.SHADOW)
-	draw_rect(Rect2(pos, Vector2(w, 22)), col)
-	draw_string(_font, pos + Vector2(8, 16), name_s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Pal.INK)
+	draw_rect(Rect2(pos + Vector2(2, 3), Vector2(w, bh)), Pal.SHADOW)
+	draw_rect(Rect2(pos, Vector2(w, bh)), col)
+	for i in lines.text.size():
+		var lw := _font.get_string_size(lines.text[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(_font, Vector2(r.get_center().x - lw / 2, pos.y + fs + 1 + i * (fs + 1)), lines.text[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Pal.INK)
 	if id == target_place:
 		var bob := sin(_t * 4.0) * 4.0
 		var tip := Vector2(r.get_center().x, pos.y - 8 + bob)

@@ -7,43 +7,43 @@ extends RefCounted
 ## Fronts wash it a day at a time. A big unwashed pile raises scrutiny (taxman, cops), and can be robbed.
 
 const FRONTS := {
-	"vending": {"name": "Vending machine route", "price": 3000, "rent": 20, "cap": 80, "inc": 14,
+	"vending": {"name": "Vending machine route", "price": 30000, "rent": 200, "cap": 800, "inc": 140,
 		"perk": "Cheap and boring. Nobody audits a vending machine.", "scr": -0.4,
 		"names": ["Snack Attack Vending", "Penny & Sons Vending", "Quarter Mile Machines"]},
-	"laundromat": {"name": "Laundromat", "price": 4500, "rent": 40, "cap": 130, "inc": 22,
+	"laundromat": {"name": "Laundromat", "price": 150000, "rent": 600, "cap": 2500, "inc": 700,
 		"perk": "Quarters in, quarters out. The classic. Small audit risk.", "scr": -0.3,
 		"names": ["Suds & Duds", "Spin Cycle Coin Laundry", "Wash 'n' Wonder"]},
-	"carwash": {"name": "Car wash", "price": 6000, "rent": 55, "cap": 200, "inc": 34,
+	"carwash": {"name": "Car wash", "price": 250000, "rent": 800, "cap": 4000, "inc": 1100,
 		"perk": "Hand wash in back: scrubs evidence off cars (detective's case -0.5/day).", "case": -0.5,
 		"names": ["Bubbles Hand Wash", "Shine Time Auto Spa", "Rub-a-Dub Car Care"]},
-	"pizzeria": {"name": "Pizzeria", "price": 8000, "rent": 90, "cap": 260, "inc": 55,
+	"pizzeria": {"name": "Pizzeria", "price": 400000, "rent": 1800, "cap": 6500, "inc": 1800,
 		"perk": "Everybody eats. Free slices keep the neighborhood on your side (+1 reputation a day, your districts).", "rep": 1,
 		"names": ["Nonna's Second Oven", "Slice of Heaven", "Lucky Tony's Pies"]},
-	"funeral": {"name": "Funeral home", "price": 13000, "rent": 100, "cap": 220, "inc": 45,
+	"funeral": {"name": "Funeral home", "price": 900000, "rent": 2200, "cap": 7000, "inc": 3000,
 		"perk": "Nobody asks about the quiet room. Buries evidence (case -1/day) and funerals for your crew cost nothing.", "case": -1.0,
 		"names": ["Eternal Rest & Sons", "Gentle Passage Funeral Parlor", "Peace Be With You"]},
-	"nightclub": {"name": "Nightclub", "price": 18000, "rent": 200, "cap": 480, "inc": 110,
+	"nightclub": {"name": "Nightclub", "price": 2000000, "rent": 10000, "cap": 20000, "inc": 9000,
 		"perk": "Cash-heavy and loud. Biggest washing, but it draws heat (+1/day) and VIPs.", "heat": 1.0,
 		"names": ["The Velvet Room", "Club Moonlight", "Disco Inferno"]},
-	"freight": {"name": "Import-export company", "price": 26000, "rent": 250, "cap": 800, "inc": 160,
+	"freight": {"name": "Import-export company", "price": 3000000, "rent": 14000, "cap": 30000, "inc": 13500,
 		"perk": "Paper trail so thick no auditor finishes it. Biggest washing, and cuts your buying costs 8%.", "scr": -0.8, "buy": 0.08,
 		"names": ["Harborview Freight & Trading", "Atlas Global Imports", "Blue Anchor Logistics"]},
 }
 const MAX_LVL := 3
 const FEE := 0.10                  # laundering fee, before the accountant
-const PILE_ROBBERY := 4000         # an unwashed pile this big gets noticed
+const PILE_ROBBERY := 40000         # an unwashed pile this big gets noticed
 const AUDIT_AT := 70.0
-const GUARD_PRICE := 500
-const INSURANCE_WEEK := 50
+const GUARD_PRICE := 5000
+const INSURANCE_WEEK := 500
 
 ## Own the source of your goods: cheaper boxes, a weekly rent, and a source can be raided/seized.
 const SOURCES := {
-	"brewery": {"name": "Back-hill brewery", "good": "booze", "off": 0.35, "price": 6000, "rent": 45, "blurb": "Your own still. Whiskey costs a third less."},
-	"tobacco": {"name": "Tobacco warehouse", "good": "cigarettes", "off": 0.35, "price": 5000, "rent": 35, "blurb": "Truckloads, no stamps, cut-rate."},
-	"chop": {"name": "Chop shop", "good": "stereos", "off": 0.35, "price": 7000, "rent": 50, "blurb": "Stereos come to you. You stop asking from where."},
-	"textile": {"name": "Overseas watch agent", "good": "fakes", "off": 0.35, "price": 5500, "rent": 40, "blurb": "Gold-ish watches by the crate."},
-	"pharmacy": {"name": "Pharmacist on the payroll", "good": "pills", "off": 0.30, "price": 12000, "rent": 80, "blurb": "Pills cost 30% less, and nobody counts the bottles."},
-	"docks": {"name": "Dock foreman", "good": "powder", "off": 0.25, "price": 16000, "rent": 110, "blurb": "A friend at the dock. The powder comes in cheaper."},
+	"brewery": {"name": "Back-hill brewery", "good": "booze", "off": 0.35, "price": 60000, "rent": 450, "blurb": "Your own still. Whiskey costs a third less."},
+	"tobacco": {"name": "Tobacco warehouse", "good": "cigarettes", "off": 0.35, "price": 50000, "rent": 350, "blurb": "Truckloads, no stamps, cut-rate."},
+	"chop": {"name": "Chop shop", "good": "stereos", "off": 0.35, "price": 70000, "rent": 500, "blurb": "Stereos come to you. You stop asking from where."},
+	"textile": {"name": "Overseas watch agent", "good": "fakes", "off": 0.35, "price": 55000, "rent": 400, "blurb": "Gold-ish watches by the crate."},
+	"pharmacy": {"name": "Pharmacist on the payroll", "good": "pills", "off": 0.30, "price": 120000, "rent": 800, "blurb": "Pills cost 30% less, and nobody counts the bottles."},
+	"docks": {"name": "Dock foreman", "good": "powder", "off": 0.25, "price": 160000, "rent": 1100, "blurb": "A friend at the dock. The powder comes in cheaper."},
 }
 const LISTING_NAMES := [
 	"Condemned brownstone", "Vacant corner store", "Walk-up with a leaky roof", "Closed-down bowling alley", "Three-flat with a bad boiler",
@@ -323,10 +323,10 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	# 4. the pile. Until you own a front there is nobody to ask questions, so no scrutiny or robbery yet.
 	var pile: int = int(s.dirty)
 	if s.fronts.is_empty():
-		s.dirty = mini(pile, 200000)
+		s.dirty = mini(pile, 2000000)
 		return "\n".join(out)
-	scr += minf(3.0, float(pile) / 600.0)
-	if cap == 0 and pile > 1500:
+	scr += minf(3.0, float(pile) / 6000.0)
+	if cap == 0 and pile > 15000:
 		scr += 1.0
 	s.scr = clampf(float(s.scr) + scr, 0.0, 100.0)
 	if pile >= PILE_ROBBERY and not HeatCase.has(b, "safe") and rng.randf() < 0.09:
@@ -371,7 +371,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	if s.insured and not s.fronts.is_empty():
 		lines.append(["Insurance", px(b, INSURANCE_WEEK)])
 	for gl in s.fronts.values().filter(func(f): return f.guard):
-		lines.append(["Guards: " + gl.name, px(b, 70)])
+		lines.append(["Guards: " + gl.name, px(b, 700)])
 	# officials, lawyer and accountant are billed in Business.week through Payoffs.ledger_lines
 	lines.append_array(Finance.week_lines(b))
 	lines.append_array(Trade.week_lines(b))
@@ -410,7 +410,7 @@ static func _roll_listings(b: Dictionary, rng: RandomNumberGenerator) -> void:
 	var s := st(b)
 	s.listings = []
 	for i in 3:
-		var base := rng.randi_range(2, 14) * 1000
+		var base := rng.randi_range(2, 14) * 100000
 		var d: String = Business.MARKETS[rng.randi() % Business.MARKETS.size()]
 		s.listings.append({"name": LISTING_NAMES[rng.randi() % LISTING_NAMES.size()], "d": d, "price": base, "value": roundi(base * rng.randf_range(0.85, 1.2))})
 

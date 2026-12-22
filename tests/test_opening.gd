@@ -23,7 +23,7 @@ func _run() -> void:
 		sc._intro = null
 	for c in ["", "humble", "car", "take"]: Game.talk("lucia", c)
 	sc.view.player_pos = sc.view.tile_center(sc.room.exit) # step onto the door
-	for i in 10: await get_tree().process_frame
+	await get_tree().create_timer(1.0).timeout # the iris wipe takes 0.28s
 	sc = get_tree().current_scene
 	if sc == null or sc.get("city") == null: return _fail("city did not load after leaving the kitchen")
 	if sc.get_child_count() < 3: return _fail("city scene is empty")
@@ -43,7 +43,7 @@ func _run() -> void:
 				sc._intro.get_parent().queue_free()
 				sc._intro = null
 			sc.view.player_pos = sc.view.tile_center(sc.room.exit)
-			for i in 10: await get_tree().process_frame
+			await get_tree().create_timer(1.0).timeout
 			sc = get_tree().current_scene
 		if sc == null or sc.get("city") == null: return _fail(g + " never reached the city")
 		print("PASS: %s start -> city" % g)

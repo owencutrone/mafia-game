@@ -166,6 +166,7 @@ static func open_cars(parent: Node, remote: bool) -> ShopPanel:
 		p.extras.append(["Mechanic: repair bodywork ($%d)" % Cars.repair_cost(Game, Game.vehicle), func() -> String: return Cars.repair(Game)])
 		for m in Cars.MODS:
 			p.extras.append(["Garage: %s ($%d)" % [Cars.MODS[m].name, int(Cars.MODS[m].price)], func() -> String: return Cars.install(Game, m)])
+		p.extras.append(["Mechanic: patch flat tire ($%d)" % CarTrouble.PATCH_PRICE, func() -> String: return CarTrouble.patch(Game)])
 		p.extras.append(["Mechanic: new paint ($%d)" % Cars.PAINT_PRICE, func() -> String: return Cars.respray(Game)])
 	return _open(parent, p)
 

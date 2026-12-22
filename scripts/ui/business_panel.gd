@@ -175,7 +175,7 @@ func _build() -> void:
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
 	var rail_t := Retro.label("MENU", 12, Retro.DIM)
 	rail.add_child(rail_t)
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["make", "Production"], ["hire", "Hire"], ["home", "Hideout & bills"], ["van", "Deliveries"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["nightlife", "Nightlife" + (" (!)" if not Nightclub.st(b).pending.is_empty() or Nightclub.st(b).has("pending_poach") or Nightclub.st(b).has("pending_offer") else "")], ["report", "Weekly report"], ["cutaway", "Build rooms"], ["shake", "Shakedown"], ["heat", "Heat & hideout"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["make", "Production"], ["hire", "Hire"], ["home", "Hideout & bills"], ["van", "Deliveries"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["nightlife", "Nightlife" + (" (!)" if not Nightclub.st(b).pending.is_empty() or Nightclub.st(b).has("pending_poach") or Nightclub.st(b).has("pending_offer") else "")], ["report", "Weekly report"], ["cutaway", "Build rooms"], ["shake", "Shakedown"], ["house", "House rules" + (" (!)" if House.open_items(b) > 0 else "")], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
 		if tid != tab and not tab_unlocked(tid, b, Game.day, str(t[1]).contains("(!)")):
 			continue
@@ -295,6 +295,30 @@ func _build() -> void:
 					cur.add_child(Retro.label("  %s: %s (%s), wage $%d" % [Game.PEOPLE.get(id, {}).get("name", id), tr.name, tr.tip, BizDepth.wage_of(str(id))], 13, Retro.DIM))
 			for l in b.ledger:
 				cur.add_child(Retro.label("  Last week: %s  $%d" % [l[0], int(l[1])], 14, Retro.DIM))
+		"house":
+			House.st(b).seen = true
+			col.add_child(Retro.label(House.standing(b), 18))
+			col.add_child(Retro.label("Laws (up to %d). Each has a perk and a cost. Honour opens friendships, fear makes shops pay." % House.MAX_LAWS, 15, Retro.DIM))
+			for lid in House.LAWS:
+				var ll: String = lid
+				var on := House.has_law(b, ll)
+				_btn(col, ("[ON] " if on else "[off] ") + House.LAWS[ll].name, func(): msg = House.toggle(b, ll), 520, "Perk: %s  Cost: %s" % [House.LAWS[ll].perk, House.LAWS[ll].cost])
+			col.add_child(Retro.section("This week's agenda"))
+			var ag: Array = House.st(b).agenda
+			if ag.is_empty():
+				col.add_child(Retro.label("Nothing yet. The first sit-down comes with the next weekly bills.", 14, Retro.DIM))
+			for ai in ag.size():
+				var item: Dictionary = House.AGENDA[int(ag[ai].k)]
+				if ag[ai].get("done", false):
+					col.add_child(Retro.label("  Done: " + item.title, 14, Retro.DIM))
+					continue
+				col.add_child(Retro.label(item.title, 16))
+				var arow := HBoxContainer.new()
+				col.add_child(arow)
+				for oi in item.opts.size():
+					var a2: int = ai
+					var o2: int = oi
+					_btn(arow, str(item.opts[oi][0]), func(): msg = House.answer(b, Game, a2, o2), 260)
 		"shake":
 			col.add_child(Retro.label("Lean on shops in free or your own turf. Pressure pays weekly but the shop gets angrier; at 85 mood they call the cops. Rival turf is off limits.", 15, Retro.DIM))
 			col.add_child(Retro.label("Shop income last week: $%d. Family envelope is due weekly until you hold %d districts." % [int(Shakedown.state(b).last_income), Shakedown.TRIBUTE_UNTIL_DISTRICTS], 15))
