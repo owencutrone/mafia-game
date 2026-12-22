@@ -1,0 +1,53 @@
+class_name CityGrade
+extends CanvasLayer
+## Screen-space polish over the city world (under the HUD): colour grade that follows the clock
+## (golden hour, cool night), a soft vignette, and a light bloom on bright lights.
+## Cheap: one full-screen shader. Call update(hour, night, rain) each frame.
+
+const SHADER := """
+shader_type canvas_item;
+uniform sampler2D scr : hint_screen_texture, filter_linear_mipmap;
+uniform vec3 tint = vec3(1.0);
+uniform float warm = 0.0;
+uniform float vignette = 0.25;
+uniform float bloom = 0.0;
+uniform float sat = 1.05;
+void fragment() {
+	vec3 c = texture(scr, SCREEN_UV).rgb;
+	vec3 b = textureLod(scr, SCREEN_UV, 3.0).rgb;
+	float bl = max(max(b.r, b.g), b.b);
+	c += b * smoothstep(0.55, 1.0, bl) * bloom;
+	float l = dot(c, vec3(0.299, 0.587, 0.114));
+	c = mix(vec3(l), c, sat);
+	c *= tint;
+	c += vec3(0.07, 0.035, -0.04) * warm * l;
+	c = (c - 0.5) * 1.06 + 0.5;
+	vec2 q = SCREEN_UV - 0.5;
+	c *= 1.0 - smoothstep(0.25, 0.85, length(q * vec2(1.0, 1.15))) * vignette;
+	COLOR = vec4(c, 1.0);
+}
+"""
+
+var _mat := ShaderMaterial.new()
+
+
+func _init() -> void:
+	layer = 5
+	var sh := Shader.new()
+	sh.code = SHADER
+	_mat.shader = sh
+	var r := ColorRect.new()
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.material = _mat
+	add_child(r)
+
+
+func update(hour: float, night: float, rain: float) -> void:
+	var h := fposmod(hour, 24.0)
+	var golden := clampf(1.0 - absf(h - 17.5) / 2.0, 0.0, 1.0) + clampf(1.0 - absf(h - 7.0) / 1.5, 0.0, 1.0)
+	_mat.set_shader_parameter("warm", clampf(golden, 0.0, 1.0))
+	_mat.set_shader_parameter("tint", Vector3(1, 1, 1).lerp(Vector3(0.9, 0.97, 1.1), night * 0.8).lerp(Vector3(0.9, 0.95, 1.0), rain * 0.5))
+	_mat.set_shader_parameter("vignette", 0.2 + night * 0.3 + rain * 0.1)
+	_mat.set_shader_parameter("bloom", 0.2 + night * 0.5)
+	_mat.set_shader_parameter("sat", 1.08 - rain * 0.2)

@@ -36,6 +36,8 @@ var _sites: Array = [] # [{rect: Rect2}] buildings that get scaffolding on their
 var _vr := Rect2(-1e6, -1e6, 2e6, 2e6)
 var _cars: Array = [] # {pos, dir, color, lane_axis}
 var _life := CityLife.new()
+var _glow := CityGlow.new()
+var _grade := CityGrade.new()
 var _traffic := CityTraffic.new()
 var _gawk_t := 0.0
 var _font: Font = load("res://assets/fonts/BebasNeue.ttf")
@@ -77,6 +79,10 @@ func tile_center(t: Vector2i) -> Vector2:
 func _process(delta: float) -> void:
 	_t += delta
 	night = Clock.night(Game.hour()) # mood follows the clock (scripts/world/clock.gd)
+	if _glow.get_parent() == null:
+		add_child(_glow)
+		add_child(_grade)
+	_grade.update(Game.hour(), night, Weather.rain(Game.day, Game.hour()))
 	_life.update(delta)
 	var dy: int = Game.day
 	var hr := Game.hour()
@@ -125,7 +131,8 @@ func _draw() -> void:
 		var r := _brect(b)
 		if not r.grow(40.0).intersects(_vr):
 			continue
-		draw_rect(Rect2(r.position + Vector2(8, 8 + _height(b)), r.size), Pal.SHADOW)
+		var sh := _sun_shadow()
+		draw_rect(Rect2(r.position + Vector2(sh.x, sh.y + _height(b)), r.size), Color(0.05, 0.02, 0.1, sh.z))
 	for b in sorted:
 		if _brect(b).grow(60.0).intersects(_vr):
 			_draw_building(b)
@@ -557,6 +564,17 @@ func _draw_boat(p: Vector2, horizontal: bool) -> void:
 	draw_line(hull.position + Vector2(-8 if horizontal else 7, 7 if horizontal else -8), hull.position + Vector2(-2 if horizontal else 7, 7 if horizontal else -2), Color(1, 1, 1, 0.5), 2)
 
 
+## Sun shadows: long and to the west in the morning, short at noon, long to the east at dusk, gone at night.
+## Returns (dx, dy, alpha).
+func _sun_shadow() -> Vector3:
+	var h := fposmod(Game.hour(), 24.0)
+	var k := clampf((h - 6.0) / 12.0, 0.0, 1.0) # 0 sunrise .. 1 sunset
+	var dx := lerpf(-22.0, 22.0, k)
+	var len := 1.0 - sin(k * PI) # 1 at the horizon, 0 at noon
+	var a := 0.2 * (1.0 - night) + 0.08 * night
+	return Vector3(dx * (0.35 + len * 0.9), 6.0 + len * 8.0, a)
+
+
 ## Evening tint, then the warm lights on top so they glow: lamps, lit windows, shop fronts.
 func _draw_night() -> void:
 	if rain > 0.02:
@@ -564,16 +582,22 @@ func _draw_night() -> void:
 			if l.has("p") and l.r < 60.0 and _vr.has_point(l.p):
 				CityWeather.reflection(self, l.p, rain, maxf(night, 0.3))
 	if night <= 0.01:
+		_glow.pools = []
+		_glow.queue_redraw()
 		_draw_weather_overlay()
 		return
 	var tc: Color = Clock.tint(Game.hour())
 	draw_rect(Rect2(Vector2(-OUT_PAD, -OUT_PAD), size_px() + Vector2(OUT_PAD, OUT_PAD) * 2), Color(tc.r, tc.g, tc.b, 0.6 * night))
+	var pools: Array = []
 	for l in _lights:
 		if l.has("p"):
-			draw_circle(l.p, l.r, Color(1, 0.85, 0.45, 0.035 * night))
-			draw_circle(l.p, l.r * 0.5, Color(1, 0.85, 0.45, 0.045 * night))
+			pools.append({"p": l.p, "r": l.r * 1.6, "c": Color(1.0, 0.7, 0.34, 0.26 * night)})
 		else:
 			draw_rect(l.rect, Color(1, 0.86, 0.5, 0.95 * night))
+			var rc: Rect2 = l.rect
+			pools.append({"p": rc.get_center(), "r": 22.0, "c": Color(1.0, 0.8, 0.45, 0.22 * night)})
+	_glow.pools = pools
+	_glow.queue_redraw()
 	_draw_weather_overlay()
 
 
