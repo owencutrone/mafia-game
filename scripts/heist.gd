@@ -73,6 +73,7 @@ const PLANS := {
 	"loud": {"name": "Loud", "blurb": "2 coins, no smoke, 3 flashbangs, 9 spare mags", "coins": 2, "smokes": 0, "flash": 3, "spare": 9},
 }
 var plan := "balanced"
+var weapon_id := "pistol" # the best gun in your pockets (PlayerGear); one hitscan ray per shot
 var plan_b_used := false # once the alarm trips you may switch plans (B): the other kit, minus 10% of the take
 var planning := false # the plan board is up (not in headless runs)
 var plan_label: Label
@@ -145,6 +146,7 @@ func _ready() -> void:
 		CRACK = CRACK_BASE * HeistJob.crack_scale(Game)
 		PANEL_TIME = HeistJob.panel_time(Game)
 		noise_scale = HeistJob.noise_scale(Game)
+	weapon_id = PlayerGear.weapon(Game, true)
 	var rid: String = str(story.get("room", ROOM_FOR.get(Game.gang, "")))
 	if Interiors.ROOMS.has(rid) and Interiors.ROOMS[rid].has("heist"):
 		_from_room(Interiors.ROOMS[rid])
@@ -920,14 +922,14 @@ func shoot(at: Vector2) -> void:
 		else:
 			_flash("Click. Out of ammo.")
 		return
-	_shot_cd = 0.22
+	_shot_cd = 0.22 if weapon_id == "pistol" else clampf(1.0 / maxf(float(Arms.weapon(weapon_id).get("rate", 4.0)), 0.5), 0.12, 0.6)
 	disguised = false
 	if rng.randf() < GunRange.jam_chance(Game): # the Hand-Me-Down jams; the Tidy .38 hardly does
 		_shot_cd = 1.1
 		_flash("Jam! Racking the slide..." if not GunRange.has_revolver(Game) else "Click. Thumbing the hammer...")
 		return
 	ammo -= 1
-	var dir: Vector2 = (at - player.pos).normalized().rotated(rng.randf_range(-0.04, 0.04) * Shops.aim_spread(Game) * (1.0 if player.hp >= 3 else 3.0) * (1.0 + bloom) * (0.5 if sneaking else 1.0))
+	var dir: Vector2 = (at - player.pos).normalized().rotated(rng.randf_range(-0.04, 0.04) * Shops.aim_spread(Game) * (1.0 if weapon_id == "pistol" else float(Arms.weapon(weapon_id).get("spread", 0.05)) / 0.05) * (1.0 if player.hp >= 3 else 3.0) * (1.0 + bloom) * (0.5 if sneaking else 1.0))
 	var end := _ray_end(player.pos, dir)
 	var hit := -1
 	var best: float = player.pos.distance_to(end)
@@ -957,7 +959,7 @@ func _hurt_guard(i: int) -> void:
 	var g: Dictionary = guards[i]
 	var roll := rng.randf()
 	var zone := "head" if roll < 0.12 else ("limb" if roll > 0.88 else "chest")
-	g.hp -= Arms.hit_damage("pistol", zone, str(g.get("armor", "none")), bool(g.get("helmet", false)))
+	g.hp -= Arms.hit_damage(weapon_id, zone, str(g.get("armor", "none")), bool(g.get("helmet", false)))
 	g.hit_t = 0.0
 	g.aim = 0.0 # a hit breaks his aim
 	g.cd = maxf(g.cd, 0.5)
@@ -1227,7 +1229,7 @@ func _guards(delta: float) -> void:
 					var hitp: bool = rng.randf() < minf(float(g.get("acc", 0.4)) * 0.8, 0.45 if g.get("sniper", false) else 0.6)
 					tracers.append({"a": g.pos, "b": tg.pos if hitp else tg.pos + Vector2(rng.randf_range(-40, 40), rng.randf_range(-40, 40)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
 					if hitp:
-						_hit(tg, g.pos)
+						_hit(tg, g.pos, str(g.get("kind", "")))
 		elif g.alert:
 			g.aim = 0.0
 			var to: Vector2 = g.seen - g.pos
@@ -1261,7 +1263,12 @@ func _guards(delta: float) -> void:
 				g.seen = player.pos
 
 
-func _hit(t: Dictionary, from := Vector2.ZERO) -> void:
+func _hit(t: Dictionary, from := Vector2.ZERO, kind := "") -> void:
+	if t == player and kind != "" and PlayerGear.armor(Game) != "vest" and PlayerGear.soaks(Game, rng, kind): # (a plain vest is already +1 HP here)
+		hurt_t = 0.5
+		trauma = maxf(trauma, 0.2)
+		Audio.play_sfx("hit_punch", 6.0, -6.0) # your vest takes it
+		return
 	t.hp -= 1
 	t.hit_t = 0.0
 	if from != Vector2.ZERO and not t.get("down", false):

@@ -18,6 +18,7 @@ func _fights(node, out: Array, src: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	Game.new_game("romano", "")
+	_gear()
 	var list: Array = []
 	for f in DirAccess.get_files_at("res://content/perro"):
 		if f.ends_with(".json") and f.begins_with("m"):
@@ -124,3 +125,11 @@ func _play(cfg: Dictionary, seed_: int, raid_heat := -1.0, street_heat := -1.0) 
 	var lost: float = hp0 - float(f.player.hp)
 	f.queue_free()
 	return {"won": won, "lost": lost, "t": t}
+
+## GEAR=none|a|b|c|d: what the bot carries (4 pocket slots). a: vest + SMG, b: heavy vest + Desert Eagle, c: vest + assault rifle, d: riot gear + magnum.
+func _gear() -> void:
+	var g := OS.get_environment("GEAR")
+	Game.facts.inv = {"carry": {}, "trunks": {}, "stash": {}}
+	var kit := {"a": ["vest", "smg"], "b": ["heavy_vest", "deagle"], "c": ["vest", "assault_rifle"], "d": ["riot_gear", "magnum"]}
+	for id in kit.get(g, []):
+		Inventory.add(Game, id)

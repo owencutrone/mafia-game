@@ -28,6 +28,7 @@ func _ready() -> void:
 
 func _setup(tid: String, prep: String) -> void:
 	Game.new_game("romano", "")
+	_gear()
 	Game.facts.chapter = 4
 	Game.crew = Crew.new()
 	Game.crew.hire_known("vince")
@@ -222,3 +223,11 @@ func _play(tid: String, prep: String, seed_: int) -> Dictionary:
 	h.queue_free()
 	await get_tree().process_frame
 	return res
+
+## GEAR=none|a|b|c|d: what the bot carries (4 pocket slots). a: vest + SMG, b: heavy vest + Desert Eagle, c: vest + assault rifle, d: riot gear + magnum.
+func _gear() -> void:
+	var g := OS.get_environment("GEAR")
+	Game.facts.inv = {"carry": {}, "trunks": {}, "stash": {}}
+	var kit := {"a": ["vest", "smg"], "b": ["heavy_vest", "deagle"], "c": ["vest", "assault_rifle"], "d": ["riot_gear", "magnum"]}
+	for id in kit.get(g, []):
+		Inventory.add(Game, id)

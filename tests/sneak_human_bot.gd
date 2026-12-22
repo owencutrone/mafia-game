@@ -19,6 +19,7 @@ func _stealths(node, out: Array, src: String) -> void:
 func _ready() -> void:
 	await get_tree().process_frame
 	Game.new_game("romano", "")
+	_gear()
 	var list: Array = []
 	for f in DirAccess.get_files_at("res://content/perro"):
 		if f.ends_with(".json") and f.begins_with("m"):
@@ -151,3 +152,11 @@ func _play(cfg: Dictionary, seed_: int) -> Dictionary:
 
 func any_alert(h) -> bool:
 	return h.guards.any(func(g): return g.alert and not g.dead)
+
+## GEAR=none|a|b|c|d: what the bot carries (4 pocket slots). a: vest + SMG, b: heavy vest + Desert Eagle, c: vest + assault rifle, d: riot gear + magnum.
+func _gear() -> void:
+	var g := OS.get_environment("GEAR")
+	Game.facts.inv = {"carry": {}, "trunks": {}, "stash": {}}
+	var kit := {"a": ["vest", "smg"], "b": ["heavy_vest", "deagle"], "c": ["vest", "assault_rifle"], "d": ["riot_gear", "magnum"]}
+	for id in kit.get(g, []):
+		Inventory.add(Game, id)
