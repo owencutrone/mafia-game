@@ -144,6 +144,11 @@ var _street_cool := 20.0
 
 ## Storyteller cards and cop pull-overs open only once you have stopped (Owen: nothing interrupts driving).
 func _maybe_event() -> void:
+	if Game.facts.has("pending_mini") and can_interrupt():
+		var mid := str(Game.facts["pending_mini"])
+		Game.facts.erase("pending_mini")
+		_play_street_mini(mid)
+		return
 	if not can_interrupt() or Game.story < 2:
 		return
 	if _enc_key != "":
@@ -167,6 +172,15 @@ func _maybe_event() -> void:
 		var dk := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
 		if StreetEvents.roll(Game, str(d.faction), dk, _dir_rng):
 			dialogue.open("stranger")
+
+
+## A street challenge (dice, pool, race...) played as the real mini-game; the map waits while it runs.
+func _play_street_mini(id: String) -> void:
+	_cutscene = true
+	var line: String = await SideGames.run(self, id)
+	_cutscene = false
+	if line != "":
+		hud.show_news(line)
 
 
 func _maybe_encounter() -> void:
