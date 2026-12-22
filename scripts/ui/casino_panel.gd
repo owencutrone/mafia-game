@@ -11,6 +11,8 @@ var rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	fill = Color(0.04, 0.16, 0.11, 0.97) # green felt
+	edge = Color(Retro.EDGE, 0.9)
 	rng.randomize()
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
