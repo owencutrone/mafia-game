@@ -636,6 +636,9 @@ func _update_enter_hint(delta: float) -> void:
 	_hint_t = 0.15
 	if _enter_hint == null:
 		_enter_hint = Retro.label("", 20)
+		_enter_hint.autowrap_mode = TextServer.AUTOWRAP_OFF # a zero-width anchored label wrapped one letter per line
+		_enter_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_enter_hint.custom_minimum_size = Vector2(420, 0)
 		_enter_hint.add_theme_color_override("font_outline_color", Color.BLACK)
 		_enter_hint.add_theme_constant_override("outline_size", 6)
 		_enter_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
