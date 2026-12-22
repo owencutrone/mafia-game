@@ -156,7 +156,7 @@ const SPREAD := [
 	["farm_hollis", "Hollis Family Farm", "L", 3, 2, 1, ""], ["orchard", "Greenfields Orchard & Cider", "L", 3, 2, 1, ""],
 	["motel", "Sleepy Hollow Motel", "L", 4, 2, 1, ""], ["fruit_stand", "Roadside Produce Stand", "L", 3, 2, 1, ""],
 	["cannery", "Westport Cannery", "W", 4, 3, 2, ""], ["dock12", "Dock 12 Warehouse", "W", 4, 3, 2, ""],
-	["scrap", "Salvage & Scrap", "W", 3, 2, 1, ""], ["marina", "Cape Marina", "W", 4, 2, 1, ""],
+	["scrap", "Salvage & Scrap", "W", 3, 2, 1, ""], ["blackmarket", "Dockside Dealer", "W", 3, 2, 1, "blackmarket"], ["armory", "Fort Weller Surplus Armory", "W", 3, 2, 1, "armory"], ["marina", "Cape Marina", "W", 4, 2, 1, ""],
 	["yacht_club", "Cape Marina Yacht Club", "W", 4, 2, 2, "yacht_club"],
 ]
 
