@@ -91,6 +91,7 @@ func _process(delta: float) -> void:
 		add_child(_glow)
 		add_child(_grade)
 	_grade.update(Game.hour(), night, Weather.rain(Game.day, Game.hour()), delta)
+	_life.crowd = StreetEvents.crowd(Game.hour())
 	_life.update(delta)
 	var dy: int = Game.day
 	var hr := Game.hour()

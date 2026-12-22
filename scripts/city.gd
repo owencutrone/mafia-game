@@ -850,6 +850,9 @@ func _open_place(pid: String) -> void:
 	if p.faction != "":
 		var f: Dictionary = Game.FACTIONS[p.faction]
 		col.add_child(Retro.label("%s turf  ·  %s" % [f.name, Game.stance(Game.reps[p.faction])], 15, Color(f.color).lightened(0.2)))
+	var memory := StreetEvents.shop_line(Game, pid) if Game.is_perro() else ""
+	if memory != "":
+		col.add_child(Retro.label(memory, 14, Retro.EDGE))
 	var any := false
 	var wpb := Retro.button("Set waypoint here", 280)
 	wpb.pressed.connect(func():

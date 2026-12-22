@@ -53,8 +53,58 @@ static func roll(game: Node, faction: String, district_key: String, rng: RandomN
 	game.facts["street_ev"] = seen
 	game.facts["gig_dist"] = district_key
 	game.facts["event_card"] = {"id": "street_" + str(e.id), "title": e.title, "text": e.text, "tone": "calm", "rep": 0,
-		"choices": (e.choices as Array).duplicate(true)}
+		"choices": _settle((e.choices as Array).duplicate(true), rng)}
 	return true
+
+
+## A choice with "odds" is a gamble: the dice are thrown now, and the win or lose result replaces it.
+static func _settle(choices: Array, rng: RandomNumberGenerator) -> Array:
+	for i in choices.size():
+		var c: Dictionary = choices[i]
+		if c.has("odds"):
+			var r: Dictionary = c.win if rng.randf() < float(c.odds) else c.lose
+			var out: Dictionary = {"label": c.label}
+			out.merge(r)
+			choices[i] = out
+	return choices
+
+
+## What the shop or door remembers about you: a line once you keep coming back ("" for the first visits).
+static func shop_line(game: Node, place_id: String) -> String:
+	var v: Dictionary = game.facts.get("place_visits", {})
+	var n := int(v.get(place_id, 0)) + 1
+	v[place_id] = n
+	game.facts["place_visits"] = v
+	var tiers: Array = data().get("regular_lines", {}).get("place", [])
+	var line := ""
+	for t: Dictionary in tiers:
+		if n >= int(t.get("visits", 99)):
+			line = str(t.text)
+	return line
+
+
+## A street regular who has seen you often: returns {text, cash} to append to the talk ("" when too new).
+static func regular_perk(game: Node, id: String) -> Dictionary:
+	var v: Dictionary = game.facts.get("street_count", {})
+	var n := int(v.get(id, 0)) + 1
+	v[id] = n
+	game.facts["street_count"] = v
+	var tiers: Array = data().get("regular_lines", {}).get("street", [])
+	for t: Dictionary in tiers:
+		if n == int(t.visits):
+			return {"text": str(t.text), "cash": int(t.get("cash", 0))}
+	return {}
+
+
+## Share of the city's walkers out at this hour (0..1). Night streets are thin, lunch and the evening are full.
+static func crowd(hour: float) -> float:
+	if hour < 5.0: return 0.2
+	if hour < 7.0: return 0.4
+	if hour < 10.0: return 0.85 # the commute
+	if hour < 15.0: return 1.0
+	if hour < 20.0: return 0.9
+	if hour < 23.0: return 0.55
+	return 0.3
 
 
 static func hour_line(hour: float, rng: RandomNumberGenerator) -> String:
