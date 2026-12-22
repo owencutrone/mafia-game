@@ -38,6 +38,16 @@ func _run(start_cash: int, label: String) -> void:
 		prev_day_end = Game.money
 		if day % 7 == 6:
 			line.append(Game.money)
+	var sums := {}
+	for e in Game.ledger:
+		var k: String = str(e.label).substr(0, 28)
+		if k.begins_with("Sold"):
+			k = "Sold (all)"
+		sums[k] = int(sums.get(k, 0)) + int(e.amount)
+	var keys := sums.keys()
+	keys.sort_custom(func(a, c): return abs(sums[a]) > abs(sums[c]))
+	for k in keys.slice(0, 8):
+		print(label, " ledger ", k, ": ", sums[k])
 	print(label, " weekly money: ", line, " dead days: ", dead, " fronts: ", Fronts.owned(Game.facts.biz))
 	check(Game.money < 600000, label + ": 60 days stays under $600k (got %d)" % Game.money)
 	check(dead < 30, label + ": fewer than 30 no-gain days (%d)" % dead)
