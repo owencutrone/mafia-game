@@ -72,7 +72,19 @@ static func record(game, kind: String, about: String, source := "", other := "")
 		st["facts"].pop_front()
 
 
+static var _link_cache := {}   # id -> links, valid only inside one tick() (relationships can change between ticks)
+
 static func links(game, id: String) -> Array:
+	if _link_cache.has(id):
+		return _link_cache[id]
+	var out := _links_build(game, id)
+	if _caching:
+		_link_cache[id] = out
+	return out
+
+static var _caching := false
+
+static func _links_build(game, id: String) -> Array:
 	var out: Array = []
 	for key in _st(game)["rels"]:
 		var p: PackedStringArray = key.split("|")
@@ -100,11 +112,17 @@ static func status(game, a: String, b: String) -> String:
 static func tick(game) -> void:
 	var st := _st(game)
 	_import(game, st)
+	if int(st["last_day"]) >= game.day:
+		return   # already caught up: the common case, every frame a bubble asks
 	var d: int = maxi(int(st["last_day"]), game.day - 14)
+	_caching = true
 	while d < game.day:
 		d += 1
+		_link_cache.clear()   # drift may change a relationship
 		_drift(game, st, d)
 		_spread(game, st, d)
+	_caching = false
+	_link_cache.clear()
 	st["last_day"] = game.day
 
 ## Chatter events (deaths, betrayals, wins...) become rumors once; your wealth and heat start rumors too.
@@ -208,7 +226,19 @@ static func line(id: String, game, rng: RandomNumberGenerator = null) -> String:
 
 ## One-line opinion a passer-by mutters as you walk past, from your rumors, money, heat and reputation.
 ## Deterministic per walker and day, so it doesn't flicker. "" = says nothing (most do not).
+static var _bub_day := -1
+static var _bub := {}
+
 static func bubble(game, walker: int) -> String:
+	if _bub_day != game.day or game.facts.get("gossip", {}).get("seq", 0) != _bub.get("seq", 0):
+		_bub = {"seq": game.facts.get("gossip", {}).get("seq", 0)}
+		_bub_day = game.day
+	if _bub.has(walker):
+		return _bub[walker]
+	_bub[walker] = _bubble_calc(game, walker)
+	return _bub[walker]
+
+static func _bubble_calc(game, walker: int) -> String:
 	var h := hash("%d/%d" % [walker, game.day])
 	if h % 100 >= 35:
 		return ""
