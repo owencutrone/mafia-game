@@ -1105,8 +1105,8 @@ func _guards(delta: float) -> void:
 				_move(g, g.face * 70.0 * float(g.get("spd", 1.0)) * delta)
 			g.cd -= delta
 			if g.get("aim", 0.0) <= 0.0 and g.cd <= 0.0:
-				g.aim = 1.0 if g.get("sniper", false) else [0.4, 0.34, 0.28][g.get("tier", 0)] # red laser line: your cue to move
-				g.cd = rng.randf_range(0.8, 1.3) * [1.0, 0.85, 0.65][g.get("tier", 0)]
+				g.aim = 1.2 if g.get("sniper", false) else [0.4, 0.34, 0.28][g.get("tier", 0)] # red laser line: your cue to move
+				g.cd = rng.randf_range(2.0, 2.8) if g.get("sniper", false) else rng.randf_range(0.8, 1.3) * [1.0, 0.85, 0.65][g.get("tier", 0)]
 			elif g.get("aim", 0.0) > 0.0:
 				g.aim -= delta
 				if g.aim <= 0.0 and hostage >= 0:
@@ -1114,7 +1114,7 @@ func _guards(delta: float) -> void:
 				elif g.aim <= 0.0:
 					g.shot_t = 0.0
 					Audio.gunshot("revolver")
-					var hitp: bool = rng.randf() < float(g.get("acc", 0.4)) * 0.8
+					var hitp: bool = rng.randf() < minf(float(g.get("acc", 0.4)) * 0.8, 0.45 if g.get("sniper", false) else 0.6)
 					tracers.append({"a": g.pos, "b": tg.pos if hitp else tg.pos + Vector2(rng.randf_range(-40, 40), rng.randf_range(-40, 40)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
 					if hitp:
 						_hit(tg, g.pos)
