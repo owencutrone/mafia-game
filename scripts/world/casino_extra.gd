@@ -41,7 +41,7 @@ static func points(game: Node) -> int:
 
 ## Platinum and Gold members get a higher table limit on the main floor.
 static func floor_limit(game: Node) -> int:
-	return Casino.FLOOR_MAX + 100 * tier(game)
+	return Casino.FLOOR_MAX + 1000 * tier(game)
 
 const COMPS := [
 	["dinner", "Steak dinner with Lou (80 pts): Lou likes you more, the floor boss relaxes", 80],

@@ -14,7 +14,7 @@ func _ready() -> void:
 		check(Crew.ULTIMATES.has(c.ult) and c.a.size() == Hiring.PROMPTS.size(), "candidate data " + c.id)
 	Game.new_game("hernandez", "")
 	Game._start_outfit(false)
-	Game.money = 500
+	Game.money = 5000
 	var p: Array = Hiring.pool(Game)
 	check(p.size() == 3 and p == Hiring.pool(Game), "3 faces, same all week")
 	var id: String = p[0]

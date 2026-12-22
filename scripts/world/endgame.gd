@@ -63,7 +63,7 @@ static func legacy(b: Dictionary, game: Node) -> int:
 			if game.people[id].alive:
 				kept += 1
 	var s := 0.0
-	s += minf(game.money / 100000.0, 1.0) * 25.0
+	s += minf(game.money / 1000000.0, 1.0) * 25.0
 	s += minf(Turf.yours(b).size() / 6.0, 1.0) * 25.0
 	s += (float(kept) / maxi(met, 1)) * 25.0
 	s += minf(Medals.earned(game).size() / 18.0, 1.0) * 15.0

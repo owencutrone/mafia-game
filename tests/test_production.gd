@@ -14,12 +14,12 @@ func _ready() -> void:
 	Game.new_game("romano", "")
 	Game._start_outfit(false)
 	var b: Dictionary = Game.facts.biz
-	Game.money = 10000
+	Game.money = 100000
 	check(Production.setup(b, Game, "weed").begins_with("A weed grow needs"), "trailer too small")
 	Business.upgrade(b, Game)
 	print(Production.setup(b, Game, "weed"))
 	check(Production.lines(b).size() == 1, "line set up")
-	Game.money = 10000
+	Game.money = 100000
 	Hiring.hire(Game, "bruno")
 	print(Production.assign(b, Game, 0, "bruno"))
 	check(Production.busy(b) == ["bruno"], "worker assigned")
@@ -31,7 +31,7 @@ func _ready() -> void:
 	print(Production.harvest(b, Game, 0, rng))
 	check(Business.stock_of(b, "weed") == before + int(Production.PRODUCTS.weed.yield), "harvest adds stock")
 	print(Business.sell(b, Game, "D", "weed", 3))
-	Game.money = 5000
+	Game.money = 50000
 	print(Delivery.buy_van(b, Game))
 	b.lots.append({"good": "booze", "qty": 12, "quality": 3, "bad": false, "sup": "solid"})
 	print(Delivery.start(b, Game, "booze", "D", "main", ""))
@@ -47,7 +47,7 @@ func _ready() -> void:
 	check(float(Production.lines(b)[0].supplies) == 1.0, "bought supplies")
 	Production.lines(b)[0].supplies = 0.0
 	check("OUT OF SUPPLIES" in Production.tick(b, Game), "no supplies stalls")
-	Game.money = 20000
+	Game.money = 200000
 	print(Production.equip(b, Game, 0))
 	check(int(Production.lines(b)[0].equip) == 1, "equipment bought")
 	print(Business.security_upgrade(b, Game))

@@ -19,7 +19,7 @@ const LAUNDER_FEE := 0.15          # Lou's books: safe, 15%
 const CHIP_FEE := 0.05             # chip washing: cheap, small amounts, raises suspicion
 const CHIP_MAX := 5000
 const LAUNDER_WEEK_CAP := 20000
-const HEAT_PER_CLEAN := 50.0       # every $500 laundered cools business heat by 1
+const HEAT_PER_CLEAN := 500.0       # every $500 laundered cools business heat by 1
 
 const RED := [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]
 ## Slot symbols: [name, weight on each reel, pays for three of a kind (x bet)]
@@ -372,7 +372,7 @@ static func launder_books(game: Node, amount: int) -> String:
 	if int(st.launder_week) != week:
 		st.launder_week = week
 		st.laundered = 0
-	var cap := LAUNDER_WEEK_CAP + maxi(0, int(st.rel)) * 20
+	var cap := LAUNDER_WEEK_CAP + maxi(0, int(st.rel)) * 200
 	amount = mini(amount, mini(game.money, cap - int(st.laundered)))
 	if amount <= 0:
 		return "Lou can't move any more for you this week."
@@ -401,7 +401,7 @@ static func _cool_heat(game: Node, amount: int) -> String:
 	if not game.facts.has("biz"):
 		return ""
 	var b: Dictionary = game.facts.biz
-	HeatCase.add(b, float(amount) / 250.0)   # big money moving through a casino gets noticed
+	HeatCase.add(b, float(amount) / 2500.0)   # big money moving through a casino gets noticed
 	var drop := float(amount) / HEAT_PER_CLEAN
 	b.heat = maxf(0.0, float(b.heat) - drop)
 	return " Your money looks cleaner now (heat -%d)." % roundi(drop)

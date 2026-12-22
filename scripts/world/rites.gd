@@ -52,7 +52,7 @@ static func do(action: String, game: Node) -> String:
 	var f: Dictionary = game.facts
 	match action:
 		"stash", "stash_half":
-			var amt: int = mini(100, game.money) if action == "stash" else game.money / 2
+			var amt: int = mini(1000, game.money) if action == "stash" else game.money / 2
 			if amt <= 0:
 				return "Your pockets are empty."
 			game._cash(-amt, "Into the safe")

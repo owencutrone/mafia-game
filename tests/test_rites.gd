@@ -12,10 +12,10 @@ func _ready() -> void:
 	Game.new_game("romano", "")
 	var c := City.new()
 	check(c.places.has("police") and c.places.has("funeral"), "places on map")
-	Game.money = 1000
+	Game.money = 10000
 	print(Rites.do("stash", Game))
 	print(Rites.do("stash_half", Game))
-	check(int(Game.facts.safe) == 550 and Game.money == 450, "safe stash")
+	check(int(Game.facts.safe) == 5500 and Game.money == 4500, "safe stash")
 	print(Rites.do("take", Game))
 	check(Game.money == 1000 and int(Game.facts.safe) == 0, "safe take")
 	Game.people.nicky.met = true
