@@ -8,17 +8,33 @@ static var _flash := {}
 
 
 static func _cell(sym: int, lit: bool) -> Control:
-	var col := Color(SlotMachine.COLORS[sym])
-	var s := Retro.plate(SlotMachine.LABELS[sym], Color("2a1a14") if not lit else col.darkened(0.55), col.lightened(0.15), 30, 8)
-	s.custom_minimum_size = Vector2(96, 66)
-	return s
+	return SlotSymbols.cell(sym, lit)
+
+
+## Visual paytable: each paying symbol with its pay for 3, 4 and 5 on a line (times the line bet), then the specials.
+static func _paytable(col: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 14)
+	col.add_child(row)
+	for i in range(5, -1, -1):
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 2)
+		row.add_child(v)
+		v.add_child(SlotSymbols.cell(i, false, Vector2(84, 48)))
+		var pay: Array = SlotMachine.PAYS[i]
+		var l := Retro.label("%d·%d·%d" % [int(pay[0]), int(pay[1]), int(pay[2])], 12, Retro.TEXT)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+	col.add_child(Retro.label("Pays for 3 / 4 / 5 in a row, times your bet per line. Cherries pay 1x for just two. Wild (purple star) stands in for any symbol. 3+ horseshoes = free spins at double pay.", 13, Retro.DIM))
 
 
 static func build(p, col: VBoxContainer, rng: RandomNumberGenerator) -> void:
 	var sl := Casino.slot_state(Game)
 	var free: int = int(sl.free)
 	var cheat: bool = p.cheat
-	col.add_child(Retro.label("LUCKY HORSESHOE   ·   5 reels, 10 lines, wilds (W) substitute, 3+ horseshoes (HS) give free spins at double pay. Ace x5 pays 2,500x a line.", 14, Retro.DIM))
+	col.add_child(Retro.label("LUCKY HORSESHOE   ·   5 reels, 10 lines", 18, Retro.EDGE, true))
+	_paytable(col)
 	var grid: Array = sl.grid
 	var res: Dictionary = {} if grid.is_empty() else SlotMachine.score(grid, int(sl.line_bet), 1)
 	var lit := {}
