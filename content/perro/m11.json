@@ -1,0 +1,143 @@
+{
+ "id": "m11",
+ "chapter": 2,
+ "title": "La Reina",
+ "story_day": 11,
+ "requires": ["m10"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "tito": [
+   {"place": "terrace_street", "tod": "day", "stage": ["tito", "you"], "caption": "Friday\nDay eleven"},
+   {"say": "", "text": "A man in a short-sleeved shirt is standing on the corner of 9th, holding a laminated card with Shawn's name on it. He's looking at his watch. He's been looking at it for a while."},
+   {"say": "tito", "text": "Mr. Price. Tito Salazar. Logistics. You have a ten-fifteen."},
+   {"say": "you", "text": "With who?"},
+   {"say": "tito", "text": "With Mrs. Calderon. It is not a threat, it is an appointment. People confuse them. It is ten-oh-four, and there is a bridge."}
+  ],
+  "foam": [
+   {"place": "carwash", "tod": "day", "stage": ["tito", "you"], "caption": "La Carpa\nEl Faro"},
+   {"say": "", "text": "A purple lowrider goes through the foam at two miles an hour, bouncing a little, like it's enjoying itself."},
+   {"say": "tito", "text": "She is finishing a call. You will wait here. There are chairs. There is a wall."},
+   {"say": "you", "text": "What's on the wall?"},
+   {"say": "tito", "text": "Pictures. I don't know. I framed them. Nobody has ever looked at it."},
+   {"say": "", "text": "He goes to stand by the door with his schedule. It's a whole wall of frames. Twenty years of a family washing cars."}
+  ],
+  "saw": [
+   {"place": "carwash", "tod": "day", "stage": ["tito", "you"]},
+   {"say": "", "text": "It's the only one that isn't about cars. An old page out of a newspaper, October 2001. A street in the Vault, some tape, a sheet over the windshield of a car. RAFAEL CALDERON SLAIN."},
+   {"say": "", "text": "Everybody in the picture is looking at the sheet. Everybody but one. At the very edge, half cut off, there's a young man in a white suit. He's looking at the camera. His hair is perfect."},
+   {"say": "you", "text": "Tito. You got a copy of this one?"},
+   {"say": "tito", "text": "Of course I have a copy. I have a copy of everything. It is laminated."},
+   {"say": "you", "text": "Can I hold on to it?"},
+   {"say": "tito", "text": "If it gets you into that chair in the next ninety seconds, you can have the frame."},
+   {"page": ["Rafael: what we know", "The Clipping", "", ""]}
+  ],
+  "reina": [
+   {"place": "carwash", "tod": "day", "stage": ["elena", "tito", "you"]},
+   {"say": "", "text": "She's in a plastic chair, doing her own nails. A plain gray dress. No gold. A man's watch, too big for her wrist. You'd walk past her at the bank."},
+   {"say": "elena", "text": "Sit down, Shawn. There is coffee."},
+   {"say": "", "text": "There is coffee. It's very good. Nobody in the room has raised their voice, and every man in it is standing up straight."},
+   {"say": "elena", "text": "The DeLucas are trying to take your neighborhood. The Marquee is trying to own you. The Whitecliffs are broke. And the Kings are fifteen people with a barbershop."},
+   {"say": "", "text": "She sips."},
+   {"say": "elena", "text": "I am the only one in this city who does not want your Terrace. I want peace. Peace is profitable."},
+   {"say": "tito", "text": "Señora, we are eleven minutes behind schedule."},
+   {"say": "elena", "text": "Thank you, Tito."},
+   {"say": "elena", "text": "I will ask you one question. I only ever ask one. Who do you work for?"}
+  ],
+  "e_force": [
+   {"place": "carwash", "tod": "day", "stage": ["elena", "tito", "you"]},
+   {"say": "you", "text": "Me."},
+   {"say": "elena", "text": "Only you?"},
+   {"say": "you", "text": "Moss gives me a job, I do it. But I get up in the morning for me. I'm trying not to be nobody."},
+   {"say": "", "text": "She paints one nail, all the way to the edge."},
+   {"say": "elena", "text": "That is a true thing, and not a flattering one. Most men leave out the second part."}
+  ],
+  "e_finesse": [
+   {"place": "carwash", "tod": "day", "stage": ["elena", "tito", "you"]},
+   {"say": "you", "text": "Nobody. I sweep up at a barbershop."},
+   {"say": "", "text": "She paints one nail, all the way to the edge. She doesn't look up. The silence goes on so long that it starts to have furniture in it."},
+   {"say": "elena", "text": "It must be a very clean barbershop."},
+   {"say": "you", "text": "Yes, ma'am."},
+   {"say": "", "text": "She lets it go. He can feel exactly how far she lets it go, and where it stops."}
+  ],
+  "e_heart": [
+   {"place": "carwash", "tod": "day", "stage": ["elena", "tito", "you"]},
+   {"say": "you", "text": "My grandmother, mostly."},
+   {"say": "", "text": "Tito stops looking at his watch."},
+   {"say": "you", "text": "She raised me. She's seventy-one, and she's on the third floor with no elevator. I got about half of what I need to move her. That's who I work for."},
+   {"say": "elena", "text": "What is her name?"},
+   {"say": "you", "text": "Edie. Edie Price."},
+   {"say": "elena", "text": "I have heard about the fish."}
+  ],
+  "advice": [
+   {"place": "carwash", "tod": "day", "stage": ["elena", "tito", "you"]},
+   {"say": "you", "text": "So what are you offering?"},
+   {"say": "elena", "text": "Nothing. I am not offering you a job. I am offering you advice."},
+   {"say": "elena", "text": "A neighborhood is a family. An organization is a business. Families die. Businesses last. You will need to decide what you want to be part of before someone decides for you."},
+   {"say": "you", "text": "Who'd decide for me?"},
+   {"say": "elena", "text": "Someone impatient."},
+   {"say": "", "text": "She turns the big watch around on her wrist. It isn't running. She puts the brush back in the bottle."},
+   {"say": "elena", "text": "My husband was a patient man. It did not save him. You may go. Tito has suffered enough."},
+   {"say": "tito", "text": "FOURTEEN minutes. It's fine. It's fine. I will tell the boats."}
+  ],
+  "kee": [
+   {"place": "barber", "tod": "dusk", "stage": ["kee", "moss", "you"], "caption": "Moss's Barbershop"},
+   {"say": "kee", "text": "You had coffee with La Reina. And you walked home.", "name": "KEE", "if": {"garage_solution": "maim"}},
+   {"say": "kee", "text": "You had coffee with La Reina. And you walked home.", "name": "KEE", "if": {"garage_solution": "let_go"}},
+   {"say": "kee", "text": "...You had coffee with La Reina. And you walked home.", "name": "KEE", "if": {"garage_solution": "kill"}},
+   {"say": "you", "text": "She talks to me now?", "if": {"garage_solution": "kill"}},
+   {"say": "moss", "text": "She was always going to. Don't make her sorry.", "if": {"garage_solution": "kill"}},
+   {"say": "moss", "text": "What did she want?"},
+   {"say": "you", "text": "Nothing. She said it like it was the most expensive thing she had."},
+   {"say": "moss", "text": "It is."}
+  ],
+  "kee_clip": [
+   {"place": "barber", "tod": "dusk", "stage": ["kee", "moss", "you"]},
+   {"say": "", "text": "Shawn puts the laminated page on the counter. He puts his finger next to the man at the edge."},
+   {"say": "kee", "text": "Half this city owned a white suit in 2001.", "name": "KEE"},
+   {"say": "you", "text": "How many of them still wear it?"},
+   {"say": "", "text": "Kee looks at the hair. She looks at it for a long time. Then she opens her book to a clean page and writes one line at the top, and leaves two more blank under it."},
+   {"say": "kee", "text": "That isn't proof. That's a man on a sidewalk.", "name": "KEE"},
+   {"say": "moss", "text": "Put it away, Shawn. Put it somewhere good. And don't say his name in here."}
+  ],
+  "wash": [
+   {"place": "barber", "tod": "dusk", "stage": ["kee", "you"]},
+   {"say": "kee", "text": "She sent something over. No note. It's a phone number and a price list. Soap, wax, stereos off the boat. Clean stuff. She knows our rule, and she wrote around it.", "name": "KEE"},
+   {"say": "you", "text": "That's an offer."},
+   {"say": "kee", "text": "No. That's manners.", "name": "KEE"}
+  ],
+  "friday": [
+   {"place": "barber", "tod": "dusk", "stage": ["tre", "you"]},
+   {"say": "tre", "text": "Yo. Yo, listen, listen, listen. You got twenty? I just need twenty till, like, a day."},
+   {"say": "you", "text": "It's Friday. You said you got ME Friday."},
+   {"say": "tre", "text": "I DO got you! That's what it's FOR! It's like, okay, you know layaway?"},
+   {"say": "you", "text": "For what?"},
+   {"say": "tre", "text": "It's not what you think. It's better. Bro, you're gonna be so mad you didn't think of it."},
+   {"say": "", "text": "Shawn gives him the twenty. Tre folds it up with some others, very small, and checks the street before he goes out."}
+  ]
+ },
+ "steps": [
+  {"do": "go", "place": "barbershop", "text": "There's a man on the corner of 9th holding a card with your name on it."},
+  {"do": "scene", "id": "tito"},
+  {"do": "go", "place": "carpa", "text": "La Carpa, the car wash in El Faro. You have a ten-fifteen."},
+  {"do": "scene", "id": "foam"},
+  {"do": "mini", "game": "photo_wall", "text": "You've got a few minutes. Look at the wall.", "cfg": {"looks": 4}, "on_fail": "continue", "win": {"proof": "clipping", "rel": {"tito": 3}, "goto": "saw"}, "lose": {"goto": "reina"}},
+  {"do": "scene", "id": "saw", "label": "saw"},
+  {"do": "scene", "id": "reina", "label": "reina"},
+  {"do": "choice", "key": "elena_answer", "prompt": {"say": "elena", "text": "Who do you work for?"}, "options": [
+   {"text": "Me.", "style": "force", "hint": "It's true. It's not pretty.", "rel": {"elena": 4}, "goto": "e_force"},
+   {"text": "Nobody. I sweep up.", "style": "finesse", "hint": "Lie. Politely. To the smartest person in the city.", "flags": {"lied_to_elena": true}, "rel": {"elena": -2}, "goto": "e_finesse"},
+   {"text": "My grandmother, mostly.", "style": "heart", "hint": "The truest answer you've got.", "rel": {"elena": 6}, "goto": "e_heart"}]},
+  {"do": "scene", "id": "e_force", "label": "e_force", "goto": "advice"},
+  {"do": "scene", "id": "e_finesse", "label": "e_finesse", "goto": "advice"},
+  {"do": "scene", "id": "e_heart", "label": "e_heart"},
+  {"do": "scene", "id": "advice", "label": "advice"},
+  {"do": "set", "hours": 7, "rep": {"hernandez": 4}, "rel": {"tito": 2}, "know": ["X"]},
+  {"do": "go", "place": "barbershop", "text": "Tell Moss what La Reina wanted."},
+  {"do": "scene", "id": "kee"},
+  {"do": "scene", "id": "kee_clip", "if": {"proof.clipping": true}},
+  {"do": "scene", "id": "wash"},
+  {"do": "scene", "id": "friday"},
+  {"do": "biz", "unlock": ["carwash", "supply"]},
+  {"do": "set", "rel": {"kee": 3}, "gossip": "La Reina bought Shawn Price a coffee. Nobody knows what it cost him.", "sleep": true, "at": {"place": "edie"}}
+ ]
+}
