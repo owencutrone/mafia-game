@@ -121,6 +121,25 @@ func _ready() -> void:
 			break
 	check(Game.facts.casino.vip.stake == false or Game.facts.get("casino_heist_ready", false), "skim ends in heist hook or getting caught")
 	Game.facts.casino.banned_until = -1
+	# cee-lo is roughly fair; the casino heist is gated behind skimming
+	Game.money = 100000
+	Game.facts.casino.banned_until = -1
+	var cs := Game.money
+	for i in 4000:
+		CasinoExtra.cee_lo(Game, 10, rng)
+	var cl_edge := float(cs - Game.money) / 40000.0
+	print("cee-lo edge: %.3f" % cl_edge)
+	check(absf(cl_edge) < 0.06, "cee-lo is close to even")
+	Game.facts.erase("casino_heist_ready")
+	Game.facts.erase("heist_cd")
+	check(HeistJob.start(Game, "casino").begins_with("You don't know"), "casino heist locked until skimmed")
+	Game.facts["casino_heist_ready"] = true
+	check(HeistJob.start(Game, "casino").begins_with("You pin up") and int(HeistJob.plan(Game).intel) == 2, "casino heist unlocks with intel")
+	var hres := HeistJob.finish(Game, {"ok": true, "alarm": false, "crew": {}}, rng)
+	check(Casino.banned(Game) and not Game.facts.get("casino_heist_ready", false), "heist burns the casino")
+	Game.facts.casino.banned_until = -1
+	Game.facts.casino.rel = 0
+	check(CasinoExtra.staff_line(10, rng) != "x", "staff lines load")
 	# the panel builds every tab
 	var layer := CanvasLayer.new(); add_child(layer)
 	var p := CasinoPanel.new(); layer.add_child(p)

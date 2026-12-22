@@ -542,6 +542,8 @@ func _heists(v: VBoxContainer) -> void:
 		v.add_child(PK.text("Pick a target. Prep is optional, but it changes everything.", 13, PK.MUTE))
 		for id in HeistJob.TARGETS:
 			var t: Dictionary = HeistJob.TARGETS[id]
+			if t.has("needs") and not Game.facts.get(t.needs, false):
+				continue
 			var b := PK.button("%s   ·   about $%d" % [t.name, int(t.pay)])
 			b.pressed.connect(func():
 				_msg = HeistJob.start(Game, id)

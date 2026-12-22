@@ -9,6 +9,7 @@ extends RefCounted
 const TARGETS := {
 	"jeweler": {"name": "Fifth Avenue Jewelers", "pay": 7000, "strength": 1, "blurb": "Rent-a-cops and a safe older than you. Small, quick, forgiving."},
 	"payroll": {"name": "Union Payroll Office", "pay": 16000, "strength": 2, "blurb": "Friday's wages in cash. Real security on the upper floors."},
+	"casino": {"name": "Golden Horseshoe Vault", "pay": 48000, "strength": 3, "needs": "casino_heist_ready", "blurb": "You skimmed the count room, so you know the schedule. Lou will never forgive you."},
 	"bank": {"name": "First National Night Vault", "pay": 34000, "strength": 3, "blurb": "Police-grade guards all the way up. The big one."},
 }
 const COOLDOWN := 5
@@ -24,7 +25,9 @@ static func start(game: Node, target: String) -> String:
 		return ""
 	if game.day < int(game.facts.get("heist_cd", 0)):
 		return "The city is still buzzing from the last one. Wait %d day(s)." % (int(game.facts.heist_cd) - game.day)
-	game.facts.heist_plan = {"target": target, "active": true, "intel": 0, "ride": 0, "safecracker": "", "insider": false, "crew": [], "notes": []}
+	if TARGETS[target].has("needs") and not game.facts.get(TARGETS[target].needs, false):
+		return "You don't know enough about that place yet."
+	game.facts.heist_plan = {"target": target, "active": true, "intel": 2 if target == "casino" else 0, "ride": 0, "safecracker": "", "insider": false, "crew": [], "notes": []}
 	return "You pin up the plans for %s." % TARGETS[target].name
 
 
@@ -295,6 +298,15 @@ static func finish(game: Node, res: Dictionary, rng: RandomNumberGenerator) -> S
 		lines.push_front("You wake up in the back of the getaway car. No money. The prep is spent.")
 		lines.append(Evidence.crime(game, "heist_fail", true))
 		return "\n".join(lines)
+	if p.target == "casino":   # Lou does not forget
+		var cs := Casino.state(game)
+		cs.banned_until = game.day + 60
+		cs.rel = -100
+		cs.vip.stake = false
+		cs.vip.skims = 0
+		game.facts.erase("casino_heist_ready")
+		game.remember("Robbed the Golden Horseshoe vault. Lou Castellano wants me dead and the casino is closed to me for two months.")
+		lines.append("Lou's casino is closed to you for two months. He will not forget.")
 	var pay: int = int(t.pay)
 	if not res.alarm:
 		pay = int(pay * 1.1)
