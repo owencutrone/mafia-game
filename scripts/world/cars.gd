@@ -36,7 +36,7 @@ static func speed(game: Node, id: String) -> float:
 	var s: float = CARS[id].speed
 	if id in game.facts.get("tuned", []):
 		s *= 1.15
-	return s
+	return s * Perks.driving_mult(game)
 
 
 static func buy(game: Node, id: String) -> String:

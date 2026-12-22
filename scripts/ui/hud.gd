@@ -363,6 +363,7 @@ signal dismissed
 
 var _news_q: Array = []
 var _news_busy := false
+var _news_gen := 0
 
 
 ## News has one fixed spot (top centre) and queues, so a headline never covers another.
@@ -401,7 +402,12 @@ func _next_news() -> void:
 	tw.tween_property(_toast, "position:y", 120.0, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.chain().tween_interval(0.5) # grace, so the click that caused the news doesn't dismiss it
 	tw.tween_callback(func():
-		await dismissed # news stays until the player clicks or presses a key
+		_news_gen += 1
+		var gen := _news_gen
+		get_tree().create_timer(7.0, false).timeout.connect(func():
+			if gen == _news_gen:
+				dismissed.emit()) # news also leaves by itself after 7 s
+		await dismissed # ...or when the player clicks or presses a key
 		var out := create_tween()
 		out.tween_property(_toast, "modulate:a", 0.0, 0.4)
 		await out.finished

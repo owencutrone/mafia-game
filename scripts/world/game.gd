@@ -1012,8 +1012,9 @@ func _range_pending() -> bool:
 
 func _set_chapter(n: int) -> void:
 	facts.chapter = n
-	news.emit("Chapter %d: %s" % [n, chapter_name()])
-	remember("Chapter %d began: %s." % [n, chapter_name()])
+	var lead := "Part Two" if n >= 5 else "Chapter %d" % n
+	news.emit("%s: %s" % [lead, chapter_name()])
+	remember("%s began: %s." % [lead, chapter_name()])
 	if n == 2:
 		var back := Cars.take_back(self)
 		if back != "":

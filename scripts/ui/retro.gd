@@ -294,3 +294,41 @@ static func nav(text: String, selected: bool) -> Button:
 		s.content_margin_left = 14
 		b.add_theme_stylebox_override(k, s)
 	return b
+
+
+## Rounded progress bar (0-1). Use for production, supplies, Buzz.
+static func bar(frac: float, color: Color, height := 10) -> ProgressBar:
+	var pb := ProgressBar.new()
+	pb.max_value = 1.0
+	pb.value = clampf(frac, 0.0, 1.0)
+	pb.show_percentage = false
+	pb.custom_minimum_size = Vector2(0, height)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(1, 1, 1, 0.12)
+	bg.set_corner_radius_all(height / 2)
+	var fg := bg.duplicate() as StyleBoxFlat
+	fg.bg_color = color
+	pb.add_theme_stylebox_override("background", bg)
+	pb.add_theme_stylebox_override("fill", fg)
+	return pb
+
+
+## A labelled meter: TITLE ..... value over a bar. Hover text explains the number ("why" tooltip).
+## Nightclub Buzz: Retro.meter("BUZZ", buzz / 100.0, "Hot", Color("ff7a2f"), "Up 6 from the DJ, down 4 from decay").
+static func meter(title: String, frac: float, value: String, color: Color, why := "") -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	var h := HBoxContainer.new()
+	var t := MenuStyle.label(title.to_upper(), 12, Color(CREAM, 0.7), false, 800)
+	t.autowrap_mode = TextServer.AUTOWRAP_OFF
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(t)
+	var n := MenuStyle.label(value, 18, color.lightened(0.3), true)
+	n.autowrap_mode = TextServer.AUTOWRAP_OFF
+	h.add_child(n)
+	v.add_child(h)
+	v.add_child(bar(frac, color, 12))
+	if why != "":
+		v.tooltip_text = why
+		v.mouse_filter = Control.MOUSE_FILTER_PASS
+	return v

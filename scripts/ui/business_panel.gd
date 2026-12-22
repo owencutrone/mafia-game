@@ -93,19 +93,7 @@ func _sec(col: VBoxContainer, title: String) -> VBoxContainer:
 
 
 func _bar(frac: float, color: Color) -> ProgressBar:
-	var pb := ProgressBar.new()
-	pb.max_value = 1.0
-	pb.value = clampf(frac, 0.0, 1.0)
-	pb.show_percentage = false
-	pb.custom_minimum_size = Vector2(0, 10)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(1, 1, 1, 0.12)
-	bg.set_corner_radius_all(5)
-	var fg := bg.duplicate() as StyleBoxFlat
-	fg.bg_color = color
-	pb.add_theme_stylebox_override("background", bg)
-	pb.add_theme_stylebox_override("fill", fg)
-	return pb
+	return Retro.bar(frac, color)
 
 
 func _build() -> void:

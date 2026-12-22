@@ -60,7 +60,9 @@ static func _met(g) -> int:
 
 static func life(g) -> Dictionary:
 	if not g.facts.has("life"):
-		g.facts.life = {"earned": 0}
+		g.facts.life = {}
+	if not g.facts.life.has("earned"):
+		g.facts.life["earned"] = 0
 	return g.facts.life
 
 

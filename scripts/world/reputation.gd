@@ -33,7 +33,7 @@ static func tier(v: int) -> String:
 
 ## Payout multiplier for gigs in a district: friends pay better, enemies stiff you.
 static func pay_mult(game, d: String) -> float:
-	return clampf(1.0 + 0.04 * get_rep(game, d), 0.6, 1.4)
+	return clampf(1.0 + 0.04 * get_rep(game, d), 0.6, 1.4) * Perks.charm_mult(game)
 
 ## A line of how the street treats you, or "" when you're a nobody here.
 static func greeting(game, d: String) -> String:
