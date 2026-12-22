@@ -24,6 +24,7 @@ var _phone := false
 var _babble := Babble.new()
 var _scroll := ScrollContainer.new()   # the bar never grows past the screen: long talk scrolls
 var _col: VBoxContainer
+var _type_tween: Tween   # the text typing in; click the bar to finish it at once
 
 
 func _ready() -> void:
@@ -46,6 +47,7 @@ func _ready() -> void:
 	sb.shadow_size = 0
 	_bar.add_theme_stylebox_override("panel", sb)
 	root.add_child(_bar)
+	_bar.gui_input.connect(_skip_typing)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -88,6 +90,14 @@ func open(id: String, phone := false) -> void:
 	_layout()
 	Game.meet(id)
 	_show(Game.call_text(id) if phone else Game.talk(id))
+
+
+func _skip_typing(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _text.visible_ratio < 1.0:
+		if _type_tween != null and _type_tween.is_valid():
+			_type_tween.kill()
+		_text.visible_ratio = 1.0
+		_babble.stop()
 
 
 func close() -> void:
@@ -157,7 +167,10 @@ func _show(r: Dictionary) -> void:
 	var cps: float = Settings.TEXT_SPEEDS[Settings.text_speed][1]   # text speed from Settings
 	if cps > 0.0 and r.text.length() > 0:
 		_text.visible_ratio = 0.0
-		create_tween().tween_property(_text, "visible_ratio", 1.0, r.text.length() / cps)
+		if _type_tween != null and _type_tween.is_valid():
+			_type_tween.kill()
+		_type_tween = create_tween()
+		_type_tween.tween_property(_text, "visible_ratio", 1.0, r.text.length() / cps)
 	else:
 		_text.visible_ratio = 1.0
 	_babble.speak(person, str(r.text), cps)
