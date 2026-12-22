@@ -220,6 +220,8 @@ func _show_text() -> void:
 	_text.visible = true
 	_text.size = Vector2.ZERO
 	Audio.popup()
+	if not is_inside_tree():
+		return
 	await get_tree().process_frame
 	_text.size = _text.get_combined_minimum_size()
 	_place()
