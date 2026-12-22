@@ -3,7 +3,7 @@ extends RefCounted
 ## Walkable rooms as plain data. Border tiles are walls; exit is the door gap in the bottom wall.
 ## furniture: [Rect2i, kind]. people: talkable cast standing at a tile. extras: background folks.
 
-const ROOMS := {
+static var ROOMS := {
 	"kitchen": {
 		"name": "Nonna Lucia's Kitchen", "place": "lucia", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(2, 2), "floor": "c9b79c", "checker": true,
