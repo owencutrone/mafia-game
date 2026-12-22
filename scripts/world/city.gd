@@ -52,7 +52,7 @@ const PLACE_DEFS := {
 	"pizzeria": {"name": "Gino's Pizzeria", "block": Vector2i(1, 4), "lot": 3, "faction": "", "people": ["gino"], "floors": 1},
 	"cleaners": {"name": "Sunshine Cleaners", "block": Vector2i(2, 2), "lot": 0, "faction": "", "people": ["park"], "interior": "alley", "floors": 2},
 	"dealer": {"name": "Sunset Motors", "block": Vector2i(6, 1), "lot": 2, "faction": "", "people": [], "interior": "showroom", "floors": 1},
-	"casino": {"name": "The Golden Horseshoe", "block": Vector2i(4, 3), "lot": 1, "faction": "", "people": [], "interior": "casino", "floors": 4},
+	"casino": {"name": "The Golden Horseshoe", "block": Vector2i(4, 3), "lot": 1, "faction": "", "people": [], "interior": "casino", "floors": 7},
 	"diner": {"name": "Rosie's Diner", "block": Vector2i(3, 3), "lot": 2, "faction": "", "people": ["ray"], "interior": "diner", "floors": 1},
 	"karaoke": {"name": "Seoul Garden Karaoke", "block": Vector2i(2, 0), "lot": 3, "faction": "kim", "people": ["dooho"], "interior": "karaoke", "floors": 3},
 	"produce": {"name": "Hernandez Produce", "block": Vector2i(3, 4), "lot": 0, "faction": "hernandez", "people": ["gabriel"], "interior": "truck_yard", "floors": 1},
