@@ -91,6 +91,24 @@ func _draw() -> void:
 		var pl: Dictionary = city.places[id]
 		if Game.knows_district(city.district_key(Vector2i(pl.rect.position) / City.BLOCK)):
 			draw_rect(Rect2(_p(Vector2(pl.door)) - Vector2(1.5, 1.5), Vector2(3, 3)), Color("2a6fd6") if pl.station == "subway" else Color("2f9d57"))
+	# landmarks: the casino (famous, always shown) and any pinned place in a part of town you know
+	for id in LandmarkPins.PINS:
+		if not city.places.has(id):
+			continue
+		var lp: Dictionary = city.places[id]
+		var famous := LandmarkPins.is_famous(id)
+		if not famous and Game.knowledge(city.district_key(Vector2i(lp.rect.position) / City.BLOCK), _nbrs) != 2:
+			continue
+		var lat: Vector2 = _p(Vector2(lp.rect.get_center()))
+		if famous:
+			var pulse := 0.5 + 0.5 * sin(_t * 3.0)
+			draw_circle(lat, 6.5 + pulse * 2.0, Color(0.91, 0.77, 0.42, 0.3))
+			draw_circle(lat, 4.5, Retro.INK)
+			draw_circle(lat, 3.3, Color("e9c46a"))
+			draw_string(f, lat + Vector2(7, 4), "Casino", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("e9c46a"))
+		else:
+			draw_rect(Rect2(lat - Vector2(2, 2), Vector2(4, 4)), Retro.INK)
+			draw_rect(Rect2(lat - Vector2(1.2, 1.2), Vector2(2.4, 2.4)), LandmarkPins.PINS[id][1].lightened(0.3))
 	# objective and waypoint: route line, then a pulsing pin
 	if waypoints != null:
 		for t in waypoints.targets:

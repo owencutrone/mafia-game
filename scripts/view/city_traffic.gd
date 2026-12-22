@@ -80,6 +80,15 @@ func update(delta: float, player: Vector2, stars_n: int, view_rect: Rect2) -> vo
 	_tick_events(delta, player, view_rect)
 
 
+func cop_near(player: Vector2, stars_n: int, r: float) -> bool:
+	if stars_n < 1:
+		return false
+	for i in active_cops(stars_n):
+		if cop_pos(cops[i]).distance_to(player) < r:
+			return true
+	return false
+
+
 ## Moves a chasing cop to the road nearest the player, off screen, so the chase arrives from somewhere.
 func _jump_near(c: Dictionary, player: Vector2, view_rect: Rect2) -> void:
 	var best: Dictionary = c.seg

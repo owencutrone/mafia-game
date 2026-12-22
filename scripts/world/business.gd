@@ -109,6 +109,7 @@ static func price(b: Dictionary, d: String, g: String) -> int:
 	if ev.get("good", "") == g and ev.get("district", "") == d:
 		mult *= float(ev.mult)
 	mult *= 0.7 + float(b.rep[d]) / 166.0
+	mult *= Shakedown.tag_mult(d, g)
 	return maxi(1, roundi(base * clampf(mult, 0.4, 2.5)))
 
 
@@ -228,10 +229,16 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var extra := BizOptions.end_day(b, game, rng) # stashes, runners (scripts/world/biz_options.gd)
 	if extra != "":
 		msg += "\n" + extra
+	var ev := Evidence.end_day(game)
+	if ev != "":
+		msg += "\n" + ev
+	Payoffs.end_day(game)
 	b.week_day = int(b.week_day) + 1
 	if int(b.week_day) >= 7:
 		b.week_day = 0
 		msg += "\n" + week(b, game, rng)
+		for ln in Shakedown.week(b, game, rng):
+			msg += "\n" + ln
 		var settled := BizOptions.settle_week(b, game, rng)
 		if settled != "":
 			msg += "\n" + settled
@@ -251,6 +258,8 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	if game.crew != null:
 		lines.append(["Crew wages", BizDepth.wages(game)])
 	var bribe := roundi(float(b.heat)) * BRIBE_PER_HEAT
+	if Shakedown.has_spec(game, "accountant"):
+		bribe = roundi(bribe * 0.75)
 	if bribe > 0:
 		lines.append(["Envelope for the sergeant", bribe])
 	if int(b.debt) > 0:
@@ -258,8 +267,21 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	var total := 0
 	for l in lines:
 		total += int(l[1])
+	var pay_lines := Payoffs.ledger_lines(game) # weekly payoff slots (scripts/world/payoffs.gd)
+	var pay_total := 0
+	for l in pay_lines:
+		pay_total += int(l[1])
+	var lapsed := ""
+	if pay_total > 0 and game.money < total + pay_total: # cannot cover the payoffs: they all lapse
+		var dropped: Array = Payoffs.SLOTS.keys().filter(func(k: String) -> bool: return Payoffs.paid(game, k))
+		lapsed = Payoffs.week(game, dropped)
+	else:
+		lines.append_array(pay_lines)
+		total += pay_total
 	b.ledger = lines
 	var msg := "Weekly bills: $%d." % total
+	if lapsed != "":
+		msg += "\n" + lapsed
 	Audio.payday()
 	game.trigger_text("payday_late" if game.money < total else "payday", 0.6)
 	if game.money < total:

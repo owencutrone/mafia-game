@@ -93,6 +93,7 @@ static func sabotage(b: Dictionary, game: Node, gang: String, how: String, id: S
 			var out: Dictionary = Turf._send(game, [id], clampi(4 + int(power_of(b, gang) / 40), 3, 8), rng, ["fight"])
 			var res: String = Turf._best(out)
 			b.heat = float(b.heat) + 6.0
+			Evidence.crime(game, "torch", true)
 			wrong(b, gang, 25)
 			if res == "success" or res == "partial":
 				w.rackets[gang] = maxi(0, racket_health(b, gang) - (50 if res == "success" else 25))

@@ -371,9 +371,11 @@ func _waypoint_section(v: VBoxContainer) -> void:
 		v.add_child(clr)
 	else:
 		v.add_child(PK.text("None set. Pick a place, or Ctrl-click the map.", 13, PK.MUTE))
-	var ids: Array = c.places.keys().filter(func(id): return Game.knows_district(c.district_key(Vector2i(c.places[id].rect.position) / City.BLOCK)))
+	var ids: Array = c.places.keys().filter(func(id): return LandmarkPins.is_famous(id) or Game.knows_district(c.district_key(Vector2i(c.places[id].rect.position) / City.BLOCK)))
 	ids.sort_custom(func(a, b): return Vector2(from).distance_to(Vector2(c.places[a].door)) < Vector2(from).distance_to(Vector2(c.places[b].door)))
-	for id in ids.slice(0, 14):
+	var famous: Array = ids.filter(func(id): return LandmarkPins.is_famous(id))
+	var rest: Array = ids.filter(func(id): return not LandmarkPins.is_famous(id))
+	for id in famous + rest.slice(0, 13):
 		var pid: String = id
 		var pl: Dictionary = c.places[pid]
 		var d := Waypoint.fmt_dist(Vector2(from).distance_to(Vector2(pl.door)))
@@ -451,11 +453,49 @@ func _services(v: VBoxContainer) -> void:
 			v.add_child(PK.text(d.blurb, 12, PK.MUTE))
 		return
 	v.add_child(PK.text("%s  ·  $%d" % [Services.LIST[_svc].name, Game.money], 18, PK.GOLD, 800))
+	if _svc == "evidence":
+		_evidence(v)
+		return
+	if _svc == "payoffs":
+		_payoffs(v)
+		return
 	for d in Services.options(Game, _svc):
 		_opt_row(v, d, func():
 			_msg = Services.use(Game, _svc, d.id, _rng)
 			if Game.facts.has("taxi_to"):
 				close())
+
+
+func _evidence(v: VBoxContainer) -> void:
+	var t := Evidence.board(Game)
+	if t.is_empty():
+		_empty(v, "The board is empty. Nothing happened. Nothing ever happens.")
+		return
+	v.add_child(PK.text("%d on the board. Cops lean on it: pressure %d of 3. Files close after %d days." % [t.size(), Evidence.pressure(Game), Evidence.EXPIRE], 13, PK.MUTE))
+	for i in t.size():
+		var k: String = t[i].kind
+		v.add_child(PK.note("%s  ·  DAY %d" % [Evidence.KINDS[k].name.to_upper(), int(t[i].day)], Evidence.KINDS[k].tip, PK.RED))
+		for cid in Evidence.CLEANERS:
+			var idx := i
+			var cl: String = cid
+			var b := PK.button("%s: $%d" % [Evidence.CLEANERS[cl].name, Evidence.price(Game, k, cl)])
+			b.pressed.connect(func():
+				_msg = Evidence.remove(Game, idx, cl, _rng)
+				_draw())
+			v.add_child(b)
+
+
+func _payoffs(v: VBoxContainer) -> void:
+	v.add_child(PK.text("Paid slots are billed with the weekly bills. Can't cover them and they all lapse.", 13, PK.MUTE))
+	for id in Payoffs.SLOTS:
+		var pid: String = id
+		var on := Payoffs.paid(Game, pid)
+		var b := PK.button("%s: $%d/wk  [%s]" % [Payoffs.SLOTS[pid].name, Payoffs.price(Game, pid), "PAID" if on else "off"], "ok" if on else "")
+		b.pressed.connect(func():
+			_msg = Payoffs.toggle(Game, pid)
+			_draw())
+		v.add_child(b)
+		v.add_child(PK.text(Payoffs.SLOTS[pid].help, 12, PK.MUTE))
 
 
 func _heists(v: VBoxContainer) -> void:
