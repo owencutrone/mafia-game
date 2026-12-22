@@ -30,7 +30,7 @@ const RANK_OF := {
 	"dooho": 5, "han": 4, "joon": 1,
 	"gabriel": 5, "mateo": 4, "ernesto": 1,
 	"minjun": 3, "sujin": 2, "danny": 1, "carmen": 3, "hector": 2, "lalo": 1,
-	"rosa": 5, "walter": 5, "tal": 5,
+	"rosa": 5, "walter": 5, "tal": 5, "rayven": 5,
 }
 
 ## DEV FLAG: false = one hero (Rocco Santoro) in the Santoro family; Kim and Hernandez are rival NPC gangs.
@@ -57,7 +57,7 @@ const FACTIONS := {
 		"pitch": "You run the coat check at an Uptown club, and you stopped a drunk from hurting the band."},
 	"dixon": {"name": "The Dixon Boys", "culture": "Rural American", "leader": "Earl Dixon", "boss": "", "color": "a0703a", "playable": false, "rel": 0,
 		"pitch": "You pump gas on the edge of the city. Earl's cousin Wade needs a \"keg of pickles\" hauled to a barn."},
-	"ocampo": {"name": "The Ocampo Crew", "culture": "Filipino", "leader": "Rayven Ocampo", "boss": "", "color": "d45d8a", "playable": false, "rel": -15,
+	"ocampo": {"name": "The Ocampo Crew", "culture": "Filipino", "leader": "Rayven Ocampo", "boss": "rayven", "color": "d45d8a", "playable": false, "rel": -15,
 		"pitch": "You ride deliveries for a Filipino grocery. Rayven's cousin Joy needs a crate of ube jam, a parrot and a karaoke machine taken to a \"birthday\"."},
 	"pastel": {"name": "The Pastel Bratva", "culture": "Ukrainian / Russian", "leader": "Tal Pastel", "boss": "", "color": "7d8fb3", "playable": false, "rel": 0,
 		"pitch": "You fix cars in Brighton Row. Tal's driver brings in a car with \"a small noise\" that needs a test drive."},
@@ -88,6 +88,7 @@ const PEOPLE := {
 	"han": {"name": "Manager Han", "role": "Runs the floor at Seoul Garden. Notices everything.", "faction": "kim", "suit": "3a2a3a", "skin": "eccaa4", "hat": false},
 	"joon": {"name": "Joon", "role": "Bartender at the Lucky Star. Sings, badly.", "faction": "kim", "suit": "e9e2cf", "skin": "eccaa4", "hat": false},
 	"mateo": {"name": "Mateo Hernandez", "role": "Gabriel Hernandez's nephew", "faction": "hernandez", "suit": "c9a86a", "skin": "b07a50", "hat": true},
+	"rayven": {"name": "Rayven Ocampo", "role": "Head of the Ocampo Crew. Sells karaoke machines, parrots and ube.", "faction": "ocampo", "suit": "efe3c2", "skin": "b98a5f", "hat": false},
 	"ernesto": {"name": "Ernesto Ruiz", "role": "Runs El Farolito Taqueria", "faction": "hernandez", "suit": "f1ede4", "skin": "a8714a", "hat": false},
 	"minjun": {"name": "Choi Minjun", "role": "Kim veteran. Says only what is needed.", "faction": "kim", "suit": "3a3f47", "skin": "eccaa4", "hat": false},
 	"sujin": {"name": "Lee Sujin", "role": "Kim grunt. Nobody remembers her face.", "faction": "kim", "suit": "8a8f98", "skin": "eccaa4", "hat": false},
