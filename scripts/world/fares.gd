@@ -22,10 +22,13 @@ static func now(game: Node) -> float:
 ## Pick a destination 14..45 tiles away. Returns {} when the map offers none.
 static func pick_place(city: City, from: Vector2i, rng: RandomNumberGenerator, exclude := "") -> Dictionary:
 	var ids: Array = []
-	for id in city.places:
-		var d := Vector2(city.places[id].door).distance_to(Vector2(from))
-		if d >= 14.0 and d <= 45.0 and str(id) != exclude:
-			ids.append(id)
+	for span in [[14.0, 45.0], [8.0, 80.0], [3.0, 200.0]]: # widen the search so a job always finds somewhere to go
+		for id in city.places:
+			var d := Vector2(city.places[id].door).distance_to(Vector2(from))
+			if d >= span[0] and d <= span[1] and str(id) != exclude:
+				ids.append(id)
+		if not ids.is_empty():
+			break
 	if ids.is_empty():
 		return {}
 	ids.sort()
