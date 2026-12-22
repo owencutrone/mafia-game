@@ -25,6 +25,7 @@ var _nb := {}
 
 
 func _ready() -> void:
+	Game.autosave() # a calm moment: you just arrived
 	_dir_rng.randomize()
 	view = load("res://scripts/view/city_view.gd").new()
 	add_child(view)

@@ -1892,15 +1892,57 @@ func place_name(id: String) -> String:
 
 
 # ---------- save / load ----------
+## Bump SAVE_VERSION when the save layout changes and add a step to _migrate(), so old saves keep loading.
+const SAVE_VERSION := 2
+var _last_autosave := -999.0
+
+
+## Quiet save into the slot you are playing, at most once a minute. Call it at calm moments (arriving somewhere).
+func autosave() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_autosave < 60.0:
+		return
+	_last_autosave = now
+	save_game()
+
+
 func save_game() -> bool:
-	var data := {"gang": gang, "vehicle": vehicle, "owns_gang": owns_gang, "ultimate": ultimate, "crew": crew.to_dict() if crew != null else {}, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
-		"facts": facts, "people": people, "reps": reps, "memories": memories, "text_log": text_log,
+	var data := {"version": SAVE_VERSION, "gang": gang, "vehicle": vehicle, "owns_gang": owns_gang, "ultimate": ultimate, "crew": crew.to_dict() if crew != null else {}, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
+		"facts": facts, "people": people, "reps": reps, "memories": memories, "text_log": text_log, "ledger": ledger,
 		"tile": [player_tile.x, player_tile.y], "map": 2, "location": location, "call": pending_call}
-	var f := FileAccess.open(slot_path(save_slot), FileAccess.WRITE)
+	return _write_safely(slot_path(save_slot), JSON.stringify(data))
+
+
+## Writes to a temp file, keeps the previous save as .bak, then renames: a crash mid-save never costs the old save.
+func _write_safely(path: String, text: String) -> bool:
+	var tmp := path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(data))
-	return true
+	f.store_string(text)
+	f.close()
+	if FileAccess.file_exists(path):
+		DirAccess.copy_absolute(path, path + ".bak")
+	return DirAccess.rename_absolute(tmp, path) == OK
+
+
+## Reads a save file as a Dictionary, falling back to its .bak if damaged. {} = nothing usable.
+func _read_save(path: String) -> Dictionary:
+	for p in [path, path + ".bak"]:
+		if FileAccess.file_exists(p):
+			var d = JSON.parse_string(FileAccess.get_file_as_string(p))
+			if typeof(d) == TYPE_DICTIONARY:
+				return d
+	return {}
+
+
+## Upgrades an old save to the current layout. Add one `if v < N` block per SAVE_VERSION bump.
+func _migrate(d: Dictionary) -> Dictionary:
+	var v := int(d.get("version", 1))
+	if v < 2: # v2 added the ledger
+		d["ledger"] = d.get("ledger", [])
+	d["version"] = SAVE_VERSION
+	return d
 
 
 ## Replay memory, kept apart from the save: {gang_id: ending title}.
@@ -2002,10 +2044,11 @@ func load_game(slot := 0) -> bool:
 		slot = save_slot if FileAccess.file_exists(slot_path(save_slot)) else latest_slot()
 	if slot <= 0 or not FileAccess.file_exists(slot_path(slot)):
 		return false
-	save_slot = slot
-	var d = JSON.parse_string(FileAccess.get_file_as_string(slot_path(slot)))
-	if typeof(d) != TYPE_DICTIONARY:
+	var d := _read_save(slot_path(slot))
+	if d.is_empty() or int(d.get("version", 1)) > SAVE_VERSION: # damaged, or from a newer game
 		return false
+	d = _migrate(d)
+	save_slot = slot
 	new_game(d.get("gang", "romano"), d.get("ultimate", ""), true)
 	vehicle = d.get("vehicle", "")
 	owns_gang = d.get("owns_gang", false)
@@ -2022,6 +2065,7 @@ func load_game(slot := 0) -> bool:
 	facts = d.facts
 	memories = d.memories
 	text_log = d.get("text_log", [])
+	ledger = d.get("ledger", [])
 	for id in d.people:
 		if people.has(id):
 			people[id] = {"met": bool(d.people[id].met), "alive": bool(d.people[id].alive), "rel": int(d.people[id].rel), "know": int(d.people[id].get("know", 2 if d.people[id].met else 0))}
