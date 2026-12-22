@@ -32,5 +32,10 @@ func _ready() -> void:
 	rng.seed = 3
 	print(Cars.jack(Game, rng))
 	check(Cars.respray(Game).length() > 0, "respray")
+	Game.vehicle = "hatch"
+	Cars.park(Game, Vector2i(5, 5))
+	check(Game.vehicle == "" and not Cars.can_unpark(Game, Vector2i(9, 9)), "parked, too far")
+	Cars.unpark(Game, Vector2i(5, 6))
+	check(Game.vehicle == "hatch", "unpark")
 	print("CARS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()

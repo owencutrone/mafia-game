@@ -493,7 +493,18 @@ func _draw_rival_vans() -> void:
 		draw_string(_font, c + Vector2(-26, -20), str(v.gang).capitalize(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.95, 0.85, 0.9))
 
 
+func _draw_parked() -> void:
+	if Game.vehicle != "" or not Game.facts.has("parked"):
+		return
+	var pk: Dictionary = Game.facts.parked
+	var c := tile_center(Vector2i(int(pk.x), int(pk.y)))
+	draw_rect(Rect2(c + Vector2(-12, -5), Vector2(30, 16)), Pal.SHADOW)
+	draw_rect(Rect2(c + Vector2(-15, -8), Vector2(30, 16)), Color(Cars.color_of(Game, str(pk.id))))
+	draw_rect(Rect2(c + Vector2(-6, -6), Vector2(12, 12)), Color("3a3a42"))
+
+
 func _draw_player() -> void:
+	_draw_parked()
 	if Game.vehicle != "": # the borrowed starter vehicle: Nonna's pizza car, Han's van, the yard's truck
 		draw_arc(player_pos, 20, 0, TAU, 24, Pal.RED, 3)
 		draw_set_transform(player_pos, player_dir.angle())
