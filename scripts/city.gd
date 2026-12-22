@@ -704,7 +704,7 @@ func _ride(from_id: String, to_id: String) -> void:
 	var line: String = "bus" if city.places[to_id].station == "bus" or city.places[from_id].station == "bus" else "subway"
 	Game._cash(-int(q.fare), "Fare (%s)" % line)
 	Audio.play_sfx("bus_travel" if line == "bus" else "taxi_fare")
-	await _travel(to_id, float(q.hours), "transit", "You rode the %s to %s (%d min, $%d)." % [line, city.places[to_id].name, int(q.hours * 60), int(q.fare)])
+	await _travel(to_id, float(q.hours), "transit", "You rode the %s to %s (%d min, $%s)." % [line, city.places[to_id].name, int(q.hours * 60), Retro.fmt(int(q.fare))])
 
 
 ## Phone taxi (Services app): already paid, so just fade, move you, and show the line.
@@ -861,7 +861,7 @@ func _open_place(pid: String) -> void:
 			if other == pid or not Game.knows_district(dk):
 				continue
 			var q: Dictionary = city.ride_cost(pid, other)
-			var rb := Retro.button("%s  ($%d, %d min)" % [city.places[other].name, q.fare, int(q.hours * 60)], 280)
+			var rb := Retro.button("%s  ($%s, %d min)" % [city.places[other].name, Retro.fmt(int(q.fare)), int(q.hours * 60)], 280)
 			rb.disabled = Game.money < q.fare
 			var to_id: String = other
 			rb.pressed.connect(func():

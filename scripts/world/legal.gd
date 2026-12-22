@@ -89,11 +89,11 @@ static func bribe(b: Dictionary, game: Node, id: String) -> String:
 	var o: Dictionary = OFFICIALS[id]
 	var open := int(o.week) * FIRST_ENVELOPE_WEEKS
 	if game.money < open:
-		return "%s wants $%d up front for the first envelope." % [o.name, open]
+		return "%s wants $%s up front for the first envelope." % [o.name, Retro.fmt(int(open))]
 	game._cash(-open, "First envelope: " + o.name)
 	s.officials[id] = {"week": int(o.week), "weeks": 0}
 	game.remember("%s, the %s, is on the payroll now." % [o.name, o.job])
-	return "%s counts it twice and says nothing, which is a yes. From now on: $%d a week, %s" % [o.name, int(o.week), o.tip]
+	return "%s counts it twice and says nothing, which is a yes. From now on: $%s a week, %s" % [o.name, Retro.fmt(int(o.week)), o.tip]
 
 
 static func drop(b: Dictionary, id: String) -> String:
@@ -107,7 +107,7 @@ static func hire_lawyer(b: Dictionary, game: Node, tier: int) -> String:
 		return "That's who you already have."
 	var l: Dictionary = LAWYERS[tier]
 	s.lawyer = tier
-	return "%s is your lawyer now (+%d%% in court), $%d a week." % [l.name, roundi(float(l.win) * 100), int(l.week)] if tier > 0 else "You let the lawyer go. Public defender it is."
+	return "%s is your lawyer now (+%d%% in court), $%s a week." % [l.name, roundi(float(l.win) * 100), Retro.fmt(int(l.week))] if tier > 0 else "You let the lawyer go. Public defender it is."
 
 
 static func hire_accountant(b: Dictionary, game: Node, tier: int) -> String:
@@ -116,7 +116,7 @@ static func hire_accountant(b: Dictionary, game: Node, tier: int) -> String:
 		return "That's who you already have."
 	var a: Dictionary = ACCOUNTANTS[tier]
 	s.acct = tier
-	return "%s keeps your books: washing costs %d%%, tax %d%%, $%d a week." % [a.name, roundi(float(a.fee) * 100), roundi(float(a.tax) * 100), int(a.week)]
+	return "%s keeps your books: washing costs %d%%, tax %d%%, $%s a week." % [a.name, roundi(float(a.fee) * 100), roundi(float(a.tax) * 100), Retro.fmt(int(a.week))]
 
 
 static func toggle_evade(b: Dictionary) -> String:
@@ -206,7 +206,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 			game.press("raid", "Corrupt Official Arrested in Sting")
 		elif int(rec.weeks) % 5 == 0:
 			rec.week = roundi(int(rec.week) * 1.15)
-			out += "\n%s says things cost more these days. His envelope is now $%d a week." % [o.name, int(rec.week)]
+			out += "\n%s says things cost more these days. His envelope is now $%s a week." % [o.name, Retro.fmt(int(rec.week))]
 	return out
 
 
@@ -332,7 +332,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			var fine := 7000 * sev
 			game._cash(-mini(fine, game.money), "Court fine")
 			var jail := 0 if sev == 1 else sev * 2
-			var m := "VERDICT: guilty of %s. Fine $%d." % [c.title, fine]
+			var m := "VERDICT: guilty of %s. Fine $%s." % [c.title, Retro.fmt(int(fine))]
 			if jail > 0:
 				HeatCase.case(b).low_until = game.day + jail
 				m += " You do %d days locked up: no sales, no runners." % jail

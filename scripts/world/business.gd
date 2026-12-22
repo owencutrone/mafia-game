@@ -131,7 +131,7 @@ static func buy(b: Dictionary, game: Node, g: String, sup: String, rng: RandomNu
 	var s: Dictionary = SUPPLIERS[sup]
 	Audio.buy()
 	b.lots.append({"good": g, "qty": BUY_LOT, "quality": s.quality, "bad": rng.randf() < float(s.bad), "sup": sup})
-	return "Bought %d boxes of %s from %s for $%d." % [BUY_LOT, GOODS[g].name, s.name, cost]
+	return "Bought %d boxes of %s from %s for $%s." % [BUY_LOT, GOODS[g].name, s.name, Retro.fmt(int(cost))]
 
 
 ## Sell up to n boxes of g in district d yourself. Bad batches anger buyers and cut reputation.
@@ -158,7 +158,7 @@ static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> Str
 	b.heat = float(b.heat) + float(GOODS[g].heat) * n
 	game._gain(earned, 1 if n >= 3 else 0, "Sold %d %s in %s" % [n, GOODS[g].name, MARKET_NAMES[d]])
 	Audio.sell()
-	var msg := "Sold %d boxes of %s in %s for $%d." % [n, GOODS[g].name, MARKET_NAMES[d], earned]
+	var msg := "Sold %d boxes of %s in %s for $%s." % [n, GOODS[g].name, MARKET_NAMES[d], Retro.fmt(int(earned))]
 	if bad_sup != "":
 		Audio.bad_batch()
 		game.trigger_text("bad_batch")
@@ -175,12 +175,12 @@ static func upgrade(b: Dictionary, game: Node) -> String:
 		return "You already have the best place in town."
 	var s: Dictionary = STORAGE[i]
 	if game.money < int(s.price):
-		return "%s costs $%d. You have $%d." % [s.name, int(s.price), game.money]
+		return "%s costs $%s. You have $%s." % [s.name, Retro.fmt(int(s.price)), Retro.fmt(int(game.money))]
 	game._cash(-int(s.price), "Moved into: " + s.name)
 	Audio.upgrade()
 	b.storage = i
 	game.facts.hideout = "trailer" if i == 0 else "warehouse" # which hideout room you walk into
-	return "You moved into a %s. Room for %d boxes. Rent $%d a week." % [s.name.to_lower(), int(s.cap), int(s.rent)]
+	return "You moved into a %s. Room for %d boxes. Rent $%s a week." % [s.name.to_lower(), int(s.cap), Retro.fmt(int(s.rent))]
 
 
 ## Daily tick. Returns the morning headline.
@@ -342,7 +342,7 @@ static func repay(b: Dictionary, game: Node) -> String:
 		return "Nothing to repay, or no cash to do it."
 	game._cash(-n, "Paid back Fat Benny")
 	b.debt = int(b.debt) - n
-	return "You paid Fat Benny $%d. You still owe $%d." % [n, int(b.debt)]
+	return "You paid Fat Benny $%s. You still owe $%s." % [Retro.fmt(int(n)), Retro.fmt(int(b.debt))]
 
 
 ## Weeks of runway at the current bills, for the header.
@@ -382,7 +382,7 @@ static func security_upgrade(b: Dictionary, game: Node) -> String:
 		return "Nobody is getting through this place."
 	var s: Array = SECURITY[lvl + 1]
 	if game.money < int(s[1]):
-		return "%s costs $%d." % [s[0], int(s[1])]
+		return "%s costs $%s." % [s[0], Retro.fmt(int(s[1]))]
 	game._cash(-int(s[1]), "Security: " + s[0])
 	b.security = lvl + 1
 	Audio.upgrade()

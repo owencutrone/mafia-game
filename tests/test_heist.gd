@@ -105,6 +105,17 @@ func _ready() -> void:
 	mg.stun_t = 0.0
 	mg.alert = false
 	mg.hp = 2
+	# a hostage who gets shot is released, not held forever
+	var hg: Dictionary = h.guards[h.guards.size() - 2]
+	hg.dead = false
+	hg.held = true
+	h.hostage = h.guards.size() - 2
+	hg.dead = true
+	h._guards(0.01)
+	check(h.hostage == -1, "dead hostage is released")
+	hg.dead = false
+	hg.held = false
+	hg.alert = false
 	# SWAT: the vault floor has an overwatch marksman and a riot-gear heavy
 	var kinds: Array = []
 	for f in h.floors:

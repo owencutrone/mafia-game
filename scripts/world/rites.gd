@@ -22,8 +22,8 @@ static func actions(kind: String, location: String, game: Node) -> Array:
 		"coffin", "altar":
 			for id in unburied(game):
 				var n: String = game.person_name(id)
-				out.append(["Simple service for %s ($%d)" % [n, SIMPLE], "simple:" + id])
-				out.append(["Proper send-off for %s ($%d)" % [n, PROPER], "proper:" + id])
+				out.append(["Simple service for %s ($%s)" % [n, Retro.fmt(int(SIMPLE))], "simple:" + id])
+				out.append(["Proper send-off for %s ($%s)" % [n, Retro.fmt(int(PROPER))], "proper:" + id])
 			if out.is_empty():
 				out.append(["Light a candle", "candle"])
 		"counter":
@@ -57,7 +57,7 @@ static func do(action: String, game: Node) -> String:
 				return "Your pockets are empty."
 			game._cash(-amt, "Into the safe")
 			f.safe = int(f.get("safe", 0)) + amt
-			return "$%d into the safe. It holds $%d now." % [amt, int(f.safe)]
+			return "$%s into the safe. It holds $%s now." % [Retro.fmt(int(amt)), Retro.fmt(int(f.safe))]
 		"take":
 			var s: int = int(f.get("safe", 0))
 			f.safe = 0

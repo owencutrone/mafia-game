@@ -109,7 +109,6 @@ static func _tonight(p, col: VBoxContainer, b: Dictionary, id: String) -> void:
 	col.add_child(Retro.section("Tonight (%s)" % ("weekend" if we else "weeknight")))
 	var slot: String = "wend" if we else "week"
 	var dj: String = c.slots[slot]
-	_line(col, "Act: %s. Door: %s%s, cover $%d. Doormen: %d, bartenders: %d. Expect about %d people." % [Nightclub.djdef(dj).get("name", "jukebox") if dj != "" else "jukebox", Nightclub.STRICT[int(c.strict)].to_lower(), ", dress code" if c.dress else "", int(c.cover) * Nightclub.COVER_STEP, c.bouncers.size(), int(c.bartenders), roundi(float(def.cap) * Nightclub.fill_of(c))], 15)
 	var exp_heads := roundi(float(def.cap) * Nightclub.fill_of(c))
 	var can_serve: int = int(c.bartenders) * Nightclub.SERVE_PER_BARTENDER
 	if can_serve < exp_heads * 0.85:
@@ -118,6 +117,7 @@ static func _tonight(p, col: VBoxContainer, b: Dictionary, id: String) -> void:
 		_line(col, "No act booked tonight: the jukebox draws nobody. Book one in Booking.", 14, Retro.HOT)
 	if c.bouncers.is_empty():
 		_line(col, "No doormen. Fights will cost you.", 14, Retro.HOT)
+	_line(col, "Act: %s. Door: %s%s, cover $%s. Doormen: %d, bartenders: %d. Expect about %d people." % [Nightclub.djdef(dj).get("name", "jukebox") if dj != "" else "jukebox", Nightclub.STRICT[int(c.strict)].to_lower(), ", dress code" if c.dress else "", Retro.fmt(int(int(c.cover) * Nightclub.COVER_STEP)), c.bouncers.size(), int(c.bartenders), roundi(float(def.cap) * Nightclub.fill_of(c))], 15)
 	_line(col, "Crowd: " + ", ".join(Nightclub.crowd(c).keys().filter(func(k): return Nightclub.crowd(c)[k] >= 0.1).map(func(k): return "%s %d%%" % [Nightclub.ARCH[k].name.to_lower(), roundi(Nightclub.crowd(c)[k] * 100.0)])), 14, Retro.DIM)
 	_line(col, "Press End the day to run the night. Buzz tiers: Dead under 25, Quiet, Busy 50, Hot 75, The Place 90.", 13, Retro.DIM)
 	if int(c.shut) >= Game.day:
@@ -172,7 +172,7 @@ static func _book(p, col: VBoxContainer, b: Dictionary, id: String) -> void:
 			var gone: bool = did in c.gone
 			if gone or did in c.slots.values() and cur != did:
 				continue
-			p._btn(row, "%s ($%d)" % [dd.name, Nightclub.dj_fee(b, id, did)], func(): p.msg = Nightclub.book(b, id, sl, did), 270, tip)
+			p._btn(row, "%s ($%s)" % [dd.name, Retro.fmt(int(Nightclub.dj_fee(b, id, did)))], func(): p.msg = Nightclub.book(b, id, sl, did), 270, tip)
 	col.add_child(Retro.section("Exclusive contracts (4 weeks, no poaching)"))
 	var cr := HFlowContainer.new()
 	col.add_child(cr)
@@ -182,7 +182,7 @@ static func _book(p, col: VBoxContainer, b: Dictionary, id: String) -> void:
 			if c.contract.has(dn):
 				col.add_child(Retro.row_label("%s: contract, %d days left" % [Nightclub.djdef(dn).name, int(c.contract[dn])], 14, 500))
 			else:
-				p._btn(cr, "Lock %s ($%d)" % [Nightclub.djdef(dn).name, Nightclub.dj_fee(b, id, dn) * 8], func(): p.msg = Nightclub.contract(b, Game, id, dn), 360)
+				p._btn(cr, "Lock %s ($%s)" % [Nightclub.djdef(dn).name, Retro.fmt(int(Nightclub.dj_fee(b, id, dn) * 8))], func(): p.msg = Nightclub.contract(b, Game, id, dn), 360)
 
 
 static func _bar(p, col: VBoxContainer, b: Dictionary, id: String) -> void:
@@ -234,12 +234,12 @@ static func _staff(p, col: VBoxContainer, b: Dictionary, id: String) -> void:
 		col.add_child(Retro.row_label("%s: strength %d, eyes %d, discretion %d, loyalty %d" % [bn.name, bn.str, bn.eyes, bn.disc, bn.loy], 14, 560))
 	var r := HFlowContainer.new()
 	col.add_child(r)
-	p._btn(r, "Hire a bouncer ($%d + $%d/night)" % [Nightclub.BOUNCER_HIRE, Nightclub.BOUNCER_NIGHT], func(): p.msg = Nightclub.hire_bouncer(b, Game, id), 380)
+	p._btn(r, "Hire a bouncer ($%s + $%s/night)" % [Retro.fmt(int(Nightclub.BOUNCER_HIRE)), Retro.fmt(int(Nightclub.BOUNCER_NIGHT))], func(): p.msg = Nightclub.hire_bouncer(b, Game, id), 380)
 	p._btn(r, "Let one go", func(): Nightclub.fire_bouncer(b, id), 180)
 	col.add_child(Retro.section("Bar staff: %d (serve about %d heads)" % [int(c.bartenders), int(c.bartenders) * Nightclub.SERVE_PER_BARTENDER]))
 	var r2 := HFlowContainer.new()
 	col.add_child(r2)
-	p._btn(r2, "Hire a bartender ($%d + $%d/night)" % [Nightclub.BARTENDER_HIRE, Nightclub.BARTENDER_NIGHT], func(): p.msg = Nightclub.hire_bartender(b, Game, id), 400)
+	p._btn(r2, "Hire a bartender ($%s + $%s/night)" % [Retro.fmt(int(Nightclub.BARTENDER_HIRE)), Retro.fmt(int(Nightclub.BARTENDER_NIGHT))], func(): p.msg = Nightclub.hire_bartender(b, Game, id), 400)
 	p._btn(r2, "Let one go", func(): Nightclub.fire_bartender(b, id), 180)
 	col.add_child(Retro.section("Licence and noise"))
 	var L: Dictionary = Nightclub.LICENCES[int(c.lic)]

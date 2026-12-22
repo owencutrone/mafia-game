@@ -27,7 +27,7 @@ static func buy(game: Node, id: String) -> String:
 	game._cash(-int(p.price), "Bought: " + str(p.name))
 	owned(game).append(id)
 	game.remember("Bought %s." % str(p.name))
-	var msg := "Signed. You now own %s. Rent: $%d a day." % [str(p.name), int(p.rent)]
+	var msg := "Signed. You now own %s. Rent: $%s a day." % [str(p.name), Retro.fmt(int(p.rent))]
 	if int(p.get("respect", 0)) > 0:
 		game.respect += int(p.respect)
 		msg += " (+%d respect)" % int(p.respect)

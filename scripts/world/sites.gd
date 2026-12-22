@@ -52,12 +52,12 @@ static func buy(b: Dictionary, game: Node, id: String) -> String:
 		return "You already own that."
 	var s: Dictionary = SITES[id]
 	if game.money < int(s.price):
-		return "%s costs $%d." % [s.name, int(s.price)]
+		return "%s costs $%s." % [s.name, Retro.fmt(int(s.price))]
 	game._cash(-int(s.price), "Bought: " + s.name)
 	if not b.has("sites"):
 		b.sites = []
 	b.sites.append(id)
-	return "You buy the %s in %s. Room for %d more boxes and %d more production lines. Rent $%d a week, and one more door for the cops." % [s.name.to_lower(), Business.MARKET_NAMES[s.district], int(s.cap), int(s.floor), int(s.rent)]
+	return "You buy the %s in %s. Room for %d more boxes and %d more production lines. Rent $%s a week, and one more door for the cops." % [s.name.to_lower(), Business.MARKET_NAMES[s.district], int(s.cap), int(s.floor), Retro.fmt(int(s.rent))]
 
 
 static func laylow_risk(game: Node, k: String, id: String) -> String:

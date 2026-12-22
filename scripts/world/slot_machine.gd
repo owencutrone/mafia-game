@@ -97,9 +97,9 @@ static func score(grid: Array, line_bet: int, mult := 1) -> Dictionary:
 static func win_text(r: Dictionary) -> String:
 	var parts := []
 	for w in r.wins:
-		parts.append("%d x %s (line %d) $%d" % [int(w.count), SYMS[int(w.sym)], int(w.line) + 1, int(w.pay)])
+		parts.append("%d x %s (line %d) $%s" % [int(w.count), SYMS[int(w.sym)], int(w.line) + 1, Retro.fmt(int(w.pay))])
 	if int(r.scatters) >= 3:
-		parts.append("%d horseshoes: $%d and %d free spins!" % [int(r.scatters), int(r.scatter_pay), int(r.free)])
+		parts.append("%d horseshoes: $%s and %d free spins!" % [int(r.scatters), Retro.fmt(int(r.scatter_pay)), int(r.free)])
 	return ", ".join(parts)
 
 ## Simulate spins and return the average return per $1 total bet (free spins included).

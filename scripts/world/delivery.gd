@@ -78,4 +78,4 @@ static func _sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> St
 		b.supply[d + ":" + g] = float(b.supply.get(d + ":" + g, 0.0)) + 1.0
 	b.heat = float(b.heat) + float(Business.GOODS[g].heat) * n * 0.5
 	game._gain(earned, 2, "Van run: %d %s to %s" % [n, Business.GOODS[g].name, Business.MARKET_NAMES.get(d, d)])
-	return " Sold %d boxes for $%d." % [n, earned]
+	return " Sold %d boxes for $%s." % [n, Retro.fmt(int(earned))]
