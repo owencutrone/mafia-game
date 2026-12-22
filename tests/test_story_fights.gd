@@ -54,7 +54,7 @@ func _ready() -> void:
 	var gm := _fight({"mode": "guns", "enemies": ["thug"]})
 	check(not gm.melee, "guns mode: foes shoot")
 	# every map draws (pixel people, floor, props) without script errors, including dead and knocked-out people
-	for m in ["street", "rooftop", "alley", "yard", "garage", "terrace_street", "barber"]:
+	for m in ["street", "rooftop", "alley", "yard", "garage", "terrace_street", "barber", "bank_lobby", "nightclub"]:
 		var fd := _fight({"map": m, "enemies": ["thug", {"kind": "gang_soldier", "n": 2}], "names": ["Pudge", "White Suit"], "allies": ["moss"], "goal": "reach", "nonlethal": true})
 		fd.foes[0].dead = true
 		fd.foes[1].dead = true
