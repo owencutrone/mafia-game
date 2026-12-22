@@ -206,6 +206,8 @@ static func start(id: String) -> bool:
 	Game.story_event.emit("mission_started", {"id": id, "title": str(m.get("title", ""))})
 	_check_reputation()
 	_goto(0)
+	if not m.get("side", false):
+		PerroKeep.on_start(id)
 	return true
 
 
