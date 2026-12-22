@@ -76,6 +76,7 @@ const PEOPLE := {
 	"dom": {"name": "Father Dom", "role": "Priest at St. Dom's. Hears everything, says nothing.", "faction": "", "suit": "15151c", "skin": "f1c9a5", "hat": false},
 	"frankie": {"name": "Uncle Frankie Santoro", "role": "Sal's kid brother. Drives a hearse taxi. Every war story gets bigger.", "faction": "romano", "suit": "b89a6a", "skin": "f1c9a5", "hat": false},
 	"joey": {"name": "Cousin Joey \"Two Phones\" Santoro", "role": "Schemer. Carries two phones, one for business and one for the people who think it is someone else's business, and answers neither.", "faction": "romano", "suit": "1d6fa5", "skin": "d9a273", "hat": false},
+	"dario": {"name": "Cousin Dario \"Dibs\" Santoro", "role": "Pro left winger for the Harbor Gulls. Distant cousin. Calls dibs on everything, cries when he scores.", "faction": "romano", "suit": "c0392b", "skin": "d9a273", "hat": false},
 	"angie": {"name": "Cousin Angie Santoro", "role": "Ex demolition derby. Fearless driver. Terrifying hugs.", "faction": "romano", "suit": "2a2220", "skin": "f1c9a5", "hat": false},
 	"park": {"name": "Mr. Park", "role": "Owns Sunshine Cleaners", "faction": "", "suit": "e9e2cf", "skin": "eccaa4", "hat": false},
 	"sarge": {"name": "Sarge Beaumont", "role": "Runs the gun range. Half deaf, fully loud.", "faction": "", "suit": "5a6a3a", "skin": "e4b890", "hat": true},
