@@ -171,3 +171,29 @@ static func jack(game: Node, rng: RandomNumberGenerator) -> String:
 	if typeof(game.get("biz")) == TYPE_DICTIONARY and game.biz.has("heat"):
 		game.biz.heat = float(game.biz.heat) + JACK_HEAT
 	return "You borrow a %s without asking. It has some dents already." % CARS[id].name.to_lower()
+
+
+## Parking: F leaves your car on the tile you stand on; F beside it again gets back in.
+## While parked you are on foot (vehicle ""). Facts: parked = {id, x, y}.
+static func park(game: Node, tile: Vector2i) -> String:
+	if game.vehicle == "" or not CARS.has(game.vehicle):
+		return ""
+	game.facts.parked = {"id": game.vehicle, "x": tile.x, "y": tile.y}
+	game.vehicle = ""
+	return "You park the %s." % CARS[game.facts.parked.id].name.to_lower()
+
+
+static func can_unpark(game: Node, tile: Vector2i) -> bool:
+	if game.vehicle != "" or not game.facts.has("parked"):
+		return false
+	var p: Dictionary = game.facts.parked
+	return absi(int(p.x) - tile.x) + absi(int(p.y) - tile.y) <= 2
+
+
+static func unpark(game: Node, tile: Vector2i) -> String:
+	if not can_unpark(game, tile):
+		return ""
+	var id: String = game.facts.parked.id
+	game.facts.erase("parked")
+	game.vehicle = id
+	return "You climb back into the %s." % CARS[id].name.to_lower()

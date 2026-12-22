@@ -480,6 +480,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			Game.news.emit(rt)
 			_radio_t = 3.0
 		return
+	if event is InputEventKey and event.pressed and not event.echo and not _busy() and not dialogue.visible and (event.physical_keycode == KEY_F or event.physical_keycode == KEY_J):
+		var here: Vector2i = view.tile_at(view.player_pos)
+		var msg := ""
+		if event.physical_keycode == KEY_F:
+			msg = Cars.unpark(Game, here) if Game.vehicle == "" else Cars.park(Game, here)
+		elif Game.vehicle == "" and not Game.facts.has("parked") and _near_traffic():
+			var jr := RandomNumberGenerator.new()
+			jr.randomize()
+			msg = Cars.jack(Game, jr)
+		if msg != "":
+			Game.news.emit(msg)
+			Game.changed.emit()
+		return
 	if _busy():
 		return
 	if event is InputEventMouseMotion:
@@ -797,3 +810,12 @@ func _crash_check() -> void:
 			_crash_cd = 1.5
 			Game.news.emit("Crunch! Your %s took a hit (%d%% damage)." % [Cars.CARS[Game.vehicle].name.to_lower(), int(Cars.damage(Game, Game.vehicle))])
 			return
+
+
+func _near_traffic() -> bool:
+	for car in view._cars:
+		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
+		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
+		if p.distance_to(view.player_pos) < 40.0:
+			return true
+	return false
