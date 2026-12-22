@@ -16,6 +16,7 @@ var heist_started := 0.0
 var talk_stuck := {}
 var visited_interior := {}
 var phase := "campaign"
+var unreach := 0
 
 func check(c: bool, what: String) -> void:
 	if not c:
@@ -248,20 +249,39 @@ func interior_tick(sc: Node) -> void:
 		return
 	var who: String = Game.job.get("person", "")
 	if not sc.path.is_empty():
+		unreach = 0
 		return
 	visited_interior[sc.room.get("id", Game.location)] = true
 	if who != "" and sc.room.people.has(who) and Game.people[who].alive:
+		if sc.get_tree().get_first_node_in_group("cutscene") != null or sc.dialogue.visible:
+			return
 		sc._walk_to_person(who)
-		if sc.path.is_empty() and not sc.dialogue.visible and not sc._is_adjacent(who):
+		if sc.path.is_empty() and not sc._is_adjacent(who):
+			unreach += 1
+			if unreach < 40:
+				return
 			die("PERSON UNREACHABLE in room '%s': can't walk to %s" % [Game.location, who])
 		return
-	# nothing to do here: leave through the exit
+	# nothing to do here: walk to the exit (the door tile may be solid for pathing; the player steps onto it with WASD)
 	var ex: Vector2i = sc.room.exit
+	var here: Vector2i = sc._tile_of(sc.view.player_pos)
+	if maxi(absi(here.x - ex.x), absi(here.y - ex.y)) <= 1 or here == ex:
+		sc._leave()
+		return
 	sc._walk_to(ex)
 	if sc.path.is_empty():
-		var here: Vector2i = sc._tile_of(sc.view.player_pos)
-		if here != ex:
+		var best: Array = []
+		for d in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+			var t: Vector2i = ex + d
+			if sc.astar.is_in_boundsv(t) and not sc.astar.is_point_solid(t):
+				var pth: Array = Array(sc.astar.get_point_path(here, t))
+				if not pth.is_empty() and (best.is_empty() or pth.size() < best.size()):
+					best = pth
+		if best.is_empty():
 			die("EXIT UNREACHABLE in room '%s' from %s" % [Game.location, str(here)])
+			return
+		best.pop_front()
+		sc.path = best.map(func(p): return p + Vector2(24, 24))
 
 func heist(sc: Node) -> void:
 	if heist_started == 0.0:

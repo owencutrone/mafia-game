@@ -275,7 +275,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			t.floors = []
 			t.spent = 0
 			t.seized = int(t.seized) + 1
-			out.append("RICO: federal agents seize Santoro Tower. The government sells it at 60%: you get $%s back. A good lawyer and lower scrutiny would have saved it." % Retro.fmt(worth))
+			out.append("RICO: federal agents seize Santoro Tower. The government sells it at 60%%: you get $%s back. A good lawyer and lower scrutiny would have saved it." % Retro.fmt(worth))
 	return "\n".join(out)
 
 

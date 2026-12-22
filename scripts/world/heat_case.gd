@@ -1,7 +1,7 @@
 class_name HeatCase
 extends RefCounted
 ## Part 2: hideout upgrades and the police detective's case against you.
-## State in Game.facts.biz: biz.hideout = [upgrade ids], biz.case = {...}. JSON-safe.
+## State in Game.facts.biz: biz.hideout_up = [upgrade ids], biz.case = {...}. JSON-safe.
 ## Heat from selling and production lines, plus chip washing at the casino, builds
 ## points on Detective Anne Brennan's case. Stages: nosing around, wiretap, raid warning, raid.
 ## Responses (Owen's rule, several ways): pay her off, move the stock, frame a rival, lay low.
@@ -23,8 +23,15 @@ const RAID_CASH_MAX := 2500
 const COMPARTMENT_BOXES := 20
 
 
+## Old saves kept these ids in biz.hideout, which Hideout (rooms) also uses as a dictionary: move them.
+static func _migrate(b: Dictionary) -> void:
+	if b.get("hideout") is Array:
+		b.hideout_up = b.hideout
+		b.erase("hideout")
+
 static func has(b: Dictionary, id: String) -> bool:
-	return id in b.get("hideout", [])
+	_migrate(b)
+	return id in b.get("hideout_up", [])
 
 static func buy(b: Dictionary, game: Node, id: String) -> String:
 	if has(b, id):
@@ -33,9 +40,9 @@ static func buy(b: Dictionary, game: Node, id: String) -> String:
 	if game.money < int(u.cost):
 		return "%s costs $%d." % [u.name, int(u.cost)]
 	game._cash(-int(u.cost), "Hideout: " + u.name)
-	if not b.has("hideout"):
-		b.hideout = []
-	b.hideout.append(id)
+	if not b.has("hideout_up"):
+		b.hideout_up = []
+	b.hideout_up.append(id)
 	return "Done: %s. %s" % [u.name, u.tip]
 
 static func case(b: Dictionary) -> Dictionary:

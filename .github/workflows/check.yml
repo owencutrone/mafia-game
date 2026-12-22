@@ -4,13 +4,21 @@ on:
   push:
     branches: [main]
 jobs:
-  save-test:
+  unit-tests:
     runs-on: ubuntu-latest
     container: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - name: Save tests
-        run: |
-          godot --headless --import || true
-          sed -i 's|^\[autoload\]|[autoload]\n\nDriver="*res://tests/test_saves.gd"|' project.godot
-          godot --headless 2>&1 | tee out.txt; grep -q "PASS: saves" out.txt
+      - name: Every tests/test_*.gd
+        run: GODOT=godot tools/run_tests.sh
+  playthrough-bot:
+    # RELEASE GATE: the bots drive the real scenes; see tests/test_bot_*.gd
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mechanics bot (every place, every panel, 60 days, save/load)
+        run: BOT_DAYS=60 TEST_TIMEOUT=3000 GODOT=godot tools/run_tests.sh "bot_mechanics"
+      - name: Campaign bot (New game through the chapters into Part 2)
+        run: TEST_TIMEOUT=3000 GODOT=godot tools/run_tests.sh "bot_campaign"
