@@ -8,9 +8,9 @@ const PATHS := {
 		"text": "The other bosses come to you now. They kiss the ring at your table, and the city runs on your word. Somewhere a kid is washing dishes, watching. You remember being him."},
 	"kingpin": {"title": "Kingpin", "need": "Control 6 districts.",
 		"text": "Six districts, one name. Every corner, every truck, every envelope. You built an empire out of a borrowed pizza car."},
-	"retire": {"title": "The Quiet Life", "need": "Have $100,000 and no open case on you.",
+	"retire": {"title": "The Quiet Life", "need": "Have $1,000,000 and no open case on you.",
 		"text": "You sell the business to someone younger and hungrier. A house by the water, tomatoes in the garden. Nobody calls. Some nights, you miss it."},
-	"escape": {"title": "Gone", "need": "Get raided twice, then have $40,000 to vanish with.",
+	"escape": {"title": "Gone", "need": "Get raided twice, then have $400,000 to vanish with.",
 		"text": "A new name, a one-way ticket, a beach where nobody knows your face. You'll never go home. But you're free."},
 	"taken_down": {"title": "Taken Down", "need": "",
 		"text": "The cuffs are cold. Detective Brennan reads you your rights like she's enjoying it. The papers will call it the end of an era. Your crew will call it something else."},
@@ -25,9 +25,9 @@ static func available(b: Dictionary, game: Node) -> Array:
 		out.append("top_family")
 	if Turf.yours(b).size() >= 6:
 		out.append("kingpin")
-	if game.money >= 100000 and HeatCase.stage(b) == 0:
+	if game.money >= 1000000 and HeatCase.stage(b) == 0:
 		out.append("retire")
-	if int(HeatCase.case(b).raids) >= 2 and game.money >= 40000:
+	if int(HeatCase.case(b).raids) >= 2 and game.money >= 400000:
 		out.append("escape")
 	return out
 
@@ -99,4 +99,4 @@ static func progress(b: Dictionary, game: Node) -> Array:
 			place = i + 1
 	return ["Standing: #%d of %d families (%d weeks on top)." % [place, st.size(), int(b.get("top_weeks", 0))],
 		"Turf: %d of 6 districts for Kingpin." % Turf.yours(b).size(),
-		"Cash: $%d of $100,000 to retire (needs no open case)." % game.money]
+		"Cash: $%d of $1,000,000 to retire (needs no open case)." % game.money]

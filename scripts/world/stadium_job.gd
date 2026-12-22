@@ -5,7 +5,7 @@ extends RefCounted
 ## State: facts.stadium_step 0..4. Scenes only play when you talk to someone inside a building, never mid-move.
 ## Santoro hero only, from chapter 2 on.
 
-const PAY := 400
+const PAY := 4000
 const LINES := ["Dibs here. Left foot, right heart. Three goals this week and a very clean tin.",
 	"Frankie asked to be the Gull again. The Gull has not been the same.",
 	"Nails sent a fruit basket. It was just cough drops.",

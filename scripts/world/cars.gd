@@ -5,23 +5,23 @@ extends RefCounted
 ## (Game.facts.garage) holds them and Game.vehicle is the one you drive.
 
 const CARS := {
-	"clunker": {"name": "Used clunker", "price": 250, "speed": 1.3, "trunk": 4, "heat": 0.0, "color": "7a8a6a", "pitch": "Runs. Mostly. The salesman will not say more."},
+	"clunker": {"name": "Used clunker", "price": 2500, "speed": 1.3, "trunk": 4, "heat": 0.0, "color": "7a8a6a", "pitch": "Runs. Mostly. The salesman will not say more."},
 	"beater": {"name": "Rusty beater", "price": 0, "speed": 1.0, "trunk": 5, "heat": 0.0, "color": "8a6e4a", "pitch": "Came with the trailer. Doors open from the inside only."},
-	"hatch": {"name": "'71 Hatchback", "price": 700, "speed": 1.6, "trunk": 6, "heat": 0.0, "color": "c9a86a", "pitch": "Nobody looks twice at it. That's the point."},
-	"sedan": {"name": "Family sedan", "price": 1800, "speed": 2.2, "trunk": 10, "heat": 0.2, "color": "1e1e24", "pitch": "Big trunk, soft seats, looks like a dentist drives it."},
-	"van": {"name": "Panel van", "price": 2400, "speed": 1.8, "trunk": 20, "heat": 0.5, "color": "d9d4c0", "pitch": "Fits a lot of 'flowers'. Cops love to pull vans over."},
-	"muscle": {"name": "Muscle car", "price": 5500, "speed": 3.0, "trunk": 4, "heat": 1.5, "color": "b0303a", "pitch": "Loud, red and fast. Every cop in town knows it by sound."},
-	"scooter": {"name": "Vespa scooter", "price": 400, "speed": 2.0, "trunk": 1, "heat": 0.0, "accel": 3.0, "color": "5fa8a0", "pitch": "Zips between cars. Fits one grocery bag. Mamma mia."},
-	"bike": {"name": "Black chopper", "price": 3200, "speed": 3.4, "trunk": 2, "heat": 1.0, "accel": 2.6, "color": "222222", "pitch": "No doors, no trunk, no roof. Every cop notices the noise."},
-	"limo": {"name": "Black Cadillac", "price": 12000, "speed": 2.4, "trunk": 12, "heat": 1.0, "color": "15151c", "pitch": "When you pull up in this, people stand up."},
+	"hatch": {"name": "'71 Hatchback", "price": 7000, "speed": 1.6, "trunk": 6, "heat": 0.0, "color": "c9a86a", "pitch": "Nobody looks twice at it. That's the point."},
+	"sedan": {"name": "Family sedan", "price": 32000, "speed": 2.2, "trunk": 10, "heat": 0.2, "color": "1e1e24", "pitch": "Big trunk, soft seats, looks like a dentist drives it."},
+	"van": {"name": "Panel van", "price": 45000, "speed": 1.8, "trunk": 20, "heat": 0.5, "color": "d9d4c0", "pitch": "Fits a lot of 'flowers'. Cops love to pull vans over."},
+	"muscle": {"name": "Muscle car", "price": 68000, "speed": 3.0, "trunk": 4, "heat": 1.5, "color": "b0303a", "pitch": "Loud, red and fast. Every cop in town knows it by sound."},
+	"scooter": {"name": "Vespa scooter", "price": 4000, "speed": 2.0, "trunk": 1, "heat": 0.0, "accel": 3.0, "color": "5fa8a0", "pitch": "Zips between cars. Fits one grocery bag. Mamma mia."},
+	"bike": {"name": "Black chopper", "price": 28000, "speed": 3.4, "trunk": 2, "heat": 1.0, "accel": 2.6, "color": "222222", "pitch": "No doors, no trunk, no roof. Every cop notices the noise."},
+	"limo": {"name": "Black Cadillac", "price": 185000, "speed": 2.4, "trunk": 12, "heat": 1.0, "color": "15151c", "pitch": "When you pull up in this, people stand up."},
 }
 const REPAIR_PER_POINT := 6   # dollars per damage point at Sal's
 const JACK_HEAT := 6.0
 ## Handling: how fast a car reaches top speed (higher = snappier). Vans and limos wallow.
 const ACCEL := {"van": 0.9, "limo": 0.8, "muscle": 1.8, "sedan": 1.2, "clunker": 0.7}
 const LENT := ["pizza_car", "delivery_van", "produce_truck"]
-const DELIVERY_FEE := 40 # buying from the phone: the car is driven to your door
-const TUNE_PRICE := 300 # the mechanic: +15% speed, once per car
+const DELIVERY_FEE := 400 # buying from the phone: the car is driven to your door
+const TUNE_PRICE := 3000 # the mechanic: +15% speed, once per car
 
 
 static func garage(game: Node) -> Array:
@@ -87,7 +87,7 @@ static func take_back(game: Node) -> String:
 	return "%s wants the car back. \"You're a made guy now, buy your own.\" Try Sunset Motors, or the Cars app on your phone." % who
 
 
-## Buy from the phone: no test drive, $40 delivery.
+## Buy from the phone: no test drive, $400 delivery.
 static func buy_remote(game: Node, id: String) -> String:
 	var c: Dictionary = CARS[id]
 	if id in garage(game):
@@ -100,7 +100,7 @@ static func buy_remote(game: Node, id: String) -> String:
 
 
 ## Garage upgrades, bought once per car at Sal's: tires (+30% handling), armor (half crash damage), plates (no daily heat).
-const MODS := {"stash": {"name": "Hidden compartment", "price": 700}, "tires": {"name": "Racing tires", "price": 450}, "armor": {"name": "Armor plating", "price": 900}, "plates": {"name": "Clean plates", "price": 600}}
+const MODS := {"stash": {"name": "Hidden compartment", "price": 7000}, "tires": {"name": "Racing tires", "price": 4500}, "armor": {"name": "Armor plating", "price": 9000}, "plates": {"name": "Clean plates", "price": 6000}}
 
 static func has_mod(game: Node, id: String, mod: String) -> bool:
 	return mod in game.facts.get("mods", {}).get(id, [])
@@ -167,7 +167,7 @@ static func repair(game: Node) -> String:
 	return "Sal hammers out the dents. Good as used."
 
 
-const PAINT_PRICE := 120
+const PAINT_PRICE := 1200
 const PAINTS := ["b0303a", "1e1e24", "d9d4c0", "2a6f97", "e0a030", "4f7a4a"]
 
 static func respray(game: Node) -> String:

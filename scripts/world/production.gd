@@ -8,19 +8,19 @@ extends RefCounted
 ## The production-floor art reads exactly these fields (plus PRODUCTS[product].stages names).
 
 const PRODUCTS := {
-	"weed": {"name": "Weed grow", "good": "weed", "cost": 800, "tank": 120, "min_storage": 1, "days": 6, "yield": 12, "heat": 0.3,
+	"weed": {"name": "Weed grow", "good": "weed", "cost": 8000, "tank": 120, "min_storage": 1, "days": 6, "yield": 12, "heat": 0.3,
 		"stages": ["Seedlings", "Growing", "Flowering", "Drying", "Ready to harvest"],
 		"lines": ["%s waters the plants and talks to them. Says it helps.", "%s trims the leaves with nail scissors. Very focused.", "%s moves the lamps an inch to the left. Then back."]},
-	"guns": {"name": "Gun workshop", "good": "guns", "cost": 2500, "tank": 240, "min_storage": 2, "days": 4, "yield": 5, "heat": 0.75,
+	"guns": {"name": "Gun workshop", "good": "guns", "cost": 25000, "tank": 240, "min_storage": 2, "days": 4, "yield": 5, "heat": 0.75,
 		"stages": ["Parts in", "Assembly", "Test fire", "Crated", "Ready to move"],
 		"lines": ["%s files serial numbers off. Whistling.", "%s test-fires into a mattress. The neighbors think it's a car.", "%s packs the crates with straw like they're eggs."]},
-	"cutting": {"name": "Cutting house", "good": "powder", "cost": 3000, "tank": 180, "min_storage": 2, "days": 3, "yield": 5, "heat": 1.25,
+	"cutting": {"name": "Cutting house", "good": "powder", "cost": 30000, "tank": 180, "min_storage": 2, "days": 3, "yield": 5, "heat": 1.25,
 		"stages": ["Bricks in", "Cutting", "Weighing", "Bagging", "Ready to move"],
 		"lines": ["%s works in a mask and goggles, like a very nervous chef.", "%s weighs everything twice. Writes it down three times.", "%s sneezes. Everyone freezes."]},
-	"pills": {"name": "Pill press", "good": "pills", "cost": 1800, "tank": 200, "min_storage": 1, "days": 4, "yield": 10, "heat": 0.6,
+	"pills": {"name": "Pill press", "good": "pills", "cost": 18000, "tank": 200, "min_storage": 1, "days": 4, "yield": 10, "heat": 0.6,
 		"stages": ["Powder in", "Mixing", "Pressing", "Counting", "Ready to move"],
 		"lines": ["%s feeds the press. It goes ka-chunk. Every time.", "%s counts pills into jars by the hundred.", "%s stamps a little horseshoe on each one. Branding."]},
-	"smuggling": {"name": "Smuggling run", "good": "cigarettes", "alt_good": "booze", "cost": 1200, "tank": 120, "min_storage": 1, "days": 5, "yield": 18, "heat": 0.15, "seize": 0.15,
+	"smuggling": {"name": "Smuggling run", "good": "cigarettes", "alt_good": "booze", "cost": 12000, "tank": 120, "min_storage": 1, "days": 5, "yield": 18, "heat": 0.15, "seize": 0.15,
 		"stages": ["Boat booked", "At sea", "Unloading", "Hiding it", "Ready"],
 		"lines": ["%s waits at the pier with a flashlight and a thermos.", "%s bribes the harbor guy with a fruit basket.", "%s repaints the crates as 'MACHINE PARTS'."]},
 }

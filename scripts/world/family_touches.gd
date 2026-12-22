@@ -76,7 +76,7 @@ static func photos(game) -> Array:
 			"always": ok = true
 			"ch2": ok = game.chapter() >= 2
 			"ch3": ok = game.chapter() >= 3
-			"rich": ok = game.money >= 2000
+			"rich": ok = game.money >= 20000
 			"death": ok = game.people.values().any(func(x): return not x.alive)
 			"chief": ok = game.owns_gang
 		if ok:

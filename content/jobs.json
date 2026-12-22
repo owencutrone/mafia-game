@@ -30,7 +30,7 @@
   "hook": "Donna notices you were on time. She starts handing you the money jobs.",
   "success": "Donna: 'On time. Do you know how rare that is in this family?'",
   "fail": "Donna: 'Late means the donation is late. Late means questions.'",
-  "note": "Donna (note): 'Envelope to Father Dom by noon. $400. Count it twice. He will count it three times.'"
+  "note": "Donna (note): 'Envelope to Father Dom by noon. $4000. Count it twice. He will count it three times.'"
  },
  {
   "id": "pizzeria_collect",
@@ -41,7 +41,7 @@
   "hook": "The shopkeeper remembers how you treated him. Paulie asks about it later, with his knee.",
   "success": "Paulie: 'He didn't call the cops. That's a good day.'",
   "fail": "Paulie: 'My knee hurts and now this. Thanks, kid.'",
-  "note": "Paulie (voicemail): 'Gino. $100. Be nice. Be quick. My knee has a hearing at four.'"
+  "note": "Paulie (voicemail): 'Gino. $1000. Be nice. Be quick. My knee has a hearing at four.'"
  },
  {
   "id": "move_crate",

@@ -120,11 +120,11 @@ const RUN_PAY := [[10, 25], [25, 45], [45, 80], [80, 140]]
 const PLAYER_ULTIMATES := ["silver_tongue", "wheelman", "iron_nerve"]
 ## Crew jobs Tony hands out once you have boys of your own. tags feed Crew Ultimates.
 const CREW_JOBS := [
-	{"title": "Envelope to Father Dom", "danger": 2, "tags": [], "pay": 30, "comic": "Father Dom counts it twice and blesses it once."},
-	{"title": "Collect from a bookie in the Rough", "danger": 4, "tags": ["fight"], "pay": 50, "comic": "The bookie offers odds on whether your guy makes it back."},
-	{"title": "Move a crate past the Hernandez yard", "danger": 5, "tags": ["driving"], "pay": 70, "comic": "The crate rattles, and sometimes clucks. Nobody explains."},
-	{"title": "Pick up a package out in Cedar Flats", "danger": 6, "tags": ["driving"], "pay": 90, "comic": "Earl Dixon's dog Biscuit escorts the car off the property. Slowly."},
-	{"title": "Lean on a Hernandez debtor", "danger": 7, "tags": ["fight"], "pay": 120, "comic": "He owes everybody. The last three collectors are still in the hospital."},
+	{"title": "Envelope to Father Dom", "danger": 2, "tags": [], "pay": 300, "comic": "Father Dom counts it twice and blesses it once."},
+	{"title": "Collect from a bookie in the Rough", "danger": 4, "tags": ["fight"], "pay": 500, "comic": "The bookie offers odds on whether your guy makes it back."},
+	{"title": "Move a crate past the Hernandez yard", "danger": 5, "tags": ["driving"], "pay": 700, "comic": "The crate rattles, and sometimes clucks. Nobody explains."},
+	{"title": "Pick up a package out in Cedar Flats", "danger": 6, "tags": ["driving"], "pay": 900, "comic": "Earl Dixon's dog Biscuit escorts the car off the property. Slowly."},
+	{"title": "Lean on a Hernandez debtor", "danger": 7, "tags": ["fight"], "pay": 1200, "comic": "He owes everybody. The last three collectors are still in the hospital."},
 ]
 const CREW_INTRO := {
 	"minjun": "Choi Minjun. Han assigned me to you. I will be where you need me.",
@@ -140,14 +140,14 @@ const FAMILY := {"vince": "Mrs. Ricci, his mother", "paulie": "Carla, his sister
 
 ## Street encounters: [districts ("" = anywhere), who, situation, [[choice, money, respect, outcome], ...]].
 const ENCOUNTERS := [
-	["R", "A kid with a cardboard sign", "A kid steps in front of your car with a sign: CAR WASH $2. He has no bucket. He has no water. He has a very confident smile.",
+	["R", "A kid with a cardboard sign", "A kid steps in front of your car with a sign: CAR WASH $20. He has no bucket. He has no water. He has a very confident smile.",
 		[["Pay the two dollars", -2, 1, "He wipes one headlight with his sleeve, salutes, and vanishes. You feel strangely respected."], ["Drive around him", 0, 0, "He yells a review of your driving that follows you for two blocks."]]],
 	["R", "Two men by a pawn shop", "Two guys are carrying a television out of a pawn shop that is very clearly closed. One of them nods at you like you're in on it.",
 		[["Nod back and keep driving", 0, 1, "They nod again. Tomorrow half the Rough thinks you were the lookout."], ["Honk at them", 0, -1, "They drop the TV. Everyone, including the TV, looks at you."]]],
 	["X", "A fruit vendor", "A fruit cart has tipped over at the corner. Mangoes everywhere. The vendor is trying to catch them with his hat.",
-		[["Help pick them up", 0, 2, "Ten minutes later you have sticky hands, a free mango, and a friend in Southside."], ["Buy what's bruised ($5)", -5, 1, "He calls you a gentleman and a fool, in that order, warmly."]]],
+		[["Help pick them up", 0, 2, "Ten minutes later you have sticky hands, a free mango, and a friend in Southside."], ["Buy what's bruised ($50)", -5, 1, "He calls you a gentleman and a fool, in that order, warmly."]]],
 	["D", "A man in a very nice suit", "At a red light a man in a three-piece suit knocks on your window. \"Are you for hire? I need to be somewhere I shouldn't be, quickly.\"",
-		[["Give him a ride ($25)", 25, 0, "He gets out at the courthouse, tips you, and says you never saw him. You didn't. You did."], ["Wave him off", 0, 0, "He knocks on the next car's window. They take him. You'll read about it."]]],
+		[["Give him a ride ($250)", 25, 0, "He gets out at the courthouse, tips you, and says you never saw him. You didn't. You did."], ["Wave him off", 0, 0, "He knocks on the next car's window. They take him. You'll read about it."]]],
 	["B", "A dog named Biscuit", "A big dog is standing in the middle of the dirt road, looking at you like you owe him money. His tag says BISCUIT. PROPERTY OF E. DIXON.",
 		[["Wait for him to move", 0, 0, "After four minutes he moves. You suspect he decided, not you."], ["Share your sandwich", 0, 2, "Biscuit escorts you to the end of the road. Somewhere, a Dixon hears about it."]]],
 	["F", "A woman with a parrot", "A woman flags you down holding a parrot in a cage. \"Ocampo party, two streets over, I'm late, the bird is the gift.\" The parrot says something rude.",
@@ -155,7 +155,7 @@ const ENCOUNTERS := [
 	["", "A man with a map", "A tourist with a giant paper map asks how to get to 'the famous gangster restaurant'. He is pointing at Nonna Lucia's.",
 		[["Give him directions", 0, 1, "Somewhere, Nonna gets a big tipper and never knows why."], ["Send him the long way", 0, 0, "He thanks you. He'll see the whole city. He'll love it, honestly."]]],
 	["", "A cop on foot", "A beat cop leans on your hood. \"Nice car. Yours?\" He's smiling. You're not sure that's good.",
-		[["\"Borrowed, officer.\"", 0, 0, "\"Hm. Bring it back clean.\" He pats the hood twice and wanders off."], ["Slip him $10 for 'the policeman's ball'", -10, 1, "\"There's no ball,\" he says, pocketing it. \"But there will be now.\""]]],
+		[["\"Borrowed, officer.\"", 0, 0, "\"Hm. Bring it back clean.\" He pats the hood twice and wanders off."], ["Slip him $100 for 'the policeman's ball'", -10, 1, "\"There's no ball,\" he says, pocketing it. \"But there will be now.\""]]],
 ]
 
 var gang := "romano"
@@ -399,7 +399,7 @@ func new_game(start_gang := "romano", ult := "", keep_gang := false) -> void:
 	crew = null
 	vehicle = ""
 	owns_gang = false
-	money = 20
+	money = 200
 	ledger = []
 	respect = 0
 	day = 1
@@ -411,7 +411,7 @@ func new_game(start_gang := "romano", ult := "", keep_gang := false) -> void:
 	var done: Dictionary = finished_families()
 	if not done.is_empty(): # replay: a little set aside from the last life
 		facts.replay = done.size()
-		money += 300
+		money += 3000
 	people = {}
 	for id in PEOPLE:
 		people[id] = {"met": false, "alive": true, "rel": 0, "know": 0}
@@ -1078,7 +1078,7 @@ func _chapter_talk(r: Dictionary, c: String, boss: String) -> void:
 			_heist_set(0)
 		"leave":
 			r.text = cd.get("leave_text", "")
-			_cash(1500, "Send-off from " + person_name(boss))
+			_cash(15000, "Send-off from " + person_name(boss))
 			_start_outfit(false)
 
 
@@ -1159,7 +1159,7 @@ func heist_done(res: Dictionary) -> String:
 		lines.push_front("You wake up in the back of the getaway car. No money. Try again when you're ready.")
 		_set_job(h.get("title", "The heist"), "Try the job again: talk to them when it's dark.", job.place, job.person, {"heist": int(job.get("heist", 0))})
 		return "\n".join(lines)
-	var pay: int = int(h.get("pay", 45000))
+	var pay: int = int(h.get("pay", 450000))
 	if res.get("plan_b", false):
 		pay = int(pay * 0.9)
 		lines.push_front("Plan B cost you 10% of the take.")
@@ -1188,10 +1188,10 @@ func dev_skip_to_business() -> void:
 	for id in ["lucia", "sal", "tony"]:
 		meet(id)
 	crew = Crew.new() # your own outfit starts empty: hire fresh people from the Hiring tab, none of the Santoro crew
-	money = 6500
+	money = 65000
 	_start_outfit(false) # left the family: own hideout, the trailer
 	facts.biz.guide = 4 # first-day steps done, the guided first week is live
-	facts.biz.storage = 1 # the trailer has room for one production line (weed grow, $800)
+	facts.biz.storage = 1 # the trailer has room for one production line (weed grow, $8000)
 	FirstWeek.sync(facts.biz, self)
 	remember("Left the Santoro family and started your own outfit. (test start)")
 	player_tile = City.new().places.home.door
@@ -1255,12 +1255,12 @@ func _promoted(idx: int) -> void:
 func _own_boss(r: Dictionary, c: String, id: String) -> void:
 	if story == 2:
 		story = 12
-		_gain(25, 10)
+		_gain(250, 10)
 		_rel(id, 15)
 		var place: String = Game.job.place
 		remember("Met %s. You're in." % person_name(id))
-		r.text = {"kim": "Han says you were early, quiet and you did not sing along. That is three good things.\n\nWelcome to the Syndicate. Come to me for work. (+$25, +10 respect)",
-			"hernandez": "The limes arrived, the policeman went home, and nobody wrote anything down. Perfect.\n\nYou work for the family now. Come see me for work. (+$25, +10 respect)"}[gang]
+		r.text = {"kim": "Han says you were early, quiet and you did not sing along. That is three good things.\n\nWelcome to the Syndicate. Come to me for work. (+$250 +10 respect)",
+			"hernandez": "The limes arrived, the policeman went home, and nobody wrote anything down. Perfect.\n\nYou work for the family now. Come see me for work. (+$250 +10 respect)"}[gang]
 		news.emit("Your story with %s continues in a later update. Free runs are open." % FACTIONS[gang].name)
 		_set_job("Free runs", "Ask %s for work, or explore the city.%s" % [person_name(id), next_goal()], place, id)
 		return
@@ -1381,10 +1381,10 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 				_rel("tony", 5)
 				r.text = "TONY: All cans sealed, boss.\n\nSAL: Good. My mother thinks I sell tomatoes. Let's keep her happy. "
 			_rel("sal", 5)
-			_gain(10, 5)
+			_gain(100, 5)
 			story = 2
-			remember("Your father Sal took the sauce crate, gave you $10 for gas and more work.")
-			r.text += "Your grandmother says you keep quiet. Quiet I can use. Here's ten for gas. Tone, give the kid something to do. ($10, +5 respect)"
+			remember("Your father Sal took the sauce crate, gave you $100 for gas and more work.")
+			r.text += "Your grandmother says you keep quiet. Quiet I can use. Here's ten for gas. Tone, give the kid something to do. ($100 +5 respect)"
 			_set_job("Talk to Tony", "Tony Marchetti has a job for you, right here in the warehouse.", "docks", "tony")
 		2, 3, 4, 5, 6, 7:
 			r.text = ["Do what Tone and Paulie tell you. Unless it's stupid. Then ask me.", "When I was your age I carried bread too. Real bread. Different times.", "You eat today? Thin men get pushed around.", "Your grandmother called. She says you're too thin and I'm too loud. She's half right.", "Tone says you're learning. Tone has said that twice in thirty years.", "Never carry what you can't explain. Or explain what you can't carry. One of those."][randi() % 6]
@@ -1397,7 +1397,7 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 			elif c == "go":
 				r.text = "One more thing. Somebody has to write to Nicky's mother in Palermo. You knew him. You do it.\n\nWhat do you tell her?"
 				Audio.letter_home()
-				r.options = [["The truth: he was killed over a debt.", "truth"], ["A kind lie: he slipped on the pier.", "lie"], ["Say little, and Sal sends her $20.", "pay"]]
+				r.options = [["The truth: he was killed over a debt.", "truth"], ["A kind lie: he slipped on the pier.", "lie"], ["Say little, and Sal sends her $200.", "pay"]]
 			else:
 				Audio.letter_seal()
 				if c == "truth":
@@ -1411,7 +1411,7 @@ func _talk_sal(r: Dictionary, c: String, _first: bool) -> void:
 				else:
 					facts.letter_paid = true
 					_rel("sal", 5)
-					remember("Sal sent Nicky's mother $20 with your letter.")
+					remember("Sal sent Nicky's mother $200 with your letter.")
 					r.text = "Money talks when we can't. Good. I'll put in the twenty, it's family business."
 				story = 10
 				_set_job("Who killed Nicky?", "Ask Detective Ray Walsh at Rosie's Diner what he knows.", "diner", "ray")
@@ -1451,10 +1451,10 @@ func _talk_tony(r: Dictionary, c: String, first: bool) -> void:
 				return
 			item = ""
 			_rel("tony", 5)
-			_gain(10, 3)
+			_gain(100, 3)
 			story = 5
 			remember("Brought Tony the wrong suit. He wore it anyway.")
-			r.text = "This is brown. I don't own a brown suit.\n\n...I do now. It's not bad, actually. Go see Paulie by the crates, he's got work. ($10, +3 respect)"
+			r.text = "This is brown. I don't own a brown suit.\n\n...I do now. It's not bad, actually. Go see Paulie by the crates, he's got work. ($100 +3 respect)"
 			_set_job("Talk to Paulie", "Paulie Esposito has a job for you, by the crates in the warehouse.", "docks", "paulie")
 		_:
 			if crew != null and (c != "" or story >= 12):
@@ -1521,9 +1521,9 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 		if res.has("moment"):
 			extra = "\n(%s's Ultimate kicked in: %s.)" % [nm, Crew.ULTIMATES[res.moment].name]
 		if me and rng.randf() < cj.danger * (0.03 if ultimate == "iron_nerve" else 0.06):
-			_cash(-15, "Doctor, after the beating")
+			_cash(-150, "Doctor, after the beating")
 			day += 1
-			extra += "\nYou took a beating yourself. A day in bed and $15 for the doctor."
+			extra += "\nYou took a beating yourself. A day in bed and $150 for the doctor."
 		match res.result:
 			"success":
 				_gain(cj.pay, 3, cj.title)
@@ -1556,7 +1556,7 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 				r.text = "%s didn't come back.%s\n\nSomebody has to write to %s. What do you tell them?" % [nm, grief, FAMILY.get(id, "the family")]
 				facts.letter_for = id
 				Audio.letter_home()
-				r.options = [["Tell the truth", "letter:truth"], ["Tell a kind lie", "letter:lie"], ["Send money ($100, %s)" % ("yours" if owns_gang else "Sal pays"), "letter:pay"]]
+				r.options = [["Tell the truth", "letter:truth"], ["Tell a kind lie", "letter:lie"], ["Send money ($1,000 %s)" % ("yours" if owns_gang else "Sal pays"), "letter:pay"]]
 				return
 		r.text += extra
 		r.options = [["Another job?", "job"], ["How are the boys?", "back"]]
@@ -1566,10 +1566,10 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 		facts["letter_" + id] = kind
 		Audio.letter_seal()
 		if kind == "pay" and owns_gang: # it's your outfit: your money
-			_cash(-100, "Money home to %s" % FAMILY.get(id, "the family").get_slice(",", 0))
+			_cash(-1000, "Money home to %s" % FAMILY.get(id, "the family").get_slice(",", 0))
 		var tmpl: Dictionary = content.get("scenes", {}).get("letter_home", {}).get("options", {}).get(kind, {})
 		var t: String = tmpl.get("text", "You write the letter and seal it.")
-		t = t.replace("{name}", _short(id)).replace("{family}", FAMILY.get(id, "family").get_slice(",", 0)).replace("$1,000", "$100")
+		t = t.replace("{name}", _short(id)).replace("{family}", FAMILY.get(id, "family").get_slice(",", 0)).replace("$10,000", "$1000")
 		remember("Wrote to %s: %s." % [FAMILY.get(id, "the family"), {"truth": "the truth", "lie": "a kind lie", "pay": "money and a short letter"}[kind]])
 		r.text = t
 		r.options = [["How are the boys?", "back"]]
@@ -1602,13 +1602,13 @@ func _talk_paulie(r: Dictionary, c: String, first: bool) -> void:
 				r.options = [["I'm on it.", "go"]]
 			else:
 				story = 6
-				_set_job("Collect from the pizzeria", "Gino owes the family $100. Go to Gino's Pizzeria and collect.", "pizzeria", "gino")
+				_set_job("Collect from the pizzeria", "Gino owes the family $1000. Go to Gino's Pizzeria and collect.", "pizzeria", "gino")
 				r.text = "Be polite. Be firm. If he cries, that's normal."
 		7:
 			if facts.has("gino_paid"):
-				_gain(20, 5)
+				_gain(200, 5)
 				_rel("paulie", 5)
-				r.text = "A hundred, all here. Keep twenty. My knee says you're alright. ($20, +5 respect)"
+				r.text = "A hundred, all here. Keep twenty. My knee says you're alright. ($200 +5 respect)"
 			else:
 				_gain(0, -3)
 				_rel("paulie", -5)
@@ -1640,8 +1640,8 @@ func _talk_vince(r: Dictionary, _c: String, first: bool) -> void:
 func _talk_dom(r: Dictionary, c: String, _first: bool) -> void:
 	if story == 8 and not facts.has("dom_done"):
 		facts.dom_done = true
-		_gain(10, 3)
-		r.text = "Donna's envelope. And I have one for her. Tell her it is not the same envelope. She will know what that means. ($10, +3 respect)\n\nGo home, my son. Sleep. Confession is Saturday. Bring doughnuts."
+		_gain(100, 3)
+		r.text = "Donna's envelope. And I have one for her. Tell her it is not the same envelope. She will know what that means. ($100 +3 respect)\n\nGo home, my son. Sleep. Confession is Saturday. Bring doughnuts."
 		_set_job("Get some sleep", "Head home to Your Apartment and sleep until morning.", "home", "")
 		return
 	r.text = ["Confession is Saturday. Bring doughnuts.", "I hear everything and I say nothing. It is a very quiet job. I recommend it.", "The roof fund is always accepting. The roof fund is always leaking."][randi() % 3]
@@ -1695,8 +1695,8 @@ func _talk_ray(r: Dictionary, c: String, first: bool) -> void:
 			r.text = "I'm off duty. When I'm off duty I don't see, I don't hear, I just eat pie."
 			if ultimate == "silver_tongue":
 				r.options.append(["[Silver Tongue] Talk him round", "talk"])
-			if money >= 20:
-				r.options.append(["Maybe $20 buys more pie? ($20)", "bribe"])
+			if money >= 200:
+				r.options.append(["Maybe $200 buys more pie? ($200)", "bribe"])
 			r.options.append(["Never mind.", "bye"])
 			return
 		if c == "bye":
@@ -1706,7 +1706,7 @@ func _talk_ray(r: Dictionary, c: String, first: bool) -> void:
 			_rel("ray", 5)
 			r.text = "You talk about pie, the weather, his pension, his knees. Somehow he ends up telling you. "
 		elif c == "bribe":
-			money -= 20
+			money -= 200
 			_rel("ray", 5)
 			r.text = "Funny, I'm remembering things. "
 		else:
@@ -1806,9 +1806,9 @@ func _talk_joon(r: Dictionary, c: String, first: bool) -> void:
 			_rel("joon", 10)
 			r.text = "You really think so? Nobody says that. Nobody says ANYTHING, actually. Give me the folder.\n\n"
 		item = ""
-		_gain(20, 5)
+		_gain(200, 5)
 		story = 2
-		r.text += "Good. Tell Han the menu is perfect. Tell Mr. Kim the same. ($20, +5 respect)"
+		r.text += "Good. Tell Han the menu is perfect. Tell Mr. Kim the same. ($200 +5 respect)"
 		_set_job("Meet Mr. Kim", "Dooho Kim wants to see you at Seoul Garden Karaoke.", "karaoke", "dooho")
 		return
 	r.text = "Requests? I only do ballads. Sad ones." if not first else "Joon. I tend bar and I sing. One of those I'm good at."
@@ -1848,7 +1848,7 @@ func _talk_ernesto(r: Dictionary, c: String, _first: bool) -> void:
 					r.text = "He stares a second too long, then waves you on. Your shirt is now a different color.\n\n"
 				else:
 					money = maxi(0, money - 10)
-					r.text = "He writes you a ticket for a broken tail light that isn't broken. $10. He doesn't look in the crate.\n\n"
+					r.text = "He writes you a ticket for a broken tail light that isn't broken. $100. He doesn't look in the crate.\n\n"
 			"tongue":
 				_gain(0, 2)
 				r.text = "Five minutes later he has a lime, a recipe for agua fresca and your sympathy for his divorce. He waves you on.\n\n"
@@ -1856,10 +1856,10 @@ func _talk_ernesto(r: Dictionary, c: String, _first: bool) -> void:
 				_gain(0, 2)
 				r.text = "The light turns green. Three lane changes and one alley later, there is no patrol car.\n\n"
 		item = ""
-		_gain(20, 5)
+		_gain(200, 5)
 		story = 2
 		r.name = person_name("ernesto")
-		r.text += "ERNESTO: The limes! Very fresh. Here's your gas money. Mr. Hernandez wants to see you at the produce yard. ($20, +5 respect)"
+		r.text += "ERNESTO: The limes! Very fresh. Here's your gas money. Mr. Hernandez wants to see you at the produce yard. ($200 +5 respect)"
 		_set_job("Meet Gabriel Hernandez", "Gabriel Hernandez wants to see you at Hernandez Produce.", "produce", "gabriel")
 		return
 	r.text = "Al pastor's good today. The limes are excellent. I wonder why."

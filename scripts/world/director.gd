@@ -14,7 +14,7 @@ const COPS := {
 	"kowal": {"name": "Officer Kowalczyk", "likes": "tickets", "line": "Kowalczyk taps the roof. \"Nice car. Harbor Sox are in town, you know.\""},
 }
 const GIFTS := {"donuts": "A dozen donuts", "steak": "A steak dinner voucher", "tickets": "Two Harbor Sox tickets"}
-const GIFT_COST := 40
+const GIFT_COST := 400
 
 
 static func st(game: Node) -> Dictionary:
@@ -88,7 +88,7 @@ static func pullover(game: Node, rng: RandomNumberGenerator) -> bool:
 		return false
 	var id: String = COPS.keys()[rng.randi() % COPS.size()]
 	var cop: Dictionary = COPS[id]
-	var fine := 30 + roundi(heat)
+	var fine := 300 + roundi(heat) * 10
 	var choices: Array = []
 	for g in GIFTS:
 		var right: bool = g == cop.likes

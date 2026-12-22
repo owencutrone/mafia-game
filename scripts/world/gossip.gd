@@ -139,7 +139,7 @@ static func _import(game, st: Dictionary) -> void:
 		var recent := false
 		for f in st["facts"]:
 			if f["kind"] == kind and game.day - f["day"] < 8: recent = true
-		var on: bool = game.money >= 20000 if kind == "rich" else (game.facts.has("biz") and float(game.facts.biz.heat) >= 40.0)
+		var on: bool = game.money >= 200000 if kind == "rich" else (game.facts.has("biz") and float(game.facts.biz.heat) >= 40.0)
 		if on and not recent:
 			record(game, kind, "rocco")
 
@@ -186,7 +186,7 @@ static func mood(id: String, game) -> String:
 		return "scared"
 	var rel: int = game.people.get(id, {}).get("rel", 0)
 	if rel <= -10: return "sore"
-	if game.money >= 20000 and rel < 40: return "impressed"
+	if game.money >= 200000 and rel < 40: return "impressed"
 	if rel >= 40: return "cheerful"
 	return "plain"
 

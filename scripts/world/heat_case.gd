@@ -9,17 +9,17 @@ extends RefCounted
 const DETECTIVE := "Detective Anne Brennan"
 ## Upgrades for your hideout. Bigger rooms are the moves in Business.STORAGE.
 const UPGRADES := {
-	"security": {"name": "Locks and a camera", "cost": 400, "tip": "Rival crews hitting your stash fail half the time."},
-	"compartments": {"name": "Hidden compartments", "cost": 900, "tip": "20 boxes the cops never find in a raid."},
-	"lookout": {"name": "A kid on the corner as lookout", "cost": 250, "weekly": 30, "tip": "Tells you when the detective moves closer. The case builds 25% slower."},
-	"safe": {"name": "A floor safe", "cost": 700, "tip": "A raid can't touch your cash."},
+	"security": {"name": "Locks and a camera", "cost": 4000, "tip": "Rival crews hitting your stash fail half the time."},
+	"compartments": {"name": "Hidden compartments", "cost": 9000, "tip": "20 boxes the cops never find in a raid."},
+	"lookout": {"name": "A kid on the corner as lookout", "cost": 2500, "weekly": 300, "tip": "Tells you when the detective moves closer. The case builds 25% slower."},
+	"safe": {"name": "A floor safe", "cost": 7000, "tip": "A raid can't touch your cash."},
 }
 const STAGES := [[0, "Quiet"], [20, "Nosing around"], [45, "Wiretap"], [70, "Raid warning"], [100, "Raid"]]
 const PAYOFF := [0, 250, 500, 900]
 const CASE_HEAT_DIV := 18.0     # case points per day = heat / this (+ per line): heat 55 and 3 lines is about 4 a day
 const CASE_PER_LINE := 0.4
 const RAID_CASH_SHARE := 0.25   # of your cash, without a safe
-const RAID_CASH_MAX := 2500
+const RAID_CASH_MAX := 25000
 const COMPARTMENT_BOXES := 20
 
 
@@ -95,7 +95,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		game._cash(-int(UPGRADES.lookout.weekly), "Lookout's pay")
 	return out
 
-## The raid: stock not in hidden compartments is seized, and a quarter of your cash (max $2500) unless you have a safe.
+## The raid: stock not in hidden compartments is seized, and a quarter of your cash (max $25000) unless you have a safe.
 static func raid(b: Dictionary, game: Node) -> String:
 	var c := case(b)
 	var keep := COMPARTMENT_BOXES if has(b, "compartments") else 0

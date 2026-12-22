@@ -4,9 +4,9 @@ extends RefCounted
 ## casino that pays weekly, and skimming the count room (risky, and it leads to a heist).
 ## State lives in Game.facts.casino (JSON-safe). Rules only; the panel is scripts/ui/casino_panel.gd.
 
-const TIERS := [["Regular", 0], ["Silver", 1500], ["Gold", 6000], ["Platinum", 20000]]
-const STAKE_COST := 20000
-const SKIM_AMOUNT := 3000
+const TIERS := [["Regular", 0], ["Silver", 15000], ["Gold", 60000], ["Platinum", 200000]]
+const STAKE_COST := 200000
+const SKIM_AMOUNT := 30000
 const SKIM_CATCH := 0.25
 const HEIST_SKIMS := 3
 
@@ -34,10 +34,10 @@ static func tier(game: Node) -> int:
 static func tier_name(game: Node) -> String:
 	return TIERS[tier(game)][0]
 
-## Comp points are one per $20 wagered, minus what you spent.
+## Comp points are one per $200 wagered, minus what you spent.
 static func points(game: Node) -> int:
 	var v := _st(game)
-	return int(v.handle) / 20 - int(v.spent)
+	return int(v.handle) / 200 - int(v.spent)
 
 ## Platinum and Gold members get a higher table limit on the main floor.
 static func floor_limit(game: Node) -> int:
@@ -46,7 +46,7 @@ static func floor_limit(game: Node) -> int:
 const COMPS := [
 	["dinner", "Steak dinner with Lou (80 pts): Lou likes you more, the floor boss relaxes", 80],
 	["suite", "A night in the suite (150 pts): sleep it off, heal, and the day passes", 150],
-	["cashback", "Chips on the house (250 pts): $500 in your pocket", 250],
+	["cashback", "Chips on the house (250 pts): $5000 in your pocket", 250],
 ]
 
 static func redeem(game: Node, id: String) -> String:
@@ -72,8 +72,8 @@ static func redeem(game: Node, id: String) -> String:
 				game.health = maxi(int(game.health), 3)
 			return "You sleep like a man with free sheets. A day passes."
 		"cashback":
-			game._cash(500, "Casino: comp chips")
-			return "The cage hands you $500 in chips and cashes them out with a wink."
+			game._cash(5000, "Casino: comp chips")
+			return "The cage hands you $5000 in chips and cashes them out with a wink."
 	return ""
 
 

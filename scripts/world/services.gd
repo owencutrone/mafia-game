@@ -20,31 +20,31 @@ const LIST := {
 ## opt = {id, name, desc, cost, risk ("" none | Low | Medium | High), cd (days between uses)}
 const OPTS := {
 	"mechanic": [
-		{"id": "tune", "name": "Tune up the car", "desc": "Faster, once per car.", "cost": 300, "risk": "", "cd": 0},
-		{"id": "plates", "name": "Swap the plates", "desc": "Heat on the car drops a little.", "cost": 150, "risk": "Low", "cd": 2},
-		{"id": "respray", "name": "Respray it", "desc": "New colour, new car. Heat drops a lot.", "cost": 400, "risk": "Low", "cd": 4},
+		{"id": "tune", "name": "Tune up the car", "desc": "Faster, once per car.", "cost": 3000, "risk": "", "cd": 0},
+		{"id": "plates", "name": "Swap the plates", "desc": "Heat on the car drops a little.", "cost": 1500, "risk": "Low", "cd": 2},
+		{"id": "respray", "name": "Respray it", "desc": "New colour, new car. Heat drops a lot.", "cost": 4000, "risk": "Low", "cd": 4},
 	],
 	"lawyer": [
-		{"id": "retainer", "name": "Pay the retainer", "desc": "Quietly chips away at the case.", "cost": 250, "risk": "", "cd": 3},
-		{"id": "motion", "name": "Challenge the wiretap", "desc": "Big dent in the case. Needs a wiretap to challenge. The judge may say no.", "cost": 700, "risk": "Medium", "cd": 5},
-		{"id": "bail", "name": "Set up a bail fund", "desc": "If a man is left behind on a job, he is out by morning.", "cost": 400, "risk": "", "cd": 0},
+		{"id": "retainer", "name": "Pay the retainer", "desc": "Quietly chips away at the case.", "cost": 2500, "risk": "", "cd": 3},
+		{"id": "motion", "name": "Challenge the wiretap", "desc": "Big dent in the case. Needs a wiretap to challenge. The judge may say no.", "cost": 7000, "risk": "Medium", "cd": 5},
+		{"id": "bail", "name": "Set up a bail fund", "desc": "If a man is left behind on a job, he is out by morning.", "cost": 4000, "risk": "", "cd": 0},
 	],
 	"fixer": [
-		{"id": "cop", "name": "Grease a beat cop", "desc": "Heat drops. He remembers your face.", "cost": 200, "risk": "Low", "cd": 2},
-		{"id": "smooth", "name": "Smooth things over", "desc": "Rival gangs feel a bit warmer about you.", "cost": 350, "risk": "Low", "cd": 4},
-		{"id": "jammer", "name": "Get an alarm jammer", "desc": "Heist gear: the alarm panel cuts in a flash. The gear may be a dud.", "cost": 600, "risk": "Medium", "cd": 0},
+		{"id": "cop", "name": "Grease a beat cop", "desc": "Heat drops. He remembers your face.", "cost": 2000, "risk": "Low", "cd": 2},
+		{"id": "smooth", "name": "Smooth things over", "desc": "Rival gangs feel a bit warmer about you.", "cost": 3500, "risk": "Low", "cd": 4},
+		{"id": "jammer", "name": "Get an alarm jammer", "desc": "Heist gear: the alarm panel cuts in a flash. The gear may be a dud.", "cost": 6000, "risk": "Medium", "cd": 0},
 	],
 	"cleaner": [
-		{"id": "quick", "name": "Quick wipe-down", "desc": "A little heat gone.", "cost": 150, "risk": "", "cd": 1},
-		{"id": "deep", "name": "Deep clean", "desc": "Heat and the case both drop.", "cost": 500, "risk": "Low", "cd": 3},
-		{"id": "torch", "name": "Torch the evidence", "desc": "Almost everything goes away. Fire has a mind of its own.", "cost": 900, "risk": "High", "cd": 6},
+		{"id": "quick", "name": "Quick wipe-down", "desc": "A little heat gone.", "cost": 1500, "risk": "", "cd": 1},
+		{"id": "deep", "name": "Deep clean", "desc": "Heat and the case both drop.", "cost": 5000, "risk": "Low", "cd": 3},
+		{"id": "torch", "name": "Torch the evidence", "desc": "Almost everything goes away. Fire has a mind of its own.", "cost": 9000, "risk": "High", "cd": 6},
 	],
 	"dealer": [
-		{"id": "tidy", "name": "Tidy .38", "desc": "A real pistol. Replaces the Hand-Me-Down: straighter, rarely jams.", "cost": 220, "risk": "", "cd": 0},
-		{"id": "vest", "name": "Kevlar vest", "desc": "One more bullet survived in a heist.", "cost": 250, "risk": "", "cd": 0},
-		{"id": "sights", "name": "Tuned sights", "desc": "Your shots land truer.", "cost": 160, "risk": "", "cd": 0},
-		{"id": "suppressors", "name": "Suppressed pistols", "desc": "Heist gear: shots carry half as far.", "cost": 500, "risk": "", "cd": 0},
-		{"id": "drill", "name": "Cutting drill", "desc": "Heist gear: the safe opens much faster.", "cost": 700, "risk": "", "cd": 0},
+		{"id": "tidy", "name": "Tidy .38", "desc": "A real pistol. Replaces the Hand-Me-Down: straighter, rarely jams.", "cost": 2200, "risk": "", "cd": 0},
+		{"id": "vest", "name": "Kevlar vest", "desc": "One more bullet survived in a heist.", "cost": 2500, "risk": "", "cd": 0},
+		{"id": "sights", "name": "Tuned sights", "desc": "Your shots land truer.", "cost": 1600, "risk": "", "cd": 0},
+		{"id": "suppressors", "name": "Suppressed pistols", "desc": "Heist gear: shots carry half as far.", "cost": 5000, "risk": "", "cd": 0},
+		{"id": "drill", "name": "Cutting drill", "desc": "Heist gear: the safe opens much faster.", "cost": 7000, "risk": "", "cd": 0},
 	],
 }
 const TAXI_STOPS := {"home": "Your apartment", "docks": "Pier 9 Warehouse", "casino": "The Golden Horseshoe", "cleaners": "Sunshine Cleaners", "arms": "Harbor Arms"}
@@ -69,8 +69,8 @@ static func options(game: Node, sid: String) -> Array:
 	var s := svc(game)
 	if sid == "taxi":
 		for pid in TAXI_STOPS:
-			out.append({"id": "cab:" + pid, "name": "Cab to " + TAXI_STOPS[pid], "desc": "Straight there.", "cost": 20, "risk": "", "cd": 0, "ok": true, "why": ""})
-		out.append({"id": "loop:home", "name": "Shake a tail, then home", "desc": "The driver loops the block. Heat drops, and it takes a while.", "cost": 60, "risk": "", "cd": 1, "ok": true, "why": ""})
+			out.append({"id": "cab:" + pid, "name": "Cab to " + TAXI_STOPS[pid], "desc": "Straight there.", "cost": 200, "risk": "", "cd": 0, "ok": true, "why": ""})
+		out.append({"id": "loop:home", "name": "Shake a tail, then home", "desc": "The driver loops the block. Heat drops, and it takes a while.", "cost": 600, "risk": "", "cd": 1, "ok": true, "why": ""})
 	else:
 		for o in OPTS[sid]:
 			var d: Dictionary = o.duplicate()

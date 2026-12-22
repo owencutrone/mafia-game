@@ -8,8 +8,8 @@ extends RefCounted
 ## launder through the owner's books or wash it through chips yourself.
 
 const OWNER := {"id": "lou", "name": "Lou Castellano", "role": "Owns the Golden Horseshoe. Smiles with his teeth only."}
-const FLOOR_MAX := 200
-const BACK_MAX := 2000
+const FLOOR_MAX := 2000
+const BACK_MAX := 20000
 const BACK_ROOM_REL := 20          # owner's liking you need for the back room
 const BACK_ROOM_RESPECT := 80      # or this much street respect
 const BAN_DAYS := 7
@@ -17,9 +17,9 @@ const CHEAT_ROULETTE := 0.40         # past-posting turns this share of losing s
 const CHEAT_SLOTS := 0.10            # the magnet trick: this share of losing spins pay Cherry x6
 const LAUNDER_FEE := 0.15          # Lou's books: safe, 15%
 const CHIP_FEE := 0.05             # chip washing: cheap, small amounts, raises suspicion
-const CHIP_MAX := 500
-const LAUNDER_WEEK_CAP := 2000
-const HEAT_PER_CLEAN := 50.0       # every $50 laundered cools business heat by 1
+const CHIP_MAX := 5000
+const LAUNDER_WEEK_CAP := 20000
+const HEAT_PER_CLEAN := 50.0       # every $500 laundered cools business heat by 1
 
 const RED := [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]
 ## Slot symbols: [name, weight on each reel, pays for three of a kind (x bet)]
@@ -383,7 +383,7 @@ static func launder_books(game: Node, amount: int) -> String:
 	var cooled := _cool_heat(game, amount)
 	return "Lou runs $%d through the casino books as \"winnings\". His cut: $%d.%s" % [amount, fee, cooled]
 
-## Wash it yourself: buy chips, play a little, cash out. 5% lost, $500 max a visit, suspicion rises.
+## Wash it yourself: buy chips, play a little, cash out. 5% lost, $5000 max a visit, suspicion rises.
 static func launder_chips(game: Node, amount: int, rng: RandomNumberGenerator) -> String:
 	if banned(game):
 		return "The doorman shakes his head."

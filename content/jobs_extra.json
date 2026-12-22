@@ -12,7 +12,7 @@
    "brief": "Pick up a fresh fish order from Old Tomas and bring it to the restaurant.",
    "success": "Nonna: 'Good fish. Nobody died. Good.'",
    "fail": "Nonna: 'This fish is two days old. Two days!'",
-   "pay": 40
+   "pay": 400
   },
   {
    "id": "r_wedding_cake",
@@ -25,7 +25,7 @@
    "brief": "Carry a three-tier wedding cake to Father Dom's church.",
    "success": "Donna: 'Perfect. Don't mention the lean.'",
    "fail": "Donna: 'The cake is a pancake. I'll fix it.'",
-   "pay": 45
+   "pay": 450
   },
   {
    "id": "r_parking",
@@ -38,7 +38,7 @@
    "brief": "Convince a stranger to move his car without a fight.",
    "success": "Paulie: 'Spot's back. Knee feels better.'",
    "fail": "Paulie: 'He's still there. We lost to a Buick.'",
-   "pay": 40,
+   "pay": 400,
    "choice": [
     {
      "text": "Politely ask",
@@ -67,7 +67,7 @@
    "brief": "Deliver the ledger to Mr. Park's back door in the dark.",
    "success": "Donna: 'On time. And invisible.'",
    "fail": "Donna: 'A cop saw you. A cop. Think.'",
-   "pay": 60
+   "pay": 600
   },
   {
    "id": "r_ray_dinner",
@@ -80,7 +80,7 @@
    "brief": "Bring pie to Detective Ray and listen to what he says.",
    "success": "Tony: 'Ray talked. The pie helped.'",
    "fail": "Tony: 'Ray ate. Ray didn't talk. We owe him.'",
-   "pay": 40
+   "pay": 400
   },
   {
    "id": "r_hernandez_toll",
@@ -93,7 +93,7 @@
    "brief": "Pass the Hernandez checkpoint without paying or fighting.",
    "success": "Sal: 'They let you through. Respect.'",
    "fail": "Sal: 'You paid? You PAID?'",
-   "pay": 70,
+   "pay": 700,
    "choice": [
     {
      "text": "Smile and talk",
@@ -107,7 +107,7 @@
      "rel": {
       "sal": -2
      },
-     "effect": "-$100"
+     "effect": "-$1000"
     },
     {
      "text": "Go around",
@@ -129,7 +129,7 @@
    "brief": "Pick up lilies and bring them to the funeral home.",
    "success": "Nonna: 'Good. No carnations. Good.'",
    "fail": "Nonna: 'Carnations! In my own funeral!'",
-   "pay": 20
+   "pay": 200
   },
   {
    "id": "r_vince_date",
@@ -142,7 +142,7 @@
    "brief": "Drive Vince to a date. Wait outside. Don't judge.",
    "success": "Vince: 'It went great. Maybe. She laughed once.'",
    "fail": "Vince: 'She left. I'm fine. I'm fine.'",
-   "pay": 25
+   "pay": 250
   },
   {
    "id": "r_truck_hijack",
@@ -155,7 +155,7 @@
    "brief": "Find the overdue delivery truck on the highway at night.",
    "success": "Tony: 'Truck's back. Driver's embarrassed.'",
    "fail": "Tony: 'Truck's gone. We're not talking about it.'",
-   "pay": 90
+   "pay": 900
   },
   {
    "id": "r_priest_favor",
@@ -168,7 +168,7 @@
    "brief": "Fetch a stolen church bell and return it before Sunday.",
    "success": "Dom: 'The bell rings. The parish forgives.'",
    "fail": "Dom: 'The bell is cracked. Pray.'",
-   "pay": 35
+   "pay": 350
   },
   {
    "id": "r_double_cross",
@@ -181,7 +181,7 @@
    "brief": "Deliver two envelopes to two bosses. The right one to each.",
    "success": "Donna: 'Perfect. Nobody noticed.'",
    "fail": "Donna: 'You swapped them. Sal got Tal's. Run.'",
-   "pay": 80,
+   "pay": 800,
    "choice": [
     {
      "text": "Check both",
@@ -210,7 +210,7 @@
    "brief": "Deliver cannoli to Sal's house at midnight.",
    "success": "Sal: 'Bless you. And don't tell my wife.'",
    "fail": "Nonna: 'He ate it cold. Cold! What kind of son...'",
-   "pay": 30
+   "pay": 300
   }
  ],
  "kim": [
@@ -225,7 +225,7 @@
    "brief": "Redirect a dumpling delivery to the right banquet hall.",
    "success": "Han: 'Correct hall. The bride will eat.'",
    "fail": "Han: 'Late by four minutes. Mr. Kim noticed.'",
-   "pay": 45
+   "pay": 450
   },
   {
    "id": "k_bar_message",
@@ -238,7 +238,7 @@
    "brief": "Deliver a folder to a bartender without looking at a man in the corner.",
    "success": "Han: 'The bartender sang. You survived.'",
    "fail": "Han: 'The man in the corner looked back. Explain.'",
-   "pay": 60
+   "pay": 600
   },
   {
    "id": "k_cousin_dentist",
@@ -251,7 +251,7 @@
    "brief": "Pick up a box of X-rays from the dentist cousin.",
    "success": "Han: 'Good. He sent a thank-you card. A very long one.'",
    "fail": "Han: 'The box is broken. The cousin is weeping.'",
-   "pay": 20
+   "pay": 200
   },
   {
    "id": "k_karaoke_lock",
@@ -264,7 +264,7 @@
    "brief": "Lock up the karaoke room at closing.",
    "success": "Dooho: 'Correct. Quietly correct.'",
    "fail": "Dooho: 'The microphone is in the cabinet. A mistake.'",
-   "pay": 25
+   "pay": 250
   },
   {
    "id": "k_receipts",
@@ -277,7 +277,7 @@
    "brief": "Collect receipts from three Midtown restaurants.",
    "success": "Dooho: 'Accurate. Efficient.'",
    "fail": "Dooho: 'You took tea. You owe a favor.'",
-   "pay": 55,
+   "pay": 550,
    "choice": [
     {
      "text": "Refuse tea",
@@ -306,7 +306,7 @@
    "brief": "Deliver a propane tank to the family grill.",
    "success": "Han: 'Good. The grill thanks you.'",
    "fail": "Han: 'You touched the grill. Why.'",
-   "pay": 20
+   "pay": 200
   },
   {
    "id": "k_night_ledger",
@@ -319,7 +319,7 @@
    "brief": "Deliver the nightly book to Dooho's office unseen.",
    "success": "Han: 'Unseen. Excellent.'",
    "fail": "Han: 'A guard saw you. Quietly saw you.'",
-   "pay": 70
+   "pay": 700
   },
   {
    "id": "k_stolen_stereo",
@@ -332,14 +332,14 @@
    "brief": "Recover a stolen karaoke stereo from a pawn shop.",
    "success": "Han: 'The stereo sings again.'",
    "fail": "Han: 'It's gone. The pawn shop sold it. To a priest.'",
-   "pay": 70,
+   "pay": 700,
    "choice": [
     {
      "text": "Pay the pawnbroker",
      "rel": {
       "han": 2
      },
-     "effect": "-$80"
+     "effect": "-$800"
     },
     {
      "text": "Persuade",
@@ -361,7 +361,7 @@
    "brief": "Deliver a condolence envelope to a grieving family.",
    "success": "Dooho: 'Silence was correct.'",
    "fail": "Dooho: 'You said something. A mistake.'",
-   "pay": 15
+   "pay": 150
   },
   {
    "id": "k_taxi",
@@ -374,7 +374,7 @@
    "brief": "Find a lost relative who took the wrong taxi.",
    "success": "Han: 'Found. He had a karaoke tape.'",
    "fail": "Han: 'Lost. He's now in Cedar Flats.'",
-   "pay": 50
+   "pay": 500
   },
   {
    "id": "k_clients_dinner",
@@ -387,7 +387,7 @@
    "brief": "Seat important guests at a dinner in the right order.",
    "success": "Dooho: 'Order maintained. Peace maintained.'",
    "fail": "Dooho: 'You seated Mr. Paik next to his ex-wife.'",
-   "pay": 30
+   "pay": 300
   },
   {
    "id": "k_anonymous",
@@ -400,7 +400,7 @@
    "brief": "Quietly find which waiter has been talking to the cops.",
    "success": "Han: 'The waiter was crying. We fixed it.'",
    "fail": "Han: 'You accused the wrong man. He quit.'",
-   "pay": 100,
+   "pay": 1000,
    "choice": [
     {
      "text": "Ask gently",
@@ -431,7 +431,7 @@
    "brief": "Drive another crate of 'limes' across town.",
    "success": "Mateo: 'The cop bought a lime. We're good.'",
    "fail": "Mateo: 'He wanted all of them. Eight crates. Eight!'",
-   "pay": 45
+   "pay": 450
   },
   {
    "id": "h_abuela_tamales",
@@ -444,7 +444,7 @@
    "brief": "Deliver 50 tamales to the neighbors without eating any.",
    "success": "Mateo: 'She knows you didn't. Respect.'",
    "fail": "Mateo: 'She counted. You ate one.'",
-   "pay": 25
+   "pay": 250
   },
   {
    "id": "h_cooler",
@@ -457,7 +457,7 @@
    "brief": "Find a missing party cooler before the reunion.",
    "success": "Mateo: 'Cooler's back. Cousin Beto stole it.'",
    "fail": "Mateo: 'No cooler. Eighty people. No drinks.'",
-   "pay": 40
+   "pay": 400
   },
   {
    "id": "h_truck_night",
@@ -470,7 +470,7 @@
    "brief": "Drive a truck across town at night without checking the load.",
    "success": "Gabriel: 'You are trusted.'",
    "fail": "Gabriel: 'A checkpoint. Explain.'",
-   "pay": 90
+   "pay": 900
   },
   {
    "id": "h_cousin_wedding",
@@ -483,7 +483,7 @@
    "brief": "Drive the bride to the church on time.",
    "success": "Mateo: 'On time. Abuela cried.'",
    "fail": "Mateo: 'The bride's veil is in the road.'",
-   "pay": 35
+   "pay": 350
   },
   {
    "id": "h_toll",
@@ -496,7 +496,7 @@
    "brief": "Collect a toll from a market stall.",
    "success": "Gabriel: 'Smooth. They paid.'",
    "fail": "Gabriel: 'They didn't pay. You raised your voice.'",
-   "pay": 60,
+   "pay": 600,
    "choice": [
     {
      "text": "Be friendly",
@@ -525,7 +525,7 @@
    "brief": "Deliver a very polite threat to a rival.",
    "success": "Mateo: 'He read it twice. Then he left town.'",
    "fail": "Mateo: 'He laughed. Then he called the cops.'",
-   "pay": 70
+   "pay": 700
   },
   {
    "id": "h_songs",
@@ -538,7 +538,7 @@
    "brief": "Find the song that won't start a fight.",
    "success": "Mateo: 'Peace. For now.'",
    "fail": "Mateo: 'A fight. The cooler is involved.'",
-   "pay": 20
+   "pay": 200
   },
   {
    "id": "h_border_note",
@@ -551,7 +551,7 @@
    "brief": "Deliver a note at the border to a man in a hat.",
    "success": "Gabriel: 'He wore the hat. All is well.'",
    "fail": "Gabriel: 'Three men wore hats. You chose wrong.'",
-   "pay": 85
+   "pay": 850
   },
   {
    "id": "h_uncle_truck",
@@ -564,7 +564,7 @@
    "brief": "Fix Uncle Beto's truck before he notices.",
    "success": "Mateo: 'Fixed. He thinks he did it.'",
    "fail": "Mateo: 'Worse. It has a new noise.'",
-   "pay": 30
+   "pay": 300
   },
   {
    "id": "h_radio",
@@ -577,7 +577,7 @@
    "brief": "Find a van that is jamming radios at night.",
    "success": "Gabriel: 'The van is gone. So is the problem.'",
    "fail": "Gabriel: 'It moved. Try again.'",
-   "pay": 95
+   "pay": 950
   },
   {
    "id": "h_church_candles",
@@ -590,7 +590,7 @@
    "brief": "Bring 40 candles to the church without lighting any.",
    "success": "Gabriel: 'No fire. Good.'",
    "fail": "Gabriel: 'A small fire. Very small.'",
-   "pay": 20
+   "pay": 200
   }
  ]
 }

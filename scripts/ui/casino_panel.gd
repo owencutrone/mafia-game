@@ -127,8 +127,8 @@ func _build() -> void:
 		_craps(col)
 	elif tab == "lou":
 		_lou(col)
-		_btn(col, "Launder $1,000 through Lou's books (15% fee)", func(): msg = Casino.launder_books(Game, 1000), 520, "Safe. Weekly limit. Cools business heat.")
-		_btn(col, "Wash $500 through the chips yourself (5% lost)", func(): msg = Casino.launder_chips(Game, 500, rng), 520, "Cheap, but the floor boss gets suspicious.")
+		_btn(col, "Launder $10,000 through Lou's books (15% fee)", func(): msg = Casino.launder_books(Game, 10000), 520, "Safe. Weekly limit. Cools business heat.")
+		_btn(col, "Wash $5,000 through the chips yourself (5% lost)", func(): msg = Casino.launder_chips(Game, 5000, rng), 520, "Cheap, but the floor boss gets suspicious.")
 	else:
 		var br := _row(col)
 		br.add_child(Retro.row_label("BET", 24, 50, Retro.EDGE, true))
