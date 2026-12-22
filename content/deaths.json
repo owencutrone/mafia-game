@@ -1,0 +1,347 @@
+{
+ "_note": "Death writing for every death: tiers by closeness to Rocco, bonding beats, death scenes, funerals, wakes, callbacks. Placeholders: {name} (the dead), {short}, {hero} (Rocco), {rank}. Speaker names as story_scenes.json. importance 0-100: <35 light, 35-70 medium, >70 heavy. Vince, Nicky and the right-hand man are always heavy.",
+ "tiers": {
+  "light": {
+   "summary": "A grunt. A toast, a note on the wall, a day of quiet.",
+   "toast": [
+    "To {short}. He showed up. That is the whole job.",
+    "{short} owed me a coffee. I am keeping the receipt.",
+    "We lost {short}. We do not pretend we didn't."
+   ],
+   "note": "{name} died on a job. The crew drank to him that night."
+  },
+  "medium": {
+   "summary": "A crew member you knew. A short funeral, a speech, one callback later.",
+   "speech": [
+    "{short} was not the loudest man here. He was the one who did the thing you asked.",
+    "I gave him the bad shifts and he never once complained. Remember that when you complain.",
+    "Say his name once. That is all he asked for."
+   ]
+  },
+  "heavy": {
+   "summary": "Vince, Nicky, the right-hand man. A scene before, a staged funeral, an empty place, the crew grieves for a week."
+  }
+ },
+ "bond_scenes": {
+  "right_hand": [
+   {
+    "id": "rh_first_job",
+    "when": "The first job the right-hand man runs under you.",
+    "beats": [
+     {
+      "speaker": "{short}",
+      "text": "You asked me to run it. Nobody asks me to run it. Thanks, boss. I will not mess it up. I will probably mess it up a little."
+     },
+     {
+      "speaker": "Narrator",
+      "text": "He laughs. You laugh. It is the first time in weeks that nothing is on fire."
+     }
+    ]
+   },
+   {
+    "id": "rh_drive_home",
+    "when": "After a hard job, a drive home.",
+    "beats": [
+     {
+      "speaker": "Narrator",
+      "text": "{short} drives. You do not talk for twenty minutes. At a red light he says:"
+     },
+     {
+      "speaker": "{short}",
+      "text": "When this is over I want a house with a bad kitchen. I'll cook. You'll complain."
+     },
+     {
+      "speaker": "Rocco",
+      "text": "Deal."
+     }
+    ]
+   },
+   {
+    "id": "rh_gift",
+    "when": "Their birthday or after a big payday.",
+    "beats": [
+     {
+      "speaker": "{short}",
+      "text": "You remembered. Nobody remembers. I'll keep this forever, which in our line of work is a week."
+     },
+     {
+      "speaker": "Narrator",
+      "text": "He pins it where only he can see it. You make a mental note to never forget this."
+     }
+    ]
+   }
+  ],
+  "grunt": [
+   {
+    "id": "grunt_coffee",
+    "when": "A quiet moment with any crew member.",
+    "beats": [
+     {
+      "speaker": "{short}",
+      "text": "Boss, do you ever sleep? I never see you sleep."
+     },
+     {
+      "speaker": "Rocco",
+      "text": "Not often."
+     },
+     {
+      "speaker": "{short}",
+      "text": "Me neither. We should start a club."
+     }
+    ]
+   }
+  ]
+ },
+ "death_scenes": {
+  "vince": [
+   {
+    "speaker": "Narrator",
+    "text": "The phone rings at 4 a.m. It is not Vince's number. It is a man you do not know, speaking too slowly."
+   },
+   {
+    "speaker": "Unknown caller",
+    "text": "Is this the friend. The one with the casserole. I am sorry. There was an accident. He asked for you. I do not think he knew what to say."
+   },
+   {
+    "speaker": "Narrator",
+    "text": "You stand there with the phone against your ear after the line goes dead. On the table, his dish, still with a corner of foil."
+   },
+   {
+    "speaker": "Narrator",
+    "text": "Everything in the room is exactly where he left it. That is the worst part."
+   }
+  ],
+  "right_hand": [
+   {
+    "speaker": "Narrator",
+    "text": "They tell you in the hallway, like the news is too heavy to carry into a room. {name} did not come back."
+   },
+   {
+    "speaker": "Donna Santoro",
+    "text": "I am sorry, Rocco. I know he was more than crew."
+   },
+   {
+    "speaker": "Narrator",
+    "text": "For a moment you wait for him to walk in with some stupid joke. He doesn't. The joke is yours now to keep."
+   },
+   {
+    "speaker": "Narrator",
+    "text": "His coffee cup is still on the desk. You do not wash it."
+   }
+  ],
+  "crew": [
+   {
+    "speaker": "Narrator",
+    "text": "{name} didn't make it out. The others tell you quietly, so you do not have to ask."
+   },
+   {
+    "speaker": "Narrator",
+    "text": "You write his family's address on the back of an envelope. Tomorrow you will have to find the words."
+   }
+  ],
+  "nicky": "already written: scenes c1_last_run and c1_alley in story_scenes.json"
+ },
+ "funeral": {
+  "light": [
+   {
+    "speaker": "Father Dom",
+    "text": "We are here for {name}. A short service. Nobody mentions what he did for a living."
+   },
+   {
+    "speaker": "Narrator",
+    "text": "A few of the crew come. Someone brings a flask. It is passed down the row in silence."
+   }
+  ],
+  "medium": [
+   {
+    "speaker": "Father Dom",
+    "text": "{name} gave what he had. It was not everything, but it was not nothing."
+   },
+   {
+    "speaker": "Rocco",
+    "text": "He was one of mine. I did not know him as well as I wanted to. I will remember what I know."
+   },
+   {
+    "speaker": "Narrator",
+    "text": "The crew sings the wrong hymn, on purpose. It is the only way anyone can stand it."
+   }
+  ],
+  "heavy": [
+   {
+    "speaker": "Narrator",
+    "text": "The church is full of folded hands and the smell of lilies. The pews are crowded because {name} was loved, even by people who did not say so."
+   },
+   {
+    "speaker": "Father Dom",
+    "text": "We are here for {name}. We will say the things that are easy to say, and we will sit in the silence of the things that are not."
+   },
+   {
+    "speaker": "Uncle Frankie",
+    "text": "I have told a hundred stories at a hundred funerals. I do not have one for this. God rest him. God rest him. God rest him."
+   },
+   {
+    "speaker": "Nonna Lucia",
+    "text": "I cooked. I do not know what else to do. Eat. Everybody eat. He would have wanted seconds."
+   },
+   {
+    "speaker": "Donna Santoro",
+    "text": "I kept his name in the ledger a week longer than I should have. I could not strike it out."
+   },
+   {
+    "speaker": "Sal",
+    "text": "A man is known by who stands at his grave. Look around you, Rocco. Count them. That is who he was."
+   },
+   {
+    "speaker": "Rocco",
+    "text": "He did not owe us anything. He did it anyway. I will not forget that, for as long as I have a name.",
+    "choices": [
+     {
+      "text": "Say nothing more.",
+      "tone": "humble",
+      "reply": "The silence is the eulogy."
+     },
+     {
+      "text": "Tell the story about the lucky cap.",
+      "tone": "joke",
+      "reply": "The laugh breaks something loose in the whole room."
+     }
+    ]
+   },
+   {
+    "speaker": "Narrator",
+    "text": "You carry the coffin with the others. It is the heaviest thing you have ever lifted. It is lighter than the crate was."
+   }
+  ],
+  "vince": [
+   {
+    "speaker": "Narrator",
+    "text": "St. Anthony's, a gray morning. The whole family came, and half the harbor, and a man nobody can place who says Vince fixed his car once."
+   },
+   {
+    "speaker": "Nonna Lucia",
+    "text": "I made the lasagna he liked. I never told him it was too salty. Now I will never get to."
+   },
+   {
+    "speaker": "Uncle Frankie",
+    "text": "The boy once brought a casserole to a stakeout. A casserole. God rest him. Nobody ever made me laugh the way he did."
+   },
+   {
+    "speaker": "Donna Santoro",
+    "text": "He sent me a card every Christmas. Signed it 'basically, Vince.' I have all of them."
+   },
+   {
+    "speaker": "Sal",
+    "text": "I told him to take the casserole when he left. I did not know it was the last thing I would say to him. Remember that, Rocco. Say the thing."
+   },
+   {
+    "speaker": "Rocco",
+    "text": "Vince believed in me when I had a sink and a crate. I am going to try to deserve that. Buddy. Basically. You were basically the best of us."
+   },
+   {
+    "speaker": "Narrator",
+    "text": "You place his lucky bottle cap on the coffin. It rolls once, then stops. Nobody says anything. Nobody has to."
+   }
+  ],
+  "nicky": [
+   {
+    "speaker": "Narrator",
+    "text": "A cold church. Nicky Rossi, buried in a bright shirt because he asked for one, years ago, as a joke."
+   },
+   {
+    "speaker": "Father Dom",
+    "text": "He said everything twice, and I will say this twice: he was kind. He was kind."
+   },
+   {
+    "speaker": "Detective Ray Walsh",
+    "text": "I wanted to arrest him a hundred times. I was glad every time I didn't."
+   },
+   {
+    "speaker": "Sal",
+    "text": "Nicky ate at my table. He drank my wine. He laughed at my jokes. That is family. Somebody will answer."
+   },
+   {
+    "speaker": "Narrator",
+    "text": "Nobody mentions the debt. Everyone is thinking about it."
+   }
+  ]
+ },
+ "wake": [
+  {
+   "speaker": "Narrator",
+   "text": "Afterward the family goes back to Nonna's. Chairs are pushed together. Someone puts a record on and then turns it off."
+  },
+  {
+   "speaker": "Cousin Joey",
+   "text": "Quick idea. A scholarship in his name. No, hear me out. For dishwashers."
+  },
+  {
+   "speaker": "Cousin Angie",
+   "text": "Joey, shut up. ...Fine. It's a good idea."
+  },
+  {
+   "speaker": "Narrator",
+   "text": "For ten seconds the whole table laughs. Then somebody sets a place for the dead man by habit. No one takes it away."
+  }
+ ],
+ "left_behind": {
+  "vince": "his bottle cap, his casserole dish, a card signed 'basically, Vince'",
+  "right_hand": "his coffee cup, his seat in the car, a jacket still with his smell",
+  "nicky": "a hot dog wrapper, his car radio on, his bright shirt",
+  "crew": "an envelope with his family's address"
+ },
+ "grief": {
+  "heavy": "Crew mood -10 for a week, a text from each family member, one callback per week",
+  "medium": "Crew mood -3 for three days",
+  "light": "No effect beyond a toast"
+ },
+ "callbacks": {
+  "vince": [
+   "Donna: 'I made a casserole. I burned it. Vince would have eaten it anyway.'",
+   "A kid on the street asks for 'the casserole guy.' You say he moved away.",
+   "Sal passes you the bread without saying a word. It is Vince's seat."
+  ],
+  "nicky": [
+   "Ray Walsh: 'I still eat pie at Nicky's corner. Habit.'",
+   "The radio plays the song you both liked. You turn it up this time."
+  ],
+  "right_hand": [
+   "A crew member asks who drives now. Nobody answers for a moment.",
+   "You find his handwriting in a ledger and put the book down.",
+   "The new right-hand man asks if he can keep the old coffee cup. You say yes."
+  ],
+  "crew": [
+   "Someone mentions {short}'s mother wrote back. You stop the conversation."
+  ]
+ },
+ "tells": {
+  "vince": [
+   "He apologizes before he asks for anything.",
+   "He says 'basically' before every sentence.",
+   "He carries a lucky bottle cap and a casserole dish."
+  ],
+  "nicky": [
+   "He says everything twice.",
+   "He always has a hot dog.",
+   "He promises 'next time I'm buying' and never does."
+  ],
+  "right_hand": [
+   "Orders the same sandwich every job.",
+   "Hums one song when nervous.",
+   "Keeps one object in his pocket (lighter, rosary, kid's drawing)."
+  ]
+ },
+ "last_words": {
+  "vince": "Buddy... basically... I'm okay. Don't look like that.",
+  "nicky": "(none: found in the harbor; his last act is the unkept promise 'next time I'm buying')",
+  "right_hand": "Boss. Tell them I... never mind. You know the joke.",
+  "crew": "Tell my mother I was careful."
+ },
+ "voicemail_vince": "Hey buddy, it's Vince. Basically I'm calling to say nothing, because I forgot what I called to say. It'll come to me. Okay. Bye. Wait. Don't delete this.",
+ "letter_reply": {
+  "vince": "Dear Rocco, Vince's mother here. He used to say your name before his own. He left his bed unmade and I am not going to make it. Thank you for writing. Please eat. Mrs. Ricci.",
+  "nicky": "Dear Rocco, Nicola wrote about you in his last letter. He said you were the first one who treated him like a guy. I keep that letter by my bed.",
+  "crew": "Dear boss, thank you for the letter. He mentioned a {detail}. We will hold on to that."
+ },
+ "empty_seat": "Sunday dinner keeps a chair for the dead man until the next funeral; nobody moves it.",
+ "silence_rule": "At the moment of death: no music, 2-3 seconds of near silence, then at most one quiet instrument. No victory sting. Let the player do one thing: close the eyes (E) or take the item."
+}

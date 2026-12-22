@@ -12,6 +12,12 @@ const LONG := ["lucia", "rosa"]
 
 
 static func look_for(id: String) -> Dictionary:
+	if id == "player":
+		return Shops.player_look(Game, _base_look(id))
+	return _base_look(id)
+
+
+static func _base_look(id: String) -> Dictionary:
 	if Looks.CAST.has(id):
 		var c: Dictionary = Looks.CAST[id]
 		var skin := Color(Looks.SKIN[c.skin])
@@ -43,7 +49,7 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 		step = int(sign(sin(phase)))
 	var bob := 0 if step == 0 and not moving else (0 if absf(sin(phase)) > 0.5 else -1)
 	# shadow + optional player marker
-	_r(ci, o, -5, -1, 10, 2, Pal.SHADOW)
+	_r(ci, o, -4, -1, 10, 2, Pal.SHADOW)   # cast down-right like every other shadow
 	if marker:
 		_r(ci, o, -6, 1, 12, 1, Pal.RED)
 	# legs (swing opposite each other); a long-haired woman gets a skirt instead

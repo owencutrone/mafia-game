@@ -79,7 +79,7 @@
   "ch3": [
    {
     "title": "The books and the cut",
-    "respect": 90,
+    "respect": 85,
     "text": "Lesson one. Money in, money out, and the family cut off the top. Donna does the books, I check them, God checks me. Take the week's ledger to Mr. Park. He 'cleans' it.",
     "task": {
      "person": "park",
@@ -90,7 +90,7 @@
    },
    {
     "title": "The right man for the job",
-    "respect": 110,
+    "respect": 100,
     "text": "Lesson two. You never send a man to a job, you send a job to a man. Vince is brave, Paulie is careful. Know which one you need before you need it. Run this to Gino and watch how he counts.",
     "task": {
      "person": "gino",
@@ -101,7 +101,7 @@
    },
    {
     "title": "The sit-down",
-    "respect": 130,
+    "respect": 112,
     "text": "Lesson three. A sit-down is a dinner where nobody eats. Watch hands, not mouths. Take this bottle to Dooho Kim. He'll read it as a message. It is one.",
     "task": {
      "person": "dooho",
@@ -112,7 +112,7 @@
    },
    {
     "title": "Who sits where",
-    "respect": 150,
+    "respect": 124,
     "text": "Lesson four. At my Sunday table, the seat tells you who I trust. Last week you sat by the bread. That's progress. Bring Nonna her good olive oil, and listen to what she says about everybody.",
     "task": {
      "person": "lucia",
@@ -128,7 +128,7 @@
    "ask_text": "I stayed. I'm still not sure I made the right call.",
    "stay": "I'm staying for the job.",
    "leave": "I'm going out on my own.",
-   "stay_text": "Good. The Harbor Vault. Tal Pastel keeps cash and bonds in a freight warehouse at the docks. We're going to borrow all of it. Forever.",
+   "stay_text": "Good. Here is the truth, kid. Tal Pastel's people killed Nicky, and I let Hernandez take the blame because I can't fight Tal with guns. So we fight him with his own money. The Harbor Vault: his cash and bonds in a freight warehouse at the docks. We borrow all of it. Forever.",
    "leave_text": "Then go with my blessing and without my money. Here's a little something from my pocket. Don't spend it on a suit, you'll need a roof."
   },
   "heist": {
@@ -139,7 +139,7 @@
      "person": "ray",
      "place": "diner",
      "job": "Get the guard rotation for the Pastel freight warehouse from Ray at Rosie's.",
-     "text": "Guards change at two. One of them sleeps. One of them doesn't. I never told you this, and I want a cannoli."
+     "text": "Guards change at two. One of them sleeps. One of them doesn't. I told you Hernandez killed Nicky because Tal's people leaned on me. I'm done leaning. I never told you this, and I want a cannoli."
     },
     {
      "person": "gino",
@@ -155,6 +155,11 @@
      "final": true
     }
    ]
+  },
+  "part2": {
+   "dawn": "Sal's Cadillac idles at the curb at first light. He doesn't say well done. He says, 'Sunday, you sit at the table.' Then, quieter: 'After that, you find your own table.'",
+   "stay": "Sal's blessing, the Harbor Vault money, and a warehouse with your name on the lease.",
+   "leave": "Nonna's recipe card, fifteen hundred dollars, and a trailer in Cedar Flats."
   }
  },
  "kim": {
@@ -194,7 +199,7 @@
    {
     "title": "Every other door",
     "respect": 55,
-    "text": "The Romanos have the harbor, the Pastels have Brighton Row, the Dixons have dogs. Punctuality is survival. Take this to Ray at Rosie's. Be early.",
+    "text": "The Santoros have the harbor, the Pastels have Brighton Row, the Dixons have dogs. Punctuality is survival. Take this to Ray at Rosie's. Be early.",
     "task": {
      "person": "ray",
      "place": "diner",
@@ -291,6 +296,11 @@
      "final": true
     }
    ]
+  },
+  "part2": {
+   "dawn": "Han folds the cash into a tray under the noodles. 'Chairman Kim says you are no longer a runner,' he says. 'He says the street is yours to feed.'",
+   "stay": "Dooho's quiet nod, the Midnight Menu cash, and a warehouse with your name on the lease.",
+   "leave": "A box of Dooho's best tea, fifteen hundred dollars, and a trailer in Cedar Flats."
   }
  },
  "hernandez": {
@@ -313,7 +323,7 @@
    {
     "title": "Allies and rivals",
     "respect": 40,
-    "text": "Rosa Santos in Uptown is family to us, almost. The Romanos at the harbor think the water is theirs. Go bring Rosa this mole. My mother made it. Do not taste it.",
+    "text": "Rosa Santos in Uptown is family to us, almost. The Santoros at the harbor think the water is theirs. Go bring Rosa this mole. My mother made it. Do not taste it.",
     "task": {
      "person": "rosa",
      "place": "club",
@@ -426,6 +436,11 @@
      "final": true
     }
    ]
+  },
+  "part2": {
+   "dawn": "Gabriel waits at the produce stand as the sun comes up. He hands you a peach. 'Border's behind us, primo,' he says. 'From here, you grow your own orchard.'",
+   "stay": "Gabriel's respect, the Border Crossing money, and a warehouse with your name on the lease.",
+   "leave": "Abuela's rosary, fifteen hundred dollars, and a trailer in Cedar Flats."
   }
  }
 }

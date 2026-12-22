@@ -8,14 +8,16 @@ var room: Dictionary
 var player_pos := Vector2.ZERO
 var hover_person := ""
 var target_person := ""
+var exit_hint := false # the job is elsewhere: pulse the door
 var _t := 0.0
 var prod: ProductionFloor
+var actors: Actors # null in scripted rooms: people then stand on their tile
 var _last_pos := Vector2.ZERO
 var _facing := 0
 var _phase := 0.0
 var _moving := false
 var _night := 0.0
-var _font: Font = load("res://assets/fonts/Exo2.ttf")
+var _font: Font = load("res://assets/fonts/Inter.ttf")
 
 
 func _process(delta: float) -> void:
@@ -26,13 +28,13 @@ func _process(delta: float) -> void:
 		_phase += delta * 12.0
 		_facing = (3 if d.x > 0 else 2) if absf(d.x) > absf(d.y) else (0 if d.y > 0 else 1)
 	_last_pos = player_pos
-	if prod == null and room.has("production") and not ProductionFloor.from_biz(Game.facts.get("biz", {})).is_empty():
+	if prod == null and room.has("production") and not ProductionFloor.from_biz(Game.facts.get("biz", {}), _site()).is_empty():
 		prod = ProductionFloor.new(room.production)
 		prod.sfx.connect(func(k: String):
 			var fn: String = {"water": "water_plants", "trim": "scissors", "cut": "scissors", "pack": "box_tape", "load": "van_load", "van": "van_drive_off", "spark": "light_flicker", "fix": "crate_stack"}.get(k, "")
 			if fn != "" and Audio.has_method(fn): Audio.call(fn))
 	if prod != null:
-		prod.set_state(ProductionFloor.from_biz(Game.facts.get("biz", {})), Game.facts.get("hires", {}))
+		prod.set_state(ProductionFloor.from_biz(Game.facts.get("biz", {}), _site()), Game.facts.get("hires", {}))
 		prod.set_events(Game.facts.get("biz", {}).get("floor_events", []), int(Game.day))
 		prod.step(delta)
 	# time-of-day mood from the builder's clock (guarded so rooms still work without it)
@@ -41,6 +43,10 @@ func _process(delta: float) -> void:
 		modulate = Color.WHITE.lerp(lc, 1.0 if room.get("outdoor", false) else 0.4)
 		_night = clampf(1.0 - lc.get_luminance() * 1.1, 0.0, 1.0)
 	queue_redraw()
+
+
+func _site() -> String:
+	return Game.location.substr(5) if Game.location.begins_with("site_") else ""
 
 
 func tile_center(t: Vector2i) -> Vector2:
@@ -61,6 +67,8 @@ func _draw() -> void:
 	var ex: Vector2i = room.exit
 	draw_rect(Rect2(Vector2(ex) * TS, Vector2(TS, TS)), fc.darkened(0.25))
 	draw_rect(Rect2(Vector2(ex) * TS + Vector2(6, -6), Vector2(TS - 12, 10)), Pal.RED)
+	if exit_hint:
+		_draw_exit_hint()
 	# things to sort by their bottom edge (a room "tint" is laid over the floor for mood)
 	if room.has("tint"):
 		draw_rect(Rect2(Vector2(TS, TS), Vector2(size.x - 2, size.y - 2) * TS), Color(Color(room.tint), 0.28))
@@ -73,23 +81,52 @@ func _draw() -> void:
 		var r: Rect2i = f[0]
 		items.append([float(r.end.y) * TS, "f", f])
 	for e in room.extras:
-		items.append([tile_center(e[0]).y + 10, "e", e])
+		items.append([extra_px(e).y + 10, "e", e])
 	for id in room.people:
 		if Game.people[id].alive:
-			items.append([tile_center(room.people[id]).y + 10, "p", id])
+			items.append([person_px(id).y + 10, "p", id])
 	items.append([player_pos.y + 10, "me", null])
 	items.sort_custom(func(a, b): return a[0] < b[0])
 	for it in items:
 		match it[1]:
 			"f": _draw_furniture(it[2])
-			"e": PixelPerson.draw(self, tile_center(it[2][0]), PixelPerson.look_extra(Color(it[2][1]), Color(it[2][2])), _face_player(tile_center(it[2][0])))
+			"e": _draw_actor(room.extras.find(it[2]), "e:%d" % room.extras.find(it[2]), extra_px(it[2]), PixelPerson.look_extra(Color(it[2][1]), Color(it[2][2])))
 			"p": _draw_person(it[2])
 			"w": prod.draw_worker(self, it[2])
 			"me": PixelPerson.draw(self, player_pos, PixelPerson.look_for("player"), _facing, _phase, _moving, true)
 
 	if prod != null:
 		prod.draw_fx(self)
+		_draw_prod_status(Vector2(size.x - 1, 1) * TS)
 	InteriorStyle.lighting(self, room, _t, _night)
+
+## Room status badge (top-right): green tick = ready, clock = growing, red ! = nobody working or trouble.
+func _draw_prod_status(corner: Vector2) -> void:
+	var col := Color("5ac878")
+	var txt := "Cooking %d%%" % roundi(prod.growth * 100.0)
+	var icon := "clock"
+	if prod.burned or prod.raided or prod.breakin:
+		col = Color("d84a3a"); txt = "Trouble: check the desk"; icon = "bang"
+	elif prod.workers.is_empty():
+		col = Color("d84a3a"); txt = "No workers: hire in the Hiring tab"; icon = "bang"
+	elif prod.growth >= 0.95:
+		txt = "Batch ready"; icon = "tick"
+	var w := 40.0 + _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var r := Rect2(corner + Vector2(-w - 8, 6), Vector2(w, 24))
+	draw_rect(r, Color(0.05, 0.05, 0.06, 0.82))
+	draw_rect(r, col, false, 2.0)
+	var c := r.position + Vector2(13, 12)
+	draw_circle(c, 8, col)
+	match icon:
+		"tick":
+			draw_polyline(PackedVector2Array([c + Vector2(-4, 0), c + Vector2(-1, 3), c + Vector2(4, -3)]), Color.BLACK, 2.0)
+		"bang":
+			draw_rect(Rect2(c + Vector2(-1, -5), Vector2(2, 6)), Color.BLACK)
+			draw_rect(Rect2(c + Vector2(-1, 3), Vector2(2, 2)), Color.BLACK)
+		_:
+			draw_polyline(PackedVector2Array([c + Vector2(0, -5), c, c + Vector2(4, 2)]), Color.BLACK, 2.0)
+	draw_string(_font, r.position + Vector2(25, 17), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("f0e8d8"))
+
 
 func _draw_furniture(f: Array) -> void:
 	var r: Rect2i = f[0]
@@ -162,10 +199,66 @@ func _face_player(at: Vector2) -> int:
 	return (3 if d.x > 0 else 2) if absf(d.x) > absf(d.y) + 10 else (0 if d.y > 0 else 1)
 
 
+func person_px(id: String) -> Vector2:
+	if actors != null and actors.actors.has("p:" + id):
+		return actors.actors["p:" + id].pos
+	return tile_center(room.people[id])
+
+
+func extra_px(e: Array) -> Vector2:
+	if actors != null:
+		var i: int = room.extras.find(e)
+		if actors.actors.has("e:%d" % i):
+			return actors.actors["e:%d" % i].pos
+	return tile_center(e[0])
+
+
+## Draw one walking/working person: faces the player when close, else what they are doing.
+func _draw_actor(_i: int, key: String, p: Vector2, look: Dictionary) -> void:
+	var a: Dictionary = actors.get_actor(key) if actors != null else {}
+	if a.is_empty():
+		PixelPerson.draw(self, p, look, _face_player(p))
+		return
+	var near: bool = player_pos.distance_to(p) <= 110.0 and not a.moving
+	PixelPerson.draw(self, p, look, _face_player(p) if near else a.face, a.phase, a.moving)
+	if not a.moving:
+		_draw_activity(a.act, p)
+
+
+func _draw_activity(act: String, p: Vector2) -> void:
+	var cream := Color("f4ead5")
+	match act:
+		"cook", "smoke":
+			for i in 3:
+				var y := fmod(_t * 18.0 + i * 13.0, 38.0)
+				draw_circle(p + Vector2(12 + sin(_t * 2.0 + i) * 3.0, -26 - y), 3.0 + y * 0.06, Color(0.9, 0.9, 0.9, 0.8 - y / 50.0))
+		"wash", "prep", "work", "stock", "check", "paperwork", "count":
+			var s := sin(_t * 7.0) * 7.0
+			draw_line(p + Vector2(10, -16), p + Vector2(14 + s, -26), cream, 3.0)
+		"eat", "drink":
+			draw_circle(p + Vector2(9, -34 + sin(_t * 2.5) * 4.0), 3.5, Color("e9c46a") if act == "drink" else cream)
+		"talk":
+			for i in 3:
+				var on := int(_t * 2.0) % 4 > i
+				draw_circle(p + Vector2(-8 + i * 8, -58), 2.5, Color(1, 1, 1, 0.9 if on else 0.25))
+		"sing", "music":
+			draw_string(_font, p + Vector2(10, -48 - fmod(_t * 12.0, 14.0)), "~", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffd88a"))
+		"play":
+			draw_rect(Rect2(p + Vector2(8, -24 + sin(_t * 3.0) * 2.0), Vector2(7, 10)), cream)
+
+
+func _draw_exit_hint() -> void:
+	var p := tile_center(room.exit)
+	var ph := fposmod(_t * 0.9, 1.0)
+	draw_arc(p, 12.0 + 26.0 * ph, 0.0, TAU, 28, Color(1, 0.82, 0.29, 1.0 - ph), 3.0, true)
+	draw_arc(p, 14.0, 0.0, TAU, 28, Color(1, 0.82, 0.29, 0.9), 3.0, true)
+	draw_string(_font, p + Vector2(-16, -22 - 3.0 * sin(_t * 4.0)), "EXIT", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.82, 0.29))
+
+
 func _draw_person(id: String) -> void:
 	var d: Dictionary = Game.PEOPLE[id]
-	var p := tile_center(room.people[id])
-	PixelPerson.draw(self, p, PixelPerson.look_for(id), _face_player(p))
+	var p := person_px(id)
+	_draw_actor(0, "p:" + id, p, PixelPerson.look_for(id))
 	var show_name := id == hover_person or id == target_person
 	if show_name:
 		var n: String = d.name
@@ -174,6 +267,8 @@ func _draw_person(id: String) -> void:
 		draw_rect(Rect2(pos, Vector2(w, 20)), Color(0.1, 0.07, 0.05, 0.85))
 		draw_string(_font, pos + Vector2(6, 15), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Pal.INK)
 	if id == target_person:
+		var pr := fposmod(_t * 0.9, 1.0)
+		draw_arc(p + Vector2(0, 6), 14.0 + 22.0 * pr, 0.0, TAU, 28, Color(1, 0.82, 0.29, 1.0 - pr), 3.0, true)
 		var bob := sin(_t * 4.0) * 3.0
 		var tip := p + Vector2(0, -74 + bob)
 		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-9, -13), tip + Vector2(9, -13)]), Pal.LINE)

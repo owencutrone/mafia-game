@@ -26,10 +26,40 @@ func _ready() -> void:
 		h._process(0.016)
 		await get_tree().process_frame
 	h.set_process(false)
+	# silent takedown: from the front it fails, from behind it works and makes no noise
+	var tg: Dictionary = h.guards[h.guards.size() - 1]
+	tg.alert = false
+	tg.face = Vector2.RIGHT
+	h.player.pos = tg.pos + Vector2(20, 0)
+	check(not h.takedown(), "no takedown from the front")
+	h.player.pos = tg.pos + Vector2(-20, 0)
+	var al: float = h.alarm
+	check(h.takedown() and tg.dead, "takedown from behind")
+	check(h.alarm == al, "takedown is silent")
+	# coin lure: an unaware guard walks toward the clink, no alarm
+	var lg: Dictionary = h.guards[0]
+	lg.alert = false
+	h.player.pos = lg.pos + Vector2(-100, 0)
+	var spot: Vector2 = lg.pos + Vector2(-60, 0)
+	var al2: float = h.alarm
+	check(h.throw_coin(spot) and lg.lure_t > 0.0, "coin lures a guard")
+	check(h.alarm == al2 and h.coins == 3, "coin is silent and counted")
+	lg.lure_t = 0.0
+	# flashbang: blinds a guard in range, takedown works from the front on him
+	var fg: Dictionary = h.guards[1]
+	fg.alert = false
+	fg.face = Vector2.RIGHT
+	h.player.pos = fg.pos + Vector2(60, 0)
+	check(h.throw_flashbang(fg.pos) and fg.stun_t > 0.0 and h.flashbangs == 1, "flashbang stuns")
+	h.player.pos = fg.pos + Vector2(20, 0)
+	check(h.takedown() and fg.dead, "stunned guard taken from the front")
+	check(h.hitstop > 0.0 and h.focus <= 1.0, "kill hitstop")
+	h.hitstop = 0.0
 	# shoot the first guard twice from point blank
 	var g: Dictionary = h.guards[0]
 	h.player.pos = g.pos + Vector2(-40, 0)
 	h.shoot(g.pos)
+	h.bloom = 0.0
 	h.shoot(g.pos)
 	check(g.dead, "two hits drop a guard")
 	check(h.alarm > 0.0, "gunshots raise the alarm")
@@ -48,10 +78,59 @@ func _ready() -> void:
 	c.pos = h.exit_rect.get_center()
 	h._crew_ai(0.1)
 	check(c.state == "saved", "dragged to car = saved")
+	# crew take cover and lean out to shoot; a hurt one stays hidden
+	var c2: Dictionary = h.crew[1]
+	c2.hp = 3
+	c2.down = false
+	var g3: Dictionary = {}
+	for gg in h.guards:
+		if not gg.dead:
+			g3 = gg
+			break
+	g3.alert = true
+	c2.pos = g3.pos + Vector2(0, 150)
+	h.player.pos = c2.pos
+	var moved := false
+	for k in 240:
+		h._crew_fight(c2, 1, g3, 0.016)
+		moved = moved or c2.has_cover
+	check(moved and c2.has_cover, "crew finds cover")
+	check(not h._los(c2.cover, g3.pos), "cover hides him from the guard")
+	c2.hp = 1
+	c2.peek = 0.0
+	c2.cd = 5.0
+	var shots := 0
+	for k in 200:
+		h._crew_fight(c2, 1, g3, 0.016)
+		if c2.peek > 0.0:
+			shots += 1
+	check(shots == 0, "hurt crewman stays down in cover")
+	# three floors: stairs up, tougher guards higher up, alarm wakes the building
+	check(h.floors.size() == 3 and h.fl == 0, "three floors, start in the lobby")
+	var tier0: int = h.guards[0].tier
+	h.player.pos = h.floors[0].up.get_center()
+	h._unhandled_input_stairs()
+	check(h.fl == 1 and h.guards.any(func(g): return g.tier == 1), "stairs up to offices with police")
+	check(h.crew[1].floor == 1, "crew follow up the stairs")
+	check(h.panel_pos != h.NOWHERE, "alarm panel is in the offices")
+	h.player.pos = h.floors[1].up.get_center()
+	h._unhandled_input_stairs()
+	check(h.fl == 2 and h.safe_pos != h.NOWHERE and h.guards.any(func(g): return g.tier == 2), "vault floor with elite guards")
+	h.alarm_off = true
+	h._guards(0.1)
+	check(h.alarm == 0.0 and not h.alarm_on, "alarm off keeps the building quiet")
+	h.alarm_off = false
+	h.alarm = 100.0
+	h._guards(0.1)
+	check(h.alarm_on and h.floors[0].guards.all(func(g): return g.alert), "alarm wakes every floor")
+	h.player.pos = h.floors[2].down.get_center()
+	h._unhandled_input_stairs()
+	check(h.fl == 1, "stairs down")
+	h._goto_floor(2)
 	# safe and exit
 	h.player.pos = h.safe_pos
 	h.step = 1
-	h.crack_tick(5.0)
+	h.crack_tick(h.CRACK + 1.0)
 	check(h.step == 2, "safe cracked")
 	var before := Game.money
 	h._end(true, "")

@@ -1,5 +1,5 @@
 extends Node
-## Regression test: play the Romano opening, walk out of Nonna's kitchen, and check the city loads.
+## Regression test: play the Santoro opening, walk out of Nonna's kitchen, and check the city loads.
 ## Run: add as an autoload named Driver in a copy of the project, then godot --headless.
 func _ready() -> void:
 	_run.call_deferred()

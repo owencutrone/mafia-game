@@ -24,7 +24,20 @@ func _run() -> void:
 	d.open()
 	for i in 3: await get_tree().process_frame
 	if not d.visible or d._body.get_child_count() < 4: return _fail("desk empty")
+	Game.send_text("lucia", "Dinner at two.")
+	d._tab = "phone"
+	d.open()
+	for i in 3: await get_tree().process_frame
+	if Game.text_log.is_empty() or d._body.get_child_count() < 3: return _fail("phone tab empty")
 	d.close()
+	var ph := PhoneScreen.new()
+	add_child(ph)
+	ph.open()
+	for a in PhoneScreen.APPS:
+		ph._app = a[0]
+		ph._draw()
+		for i in 2: await get_tree().process_frame
+	ph.close()
 	var n := Newspaper.new()
 	add_child(n)
 	for i in 3: await get_tree().process_frame

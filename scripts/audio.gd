@@ -69,9 +69,11 @@ func chase_start() -> void:
 		_before_chase = _current
 	play_sfx("chase_cue")
 	play_music("chase", 0.4)
+	siren_start()
 
 
 func chase_end() -> void:
+	siren_stop()
 	play_music(_before_chase if _before_chase != "" else "city", 1.5)
 
 
@@ -203,6 +205,56 @@ func payday() -> void: play_sfx("payday")
 func buy() -> void: play_sfx("ui_buy")
 func sell() -> void: play_sfx("ui_sell")
 func bad_batch() -> void: play_sfx("bad_batch")
+
+
+## Looping police siren (starts with a chase, stops when it ends).
+var _siren: AudioStreamPlayer
+
+
+func siren_start() -> void:
+	if _siren != null:
+		return
+	var s: AudioStreamOggVorbis = load("res://assets/audio/sfx/siren.ogg")
+	if s == null:
+		return
+	s.loop = true
+	_siren = AudioStreamPlayer.new()
+	_siren.stream = s
+	_siren.bus = _bus("Effects")
+	_siren.volume_db = -14.0
+	add_child(_siren)
+	_siren.play()
+
+
+func siren_stop() -> void:
+	if _siren != null:
+		_siren.queue_free()
+		_siren = null
+
+
+# ---------- batch 4: shops, phone, street, gigs, rivals, raids ----------
+## Audio.sfx_near("fender_crash", 600.0): quieter the farther the player is (px), silent past 1400.
+func sfx_near(sfx_name: String, dist: float) -> void:
+	if dist < 1400.0:
+		play_sfx(sfx_name, 0.0, -4.0 - 14.0 * clampf(dist / 1400.0, 0.0, 1.0))
+
+
+## A street moment starts on the map: fender_bender, tow_truck, arrest, pulled_over.
+func street_event(kind: String, dist: float) -> void:
+	var s: String = {"fender_bender": "fender_crash", "tow_truck": "tow_winch", "arrest": "siren_chirp", "pulled_over": "siren_chirp"}.get(kind, "")
+	if s == "":
+		return
+	sfx_near(s, dist)
+	if kind == "fender_bender":
+		get_tree().create_timer(0.9).timeout.connect(func(): sfx_near("car_horn", dist))
+
+
+func door_open() -> void: play_sfx("door_open", 0.0, -4.0)
+func door_close() -> void: play_sfx("door_close", 0.0, -4.0)
+func shop_bell() -> void: play_sfx("shop_bell", 0.0, -4.0)
+func register() -> void: play_sfx("cash_register", 0.0, -3.0)
+func keys() -> void: play_sfx("keys_jingle")
+func upgrade() -> void: play_sfx("upgrade")
 
 
 func alarm_start() -> void:
