@@ -19,5 +19,17 @@ func _ready() -> void:
 			for id in ["barbershop", "pudge", "laundromat", "edie"]:
 				if c.places.has(id) and c.places.has("barbershop"):
 					check(not c.road_path(c.places.barbershop.door, c.places[id].door).is_empty() or id == "barbershop", "no road to " + id)
+	Game.new_game("jackson", "", false, "perro")
+	Missions.ensure()
+	var c2 := Waypoint.shared_city()
+	for mid in Missions.all():
+		for d in Missions.all()[mid].steps:
+			if str(d.get("do", "")) == "go" and d.has("place"):
+				var pid := str(d.place)
+				check(c2.places.has(pid), "%s: go to %s, which is not on the map (no marker)" % [mid, pid])
+				if c2.places.has(pid):
+					check(not c2.road_path(c2.places.barbershop.door, c2.places[pid].door).is_empty() or pid == "barbershop", "%s: no road to %s" % [mid, pid])
+					var rm := str(d.get("room", ""))
+					check(rm == "" or Interiors.ROOMS.has(rm), "%s: room %s does not exist" % [mid, rm])
 	print("PASS: place overlap" if ok else "FAILED: place overlap")
 	get_tree().quit(0 if ok else 1)
