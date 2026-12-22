@@ -7,14 +7,22 @@ extends RefCounted
 
 const TS := 48.0
 const BAKE_MS := 10 # painting time allowed per frame; anything left waits for the next frame
+const FIRST_MS := 400 # the very first frame of the map paints everything in view before you see it
 
 static var _cache := {}
 static var _frame := -1
 static var _spent := 0
+static var _first := -1
+
+
+## Still drawn the old way until their pictures are done.
+const LATER := ["docks", "stadium", "railyard", "truckstop", "gasstation", "feedstore", "junkyard", "manor_whitfield", "manor_carrington",
+	"manor_vandermeer", "country_club", "academy", "library", "mall", "gas_go", "chapel", "elementary", "farm_hollis", "orchard", "motel",
+	"fruit_stand", "cannery", "dock12", "scrap", "marina", "yacht_club"]
 
 
 static func has(pid: String) -> bool:
-	return pid in ExtCivic.IDS or pid in ExtNight.IDS
+	return pid != "" and not pid in LATER
 
 
 static func paint(pid: String, size: Vector2i) -> BPaint:
@@ -23,6 +31,8 @@ static func paint(pid: String, size: Vector2i) -> BPaint:
 		ExtCivic.paint(pid, b)
 	elif pid in ExtNight.IDS:
 		ExtNight.paint(pid, b)
+	else:
+		ExtShops.paint(pid, b)
 	return b
 
 
@@ -34,7 +44,9 @@ static func _baked(pid: String, size: Vector2i) -> Dictionary:
 	if f != _frame:
 		_frame = f
 		_spent = 0
-	if _spent >= BAKE_MS:
+	if _first < 0:
+		_first = f
+	if _spent >= (FIRST_MS if f == _first else BAKE_MS):
 		return {}
 	var t0 := Time.get_ticks_msec()
 	var b := paint(pid, size)
@@ -42,6 +54,19 @@ static func _baked(pid: String, size: Vector2i) -> Dictionary:
 	_cache[key] = {"tex": b.tex(b.img), "lit": b.tex(b.lit), "glows": b.glows, "anim": b.anim, "sign": b.sign_box, "fg": b.sign_fg}
 	_spent += Time.get_ticks_msec() - t0
 	return _cache[key]
+
+
+## Paints one building nobody has looked at yet. Called every frame, so within a couple of seconds of the
+## map opening everything is ready and nothing pops in while you drive. Returns true while there is work left.
+static func warm(buildings: Array) -> bool:
+	for b: Dictionary in buildings:
+		if not has(b.place):
+			continue
+		var size: Vector2i = b.rect.size * int(TS)
+		if not _cache.has("%s_%d_%d" % [b.place, size.x, size.y]):
+			_baked(b.place, size)
+			return true
+	return false
 
 
 static func _px(rect: Rect2i) -> Rect2:

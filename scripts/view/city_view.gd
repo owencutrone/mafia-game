@@ -117,6 +117,7 @@ func _process(delta: float) -> void:
 			car.dir = 1.0
 	# Slow machines: when rebuilding the whole city drawing costs more than ~10ms, redraw at 30Hz instead of every
 	# frame (the camera still moves smoothly because it is a transform; only cars and people step at 30Hz).
+	Exteriors.warm(city.buildings)
 	_redraw_t += delta
 	if _draw_ms < 10.0 or _redraw_t >= 1.0 / 30.0:
 		_redraw_t = 0.0
