@@ -133,6 +133,47 @@ func _ready() -> void:
 	print(Fronts.insure(b, Game))
 	print(Sabotage.party(b, Game, s.fronts.keys()[0]))
 	print(Sabotage.torch(b, Game, s.fronts.keys()[0], rng))
+	# shells, offshore, stocks
+	Game.money = 80000
+	print(Finance.buy_shell(b, Game, rng))
+	check(Finance.shells(b) == 1 and Finance.extra_cap(b) == 150, "shell")
+	var cash2: int = Game.money
+	print(Finance.deposit(b, Game, 10000))
+	check(int(Finance.fin(b).offshore) == 9500 and Game.money == cash2 - 10000, "offshore deposit")
+	print(Finance.withdraw(b, Game, 5000))
+	for i in 30:
+		Finance.end_day(b, Game, rng)
+	print(Finance.buy_stock(b, Game, "HST"))
+	check(Finance.held(b, "HST") == 10, "bought stock")
+	print(Finance.sell_stock(b, Game, "HST"))
+	Finance.fin(b).tip["DSC"] = 3
+	print(Finance.buy_stock(b, Game, "DSC"))
+	print(Finance.week(b, Game))
+	# staff and regulars
+	var fid: String = s.fronts.keys()[0]
+	print(Staff.hire(b, Game, fid, "manager", rng))
+	check(Staff.has_role(s.fronts[fid], "manager"), "manager hired")
+	print(Staff.chat(b, Game, fid, "manager"))
+	s.fronts[fid].bought = Game.day - 30
+	print(Staff.end_day(b, Game, rng))
+	check(Staff.regulars(s.fronts[fid]).size() == 2, "regulars arrive")
+	print(Staff.chat_regular(b, Game, fid, 0))
+	print(Staff.week(b, Game, true))
+	s.fronts[fid].staff[0].mood = 5.0
+	for i in 20:
+		Staff.end_day(b, Game, rng)
+	# trade
+	Game.money = 80000
+	b.lots = []
+	b.storage = 3
+	print(Trade.buy_truck(b, Game))
+	print(Trade.ship(b, Game, "cigarettes", "port"))
+	check(Trade.trd(b).ships.size() == 1, "shipping")
+	check(Trade.ship(b, Game, "powder", "border").begins_with("You need") or Fronts.lvl(b, "freight") > 0, "border locked without freight")
+	for i in 5:
+		Game.day += 1
+		print(Trade.end_day(b, Game, rng))
+	print(Trade.week_lines(b))
 	# full days with everything on
 	Game.money = 50000
 	for i in 40:

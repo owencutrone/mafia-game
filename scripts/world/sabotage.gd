@@ -94,7 +94,7 @@ static func buyout(b: Dictionary, game: Node, g: String, rng: RandomNumberGenera
 		return "Their %s is going for $%d, half price." % [Fronts.FRONTS[id].name.to_lower(), cost]
 	game._cash(-cost, "Bought out a rival's " + Fronts.FRONTS[id].name)
 	var gname: String = game.FACTIONS[g].name.trim_prefix("The ")
-	s.fronts[id] = {"lvl": 1, "name": Fronts.FRONTS[id].names[0], "shut": -1, "bld": false, "guard": false, "bought": game.day}
+	s.fronts[id] = {"lvl": 1, "name": Fronts.FRONTS[id].names[0], "shut": -1, "bld": false, "guard": false, "bought": game.day, "kind": id}
 	s.strength[g] = minf(100.0, strength(b, g) + 15.0)
 	s.grudge[g] = minf(100.0, grudge(b, g) + 15.0)
 	game.remember("Bought out %s's %s at half price." % [gname, Fronts.FRONTS[id].name.to_lower()])
