@@ -1580,7 +1580,7 @@ func _crew_talk(r: Dictionary, c: String) -> void:
 		r.options.append(["Never mind.", "back"])
 	elif c.begins_with("tr:"):
 		var id := c.get_slice(":", 1)
-		var up := crew.train(id, 1)
+		var up := crew.train(id, 1, Hideout.train_mult(facts.get("biz", {})))
 		day += 1
 		changed.emit()
 		r.text = ("%s gets better. Skill up!" % _short(id)) if up > 0.0 else ("%s sweats through a day of drills. It's going in, slowly. (Day %d)" % [_short(id), day])
