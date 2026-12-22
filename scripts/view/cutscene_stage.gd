@@ -550,6 +550,16 @@ static func _funeral(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) 
 		for k in 6:
 			_r(ci, vp.x * (0.1 + k * 0.07) + (0 if k < 3 else vp.x * 0.3), h + 30 * u + r * 56 * u, 40 * u, 34 * u, Color("2a2a30"))
 	_r(ci, vp.x * 0.44, h * 0.0 + 10 * u, vp.x * 0.12, h * 0.3, Color("2a1a10")) # door at the back
+	for sx in [0.22, 0.78]: # standing lily sprays
+		_r(ci, vp.x * sx, h * 0.32, 4 * u, h * 0.6, Color("3a5a2a"))
+		for k in 5:
+			ci.draw_circle(Vector2(vp.x * sx + (k - 2) * 9 * u, h * 0.3 + (k % 2) * 10 * u), 9 * u, Color("f4f4f0"))
+	for sx in [0.33, 0.67]: # candle stands
+		_r(ci, vp.x * sx, h * 0.5, 6 * u, h * 0.45, Color("c8a860"))
+		ci.draw_circle(Vector2(vp.x * sx + 3 * u, h * 0.5 - 6 * u), (5 + sin(t * 7 + sx * 9) * 1.2) * u, Color("ffb347"))
+	_r(ci, 0, 0, vp.x * 0.07, h, Color("4a1a22")) # velvet drapes
+	_r(ci, vp.x * 0.93, 0, vp.x * 0.07, h, Color("4a1a22"))
+	_r(ci, vp.x * 0.37, h + 4 * u, vp.x * 0.26, 10 * u, Color("5a2a2a")) # kneeler
 
 
 static func _palazzo(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) -> void:
@@ -675,6 +685,19 @@ static func _casa(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) -> 
 	_r(ci, vp.x * 0.15, h + 40 * u, vp.x * 0.7, 18 * u, Color("5a3a22")) # the long table
 	for i in 6:
 		ci.draw_circle(Vector2(vp.x * 0.2 + i * vp.x * 0.1, h + 36 * u), 12 * u, Color("f4ead5"))
+	_r(ci, 0, h * 0.62, vp.x, h * 0.38, Color("7a3a22")) # painted tile dado
+	for k in range(0, int(vp.x), int(48 * u)):
+		_r(ci, k, h * 0.62, 24 * u, 3 * u, Color("e9c46a", 0.6))
+		_r(ci, k + 24 * u, h * 0.8, 24 * u, 3 * u, Color("2a6a8a", 0.5))
+	for i in 3: # strings of paper flags
+		for k in 14:
+			var fx := vp.x * (0.08 + i * 0.3) + k * 14 * u
+			_r(ci, fx, h * 0.08 + sin(k * 0.45) * 8 * u, 9 * u, 12 * u, [Color("c0392b"), Color("e9c46a"), Color("2a9d8f")][(k + i) % 3])
+	_frames(ci, vp.x * 0.43, h * 0.14, 1, u, ["8a5a3a"]) # the old man's portrait
+	_r(ci, vp.x * 0.42, h * 0.14 + 62 * u, 54 * u, 5 * u, Color("e9c46a"))
+	for i in 2: # guitars on the wall
+		_r(ci, vp.x * (0.28 + i * 0.4), h * 0.12, 12 * u, 56 * u, Color("a8714a"))
+		ci.draw_circle(Vector2(vp.x * (0.28 + i * 0.4) + 6 * u, h * 0.12 + 52 * u), 16 * u, Color("c8905a"))
 
 
 static func _cistern(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) -> void:
@@ -685,6 +708,16 @@ static func _cistern(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) 
 	_r(ci, vp.x * 0.3, h * 0.1, vp.x * 0.4, 60 * u, Color("1c2a3a")) # sign
 	_r(ci, vp.x * 0.32, h * 0.1 + 8 * u, vp.x * 0.36, 44 * u, Color("e9c46a"))
 	_r(ci, vp.x * 0.1, h + 40 * u, vp.x * 0.8, 20 * u, Color("6a5a3a")) # teller counter
+	for i in 4: # teller windows with brass grilles
+		var wx := vp.x * (0.14 + i * 0.2)
+		_r(ci, wx, h + 12 * u, 90 * u, 30 * u, Color("2a3a4a"))
+		for g in 8:
+			_r(ci, wx + g * 11 * u, h + 12 * u, 2 * u, 30 * u, Color("d8b860"))
+	ci.draw_circle(Vector2(vp.x * 0.5, h * 0.55), 22 * u, Color("f4ead5")) # clock
+	ci.draw_arc(Vector2(vp.x * 0.5, h * 0.55), 22 * u, 0, TAU, 24, Color("3a2a1a"), 3 * u)
+	ci.draw_line(Vector2(vp.x * 0.5, h * 0.55), Vector2(vp.x * 0.5, h * 0.55 - 15 * u), Color("1a1a1a"), 2 * u)
+	ci.draw_line(Vector2(vp.x * 0.5, h * 0.55), Vector2(vp.x * 0.5 + 10 * u, h * 0.55), Color("1a1a1a"), 2 * u)
+	_r(ci, vp.x * 0.05, h + 78 * u, vp.x * 0.9, 4 * u, Color("d8b860", 0.7)) # velvet rope rail
 
 
 static func _vault(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) -> void:
