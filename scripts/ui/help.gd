@@ -40,6 +40,8 @@ const TIPS := [
 ]
 
 var panel: PanelContainer
+var search: LineEdit
+var rows: Array = []  # [Control, searchable text]
 
 
 func _ready() -> void:
@@ -53,6 +55,10 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 4)
 	panel.add_child(col)
 	col.add_child(Retro.label("Help  ·  Controls", 28, Retro.EDGE, true))
+	search = LineEdit.new()
+	search.placeholder_text = "Search help (type a key or a word)"
+	search.text_changed.connect(filter)
+	col.add_child(search)
 	for c in CONTROLS:
 		if c[1] == "":
 			col.add_child(Retro.label(c[0], 17, Retro.EDGE))
@@ -63,17 +69,29 @@ func _ready() -> void:
 			row.add_child(k)
 			row.add_child(Retro.label(c[1], 16, Retro.DIM))
 			col.add_child(row)
+			rows.append([row, (c[0] + " " + c[1]).to_lower()])
 	col.add_child(Retro.label("Tips", 17, Retro.EDGE))
 	for t in TIPS:
-		col.add_child(Retro.label("  · " + t, 15, Retro.DIM))
+		var tl := Retro.label("  · " + t, 15, Retro.DIM)
+		col.add_child(tl)
+		rows.append([tl, t.to_lower()])
 	var close := Retro.button("Close (H)", 200)
 	close.pressed.connect(toggle)
 	col.add_child(close)
 
 
+## Show only the help lines that contain the query (empty shows all).
+func filter(q: String) -> void:
+	q = q.strip_edges().to_lower()
+	for r in rows:
+		r[0].visible = q == "" or q in r[1]
+
+
 func toggle() -> void:
 	panel.visible = not panel.visible
 	if panel.visible:
+		search.text = ""
+		filter("")
 		panel.size = Vector2.ZERO
 		await get_tree().process_frame
 		panel.size = panel.get_combined_minimum_size()

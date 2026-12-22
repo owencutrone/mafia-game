@@ -1,6 +1,6 @@
 class_name Campaign
 extends RefCounted
-## Part 2 campaign layer: rank ladder, long-term objectives, optional challenges, weekly goals.
+## Part 2 campaign layer: rank ladder, long-term objectives, side goals, weekly goals.
 ## Nothing here changes the economy; it only reads state and pays small cash bonuses.
 ## State: biz.camp = {rank, done:[ids], cool_weeks, last_cash, week_gain, goal:{...}, goal_offer:{...}, goals_done, goals_missed}.
 ## Called weekly from Turf.week (before Endgame). Weekly goals arrive as phone texts you can accept or pass.
@@ -27,7 +27,7 @@ const OBJECTIVES := [
 	{"id": "nest_egg", "title": "Nest Egg", "desc": "Have $100,000 and no open case.", "need": {"cash": 100000, "clean": 1}, "reward": 0, "path": "retire"},
 	{"id": "runaway", "title": "Runaway Fund", "desc": "Survive two raids and keep $40,000.", "need": {"raids": 2, "cash": 40000}, "reward": 0, "path": "escape"},
 ]
-## Optional challenges (not needed for any ending). Checked as streaks or one-week results.
+## Side goals (not needed for any ending). Checked as streaks or one-week results.
 const CHALLENGES := [
 	{"id": "ghost", "title": "Ghost Month", "desc": "Keep heat under 25 for 4 weeks running.", "need": {"cool_weeks": 4}, "reward": 1500},
 	{"id": "big_week", "title": "Big Week", "desc": "Gain $3,000 in cash in a single week.", "need": {"week_gain": 3000}, "reward": 800},
