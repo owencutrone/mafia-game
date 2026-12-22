@@ -42,7 +42,7 @@ func _ready() -> void:
 	# dormant: every old person is either dormant, kept or in the cast; the kept side characters stay visible
 	var people := Perro.people_table(Game.PEOPLE)
 	var dormant := Perro.dormant_ids(Game.PEOPLE)
-	for keep in ["rayven", "dooho"]:
+	for keep in ["rayven", "dkim"]:
 		check(people.has(keep) and not keep in dormant, keep + " stays in every campaign")
 	for old in ["sal", "vince", "tony", "lucia", "donna", "brennan"]:
 		if Game.PEOPLE.has(old):
