@@ -5,7 +5,7 @@ extends RefCounted
 static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerator) -> void:
 	var c := HeatCase.case(b)
 	var st := HeatCase.stage(b)
-	col.add_child(Retro.label("%s's case on you: %s (%d/100)%s" % [HeatCase.DETECTIVE, HeatCase.stage_name(b), roundi(float(c.points)),
+	col.add_child(Retro.label("%s's case on you: %s (%d/100)%s" % [HeatCase.detective(), HeatCase.stage_name(b), roundi(float(c.points)),
 		"   ·   lying low" if HeatCase.laying_low(b, Game) else ""], 16, Retro.HOT if st >= 3 else Retro.EDGE))
 	col.add_child(Retro.label("The case grows with heat and every production line, and with chip washing at the casino.", 14, Retro.DIM))
 	if st >= 1:

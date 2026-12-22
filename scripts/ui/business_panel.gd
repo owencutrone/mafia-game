@@ -35,6 +35,10 @@ const GUIDE := [
 ## Is a rail tab shown yet? Day one shows 4 (Sell, Buy, Production, Hire); the rest unlock by
 ## progress or day, or at once when the tab has something waiting "(!)".
 static func tab_unlocked(id: String, b: Dictionary, day: int, alert := false) -> bool:
+	if PerroBiz.hidden(id, b): # Santo Perro story: a tab shows once a mission opened it
+		return false
+	if PerroBiz.quiet(b) or PerroBiz.part2() != "":
+		return true # opened by a mission, or Part 2 where everything is open
 	if alert:
 		return true
 	match id:
@@ -198,7 +202,7 @@ func _build() -> void:
 			col.add_child(mk)
 			for d in Business.MARKETS:
 				var dd: String = d
-				_btn(mk, ("> " if market == dd else "") + Business.MARKET_NAMES[dd], func(): market = dd, 180)
+				_btn(mk, ("> " if market == dd else "") + Business.mname(dd), func(): market = dd, 180)
 			col.add_child(Retro.label("Selling yourself on the street: %d of %d boxes left today. Reputation here: %d." % [Business.STREET_PER_DAY - int(b.sold_today), Business.STREET_PER_DAY, roundi(float(b.rep[market]))], 15, Retro.DIM))
 			for g in Business.GOODS:
 				var n := Business.stock_of(b, g)
@@ -247,7 +251,7 @@ func _build() -> void:
 				if not sk in Sites.owned(b):
 					var sid: String = sk
 					var sd: Dictionary = Sites.SITES[sk]
-					_btn(sr, "%s $%s (+%d boxes, +%d line)" % [sd.name, Retro.fmt(int(sd.price)), int(sd.cap), int(sd.floor)], func(): msg = Sites.buy(b, Game, sid), 520, "In %s. Rent $%d a week." % [Business.MARKET_NAMES[sd.district], int(sd.rent)])
+					_btn(sr, "%s $%s (+%d boxes, +%d line)" % [sd.name, Retro.fmt(int(sd.price)), int(sd.cap), int(sd.floor)], func(): msg = Sites.buy(b, Game, sid), 520, "In %s. Rent $%d a week." % [Business.mname(sd.district), int(sd.rent)])
 			cur = _sec(col, "Lay low (heat %d)" % roundi(float(b.heat)))
 			var ll := HFlowContainer.new()
 			cur.add_child(ll)
@@ -329,7 +333,7 @@ func _build() -> void:
 			col.add_child(Retro.label("Shop income last week: $%s. Family envelope is due weekly until you hold %d districts." % [Retro.fmt(int(int(Shakedown.state(b).last_income))), Shakedown.TRIBUTE_UNTIL_DISTRICTS], 15))
 			for d in Business.MARKETS:
 				var by := Shakedown.blocked_by(b, Game, d)
-				col.add_child(Retro.label("%s  [%s]%s" % [Business.MARKET_NAMES[d], ", ".join(Shakedown.tags(d)), ("  (%s's turf)" % by) if by != "" else ""], 17))
+				col.add_child(Retro.label("%s  [%s]%s" % [Business.mname(d), ", ".join(Shakedown.tags(d)), ("  (%s's turf)" % by) if by != "" else ""], 17))
 				if by != "":
 					continue
 				for k in Shakedown.keys(d):
@@ -362,7 +366,7 @@ func _build() -> void:
 			if not b.get("has_van", false):
 				_btn(col, "Buy a delivery van ($%s)" % Retro.fmt(int(Delivery.VAN_PRICE)), func(): msg = Delivery.buy_van(b, Game), 400)
 			elif b.has("van"):
-				col.add_child(Retro.banner("The van is out: %d boxes to %s. Watch it on the map." % [int(b.van.qty), Business.MARKET_NAMES.get(b.van.to, "")], Retro.GREEN))
+				col.add_child(Retro.banner("The van is out: %d boxes to %s. Watch it on the map." % [int(b.van.qty), Business.mname(b.van.to, "")], Retro.GREEN))
 			else:
 				col.add_child(Retro.label("Load up to %d boxes of one thing. Bulk sells at 90%% of street price, with no daily limit." % Delivery.VAN_CAP, 15, Retro.DIM))
 				var gr := HFlowContainer.new()
@@ -375,7 +379,7 @@ func _build() -> void:
 				col.add_child(dr)
 				for d in Business.MARKETS:
 					var dd: String = d
-					_btn(dr, ("> " if van_to == dd else "") + Business.MARKET_NAMES[d], func(): van_to = dd, 170)
+					_btn(dr, ("> " if van_to == dd else "") + Business.mname(d), func(): van_to = dd, 170)
 				var rr := HFlowContainer.new()
 				col.add_child(rr)
 				for rk in Delivery.ROUTES:

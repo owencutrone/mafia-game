@@ -190,7 +190,7 @@ static func _prop(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 	for i in s.props.size():
 		var pr: Dictionary = s.props[i]
 		var ii: int = i
-		_line(col, "%s in %s: paid $%s, worth $%s%s" % [pr.name, Business.MARKET_NAMES[pr.d], Retro.fmt(int(pr.paid)), Retro.fmt(int(pr.value)), ", rented" if pr.rented else ""], 15)
+		_line(col, "%s in %s: paid $%s, worth $%s%s" % [pr.name, Business.mname(pr.d), Retro.fmt(int(pr.paid)), Retro.fmt(int(pr.value)), ", rented" if pr.rented else ""], 15)
 		var row := HFlowContainer.new()
 		col.add_child(row)
 		if int(pr.reno) < 2:
@@ -203,7 +203,7 @@ static func _prop(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 	for i in s.listings.size():
 		var l: Dictionary = s.listings[i]
 		var ii: int = i
-		p._btn(col, "%s in %s: $%s (appraised $%s)" % [l.name, Business.MARKET_NAMES[l.d], Retro.fmt(int(l.price)), Retro.fmt(int(l.value))], func(): p.msg = Fronts.buy_prop(b, Game, ii), 740)
+		p._btn(col, "%s in %s: $%s (appraised $%s)" % [l.name, Business.mname(l.d), Retro.fmt(int(l.price)), Retro.fmt(int(l.value))], func(): p.msg = Fronts.buy_prop(b, Game, ii), 740)
 	col.add_child(Retro.section("Own the supply"))
 	_line(col, "Sources make a good cheaper for good. The cops and rivals can still shut them for a few days.", 14, Retro.DIM)
 	for id in Fronts.SOURCES:
@@ -306,7 +306,7 @@ static func _trade(p, col: VBoxContainer, b: Dictionary) -> void:
 
 static func _tower(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerator) -> void:
 	var t := Tower.tw(b)
-	col.add_child(Retro.section("Santoro Tower: " + Tower.stage_name(b)))
+	col.add_child(Retro.section(Perro.t("Santoro Tower: ") + Tower.stage_name(b)))
 	_line(col, "You can't spend a pile of dirty cash on a pizzeria. Everyone in the city will know this building is yours, and nobody will ask where the money came from. Each stage needs CLEAN cash, so washing is the real limit. Net worth $%s, clean cash $%s." % [Retro.fmt(Tower.net_worth(b, Game)), Retro.fmt(Tower.clean_cash(b, Game))], 14, Retro.DIM)
 	var st: int = int(t.stage)
 	if st > 0 and st < 7 and int(t.due) >= 0:

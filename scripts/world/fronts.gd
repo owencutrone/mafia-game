@@ -18,7 +18,7 @@ const FRONTS := {
 		"names": ["Bubbles Hand Wash", "Shine Time Auto Spa", "Rub-a-Dub Car Care"]},
 	"pizzeria": {"name": "Pizzeria", "price": 400000, "rent": 1800, "cap": 6500, "inc": 1800,
 		"perk": "Everybody eats. Free slices keep the neighborhood on your side (+1 reputation a day, your districts).", "rep": 1,
-		"names": ["Nonna's Second Oven", "Slice of Heaven", "Lucky Tony's Pies"]},
+		"names": ["The Second Oven", "Slice of Heaven", "Lucky Tony's Pies"]},
 	"funeral": {"name": "Funeral home", "price": 900000, "rent": 2200, "cap": 7000, "inc": 3000,
 		"perk": "Nobody asks about the quiet room. Buries evidence (case -1/day) and funerals for your crew cost nothing.", "case": -1.0,
 		"names": ["Eternal Rest & Sons", "Gentle Passage Funeral Parlor", "Peace Be With You"]},
@@ -305,6 +305,8 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			for dd in Business.MARKETS:
 				if Turf.owner(b, dd) == "you":
 					b.rep[dd] = minf(100.0, float(b.rep[dd]) + float(d.rep))
+	honest = mini(honest, PerroBiz.room(b)) # Santo Perro story days cap what the business pays
+	PerroBiz.spend_room(b, honest)
 	if honest > 0:
 		game._cash(honest, "Honest income from the fronts")
 		s.week_clean = int(s.week_clean) + honest
@@ -351,16 +353,16 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var l := Legal.end_day(b, game, rng)
 	if l != "":
 		out.append(l)
-	var e := FxEvents.roll(b, game, rng)
+	var e := "" if PerroBiz.quiet(b) else FxEvents.roll(b, game, rng)
 	if e != "":
 		out.append(e)
 	for part in [Politics.end_day(b, game, rng), Tower.end_day(b, game, rng), Staff.end_day(b, game, rng), Finance.end_day(b, game, rng), Trade.end_day(b, game, rng)]:
 		if part != "":
 			out.append(part)
-	var r := Sabotage.end_day(b, game, rng)
+	var r := "" if PerroBiz.calm(b) else Sabotage.end_day(b, game, rng)
 	if r != "":
 		out.append(r)
-	if float(s.scr) >= AUDIT_AT and s.pending.is_empty():
+	if float(s.scr) >= AUDIT_AT and s.pending.is_empty() and not PerroBiz.quiet(b):
 		out.append(FxEvents.start(b, game, "audit", ""))
 	if not s.pending.is_empty():
 		out.append("You have a decision waiting in Fronts & Law.")
@@ -437,7 +439,7 @@ static func buy_prop(b: Dictionary, game: Node, i: int) -> String:
 	game._cash(-int(p.price), "Bought: " + p.name)
 	s.listings.remove_at(i)
 	s.props.append({"name": p.name, "d": p.d, "paid": int(p.price), "value": int(p.value), "reno": 0, "rented": false})
-	return "You buy the %s in %s for $%s. Appraised at $%s." % [p.name.to_lower(), Business.MARKET_NAMES[p.d], Retro.fmt(int(p.price)), Retro.fmt(int(p.value))]
+	return "You buy the %s in %s for $%s. Appraised at $%s." % [p.name.to_lower(), Business.mname(p.d), Retro.fmt(int(p.price)), Retro.fmt(int(p.value))]
 
 
 static func renovate(b: Dictionary, game: Node, i: int) -> String:

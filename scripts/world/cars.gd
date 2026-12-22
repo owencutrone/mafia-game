@@ -81,7 +81,7 @@ static func daily_heat(game: Node) -> float:
 static func take_back(game: Node) -> String:
 	if not game.vehicle in LENT:
 		return ""
-	var who: String = {"pizza_car": "Nonna Lucia", "delivery_van": "Manager Han", "produce_truck": "Mateo"}.get(game.vehicle, "The boss")
+	var who: String = {"pizza_car": Perro.t("Nonna Lucia"), "delivery_van": "Manager Han", "produce_truck": "Mateo"}.get(game.vehicle, "The boss")
 	game.vehicle = ""
 	game.remember("%s took the borrowed car back. Time to buy my own." % who)
 	return "%s wants the car back. \"You're a made guy now, buy your own.\" Try Sunset Motors, or the Cars app on your phone." % who
@@ -198,7 +198,7 @@ static func jack(game: Node, rng: RandomNumberGenerator) -> String:
 	garage(game).append(id)
 	game.vehicle = id
 	hit(game, id, rng.randf_range(5.0, 25.0))
-	game.remember("Stole a %s. Do not tell Nonna." % CARS[id].name.to_lower())
+	game.remember(Perro.t("Stole a %s. Do not tell Nonna.") % CARS[id].name.to_lower())
 	if typeof(game.get("biz")) == TYPE_DICTIONARY and game.biz.has("heat"):
 		game.biz.heat = float(game.biz.heat) + JACK_HEAT
 	return "You borrow a %s without asking. It has some dents already." % CARS[id].name.to_lower()

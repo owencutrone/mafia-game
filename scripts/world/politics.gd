@@ -20,7 +20,7 @@ const ACTIONS := [
 	[["gotv", "Get-out-the-vote vans", 180000, 6, 0, 0, 0.0, "Rides to the polls, with a sandwich."], ["buy", "Buy votes", 120000, 10, 0, 15, 0.0, "Illegal. Leaves a witness."], ["transport", "Free rides, election day", 60000, 3, 0, 0, 0.0, "Taxi vouchers. Perfectly legal."]],
 ]
 const FAVORS := {
-	"zoning": {"name": "Rush the tower permit", "owed": 1, "blurb": "The Santoro Tower's permits cost nothing."},
+	"zoning": {"name": "Rush the tower permit", "owed": 1, "blurb": "The the Tower's permits cost nothing."},
 	"chief": {"name": "Appoint your police chief", "owed": 2, "blurb": "Heat falls 2 extra a day while he's in."},
 	"pardon": {"name": "Dismiss every open court case", "owed": 2, "blurb": "A judge reads the file, sighs, and signs."},
 	"audit": {"name": "Order audits on the strongest rival", "owed": 1, "blurb": "The city audits their fronts. Their strength falls."},

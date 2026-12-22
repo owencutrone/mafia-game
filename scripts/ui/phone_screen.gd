@@ -438,7 +438,7 @@ func _hustle(v: VBoxContainer) -> void:
 			_draw())
 		v.add_child(b)
 		v.add_child(PK.text(g.blurb, 12, PK.MUTE))
-	v.add_child(PK.text("Darts, pool, dice and the fight club are at the Anchor Pub. Nonna's stove and Jackson's chair have a job too.", 12, PK.MUTE))
+	v.add_child(PK.text(Perro.t("Darts, pool, dice and the fight club are at the Anchor Pub. Nonna's stove and Jackson's chair have a job too."), 12, PK.MUTE))
 
 
 func _stats(v: VBoxContainer) -> void:
@@ -547,13 +547,13 @@ func _services(v: VBoxContainer) -> void:
 	if _svc == "":
 		for sid in Services.LIST:
 			var d: Dictionary = Services.LIST[sid]
-			var b := PK.button("%s  ·  %s" % [d.name, d.who])
+			var b := PK.button(Perro.t("%s  ·  %s" % [d.name, d.who]))
 			b.pressed.connect(func():
 				_svc = sid
 				_msg = ""
 				_draw())
 			v.add_child(b)
-			v.add_child(PK.text(d.blurb, 12, PK.MUTE))
+			v.add_child(PK.text(Perro.t(d.blurb), 12, PK.MUTE))
 		return
 	v.add_child(PK.text("%s  ·  $%s" % [Services.LIST[_svc].name, Retro.fmt(int(Game.money))], 18, PK.GOLD, 800))
 	if _svc == "evidence":

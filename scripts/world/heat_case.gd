@@ -6,7 +6,9 @@ extends RefCounted
 ## points on Detective Anne Brennan's case. Stages: nosing around, wiretap, raid warning, raid.
 ## Responses (Owen's rule, several ways): pay her off, move the stock, frame a rival, lay low.
 
-const DETECTIVE := "Detective Anne Brennan"
+const DETECTIVE_OLD := "Detective Anne Brennan"
+static func detective() -> String:
+	return Perro.t(DETECTIVE_OLD)
 ## Upgrades for your hideout. Bigger rooms are the moves in Business.STORAGE.
 const UPGRADES := {
 	"security": {"name": "Locks and a camera", "cost": 4000, "tip": "Rival crews hitting your stash fail half the time."},
@@ -71,6 +73,8 @@ static func add(b: Dictionary, amount: float) -> void:
 
 ## Called from BizOptions.end_day. Returns a line for the morning, or "".
 static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
+	if PerroBiz.quiet(b): # Santo Perro story days: no case, no raid (it wakes at the Truce mission)
+		return ""
 	var c := case(b)
 	var gain := float(b.heat) / CASE_HEAT_DIV + float(b.get("lines", []).size()) * CASE_PER_LINE
 	if has(b, "lookout"):
@@ -86,9 +90,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	elif s > int(c.warned):
 		c.warned = s
 		if has(b, "lookout") or s >= 3:
-			out = {1: "The lookout says a woman in a raincoat is asking about you. %s." % DETECTIVE,
+			out = {1: "The lookout says a woman in a raincoat is asking about you. %s." % detective(),
 				2: "There's a van with no windows across the street. Don't talk business on the phone.",
-				3: "RAID WARNING: %s has a warrant on the way. Days, not weeks." % DETECTIVE}[s]
+				3: "RAID WARNING: %s has a warrant on the way. Days, not weeks." % detective()}[s]
 	elif s < int(c.warned):
 		c.warned = s
 	if has(b, "lookout") and int(b.week_day) == 0:
@@ -120,8 +124,8 @@ static func raid(b: Dictionary, game: Node) -> String:
 	c.points = 30.0
 	c.warned = 1
 	c.raids = int(c.raids) + 1
-	game.remember("%s raided the hideout." % DETECTIVE)
-	return "RAID. %s and a dozen cops kick in the door. They seize %d boxes%s.%s" % [DETECTIVE, seized,
+	game.remember("%s raided the hideout." % detective())
+	return "RAID. %s and a dozen cops kick in the door. They seize %d boxes%s.%s" % [detective(), seized,
 		" and $%d in cash" % took if took > 0 else "", " The hidden compartments held." if has(b, "compartments") else ""]
 
 
@@ -134,8 +138,8 @@ static func pay_off(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		return "There's no case to make go away."
 	var cost: int = PAYOFF[s]
 	if game.money < cost:
-		return "%s's price is $%s." % [DETECTIVE, Retro.fmt(int(cost))]
-	game._cash(-cost, "Envelope for " + DETECTIVE)
+		return "%s's price is $%s." % [detective(), Retro.fmt(int(cost))]
+	game._cash(-cost, "Envelope for " + detective())
 	if s >= 2 and rng.randf() < 0.2:
 		add(b, 10.0)
 		return "She takes the envelope... and logs it as evidence. The case just got worse."
@@ -168,9 +172,9 @@ static func frame(b: Dictionary, game: Node, gang: String, id: String, rng: Rand
 	if res == "success" or res == "partial":
 		add(b, -40.0)
 		Turf._change(b, gang, -30)
-		return "%s plants the boxes in a %s warehouse and makes a call. %s goes after them instead. They'll suspect you." % [game._short(id), gname.trim_prefix("The "), DETECTIVE]
+		return "%s plants the boxes in a %s warehouse and makes a call. %s goes after them instead. They'll suspect you." % [game._short(id), gname.trim_prefix("The "), detective()]
 	add(b, 15.0)
-	return "%s got seen planting the boxes. Now %s has a witness." % [game._short(id), DETECTIVE]
+	return "%s got seen planting the boxes. Now %s has a witness." % [game._short(id), detective()]
 
 ## Lay low for 3 days: the case cools 4 points a day instead of growing.
 static func lay_low(b: Dictionary, game: Node) -> String:

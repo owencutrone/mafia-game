@@ -118,6 +118,9 @@ static func _lower_heat(game: Node, n: float) -> void:
 
 ## Use an option. Returns the message to show.
 static func use(game: Node, sid: String, oid: String, rng: RandomNumberGenerator) -> String:
+	return Perro.t(_use(game, sid, oid, rng))
+
+static func _use(game: Node, sid: String, oid: String, rng: RandomNumberGenerator) -> String:
 	var found := {}
 	for o in options(game, sid):
 		if o.id == oid:
@@ -138,7 +141,7 @@ static func use(game: Node, sid: String, oid: String, rng: RandomNumberGenerator
 		"plates":
 			if rng.randf() < 0.12:
 				b.heat = float(b.heat) + 4.0
-				return "The plates were on a hot list. Rocco swears it's news to him. Heat up."
+				return Perro.t("The plates were on a hot list. The mechanic swears it's news to him. Heat up.")
 			_lower_heat(game, 6.0)
 			return "New plates, same car. The patrol cars look right past you."
 		"respray":
@@ -152,7 +155,7 @@ static func use(game: Node, sid: String, oid: String, rng: RandomNumberGenerator
 				HeatCase.add(b, -5.0)
 				return "The judge reads it twice and says no. Feldman keeps the fee. The case barely moves."
 			HeatCase.add(b, -30.0)
-			return "Thrown out on a technicality. The wire comes off. Detective Brennan is not smiling."
+			return Perro.t("Thrown out on a technicality. The wire comes off. Detective Brennan is not smiling.")
 		"bail":
 			s.bail = true
 			return "Bail fund set. Any man left behind on a job is out by morning."

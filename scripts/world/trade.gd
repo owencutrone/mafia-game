@@ -4,8 +4,8 @@ extends RefCounted
 ## different cost, travel time and customs risk. Import/export (the freight front) unlocks the
 ## border and air routes. State: biz.fx.trade {trucks, ships}.
 
-const TRUCK_PRICE := 25000
-const TRUCK_RENT := 250
+const TRUCK_PRICE := 75000
+const TRUCK_RENT := 1500
 const TRUCK_MAX := 3
 const LOAD := 15                # boxes a truck carries
 const ROUTES := {
