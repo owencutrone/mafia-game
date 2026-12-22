@@ -188,6 +188,9 @@ func _prop_near() -> String:
 
 
 func _prop_menu(kind: String) -> void:
+	if kind == "register" and room.has("life"): # a Life place: the counter opens that Life tab (Lifestyle.CATS)
+		ShopPanel.open_life(self, str(room.life))
+		return
 	if kind == "register" and room.has("shop"):
 		if str(room.shop) == "cars":
 			ShopPanel.open_cars(self, false)
