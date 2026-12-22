@@ -43,6 +43,7 @@ const DATA := {
 	# Hernandez cartel
 	"gabriel": [128, "tri", 90, -1.0, 0.3, 4.0, 0.35, 0.00, 2, [0, 2, 0, -2],   0.85],     # smooth, generous, polite threats
 	"rosa":    [375, "pul", 70, 1.5,  1.0, 0.0, 0.80, 0.00, 1, [0, 4, 7, 4, 9], 0.95],     # loud, warm, musical
+	"dario":   [145, "saw", 55, -0.5, 0.8, 0.0, 0.45, 0.00, 1, [0, 2, 4, 2],    0.80],     # hockey-big cousin, friendly rumble
 	"mateo":   [196, "saw", 48, 1.0,  1.5, 0.0, 0.55, 0.00, 1, [0, 3, 5, 2],    0.65],     # young nephew, eager
 	"ernesto": [112, "tri", 65, 0.0,  0.6, 0.0, 0.40, 0.00, 1, [0, 2, -2, 0],   0.75],     # taquero, friendly low
 	"hector":  [158, "sq",  50, 0.0,  0.5, 0.0, 0.50, 0.00, 1, [0, 0, 3, 0],    0.65],     # driver, steady cool
