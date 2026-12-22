@@ -1,0 +1,155 @@
+{
+ "id": "m02",
+ "chapter": 1,
+ "title": "Pudge Problems",
+ "story_day": 2,
+ "requires": ["m01"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "shop": [
+   {"place": "barber", "tod": "day", "stage": ["moss", "kid", "you"], "caption": "Moss's Barbershop\n9th and Terrace", "looks": {"kid": ["c0392b", "8a5a3a"]}},
+   {"sfx": "scissors"},
+   {"say": "", "text": "Moss is cutting a kid's hair. He doesn't look up."},
+   {"say": "moss", "text": "Shawn Price. Sat in that chair when you were nine. Cried when I hit your ear with the clippers."},
+   {"say": "you", "text": "I was nine."},
+   {"say": "moss", "text": "You still flinch when someone gets behind you. I can tell."},
+   {"say": "you", "text": "That a problem?"},
+   {"say": "moss", "text": "No. Keep it. Never let anybody get behind you."},
+   {"stage": ["moss", "you"]},
+   {"say": "", "text": "He finishes the cut. He sweeps the hair. Then he finally looks at Shawn."},
+   {"say": "moss", "text": "You need work?"},
+   {"say": "you", "text": "I need work."},
+   {"say": "moss", "text": "Pudge. Owes me six hundred. Ducking me three months. Go remind him."},
+   {"say": "you", "text": "Remind him how?"},
+   {"say": "moss", "text": "That's up to you. But he's got a daughter. Keep that in your head. And Shawn — come back with my money, not a body."},
+   {"stage": ["moss", "you", "tre"]},
+   {"say": "tre", "text": "Shawn! Bro! Okay, so, listen, listen, listen. Vending machines."},
+   {"say": "moss", "text": "Tre. Not in my shop."},
+   {"say": "tre", "text": "Yes sir."}
+  ],
+  "table": [
+   {"place": "pudge_garage", "tod": "day", "stage": ["pudge"], "caption": "Pudge's place\nBehind the muffler shop"},
+   {"say": "", "text": "A folding table. A mattress on the floor. A TV with rabbit ears. On the wall, a photo of a little girl with braces."},
+   {"stage": ["pudge", "you"]},
+   {"say": "", "text": "Pudge is six-five and three hundred pounds, and he's eating a sandwich. He sees Shawn. He puts the sandwich down very slowly, like he's buying time."},
+   {"say": "pudge", "text": "Moss sent you."},
+   {"say": "you", "text": "Moss sent me."},
+   {"say": "pudge", "text": "I ain't got it."}
+  ],
+  "force": [
+   {"place": "pudge_garage", "tod": "day", "stage": ["pudge", "you"]},
+   {"say": "you", "text": "Then we got a problem."},
+   {"say": "", "text": "Shawn steps closer. He doesn't say anything. He just stands there. The silence works."},
+   {"say": "pudge", "text": "Okay. Okay. I got two hundred. That's it. That's all I got. I swear to God."},
+   {"say": "", "text": "Pudge pushes two hundred dollars across the table."}
+  ],
+  "force_take": [
+   {"place": "pudge_garage", "tod": "day", "stage": ["pudge", "you"]},
+   {"say": "", "text": "Shawn takes it."},
+   {"say": "pudge", "text": "Tell Moss I'm good for the rest. Tell him — tell him I'm good."},
+   {"say": "", "text": "On the way out, the photo on the wall. A little girl. Braces. He looks at it one second too long."}
+  ],
+  "push": [
+   {"place": "pudge_garage", "tod": "day", "stage": ["pudge", "you"]},
+   {"say": "you", "text": "That's not six hundred."},
+   {"say": "pudge", "text": "I told you that's all I..."},
+   {"say": "you", "text": "That's not six hundred, man."},
+   {"say": "", "text": "Pudge stands up. He keeps standing up. The table goes over, and the sandwich with it."},
+   {"say": "pudge", "text": "I said that's ALL I GOT!"}
+  ],
+  "fought": [
+   {"place": "pudge_garage", "tod": "day", "stage": ["pudge", "you"]},
+   {"say": "", "text": "It's over fast. Pudge sits on the floor with his back to the mattress, breathing hard. He's not a fighter. He's a dad."},
+   {"say": "pudge", "text": "Take it. Take the two hundred. Tell Moss I'm good for the rest. Tell him — tell him I'm good."},
+   {"say": "", "text": "Shawn picks the photo up off the floor. A little girl. Braces. The glass is cracked. He hangs it back up. It doesn't help."}
+  ],
+  "finesse": [
+   {"place": "pudge_garage", "tod": "day", "stage": ["pudge", "you"]},
+   {"say": "you", "text": "When do you got it?"},
+   {"say": "pudge", "text": "...Friday. I get paid Friday. I got two hundred now and I'll have four hundred on Friday. I swear on my daughter."},
+   {"say": "", "text": "Pudge pushes two hundred dollars across the table."},
+   {"say": "you", "text": "Friday."},
+   {"say": "pudge", "text": "Friday. I swear."}
+  ],
+  "heart": [
+   {"place": "pudge_garage", "tod": "day", "stage": ["pudge", "you"]},
+   {"say": "you", "text": "You got a photo of your daughter?"},
+   {"say": "", "text": "Pudge hesitates. Then he reaches up and takes the photo off the wall. He holds it out. A little girl. Braces. A big smile. Shawn looks at it for a long time."},
+   {"say": "pudge", "text": "Her name's Aaliyah. She's seven. She needed her tonsils out and I — I didn't have it. I borrowed from Moss because I didn't have it."},
+   {"say": "", "text": "Shawn looks at the photo. Then he looks at Pudge. Then he puts the photo back on the wall."},
+   {"say": "you", "text": "I'm gonna take the two hundred. And I'm gonna tell Moss you're good for the rest."},
+   {"say": "pudge", "text": "Thank you. Thank you, man."}
+  ],
+  "back": [
+   {"place": "barber", "tod": "dusk", "stage": ["moss"]},
+   {"say": "", "text": "Moss is sweeping hair."},
+   {"stage": ["moss", "you"]},
+   {"say": "", "text": "Shawn puts the two hundred on the counter."},
+   {"say": "moss", "text": "Two hundred."},
+   {"say": "you", "text": "He's good for the rest."}
+  ],
+  "clean": [
+   {"place": "barber", "tod": "dusk", "stage": ["moss", "you"]},
+   {"say": "moss", "text": "You did that cleaner than I expected. But I had money on you strong-arming him. So I owe somebody a beer."}
+  ],
+  "loud": [
+   {"place": "barber", "tod": "dusk", "stage": ["moss", "you"]},
+   {"say": "moss", "text": "Pudge called. Says you broke his table."},
+   {"say": "you", "text": "It was a cheap table."},
+   {"say": "moss", "text": "It was the only one he had. I had money on you strong-arming him. So somebody owes me a beer. I don't feel like drinking it."}
+  ],
+  "pay": [
+   {"place": "barber", "tod": "dusk", "stage": ["moss", "you"]},
+   {"say": "", "text": "Moss reaches under the counter and takes out a single hundred-dollar bill. He puts it on top of the two hundred."},
+   {"say": "moss", "text": "That's yours."},
+   {"say": "you", "text": "Appreciate it, man, I..."},
+   {"say": "moss", "text": "Count it first. Always count before you talk."},
+   {"say": "you", "text": "It's one bill."},
+   {"say": "moss", "text": "Then it'll go quick."}
+  ],
+  "give": [
+   {"place": "barber", "tod": "dusk", "stage": ["moss", "you"]},
+   {"say": "", "text": "Shawn looks at the hundred. It's the most money he's held in fourteen months. He puts it back down."},
+   {"say": "you", "text": "Put it on Pudge's."},
+   {"say": "moss", "text": "That's yours, Shawn."},
+   {"say": "you", "text": "I know whose it is."},
+   {"say": "", "text": "Moss opens the book. He crosses out a number and writes a smaller one. Three hundred left."}
+  ],
+  "bill": [
+   {"place": "barber", "tod": "dusk", "stage": ["moss", "you"]},
+   {"say": "moss", "text": "Anybody can get money. Question is who you gotta become to get it. That's the bill nobody reads."}
+  ]
+ },
+ "steps": [
+  {"do": "go", "place": "barbershop", "text": "You need work. Moss's Barbershop, 9th and Terrace.", "room": "barber", "person": "moss"},
+  {"do": "scene", "id": "shop"},
+  {"do": "go", "place": "pudge", "text": "Pudge owes Moss six hundred dollars. His garage is behind the muffler shop.", "room": "pudge_garage"},
+  {"do": "scene", "id": "table"},
+  {"do": "choice", "key": "pudge_solution", "prompt": {"say": "pudge", "text": "I ain't got it."}, "options": [
+   {"text": "Then we got a problem.", "style": "force", "hint": "Shawn steps closer and lets the silence work.", "goto": "force"},
+   {"text": "When do you got it?", "style": "finesse", "hint": "Get a date out of him, not a promise.", "goto": "finesse"},
+   {"text": "You got a photo of your daughter?", "style": "heart", "hint": "Listen. It could cost you.", "goto": "heart"}]},
+  {"do": "scene", "id": "force", "label": "force"},
+  {"do": "choice", "prompt": {"say": "", "text": "Two hundred dollars. Moss asked for six."}, "options": [
+   {"text": "Take the two hundred.", "hint": "It's all he's got.", "goto": "take"},
+   {"text": "That's not six hundred.", "hint": "Push him. He's a big man in a small room.", "goto": "push"}]},
+  {"do": "scene", "id": "push", "label": "push"},
+  {"do": "fight", "text": "Put Pudge down. Left click to jab, right click for the heavy one.", "cfg": {"mode": "fists", "map": "garage", "enemies": 1, "names": ["Pudge"], "goal": "clear", "nonlethal": true, "tutorial": true}, "win": {"flags": {"pudge_fought": true}}},
+  {"do": "scene", "id": "fought", "goto": "paid"},
+  {"do": "scene", "id": "force_take", "label": "take", "goto": "paid"},
+  {"do": "scene", "id": "finesse", "label": "finesse", "goto": "paid"},
+  {"do": "scene", "id": "heart", "label": "heart"},
+  {"do": "go", "place": "barbershop", "text": "Take the two hundred back to Moss.", "label": "paid", "room": "barber", "person": "moss"},
+  {"do": "scene", "id": "back"},
+  {"do": "scene", "id": "clean", "if": {"pudge_fought": false}},
+  {"do": "scene", "id": "loud", "if": {"pudge_fought": true}},
+  {"do": "scene", "id": "pay"},
+  {"do": "set", "cash": 100, "rel": {"moss": 3}},
+  {"do": "scene", "id": "give", "if": {"pudge_solution": "heart"}},
+  {"do": "set", "cash": -100, "rel": {"pudge": 25, "moss": 5}, "flags": {"pudge_ally": true}, "gossip": "That Price boy paid a hundred dollars on Pudge's debt. Out of his own pocket. He sleeps on a couch.", "if": {"pudge_solution": "heart"}},
+  {"do": "set", "rel": {"pudge": 10}, "gossip": "Price gave Pudge till Friday. Shook on it. Who shakes on it anymore?", "if": {"pudge_solution": "finesse"}},
+  {"do": "set", "rel": {"pudge": -20}, "gossip": "Pudge crosses the street now when he sees that Price boy.", "if": {"pudge_solution": "force"}},
+  {"do": "scene", "id": "bill"},
+  {"do": "set", "sleep": true, "at": {"place": "edie"}}
+ ]
+}
