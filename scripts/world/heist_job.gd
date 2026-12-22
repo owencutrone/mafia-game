@@ -240,6 +240,17 @@ static func tune_guards(game: Node, floors: Array, tiers: Array) -> void:
 	for k in floors.size():
 		var gs: Array = floors[k].guards
 		var cut: int = int(p.intel) + (1 if p.get("insider", false) and not p.get("sold_out", false) and k == 0 else 0)
+		if k == floors.size() - 1 and floors.size() > 1: # the vault floor scales with the target: a pawn shop has no marksman or riot guard
+			var st: int = int(TARGETS[p.target].strength)
+			var thin: int = 4 - st # weaker targets keep fewer patrols up top; intel thins the harder ones too
+			for i in range(gs.size() - 1, -1, -1):
+				var kind := str(gs[i].get("kind", ""))
+				if kind == "beat_cop" and thin > 0 and (int(p.intel) >= 1 or st <= 1): # the easy jobs are thin on their own
+					gs.remove_at(i)
+					thin -= 1
+					continue
+				if (kind == "swat_sniper" and (st <= 2 or int(p.intel) >= 2)) or (kind == "swat_heavy" and (st <= 1 or int(p.intel) >= 2)):
+					gs.remove_at(i)
 		if k < 2:
 			while cut > 0 and gs.size() > 1:
 				gs.pop_back()
