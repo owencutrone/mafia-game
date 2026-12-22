@@ -12,8 +12,8 @@ const LONG := ["lucia", "rosa"]
 
 
 static func look_for(id: String) -> Dictionary:
-	if id == "player":
-		return Shops.player_look(Game, _base_look(id))
+	if id == "player": # the Santo Perro hero is Shawn, with his own row in the cast art
+		return Shops.player_look(Game, _base_look("shawn" if Game.campaign == "perro" else id))
 	return _base_look(id)
 
 
