@@ -144,11 +144,9 @@ func _draw_all() -> void:
 	var vr: Rect2 = get_canvas_transform().affine_inverse() * get_viewport_rect()
 	_vr = vr.grow(160.0) # everything off screen is skipped: the city is big now
 	var zoom0: float = get_canvas_transform().get_scale().x
-	_detail = zoom0 > 0.45 # zoomed far out: skip tiny ground details nobody can see
+	_detail = zoom0 > 0.45 and not Settings.low_graphics # zoomed far out: skip tiny ground details nobody can see
 	_update_layers(vr, zoom0)
 	var zoom: float = get_canvas_transform().get_scale().x
-	_life.draw_props(self, vr)
-	_life.draw_parked(self, vr, night)
 	_draw_cars()
 	CityAnim.boats(self, _vr, _t, City.W * TS, City.BH * City.BLOCK)
 	_draw_skyline_extras()
@@ -235,7 +233,7 @@ const WEAR := {"R": 0.14, "E": 0.09, "B": 0.10, "Y": 0.05}
 ## hovered place for buildings). Godot keeps what a node drew between redraws, so on every other frame
 ## these cost no script time. Lamps and lit windows they collect are re-added to _lights each frame.
 func _update_layers(vr: Rect2, zoom: float) -> void:
-	_update_layer("ground", vr, zoom, str(int(rain * 8.0)))
+	_update_layer("ground", vr, zoom, "%d %s" % [int(rain * 8.0), Settings.low_graphics])
 	var painted: bool = Exteriors._warmed >= city.buildings.size() # until every building is painted, redraw a few times a second
 	_update_layer("buildings", vr, zoom, "%d %s" % [int(night * 10.0), "done" if painted else str(Engine.get_process_frames() / 15)])
 
@@ -244,6 +242,7 @@ func _update_layer(name: String, vr: Rect2, zoom: float, key: String) -> void:
 	if not _layers.has(name):
 		var node: Node2D = (get_script() as GDScript).new()
 		node.layer = name
+		node._life = _life # the buildings layer draws the still props and parked cars
 		node.show_behind_parent = true
 		add_child(node)
 		node.set_process(false) # after add_child: entering the tree would switch it back on
@@ -259,7 +258,7 @@ func _update_layer(name: String, vr: Rect2, zoom: float, key: String) -> void:
 		node.rain = rain
 		node.night = night
 		node._t = _t
-		node._detail = zoom > 0.45
+		node._detail = zoom > 0.45 and not Settings.low_graphics
 		node._vr = L.rect
 		node._lights = []
 		node._ext_pools = []
@@ -273,6 +272,8 @@ func _update_layer(name: String, vr: Rect2, zoom: float, key: String) -> void:
 
 
 func _draw_building_layer() -> void:
+	_life.draw_props(self, _vr) # still things: hydrants, benches, trees, parked cars
+	_life.draw_parked(self, _vr, night)
 	for b in city.buildings:
 		if _brect(b).grow(60.0).intersects(_vr):
 			_draw_building(b)
@@ -637,7 +638,8 @@ func _draw_boat(p: Vector2, horizontal: bool) -> void:
 
 ## Evening tint, then the warm lights on top so they glow: lamps, lit windows, shop fronts.
 func _draw_night() -> void:
-	if rain > 0.02:
+	var low: bool = Settings.low_graphics
+	if rain > 0.02 and not low:
 		for l in _lights:
 			if l.has("p") and l.r < 60.0 and _vr.has_point(l.p):
 				CityWeather.reflection(self, l.p, rain, maxf(night, 0.3))
@@ -656,12 +658,14 @@ func _draw_night() -> void:
 			pools.append({"p": l.p, "r": l.r * 1.6, "c": Color(1.0, 0.7, 0.34, 0.26 * night)})
 		else:
 			draw_rect(l.rect, Color(1, 0.86, 0.5, 0.95 * night))
+			if low:
+				continue
 			var rc: Rect2 = l.rect
 			pools.append({"p": rc.get_center(), "r": 22.0, "c": Color(1.0, 0.8, 0.45, 0.22 * night)})
 	_glow.pools = pools
-	_glow.cones = _beams.duplicate()
+	_glow.cones = [] if low else _beams.duplicate()
 	var wet: Array = []
-	if rain > 0.1:
+	if rain > 0.1 and not low:
 		for l in _lights:
 			if l.has("p") and l.r < 60.0 and _vr.has_point(l.p):
 				wet.append({"p": l.p, "c": Color(1.0, 0.8, 0.5, 0.28 * rain * maxf(night, 0.3))})

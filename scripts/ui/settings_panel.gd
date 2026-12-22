@@ -66,6 +66,15 @@ func _ready() -> void:
 		Settings.apply_display()
 		Settings.save())
 	dr.add_child(fs)
+	var lg := MenuStyle.button("Low graphics")
+	lg.toggle_mode = true
+	lg.button_pressed = Settings.low_graphics
+	lg.tooltip_text = "Fewer lights and details in the city. Try this if the game stutters."
+	lg.custom_minimum_size = Vector2(160, 40)
+	lg.toggled.connect(func(on: bool):
+		Settings.low_graphics = on
+		Settings.save())
+	dr.add_child(lg)
 	var sg := ButtonGroup.new()
 	for i in Settings.UI_SCALES.size():
 		var b := MenuStyle.button(Settings.UI_SCALES[i][0])
