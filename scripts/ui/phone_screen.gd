@@ -1,20 +1,22 @@
 class_name PhoneScreen
 extends CanvasLayer
-## The phone in your hand (P): a handheld device with an app grid, like GTA. Apps: Messages,
-## Contacts, Jobs, Notes, Gangs. Esc or P closes it. Texts and calls still pop up on their own (phone.gd).
+## The phone in your hand (P): a modern handheld with a wallpaper, widget, app grid and dock.
+## Apps: Messages, Contacts, Jobs, Notes, Gangs, Wallet, Cars, Homes, Services, Heists. Esc or P closes it.
+## Texts and calls still pop up on their own (phone.gd). Look is in PK (phone_kit.gd).
 
 const APPS := [
-	["messages", "Messages", Color("2a9d8f")], ["contacts", "Contacts", Color("e9c46a")],
-	["jobs", "Jobs", Color("e76f51")], ["notes", "Notes", Color("8d6cab")],
-	["gangs", "Gangs", Color("4a7fb5")], ["cash", "Wallet", Color("5fbf7a")],
-	["cars", "Cars", Color("d9a441")], ["homes", "Homes", Color("c4604a")],
-	["life", "Life", Color("b8527a")], ["services", "Services", Color("3d8c8c")], ["heists", "Heists", Color("b5483a")],
+	["messages", "Messages", Color("34c759")], ["contacts", "Contacts", Color("ff9f0a")],
+	["jobs", "Jobs", Color("ff453a")], ["notes", "Notes", Color("bf5af2")],
+	["gangs", "Gangs", Color("0a84ff")], ["cash", "Wallet", Color("30d158")],
+	["cars", "Cars", Color("ffb340")], ["homes", "Homes", Color("ff6b57")],
+	["life", "Life", Color("d6477f")], ["services", "Services", Color("2ec4b6")], ["heists", "Heists", Color("e63946")],
 ]
+const DOCK := ["messages", "contacts", "jobs", "cash"]
+const PHONE := Vector2(392, 716)
 
 var _screen := VBoxContainer.new()
-var _body := VBoxContainer.new()
-var _clock := Retro.label("", 14, Retro.TEXT)
 var _app := ""
+var _sky: Control
 var _svc := "" # the service page open in Services
 var _msg := "" # what the last call or prep said
 var _rng := RandomNumberGenerator.new()
@@ -25,27 +27,45 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.55)
+	dim.color = Color(0, 0, 0, 0.6)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.add_child(center)
-	var body := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("0d0b0a")
-	sb.set_corner_radius_all(40)
-	sb.set_border_width_all(4)
-	sb.border_color = Retro.CREAM
-	sb.set_content_margin_all(18)
-	sb.shadow_color = Color(0, 0, 0, 0.7)
-	sb.shadow_size = 1
-	sb.shadow_offset = Vector2(10, 10)
+	var body := PanelContainer.new() # the metal frame
+	var sb := PK.sb(Color("1a1a1e"), 54, Color("5b5b63"), 9)
+	sb.set_border_width_all(3)
+	sb.shadow_color = Color(0, 0, 0, 0.6)
+	sb.shadow_size = 28
+	sb.shadow_offset = Vector2(0, 12)
 	body.add_theme_stylebox_override("panel", sb)
-	body.custom_minimum_size = Vector2(400, 700)
+	body.custom_minimum_size = PHONE
 	center.add_child(body)
+	var glass := Panel.new() # the screen: clips the wallpaper to its rounded corners
+	glass.add_theme_stylebox_override("panel", PK.sb(Color.BLACK, 44, Color(0, 0, 0, 0), 0))
+	glass.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	body.add_child(glass)
+	var wall := TextureRect.new()
+	wall.texture = PK.gradient(Color("5a1f2b"), Color("0c0d14"))
+	wall.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	wall.stretch_mode = TextureRect.STRETCH_SCALE
+	wall.set_anchors_preset(Control.PRESET_FULL_RECT)
+	glass.add_child(wall)
+	var sky := Skyline.new()
+	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glass.add_child(sky)
+	_sky = sky
+	var m := MarginContainer.new()
+	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for k in ["left", "right"]:
+		m.add_theme_constant_override("margin_" + k, 16)
+	m.add_theme_constant_override("margin_top", 10)
+	m.add_theme_constant_override("margin_bottom", 8)
+	glass.add_child(m)
 	_screen.add_theme_constant_override("separation", 10)
-	body.add_child(_screen)
+	m.add_child(_screen)
 
 
 func open() -> void:
@@ -67,95 +87,163 @@ func close() -> void:
 func _draw() -> void:
 	for c in _screen.get_children():
 		c.queue_free()
-	var bar := HBoxContainer.new()
-	_clock.text = Clock.label(Game.hour())
-	_clock.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_clock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if _clock.get_parent() != null:
-		_clock.get_parent().remove_child(_clock)
-	bar.add_child(_clock)
-	var net := Retro.label("MADE MAN  ·  5G", 12, Retro.DIM)
-	net.autowrap_mode = TextServer.AUTOWRAP_OFF
-	bar.add_child(net)
+	var bar := StatusBar.new()
+	bar.time = Clock.label(Game.hour())
+	bar.custom_minimum_size = Vector2(0, 26)
 	_screen.add_child(bar)
+	_sky.modulate.a = 1.0 if _app == "" else 0.25
 	if _app == "":
 		_home()
 	else:
 		_page()
-	var home := ColorRect.new() # home bar: tap to go back / close
-	home.color = Color(1, 1, 1, 0.5)
-	home.custom_minimum_size = Vector2(120, 5)
-	home.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var home := Button.new() # home bar: tap to go back / close
+	home.flat = true
+	home.custom_minimum_size = Vector2(0, 16)
+	home.focus_mode = Control.FOCUS_NONE
+	var pill := ColorRect.new()
+	pill.color = Color(1, 1, 1, 0.7)
+	pill.set_anchors_preset(Control.PRESET_CENTER)
+	pill.custom_minimum_size = Vector2(130, 5)
+	pill.size = Vector2(130, 5)
+	pill.position = Vector2(-65, -2)
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	home.add_child(pill)
+	home.pressed.connect(func():
+		if _app == "":
+			close()
+		else:
+			_go_back())
 	_screen.add_child(home)
 
 
+func _app_info(id: String) -> Array:
+	for a in APPS:
+		if a[0] == id:
+			return a
+	return []
+
+
+func _icon(a: Array, px: float) -> Button:
+	var b := Button.new()
+	b.flat = true
+	b.custom_minimum_size = Vector2(px, px)
+	b.focus_mode = Control.FOCUS_ALL
+	var ic := PhoneIcon.new()
+	ic.kind = a[0]
+	ic.tile = a[2]
+	ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(ic)
+	b.mouse_entered.connect(func(): ic.modulate = Color(1.18, 1.18, 1.18))
+	b.mouse_exited.connect(func(): ic.modulate = Color.WHITE)
+	var id: String = a[0]
+	b.pressed.connect(func():
+		Audio.play_sfx("phone_tap")
+		if id == "cars" or id == "homes" or id == "life": # shop windows pause the game themselves
+			close()
+			if id == "cars":
+				ShopPanel.open_cars(get_parent(), true)
+			elif id == "life":
+				ShopPanel.open_life(get_parent(), "homes")
+			else:
+				ShopPanel.open_homes(get_parent())
+			return
+		_app = id
+		_draw())
+	return b
+
+
 func _home() -> void:
-	_screen.add_child(Retro.label("%s  ·  $%d" % [Weather.DAYS[Weather.weekday(Game.day)], Game.money], 30, Retro.EDGE, true))
+	# widget: big clock, day, cash and rank
+	var w := PK.card(Color(0, 0, 0, 0), 16)
+	_screen.add_child(w)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 0)
+	w.add_child(col)
+	var day := PK.text("%s  ·  DAY %d" % [Weather.DAYS[Weather.weekday(Game.day)].to_upper(), Game.day], 12, PK.MUTE, 700)
+	day.autowrap_mode = TextServer.AUTOWRAP_OFF
+	col.add_child(day)
+	col.add_child(PK.display(Clock.label(Game.hour()), 56))
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_child(PK.chip("$" + Retro.fmt(Game.money), PK.GREEN))
+	row.add_child(PK.chip(str(Game.rank()), PK.GOLD))
+	col.add_child(row)
+	var jb := Button.new()
+	jb.flat = true
+	jb.focus_mode = Control.FOCUS_NONE
+	var jc := PK.card(Color(0, 0, 0, 0), 12)
+	jc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var jcol := VBoxContainer.new()
+	jcol.add_theme_constant_override("separation", 2)
+	jc.add_child(jcol)
+	jcol.add_child(PK.text("CURRENT JOB", 11, PK.RED, 800))
+	jcol.add_child(PK.text(Game.job.get("title", "Nothing on the books"), 17, PK.WHITE, 800))
+	jb.add_child(jc)
+	jc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	jb.custom_minimum_size = Vector2(0, 78)
+	jb.pressed.connect(func():
+		_app = "jobs"
+		_draw())
+	_screen.add_child(jb)
 	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 22)
-	grid.add_theme_constant_override("v_separation", 22)
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 16)
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_screen.add_child(grid)
 	for a in APPS:
-		if a[0] in ["services", "heists"] and not Services.available(Game):
+		if a[0] in DOCK or (a[0] in ["services", "heists"] and not Services.available(Game)):
 			continue # Part 2 only: you need a business first
 		if a[0] == "life" and not Lifestyle.available(Game):
 			continue
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(92, 92)
-		for k in ["normal", "hover", "pressed", "focus"]:
-			var s := StyleBoxFlat.new()
-			s.bg_color = a[2].lightened(0.15) if k == "hover" else a[2]
-			s.set_corner_radius_all(22)
-			b.add_theme_stylebox_override(k, s)
-		var ic := PhoneIcon.new()
-		ic.kind = a[0]
-		ic.set_anchors_preset(Control.PRESET_FULL_RECT)
-		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(ic)
-		var id: String = a[0]
-		b.pressed.connect(func():
-			Audio.play_sfx("phone_tap")
-			if id == "cars" or id == "homes" or id == "life": # shop windows pause the game themselves
-				close()
-				if id == "cars":
-					ShopPanel.open_cars(get_parent(), true)
-				elif id == "life":
-					ShopPanel.open_life(get_parent(), "homes")
-				else:
-					ShopPanel.open_homes(get_parent())
-				return
-			_app = id
-			_draw())
 		var cell := VBoxContainer.new()
-		cell.add_theme_constant_override("separation", 4)
-		cell.add_child(b)
-		var l := Retro.label(a[1], 14, Retro.TEXT)
+		cell.add_theme_constant_override("separation", 5)
+		cell.add_child(_icon(a, 74))
+		var l := PK.text(a[1], 12, PK.WHITE, 600)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cell.add_child(l)
 		grid.add_child(cell)
+	var dock := PanelContainer.new()
+	dock.add_theme_stylebox_override("panel", PK.sb(Color(1, 1, 1, 0.14), 30, PK.LINE, 10))
+	_screen.add_child(dock)
+	var dr := HBoxContainer.new()
+	dr.alignment = BoxContainer.ALIGNMENT_CENTER
+	dr.add_theme_constant_override("separation", 16)
+	dock.add_child(dr)
+	for id in DOCK:
+		dr.add_child(_icon(_app_info(id), 66))
+
+
+func _go_back() -> void:
+	if _app == "services" and _svc != "":
+		_svc = ""
+	else:
+		_app = ""
+	_msg = ""
+	_draw()
 
 
 func _page() -> void:
 	var head := HBoxContainer.new()
-	var back := Retro.button("< Home", 110)
-	back.pressed.connect(func():
-		if _app == "services" and _svc != "":
-			_svc = ""
-		else:
-			_app = ""
-		_msg = ""
-		_draw())
+	head.add_theme_constant_override("separation", 6)
+	var back := Button.new()
+	back.text = "‹"
+	back.flat = true
+	back.add_theme_font_size_override("font_size", 38)
+	back.add_theme_color_override("font_color", PK.WHITE)
+	back.add_theme_color_override("font_hover_color", PK.GOLD)
+	back.custom_minimum_size = Vector2(34, 40)
+	back.pressed.connect(_go_back)
 	head.add_child(back)
-	var name_: String = ""
-	for a in APPS:
-		if a[0] == _app:
-			name_ = a[1]
-	var t := Retro.label(name_, 26, Retro.EDGE, true)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	head.add_child(t)
+	var a := _app_info(_app)
+	var dot := PhoneIcon.new()
+	dot.kind = _app
+	dot.tile = a[2]
+	dot.custom_minimum_size = Vector2(34, 34)
+	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(dot)
+	head.add_child(PK.display(a[1].to_upper(), 36))
 	_screen.add_child(head)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -163,7 +251,7 @@ func _page() -> void:
 	_screen.add_child(scroll)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", 9)
 	scroll.add_child(v)
 	match _app:
 		"messages": _messages(v)
@@ -177,27 +265,38 @@ func _page() -> void:
 
 
 func _bubble(title: String, text: String, hot := false) -> Control:
-	var p := PanelContainer.new()
-	var s := Retro.box(Color(1, 1, 1, 0.08), Retro.HOT if hot else Retro.EDGE, 14, 12)
-	s.border_width_top = 1
-	s.shadow_size = 0
-	p.add_theme_stylebox_override("panel", s)
-	var c := VBoxContainer.new()
-	c.add_theme_constant_override("separation", 2)
-	p.add_child(c)
-	var h := Retro.label(title, 12, Retro.DIM)
-	h.autowrap_mode = TextServer.AUTOWRAP_OFF
-	c.add_child(h)
-	c.add_child(Retro.label(text, 15, Retro.TEXT))
-	return p
+	return PK.note(title, text, PK.RED if hot else Color(0, 0, 0, 0))
+
+
+func _empty(v: VBoxContainer, t: String) -> void:
+	var l := PK.text(t, 15, PK.MUTE)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.custom_minimum_size.y = 80
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	v.add_child(l)
 
 
 func _messages(v: VBoxContainer) -> void:
 	if Game.text_log.is_empty():
-		v.add_child(Retro.label("No messages yet.", 15, Retro.DIM))
+		_empty(v, "No messages yet.")
 	for i in range(Game.text_log.size() - 1, maxi(-1, Game.text_log.size() - 15), -1):
 		var m: Dictionary = Game.text_log[i]
-		v.add_child(_bubble("%s  ·  Day %d" % [Game.person_name(m.id), int(m.day)], m.text))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 9)
+		var face := Portrait.new()
+		face.person = m.id
+		face.round_frame = true
+		face.custom_minimum_size = Vector2(44, 44)
+		face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(face)
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 3)
+		var who := PK.text("%s  ·  Day %d" % [Game.person_name(m.id), int(m.day)], 11, PK.MUTE, 700)
+		who.autowrap_mode = TextServer.AUTOWRAP_OFF
+		col.add_child(who)
+		col.add_child(PK.bubble(m.text, false, 262))
+		row.add_child(col)
+		v.add_child(row)
 
 
 func _contacts(v: VBoxContainer) -> void:
@@ -207,32 +306,55 @@ func _contacts(v: VBoxContainer) -> void:
 		if not st.met:
 			continue
 		any = true
+		var card := PK.card(Color(0, 0, 0, 0), 8)
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
+		row.add_theme_constant_override("separation", 12)
+		card.add_child(row)
 		var face := Portrait.new()
 		face.person = id
 		face.round_frame = true
-		face.custom_minimum_size = Vector2(52, 52)
+		face.custom_minimum_size = Vector2(54, 54)
 		row.add_child(face)
 		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 0)
+		col.add_theme_constant_override("separation", 2)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var d: Dictionary = Game.PEOPLE[id]
-		var nm := Retro.label(d.name, 18, Retro.TEXT, true)
-		nm.autowrap_mode = TextServer.AUTOWRAP_OFF
+		var nm := PK.text(d.name, 16, PK.WHITE, 700)
 		col.add_child(nm)
-		var status := "Deceased" if not st.alive else "%s  ·  %s" % [d.role, Game.feeling(st.rel)]
-		col.add_child(Retro.label(status, 12, Retro.HOT if not st.alive else Retro.DIM))
+		var line := HFlowContainer.new()
+		line.add_theme_constant_override("h_separation", 6)
+		if not st.alive:
+			line.add_child(PK.chip("Deceased", PK.RED))
+		else:
+			var f: String = Game.feeling(st.rel)
+			var fc: Color = PK.GREEN if st.rel > 15 else (PK.RED if st.rel < -15 else PK.GOLD)
+			line.add_child(PK.chip(f, fc))
+		col.add_child(line)
+		col.add_child(PK.text(d.role, 12, PK.MUTE))
 		row.add_child(col)
-		v.add_child(row)
+		v.add_child(card)
 	if not any:
-		v.add_child(Retro.label("Nobody yet. Go meet people.", 15, Retro.DIM))
+		_empty(v, "Nobody yet. Go meet people.")
 
 
 func _jobs(v: VBoxContainer) -> void:
 	var word := Desk.danger_stamp(int(Game.job.get("danger", 1)))
-	v.add_child(_bubble("CURRENT JOB  ·  " + word, "%s\n%s" % [Game.job.get("title", "Nothing on the books"), Game.job.get("text", "Enjoy the quiet. It won't last.")]))
+	var wc: Color = {"EASY": PK.GREEN, "FAIR": PK.GOLD, "RISKY": Color("ff8a3d"), "UGLY": PK.RED}.get(word, PK.GOLD)
+	var c := PK.card(wc, 13)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	c.add_child(col)
+	var top := HBoxContainer.new()
+	var t := PK.text("CURRENT JOB", 11, PK.MUTE, 700)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(t)
+	top.add_child(PK.chip(word, wc))
+	col.add_child(top)
+	col.add_child(PK.text(Game.job.get("title", "Nothing on the books"), 19, PK.WHITE, 800))
+	col.add_child(PK.text(Game.job.get("text", "Enjoy the quiet. It won't last."), 14, PK.MUTE))
+	v.add_child(c)
 	var done: int = (Game.facts.get("side_done", []) as Array).size()
-	v.add_child(Retro.label("Favours and errands done: %d" % done, 14, Retro.DIM))
+	v.add_child(PK.text("Favours and errands done: %d" % done, 12, PK.MUTE))
 	_waypoint_section(v)
 
 
@@ -241,18 +363,18 @@ func _waypoint_section(v: VBoxContainer) -> void:
 	var c := Waypoint.shared_city()
 	var nb := Territory.neighbors(c)
 	var from: Vector2i = Game.player_tile
-	v.add_child(Retro.label("WAYPOINT", 12, Retro.HOT))
+	v.add_child(PK.text("WAYPOINT", 11, PK.RED, 800))
 	var cur := Waypoint.custom()
 	if not cur.is_empty():
 		var tg: Array = Waypoint.targets(c, nb).filter(func(x): return x.kind == "wp")
-		v.add_child(_bubble("YOUR WAYPOINT", "%s\n%s" % [cur.name, Waypoint.how_far(c, from, tg[0])], true))
-		var clr := Retro.button("Clear waypoint", 0)
+		v.add_child(PK.note("YOUR WAYPOINT", "%s\n%s" % [cur.name, Waypoint.how_far(c, from, tg[0])], PK.RED))
+		var clr := PK.button("Clear waypoint")
 		clr.pressed.connect(func():
 			Waypoint.clear_custom()
 			_draw())
 		v.add_child(clr)
 	else:
-		v.add_child(Retro.label("None set. Pick a place, or Ctrl-click the map.", 14, Retro.DIM))
+		v.add_child(PK.text("None set. Pick a place, or Ctrl-click the map.", 13, PK.MUTE))
 	var ids: Array = c.places.keys().filter(func(id): return LandmarkPins.is_famous(id) or Game.knows_district(c.district_key(Vector2i(c.places[id].rect.position) / City.BLOCK)))
 	ids.sort_custom(func(a, b): return Vector2(from).distance_to(Vector2(c.places[a].door)) < Vector2(from).distance_to(Vector2(c.places[b].door)))
 	var famous: Array = ids.filter(func(id): return LandmarkPins.is_famous(id))
@@ -261,7 +383,7 @@ func _waypoint_section(v: VBoxContainer) -> void:
 		var pid: String = id
 		var pl: Dictionary = c.places[pid]
 		var d := Waypoint.fmt_dist(Vector2(from).distance_to(Vector2(pl.door)))
-		var b := Retro.button("%s  ·  %s" % [pl.name, d], 0)
+		var b := PK.button("%s   ·   %s" % [pl.name, d])
 		b.pressed.connect(func():
 			Waypoint.set_custom(pl.door, pl.name)
 			_draw())
@@ -270,21 +392,27 @@ func _waypoint_section(v: VBoxContainer) -> void:
 
 func _notes(v: VBoxContainer) -> void:
 	if Game.memories.is_empty():
-		v.add_child(Retro.label("Nothing written down yet.", 15, Retro.DIM))
+		_empty(v, "Nothing written down yet.")
 	for i in range(Game.memories.size() - 1, maxi(-1, Game.memories.size() - 13), -1):
-		v.add_child(_bubble("NOTE", Game.memories[i]))
+		v.add_child(PK.note("NOTE", Game.memories[i], PK.GOLD))
 
 
 func _gangs(v: VBoxContainer) -> void:
 	for f in Game.FACTIONS:
 		var fd: Dictionary = Game.FACTIONS[f]
-		var you := "  (yours)" if f == Game.gang else ""
-		v.add_child(_bubble(fd.name.to_upper() + you, Game.stance(Game.reps[f])))
+		var rep: int = int(Game.reps[f])
+		var col: Color = PK.GREEN if rep > 15 else (PK.RED if rep < -15 else PK.GOLD)
+		v.add_child(PK.note(fd.name.to_upper() + ("  (YOURS)" if f == Game.gang else ""), Game.stance(Game.reps[f]), col))
 
 
 func _wallet(v: VBoxContainer) -> void:
-	v.add_child(_bubble("CASH ON HAND", "$%d" % Game.money))
-	v.add_child(_bubble("RANK", "%s  ·  Respect %d" % [Game.rank(), Game.respect]))
+	var c := PK.card(PK.GREEN, 16)
+	var col := VBoxContainer.new()
+	c.add_child(col)
+	col.add_child(PK.text("CASH ON HAND", 11, PK.MUTE, 700))
+	col.add_child(PK.display("$" + Retro.fmt(Game.money), 54, PK.GREEN))
+	v.add_child(c)
+	v.add_child(PK.note("RANK", "%s  ·  Respect %d" % [Game.rank(), Game.respect], PK.GOLD))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -300,14 +428,14 @@ static func is_key(event: InputEvent) -> bool:
 func _opt_row(v: VBoxContainer, d: Dictionary, f: Callable) -> void:
 	var risk: String = d.get("risk", "")
 	var head := "%s   $%d%s" % [d.name, int(d.cost), ("   ·   Risk: " + risk) if risk != "" else ""]
-	var b := Retro.button(head, 340)
+	var b := PK.button(head)
 	b.disabled = not d.ok
 	b.tooltip_text = d.why if not d.ok else d.desc
 	b.pressed.connect(func():
 		f.call()
 		_draw())
 	v.add_child(b)
-	v.add_child(Retro.label(d.desc if d.ok else d.why, 12, Retro.DIM if d.ok else Retro.HOT))
+	v.add_child(PK.text(d.desc if d.ok else d.why, 12, PK.MUTE if d.ok else PK.RED))
 
 
 func _say(v: VBoxContainer) -> void:
@@ -320,15 +448,15 @@ func _services(v: VBoxContainer) -> void:
 	if _svc == "":
 		for sid in Services.LIST:
 			var d: Dictionary = Services.LIST[sid]
-			var b := Retro.button("%s  ·  %s" % [d.name, d.who], 340)
+			var b := PK.button("%s  ·  %s" % [d.name, d.who])
 			b.pressed.connect(func():
 				_svc = sid
 				_msg = ""
 				_draw())
 			v.add_child(b)
-			v.add_child(Retro.label(d.blurb, 12, Retro.DIM))
+			v.add_child(PK.text(d.blurb, 12, PK.MUTE))
 		return
-	v.add_child(Retro.label("%s  ·  $%d" % [Services.LIST[_svc].name, Game.money], 18, Retro.EDGE, true))
+	v.add_child(PK.text("%s  ·  $%d" % [Services.LIST[_svc].name, Game.money], 18, PK.GOLD, 800))
 	if _svc == "evidence":
 		_evidence(v)
 		return
@@ -345,16 +473,16 @@ func _services(v: VBoxContainer) -> void:
 func _evidence(v: VBoxContainer) -> void:
 	var t := Evidence.board(Game)
 	if t.is_empty():
-		v.add_child(Retro.label("The board is empty. Nothing happened. Nothing ever happens.", 13, Retro.DIM))
+		_empty(v, "The board is empty. Nothing happened. Nothing ever happens.")
 		return
-	v.add_child(Retro.label("%d on the board. Cops lean on it: pressure %d of 3. Files close after %d days." % [t.size(), Evidence.pressure(Game), Evidence.EXPIRE], 13, Retro.DIM))
+	v.add_child(PK.text("%d on the board. Cops lean on it: pressure %d of 3. Files close after %d days." % [t.size(), Evidence.pressure(Game), Evidence.EXPIRE], 13, PK.MUTE))
 	for i in t.size():
 		var k: String = t[i].kind
-		v.add_child(Retro.label("%s  ·  day %d  ·  %s" % [Evidence.KINDS[k].name, int(t[i].day), Evidence.KINDS[k].tip], 13, Retro.TEXT))
+		v.add_child(PK.note("%s  ·  DAY %d" % [Evidence.KINDS[k].name.to_upper(), int(t[i].day)], Evidence.KINDS[k].tip, PK.RED))
 		for cid in Evidence.CLEANERS:
 			var idx := i
 			var cl: String = cid
-			var b := Retro.button("%s: $%d" % [Evidence.CLEANERS[cl].name, Evidence.price(Game, k, cl)], 340)
+			var b := PK.button("%s: $%d" % [Evidence.CLEANERS[cl].name, Evidence.price(Game, k, cl)])
 			b.pressed.connect(func():
 				_msg = Evidence.remove(Game, idx, cl, _rng)
 				_draw())
@@ -362,46 +490,46 @@ func _evidence(v: VBoxContainer) -> void:
 
 
 func _payoffs(v: VBoxContainer) -> void:
-	v.add_child(Retro.label("Paid slots are billed with the weekly bills. Can't cover them and they all lapse.", 13, Retro.DIM))
+	v.add_child(PK.text("Paid slots are billed with the weekly bills. Can't cover them and they all lapse.", 13, PK.MUTE))
 	for id in Payoffs.SLOTS:
 		var pid: String = id
 		var on := Payoffs.paid(Game, pid)
-		var b := Retro.button("%s: $%d/wk  [%s]" % [Payoffs.SLOTS[pid].name, Payoffs.price(Game, pid), "PAID" if on else "off"], 340)
+		var b := PK.button("%s: $%d/wk  [%s]" % [Payoffs.SLOTS[pid].name, Payoffs.price(Game, pid), "PAID" if on else "off"], "ok" if on else "")
 		b.pressed.connect(func():
 			_msg = Payoffs.toggle(Game, pid)
 			_draw())
 		v.add_child(b)
-		v.add_child(Retro.label(Payoffs.SLOTS[pid].help, 12, Retro.DIM))
+		v.add_child(PK.text(Payoffs.SLOTS[pid].help, 12, PK.MUTE))
 
 
 func _heists(v: VBoxContainer) -> void:
 	_say(v)
 	var p := HeistJob.plan(Game)
 	if p.is_empty():
-		v.add_child(Retro.label("Pick a target. Prep is optional, but it changes everything.", 13, Retro.DIM))
+		v.add_child(PK.text("Pick a target. Prep is optional, but it changes everything.", 13, PK.MUTE))
 		for id in HeistJob.TARGETS:
 			var t: Dictionary = HeistJob.TARGETS[id]
-			var b := Retro.button("%s   ·   about $%d" % [t.name, int(t.pay)], 340)
+			var b := PK.button("%s   ·   about $%d" % [t.name, int(t.pay)])
 			b.pressed.connect(func():
 				_msg = HeistJob.start(Game, id)
 				_draw())
 			v.add_child(b)
-			v.add_child(Retro.label(t.blurb, 12, Retro.DIM))
+			v.add_child(PK.text(t.blurb, 12, PK.MUTE))
 		return
 	var t: Dictionary = HeistJob.TARGETS[p.target]
 	v.add_child(_bubble(t.name.to_upper(), "Risk with your prep: %s\nScouting %d/2  ·  Getaway %d/3%s%s" % [HeistJob.risk_word(Game, p), int(p.intel), int(p.ride),
 		"  ·  safecracker" if p.safecracker != "" else "", "  ·  inside man" if p.insider else ""], true))
 	var gear: Array = Services.svc(Game).gear
 	if not gear.is_empty():
-		v.add_child(Retro.label("Gear: " + ", ".join(gear), 12, Retro.DIM))
+		v.add_child(PK.text("Gear: " + ", ".join(gear), 12, PK.MUTE))
 	var group := ""
 	for d in HeistJob.prep_options(Game):
 		if d.group != group:
 			group = d.group
-			v.add_child(Retro.label(group, 16, Retro.EDGE, true))
+			v.add_child(PK.text(group, 16, PK.GOLD, 800))
 		_opt_row(v, d, func(): _msg = HeistJob.prep(Game, d.id, _rng))
-	v.add_child(Retro.label("Gear (vests, drills, jammers) comes from the Services app.", 12, Retro.DIM))
-	var go := Retro.button("Go tonight", 340)
+	v.add_child(PK.text("Gear (vests, drills, jammers) comes from the Services app.", 12, PK.MUTE))
+	var go := PK.button("Go tonight", "go")
 	go.pressed.connect(func():
 		var why := HeistJob.launch(Game)
 		if why != "":
@@ -410,9 +538,52 @@ func _heists(v: VBoxContainer) -> void:
 		else:
 			close())
 	v.add_child(go)
-	var drop := Retro.button("Call it off", 340)
+	var drop := PK.button("Call it off")
 	drop.pressed.connect(func():
 		HeistJob.cancel(Game)
 		_msg = "Called off. The money you spent stays spent."
 		_draw())
 	v.add_child(drop)
+
+
+## Status bar: time, camera pill, signal bars, 5G and a battery.
+class StatusBar extends Control:
+	var time := ""
+
+	func _draw() -> void:
+		var f: Font = MenuStyle.font(MenuStyle.SANS, 700)
+		draw_string(f, Vector2(8, 19), time, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, PK.WHITE)
+		var r := Rect2(size.x / 2.0 - 40, 2, 80, 22)
+		var s := StyleBoxFlat.new()
+		s.bg_color = Color.BLACK
+		s.set_corner_radius_all(11)
+		s.draw(get_canvas_item(), r)
+		draw_circle(Vector2(r.end.x - 13, r.position.y + 11), 3.5, Color("1b2a44"))
+		var x := size.x - 74.0
+		for i in 4:
+			draw_rect(Rect2(x + i * 5, 19 - 4 - i * 3, 3, 4 + i * 3), PK.WHITE)
+		draw_string(f, Vector2(x + 24, 19), "5G", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, PK.WHITE)
+		var b := StyleBoxFlat.new()
+		b.bg_color = Color(0, 0, 0, 0)
+		b.set_border_width_all(1)
+		b.border_color = Color(1, 1, 1, 0.6)
+		b.set_corner_radius_all(3)
+		b.draw(get_canvas_item(), Rect2(size.x - 28, 8, 22, 11))
+		draw_rect(Rect2(size.x - 26, 10, 15, 7), PK.GREEN)
+
+
+## A faint city skyline at the bottom of the wallpaper, a few windows lit.
+class Skyline extends Control:
+	func _draw() -> void:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 11
+		var x := -10.0
+		while x < size.x:
+			var w := rng.randf_range(26, 52)
+			var h := rng.randf_range(90, 260)
+			draw_rect(Rect2(x, size.y - h, w, h), Color(0.04, 0.04, 0.07, 0.8))
+			for wy in range(int(size.y - h + 10), int(size.y - 12), 14):
+				for wx in range(int(x + 6), int(x + w - 8), 10):
+					if rng.randf() < 0.16:
+						draw_rect(Rect2(wx, wy, 4, 6), Color(1, 0.8, 0.4, 0.5))
+			x += w + 2.0

@@ -34,16 +34,19 @@ static func label(text: String, size: int, color := TEXT, serif := false, weight
 static func _box(bg: Color, border: Color, left_accent := 0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
-	s.set_border_width_all(2)
-	s.border_color = border
-	s.border_width_left = maxi(2, left_accent)
-	s.set_corner_radius_all(0)
+	s.set_border_width_all(1)
+	s.border_color = Color(border, border.a * 0.4)
+	if left_accent > 0:
+		s.border_width_left = 5
+		s.border_color = ACCENT if bg != ACCENT else TEXT
+	s.set_corner_radius_all(12)
+	s.anti_aliasing = true
 	s.set_content_margin_all(0)
-	s.content_margin_left = 24
-	s.content_margin_right = 24
-	s.shadow_color = Color(0, 0, 0, 0.55)
-	s.shadow_size = 1
-	s.shadow_offset = Vector2(4, 4)
+	s.content_margin_left = 22
+	s.content_margin_right = 22
+	s.shadow_color = Color(0, 0, 0, 0.35)
+	s.shadow_size = 6
+	s.shadow_offset = Vector2(0, 3)
 	return s
 
 
@@ -69,8 +72,9 @@ static func button(text: String) -> Button:
 
 
 static func panel() -> PanelContainer:
-	var p := Slab.new(Retro.INK, TEXT, 20, 26)
-	p.shadow = Vector2(10, 10)
+	var p := Slab.new(Color(0.07, 0.06, 0.06, 0.94), TEXT, 20, 26)
+	p.radius = 24.0
+	p.shadow = Vector2(12, 12)
 	return p
 
 

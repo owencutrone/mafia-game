@@ -21,16 +21,18 @@ static func label(text: String, size := 18, color := TEXT, serif := false) -> La
 
 
 ## Flat rectangular panel: ink fill, cream outline, hard black offset shadow (no blur).
-static func box(bg := BG, edge := CREAM, radius := 0, margin := 14) -> StyleBoxFlat:
+static func box(bg := BG, edge := CREAM, radius := 12, margin := 14) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.border_color = edge
-	s.set_border_width_all(2)
+	s.set_border_width_all(1)
+	s.border_color = Color(edge, edge.a * 0.5)
 	s.set_corner_radius_all(radius)
+	s.anti_aliasing = true
 	s.set_content_margin_all(margin)
-	s.shadow_color = Color(0, 0, 0, 0.6)
-	s.shadow_size = 1
-	s.shadow_offset = Vector2(5, 5)
+	s.shadow_color = Color(0, 0, 0, 0.45)
+	s.shadow_size = 10
+	s.shadow_offset = Vector2(0, 4)
 	return s
 
 
@@ -216,16 +218,20 @@ static func _btn(bg: Color, edge: Color, accent: int) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.border_color = edge
-	s.set_border_width_all(2)
-	s.border_width_left = maxi(2, accent)
-	s.set_corner_radius_all(0)
+	s.set_border_width_all(1)
+	s.border_color = Color(edge, edge.a * 0.45)
+	s.border_width_left = maxi(1, accent)
+	if accent > 0:
+		s.border_color = edge
+	s.set_corner_radius_all(10)
+	s.anti_aliasing = true
 	s.content_margin_left = 14
 	s.content_margin_right = 14
 	s.content_margin_top = 5
 	s.content_margin_bottom = 5
-	s.shadow_color = Color(0, 0, 0, 0.55)
-	s.shadow_size = 1
-	s.shadow_offset = Vector2(3, 3)
+	s.shadow_color = Color(0, 0, 0, 0.4)
+	s.shadow_size = 4
+	s.shadow_offset = Vector2(0, 2)
 	return s
 
 

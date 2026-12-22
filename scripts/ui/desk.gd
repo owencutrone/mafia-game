@@ -109,7 +109,11 @@ func _build_desk() -> void:
 	var word := danger_stamp(int(Game.job.get("danger", 1)))
 	var stamp := Retro.label(word, 24, stamp_color(word), true)
 	stamp.autowrap_mode = TextServer.AUTOWRAP_OFF
-	stamp.add_theme_stylebox_override("normal", Retro.box(Color(0, 0, 0, 0), stamp_color(word), 3, 6))
+	var ss := Retro.box(Color(0, 0, 0, 0), stamp_color(word), 6, 6)
+	ss.shadow_size = 0
+	ss.set_border_width_all(3)
+	ss.border_color = stamp_color(word)
+	stamp.add_theme_stylebox_override("normal", ss)
 	stamp.rotation_degrees = -6
 	stamp.pivot_offset = Vector2(40, 20)
 	stamp.size_flags_horizontal = Control.SIZE_SHRINK_END
