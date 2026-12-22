@@ -19,7 +19,7 @@ const RELS := [
 	["lucia", "gino", "feud"], ["danny", "sujin", "crush"], ["han", "minjun", "friend"], ["joon", "han", "friend"],
 	["carmen", "lalo", "friend"], ["hector", "carmen", "friend"], ["ernesto", "carmen", "crush"], ["sarge", "ray", "feud"],
 	["nicky", "ray", "feud"], ["park", "dom", "friend"], ["rosa", "walter", "friend"], ["tal", "gabriel", "feud"],
-	["dkim", "dooho", "family"], ["dkim", "joon", "friend"], ["dkim", "sascha", "feud"], ["rayven", "sascha", "friend"],
+	["dkim", "joon", "friend"], ["dkim", "sascha", "feud"], ["rayven", "sascha", "friend"],
 ]
 
 ## Voice: how a person passes gossip on. Unlisted people are "wry".

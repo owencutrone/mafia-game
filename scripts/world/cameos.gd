@@ -1,7 +1,7 @@
 class_name Cameos
 extends RefCounted
 ## Three open-world people who are not tied to any story: Sascha Akabane (Paper Tiger Cards, a trading card
-## shop with a collect-the-set / flip-for-profit side game), Dooho Kim Jr. ("DK", the rich Kim kid who throws money
+## shop with a collect-the-set / flip-for-profit side game), Dooho Kim (id dkim, a rich nepo kid who throws money
 ## around and offers bad-idea investments) and Rayven Ocampo's errand (a parrot run). Pure rules, JSON-safe state.
 ## game.gd's _talk_sascha / _talk_dkim / _talk_rayven just call talk() below. Writing is pronoun-neutral on purpose.
 ## State: facts.cards = {own {card id: count}, packs, spent, earned, set_bonus}; facts.dk = {deals [..], tip_day, last_deal_day}.
@@ -212,7 +212,7 @@ static func first_line(first: bool, intro: String, lines: Array) -> String:
 	return intro if first else str(lines[randi() % lines.size()])
 
 
-# ---------- Dooho Kim Jr. ----------
+# ---------- Dooho Kim ----------
 const DEALS := [
 	["Dooho Coin", "his own cryptocurrency, backed by 'vibes and a Lamborghini'"],
 	["a yacht timeshare", "one-fourteenth of a yacht that is, for legal reasons, 'floating'"],
@@ -240,14 +240,14 @@ static func _resolve_deals(game, r: Dictionary) -> void:
 		var amt: int = int(dl.amt)
 		var roll: float = float(hash("dk/%s/%d" % [str(dl.name), int(dl.due)]) % 100) / 100.0
 		if roll < 0.22:
-			game._gain(amt * 3, 1, "Dooho Jr. deal: %s" % str(dl.name))
+			game._gain(amt * 3, 1, "Dooho deal: %s" % str(dl.name))
 			r.text += "\n\n\"%s! You will not BELIEVE it. Tripled!\" He hands you $%d like it is lunch money. (Genuinely lucky.)" % [str(dl.name).capitalize(), amt * 3]
 		elif roll < 0.45:
-			game._gain(amt, 0, "Dooho Jr. deal: %s (refund)" % str(dl.name))
+			game._gain(amt, 0, "Dooho deal: %s (refund)" % str(dl.name))
 			r.text += "\n\n\"%s did... a flat. I am calling it a win. Here is your $%d back.\"" % [str(dl.name).capitalize(), amt]
 		else:
 			r.text += "\n\n\"So %s... did not work out. Actually it does not exist anymore. My accountant says that is normal.\" He pats your shoulder. Your $%d is gone." % [str(dl.name), amt]
-			game.remember("Lost $%d on Dooho Kim Jr.'s %s." % [amt, str(dl.name)])
+			game.remember("Lost $%d on Dooho Kim's %s." % [amt, str(dl.name)])
 	st.deals = still
 
 
@@ -262,11 +262,11 @@ static func talk_dk(game, r: Dictionary, choice: String, first: bool) -> void:
 			r.text = "\"I already have two of your investments running. That is plenty. Diversify. Of what? Of whatever.\""
 		else:
 			var deal: Array = DEALS[hash("dkdeal/%d" % game.day) % DEALS.size()]
-			game._cash(-amt, "Dooho Jr. deal: " + str(deal[0]))
+			game._cash(-amt, "Dooho deal: " + str(deal[0]))
 			st.deals.append({"name": deal[0], "amt": amt, "due": game.day + 2})
 			st.last_deal_day = game.day
-			game.remember("Gave Dooho Kim Jr. $%d for %s." % [amt, str(deal[0])])
-			r.text = "\"Brilliant. You have taste.\" He texts someone a thumbs-up. \"Check back in two days. Do not call my father.\""
+			game.remember("Gave Dooho Kim $%d for %s." % [amt, str(deal[0])])
+			r.text = "\"Brilliant. You have taste.\" He texts someone a thumbs-up. \"Check back in two days. Do not call my accountant.\""
 		return
 	if choice == "deal":
 		var deal: Array = DEALS[hash("dkdeal/%d" % game.day) % DEALS.size()]
@@ -285,15 +285,15 @@ static func talk_dk(game, r: Dictionary, choice: String, first: bool) -> void:
 		else:
 			st.tip_day = game.day
 			var amt: int = 20 + int(hash("tip/%d" % game.day) % 6) * 20
-			game._gain(amt, 0, "Dooho Jr.: tossed you cash")
+			game._gain(amt, 0, "Dooho: tossed you cash")
 			game._rel("dkim", 2)
 			r.text = "He peels $%d off a roll without looking. \"For being nice to me. It is rare. Do not make it weird.\"" % amt
 		return
 	var lines: Array = ["Do you know how much I paid for this jacket? Neither do I. Someone does. It is on a card.",
-		"My father says patience is a business plan. I say a business plan is a thing you send in an email.",
+		"My accountant says patience is a business plan. I say a business plan is a thing you send in an email.",
 		"I have never been early to anything. Early is for people who are not already there.",
 		"Everyone here is my friend. I pay them, but still."]
-	r.text = "\"Hi! Hi. Dooho Kim. Junior. Not THE Dooho Kim. The other one. The fun one.\" He shakes your hand with both of his." if first else str(lines[randi() % lines.size()])
+	r.text = "\"Hi! Hi. Dooho Kim. Yes, THE Kim. Well, a Kim. The fun one, financially.\" He shakes your hand with both of his." if first else str(lines[randi() % lines.size()])
 	_resolve_deals(game, r)
 	r.options = [["Hear about his latest deal", "deal"], ["Ask for a little money", "tip"]]
 
