@@ -89,6 +89,22 @@ func _ready() -> void:
 	for k in 40:
 		h._guards(0.05)
 	check(not og.alert, "disguised player unnoticed at 100 px")
+	# melee: a facing alerted guard is stunned, then a stunned one goes down on the next whack
+	var mg: Dictionary = h.guards[h.guards.size() - 2]
+	mg.alert = true
+	mg.dead = false
+	mg.face = Vector2.LEFT
+	h.player.pos = mg.pos + Vector2(-25, 0)
+	h.player.face = Vector2.RIGHT
+	h.melee_cd = 0.0
+	check(h.melee() and mg.stun_t > 0.0 and not mg.dead, "pistol-whip stuns")
+	h.melee_cd = 0.0
+	h.player.pos = mg.pos + Vector2(-20, 0)
+	check(h.melee() and mg.dead, "second whack knocks him out")
+	mg.dead = false # revive for the tests below
+	mg.stun_t = 0.0
+	mg.alert = false
+	mg.hp = 2
 	# ammo and reload
 	var a0: int = h.ammo
 	h.player.pos = h.guards[0].pos + Vector2(-40, 0)
