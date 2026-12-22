@@ -14,6 +14,7 @@ var pause: PauseMenu
 var path: Array = []
 var _enter_hint: Label
 var _hint_t := 0.0
+var _e_buffer := 0.0 # seconds left in which an early E press still counts
 var arrive_action := "" # "place:<id>" or "talk:<id>" once the walk ends
 var _menu: PanelContainer
 var biz: BusinessPanel
@@ -540,7 +541,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _input_busy():
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
-		enter_nearby()
+		if not enter_nearby():
+			_e_buffer = 0.5 # pressed a hair early: enter as soon as you reach a door
 		return
 	if event is InputEventMouseMotion:
 		var t: Vector2i = view.tile_at(view.get_global_mouse_position())
@@ -622,6 +624,12 @@ func enter_nearby() -> bool:
 
 
 func _update_enter_hint(delta: float) -> void:
+	if _e_buffer > 0.0:
+		_e_buffer -= delta
+		if not _busy() and not _cutscene and nearby_place() != "":
+			_e_buffer = 0.0
+			enter_nearby()
+			return
 	_hint_t -= delta
 	if _hint_t > 0.0:
 		return
