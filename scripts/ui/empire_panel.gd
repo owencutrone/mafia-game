@@ -17,7 +17,7 @@ static func build(p, col: VBoxContainer, b: Dictionary) -> void:
 	if nx.is_empty():
 		_line(col, "You are the top of the ladder. Pick how it ends.", 15, Retro.DIM)
 	else:
-		_line(col, "Next: %s. %s" % [nx.name, ", ".join(Campaign.progress_lines(nx.need, m))], 15, Retro.DIM)
+		_line(col, "Next: %s. %s" % [nx.name, ", ".join(Campaign.progress_lines(nx.need, m).map(Perro.t))], 15, Retro.DIM)
 	col.add_child(Retro.section("Your empire"))
 	var heat := roundi(float(m.heat))
 	_line(col, "Turf: %d of 6 districts    Crew: %d    Properties: %d    Cash: $%s" % [m.turf, m.crew, m.props, Retro.fmt(int(m.cash))])
@@ -45,7 +45,7 @@ static func build(p, col: VBoxContainer, b: Dictionary) -> void:
 		if path == "taken_down":
 			_line(col, "Taken Down: three raids on you. The only ending you can't choose.", 14, Retro.DIM)
 		else:
-			_line(col, "%s: %s%s" % [Endgame.PATHS[path].title, Endgame.PATHS[path].need, "  [READY]" if path in Endgame.available(b, Game) else ""], 14)
+			_line(col, "%s: %s%s" % [Endgame.PATHS[path].title, Perro.t(Endgame.PATHS[path].need), "  [READY]" if path in Endgame.available(b, Game) else ""], 14)
 
 static func _epilogue(col: VBoxContainer, b: Dictionary) -> void:
 	col.add_child(Retro.section("Epilogue: %s" % Endgame.PATHS[b.ending].title))
@@ -62,7 +62,7 @@ static func _item(col: VBoxContainer, o: Dictionary, c: Dictionary, m: Dictionar
 		tail = "  (leads to: %s)" % Endgame.PATHS[o.path].title
 	elif int(o.reward) > 0:
 		tail = "  (+$%s)" % Retro.fmt(int(o.reward))
-	var head := "%s %s: %s%s" % ["[x]" if done else "[ ]", o.title, o.desc, tail]
+	var head := "%s %s: %s%s" % ["[x]" if done else "[ ]", o.title, Perro.t(o.desc), tail]
 	_line(col, head, 14, Retro.DIM if done else Retro.EDGE)
 	if not done:
-		_line(col, "      " + ", ".join(Campaign.progress_lines(o.need, m)), 13, Retro.DIM)
+		_line(col, "      " + ", ".join(Campaign.progress_lines(o.need, m).map(Perro.t)), 13, Retro.DIM)

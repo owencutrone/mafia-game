@@ -213,6 +213,34 @@
    "kind": "voicemail",
    "after": "s11",
    "text": "Tito. The truck arrived. It arrived at four-oh-six. I have updated the schedule. I have also, I think, cried a little. It was in the margin. Please disregard."
+  },
+  {
+   "id": "vm_dice_01",
+   "from": "dice",
+   "kind": "voicemail",
+   "after": "m04",
+   "text": "Dice. The Boat wants you to know she's not mad. She's just disappointed. I'm translating. Please bring a towel next time. For her, not me."
+  },
+  {
+   "id": "vm_rayray_01",
+   "from": "rayray",
+   "kind": "voicemail",
+   "after": "m06",
+   "text": "Ray-Ray. The boy you sent to the Rec is still asleep against my door. I've stepped over him four times. He snores in tune. Come get your haircut."
+  },
+  {
+   "id": "vm_kee_02",
+   "from": "kee",
+   "kind": "voicemail",
+   "after": "m09",
+   "text": "Kee. Lucky is paying me in wings again. I'm not complaining. I've also stopped counting wings. Don't tell anyone I stopped counting."
+  },
+  {
+   "id": "vm_moss_02",
+   "from": "moss",
+   "kind": "voicemail",
+   "after": "m12",
+   "text": "Moss. I drove today. Nobody has mentioned it and nobody will. Wear the clean jacket tomorrow. The zipper's still broken. That's fine. It's yours."
   }
  ]
 }
