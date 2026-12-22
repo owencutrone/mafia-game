@@ -68,8 +68,17 @@ const ITEMS := {
 
 static func st(game: Node) -> Dictionary:
 	if not game.facts.has("life"):
-		game.facts.life = {"owned": [], "last": {}, "stress": 0, "later": []}
-	return game.facts.life
+		game.facts.life = {}
+	# facts.life is shared with Medals (earned), so fill in any missing defaults
+	var d: Dictionary = game.facts.life
+	for k in ["owned", "later"]:
+		if not d.has(k):
+			d[k] = []
+	if not d.has("last"):
+		d["last"] = {}
+	if not d.has("stress"):
+		d["stress"] = 0
+	return d
 
 
 static func available(game: Node) -> bool:
