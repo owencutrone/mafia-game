@@ -50,6 +50,12 @@ const EVENTS := [
 
 
 ## Writer text from content/business.json (Game.content.business), when it has these goods.
+## Market name: the old town's, or the district's own name in a perro game.
+static func mname(d: String, fallback := "") -> String:
+	if Game.is_perro() and City.DISTRICTS.has(d):
+		return City.DISTRICTS[d].name
+	return MARKET_NAMES.get(d, fallback)
+
 static func _events(game: Node) -> Array:
 	var out: Array = EVENTS.duplicate()
 	for e in game.content.get("business", {}).get("price_events", []):
@@ -139,6 +145,11 @@ static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> Str
 	if HeatCase.laying_low(b, game):
 		return "You're lying low. No street sales until it blows over (the fence will still take boxes)."
 	n = mini(n, mini(stock_of(b, g), STREET_PER_DAY - int(b.sold_today)))
+	if PerroBiz.quiet(b) and n > 0: # story days: only so much money moves through the corner
+		var unit := maxi(1, roundi(price(b, d, g) * Perks.sell_mult(game)))
+		n = mini(n, PerroBiz.room(b) / unit)
+		if n <= 0:
+			return "The corner is tapped out for today. Come back tomorrow."
 	if n <= 0:
 		return "Nothing to sell, or you've done all the selling one person can do today."
 	var earned := 0
@@ -156,6 +167,7 @@ static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> Str
 	b.lots = b.lots.filter(func(l): return int(l.qty) > 0)
 	b.sold_today = int(b.sold_today) + n
 	b.heat = float(b.heat) + float(GOODS[g].heat) * n
+	PerroBiz.spend_room(b, earned)
 	game._gain(earned, 1 if n >= 3 else 0, "Sold %d %s in %s" % [n, GOODS[g].name, MARKET_NAMES[d]])
 	Audio.sell()
 	var msg := "Sold %d boxes of %s in %s for $%s." % [n, GOODS[g].name, MARKET_NAMES[d], Retro.fmt(int(earned))]
@@ -186,6 +198,9 @@ static func upgrade(b: Dictionary, game: Node) -> String:
 ## Daily tick. Returns the morning headline.
 static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
 	b.day = game.day
+	if Missions.flag("biz_closed") if game.is_perro() else false:
+		return "" # the day of the fire: everything is closed, no news and no income pop-ups
+	PerroBiz.new_day(b)
 	b.sold_today = 0
 	b.laylow_today = false
 	for k in b.supply:
@@ -208,7 +223,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		b.problem = evs2[rng.randi() % evs2.size()].id
 	var msg: String = b.news
 	# break-ins: a thief takes a few boxes; the hideout floor shows it (biz.floor_events)
-	if stock(b) > 0 and rng.randf() < (0.06 + float(b.heat) / 500.0) * (1.0 - 0.25 * int(b.get("security", 0))):
+	if stock(b) > 0 and not PerroBiz.quiet(b) and rng.randf() < (0.06 + float(b.heat) / 500.0) * (1.0 - 0.25 * int(b.get("security", 0))):
 		var lot: Dictionary = b.lots[rng.randi() % b.lots.size()]
 		var n := mini(int(lot.qty), rng.randi_range(1, 4))
 		lot.qty = int(lot.qty) - n
@@ -218,6 +233,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		b.floor_events.append({"type": "break_in", "day": game.day, "good": lot.good, "qty": n})
 		b.floor_events = b.floor_events.slice(-5)
 		msg += "\nBREAK-IN: somebody jimmied the back door. %d boxes of %s are gone. The crate marks are still on the floor." % [n, GOODS[lot.good].name]
+	var copper := PerroBiz.daily(b, game)
+	if copper != "":
+		msg += "\n" + copper
 	var ct := Contracts.tick(b)
 	if ct != "":
 		msg += "\n" + ct
@@ -247,8 +265,13 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		msg += "\n" + ev
 	Payoffs.end_day(game)
 	b.week_day = int(b.week_day) + 1
-	if int(b.week_day) >= 7:
+	if int(b.week_day) >= 7 and PerroBiz.quiet(b):
+		b.week_day = 0 # the story period has no weekly bills, raids or rival moves
+	elif int(b.week_day) >= 7:
 		b.week_day = 0
+		var p2 := PerroBiz.week(b, game, rng) # the ending's own rule (Foundation, weekly cut, fee)
+		if p2 != "":
+			msg += "\n" + p2
 		msg += "\n" + week(b, game, rng)
 		var fw := Fronts.week(b, game, rng)
 		if fw != "":
@@ -269,7 +292,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			if "took" in settled or "attack" in settled.to_lower():
 				game.press("turf", "Turf War Heats Up")
 	game.sync_territory()
-	if BizOptions.raid_warning(b):
+	if BizOptions.raid_warning(b) and not PerroBiz.quiet(b):
 		Audio.play_sfx("raid_warning")
 		msg += "\nWord from a friendly cop: a raid is coming. Move the stock, pay the captain, or let it ride."
 	return msg

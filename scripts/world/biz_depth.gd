@@ -97,8 +97,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 						else:
 							game._cash(amt, nm + " won at cards")
 							out.append("%s came back $%s up from a card game and tipped the house." % [nm, Retro.fmt(int(amt))])
-	out.append_array(_rival_reactions(b, game, rng))
-	var ev := _event(b, game, rng)
+	if not PerroBiz.calm(b):
+		out.append_array(_rival_reactions(b, game, rng))
+	var ev := "" if PerroBiz.quiet(b) else _event(b, game, rng)
 	if ev != "":
 		out.append(ev)
 	return "\n".join(out)
@@ -119,13 +120,13 @@ static func _rival_reactions(b: Dictionary, game: Node, rng: RandomNumberGenerat
 			Turf._change(b, g, -3)
 			var gname: String = game.FACTIONS[g].name
 			if rng.randf() < 0.4:
-				out.append("%s noticed you moving boxes in %s. They did not like it." % [gname, Business.MARKET_NAMES[d]])
+				out.append("%s noticed you moving boxes in %s. They did not like it." % [gname, Business.mname(d)])
 			if Turf.feeling(b, g) <= -40 and Business.stock(b) > 0 and rng.randf() < 0.3:
 				var lot: Dictionary = b.lots[rng.randi() % b.lots.size()]
 				var n := mini(int(lot.qty), rng.randi_range(2, 5))
 				lot.qty = int(lot.qty) - n
 				b.lots = b.lots.filter(func(l): return int(l.qty) > 0)
-				out.append("RETALIATION: %s's boys leaned on your runner in %s and took %d boxes of %s." % [gname, Business.MARKET_NAMES[d], n, Business.GOODS[lot.good].name])
+				out.append("RETALIATION: %s's boys leaned on your runner in %s and took %d boxes of %s." % [gname, Business.mname(d), n, Business.GOODS[lot.good].name])
 	return out
 
 
@@ -144,7 +145,7 @@ static func _event(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Str
 		2:
 			var d: String = Business.MARKETS[rng.randi() % Business.MARKETS.size()]
 			b.rep[d] = minf(100.0, float(b.rep[d]) + 6.0)
-			return "Word is spreading in %s that your stuff is the good stuff. Reputation up." % Business.MARKET_NAMES[d]
+			return "Word is spreading in %s that your stuff is the good stuff. Reputation up." % Business.mname(d)
 		_:
 			var fee := mini(game.money, rng.randi_range(20, 50))
 			if fee > 0:

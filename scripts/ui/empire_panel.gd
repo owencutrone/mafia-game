@@ -22,7 +22,7 @@ static func build(p, col: VBoxContainer, b: Dictionary) -> void:
 	var heat := roundi(float(m.heat))
 	_line(col, "Turf: %d of 6 districts    Crew: %d    Properties: %d    Cash: $%s" % [m.turf, m.crew, m.props, Retro.fmt(int(m.cash))])
 	_line(col, "Last week's cash change: %s$%d    Heat: %d%s    %s's case: %s" % ["+" if int(m.week_gain) >= 0 else "-", absi(int(m.week_gain)),
-		heat, " (raid risk)" if heat >= 45 else "", HeatCase.DETECTIVE, HeatCase.stage_name(b)])
+		heat, " (raid risk)" if heat >= 45 else "", HeatCase.detective(), HeatCase.stage_name(b)])
 	_line(col, "Standing: #%d among the families." % int(m.place))
 	col.add_child(Retro.section("This week's goal"))
 	_line(col, Campaign.goal_line(b, Game))
