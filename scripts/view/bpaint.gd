@@ -202,6 +202,12 @@ func lawn(x: float, y: float, ww: float, hh: float, c := Color("6d8f3c")) -> voi
 	speck(x, y, ww, hh, c.darkened(0.14), 0.03)
 
 
+## Grass tufts only: the district's own ground shows through, so the lot has no visible edge.
+func meadow() -> void:
+	speck(2, 2, w - 4, h - 4, Color(0.85, 0.95, 0.5, 0.3), 0.012)
+	speck(2, 2, w - 4, h - 4, Color(0.1, 0.25, 0.05, 0.3), 0.012)
+
+
 # ---------- building parts ----------
 ## A flat roof seen from above: gravel, a raised parapet that catches the light, and an inner shadow.
 func roof(x: float, y: float, ww: float, hh: float, c: Color, rim: Color) -> void:

@@ -152,7 +152,7 @@ func _draw_all() -> void:
 	_draw_skyline_extras()
 	var sorted := city.buildings
 	for b in sorted: # all shadows first, so no shadow lands on a neighbour's roof
-		if b.place == "" and (b.style == "house" or b.style == "trailer"):
+		if b.place != "" or b.style == "house" or b.style == "trailer": # painted buildings carry their own shade
 			continue
 		var r := _brect(b)
 		if not r.grow(40.0).intersects(_vr):
