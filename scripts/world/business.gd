@@ -110,6 +110,7 @@ static func price(b: Dictionary, d: String, g: String) -> int:
 		mult *= float(ev.mult)
 	mult *= 0.7 + float(b.rep[d]) / 166.0
 	mult *= Shakedown.tag_mult(d, g)
+	mult *= BossMood.demand(int(b.get("day", 0)), g)
 	return maxi(1, roundi(base * clampf(mult, 0.4, 2.5)))
 
 
@@ -183,6 +184,7 @@ static func upgrade(b: Dictionary, game: Node) -> String:
 
 ## Daily tick. Returns the morning headline.
 static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
+	b.day = game.day
 	b.sold_today = 0
 	b.laylow_today = false
 	for k in b.supply:

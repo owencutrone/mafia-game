@@ -165,6 +165,7 @@ func _build() -> void:
 	match tab:
 		"sell":
 			col.add_child(Retro.section("Where to sell"))
+			col.add_child(Retro.label(BossMood.forecast(Game.day), 14, Retro.DIM))
 			var mk := HFlowContainer.new()
 			col.add_child(mk)
 			for d in Business.MARKETS:
