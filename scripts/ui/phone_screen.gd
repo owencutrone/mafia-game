@@ -11,6 +11,8 @@ const APPS := [
 	["cars", "Cars", Color("ffb340")], ["homes", "Homes", Color("ff6b57")],
 	["life", "Life", Color("d6477f")], ["stats", "Stats", Color("5e60ce")], ["medals", "Medals", Color("e9c46a")], ["perks", "Perks", Color("8ac926")], ["hustle", "Hustles", Color("f4a261")], ["services", "Services", Color("2ec4b6")], ["heists", "Heists", Color("e63946")],
 ]
+## Apps that open a shop window instead of a phone page.
+const SHOP_APPS := ["cars", "homes", "life"]
 const DOCK := ["messages", "contacts", "jobs", "cash"]
 const PHONE := Vector2(392, 716)
 
@@ -169,23 +171,6 @@ func _home() -> void:
 	row.add_child(PK.chip("$" + Retro.fmt(Game.money), PK.GREEN))
 	row.add_child(PK.chip(str(Game.rank()), PK.GOLD))
 	col.add_child(row)
-	var jb := Button.new()
-	jb.flat = true
-	jb.focus_mode = Control.FOCUS_NONE
-	var jc := PK.card(Color(0, 0, 0, 0), 12)
-	jc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var jcol := VBoxContainer.new()
-	jcol.add_theme_constant_override("separation", 2)
-	jc.add_child(jcol)
-	jcol.add_child(PK.text("CURRENT JOB", 11, PK.RED, 800))
-	jcol.add_child(PK.text(Game.job.get("title", "Nothing on the books"), 17, PK.WHITE, 800))
-	jb.add_child(jc)
-	jc.set_anchors_preset(Control.PRESET_FULL_RECT)
-	jb.custom_minimum_size = Vector2(0, 78)
-	jb.pressed.connect(func():
-		_app = "jobs"
-		_draw())
-	_screen.add_child(jb)
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 14)
@@ -245,7 +230,10 @@ func _page() -> void:
 	dot.custom_minimum_size = Vector2(34, 34)
 	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(dot)
-	head.add_child(PK.display(a[1].to_upper(), 36))
+	var ttl: String = a[1]
+	if _app == "services" and _svc != "" and Services.LIST.has(_svc):
+		ttl = Services.LIST[_svc].name # a sub-page names itself
+	head.add_child(PK.display(ttl.to_upper(), 36 if ttl.length() < 14 else 28))
 	_screen.add_child(head)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -408,7 +396,33 @@ func _gangs(v: VBoxContainer) -> void:
 		var fd: Dictionary = Game.FACTIONS[f]
 		var rep: int = int(Game.reps[f])
 		var col: Color = PK.GREEN if rep > 15 else (PK.RED if rep < -15 else PK.GOLD)
-		v.add_child(PK.note(fd.name.to_upper() + ("  (YOURS)" if f == Game.gang else ""), Game.stance(Game.reps[f]), col))
+		var card := PK.card(Color(fd.color), 10)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		card.add_child(row)
+		if Game.PEOPLE.has(str(fd.get("boss", ""))):
+			var face := Portrait.new() # the boss's face is the gang's picture
+			face.person = str(fd.boss)
+			face.round_frame = true
+			face.custom_minimum_size = Vector2(56, 56)
+			row.add_child(face)
+		else: # no face for this boss yet: a coloured crest with the gang's initial
+			var crest := PanelContainer.new()
+			crest.custom_minimum_size = Vector2(56, 56)
+			crest.add_theme_stylebox_override("panel", PK.sb(Color(fd.color).darkened(0.2), 28, Color(fd.color), 0))
+			var ini := PK.display(str(fd.name).replace("The ", "").substr(0, 1), 34)
+			ini.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			ini.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			crest.add_child(ini)
+			row.add_child(crest)
+		var cc := VBoxContainer.new()
+		cc.add_theme_constant_override("separation", 2)
+		cc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cc.add_child(PK.text(fd.name + ("  (yours)" if f == Game.gang else ""), 16, PK.WHITE, 700))
+		cc.add_child(PK.text("%s  ·  %s" % [fd.culture, fd.leader], 12, PK.MUTE))
+		cc.add_child(PK.chip(Game.stance(Game.reps[f]), col))
+		row.add_child(cc)
+		v.add_child(card)
 
 
 func _hustle(v: VBoxContainer) -> void:
