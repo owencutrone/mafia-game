@@ -182,7 +182,7 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
-	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines", "cutscenes", "story_scenes", "family", "range", "deaths", "radio"]:
+	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines", "cutscenes", "story_scenes", "family", "range", "deaths", "radio", "events"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 
@@ -762,6 +762,18 @@ func _talk_gig(r: Dictionary, c: String) -> void:
 
 
 func _talk_stranger(r: Dictionary, c: String, _first: bool) -> void:
+	if facts.has("event_card"): # storyteller card or cop pull-over (scripts/world/director.gd)
+		var card: Dictionary = facts.event_card
+		r.name = str(card.title)
+		if c == "":
+			r.text = str(card.text)
+			for k in card.choices.size():
+				r.options.append([str(card.choices[k].label), "e%d" % k])
+			return
+		r.text = Director.resolve(self, int(c.substr(1)))
+		if facts.has("event_card"): # could not afford it: the card stays open
+			r.options.append(["Never mind", "x"])
+		return
 	if facts.has("street"):
 		_talk_street(r)
 		return

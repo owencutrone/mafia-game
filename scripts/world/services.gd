@@ -11,6 +11,8 @@ const LIST := {
 	"fixer": {"name": "Fixer", "who": "Benny's cousin", "blurb": "Knows a guy. Always."},
 	"taxi": {"name": "Taxi", "who": "Yellow Cab", "blurb": "Be anywhere in a few minutes."},
 	"cleaner": {"name": "Cleaner", "who": "Mr. Wolf", "blurb": "Nothing happened here."},
+	"evidence": {"name": "Evidence board", "who": "Mr. Wolf or Benny's cousin", "blurb": "What the cops could pin on you. Clean it before it costs you."},
+	"payoffs": {"name": "Weekly payoffs", "who": "Your envelopes", "blurb": "Precinct, judge, newspaper. Pay weekly or pay later."},
 	"dealer": {"name": "Gun dealer", "who": "Harbor Arms, after hours", "blurb": "No questions. Delivered to you."},
 }
 

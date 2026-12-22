@@ -228,6 +228,10 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var extra := BizOptions.end_day(b, game, rng) # stashes, runners (scripts/world/biz_options.gd)
 	if extra != "":
 		msg += "\n" + extra
+	var ev := Evidence.end_day(game)
+	if ev != "":
+		msg += "\n" + ev
+	Payoffs.end_day(game)
 	b.week_day = int(b.week_day) + 1
 	if int(b.week_day) >= 7:
 		b.week_day = 0
@@ -258,8 +262,21 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	var total := 0
 	for l in lines:
 		total += int(l[1])
+	var pay_lines := Payoffs.ledger_lines(game) # weekly payoff slots (scripts/world/payoffs.gd)
+	var pay_total := 0
+	for l in pay_lines:
+		pay_total += int(l[1])
+	var lapsed := ""
+	if pay_total > 0 and game.money < total + pay_total: # cannot cover the payoffs: they all lapse
+		var dropped: Array = Payoffs.SLOTS.keys().filter(func(k: String) -> bool: return Payoffs.paid(game, k))
+		lapsed = Payoffs.week(game, dropped)
+	else:
+		lines.append_array(pay_lines)
+		total += pay_total
 	b.ledger = lines
 	var msg := "Weekly bills: $%d." % total
+	if lapsed != "":
+		msg += "\n" + lapsed
 	Audio.payday()
 	game.trigger_text("payday_late" if game.money < total else "payday", 0.6)
 	if game.money < total:
