@@ -151,7 +151,6 @@ static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> Str
 				if l.bad:
 					bad_sup = l.sup
 				break
-	earned = roundi(earned * Settings.diff(1))   # difficulty: street income
 	b.lots = b.lots.filter(func(l): return int(l.qty) > 0)
 	b.sold_today = int(b.sold_today) + n
 	b.heat = float(b.heat) + float(GOODS[g].heat) * n
@@ -190,7 +189,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		b.supply[k] = maxf(0.0, float(b.supply[k]) * 0.6 - 0.5) # markets recover
 	for d in MARKETS:
 		b.rep[d] = move_toward(float(b.rep[d]), 50.0, 1.0)
-	b.heat = maxf(0.0, float(b.heat) * HEAT_KEEP - HEAT_FADE * Settings.diff(3)) + Cars.daily_heat(game)
+	b.heat = maxf(0.0, float(b.heat) * HEAT_KEEP - HEAT_FADE) + Cars.daily_heat(game)
 	var evs := _events(game)
 	var e: Array = evs[rng.randi() % evs.size()]
 	var d: String = MARKETS[rng.randi() % MARKETS.size()]
@@ -287,7 +286,6 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		lines.append_array(pay_lines)
 		total += pay_total
 	b.ledger = lines
-	total = roundi(total * Settings.diff(2))   # difficulty: bills
 	var msg := "Weekly bills: $%d." % total
 	if lapsed != "":
 		msg += "\n" + lapsed
