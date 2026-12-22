@@ -36,5 +36,10 @@ func _ready() -> void:
 	check(Game.save_game() and Game.load_game() and Lifestyle.owned(Game, "mansion"), "save/load")
 	for cat in Lifestyle.CATS:
 		check(not Lifestyle.rows(Game, cat).is_empty(), "category " + cat)
+	var seen := {}
+	for rid in Interiors.ROOMS:
+		if Interiors.ROOMS[rid].has("life"):
+			seen[Interiors.ROOMS[rid].life] = true
+	check(seen.size() == Lifestyle.CATS.size(), "a walk-in room for every Life tab")
 	print("LIFESTYLE TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()
