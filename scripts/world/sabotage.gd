@@ -9,8 +9,8 @@ const ACTIONS := {
 	"tip": {"name": "Tip off the health inspector", "cost": 100, "danger": 0, "str": 8, "trace": 0.08, "blurb": "Cheap. A rival restaurant gets shut for rats."},
 	"press": {"name": "Leak their dirt to the newspaper", "cost": 200, "danger": 0, "str": 6, "trace": 0.12, "blurb": "A reporter owes you. The rival is embarrassed."},
 	"supply": {"name": "Buy up their supplier", "cost": 700, "danger": 0, "str": 12, "trace": 0.18, "blurb": "Their goods dry up. Expensive but clean."},
-	"poach": {"name": "Poach their best dealer", "cost": 400, "danger": 3, "str": 10, "trace": 0.2, "gain": 300, "blurb": "Your man makes him an offer. Brings you cash from his book."},
-	"raid": {"name": "Hijack their shipment", "cost": 0, "danger": 5, "str": 12, "trace": 0.3, "gain": 1100, "blurb": "Take a truck. Big cash if it works."},
+	"poach": {"name": "Poach their best dealer", "cost": 400, "danger": 3, "str": 10, "trace": 0.2, "gain": 200, "blurb": "Your man makes him an offer. Brings you cash from his book."},
+	"raid": {"name": "Hijack their shipment", "cost": 0, "danger": 5, "str": 12, "trace": 0.3, "gain": 600, "blurb": "Take a truck. Big cash if it works."},
 	"arson": {"name": "Torch their warehouse", "cost": 0, "danger": 6, "str": 22, "trace": 0.35, "heat": 6, "blurb": "Biggest blow. Loud. Dangerous."},
 }
 const STRENGTH_START := 60.0
@@ -122,9 +122,9 @@ static func _hit(b: Dictionary, game: Node, g: String, rng: RandomNumberGenerato
 	var gname: String = game.FACTIONS[g].name.trim_prefix("The ")
 	if f.guard and rng.randf() < 0.7:
 		return "ATTACK: %s's men came for %s at night. Your guards chased them off with a baseball bat and some dignity." % [gname, f.name]
-	var cost := 1800
+	var cost := 1000
 	if s.insured:
-		cost = 500
+		cost = 300
 	game._cash(-mini(cost, game.money), "Damage to " + f.name)
 	f.shut = game.day + 4
 	s.grudge[g] = maxf(0.0, grudge(b, g) - 15.0)
@@ -138,9 +138,9 @@ static func party(b: Dictionary, game: Node, fid: String) -> String:
 	var s := Fronts.st(b)
 	if int(s.cd.get("party", -1)) >= 0:
 		return "You threw one recently. Nobody wants two parties in a week."
-	if game.money < 1500:
-		return "The band, the cake and the cousins cost $1500."
-	game._cash(-1500, "Party at " + s.fronts[fid].name)
+	if game.money < 600:
+		return "The band, the cake and the cousins cost $600."
+	game._cash(-600, "Party at " + s.fronts[fid].name)
 	s.cd["party"] = 7
 	s.scr = maxf(0.0, float(s.scr) - 8.0)
 	game.respect += 2

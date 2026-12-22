@@ -4,32 +4,32 @@ extends RefCounted
 ## State lives in biz.fx (Fronts.st). Every action has options with a trade-off.
 
 const OFFICIALS := {
-	"sergeant": {"name": "Sgt. Dugan", "job": "desk sergeant", "week": 150, "heat": 3.0, "sting": 0.03,
+	"sergeant": {"name": "Sgt. Dugan", "job": "desk sergeant", "week": 80, "heat": 3.0, "sting": 0.03,
 		"tip": "Heat cools 3 extra a day. Knows when a raid is coming."},
-	"inspector": {"name": "Inspector Pruitt", "job": "city inspector", "week": 120, "scr": 1.0, "sting": 0.02,
+	"inspector": {"name": "Inspector Pruitt", "job": "city inspector", "week": 70, "scr": 1.0, "sting": 0.02,
 		"tip": "Health and tax inspectors look the other way: scrutiny falls 1 extra a day."},
-	"detective": {"name": "Detective Brennan's partner", "job": "detective", "week": 500, "case": -1.5, "sting": 0.08,
+	"detective": {"name": "Detective Brennan's partner", "job": "detective", "week": 220, "case": -1.5, "sting": 0.08,
 		"tip": "Her case against you shrinks 1.5 a day. Risky: she keeps good notes."},
-	"judge": {"name": "Judge Halloran", "job": "criminal court judge", "week": 400, "trial": 0.3, "sting": 0.04,
+	"judge": {"name": "Judge Halloran", "job": "criminal court judge", "week": 250, "trial": 0.3, "sting": 0.04,
 		"tip": "+30% to win any trial. Sleeps like a baby."},
-	"editor": {"name": "Marty Kline", "job": "newspaper editor", "week": 180, "heat": 1.0, "scr": 0.5, "sting": 0.01,
+	"editor": {"name": "Marty Kline", "job": "newspaper editor", "week": 60, "heat": 1.0, "scr": 0.5, "sting": 0.01,
 		"tip": "Your name stays out of the paper: heat -1 a day, scrutiny -0.5 a day. Skip a payment and your photo runs on page one."},
-	"union": {"name": "Big Lou Brandt", "job": "union boss", "week": 220, "inc": 0.15, "sting": 0.02,
+	"union": {"name": "Big Lou Brandt", "job": "union boss", "week": 120, "inc": 0.15, "sting": 0.02,
 		"tip": "Cooperative workers: honest income +15% and no walkouts. Skip a payment and he calls a strike."},
-	"alderman": {"name": "Alderman Reyes", "job": "city alderman", "week": 300, "cap": 0.12, "value": 0.02, "sting": 0.03,
+	"alderman": {"name": "Alderman Reyes", "job": "city alderman", "week": 180, "cap": 0.12, "value": 0.02, "sting": 0.03,
 		"tip": "Permits fly: fronts wash 12% more, your buildings gain 2% a week."},
 }
 const LAWYERS := [
 	{"name": "A public defender with a stack of files", "week": 0, "win": 0.0},
-	{"name": "Sam \"Sleazy\" Weiss", "week": 250, "win": 0.15},
-	{"name": "Hargrove & Pike", "week": 700, "win": 0.27},
-	{"name": "Marguerite Duval, \"The Fixer\"", "week": 1500, "win": 0.38},
+	{"name": "Sam \"Sleazy\" Weiss", "week": 100, "win": 0.15},
+	{"name": "Hargrove & Pike", "week": 250, "win": 0.27},
+	{"name": "Marguerite Duval, \"The Fixer\"", "week": 500, "win": 0.38},
 ]
 const ACCOUNTANTS := [
 	{"name": "Your cousin with a calculator", "week": 0, "fee": 0.14, "tax": 0.24, "scr": 0.0},
-	{"name": "Bookkeeper Dot", "week": 150, "fee": 0.10, "tax": 0.18, "scr": 0.3},
-	{"name": "CPA Murray Goldfarb", "week": 400, "fee": 0.07, "tax": 0.13, "scr": 0.7},
-	{"name": "Lars, the offshore wizard", "week": 900, "fee": 0.05, "tax": 0.08, "scr": 1.2},
+	{"name": "Bookkeeper Dot", "week": 60, "fee": 0.10, "tax": 0.18, "scr": 0.3},
+	{"name": "CPA Murray Goldfarb", "week": 160, "fee": 0.07, "tax": 0.13, "scr": 0.7},
+	{"name": "Lars, the offshore wizard", "week": 360, "fee": 0.05, "tax": 0.08, "scr": 1.2},
 ]
 const FIRST_ENVELOPE_WEEKS := 3
 const COURT_DAYS := 4
@@ -245,7 +245,7 @@ static func act(b: Dictionary, game: Node, ci: int, what: String, rng: RandomNum
 		"bribe":
 			if c.judge:
 				return "The judge is already taken care of."
-			var cost: int = 1500 * sev / (2 if official(b, "judge") else 1)
+			var cost: int = 1200 * sev / (2 if official(b, "judge") else 1)
 			if game.money < cost:
 				return "That costs $%d." % cost
 			game._cash(-cost, "Envelope for the court")
@@ -270,24 +270,24 @@ static func act(b: Dictionary, game: Node, ci: int, what: String, rng: RandomNum
 		"evidence":
 			if int(c.evidence) >= 2:
 				return "There's hardly any evidence left to lose."
-			var cost2 := 600
+			var cost2 := 400
 			if game.money < cost2:
 				return "That costs $%d." % cost2
 			var free := Fronts.open(b, "funeral", game) or Fronts.open(b, "carwash", game)
 			if not free:
-				cost2 = 1200
+				cost2 = 800
 				if game.money < cost2:
 					return "Without a funeral home or car wash that costs $%d." % cost2
 			game._cash(-cost2, "Evidence \"lost\"")
 			c.evidence = int(c.evidence) + 1
 			return "The evidence goes through the %s. (Win chance up.)" % ("hand wash" if free else "back of a truck")
 		"plead":
-			var fine := 700 * sev
+			var fine := 500 * sev
 			game._cash(-mini(fine, game.money), "Plea deal fine")
 			s.cases.remove_at(ci)
 			return "You plead out: a $%d fine, a stern talking-to, no jail." % fine
 		"skip":
-			var bail := 1000 * sev
+			var bail := 800 * sev
 			game._cash(-mini(bail, game.money), "Bail forfeited")
 			s.cases.remove_at(ci)
 			HeatCase.add(b, 20.0)
@@ -330,7 +330,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			game.press("price", "Charges Dismissed Against Local Businessman")
 			HeatCase.add(b, -15.0)
 		else:
-			var fine := 900 * sev
+			var fine := 700 * sev
 			game._cash(-mini(fine, game.money), "Court fine")
 			var jail := 0 if sev == 1 else sev * 2
 			var m := "VERDICT: guilty of %s. Fine $%d." % [c.title, fine]

@@ -6,7 +6,7 @@ extends RefCounted
 
 const ELECTION_EVERY := 56
 const CAMPAIGN_DAYS := 14
-const TIERS := [1000, 3000, 6000]
+const TIERS := [500, 1500, 3000]
 const POOL := [
 	{"name": "Frank Delaney", "kind": "law-and-order", "strict": 1.4, "tax": 0.9, "line": "\"I'll put every crook in the city behind bars!\""},
 	{"name": "Rita Okafor", "kind": "reformer", "strict": 1.1, "tax": 1.15, "line": "\"Clean books, clean streets, clean ballot boxes.\""},
@@ -128,7 +128,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 
 static func week(b: Dictionary, game: Node) -> String:
 	var s := _s(b)
-	s.infl = float(s.infl) * 1.01
-	if game.day % 28 < 7 and float(s.infl) > 1.03:
+	s.infl = float(s.infl) * 1.004
+	if game.day % 28 < 7 and float(s.infl) > 1.02:
 		return "\nPrices are up %d%% since you started. Cash in a mattress is losing value: put it into property or fronts." % roundi((float(s.infl) - 1.0) * 100.0)
 	return ""

@@ -8,8 +8,8 @@ const EVENTS := [
 	{"id": "audit", "need": "", "title": "The taxman cometh",
 		"text": "An auditor from the revenue office sits in your front's office with a thermos and a bad attitude. He wants to see every receipt.",
 		"opts": [
-			{"t": "Hand over the books and pay the fine", "d": {"cash": -2500, "scr": -45}, "m": "He finds enough to fine you and not enough to charge you. Scrutiny drops."},
-			{"t": "Bribe the auditor ($4000)", "d": {"cash": -4000, "scr": -55}, "p": 0.6, "f": {"scr": 5, "case": 8, "charge": 2}, "m": "He leaves with a thicker wallet and a thinner report.", "fm": "He writes down your offer. The bribe is now a charge."},
+			{"t": "Hand over the books and pay the fine", "d": {"cash": -1200, "scr": -45}, "m": "He finds enough to fine you and not enough to charge you. Scrutiny drops."},
+			{"t": "Bribe the auditor ($2000)", "d": {"cash": -2000, "scr": -55}, "p": 0.6, "f": {"scr": 5, "case": 8, "charge": 2}, "m": "He leaves with a thicker wallet and a thinner report.", "fm": "He writes down your offer. The bribe is now a charge."},
 			{"t": "Let the lawyer handle it", "d": {"cash": -800, "scr": -20}, "p": 0.55, "lawyer": true, "f": {"scr": -10, "charge": 2}, "m": "Your lawyer buries him in paperwork. He goes away tired.", "fm": "Your lawyer lost. Tax evasion charge."},
 			{"t": "Cook the books overnight", "d": {"scr": -35}, "p": 0.5, "acct": true, "f": {"scr": 10, "charge": 3}, "m": "Your accountant works until dawn. The numbers sing.", "fm": "The cooked books don't match the bank. That's fraud."}]},
 	{"id": "inspector", "need": "pizzeria", "title": "Health inspector at the pizzeria",
@@ -17,7 +17,7 @@ const EVENTS := [
 		"opts": [
 			{"t": "Offer free pizza for a year", "d": {"cash": -300, "scr": -2}, "m": "He leaves with a stack of coupons and no report."},
 			{"t": "Close for two days and scrub it", "d": {"shut": 2, "scr": -4, "heat": -3}, "m": "Two days of bleach and bad language. Spotless."},
-			{"t": "Pay the fine and argue", "d": {"cash": -900, "scr": 4}, "m": "He grins and writes a big number. Your name is in a file."}]},
+			{"t": "Pay the fine and argue", "d": {"cash": -500, "scr": 4}, "m": "He grins and writes a big number. Your name is in a file."}]},
 	{"id": "celebrity", "need": "pizzeria", "title": "A famous winger eats at your pizzeria",
 		"text": "Cousin Dario's pro hockey teammate walks in for a pie. Somebody asks for a photo.",
 		"opts": [
@@ -47,18 +47,18 @@ const EVENTS := [
 	{"id": "club_vip", "need": "nightclub", "title": "VIP night at the club",
 		"text": "A city councilman wants a private room tonight. He brought friends. Nobody on the guest list seems to have names.",
 		"opts": [
-			{"t": "Roll out the red carpet ($800)", "d": {"cash": -800, "scr": -10, "rep": 4}, "m": "He leaves happy. He owes you one now."},
+			{"t": "Roll out the red carpet ($400)", "d": {"cash": -400, "scr": -10, "rep": 4}, "m": "He leaves happy. He owes you one now."},
 			{"t": "Take photos and be nice about it", "d": {"cash": -200, "scr": -3, "dirty": 0, "rev": 0}, "m": "The photos sit in a safe, just in case."},
 			{"t": "Turn him away, you don't need him", "d": {"scr": 5, "respect": 1}, "m": "Respect for the principle. He is now an enemy with a pen."}]},
 	{"id": "club_karaoke", "need": "nightclub", "title": "Karaoke night gets out of hand",
 		"text": "Uncle Frankie took the mic and refuses to give it back. He's on his seventh Sinatra song. Half the club is crying.",
 		"opts": [
-			{"t": "Let him sing (best night in months)", "d": {"cash": 700, "rep": 3, "respect": 1}, "m": "The crowd goes wild. Tips overflow. Somebody proposes."},
+			{"t": "Let him sing (best night in months)", "d": {"cash": 350, "rep": 3, "respect": 1}, "m": "The crowd goes wild. Tips overflow. Somebody proposes."},
 			{"t": "Gently escort him out", "d": {"cash": -50}, "m": "He says he'll be back. Everyone knows he will."}]},
 	{"id": "freight_customs", "need": "freight", "title": "Customs holds a container",
 		"text": "One container at the port is held for \"routine inspection\". It's full of nothing illegal. This time.",
 		"opts": [
-			{"t": "Pay the dock foreman to look away ($1500)", "d": {"cash": -1500, "scr": -3}, "m": "The container rolls through. Everyone breathes."},
+			{"t": "Pay the dock foreman to look away ($700)", "d": {"cash": -700, "scr": -3}, "m": "The container rolls through. Everyone breathes."},
 			{"t": "Wait it out", "d": {"shut": 3, "scr": -2}, "m": "Three slow days, spotless paperwork."},
 			{"t": "Let the lawyer push", "d": {"cash": -500}, "p": 0.6, "lawyer": true, "f": {"cash": -1000, "scr": 6}, "m": "Released by lunch.", "fm": "The container gets opened. It cost you."}]},
 	{"id": "robbery", "need": "", "front": true, "title": "Somebody robbed the till",
@@ -70,7 +70,7 @@ const EVENTS := [
 	{"id": "gala", "need": "", "front": true, "title": "The charity gala committee calls",
 		"text": "The mayor's wife is throwing a gala for the library roof. Every business in town buys a table.",
 		"opts": [
-			{"t": "Buy a table ($2000)", "d": {"cash": -2000, "scr": -12, "respect": 2, "rep": 3}, "m": "You shake hands with the right people. Photos with the mayor."},
+			{"t": "Buy a table ($800)", "d": {"cash": -800, "scr": -12, "respect": 2, "rep": 3}, "m": "You shake hands with the right people. Photos with the mayor."},
 			{"t": "Send flowers", "d": {"cash": -200, "scr": -2}, "m": "A little goodwill, a small cost."},
 			{"t": "Skip it", "d": {"scr": 2}, "m": "People notice who didn't show up."}]},
 	{"id": "rival_poach", "need": "", "front": true, "title": "A rival wants your cook",
@@ -88,8 +88,8 @@ const EVENTS := [
 	{"id": "fire", "need": "", "front": true, "title": "Fire in the kitchen",
 		"text": "A grease fire at one of your fronts. Smoke everywhere. Nobody's hurt, but somebody's feelings are.",
 		"opts": [
-			{"t": "File an insurance claim", "d": {"cash": 1200, "scr": 8, "shut": 3}, "m": "The adjuster is thorough, but the fire really was an accident. You get a check."},
-			{"t": "Pay the repairs yourself ($1500)", "d": {"cash": -1500, "shut": 2}, "m": "Paint, ceiling, new fryers. Back in 2 days."},
+			{"t": "File an insurance claim", "d": {"cash": 700, "scr": 8, "shut": 3}, "m": "The adjuster is thorough, but the fire really was an accident. You get a check."},
+			{"t": "Pay the repairs yourself ($800)", "d": {"cash": -800, "shut": 2}, "m": "Paint, ceiling, new fryers. Back in 2 days."},
 			{"t": "Quietly rebuild, tell nobody", "d": {"cash": -700, "shut": 4}, "m": "Cheap contractors. It looks okay-ish."}]},
 	{"id": "union", "need": "", "front": true, "title": "Waiters want a union",
 		"text": "Three waiters showed up with a clipboard and a folding table. They want health insurance. It's the 70s.",
@@ -100,7 +100,7 @@ const EVENTS := [
 	{"id": "seized_source", "need": "", "source": true, "title": "Your supply source is raided",
 		"text": "The cops hit one of your supply houses. The foreman calls from a payphone, sweating.",
 		"opts": [
-			{"t": "Pay the sergeant ($1200)", "d": {"cash": -1200}, "p": 0.7, "f": {"case": 12, "closeSource": 5}, "m": "He makes a call. It goes away.", "fm": "The sergeant is off today. The source is shut for 5 days."},
+			{"t": "Pay the sergeant ($600)", "d": {"cash": -600}, "p": 0.7, "f": {"case": 12, "closeSource": 5}, "m": "He makes a call. It goes away.", "fm": "The sergeant is off today. The source is shut for 5 days."},
 			{"t": "Shut it and wait", "d": {"closeSource": 4}, "m": "Quiet. The supply is gone for 4 days."},
 			{"t": "Move the operation", "d": {"cash": -800, "closeSource": 2}, "m": "New address, same crew. Back in 2 days."}]},
 ]
