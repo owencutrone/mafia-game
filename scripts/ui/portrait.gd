@@ -58,8 +58,11 @@ func _apply_frame() -> void:
 func _fit_polaroid() -> void:
 	if frame != Frame.POLAROID:
 		return
-	_art.position = Vector2(6, 6)
-	_art.size = Vector2(size.x - 12, (size.x - 12) * 128.0 / 96.0) # head at the top, the photo edge crops the shoulders
+	var inner := Rect2(5, 5, size.x - 10, size.y - 20) # the photo area; the whole bust fits inside it
+	var ah := inner.size.y
+	var aw := ah * 96.0 / 128.0
+	_art.position = Vector2(inner.position.x + (inner.size.x - aw) / 2.0, inner.position.y)
+	_art.size = Vector2(aw, ah)
 
 
 ## Where the 96x128 bust sits inside this control (centered, integer-ish scale kept by the filter).
@@ -70,7 +73,7 @@ func _bust_rect() -> Rect2:
 
 
 func _draw() -> void:
-	if person == "" or not Game.PEOPLE.has(person):
+	if person == "" or (not Game.PEOPLE.has(person) and not _art.visible):
 		return
 	if _art.visible:
 		if frame == Frame.SPOTLIGHT:
