@@ -477,17 +477,19 @@ static func _walkup(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, t
 	_r(ci, 0, h, vp.x, 30 * u, Color("6a6a68")) # sidewalk
 	var bx := vp.x * 0.3
 	var bw := vp.x * 0.4
-	var by := h * 0.1
+	var by := h * 0.42 # the roof has to clear the 70px letterbox, or nobody sees it burn
 	_r(ci, bx, by, bw, h - by, Color("e8a0b0") if burning else Color("1a1214")) # the pink walk-up, or its black shell
 	for f in 3:
 		for k in 4:
 			var wx := bx + 24 * u + k * (bw - 48 * u) / 4.0
-			var wy := by + 24 * u + f * (h - by) / 3.2
+			var wy := by + 14 * u + f * (h - by) / 3.1
 			if burning:
 				var fl := 0.6 + 0.4 * sin(t * 9 + f * 3 + k * 2)
-				_r(ci, wx, wy, 44 * u, 56 * u, Color("ff7a20").lerp(Color("ffe060"), fl))
+				_r(ci, wx, wy, 44 * u, 48 * u, Color("ff7a20").lerp(Color("ffe060"), fl))
+				var lick := (34 + 22 * sin(t * 8 + f * 2.1 + k * 1.3)) * u
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(wx - 4 * u, wy + 10 * u), Vector2(wx + 48 * u, wy + 10 * u), Vector2(wx + 22 * u, wy - lick)]), Color("ff8a2a", 0.9))
 			else:
-				_r(ci, wx, wy, 44 * u, 56 * u, Color("050304"))
+				_r(ci, wx, wy, 44 * u, 48 * u, Color("050304"))
 	if burning:
 		for i in 9:
 			var fx := bx + i * bw / 9.0

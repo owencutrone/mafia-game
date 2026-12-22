@@ -1,0 +1,167 @@
+{
+ "id": "m14",
+ "chapter": 2,
+ "title": "The Repast",
+ "story_day": 18,
+ "requires": ["m13"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "street": [
+   {"place": "terrace_street", "tod": "day", "stage": ["you"], "caption": "Friday\nFour days"},
+   {"say": "", "text": "Her face is on every corner. Taped to windows. Taped to light poles. Somebody at the copy shop stayed up all night. It's the picture from the church picnic, the one she said made her look bossy."},
+   {"say": "", "text": "Nobody organized it. The Terrace just did it."},
+   {"say": "", "text": "There's a line outside the funeral home. It goes back around the block, and everybody in it is holding a covered dish."}
+  ],
+  "enter": [
+   {"place": "funeral_home", "tod": "day", "stage": ["lisa", "marcus_jr", "you"], "caption": "The Repast"},
+   {"say": "", "text": "The casket is closed. There are white flowers from Miss Odell. She wouldn't take money for them."},
+   {"say": "", "text": "The rest of it cost first month and a deposit. Shawn paid it out of the envelope. It came out almost exactly even."},
+   {"say": "", "text": "Lisa is standing at the back with Marcus Jr. She's in a black dress with the tag still tucked in, so she can return it. She sees Shawn come in."},
+   {"say": "", "text": "She doesn't look away. She just stops looking at him, like you'd turn off a light in a room you're done with."},
+   {"say": "marcus_jr", "text": "Uncle Shawn!", "name": "MARCUS JR."},
+   {"say": "", "text": "Lisa puts her hand out, without a word. Marcus looks at Shawn. He looks at the hand. He takes it."}
+  ],
+  "t_dice": [
+   {"place": "funeral_home", "tod": "day", "stage": ["dice", "tre", "you"]},
+   {"say": "", "text": "Dice is at the window. He hasn't made a joke in four days. It's made him look like somebody else."},
+   {"say": "dice", "text": "I washed the Boat. I didn't know what to do, so I washed her. I washed her four times."},
+   {"say": "", "text": "Outside, the hearse is waiting at the curb with its flag on. A police car comes up behind it, stops, and goes around, slow. The cop takes off his hat."},
+   {"say": "dice", "text": "Would you look at that. Red lights, everything. Nobody stops a hearse."},
+   {"say": "", "text": "Tre is sitting on the radiator with the notebook shut on his knees. He opens it. He writes one line on the page that just says \"hearse.\" He closes it again."},
+   {"say": "tre", "text": "She said it was a good plan, you know. The vending machines. She's the only one who ever let me finish."}
+  ],
+  "t_kee": [
+   {"place": "funeral_home", "tod": "day", "stage": ["kee", "you"]},
+   {"say": "", "text": "Kee has a list. Who brought which dish, so everybody gets the right one back. She's got forty-one so far."},
+   {"say": "kee", "text": "She ran the card game payouts out of a coffee can. I audited it once. I'd been here a month, I wanted to show off. It was eleven cents over.", "name": "KEE"},
+   {"say": "kee", "text": "She said, that's yours, baby, you look like you could use it.", "name": "KEE"},
+   {"say": "", "text": "Her pencil stops moving."},
+   {"say": "kee", "text": "I've still got it. It's a dime and a penny.", "name": "KEE"}
+  ],
+  "t_ray": [
+   {"place": "funeral_home", "tod": "day", "stage": ["rayray", "you"]},
+   {"say": "", "text": "Old Ray-Ray is in a suit from another decade. He's holding something in a paper bag against his chest."},
+   {"say": "rayray", "text": "I washed it.", "name": "OLD RAY-RAY"},
+   {"say": "", "text": "It's a plate. White, with a blue line around the edge."},
+   {"say": "rayray", "text": "She said bring it back. I heard her hollering from the end of the block.", "name": "OLD RAY-RAY"},
+   {"say": "", "text": "Shawn can't take it. Ray-Ray waits. After a while he puts it in Shawn's hands himself, and closes his fingers over it."},
+   {"say": "rayray", "text": "I went in there with the firemen, for what was left. The card table made it. One chair, too. It's burned down the one side. I've got it at the Center. I'm not fixing it. I'm just telling you where it is.", "name": "OLD RAY-RAY"}
+  ],
+  "t_soup": [
+   {"place": "funeral_home", "tod": "day", "stage": ["soup", "alvarez", "benny", "you"], "looks": {"alvarez": ["4a7a8a", "c8946a"], "benny": ["e0c040", "c8946a"]}},
+   {"say": "", "text": "Big Soup has been in the back kitchen since five in the morning, with his hands in bandages. There's enough oxtail for two hundred people."},
+   {"say": "soup", "text": "Try it.", "name": "BIG SOUP"},
+   {"say": "", "text": "Shawn tries it."},
+   {"say": "soup", "text": "Is it right? The salt?", "name": "BIG SOUP"},
+   {"say": "you", "text": "Yeah. It's right."},
+   {"say": "", "text": "Soup nods. He turns around and faces the stove, and he stays like that."},
+   {"say": "", "text": "Benny is under the table with a plate of his own. He's eating like he's being timed. His mother can't stop touching the top of his head."}
+  ],
+  "t_pudge": [
+   {"place": "funeral_home", "tod": "day", "stage": ["pudge", "you"]},
+   {"say": "", "text": "Pudge has come in his work shirt. He's washed it. Aaliyah is standing on his shoes, holding on to his belt."},
+   {"say": "pudge", "text": "She used to send a plate over. When it was bad. She never said who it was from. I knew the plate."},
+   {"say": "pudge", "text": "I meant what I said, man. Anything."}
+  ],
+  "t_yvonne": [
+   {"place": "funeral_home", "tod": "day", "stage": ["yvonne", "odell", "you"], "looks": {"yvonne": ["b0407a", "7a4a2e"], "odell": ["8a6aa8", "6a4226"]}},
+   {"say": "", "text": "Miss Yvonne and Miss Odell stop talking when he gets close."},
+   {"say": "", "who": "odell", "name": "MISS ODELL", "text": "I'm praying for you, baby."},
+   {"say": "", "who": "yvonne", "name": "MISS YVONNE", "text": "I'm not. Not yet. They were looking for the cousin, Shawn. Everybody was only ever looking for you."},
+   {"say": "", "text": "She's crying when she says it. She doesn't take it back."}
+  ],
+  "t_moss": [
+   {"place": "funeral_home", "tod": "day", "stage": ["moss", "you"]},
+   {"say": "", "text": "Moss is in the front row, on his own. He's wearing the tie with the chess piece. They asked him to speak. He said no."},
+   {"say": "", "text": "Shawn sits down. Moss doesn't look at him. He opens his mouth, and then he shuts it, like there's something in there too big to come out."},
+   {"say": "", "text": "He puts his hand on Shawn's shoulder. He leaves it there."},
+   {"say": "", "text": "It's the steadiest hand in the Terrace. It's shaking."}
+  ],
+  "eulogy": [
+   {"place": "funeral_home", "tod": "day", "stage": ["dbo", "soup", "tre"]},
+   {"say": "", "text": "D-Bo came in by the side door. Black suit. No cameras. No entourage. He goes up to the front with a card in his hand, and for once nobody claps."},
+   {"say": "dbo", "text": "When I signed my contract I bought her a house. Four bedrooms. There was a pool.", "name": "D-BO"},
+   {"say": "dbo", "text": "She went all through it. She opened every cupboard. And she said, Darius, it's beautiful. Who's gonna come by?", "name": "D-BO"},
+   {"say": "", "text": "People laugh. It hurts them."},
+   {"say": "dbo", "text": "She made me take it back. I didn't know you could take one back.", "name": "D-BO"},
+   {"say": "dbo", "text": "Everybody I meet wants something. That's fine. That's the job. But I'd come up those back stairs, and she never once asked me about a game. She'd just look at me, and she'd say...", "name": "D-BO"},
+   {"say": "", "text": "He stops."},
+   {"say": "dbo", "text": "She'd say...", "name": "D-BO"},
+   {"say": "", "text": "He looks at the card. It isn't on the card. Two hundred people wait, and the best smile in the city comes apart in front of all of them."}
+  ],
+  "u_force": [
+   {"place": "funeral_home", "tod": "day", "stage": ["dbo", "you"]},
+   {"say": "", "text": "Shawn gets up. He walks up the aisle in a windbreaker with a broken zipper, and he stands next to him. He puts a hand on the back of his cousin's neck, hard, and holds him up."},
+   {"say": "", "text": "He doesn't say anything. He looks at the room until the room knows it can wait as long as it has to."},
+   {"say": "dbo", "text": "...She'd say, you eat yet?", "name": "D-BO"}
+  ],
+  "u_finesse": [
+   {"place": "funeral_home", "tod": "day", "stage": ["dbo", "you"]},
+   {"say": "", "text": "Shawn gets up. He holds out his hand for the card, like that had been the plan all along. D-Bo gives it to him and gets to turn his back."},
+   {"say": "you", "text": "\"Edith Price. Born in the Terrace. She leaves behind a granddaughter, two boys, and everybody on Fourteenth Street. She'd like it known that she never cheated at cards.\""},
+   {"say": "", "text": "It gets a laugh. It's long enough for a man to wipe his face."},
+   {"say": "dbo", "text": "She'd say, you eat yet?", "name": "D-BO"}
+  ],
+  "u_heart": [
+   {"place": "funeral_home", "tod": "day", "stage": ["dbo", "you"]},
+   {"say": "you", "text": "You eat yet?"},
+   {"say": "", "text": "He says it from his seat. It isn't loud."},
+   {"say": "", "text": "D-Bo puts his hand over his eyes and nods. Somewhere behind Shawn an old man says it, too. Then a woman. It goes all the way back through the room, quiet, like people passing a plate."},
+   {"say": "dbo", "text": "...No, ma'am. Not yet.", "name": "D-BO"}
+  ],
+  "card": [
+   {"place": "funeral_home", "tod": "day", "stage": ["vaughn", "you"]},
+   {"say": "", "text": "The tired detective never came inside. He's by the coats with his hat in his hands. He's got a card, and he doesn't push it."},
+   {"say": "vaughn", "text": "It's not for today. It's got a number on it.", "name": "VAUGHN"},
+   {"say": "", "text": "He looks at two hundred covered dishes. He doesn't ask for a plate."}
+  ],
+  "elena": [
+   {"place": "funeral_home", "tod": "dusk", "stage": ["elena"]},
+   {"say": "", "text": "It's getting dark. People are finding their coats and their dishes. By the door, at the very back, there's a woman in a plain coat. Nobody came with her. Nobody has noticed her."},
+   {"say": "", "text": "Elena Calderon looks at the picture of Mama Edie for a long time. She bows her head to it, once."},
+   {"stage": ["elena", "you"]},
+   {"say": "", "text": "Then she looks at Shawn. It isn't pity. It's how you look at somebody who's just joined something."},
+   {"say": "", "text": "She turns the big watch on her wrist around, so he can see the face of it. It's stopped. She goes out, and the door doesn't make a sound."}
+  ],
+  "queen": [
+   {"place": "street", "tod": "night", "stage": ["you"]},
+   {"say": "", "text": "Shawn walks out. The funeral home door closes behind him."},
+   {"say": "", "text": "He's still got the plate. He goes to put his other hand in his jacket, in the inside pocket, the one she patted flat."},
+   {"say": "", "text": "Under it there's a small girl's drawing, folded once. On top of it, there's a playing card.", "if": {"pudge_solution": "heart"}},
+   {"say": "", "text": "There's a playing card in there.", "if": {"pudge_solution": "force"}},
+   {"say": "", "text": "There's a playing card in there.", "if": {"pudge_solution": "finesse"}},
+   {"say": "", "text": "It's a queen."},
+   {"say": "", "text": "He stands on the sidewalk for a long time."}
+  ]
+ },
+ "steps": [
+  {"do": "scene", "id": "street"},
+  {"do": "set", "hours": 5},
+  {"do": "go", "place": "funeral", "text": "The funeral home. Everybody's there.", "title": "The Repast", "room": "funeral_home"},
+  {"do": "scene", "id": "enter"},
+  {"do": "go", "place": "funeral", "text": "Dice is by the window.", "title": "The Repast", "room": "funeral_home", "person": "dice"},
+  {"do": "scene", "id": "t_dice"},
+  {"do": "go", "place": "funeral", "text": "Kee has a list.", "title": "The Repast", "room": "funeral_home", "person": "kee"},
+  {"do": "scene", "id": "t_kee"},
+  {"do": "go", "place": "funeral", "text": "Old Ray-Ray is holding something for you.", "title": "The Repast", "room": "funeral_home", "person": "rayray"},
+  {"do": "scene", "id": "t_ray"},
+  {"do": "scene", "id": "t_pudge", "if": {"pudge_ally": true}},
+  {"do": "scene", "id": "t_yvonne", "if": {"pudge_ally": false}},
+  {"do": "go", "place": "funeral", "text": "Big Soup is in the back kitchen.", "title": "The Repast", "room": "funeral_home", "person": "soup"},
+  {"do": "scene", "id": "t_soup"},
+  {"do": "go", "place": "funeral", "text": "Moss is in the front row.", "title": "The Repast", "room": "funeral_home", "person": "moss"},
+  {"do": "scene", "id": "t_moss"},
+  {"do": "scene", "id": "eulogy"},
+  {"do": "choice", "key": "eulogy", "prompt": {"say": "dbo", "text": "She'd say...", "name": "D-BO"}, "options": [
+   {"text": "Go up there and hold him up.", "style": "force", "hint": "Let anybody say something.", "rel": {"dbo": 6}, "goto": "u_force"},
+   {"text": "Take the card. Finish it for him.", "style": "finesse", "hint": "Give him somewhere to hide.", "rel": {"dbo": 6}, "goto": "u_finesse"},
+   {"text": "You eat yet?", "style": "heart", "hint": "You both know what she'd say.", "rel": {"dbo": 8}, "goto": "u_heart"}]},
+  {"do": "scene", "id": "u_force", "label": "u_force", "goto": "card"},
+  {"do": "scene", "id": "u_finesse", "label": "u_finesse", "goto": "card"},
+  {"do": "scene", "id": "u_heart", "label": "u_heart"},
+  {"do": "scene", "id": "card", "label": "card"},
+  {"do": "scene", "id": "elena"},
+  {"do": "scene", "id": "queen"},
+  {"do": "set", "flags": {"biz_closed": false, "vaughn_card": true, "edie_plate": true, "edie_queen": true}, "rel": {"soup": 5, "rayray": 4}, "remember": "Old Ray-Ray has Mama Edie's card table at the Rec Center, and the one chair that made it.", "sleep": true, "at": {"place": "rec"}}
+ ]
+}

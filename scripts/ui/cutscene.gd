@@ -15,6 +15,7 @@ extends CanvasLayer
 
 signal _go
 const BAR := 70.0
+const OUTDOORS := ["street", "harbor", "terrace_street", "rec_steps", "county_gate", "fifty_yard", "bus_stop", "rooftop", "walkup_fire", "edie_shell", "stadium_field", "garage_roof", "glades"] # no door to open
 
 var _shots: Array = []
 var _vars := {}
@@ -477,7 +478,7 @@ func _enter_place(s: Dictionary) -> void:
 	_cam_x = 0.0
 	_actors.clear()
 	_who = ""
-	if _place != "street" and _place != "harbor":
+	if not _place in OUTDOORS:
 		Audio.door_open()
 	var cap: Control = _canvas.get_node("Caption")
 	if s.get("caption", "") != "":

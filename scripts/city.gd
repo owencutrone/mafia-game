@@ -838,7 +838,7 @@ func _open_place(pid: String) -> void:
 		any = true
 		var b := Retro.button("Go inside", 280)
 		b.pressed.connect(func():
-			Game.location = p.interior
+			Game.location = Missions.interior_of(pid, p.interior)
 			Audio.door_open()
 			Iris.go(get_tree(), INTERIOR_SCENE))
 		col.add_child(b)

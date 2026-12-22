@@ -406,19 +406,36 @@ static func away(id: String) -> bool:
 	return Game.is_perro() and bool(flag("away_" + id))
 
 
-## Puts the person the mission needs in the room, whatever their schedule says, and keeps the other campaign's people out.
+## Where they stand, counted from the door: the first straight ahead, the rest around the room.
+const SEATS := [Vector2i(0, -2), Vector2i(-6, -4), Vector2i(5, -4), Vector2i(-2, -5), Vector2i(3, -6)]
+
+## Puts the people the mission needs in the room, whatever their schedule says, and keeps the other campaign's people out.
 static func place_people(room: Dictionary, room_id: String) -> void:
 	var who := wanted() if room_of(step()) == room_id else ""
 	for id: String in room.people.keys():
 		if Game.dormant(id) or (away(id) and id != who):
 			room.people.erase(id)
-	if who == "" or room.people.has(who):
+	if mission().is_empty() or room_of(step()) != room_id:
 		return
-	Game.people[who].alive = true
 	var used := {}
 	for id: String in room.people:
 		used[room.people[id]] = true
-	room.people[who] = Schedule._free_tile(room, room.spawn + Vector2i(0, -2), used)
+	var seats := SEATS.duplicate()
+	for d: Dictionary in mission().steps.slice(int(st().step)): # everyone the mission talks to before it leaves this room
+		if d.do == "go" and room_of(d) != room_id:
+			break
+		var guest := str(d.get("person", ""))
+		if d.do != "go" or not Game.people.has(guest) or room.people.has(guest):
+			continue
+		Game.people[guest].alive = true
+		var t := Schedule._free_tile(room, room.spawn + (seats.pop_front() if not seats.is_empty() else Vector2i(0, -2)), used)
+		room.people[guest] = t
+		used[t] = true
+
+
+## The room behind a door on the map. Mama Edie's kitchen is gone after the fire.
+static func interior_of(place: String, usual: String) -> String:
+	return "burning_walkup" if place == "edie" and Game.is_perro() and flag("edie_dead") else usual
 
 
 ## Small talk with anyone the mission is not about: "lines" in their cast row (plain text, or {text, if}), then fresh gossip.
