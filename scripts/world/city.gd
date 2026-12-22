@@ -229,7 +229,9 @@ func _init(seed_value := 1931) -> void:
 
 
 func _add_place(id: String, d: Dictionary, r: Rect2i, taken: Dictionary, rng: RandomNumberGenerator, style_in: String) -> void:
-	places[id] = {"name": d.name, "rect": r, "door": _door_for(r), "faction": d.faction,
+	var door := _door_for(r)
+	_used_doors[door] = id
+	places[id] = {"name": d.name, "rect": r, "door": door, "faction": d.faction,
 		"people": d.people, "interior": d.get("interior", "") if _room_ok(d.get("interior", "")) else "", "station": d.get("station", "")}
 	var style := style_in
 	if district_key(r.position / BLOCK) == "Q" and not _grid_blocks.has(r.position / BLOCK):
@@ -537,10 +539,15 @@ func _any_taken(r: Rect2i, taken: Dictionary) -> bool:
 
 
 ## The road tile in front of a place: prefer the street below or to the side.
+var _used_doors := {}
+
 func _door_for(r: Rect2i) -> Vector2i:
 	var options := [Vector2i(r.position.x, r.end.y), Vector2i(r.end.x, r.end.y - 1),
 		Vector2i(r.position.x - 1, r.end.y - 1), Vector2i(r.position.x, r.position.y - 1),
 		Vector2i(r.position.x + 1, r.end.y), Vector2i(r.end.x - 1, r.position.y - 1)]
+	for p in options:
+		if is_road(p) and not _used_doors.has(p):
+			return p
 	for p in options:
 		if is_road(p):
 			return p
