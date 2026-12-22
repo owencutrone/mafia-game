@@ -233,6 +233,8 @@ func _process(delta: float) -> void:
 	if tod != _tod:
 		_tod = tod
 		Audio.set_time_of_day(tod) # night ambience (scripts/audio.gd)
+	var biz = facts.get("biz", null)
+	Audio.set_heat(float(biz.get("heat", 0.0)) if biz is Dictionary else 0.0) # tense music layer
 	if facts.has("go_heist") and get_tree().current_scene != null and not get_tree().current_scene.get_tree().paused:
 		var talking := get_tree().current_scene.find_children("*", "DialogueBox", true, false).any(func(n): return n.visible)
 		if not talking:

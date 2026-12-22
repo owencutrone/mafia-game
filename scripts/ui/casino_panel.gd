@@ -19,6 +19,10 @@ func _ready() -> void:
 	visible = false
 
 
+func _exit_tree() -> void:
+	Audio.casino_off()
+
+
 func open(to_tab := "") -> void:
 	if to_tab != "":
 		tab = to_tab
@@ -26,6 +30,7 @@ func open(to_tab := "") -> void:
 	msg = Casino.owner_line(Game)
 	_build()
 	Audio.ui_open()
+	Audio.casino_on()
 
 
 func _btn(col: Control, text: String, f: Callable, wide := 200, tip := "") -> void:
@@ -84,6 +89,7 @@ func _close() -> void:
 	if int(Casino.slot_state(Game).gamble) > 0:
 		Casino.slot_collect(Game)   # never walk out with a win left on the machine
 	visible = false
+	Audio.casino_off()
 
 
 ## "10 K ?" for a hand; hide the dealer's hole card while the hand is live.
@@ -148,12 +154,12 @@ func _build() -> void:
 			col.add_child(Retro.label("You:      %s  = %d%s" % [_cards(h.player, false), Casino.total(h.player), "   (bet $%d)" % int(h.bet)], 20, Retro.EDGE, true))
 		var bj := _row(col)
 		if h.is_empty() or h.get("done", true):
-			_btn(bj, "Deal $%d" % bet, func(): msg = Casino.bj_deal(Game, bet, rng, back, cheat), 180, "Pays 3:2 on blackjack. Cheat = count cards.")
+			_btn(bj, "Deal $%d" % bet, func(): Audio.card_deal(); msg = Casino.bj_deal(Game, bet, rng, back, cheat), 180, "Pays 3:2 on blackjack. Cheat = count cards.")
 		else:
-			_btn(bj, "Hit", func(): msg = Casino.bj_hit(Game, rng), 110)
-			_btn(bj, "Stand", func(): msg = Casino.bj_stand(Game, rng), 110)
+			_btn(bj, "Hit", func(): Audio.card_deal(); msg = Casino.bj_hit(Game, rng), 110)
+			_btn(bj, "Stand", func(): Audio.chips(); msg = Casino.bj_stand(Game, rng), 110)
 			if h.player.size() == 2:
-				_btn(bj, "Double down", func(): msg = Casino.bj_double(Game, rng), 170, "Double the bet, one more card.")
+				_btn(bj, "Double down", func(): Audio.chips(); msg = Casino.bj_double(Game, rng), 170, "Double the bet, one more card.")
 		col.add_child(Retro.section("ROULETTE"))
 		var spins: Array = Casino.state(Game).get("spins", [])
 		if not spins.is_empty():
@@ -161,13 +167,13 @@ func _build() -> void:
 		var ro := _row(col)
 		for k in [["red", "Red"], ["black", "Black"], ["odd", "Odd"], ["even", "Even"], ["low", "1-18"], ["high", "19-36"]]:
 			var kk: String = k[0]
-			_btn(ro, k[1], func(): msg = Casino.roulette(Game, bet, kk, pick, rng, back, cheat), 92, "Pays 1:1. Cheat = past-posting.")
+			_btn(ro, k[1], func(): Audio.roulette(); msg = Casino.roulette(Game, bet, kk, pick, rng, back, cheat), 92, "Pays 1:1. Cheat = past-posting.")
 		var ro2 := _row(col)
 		for k in [["dozen1", "1-12"], ["dozen2", "13-24"], ["dozen3", "25-36"]]:
 			var kk: String = k[0]
-			_btn(ro2, k[1], func(): msg = Casino.roulette(Game, bet, kk, pick, rng, back, cheat), 92, "Pays 2:1.")
+			_btn(ro2, k[1], func(): Audio.roulette(); msg = Casino.roulette(Game, bet, kk, pick, rng, back, cheat), 92, "Pays 2:1.")
 		_btn(ro2, "-", func(): pick = (pick + 36) % 37, 50)
-		_btn(ro2, "Straight up on %d" % pick, func(): msg = Casino.roulette(Game, bet, "number", pick, rng, back, cheat), 220, "Pays 35:1. Use - and + to choose the number (0-36).")
+		_btn(ro2, "Straight up on %d" % pick, func(): Audio.roulette(); msg = Casino.roulette(Game, bet, "number", pick, rng, back, cheat), 220, "Pays 35:1. Use - and + to choose the number (0-36).")
 		_btn(ro2, "+", func(): pick = (pick + 1) % 37, 50)
 	if msg != "":
 		col.add_child(Retro.banner(msg, Retro.EDGE))

@@ -4,13 +4,13 @@ extends RefCounted
 ## No drawing here, so a 3D view could replace scripts/view later without touching this.
 ## District layout follows section 8 of /mnt/project-files/design/mafia/gangs-and-jobs.md.
 
-enum { ROAD, LOT, PARK, WATER, PIER, DIRT, FIELD, FOREST }
+enum { ROAD, LOT, PARK, WATER, PIER, DIRT, FIELD, FOREST, CURVE }
 
 const BLOCK := 5 # a road every 5 tiles in the old city, so blocks are 4x4 tiles
-const OXB := 7 # blocks added west of the original city (suburbs, estates, farmland)
-const OYB := 5 # blocks added north of it
-const BW := 27 # blocks across: forest edge, new west, the original 18, farmland, forest edge
-const BH := 11 # blocks down
+const OXB := 8 # blocks added west of the original city (suburbs, estates, farmland)
+const OYB := 6 # blocks added north of it
+const BW := 28 # blocks across: forest edge, new west, the original 18, farmland, forest edge
+const BH := 12 # blocks down
 const MARGIN := 5 # tiles of forest all round (not the harbor side): roads end there at a closed gate
 const PAVED_W := (13 + OXB) * BLOCK # east of this is Cedar Flats, the far-off countryside
 const HWY_Y := 15 + OYB * BLOCK # the county highway runs east-west along this tile row, out to Cedar Flats
@@ -24,17 +24,18 @@ const ORG := Vector2i(OXB * BLOCK, OYB * BLOCK)
 ## districts, grid suburbs, winding suburbs (S), upper-middle Highland Park (N), Crestwood
 ## mansions (Q), then farmland (L) and forest. The original 18x6 city is the lower right part.
 const LAYOUT := [
-	"LLLLLLLLLLLLLLLLLLLLLLLLLLL",
-	"LLLLQQQQQLLLLLLLLLLLLLLLLLL",
-	"LLQQQQQQNNNLSSSSSSSLLLLLLLL",
-	"LNNQQQNNNNNSSSSSSSSSSSLLLLL",
-	"LSSNNNNSSSSSSSSSSSSSSSSSSLL",
-	"LSSSSSSSSMMUUSSOOCCSBBBBBLL",
-	"LSSSSWWRRMMUUESOOCCSBBBBBLL",
-	"LSSSWWWRRDDJJEEDDCSSBBBBBLL",
-	"LLLWWWWFRDDDDEEDDSSSBBBBBLL",
-	"LLLWWWWFHRXXRYYRSSEEBBBBBLL",
-	"LLLLWWWHHSXXYYYSSEEEBBBBBLL",
+	"LLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+	"LLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+	"LLQQQQQQNNNNSSSSSSSSSSSSSSLL",
+	"LQQQQNNNNNSSSSSSSSSSSSSSSLLL",
+	"LNNNNNNSSSSSSSSSSSSSSSSSSSSL",
+	"LSSSSSSSSSSSSSSSSSSSSSSSSSLL",
+	"LSSSSSSSSSMMUUSSOOCCSBBBBBLL",
+	"LSSSSSWWRRMMUUESOOCCSBBBBBLL",
+	"LSSSWWWWRRDDJJEEDDCSSBBBBBLL",
+	"LLLWWWWWFRDDDDEEDDSSSBBBBBLL",
+	"LLLLWWWWFHRXXRYYRSSEEBBBBBLL",
+	"LLLLLWWWHHSXXYYYSSEEEBBBBBLL",
 ]
 ## style: how buildings look. floors: [min, max]. faction "" = nobody's turf.
 const DISTRICTS := {
@@ -117,7 +118,7 @@ const PLACE_DEFS := {
 	"velvet_room": {"name": "The Velvet Room", "block": Vector2i(3, 0), "lot": 1, "faction": "", "people": [], "interior": "velvet_room", "floors": 2},
 	"bodyguards": {"name": "Iron Anvil Security", "block": Vector2i(2, 1), "lot": 1, "faction": "", "people": [], "interior": "bodyguards", "floors": 2},
 	"showcase": {"name": "Eldorado Collector Motors", "block": Vector2i(4, 0), "lot": 1, "faction": "", "people": [], "interior": "showcase", "floors": 2},
-	"events_office": {"name": "Santoro Family Events", "block": Vector2i(9, 1), "lot": 0, "faction": "", "people": [], "interior": "events_office", "floors": 2},
+	"events_office": {"name": "Santoro Family Events", "block": Vector2i(9, 0), "lot": 2, "faction": "", "people": [], "interior": "events_office", "floors": 2},
 	"haberdasher": {"name": "Savile & Gold Haberdashers", "block": Vector2i(5, 1), "lot": 1, "faction": "", "people": [], "interior": "haberdasher", "floors": 2},
 	"travel_agency": {"name": "Montclair Travel Agency", "block": Vector2i(3, 1), "lot": 0, "faction": "", "people": [], "interior": "travel_agency", "floors": 2},
 	"charity_office": {"name": "Father Mike's Parish Office", "block": Vector2i(8, 1), "lot": 2, "faction": "", "people": [], "interior": "charity_office", "floors": 2},
@@ -131,6 +132,9 @@ const STREET_PEOPLE := {"nicky": Vector2i(10, 17) + ORG, "mateo": Vector2i(15, 2
 var tiles: Array = [] # tiles[y][x]
 var buildings: Array = [] # {rect: Rect2i, floors, tint, place, style}
 var places := {} # id -> {name, rect, door, faction, people, interior}
+## Winding suburban streets: smooth centre lines in tile units (tile centre = x+0.5). The view draws them as constant-width
+## roads; their tiles are CURVE (not filled) so cars and the walker still follow them tile by tile.
+var curves: Array = [] # {pts: PackedVector2Array, bulb: Vector2 (Vector2.INF if none), loop: bool}
 var gates: Array = [] # road tiles that end at the forest edge: a barricade is drawn there
 var _grid_blocks := {} # blocks with square streets (the rest wind or run as farm roads)
 
@@ -141,7 +145,7 @@ func _room_ok(room: String) -> bool:
 ## Places the rural and suburban rings are seeded with: [id, name, district letter, w, h, floors, interior]
 const SPREAD := [
 	["manor_whitfield", "Whitfield Manor", "Q", 4, 3, 3, ""], ["manor_carrington", "Carrington Estate", "Q", 4, 3, 3, ""],
-	["manor_vandermeer", "Vandermeer Mansion", "Q", 4, 3, 3, ""], ["country_club", "Hillcrest Country Club", "Q", 5, 3, 2, ""],
+	["manor_vandermeer", "Vandermeer Mansion", "Q", 4, 3, 3, ""], ["country_club", "Hillcrest Country Club", "N", 4, 3, 2, ""],
 	["realty", "Sunset Realty", "N", 3, 2, 2, "realty"], ["academy", "St. Agnes Academy", "N", 4, 3, 2, ""],
 	["library", "Oakmont Public Library", "N", 3, 2, 2, ""],
 	["sub_diner", "Maple Street Diner", "S", 3, 2, 1, ""], ["mall", "Sunnyvale Mall", "S", 5, 3, 2, ""],
@@ -190,19 +194,23 @@ func _init(seed_value := 1931) -> void:
 	var reserved := {}
 	for pk in PARKS:
 		_reserve(lot_rect(pk + ob, -1), reserved)
+		_take(lot_rect(pk + ob, -1), taken)
 	for pk in NEW_PARKS:
 		_reserve(lot_rect(pk, -1), reserved)
+		_take(lot_rect(pk, -1), taken)
+	_spread_places(rng, taken, reserved)
 	_winding_streets(rng, reserved)
 	for pk in PARKS:
 		_fill(lot_rect(pk + ob, -1), PARK)
+		_take(lot_rect(pk + ob, -1), taken)
 	for pk in NEW_PARKS:
 		_fill(lot_rect(pk, -1), PARK)
+		_take(lot_rect(pk, -1), taken)
 	for id in PLACE_DEFS:
 		var d: Dictionary = PLACE_DEFS[id]
 		var blk: Vector2i = d.block + ob
 		var r := lot_rect(blk, d.lot)
 		_add_place(id, d, r, taken, rng, DISTRICTS[district_key(blk)].style)
-	_spread_places(rng, taken)
 	for by in BH:
 		for bx in BW:
 			var b := Vector2i(bx, by)
@@ -223,6 +231,8 @@ func _init(seed_value := 1931) -> void:
 					continue # open farmland
 				buildings.append({"rect": r, "floors": rng.randi_range(dist.floors[0], dist.floors[1]),
 					"tint": rng.randf(), "place": "", "style": dist.style})
+				_take(r, taken)
+	_houses(rng, taken)
 	_houses(rng, taken)
 	_find_gates()
 	buildings.sort_custom(func(a, b): return a.rect.position.y < b.rect.position.y)
@@ -239,6 +249,12 @@ func _add_place(id: String, d: Dictionary, r: Rect2i, taken: Dictionary, rng: Ra
 	elif style == "house" or style == "trailer" or style == "mansion" or id == "docks":
 		style = "warehouse" if id in ["docks", "junkyard", "cannery", "dock12", "scrap", "marina"] else "shop"
 	buildings.append({"rect": r, "floors": d.floors, "tint": rng.randf(), "place": id, "style": style})
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			taken[Vector2i(x, y)] = true
+
+
+func _take(r: Rect2i, taken: Dictionary) -> void:
 	for y in range(r.position.y, r.end.y):
 		for x in range(r.position.x, r.end.x):
 			taken[Vector2i(x, y)] = true
@@ -287,8 +303,8 @@ func _line_rule(n: int, za: String, zb: String, boonies: bool, horizontal: bool)
 		return 1
 	if za == "rural" and zb == "rural":
 		if boonies: # Cedar Flats: only two dirt roads each way
-			return 2 if ((n == 10) if horizontal else (n == 22 or n == 24)) else 0
-		if not horizontal and (n == 22 or n == 24):
+			return 2 if ((n == 5 + OYB) if horizontal else (n == 15 + OXB or n == 17 + OXB)) else 0
+		if not horizontal and (n == 15 + OXB or n == 17 + OXB):
 			return 2
 		return 2 if n % 3 == 0 else 0
 	return 1 if n % 2 == 0 else 0 # arterials every other block between winding suburbs, estates and fields
@@ -311,91 +327,155 @@ func _road_type(x: int, y: int) -> int:
 	return 0
 
 
-## Winding streets, collectors and cul-de-sacs inside each pair of arterials in the organic districts.
+## Winding streets inside each pair of arterials in the organic districts: smooth collectors, cul-de-sacs, loops.
 func _winding_streets(rng: RandomNumberGenerator, reserved: Dictionary) -> void:
 	for j0 in range(2, BH - 2, 2):
 		for i0 in range(2, BW - 2, 2):
-			var all_org := true
+			var n_org := 0
+			var any_grid := false
 			for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
-				if _zone(Vector2i(i0, j0) + d) != "organic":
-					all_org = false
-			if not all_org:
+				var zn := _zone(Vector2i(i0, j0) + d)
+				if zn == "organic":
+					n_org += 1
+				elif zn == "grid":
+					any_grid = true
+			if any_grid or n_org < 2:
 				continue
 			var k := district_key(Vector2i(i0, j0))
-			var x0 := i0 * BLOCK
-			var y0 := j0 * BLOCK
+			var o := Vector2(i0 * BLOCK + 0.5, j0 * BLOCK + 0.5)
 			var srng := RandomNumberGenerator.new()
 			srng.seed = i0 * 1000 + j0 * 31 + 7
-			var vertical := srng.randf() < 0.5
+			var horiz := srng.randf() < 0.5
 			var big := k == "Q" or k == "N"
-			# a collector that wanders in from one arterial and either crosses to the other or ends in a bulb
-			var streets := 2 if (k == "S" and srng.randf() < 0.6) else 1
-			for sidx in streets:
-				var from_far := sidx == 1
-				var span := 10
-				var lane := 3 + srng.randi() % 4
-				var pos := 0
-				var drift := lane
-				var seg := 3 + srng.randi() % 3
-				var stop := span if (srng.randf() < 0.45 and not from_far) else (6 + srng.randi() % 3)
-				if big:
-					stop = span if srng.randf() < 0.4 else 7
-				var last := Vector2i.ZERO
-				for step in range(1, stop + 1):
-					pos = step if not from_far else span - step
-					seg -= 1
-					if seg <= 0:
-						drift = clampi(drift + (1 if srng.randf() < 0.5 else -1), 2, 8)
-						seg = 3 + srng.randi() % 3
-					var p := Vector2i(x0 + pos, y0 + drift) if not vertical else Vector2i(x0 + drift, y0 + pos)
-					# fill the corner so the street stays connected, then the tile itself
-					if last != Vector2i.ZERO:
-						var corner := Vector2i(p.x, last.y) if not vertical else Vector2i(last.x, p.y)
-						_lay(corner, reserved)
-					_lay(p, reserved)
-					last = p
-					if from_far and step == stop:
-						break
-				if stop < span and last != Vector2i.ZERO:
-					_bulb(last + (Vector2i(1, 0) if not vertical else Vector2i(0, 1)) * (1 if not from_far else -1), reserved)
-			if big and srng.randf() < 0.6: # a loop road around a few big lots
-				var o := Vector2i(x0 + 3, y0 + 3 + (1 if vertical else 0))
-				for q in 4:
-					_lay(o + Vector2i(q, 0), reserved)
-					_lay(o + Vector2i(q + 1, 4), reserved)
-				for q in 5:
-					_lay(o + Vector2i(0, q), reserved)
-					_lay(o + Vector2i(4, q), reserved)
-				for q in 3: # a spur back to the arterial
-					_lay(Vector2i(x0 + q, o.y + 2), reserved)
+			# local (u along, v across) -> map position
+			var P := func(u: float, v: float) -> Vector2:
+				return o + (Vector2(u, v) if horiz else Vector2(v, u))
+			if k == "Q": # estates: one long private drive, the rest of the superblock is lawn for mansions
+				_cul(P, 0.0, 3.5 + srng.randf() * 3.0, srng.randf_range(5.5, 7.0), reserved, srng)
+				continue
+			if big:
+				var rx := 2.4
+				var ry := 1.9
+				var c := Vector2(5.0, 5.0)
+				var ring: Array = []
+				for q in 16:
+					var a := TAU * q / 16.0
+					ring.append(P.call(c.x - cos(a) * rx, c.y - sin(a) * ry))
+				ring.append(ring[0])
+				ring.append(ring[1])
+				ring.append(ring[2])
+				_add_curve(_spline(ring, true), Vector2.INF, true, reserved)
+				_add_curve(_spline([P.call(0.0, 5.0), P.call(1.0, 4.6), P.call(c.x - rx - 0.1, 5.0 + 0.0)], false), Vector2.INF, false, reserved)
+				if srng.randf() < 0.65:
+					_add_curve(_spline([P.call(10.0, 5.0), P.call(9.0, 5.5), P.call(c.x + rx + 0.1, 5.0)], false), Vector2.INF, false, reserved)
+				continue
+			# S: a collector that wanders between the arterials, or two cul-de-sacs facing each other
+			var lane := 3.0 + srng.randf() * 3.0
+			if srng.randf() < 0.55:
+				var through: Array = [P.call(0.0, lane)]
+				var off := lane
+				for u in [3.3, 6.6]:
+					off = clampf(off + srng.randf_range(-1.8, 1.8), 2.2, 7.8)
+					through.append(P.call(u, off))
+				through.append(P.call(10.0, clampf(off + srng.randf_range(-1.5, 1.5), 2.2, 7.8)))
+				_add_curve(_spline(through, false), Vector2.INF, false, reserved)
+				_cul(P, 10.0, 8.2 if lane < 5.0 else 1.8, srng.randf_range(4.0, 5.0), reserved, srng)
+			else:
+				_cul(P, 0.0, 3.0 + srng.randf() * 1.5, srng.randf_range(5.0, 6.5), reserved, srng)
+				_cul(P, 10.0, 6.0 + srng.randf() * 1.5, srng.randf_range(5.0, 6.5), reserved, srng)
 
 
-## Pave a tile if nothing else is meant to be there.
-func _lay(p: Vector2i, reserved: Dictionary) -> void:
-	if p.x < MARGIN + 1 or p.y < MARGIN + 1 or p.x >= W - MARGIN - 1 or p.y >= BH * BLOCK or reserved.has(p):
-		return
-	if tiles[p.y][p.x] == LOT:
-		tiles[p.y][p.x] = ROAD
+## A cul-de-sac that leaves an arterial at (u0, v0) and curves in for `length` tiles, ending in a turnaround.
+func _cul(P: Callable, u0: float, v0: float, length: float, reserved: Dictionary, srng: RandomNumberGenerator) -> void:
+	var dir := -1.0 if u0 > 5.0 else 1.0
+	var bend := srng.randf_range(-1.5, 1.5)
+	var v1 := clampf(v0 + bend, 1.9, 8.1)
+	var pts: Array = [P.call(u0, v0), P.call(u0 + dir * length * 0.35, v0 + bend * 0.3), P.call(u0 + dir * length * 0.7, v1), P.call(u0 + dir * length, v1)]
+	var end: Vector2 = pts[3]
+	_add_curve(_spline(pts, false), end, false, reserved)
 
 
-## A turnaround: a ring of road around a one-tile island, centred a step past the road's end.
-func _bulb(c: Vector2i, reserved: Dictionary) -> void:
-	for dy in range(-1, 2):
-		for dx in range(-1, 2):
-			if dx != 0 or dy != 0:
-				_lay(c + Vector2i(dx, dy), reserved)
+## Catmull-Rom through the control points, sampled finely (tile units).
+func _spline(ctrl: Array, closed: bool) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var pts: Array = ctrl.duplicate()
+	if closed:
+		pts = ctrl.duplicate() # caller repeats the first two points at the end
+	else:
+		pts.insert(0, ctrl[0] + (ctrl[0] - ctrl[1]))
+		pts.append(ctrl[-1] + (ctrl[-1] - ctrl[-2]))
+	for i in range(1, pts.size() - 2):
+		var p0: Vector2 = pts[i - 1]
+		var p1: Vector2 = pts[i]
+		var p2: Vector2 = pts[i + 1]
+		var p3: Vector2 = pts[i + 2]
+		for s in 8:
+			var t := s / 8.0
+			var t2 := t * t
+			var t3 := t2 * t
+			out.append(0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3))
+	out.append(pts[pts.size() - 2])
+	return out
+
+
+## Lay a smooth street (and an optional cul-de-sac bulb) into the tile grid if all its tiles are free.
+func _add_curve(pts: PackedVector2Array, bulb: Vector2, loop: bool, reserved: Dictionary) -> void:
+	var cells := _raster(pts)
+	if bulb != Vector2.INF:
+		for dy in range(-2, 3):
+			for dx in range(-2, 3):
+				var c := Vector2i(floori(bulb.x) + dx, floori(bulb.y) + dy)
+				if Vector2(c.x + 0.5, c.y + 0.5).distance_to(bulb) <= 1.25:
+					cells.append(c)
+	for c in cells:
+		if c.x < MARGIN + 1 or c.y < MARGIN + 1 or c.x >= W - MARGIN - 1 or c.y >= BH * BLOCK or reserved.has(c):
+			return
+		var t: int = tiles[c.y][c.x]
+		if t != LOT and t != ROAD and t != DIRT and t != CURVE:
+			return
+	for c in cells:
+		if tiles[c.y][c.x] == LOT:
+			tiles[c.y][c.x] = CURVE
+	var box := Rect2(pts[0], Vector2.ZERO)
+	for q in pts:
+		box = box.expand(q)
+	if bulb != Vector2.INF:
+		box = box.expand(bulb - Vector2(2, 2)).expand(bulb + Vector2(2, 2))
+	curves.append({"pts": pts, "bulb": bulb, "loop": loop, "rect": box.grow(2.0)})
+
+
+## Tiles the centre line passes through, joined edge to edge (no diagonal gaps).
+func _raster(pts: PackedVector2Array) -> Array:
+	var out: Array = []
+	var last := Vector2i(-9999, -9999)
+	for p in pts:
+		var t := Vector2i(floori(p.x), floori(p.y))
+		if t == last:
+			continue
+		if last.x != -9999 and absi(t.x - last.x) + absi(t.y - last.y) == 2:
+			var c1 := Vector2i(t.x, last.y)
+			var c2 := Vector2i(last.x, t.y)
+			out.append(c1 if p.distance_to(Vector2(c1.x + 0.5, c1.y + 0.5)) < p.distance_to(Vector2(c2.x + 0.5, c2.y + 0.5)) else c2)
+		out.append(t)
+		last = t
+	return out
+
+
+func _road_like(t: int) -> bool:
+	return t == ROAD or t == DIRT or t == CURVE or t == PIER
 
 
 ## Houses along the winding streets and the suburban arterials. Rich blocks get bigger lots.
 func _houses(rng: RandomNumberGenerator, taken: Dictionary) -> void:
 	for y in range(MARGIN, BH * BLOCK):
 		for x in range(MARGIN, W - MARGIN):
-			if tiles[y][x] != ROAD and tiles[y][x] != DIRT:
+			if tiles[y][x] != ROAD and tiles[y][x] != DIRT and tiles[y][x] != CURVE:
 				continue
 			var blk := Vector2i(x / BLOCK, y / BLOCK)
 			if _grid_blocks.has(blk):
 				continue
 			var k := district_key(blk)
+			var back := 1 if tiles[y][x] == CURVE else 0 # winding streets are drawn wider than a tile centre: keep a yard clear
 			var size := Vector2i(2, 2)
 			var gap := 1
 			var odds := 0.75
@@ -420,28 +500,35 @@ func _houses(rng: RandomNumberGenerator, taken: Dictionary) -> void:
 			var side := rng.randi() % 4
 			var r: Rect2i
 			match side:
-				0: r = Rect2i(x, y - size.y, size.x, size.y)
-				1: r = Rect2i(x, y + 1, size.x, size.y)
-				2: r = Rect2i(x - size.x, y, size.x, size.y)
-				_: r = Rect2i(x + 1, y, size.x, size.y)
-			if not _free_lot(r, gap, taken):
+				0: r = Rect2i(x, y - size.y - back, size.x, size.y)
+				1: r = Rect2i(x, y + 1 + back, size.x, size.y)
+				2: r = Rect2i(x - size.x - back, y, size.x, size.y)
+				_: r = Rect2i(x + 1 + back, y, size.x, size.y)
+			if not _free_lot(r, gap, taken) or _curve_near(r):
 				continue
 			var bs := style
 			var fl: int = rng.randi_range(DISTRICTS[k].floors[0], DISTRICTS[k].floors[1])
 			if k == "L":
 				bs = "warehouse" if rng.randf() < 0.4 else "house"
-			if k == "Q":
-				_lawn(r.grow(1)) # the estate lawn
 			buildings.append({"rect": r, "floors": fl, "tint": rng.randf(), "place": "", "style": bs})
-			for yy in range(r.position.y, r.end.y):
-				for xx in range(r.position.x, r.end.x):
-					taken[Vector2i(xx, yy)] = true
+			_take(r, taken)
+			if k == "Q":
+				_lawn(r.grow(1), taken) # the estate lawn
 
 
-func _lawn(r: Rect2i) -> void:
+## A winding street within one tile of this rect (buildings keep a yard from them).
+func _curve_near(r: Rect2i) -> bool:
+	for yy in range(r.position.y - 1, r.end.y + 1):
+		for xx in range(r.position.x - 1, r.end.x + 1):
+			if xx >= 0 and yy >= 0 and xx < W and yy < H and tiles[yy][xx] == CURVE:
+				return true
+	return false
+
+
+func _lawn(r: Rect2i, taken: Dictionary) -> void:
 	for y in range(r.position.y, r.end.y):
 		for x in range(r.position.x, r.end.x):
-			if tiles[y][x] == LOT:
+			if tiles[y][x] == LOT and not taken.has(Vector2i(x, y)):
 				tiles[y][x] = PARK
 
 
@@ -455,7 +542,7 @@ func _free_lot(r: Rect2i, gap: int, taken: Dictionary) -> bool:
 				return false
 			var inside := r.has_point(p)
 			var t: int = tiles[yy][xx]
-			if inside and t != LOT and t != FIELD and t != PARK:
+			if inside and t != LOT and t != FIELD:
 				return false
 			if inside and district_key(Vector2i(xx / BLOCK, yy / BLOCK)) in ["B"]:
 				return false
@@ -463,12 +550,14 @@ func _free_lot(r: Rect2i, gap: int, taken: Dictionary) -> bool:
 
 
 ## The named places that live out in the rings: mansions, a country club, farms, a marina.
-func _spread_places(rng: RandomNumberGenerator, taken: Dictionary) -> void:
+func _spread_places(rng: RandomNumberGenerator, taken: Dictionary, reserved: Dictionary) -> void:
 	var cand := {}
 	for y in range(MARGIN + 2, BH * BLOCK):
 		for x in range(MARGIN, W - MARGIN - 6):
 			if tiles[y][x] == ROAD or tiles[y][x] == DIRT:
 				var k := district_key(Vector2i(x / BLOCK, y / BLOCK))
+				if k != "W" and _grid_blocks.has(Vector2i(x / BLOCK, y / BLOCK)):
+					continue # keep out of the old city's blocks
 				if not cand.has(k):
 					cand[k] = []
 				cand[k].append(Vector2i(x, y))
@@ -484,12 +573,13 @@ func _spread_places(rng: RandomNumberGenerator, taken: Dictionary) -> void:
 			if spec[0] in ["marina", "yacht_club"] and c.y < BH * BLOCK - 6:
 				continue
 			for r: Rect2i in [Rect2i(c.x, c.y - spec[4], spec[3], spec[4]), Rect2i(c.x, c.y + 1, spec[3], spec[4])]:
-				if not _free_lot(r, 1, taken):
+				if not _free_lot(r, 1, taken) or _curve_near(r):
 					continue
 				if district_key(Vector2i(r.get_center().x / BLOCK, r.get_center().y / BLOCK)) != spec[2]:
 					continue
 				var d := {"name": spec[1], "faction": "", "people": [], "floors": spec[5], "interior": spec[6]}
 				_add_place(spec[0], d, r, taken, rng, "shop")
+				_reserve(r, reserved)
 				break
 			if places.has(spec[0]):
 				break
@@ -563,7 +653,7 @@ func is_road(p: Vector2i) -> bool:
 	if p.x < 0 or p.y < 0 or p.x >= W or p.y >= H:
 		return false
 	var t: int = tiles[p.y][p.x]
-	return t == ROAD or t == PIER or t == DIRT
+	return t == ROAD or t == PIER or t == DIRT or t == CURVE
 
 
 ## Shortest walk along roads (breadth-first; the grid is small).

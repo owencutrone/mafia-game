@@ -13,24 +13,26 @@ static var _cache := {}
 static var _frame := -1
 static var _spent := 0
 static var _first := -1
+static var _warmed := 0 # buildings.size() once everything is painted; reset by CityView.set_city
 
 
-## Still drawn the old way until their pictures are done.
-const LATER := ["docks", "stadium", "railyard", "truckstop", "gasstation", "feedstore", "junkyard", "manor_whitfield", "manor_carrington",
-	"manor_vandermeer", "country_club", "academy", "library", "mall", "gas_go", "chapel", "elementary", "farm_hollis", "orchard", "motel",
-	"fruit_stand", "cannery", "dock12", "scrap", "marina", "yacht_club"]
-
-
+## Every place has painted art; one nobody has designed yet gets a made-up shop (ExtShops._made_up).
 static func has(pid: String) -> bool:
-	return pid != "" and not pid in LATER
+	return pid != ""
 
 
 static func paint(pid: String, size: Vector2i) -> BPaint:
 	var b := BPaint.new(size, hash(pid))
-	if pid in ExtCivic.IDS:
+	if pid.begins_with("fill/"):
+		ExtFiller.paint(pid, b)
+	elif pid in ExtCivic.IDS:
 		ExtCivic.paint(pid, b)
 	elif pid in ExtNight.IDS:
 		ExtNight.paint(pid, b)
+	elif pid in ExtEstates.IDS:
+		ExtEstates.paint(pid, b)
+	elif pid in ExtIndustry.IDS:
+		ExtIndustry.paint(pid, b)
 	else:
 		ExtShops.paint(pid, b)
 	return b
@@ -56,17 +58,27 @@ static func _baked(pid: String, size: Vector2i) -> Dictionary:
 	return _cache[key]
 
 
+static func restart_warm() -> void:
+	_warmed = 0
+
+
 ## Paints one building nobody has looked at yet. Called every frame, so within a couple of seconds of the
 ## map opening everything is ready and nothing pops in while you drive. Returns true while there is work left.
 static func warm(buildings: Array) -> bool:
-	for b: Dictionary in buildings:
-		if not has(b.place):
-			continue
+	while _warmed < buildings.size():
+		var b: Dictionary = buildings[_warmed]
+		var id := id_of(b)
 		var size: Vector2i = b.rect.size * int(TS)
-		if not _cache.has("%s_%d_%d" % [b.place, size.x, size.y]):
-			_baked(b.place, size)
+		if not _cache.has("%s_%d_%d" % [id, size.x, size.y]):
+			_baked(id, size)
 			return true
+		_warmed += 1
 	return false
+
+
+## Which picture a building uses: its own, or one of the shared ones for ordinary buildings.
+static func id_of(b: Dictionary) -> String:
+	return b.place if b.place != "" else ExtFiller.key(b)
 
 
 static func _px(rect: Rect2i) -> Rect2:

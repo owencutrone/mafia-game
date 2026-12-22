@@ -15,14 +15,14 @@ var _ui_root: Control
 
 
 func _ready() -> void:
-	Game.facts["hour"] = 22.0 # the title city is always a lit night: lamps, neon and glowing windows
+	Game.facts["hour"] = 20.5 # the title city is always a lit night: lamps, neon and glowing windows
 	view = load("res://scripts/view/city_view.gd").new()
 	view.show_player = false
 	view.label_alpha = 0.0
 	add_child(view)
 	view.set_city(_city)
 	cam.zoom = Vector2(0.85, 0.85)
-	cam.position = Vector2(500, 500)
+	cam.position = _start_pos()
 	add_child(cam)
 	_build_ui()
 	var bl := Label.new()
@@ -39,10 +39,16 @@ func _ready() -> void:
 	Audio.set_district("")
 
 
+## The title drifts over the lit streets around Nonna Lucia's (the map has wide empty margins).
+func _start_pos() -> Vector2:
+	var door: Vector2i = _city.places["lucia"].door if _city.places.has("lucia") else Vector2i(40, 40)
+	return Vector2(door) * view.TS - Vector2(500, 300)
+
+
 func _process(delta: float) -> void:
 	cam.position += DRIFT * delta
 	if cam.position.x > view.size_px().x - 900 or cam.position.y > view.size_px().y - 500:
-		cam.position = Vector2(500, 500)
+		cam.position = _start_pos()
 
 
 func _build_ui() -> void:
@@ -50,7 +56,7 @@ func _build_ui() -> void:
 	add_child(layer)
 	var shade := ColorRect.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.05, 0.03, 0.06, 0.28)
+	shade.color = Color(0.05, 0.03, 0.06, 0.12)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(shade)
 	var margin := MarginContainer.new()
@@ -89,7 +95,7 @@ func _build_ui() -> void:
 		again.tooltip_text = "You finished a story. Start over with any family, with $300 put aside."
 		again.pressed.connect(_show_gangs)
 		_menu.add_child(again)
-	if Game.DEV_SKIP: # temporary testing aid
+	if Game.DEV_SKIP and _dev_menu(): # temporary testing aid, hidden from players
 		var skip_b := Retro.button("[TEST] Skip to business", 320)
 		skip_b.tooltip_text = "Testing only: start already in Part 2 (your own outfit)."
 		skip_b.pressed.connect(_start_dev)
@@ -114,7 +120,7 @@ func _build_ui() -> void:
 	var cred := Retro.button("Credits", 320)
 	cred.pressed.connect(func(): _overlay(_credits_panel))
 	_menu.add_child(cred)
-	if Game.DEV_ARENA:
+	if Game.DEV_ARENA and _dev_menu():
 		var arena_b := Retro.button("[TEST] Arena", 320)
 		arena_b.pressed.connect(func(): Arena.start(get_tree()))
 		_menu.add_child(arena_b)
@@ -399,3 +405,8 @@ func _continue() -> void:
 	if not Game.load_game(Game.latest_slot()):
 		return
 	get_tree().change_scene_to_file("res://scenes/interior.tscn" if Game.location != "" else "res://scenes/city.tscn")
+
+
+## Test buttons show only when the game is started with --dev (or MADEMAN_DEV=1), never for players.
+static func _dev_menu() -> bool:
+	return OS.get_cmdline_user_args().has("--dev") or OS.get_cmdline_args().has("--dev") or OS.get_environment("MADEMAN_DEV") == "1"

@@ -73,6 +73,7 @@ func open() -> void:
 		tab = "buy"
 	_build()
 	Audio.ui_open()
+	Coach.once("biz", get_tree().current_scene.get("hud"))
 
 
 func _b() -> Dictionary:
@@ -141,7 +142,7 @@ func _build() -> void:
 	var stats: Array = [
 		["BOXES", "%d/%d" % [Business.stock(b), int(st.cap)], Retro.CREAM.darkened(0.55)],
 		["HEAT", str(heat), Retro.HOT if heat >= 60 else (Color("b8801c") if heat >= 30 else Color("3d7a4a"))],
-		["BILLS", "%.1f wk" % Business.runway(b, Game), Retro.HOT if Business.runway(b, Game) < 1.0 else Color("3d5a7a")]]
+		["BILLS", "99+ wk" if Business.runway(b, Game) >= 99.0 else "%.1f wk" % Business.runway(b, Game), Retro.HOT if Business.runway(b, Game) < 1.0 else Color("3d5a7a")]]
 	if int(b.debt) > 0:
 		stats.append(["OWE BENNY", "$" + Retro.fmt(int(b.debt)), Retro.HOT])
 	var tiles := HFlowContainer.new()
@@ -334,7 +335,10 @@ func _build() -> void:
 					var sh := Shakedown.shop(b, kk)
 					var row := HBoxContainer.new()
 					col.add_child(row)
-					row.add_child(Retro.label("  %s: %s, mood %d" % [Shakedown.shop_name(d, int(kk.get_slice(":", 1))), Shakedown.LEVELS[int(sh.p)], int(sh.mood)], 14, Retro.DIM))
+					var sl := Retro.label("  %s: %s, mood %d" % [Shakedown.shop_name(d, int(kk.get_slice(":", 1))), Shakedown.LEVELS[int(sh.p)], int(sh.mood)], 14, Retro.DIM)
+					sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					sl.custom_minimum_size.x = 220
+					row.add_child(sl)
 					_btn(row, "Push", func(): msg = Shakedown.press(b, Game, kk, "up"), 90, "Raise the pressure one level.")
 					_btn(row, "Ease off", func(): msg = Shakedown.press(b, Game, kk, "down"), 110, "Lower pressure, calm them down.")
 					_btn(row, "Fruit basket $300", func(): msg = Shakedown.press(b, Game, kk, "gift"), 200, "Costs $300, takes a lot of anger off.")

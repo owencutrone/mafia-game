@@ -29,6 +29,14 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 
 
+## Missing or unimported files return null quietly instead of spamming errors.
+func _load_ogg(rel: String) -> AudioStreamOggVorbis:
+	var path := "res://assets/audio/%s.ogg" % rel
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as AudioStreamOggVorbis
+
+
 func _bus(n: String) -> String:
 	return n if AudioServer.get_bus_index(n) != -1 else "Master"
 
@@ -37,7 +45,7 @@ func _bus(n: String) -> String:
 func play_music(track: String, fade: float = 1.0) -> void:
 	if track == _current or not MUSIC.has(track):
 		return
-	var s: AudioStreamOggVorbis = load("res://assets/audio/music/%s.ogg" % MUSIC[track])
+	var s: AudioStreamOggVorbis = _load_ogg("music/%s" % MUSIC[track])
 	if s == null:
 		return
 	s.loop = true
@@ -109,7 +117,7 @@ func play_sfx(sfx_name: String, semitones: float = 0.0, volume_db: float = 0.0) 
 		file = "%s_%d" % [sfx_name, randi() % VARIANTS[sfx_name]]
 	var stream: AudioStream = _cache.get(file)
 	if stream == null:
-		stream = load("res://assets/audio/sfx/%s.ogg" % file)
+		stream = _load_ogg("sfx/%s" % file)
 		if stream == null:
 			return
 		_cache[file] = stream
@@ -162,7 +170,7 @@ func set_district(letter: String) -> void:
 	tw.tween_property(old, "volume_db", -50.0, 1.5)
 	if want == "":
 		return
-	var s: AudioStreamOggVorbis = load("res://assets/audio/ambience/%s.ogg" % want)
+	var s: AudioStreamOggVorbis = _load_ogg("ambience/%s" % want)
 	if s == null:
 		return
 	s.loop = true
@@ -260,7 +268,7 @@ func upgrade() -> void: play_sfx("upgrade")
 func alarm_start() -> void:
 	if _alarm != null:
 		return
-	var s: AudioStreamOggVorbis = load("res://assets/audio/sfx/alarm.ogg")
+	var s: AudioStreamOggVorbis = _load_ogg("sfx/alarm")
 	if s == null:
 		return
 	s.loop = true
@@ -281,7 +289,7 @@ func alarm_stop() -> void:
 func heist_start() -> void:
 	_heist_sync.stream_count = 3
 	for i in 3:
-		var s: AudioStreamOggVorbis = load("res://assets/audio/music/heist_%d.ogg" % i)
+		var s: AudioStreamOggVorbis = _load_ogg("music/heist_%d" % i)
 		if s == null:
 			return
 		s.loop = true
@@ -314,6 +322,7 @@ func _apply_heist() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_heat(delta)
 	if _heist.playing and not is_equal_approx(_heist_level, _heist_target):
 		_heist_level = move_toward(_heist_level, _heist_target, delta / 2.0)
 		_apply_heist()
@@ -328,7 +337,7 @@ func set_time_of_day(tod: String) -> void:
 		_tod.bus = _bus("Ambience")
 	var s = null
 	if tod == "night" or tod == "dawn":
-		s = load("res://assets/audio/ambience/%s.ogg" % tod)
+		s = _load_ogg("ambience/%s" % tod)
 	var tw := create_tween()
 	tw.tween_property(_tod, "volume_db", -50.0, 1.5)
 	if s == null:
@@ -355,7 +364,7 @@ var _loops := {}
 func _loop_on(file: String, db: float) -> void:
 	if _loops.has(file):
 		return
-	var s: AudioStreamOggVorbis = load("res://assets/audio/ambience/%s.ogg" % file)
+	var s: AudioStreamOggVorbis = _load_ogg("ambience/%s" % file)
 	if s == null:
 		return
 	s.loop = true
@@ -397,3 +406,36 @@ func tell_tap() -> void: play_sfx("tell_tap")
 func tell_cue() -> void: play_sfx("tell_cue")
 func poker_knock() -> void: play_sfx("poker_knock")
 func bus_travel() -> void: play_sfx("bus_travel", 0.0, -4.0)
+
+
+# ---------- heat layer ----------
+## Audio.set_heat(0..100): a tense under-layer (the chase loop, very quiet) fades in over the city music
+## as business heat climbs past 25. Silent in other music (title, heist, chase). Safe to call every frame.
+const HEAT_MAX_DB := -13.0
+var _heat_p := AudioStreamPlayer.new()
+var _heat_want := -60.0
+
+
+func set_heat(heat: float) -> void:
+	var t := clampf((heat - 25.0) / 75.0, 0.0, 1.0)
+	_heat_want = -60.0 if (t <= 0.0 or _current != "city") else lerpf(-26.0, HEAT_MAX_DB, t)
+	if _heat_p.get_parent() == null:
+		var s: AudioStreamOggVorbis = _load_ogg("music/chase")
+		if s == null:
+			return
+		var copy := s.duplicate() as AudioStreamOggVorbis
+		copy.loop = true
+		_heat_p.stream = copy
+		_heat_p.bus = _bus("Music")
+		_heat_p.volume_db = -60.0
+		add_child(_heat_p)
+	if _heat_want > -59.0 and not _heat_p.playing:
+		_heat_p.play()
+
+
+func _update_heat(delta: float) -> void:
+	if _heat_p.get_parent() == null:
+		return
+	_heat_p.volume_db = move_toward(_heat_p.volume_db, _heat_want, delta * 12.0)
+	if _heat_p.playing and _heat_p.volume_db <= -59.0 and _heat_want <= -59.0:
+		_heat_p.stop()

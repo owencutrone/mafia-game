@@ -57,6 +57,7 @@ func _ready() -> void:
 		view.actors = actors
 	hud = Hud.new()
 	add_child(hud)
+	Coach.once.call_deferred("room", hud)
 	hud.hint.text = "%s   ·   WASD to walk, E next to a person (or a bed, safe, coffin or desk) to use it. Walk out the door to leave." % room.name
 	hud.objective = func(): return Waypoint.room_lines(room, view.player_pos, view.person_px)
 	hud.arrows.provider = _arrow_targets
