@@ -26,7 +26,7 @@ const OBJECTIVES := [
 	{"id": "six_corners", "title": "Six Corners", "desc": "Control 6 districts.", "need": {"turf": 6}, "reward": 0, "path": "kingpin"},
 	{"id": "nest_egg", "title": "Nest Egg", "desc": "Have $1,000,000 and no open case.", "need": {"cash": 1000000, "clean": 1}, "reward": 0, "path": "retire"},
 	{"id": "runaway", "title": "Runaway Fund", "desc": "Survive two raids and keep $400,000.", "need": {"raids": 2, "cash": 400000}, "reward": 0, "path": "escape"},
-	{"id": "skyline", "title": "The Skyline", "desc": "Open Santoro Tower with 4 floors let.", "need": {"tower_floors": 4, "tower_open": 1}, "reward": 0, "path": "skyline"},
+	{"id": "skyline", "title": "The Skyline", "desc": "Open your tower with 4 floors let.", "need": {"tower_floors": 4, "tower_open": 1}, "reward": 0, "path": "skyline"},
 	{"id": "nightlife", "title": "Nightlife Empire", "desc": "Own all three clubs.", "need": {"clubs": 3}, "reward": 0, "path": "nightlife"},
 	{"id": "city_hall", "title": "Own City Hall", "desc": "Get your candidate elected mayor twice.", "need": {"mayor_wins": 2, "mayor_office": 1}, "reward": 0, "path": "city_hall"},
 ]
