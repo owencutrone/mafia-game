@@ -125,7 +125,7 @@ static func credit(b: Dictionary, game: Node, g: String) -> String:
 	var owe := roundi(Business.buy_cost(g, "solid") * CREDIT_MARKUP)
 	b.owed_marco = int(b.get("owed_marco", 0)) + owe
 	b.lots.append({"good": g, "qty": Business.BUY_LOT, "quality": 4, "bad": false, "sup": "solid"})
-	return "Marco fronts you %d boxes of %s. You owe him $%d at the end of the week." % [Business.BUY_LOT, Business.GOODS[g].name, owe]
+	return "Marco fronts you %d boxes of %s. You owe him $%s at the end of the week." % [Business.BUY_LOT, Business.GOODS[g].name, Retro.fmt(int(owe))]
 
 
 # ---------- selling ----------
@@ -171,7 +171,7 @@ static func fence(b: Dictionary, game: Node, g: String) -> String:
 	var each := maxi(1, roundi(Business.GOODS[g].base * FENCE_RATE))
 	_take(b, g, n)
 	game._gain(each * n, 0, "Fenced %d %s" % [n, Business.GOODS[g].name])
-	return "The fence takes all %d boxes, no questions, $%d each. $%d." % [n, each, each * n]
+	return "The fence takes all %d boxes, no questions, $%s each. $%s." % [n, Retro.fmt(int(each)), Retro.fmt(int(each * n))]
 
 static func _take(b: Dictionary, g: String, n: int) -> void:
 	for l in b.lots:
@@ -323,7 +323,7 @@ static func move_before_raid(b: Dictionary, game: Node, id: String, rng: RandomN
 static func payoff_captain(b: Dictionary, game: Node) -> String:
 	var cost := roundi(float(b.heat)) * CAPTAIN_PER_HEAT
 	if game.money < cost:
-		return "The captain wants $%d. You have $%d." % [cost, game.money]
+		return "The captain wants $%s. You have $%s." % [Retro.fmt(int(cost)), Retro.fmt(int(game.money))]
 	game._cash(-cost, "Paid off the raid captain")
 	b.heat = 15.0
 	return "The captain counts $%d, slowly. The raid gets \"rescheduled\"." % cost
@@ -342,7 +342,7 @@ static func work_off_debt(b: Dictionary, game: Node, id: String, rng: RandomNumb
 	if res == "success" or res == "partial":
 		var cut := int(b.debt) / 2
 		b.debt = int(b.debt) - cut
-		return "%s did Benny's job. Benny knocks $%d off what you owe." % [game._short(id), cut]
+		return "%s did Benny's job. Benny knocks $%s off what you owe." % [game._short(id), Retro.fmt(int(cut))]
 	return "%s botched Benny's job. You still owe every cent." % game._short(id) if res == "fail" \
 		else "%s never came back from Benny's job. You still owe every cent." % game._short(id)
 

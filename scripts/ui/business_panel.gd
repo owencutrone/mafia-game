@@ -205,7 +205,7 @@ func _build() -> void:
 				var gg: String = g
 				var row := HFlowContainer.new()
 				col.add_child(row)
-				_btn(row, "Sell %s: $%d here (have %d)" % [Business.GOODS[g].name, Business.price(b, market, g), n],
+				_btn(row, "Sell %s: $%s here (have %d)" % [Business.GOODS[g].name, Retro.fmt(int(Business.price(b, market, g))), n],
 					func(): msg = Business.sell(b, Game, market, gg, 3), 440, _tip("sell", "street"))
 				_btn(row, "Runner", func(): msg = BizOptions.runner(b, Game, market, gg, 3, _man(), rng), 130, _tip("sell", "runner"))
 				_btn(row, "Fence all", func(): msg = BizOptions.fence(b, Game, gg), 150, _tip("sell", "fence"))
@@ -221,7 +221,7 @@ func _build() -> void:
 				for s in Business.SUPPLIERS:
 					var gg: String = g
 					var ss: String = s
-					_btn(row, "%s $%d" % [Business.SUPPLIERS[s].name, Business.buy_cost(g, s, b)], func(): msg = Business.buy(b, Game, gg, ss, rng), 175, _tip("supply", "buy_" + ss))
+					_btn(row, "%s $%s" % [Business.SUPPLIERS[s].name, Retro.fmt(int(Business.buy_cost(g, s, b)))], func(): msg = Business.buy(b, Game, gg, ss, rng), 175, _tip("supply", "buy_" + ss))
 				var g2: String = g
 				if BizOptions.STEAL_DANGER.has(g2):
 					_btn(row, "Hijack", func(): msg = BizOptions.steal(b, Game, g2, _man(), rng), 110, _tip("supply", "steal"))
@@ -233,10 +233,10 @@ func _build() -> void:
 			var i := int(b.storage) + 1
 			if i < Business.STORAGE.size():
 				var nx: Dictionary = Business.STORAGE[i]
-				_btn(cur, "Move to a %s: $%d (%d boxes, rent $%d/week)" % [nx.name.to_lower(), int(nx.price), int(nx.cap), int(nx.rent)], func(): msg = Business.upgrade(b, Game), 700)
+				_btn(cur, "Move to a %s: $%s (%d boxes, rent $%s/week)" % [nx.name.to_lower(), Retro.fmt(int(nx.price)), int(nx.cap), Retro.fmt(int(nx.rent))], func(): msg = Business.upgrade(b, Game), 700)
 			var sl: int = int(b.get("security", 0))
 			if sl < Business.SECURITY.size() - 1:
-				_btn(cur, "Security: %s $%d (now: %s)" % [Business.SECURITY[sl + 1][0], int(Business.SECURITY[sl + 1][1]), Business.SECURITY[sl][0]], func(): msg = Business.security_upgrade(b, Game), 700, "Cuts break-ins and raids by 25% a step.")
+				_btn(cur, "Security: %s $%s (now: %s)" % [Business.SECURITY[sl + 1][0], Retro.fmt(int(Business.SECURITY[sl + 1][1])), Business.SECURITY[sl][0]], func(): msg = Business.security_upgrade(b, Game), 700, "Cuts break-ins and raids by 25% a step.")
 			cur = _sec(col, "Other places")
 			cur.add_child(Retro.label("%d of %d owned. Each adds room, floor space and rent, and one more door for the cops." % [Sites.owned(b).size(), Sites.SITES.size()], 15, Retro.DIM))
 			var sr := HFlowContainer.new()
@@ -245,7 +245,7 @@ func _build() -> void:
 				if not sk in Sites.owned(b):
 					var sid: String = sk
 					var sd: Dictionary = Sites.SITES[sk]
-					_btn(sr, "%s $%d (+%d boxes, +%d line)" % [sd.name, int(sd.price), int(sd.cap), int(sd.floor)], func(): msg = Sites.buy(b, Game, sid), 520, "In %s. Rent $%d a week." % [Business.MARKET_NAMES[sd.district], int(sd.rent)])
+					_btn(sr, "%s $%s (+%d boxes, +%d line)" % [sd.name, Retro.fmt(int(sd.price)), int(sd.cap), int(sd.floor)], func(): msg = Sites.buy(b, Game, sid), 520, "In %s. Rent $%d a week." % [Business.MARKET_NAMES[sd.district], int(sd.rent)])
 			cur = _sec(col, "Lay low (heat %d)" % roundi(float(b.heat)))
 			var ll := HFlowContainer.new()
 			cur.add_child(ll)
@@ -278,7 +278,7 @@ func _build() -> void:
 				var raid := HFlowContainer.new()
 				cur.add_child(raid)
 				_btn(raid, "Move the stock tonight", func(): msg = BizOptions.move_before_raid(b, Game, _man(), rng), 260, _tip("raid", "move"))
-				_btn(raid, "Post guards $%d%s" % [Sites.GUARD_COST, " (posted)" if b.get("raid_guard", false) else ""], func(): msg = Sites.hire_guards(b, Game), 230, "Cash only. They hold the door against one raid.")
+				_btn(raid, "Post guards $%s%s" % [Retro.fmt(int(Sites.GUARD_COST)), " (posted)" if b.get("raid_guard", false) else ""], func(): msg = Sites.hire_guards(b, Game), 230, "Cash only. They hold the door against one raid.")
 				_btn(raid, "Hold the door yourself", func(): msg = Sites.defend(b, Game, _man(), rng), 230, "Free. A man stays up with a shotgun. He can get hurt.")
 				_btn(raid, "Pay off the captain", func(): msg = BizOptions.payoff_captain(b, Game), 230, _tip("raid", "payoff"))
 			if int(b.debt) > 0:
@@ -289,15 +289,15 @@ func _build() -> void:
 				_btn(loan, "Dodge him", func(): msg = BizOptions.dodge_benny(b), 160, _tip("loan", "dodge"))
 			cur = _sec(col, "Bills")
 			cur.add_child(Retro.label("Due every 7 days (%d days to go): rent, crew wages, the sergeant's envelope (grows with heat), loan interest." % (7 - int(b.week_day)), 15, Retro.DIM))
-			cur.add_child(Retro.label("Daily books (this week: %s$%d)" % ["+" if BizDepth.week_profit(b) >= 0 else "-", absi(BizDepth.week_profit(b))], 16))
+			cur.add_child(Retro.label("Daily books (this week: %s$%s)" % ["+" if BizDepth.week_profit(b) >= 0 else "-", Retro.fmt(int(absi(BizDepth.week_profit(b))))], 16))
 			for t in BizDepth.book_lines(b):
 				cur.add_child(Retro.label("  " + t, 14, Retro.DIM))
 			if Game.crew != null:
 				for id in Game.crew.alive_ids():
 					var tr: Dictionary = BizDepth.TRAITS[BizDepth.trait_of(str(id))]
-					cur.add_child(Retro.label("  %s: %s (%s), wage $%d" % [Game.PEOPLE.get(id, {}).get("name", id), tr.name, tr.tip, BizDepth.wage_of(str(id))], 13, Retro.DIM))
+					cur.add_child(Retro.label("  %s: %s (%s), wage $%s" % [Game.PEOPLE.get(id, {}).get("name", id), tr.name, tr.tip, Retro.fmt(int(BizDepth.wage_of(str(id))))], 13, Retro.DIM))
 			for l in b.ledger:
-				cur.add_child(Retro.label("  Last week: %s  $%d" % [l[0], int(l[1])], 14, Retro.DIM))
+				cur.add_child(Retro.label("  Last week: %s  $%s" % [l[0], Retro.fmt(int(l[1]))], 14, Retro.DIM))
 		"house":
 			House.st(b).seen = true
 			col.add_child(Retro.label(House.standing(b), 18))
@@ -324,7 +324,7 @@ func _build() -> void:
 					_btn(arow, str(item.opts[oi][0]), func(): msg = House.answer(b, Game, a2, o2), 260)
 		"shake":
 			col.add_child(Retro.label("Lean on shops in free or your own turf. Pressure pays weekly but the shop gets angrier; at 85 mood they call the cops. Rival turf is off limits.", 15, Retro.DIM))
-			col.add_child(Retro.label("Shop income last week: $%d. Family envelope is due weekly until you hold %d districts." % [int(Shakedown.state(b).last_income), Shakedown.TRIBUTE_UNTIL_DISTRICTS], 15))
+			col.add_child(Retro.label("Shop income last week: $%s. Family envelope is due weekly until you hold %d districts." % [Retro.fmt(int(int(Shakedown.state(b).last_income))), Shakedown.TRIBUTE_UNTIL_DISTRICTS], 15))
 			for d in Business.MARKETS:
 				var by := Shakedown.blocked_by(b, Game, d)
 				col.add_child(Retro.label("%s  [%s]%s" % [Business.MARKET_NAMES[d], ", ".join(Shakedown.tags(d)), ("  (%s's turf)" % by) if by != "" else ""], 17))
@@ -417,7 +417,7 @@ func _build() -> void:
 				if int(l.get("staff", 0)) < 2:
 					_btn(rs, "Add a work station $%d" % Production.staff_cost(l), func(): msg = Production.add_station(b, Game, li), 230, "Room for one more person on this line.")
 				if int(l.get("equip", 0)) < Production.MAX_EQUIP:
-					_btn(rs, "%s $%d" % [Production.EQUIP_NAMES[int(l.get("equip", 0)) + 1], Production.equip_cost(l)], func(): msg = Production.equip(b, Game, li), 260, "Faster production and bigger yield.")
+					_btn(rs, "%s $%s" % [Production.EQUIP_NAMES[int(l.get("equip", 0)) + 1], Retro.fmt(int(Production.equip_cost(l)))], func(): msg = Production.equip(b, Game, li), 260, "Faster production and bigger yield.")
 			col.add_child(Retro.section("Start a new line"))
 			var where := HFlowContainer.new()
 			col.add_child(where)
@@ -427,7 +427,7 @@ func _build() -> void:
 			for pk in Production.PRODUCTS:
 				var pp: String = pk
 				var pd2: Dictionary = Production.PRODUCTS[pk]
-				_btn(col, "Set up a %s: $%d (needs a %s)" % [pd2.name.to_lower(), int(pd2.cost), Business.STORAGE[int(pd2.min_storage)].name.to_lower()], func(): msg = Production.setup(b, Game, pp, setup_site), 600)
+				_btn(col, "Set up a %s: $%s (needs a %s)" % [pd2.name.to_lower(), Retro.fmt(int(pd2.cost)), Business.STORAGE[int(pd2.min_storage)].name.to_lower()], func(): msg = Production.setup(b, Game, pp, setup_site), 600)
 			col.add_child(Retro.label("Workers make it grow. Their skill and your care decide the quality. Low quality can turn into a bad batch.", 14, Retro.DIM))
 		"hire":
 			col.add_child(Retro.label("This week's faces at the garage. You get a report, not the truth. Ask up to %d questions each: answers sharpen the report." % Hiring.MAX_ASKS, 15, Retro.DIM))

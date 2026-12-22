@@ -165,7 +165,7 @@ static func open_cars(parent: Node, remote: bool) -> ShopPanel:
 		p.extras.append(["Mechanic: tune-up ($%d)" % Cars.TUNE_PRICE, func() -> String: return Cars.tune(Game)])
 		p.extras.append(["Mechanic: repair bodywork ($%d)" % Cars.repair_cost(Game, Game.vehicle), func() -> String: return Cars.repair(Game)])
 		for m in Cars.MODS:
-			p.extras.append(["Garage: %s ($%d)" % [Cars.MODS[m].name, int(Cars.MODS[m].price)], func() -> String: return Cars.install(Game, m)])
+			p.extras.append(["Garage: %s ($%s)" % [Cars.MODS[m].name, Retro.fmt(int(Cars.MODS[m].price))], func() -> String: return Cars.install(Game, m)])
 		p.extras.append(["Mechanic: patch flat tire ($%d)" % CarTrouble.PATCH_PRICE, func() -> String: return CarTrouble.patch(Game)])
 		p.extras.append(["Mechanic: new paint ($%d)" % Cars.PAINT_PRICE, func() -> String: return Cars.respray(Game)])
 	return _open(parent, p)
@@ -182,7 +182,7 @@ static func open_homes(parent: Node) -> ShopPanel:
 		for pid in Property.PROPS:
 			var d: Dictionary = Property.PROPS[pid]
 			out.append({"id": pid, "name": str(d.name), "price": int(d.price),
-				"desc": "%s Rent $%d a day." % [str(d.desc), int(d.rent)], "state": "owned" if pid in Property.owned(Game) else "buy"})
+				"desc": "%s Rent $%s a day." % [str(d.desc), Retro.fmt(int(d.rent))], "state": "owned" if pid in Property.owned(Game) else "buy"})
 		return out
 	p.buy = func(id: String) -> String: return Property.buy(Game, id)
 	return _open(parent, p)

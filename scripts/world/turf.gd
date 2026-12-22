@@ -135,7 +135,7 @@ static func buy_in(b: Dictionary, game: Node, d: String) -> String:
 	t.owner = "you"
 	t.hold = 30
 	_log(b, game, "You bought your way into %s." % City.DISTRICTS[d].name)
-	return "You paid the right people $%d. A corner of %s is yours." % [cost, City.DISTRICTS[d].name]
+	return "You paid the right people $%s. A corner of %s is yours." % [Retro.fmt(int(cost)), City.DISTRICTS[d].name]
 
 
 # ---------- hits for money ----------
@@ -160,7 +160,7 @@ static func hit(b: Dictionary, game: Node, gang: String, target: String, id: Str
 				g.change("you", other, 10)
 		_save_rel(b, g)
 		_log(b, game, "%s took out %s of %s." % [nm, HIT_NAMES[target], gname])
-		return "%s did it. $%d. %s will want blood." % [nm, int(HIT_PAY[target]), gname]
+		return "%s did it. $%s. %s will want blood." % [nm, Retro.fmt(int(HIT_PAY[target])), gname]
 	_change(b, gang, -20)
 	_log(b, game, "A hit on %s failed." % gname)
 	return "%s botched it and %s knows who sent him.%s" % [nm, gname, " He's dead." if res == "death" else ""]
@@ -218,7 +218,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	if not mine_now.is_empty():
 		var pay := TRIBUTE * mine_now.size()
 		game._cash(pay, "Protection money from your turf")
-		out.append("The shops in your %d district%s paid $%d in protection." % [mine_now.size(), "" if mine_now.size() == 1 else "s", pay])
+		out.append("The shops in your %d district%s paid $%s in protection." % [mine_now.size(), "" if mine_now.size() == 1 else "s", Retro.fmt(int(pay))])
 	var guard := 0.0
 	if game.crew != null:
 		for id in game.crew.alive_ids():
@@ -276,7 +276,7 @@ static func report(b: Dictionary, game: Node) -> Array:
 	var lines := ["WEEK ENDING DAY %d" % game.day, ""]
 	var total := 0
 	for l in b.get("ledger", []):
-		lines.append("  %s: $%d" % [l[0], int(l[1])])
+		lines.append("  %s: $%s" % [l[0], Retro.fmt(int(l[1]))])
 		total += int(l[1])
 	lines.append("Bills paid: $%d.  Cash now: $%d.%s" % [total, game.money,
 		"  Owe Fat Benny $%d." % int(b.debt) if int(b.debt) > 0 else ""])

@@ -75,7 +75,7 @@ func _craps(col: VBoxContainer) -> void:
 
 func _lou(col: VBoxContainer) -> void:
 	var v: Dictionary = CasinoExtra._st(Game)
-	col.add_child(Retro.label("VIP: %s  ·  comp points %d  ·  floor limit $%d" % [CasinoExtra.tier_name(Game), CasinoExtra.points(Game), CasinoExtra.floor_limit(Game)], 16, Retro.EDGE))
+	col.add_child(Retro.label("VIP: %s  ·  comp points %d  ·  floor limit $%s" % [CasinoExtra.tier_name(Game), CasinoExtra.points(Game), Retro.fmt(int(CasinoExtra.floor_limit(Game)))], 16, Retro.EDGE))
 	for c in CasinoExtra.COMPS:
 		var id: String = c[0]
 		_btn(col, c[1], func(): msg = CasinoExtra.redeem(Game, id), 640)

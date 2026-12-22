@@ -80,7 +80,7 @@ func _page(bg := PAPER) -> VBoxContainer:
 func _build() -> void:
 	var head := HBoxContainer.new()
 	_body.add_child(head)
-	var t := Retro.label("Your desk  ·  Day %d  ·  $%d" % [Game.day, Game.money], 30, Retro.EDGE, true)
+	var t := Retro.label("Your desk  ·  Day %d  ·  $%s" % [Game.day, Retro.fmt(int(Game.money))], 30, Retro.EDGE, true)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
 	var x := Retro.button("Close (Tab)", 160)

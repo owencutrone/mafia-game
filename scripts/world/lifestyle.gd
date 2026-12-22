@@ -146,7 +146,7 @@ static func buy(game: Node, id: String) -> String:
 	if it.has("later"):
 		var l: Array = it.later
 		s.later.append({"day": game.day + int(l[0]), "text": l[1], "resp": int(l[2]), "cash": int(l[3])})
-	game.remember("Spent $%d: %s." % [int(it.price), it.name])
+	game.remember("Spent $%s: %s." % [Retro.fmt(int(it.price)), it.name])
 	game.changed.emit()
 	return "%s%s" % [str(it.name), "  (" + ", ".join(gains) + ")" if not gains.is_empty() else ""]
 
