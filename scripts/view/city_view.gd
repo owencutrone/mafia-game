@@ -318,6 +318,8 @@ func _draw_building(b: Dictionary) -> void:
 		_draw_stadium(_brect(b))
 		return
 	_draw_building_body(b)
+	if pid != "" and Landmarks.has(pid):
+		Landmarks.draw(self, pid, _brect(b), _height(b), _t, night)
 	if pid != "" and city.places[pid].station != "":
 		_draw_station_sign(_brect(b), city.places[pid].station)
 
