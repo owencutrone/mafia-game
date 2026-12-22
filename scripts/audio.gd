@@ -322,6 +322,7 @@ func _apply_heist() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_heat(delta)
 	if _heist.playing and not is_equal_approx(_heist_level, _heist_target):
 		_heist_level = move_toward(_heist_level, _heist_target, delta / 2.0)
 		_apply_heist()
@@ -405,3 +406,36 @@ func tell_tap() -> void: play_sfx("tell_tap")
 func tell_cue() -> void: play_sfx("tell_cue")
 func poker_knock() -> void: play_sfx("poker_knock")
 func bus_travel() -> void: play_sfx("bus_travel", 0.0, -4.0)
+
+
+# ---------- heat layer ----------
+## Audio.set_heat(0..100): a tense under-layer (the chase loop, very quiet) fades in over the city music
+## as business heat climbs past 25. Silent in other music (title, heist, chase). Safe to call every frame.
+const HEAT_MAX_DB := -13.0
+var _heat_p := AudioStreamPlayer.new()
+var _heat_want := -60.0
+
+
+func set_heat(heat: float) -> void:
+	var t := clampf((heat - 25.0) / 75.0, 0.0, 1.0)
+	_heat_want = -60.0 if (t <= 0.0 or _current != "city") else lerpf(-26.0, HEAT_MAX_DB, t)
+	if _heat_p.get_parent() == null:
+		var s: AudioStreamOggVorbis = _load_ogg("music/chase")
+		if s == null:
+			return
+		var copy := s.duplicate() as AudioStreamOggVorbis
+		copy.loop = true
+		_heat_p.stream = copy
+		_heat_p.bus = _bus("Music")
+		_heat_p.volume_db = -60.0
+		add_child(_heat_p)
+	if _heat_want > -59.0 and not _heat_p.playing:
+		_heat_p.play()
+
+
+func _update_heat(delta: float) -> void:
+	if _heat_p.get_parent() == null:
+		return
+	_heat_p.volume_db = move_toward(_heat_p.volume_db, _heat_want, delta * 12.0)
+	if _heat_p.playing and _heat_p.volume_db <= -59.0 and _heat_want <= -59.0:
+		_heat_p.stop()

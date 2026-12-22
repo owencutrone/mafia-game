@@ -29,6 +29,9 @@ func _ready() -> void:
 		Audio.call(fn)
 	for t in ["title", "city", "chase"]:
 		Audio.play_music(t)
+	Audio.set_heat(90.0); await get_tree().process_frame
+	Audio.set_heat(0.0); Audio.set_heat(500.0)
+	check(Audio._heat_want <= -13.0 and Audio._heat_want >= -60.0, "heat layer volume in range")
 	Audio.casino_on(); Audio.casino_on()
 	check(Audio._loops.size() == 1, "casino loop not duplicated")
 	Audio.casino_off()
