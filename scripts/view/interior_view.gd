@@ -18,6 +18,7 @@ var _phase := 0.0
 var _moving := false
 var _night := 0.0
 var _glow := CityGlow.new()
+var _prod_refresh := 0.0
 var _font: Font = load("res://assets/fonts/Inter.ttf")
 
 
@@ -35,8 +36,11 @@ func _process(delta: float) -> void:
 			var fn: String = {"water": "water_plants", "trim": "scissors", "cut": "scissors", "pack": "box_tape", "load": "van_load", "van": "van_drive_off", "spark": "light_flicker", "fix": "crate_stack"}.get(k, "")
 			if fn != "" and Audio.has_method(fn): Audio.call(fn))
 	if prod != null:
-		prod.set_state(ProductionFloor.from_biz(Game.facts.get("biz", {}), _site()), Game.facts.get("hires", {}))
-		prod.set_events(Game.facts.get("biz", {}).get("floor_events", []), int(Game.day))
+		_prod_refresh -= delta
+		if _prod_refresh <= 0.0: # the business state only changes on actions, so 4 times a second is plenty
+			_prod_refresh = 0.25
+			prod.set_state(ProductionFloor.from_biz(Game.facts.get("biz", {}), _site()), Game.facts.get("hires", {}))
+			prod.set_events(Game.facts.get("biz", {}).get("floor_events", []), int(Game.day))
 		prod.step(delta)
 	# time-of-day mood from the builder's clock (guarded so rooms still work without it)
 	if Game.has_method("light"):
