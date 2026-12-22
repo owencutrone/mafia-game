@@ -2019,7 +2019,7 @@ func autosave() -> void:
 func save_game() -> bool:
 	var data := {"version": SAVE_VERSION, "campaign": campaign, "gang": gang, "vehicle": vehicle, "owns_gang": owns_gang, "ultimate": ultimate, "crew": crew.to_dict() if crew != null else {}, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
 		"facts": facts, "people": people, "reps": reps, "memories": memories, "text_log": text_log, "ledger": ledger,
-		"tile": [player_tile.x, player_tile.y], "map": 2, "location": location, "call": pending_call}
+		"tile": [player_tile.x, player_tile.y], "map": 2, "location": location, "call": pending_call, "texts_waiting": pending_texts}
 	return _write_safely(slot_path(save_slot), JSON.stringify(data))
 
 
@@ -2204,5 +2204,6 @@ func load_game(slot := 0) -> bool:
 		player_tile += City.ORG # saved on the old, smaller map
 	location = d.get("location", "")
 	pending_call = d.get("call", {})
+	pending_texts = d.get("texts_waiting", [])
 	changed.emit()
 	return true
