@@ -73,6 +73,7 @@ func open() -> void:
 		tab = "buy"
 	_build()
 	Audio.ui_open()
+	Coach.once("biz", get_tree().current_scene.get("hud"))
 
 
 func _b() -> Dictionary:
