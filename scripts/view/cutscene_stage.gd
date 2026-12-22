@@ -650,6 +650,16 @@ static func _hospital(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float)
 	_r(ci, vp.x * 0.62, h * 0.12, 150 * u, 130 * u, Color("2a2a30")) # window with blinds
 	for i in 7:
 		_r(ci, vp.x * 0.62 + 6 * u, h * 0.12 + 8 * u + i * 17 * u, 138 * u, 9 * u, Color("c8d0d0"))
+	_r(ci, vp.x * 0.05, h * 0.1, vp.x * 0.5, h * 0.52, Color("b8c8c8")) # curtain track and a pulled curtain
+	for k in 10:
+		_r(ci, vp.x * 0.05 + k * vp.x * 0.05, h * 0.1, 4 * u, h * 0.52, Color("9aacac"))
+	_r(ci, vp.x * 0.44, h * 0.03, 32 * u, 32 * u, Color("f4f4f0")) # red cross on the wall
+	_r(ci, vp.x * 0.44 + 12 * u, h * 0.03 + 4 * u, 8 * u, 24 * u, Color("c0392b"))
+	_r(ci, vp.x * 0.44 + 4 * u, h * 0.03 + 12 * u, 24 * u, 8 * u, Color("c0392b"))
+	_r(ci, vp.x * 0.52, h * 0.5, 4 * u, h * 0.5, Color("8a8e94")) # IV stand
+	_r(ci, vp.x * 0.5, h * 0.5, 22 * u, 30 * u, Color("c8dce4"))
+	_r(ci, vp.x * 0.82, h * 0.5, 40 * u, 40 * u, Color("8a5a3a")) # chair and a vase of flowers
+	_r(ci, vp.x * 0.82, h * 0.2, 30 * u, 30 * u, Color("c8a838"))
 	_r(ci, vp.x * 0.15, h + 20 * u, vp.x * 0.35, 40 * u, Color("f4f4f0")) # the bed
 	_r(ci, vp.x * 0.15, h - 40 * u, 30 * u, 70 * u, Color("8a8e94"))
 	_r(ci, vp.x * 0.58, h * 0.4, 70 * u, 56 * u, Color("1a1a20")) # monitor
@@ -768,6 +778,13 @@ static func _outdoor(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, 
 		_r(ci, x + 10 * u, h - 150 * u, 60 * u, 150 * u, Color("2a1a10"))
 		_r(ci, x + 85 * u, h - 140 * u, 60 * u, 70 * u, Color("ffe08a") if night else Color("a8c8d8"))
 		_r(ci, x - 6 * u, h - 188 * u, 172 * u, 22 * u, Color("c0392b") if i % 2 == 0 else Color("e9c46a"))
+		var shop: String = ["BODEGA", "FLORIST", "CHICKEN", "BEAUTY", "LIQUOR", "LAUNDRY", "DELI", "PAWN"][i % 8]
+		ci.draw_string(ThemeDB.fallback_font, Vector2(x + 6 * u, h - 171 * u), shop, HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * u), Color("fdf6e3") if i % 2 == 0 else Color("2a1a10"))
+		for k in 5: # awning stripes
+			_r(ci, x - 6 * u + k * 34 * u, h - 166 * u, 17 * u, 4 * u, Color("fdf6e3", 0.55))
+		_r(ci, x + 85 * u, h - 140 * u, 60 * u, 4 * u, Color("2a1a10")) # window frame and an OPEN sign
+		_r(ci, x + 92 * u, h - 125 * u, 28 * u, 14 * u, Color("2a1a10"))
+		_r(ci, x + 95 * u, h - 122 * u, 22 * u, 8 * u, Color("e0463a") if not night else Color("ff6a5a"))
 	var dash := fposmod(t * 0.0, 160.0)
 	for i in int(vp.x / (160 * u)) + 2:
 		_r(ci, i * 160 * u - dash, vp.y * 0.86, 80 * u, 6 * u, Color("e9c46a", 0.6))
