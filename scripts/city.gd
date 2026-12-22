@@ -140,6 +140,7 @@ var _enc_cool := 20.0
 
 var _dir_rng := RandomNumberGenerator.new()
 var _pull_cool := 0.0
+var _street_cool := 20.0
 
 ## Storyteller cards and cop pull-overs open only once you have stopped (Owen: nothing interrupts driving).
 func _maybe_event() -> void:
@@ -158,6 +159,14 @@ func _maybe_event() -> void:
 			return
 	if Director.open_queued(Game):
 		dialogue.open("stranger")
+		return
+	_street_cool -= 0.3 # a small street vignette once you have been standing a while (never while moving)
+	if _street_cool <= 0.0 and _still_t >= 2.0 and Game.is_perro():
+		_street_cool = randf_range(60.0, 110.0)
+		var d: Dictionary = city.district_at(Game.player_tile)
+		var dk := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
+		if StreetEvents.roll(Game, str(d.faction), dk, _dir_rng):
+			dialogue.open("stranger")
 
 
 func _maybe_encounter() -> void:
@@ -195,6 +204,11 @@ func _play_encounter() -> bool:
 func _street_bark() -> void:
 	var dist: Dictionary = city.district_at(Game.player_tile)
 	if Game.is_perro():
+		if randf() < 0.25:
+			var hl := StreetEvents.hour_line(Game.hour(), _dir_rng)
+			if hl != "":
+				hud.show_news(hl)
+				return
 		var pl := PerroBarks.street(str(dist.faction), str(dist.name), RandomNumberGenerator.new())
 		if pl != "":
 			hud.show_news(pl)
@@ -202,6 +216,11 @@ func _street_bark() -> void:
 	var barks: Dictionary = Game.content.get("barks", {})
 	var key: String = "street_" + (dist.faction if dist.faction != "" else "neutral")
 	var lines: Array = barks.get(key, barks.get("street_neutral", []))
+	if randf() < 0.25:
+		var hl := StreetEvents.hour_line(Game.hour(), _dir_rng)
+		if hl != "":
+			hud.show_news(hl)
+			return
 	if lines.is_empty():
 		return
 	if randf() < 0.3:
