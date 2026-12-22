@@ -11,6 +11,9 @@ var volumes := {"Master": 0.8, "Music": 0.7, "Effects": 0.8, "Ambience": 0.6} # 
 var babble := true # little voiced blips while dialogue types out
 var text_speed := 0 # index into TEXT_SPEEDS
 var load_on_start := false # set by the title screen's Continue, read once by the city scene
+## Difficulty: [name, street income x, weekly bills x, heat fade x]. Applied in Business.sell / weekly bills / end_day.
+const DIFFICULTIES := [["Easy", 1.2, 0.8, 1.3], ["Normal", 1.0, 1.0, 1.0], ["Hard", 0.85, 1.25, 0.75]]
+var difficulty := 1 # index into DIFFICULTIES
 var look := 0 # which art style (see Look.STYLES), picked in Settings
 
 
@@ -38,6 +41,7 @@ func save() -> void:
 	for b in BUSES:
 		cfg.set_value("volume", b, volumes[b])
 	cfg.set_value("video", "look", look)
+	cfg.set_value("game", "difficulty", difficulty)
 	cfg.set_value("text", "speed", text_speed)
 	cfg.set_value("text", "babble", babble)
 	cfg.save(PATH)
@@ -50,8 +54,13 @@ func _load() -> void:
 	for b in BUSES:
 		volumes[b] = clampf(float(cfg.get_value("volume", b, volumes[b])), 0.0, 1.0)
 	look = int(cfg.get_value("video", "look", 0))
+	difficulty = clampi(int(cfg.get_value("game", "difficulty", 1)), 0, DIFFICULTIES.size() - 1)
 	babble = bool(cfg.get_value("text", "babble", true))
 	text_speed = clampi(int(cfg.get_value("text", "speed", 0)), 0, TEXT_SPEEDS.size() - 1)
+
+
+func diff(i: int) -> float:
+	return float(DIFFICULTIES[difficulty][i])
 
 
 func _apply(bus: String) -> void:
