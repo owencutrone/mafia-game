@@ -264,6 +264,8 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	var end_line := Endgame.week(b, game)
 	if end_line != "":
 		out.append(end_line)
+	for m in Medals.check(game):
+		out.append("Medal: %s." % m.name)
 	return " ".join(out)
 
 ## Lines for the weekly report screen: money, crew moods, heat, turf and disputes.
