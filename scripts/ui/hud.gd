@@ -32,6 +32,7 @@ var _obj_t := 0.0
 
 
 func _ready() -> void:
+	add_to_group("hud")
 	layer = 10
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -287,10 +288,12 @@ func _set_stats() -> void:
 	var carry := "   ·   Carrying: %s" % Game.item if Game.item != "" else ""
 	_cash_lbl.text = "$%s" % Retro.fmt(int(round(_shown_money)))
 	_clock_lbl.text = Clock.label(Game.hour())
-	_day_lbl.text = "%s · DAY %d" % [Weather.DAYS[Weather.weekday(Game.day)].to_upper(), Game.day]
+	_day_lbl.text = Missions.day_label() if Game.campaign == "perro" else "%s · DAY %d" % [Weather.DAYS[Weather.weekday(Game.day)].to_upper(), Game.day]
 	_clock_icon.night = Clock.night(Game.hour())
 	_clock_icon.queue_redraw()
-	if nr.is_empty():
+	if Game.campaign == "perro":
+		_rank_sentence()
+	elif nr.is_empty():
 		_rank_lbl.text = "%s  ·  Respect %d" % [Game.rank(), Game.respect]
 		_rank_bar.value = 100
 	else:
@@ -298,6 +301,44 @@ func _set_stats() -> void:
 		_rank_bar.max_value = nr[0]
 		_rank_bar.value = clampi(Game.respect, 0, nr[0])
 	_extra_lbl.text = ("%s%s" % ["Part 2" if Game.chapter() >= 5 else "Ch %d" % Game.chapter(), carry])
+
+
+# ---------- Santo Perro story UI ----------
+var _hide_reasons := {}
+var _sentence := ""
+
+
+## No-HUD moments (the walk out of county, Edie's plate, the silent forty seconds, the eulogy, the standoff, ending cards).
+## Several reasons can stack; the HUD returns when the last one is lifted.
+func hide_for(reason: String) -> void:
+	_hide_reasons[reason] = true
+	visible = false
+
+
+func show_for(reason: String) -> void:
+	_hide_reasons.erase(reason)
+	visible = _hide_reasons.is_empty()
+
+
+static func hide_all(tree: SceneTree, reason: String) -> void:
+	for h in tree.get_nodes_in_group("hud"):
+		h.hide_for(reason)
+
+
+static func show_all(tree: SceneTree, reason: String) -> void:
+	for h in tree.get_nodes_in_group("hud"):
+		h.show_for(reason)
+
+
+## Reputation as a sentence, not a number. It fades in when the words change.
+func _rank_sentence() -> void:
+	var w := PerroCards.rep_sentence()
+	_rank_bar.visible = false
+	_rank_lbl.text = w
+	if _sentence != "" and w != _sentence:
+		_rank_lbl.modulate.a = 0.0
+		create_tween().tween_property(_rank_lbl, "modulate:a", 1.0, 1.2)
+	_sentence = w
 
 
 ## Counted envelope: lines appear one by one with a tick, the cut in red, the total last.

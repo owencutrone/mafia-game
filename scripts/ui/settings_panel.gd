@@ -95,6 +95,13 @@ func _ready() -> void:
 		vb.text = "Talking voices: On" if Settings.babble else "Talking voices: Off"
 		Settings.save())
 	add_child(vb)
+	var nt := MenuStyle.button("Timed choices: Off" if Settings.no_timer else "Timed choices: On")
+	nt.custom_minimum_size = Vector2(260, 40)
+	nt.pressed.connect(func():
+		Settings.no_timer = not Settings.no_timer
+		nt.text = "Timed choices: Off" if Settings.no_timer else "Timed choices: On"
+		Settings.save())
+	add_child(nt)
 	var back := MenuStyle.button("Back")
 	back.custom_minimum_size = Vector2(200, 50)
 	back.pressed.connect(func(): back_pressed.emit())

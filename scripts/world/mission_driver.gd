@@ -20,6 +20,8 @@ var _still := 0.0
 func _ready() -> void:
 	_host = get_parent()
 	Missions.ensure()
+	if PerroConsole.allowed():
+		add_child(PerroConsole.new())
 
 
 func _process(delta: float) -> void:

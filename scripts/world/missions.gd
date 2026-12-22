@@ -5,6 +5,7 @@ extends RefCounted
 ##
 ## MISSION  {"id", "chapter", "title", "story_day", "requires": [ids], "side": false, "on_fail": "retry_step",
 ##           "scenes": {"pudge_table": [Cutscene shots]}, "steps": [...]}
+##           Any shot in a scene can carry [if], so one scene can say different things to different players.
 ## STEPS    go     {place, text, [room], [person], [title]}  arrive at the door; with room: walk in; with room + person: talk to them there
 ##          scene  {id}                      shots from this file's "scenes" (Cutscene format; "say": "you" is Shawn)
 ##          choice {options: [{text, style, hint, goto, if, value, + effects}], [prompt: {say, text}], [key: "pudge_solution"]}
@@ -21,7 +22,23 @@ extends RefCounted
 ##
 ## State is Game.facts.perro and is saved at every step. JSON turns ints into floats, so read numbers through int().
 
+## Changes are announced on Game.story_event(kind, data).
+
 const DIR := "res://content/perro/"
+## The three proofs, in Owen's words. Two of the three are enough.
+const PROOFS := {
+	"clipping": {"title": "The Clipping", "text": "Gianni DeLuca near the ambush site, 2001."},
+	"silence": {"title": "The Silence", "text": "Gianni said something only the killer would know."},
+	"ball": {"title": "The Ball", "text": "The signed football, dated the week of the murder."},
+}
+const PROOFS_NEEDED := 2
+## Reputation is a title and a sentence, never a number.
+const REPUTATION := {
+	"unknown": {"title": "Who?", "text": "The corner store still doesn't know your name."},
+	"moss_new_guy": {"title": "Moss's new guy", "text": "People are starting to say your name."},
+	"known": {"title": "Shawn Price. The one who...", "text": "The city whispers when you walk past."},
+	"saint": {"title": "The Terrace Saint", "text": "The whole city knows you now."},
+}
 const STYLES := ["force", "finesse", "heart"]
 const ACTIONS := ["fight", "stealth", "chase", "mini"]
 const KINDS := ["go", "scene", "choice", "fight", "stealth", "chase", "ride", "mini", "biz", "set"]
@@ -116,6 +133,32 @@ static func flag(k: String):
 	return s.flags.get(k, false)
 
 
+## {id, title, text}: what the city calls you now. A mission can force one with the flag "reputation".
+static func reputation() -> Dictionary:
+	var id := str(flag("reputation"))
+	if not REPUTATION.has(id):
+		var picks := 0
+		for x in STYLES:
+			picks += int(st().style[x])
+		match Game.chapter():
+			1: id = "moss_new_guy" if picks >= 2 else "unknown"
+			2: id = "moss_new_guy"
+			3: id = "known"
+			_: id = "saint"
+	return {"id": id}.merged(REPUTATION[id])
+
+
+static func _check_reputation() -> void:
+	var r := reputation()
+	if str(st().get("rep_shown", "unknown")) != r.id:
+		st().rep_shown = r.id
+		Game.story_event.emit("reputation", r)
+
+
+static func enough_proof() -> bool:
+	return st().proofs.size() >= PROOFS_NEEDED
+
+
 static func passes(cond: Dictionary) -> bool:
 	for k: String in cond:
 		var have = flag(k)
@@ -158,6 +201,8 @@ static func start(id: String) -> bool:
 		Game.facts.chapter = int(m.get("chapter", 1))
 		Game.facts.card_shown = Game.facts.chapter # the old chapter cards stay out of it
 		s.story_day = int(m.get("story_day", s.story_day))
+	Game.story_event.emit("mission_started", {"id": id, "title": str(m.get("title", ""))})
+	_check_reputation()
 	_goto(0)
 	return true
 
@@ -256,6 +301,7 @@ static func _finish() -> void:
 	s.mission = ""
 	s.step = 0
 	Game.remember("%s: done." % title_of(id))
+	Game.story_event.emit("mission_done", {"id": id, "title": title_of(id)})
 	if not s.parked.is_empty():
 		var p: Dictionary = s.parked
 		s.parked = {}
@@ -396,6 +442,8 @@ static func choose(i: int) -> void:
 		st().flags[str(step().key)] = o.get("value", o.get("style", str(i)))
 	if o.get("style", "") in STYLES:
 		st().flags["%s_style" % st().mission] = o.style # "m02_style": what the vote and the city remember
+	Game.story_event.emit("choice", {"mission": st().mission, "key": str(step().get("key", "")), "style": str(o.get("style", "")), "text": str(o.get("text", ""))})
+	_check_reputation()
 	_goto(_after(o if o.has("goto") else step()))
 
 
@@ -458,6 +506,7 @@ static func finish_action(ok: bool, result := {}) -> void:
 	s.lost = str(result.get("why", "You lost."))
 	if s.lost == "":
 		s.lost = "You lost."
+	Game.story_event.emit("failed", {"mission": s.mission, "why": s.lost, "times": s.fails})
 	Game.save_game()
 
 
@@ -499,6 +548,7 @@ static func apply(d: Dictionary) -> void:
 		Game.remember(str(d.remember))
 	if d.has("proof") and not d.proof in s.proofs:
 		s.proofs.append(d.proof)
+		Game.story_event.emit("proof", {"id": d.proof, "count": s.proofs.size()}.merged(PROOFS.get(d.proof, {})))
 	if d.has("text"):
 		if d.text is Array: # on a choice or go step "text" is its wording
 			Game.send_text(str(d.text[0]), str(d.text[1]))
@@ -534,7 +584,7 @@ static func take_move() -> bool:
 # ---------- scenes ----------
 ## Cutscene shots for a scene step ("you" is Shawn, whatever the old cutscene code calls the hero).
 static func shots(id: String) -> Array:
-	var out: Array = mission().get("scenes", {}).get(id, []).duplicate(true)
+	var out: Array = mission().get("scenes", {}).get(id, []).filter(func(x): return passes(x.get("if", {}))).duplicate(true)
 	for sh: Dictionary in out:
 		_name_hero(sh)
 		for o: Dictionary in sh.get("ask", []):
@@ -654,6 +704,8 @@ static func problems(m: Dictionary) -> Array:
 				if str(d.get("game", "")) == "":
 					out.append("%s: no game" % at)
 		for j: Dictionary in jumps:
+			if j.has("proof") and not PROOFS.has(j.proof):
+				out.append("%s: no proof called '%s'" % [at, j.proof])
 			if j.has("goto") and not j.goto in labels:
 				out.append("%s: goto '%s' has no such label" % [at, j.goto])
 	return out

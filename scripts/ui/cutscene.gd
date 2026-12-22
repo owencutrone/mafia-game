@@ -49,6 +49,7 @@ var _who := ""
 var _zoom := 1.0
 var _zoom_goal := 1.0
 var _cam_x := 0.0
+var _looks := {}
 var _step_t := 0.0
 var _caption := Retro.label("", 26, Retro.EDGE, true)
 var _caption_sub := Retro.label("", 16, Retro.DIM)
@@ -220,6 +221,8 @@ func _shot(s: Dictionary) -> void:
 		_hours += float(s.time)
 	if s.has("place"):
 		await _enter_place(s)
+	if s.has("looks"): # {"suit1": ["f4f4f4", "e0b48c"]}: suit and skin for people with no cast row
+		_looks.merge(s.looks, true)
 	if s.has("stage"):
 		_set_stage(s.stage)
 	if s.has("bg"):
@@ -235,6 +238,13 @@ func _shot(s: Dictionary) -> void:
 		var tw := create_tween()
 		tw.tween_property(_fade, "color:a", 1.0 if s.fade == "out" else 0.0, 0.6)
 		await tw.finished
+	if s.has("hud"): # Santo Perro: "hide" for a no-HUD moment, "show" to bring it back (it also returns when the scene ends)
+		if s.hud == "hide":
+			Hud.hide_all(get_tree(), "scene")
+		else:
+			Hud.show_all(get_tree(), "scene")
+	if s.has("page"): # Kee's page: lines of text, "" = a blank line to write on
+		await PerroCards.page(self, s.page)
 	if s.has("title"):
 		await _show_title(_fmt(str(s.title)), _fmt(str(s.get("sub", ""))))
 	if s.has("say"):
@@ -286,7 +296,7 @@ func _say(who: String, text: String, label := "") -> void:
 	_hint.visible = true
 	_ribbon.visible = who != "" or label != ""
 	Retro.set_plate_text(_name, label if label != "" else _speaker_name(who))
-	_text.text = text
+	_text.text = PerroCards.redacted(text) if text.contains("[[") else text # the Bookkeeper's voice: [[words]] become black bars
 	_text.modulate = Retro.DIM if (who == "" and label == "") else Color.WHITE
 	for p: String in _portraits:
 		_portraits[p].modulate = Color.WHITE if (p == who or who == "" or who == "you") else Color(0.5, 0.5, 0.55)
@@ -504,6 +514,8 @@ func _set_stage(ids: Array) -> void:
 			look = PixelPerson.look_for("player")
 		elif Looks.CAST.has(id) or Game.PEOPLE.has(id):
 			look = PixelPerson.look_for(id)
+		elif _looks.has(id):
+			look = PixelPerson.look_extra(Color(str(_looks[id][0])), Color(str(_looks[id][1])))
 		else:
 			look = PixelPerson.look_extra(Color.from_hsv(fmod(id.hash() * 0.001, 1.0), 0.5, 0.6), Color("d9a273"))
 		var from_left: bool = tx < vp.x * 0.5
@@ -562,7 +574,8 @@ func _update_stage(delta: float) -> void:
 
 func _draw_stage(vp: Vector2) -> void:
 	var z := _zoom if _zoom >= 1.0 else 1.0 + (1.0 - _zoom) # push-in as _zoom falls below 1
-	var off := vp * 0.5 * (1.0 - z) - Vector2(_cam_x * z, 0)
+	var lim := vp.x * (z - 1.0) / (2.0 * z) # never pan past the painted edge (the city showed through)
+	var off := vp * 0.5 * (1.0 - z) - Vector2(clampf(_cam_x, -lim, lim) * z, 0)
 	_canvas.draw_set_transform(off, 0.0, Vector2(z, z))
 	CutStage.backdrop(_canvas, _place, vp, _t, _tod)
 	var u := vp.y / 720.0
@@ -592,3 +605,8 @@ func _draw_stage(vp: Vector2) -> void:
 
 func _row_y(a: Dictionary, base: float, u: float) -> float:
 	return base + float(a.get("row", 0)) * 22.0 * u
+
+
+func _exit_tree() -> void:
+	if is_inside_tree():
+		Hud.show_all(get_tree(), "scene")

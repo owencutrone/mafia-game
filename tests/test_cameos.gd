@@ -68,5 +68,7 @@ func _ready() -> void:
 	Game.talk(dest, "deliver_run")
 	check(Game.money > pm, "parrot run paid")
 	check(not Game.facts.has("run_boss"), "no free-runs chain for rayven")
+	for c in ["", "pack", "shelf", "sell", "dupes", "binder", "buy:nope"]: # you can always leave the card shop
+		check(Game.talk("sascha", c).options.any(func(o): return o[1] == "bye"), "sascha has a goodbye after '%s'" % c)
 	print("PASS" if ok else "FAILED")
 	get_tree().quit(0 if ok else 1)

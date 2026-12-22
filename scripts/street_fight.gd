@@ -7,6 +7,31 @@ extends Node2D
 const W := 1100.0
 const H := 640.0
 const MAG := 8
+const PERRO := true
+## Santo Perro story fight. `cfg` comes from the mission step (FightCfg.read()), or a test sets it before add_child. All keys optional:
+##   map "street" (default) | "rooftop" | "alley" | "yard", cover [[x,y,w,h]...] and start [x,y] override it, title "text"
+##   enemies ["thug", {kind, n, at:[x,y]}, ...] (default: the usual four), allies [{name, kind, hp}] shoot back for you
+##   (Chapter 1 writer's shape also works: mode "fists"|"guns", enemies as a number + names ["Pudge"], allies ["moss","tre"], tutorial true = slower, softer foes)
+##   weapon "pistol" (default) | "fists" | any Arms id. Fists: click = jab, jab, hook; right click = heavy punch. E = dodge-step (street and rooftop)
+##   goal "clear" (default) | "hold" with secs (waves keep coming) | "reach" with exit [x,y,w,h]; protect true = fail if an ally falls
+##   nonlethal true = the ones you beat are knocked out, not killed (flag kills stays 0), why_fail "text"
+## Result: Missions.finish_action(ok, {why, flags: {kills, ko, hp_left, allies}}) then Missions.leave. At most 16 armed people (FightCfg.MAX_ARMED).
+const PERRO_NAMES := {"revolver": "Precious", "pistol": "The DeLuca Special", "pistol_sd": "Sweetheart", "ak": "Oxtail"} ## display names in the Perro campaign
+const MAPS := {
+	"street": [[420, 120, 70, 60], [520, 400, 80, 60], [700, 250, 60, 90], [300, 480, 70, 50]],
+	"rooftop": [[300, 100, 90, 50], [560, 270, 120, 80], [820, 120, 60, 60], [400, 460, 90, 50], [800, 440, 70, 70]],
+	"alley": [[350, 60, 60, 150], [350, 430, 60, 150], [600, 180, 70, 70], [600, 390, 70, 70], [820, 60, 60, 150], [820, 430, 60, 150]],
+	"yard": [[250, 140, 140, 40], [500, 300, 60, 60], [700, 120, 40, 120], [700, 420, 120, 40]],
+	"garage": [[300, 100, 80, 120], [300, 420, 80, 120], [620, 260, 90, 120]], # car bonnets
+	"terrace_street": [[380, 110, 70, 60], [520, 420, 90, 60], [740, 260, 60, 100]],
+	"barber": [[330, 150, 40, 120], [330, 380, 40, 120], [640, 270, 110, 80]], # chairs and counters
+}
+const FISTS := [{"mult": 1.0, "cd": 0.28, "knock": 8.0}, {"mult": 1.0, "cd": 0.28, "knock": 8.0}, {"mult": 2.0, "cd": 0.5, "knock": 40.0}] ## jab, jab, hook
+const HEAVY := {"mult": 3.0, "cd": 0.85, "knock": 70.0}
+const WEAPON_ALIAS := {"deluca_special": "pistol", "precious": "revolver", "sweetheart": "pistol_sd", "oxtail": "ak", "gun": "pistol"} ## story names -> Arms ids
+const MELEE_REACH := 40.0 ## fist fights: how close a foe must be to swing
+const DODGE_T := 0.16
+const DODGE_CD := 0.55
 
 var player := {"pos": Vector2(120, 320), "hp": 4, "face": Vector2.RIGHT}
 var foes: Array = []
@@ -25,14 +50,48 @@ var rng := RandomNumberGenerator.new()
 var msg: Label
 var _pressed := false
 var _hit_t := 9.0
+var cfg := {} ## story config, {} = the old street fight / raid
+var story := false
+var weapon := "pistol"
+var mag := MAG
+var allies: Array = []
+var goal := "clear"
+var hold_left := 0.0
+var exit_rect := Rect2()
+var nonlethal := false
+var tutorial := false
+var melee := false ## fists mode: foes and allies fight with fists too (cfg "armed_foes": true keeps their guns)
+var kills := 0
+var kos := 0
+var combo := 0
+var combo_t := 0.0
+var swing_t := 0.0 ## > 0 while a punch is on screen
+var swing_dir := Vector2.RIGHT
+var dodge_t := 0.0
+var dodge_cd := 0.0
+var dodge_dir := Vector2.RIGHT
+var _wave_t := 0.0
+var _why := ""
+var _last_d := Vector2.ZERO
 
 
 func _ready() -> void:
 	rng.randomize()
-	raid = Game.facts.get("fight_mode", "") == "raid"
+	var from_runner := cfg.is_empty()
+	if from_runner:
+		cfg = FightCfg.read()
+	if FightCfg.auto_win(get_tree(), from_runner and not cfg.is_empty(), cfg):
+		set_process(false)
+		set_process_unhandled_input(false)
+		return
+	story = not cfg.is_empty()
+	raid = not story and Game.facts.get("fight_mode", "") == "raid"
 	Game.facts.erase("fight_mode")
-	for i in (3 if raid else 4):
-		_spawn(Vector2(W - 80, 100 + i * 140), _kind_for(i))
+	if story:
+		_setup_story()
+	else:
+		for i in (3 if raid else 4):
+			_spawn(Vector2(W - 80, 100 + i * 140), _kind_for(i))
 	started = foes.size()
 	var cam := Camera2D.new()
 	cam.position = Vector2(W / 2.0, H / 2.0)
@@ -44,6 +103,72 @@ func _ready() -> void:
 	msg.add_theme_font_size_override("font_size", 18)
 	cl.add_child(msg)
 	Audio.chase_start()
+
+
+func _setup_story() -> void:
+	var m = cfg.get("map", "street")
+	cover.clear()
+	for r in (cfg.cover if cfg.has("cover") else MAPS.get(str(m), MAPS.street)):
+		cover.append(Rect2(r[0], r[1], r[2], r[3]))
+	if cfg.has("start"):
+		player.pos = Vector2(cfg.start[0], cfg.start[1])
+	weapon = str(cfg.get("weapon", "fists" if str(cfg.get("mode", "")) == "fists" else "pistol"))
+	weapon = WEAPON_ALIAS.get(weapon, weapon)
+	if str(cfg.get("mode", "")) == "fists":
+		weapon = "fists"
+	tutorial = bool(cfg.get("tutorial", false))
+	melee = weapon == "fists" and not cfg.get("armed_foes", false)
+	mag = maxi(int(Arms.weapon(weapon).get("mag", MAG)), 1) if weapon != "pistol" else MAG
+	ammo = mag
+	nonlethal = bool(cfg.get("nonlethal", false))
+	goal = str(cfg.get("goal", "clear"))
+	hold_left = float(cfg.get("secs", 60.0)) if goal == "hold" else 0.0
+	if goal == "reach":
+		var e: Array = cfg.get("exit", [W - 120, H / 2.0 - 50, 90, 100])
+		exit_rect = Rect2(e[0], e[1], e[2], e[3])
+	var room := FightCfg.MAX_ARMED
+	var al: Array = cfg.get("allies", [])
+	for a in al:
+		if allies.size() >= 3 or room <= 1:
+			break
+		if a is String:
+			a = {"name": Game.person_name(a).get_slice(" ", 0) if Game.PEOPLE.has(a) else a.capitalize()}
+		var st := EnemyAI.stats(str(a.get("kind", "thug")))
+		allies.append({"pos": player.pos + Vector2(-30, 28 + allies.size() * 34), "name": str(a.get("name", "Friend")), "hp": float(a.get("hp", 4)), "acc": float(st.acc) + 0.1, "cd": 1.0, "dead": false})
+		room -= 1
+	var list = cfg.get("enemies", ["thug", "thug", "gang_soldier", "thug"])
+	if list is float or list is int:
+		var many: Array = []
+		for i in int(cfg.enemies):
+			many.append("thug")
+		list = many
+	var names: Array = cfg.get("names", [])
+	var n := 0
+	for it in list:
+		var kind := str(it.kind if it is Dictionary else it)
+		var count: int = int(it.get("n", 1)) if it is Dictionary else 1
+		for k in count:
+			if room <= 1 or n >= 15:
+				break
+			var at := Vector2(W - 80, 100 + (n % 4) * 140 + (n / 4) * 40)
+			if it is Dictionary and it.has("at"):
+				at = Vector2(it.at[0], it.at[1]) + Vector2(0, k * 36)
+			_spawn(at, kind)
+			if n < names.size():
+				foes[-1].name = str(names[n])
+			foes[-1].hp *= float(cfg.get("hp_mult", 1.0)) # tune a fight's length
+			foes[-1].max_hp = foes[-1].hp
+			foes[-1].acc *= float(cfg.get("foe_acc", 1.0))
+			if tutorial: # a first fight: slower, softer, misses more
+				foes[-1].speed *= 0.7
+				foes[-1].acc *= 0.6
+			room -= 1
+			n += 1
+
+
+func _armed_now() -> int:
+	var c := 1 + allies.filter(func(a): return not a.dead).size()
+	return c + foes.filter(func(e): return not e.dead).size()
 
 
 ## Who turns up depends on the heat: thugs and gang soldiers on the street, a lieutenant when you're hot.
@@ -100,19 +225,33 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 		return
 	_hit_t += delta
 	cd -= delta
+	combo_t -= delta
+	swing_t = maxf(0.0, swing_t - delta)
+	dodge_cd = maxf(0.0, dodge_cd - delta)
+	if combo_t <= 0.0:
+		combo = 0
 	if reload_t >= 0.0:
 		reload_t += delta
-		if reload_t >= 1.4:
+		if reload_t >= (1.4 if weapon == "pistol" else float(Arms.weapon(weapon).get("reload", 1.4))):
 			reload_t = -1.0
-			ammo = MAG
-	_step_to(player, d.normalized(), 170.0, delta)
-	if shoot_at != Vector2.INF:
+			ammo = mag
+	if dodge_t > 0.0: # the dodge-step: a short fast slide, hits miss you while it lasts
+		dodge_t -= delta
+		_step_to(player, dodge_dir, 520.0, delta)
+	else:
+		_step_to(player, d.normalized(), 170.0, delta)
+	if weapon == "fists":
+		if shoot_at != Vector2.INF:
+			player.face = (shoot_at - player.pos).normalized()
+	elif shoot_at != Vector2.INF:
 		player.face = (shoot_at - player.pos).normalized()
 		if cd <= 0.0 and reload_t < 0.0:
 			if ammo <= 0:
 				reload_t = 0.0
 			else:
 				_fire(shoot_at)
+	for a in allies:
+		_ally_tick(a, delta)
 	for t in tracers:
 		t.t -= delta
 	tracers = tracers.filter(func(t): return t.t > 0.0)
@@ -125,6 +264,8 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 			continue
 		e.state = EnemyAI.choose(e, player, alive)
 		var g: Vector2 = EnemyAI.goal(e, player, cover)
+		if melee and e.state != "retreat": # a fist fight: walk right up to the nearest of you and your friends
+			g = _target_for(e).pos
 		var before: Vector2 = e.pos
 		if float(e.get("detour", 0.0)) > 0.0: # stuck on a crate: sidestep for a moment instead of grinding against it
 			e.detour -= delta
@@ -144,22 +285,41 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 			if e.hide_t > 3.0:
 				e.hide_t = 0.0
 				e.retreated += 1
-		var see: bool = _los(e.pos, player.pos) and e.pos.distance_to(player.pos) < minf(480.0, e.sight + 100.0)
+		var tgt := _target_for(e)
+		var see: bool = _los(e.pos, tgt.pos) and e.pos.distance_to(tgt.pos) < (MELEE_REACH if melee else minf(480.0, e.sight + 100.0))
 		e.cd -= delta
 		if see and e.aim <= 0.0 and e.cd <= 0.0:
-			e.aim = 0.45
-			e.cd = rng.randf_range(1.0, 1.6)
+			e.aim = 0.5 if melee else 0.45 # a fist wind-up you can see, and dodge, or interrupt by hitting him
+			e.cd = rng.randf_range(1.0, 1.6) * (1.0 if not melee else 0.9)
 		elif e.aim > 0.0:
 			e.aim -= delta
 			if e.aim <= 0.0:
-				var hit: bool = rng.randf() < e.acc and _los(e.pos, player.pos)
-				tracers.append({"a": e.pos, "b": player.pos if hit else player.pos + Vector2(rng.randf_range(-50, 50), rng.randf_range(-50, 50)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
-				Audio.gunshot("revolver")
-				if hit:
-					player.hp -= 1
-					_hit_t = 0.0
+				var hit: bool = rng.randf() < e.acc and _los(e.pos, tgt.pos)
+				if melee:
+					hit = hit and e.pos.distance_to(tgt.pos) < MELEE_REACH + 16.0
+					Audio.punch()
+				else:
+					tracers.append({"a": e.pos, "b": tgt.pos if hit else tgt.pos + Vector2(rng.randf_range(-50, 50), rng.randf_range(-50, 50)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
+					Audio.gunshot("revolver")
+				if hit and tgt == player:
+					if dodge_cd <= DODGE_CD - 0.18: # the first 0.18 s of a dodge-step is untouchable
+						player.hp -= 1
+						_hit_t = 0.0
+						Audio.hit()
+				elif hit:
+					tgt.hp -= 1.0
 					Audio.hit()
-	if not raid and EnemyAI.wants_backup(alive, started, backup_called):
+					if tgt.hp <= 0.0:
+						tgt.dead = true
+						Audio.body_fall()
+	if story and goal == "hold":
+		hold_left -= delta
+		_wave_t -= delta
+		if _wave_t <= 0.0 and alive < 4 and _armed_now() < FightCfg.MAX_ARMED - 1:
+			_wave_t = 9.0
+			_spawn(Vector2(W - 40, 100 + rng.randf() * (H - 200.0)), _kind_for(started))
+			started += 1
+	if not raid and not story and EnemyAI.wants_backup(alive, started, backup_called):
 		backup_called = true
 		backup_t = 3.0
 		msg.text = "One of them is on the phone: more are coming!"
@@ -169,52 +329,177 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 			_spawn(Vector2(W - 40, 80))
 			_spawn(Vector2(W - 40, H - 80))
 			started += 2
-	if player.hp <= 0:
+	if story and cfg.get("protect", false) and allies.any(func(a): return a.dead):
 		done = true
 		won = false
+		_why = "%s went down." % allies.filter(func(a): return a.dead)[0].name
+	elif player.hp <= 0:
+		done = true
+		won = false
+	elif story and goal == "hold":
+		if hold_left <= 0.0:
+			done = true
+			won = true
+	elif story and goal == "reach":
+		if exit_rect.has_point(player.pos):
+			done = true
+			won = true
 	elif alive == 0 and backup_t < 0.0:
 		done = true
 		won = true
 
 
-func _fire(at: Vector2) -> void:
-	ammo -= 1
-	cd = 0.25
-	var dir: Vector2 = (at - player.pos).normalized().rotated(rng.randf_range(-0.05, 0.05))
-	var end: Vector2 = player.pos + dir * 700.0
-	var best := 700.0
-	var hit: Dictionary = {}
+## The nearest of you and your allies, from this enemy's point of view.
+func _target_for(e: Dictionary) -> Dictionary:
+	var best: Dictionary = player
+	var bd: float = e.pos.distance_to(player.pos)
+	for a in allies:
+		if not a.dead and e.pos.distance_to(a.pos) < bd - 30.0:
+			best = a
+			bd = e.pos.distance_to(a.pos)
+	return best
+
+
+func _ally_tick(a: Dictionary, delta: float) -> void:
+	if a.dead:
+		return
+	var tgt := {}
+	var bd := 460.0
+	for e in foes:
+		if not e.dead and e.pos.distance_to(a.pos) < bd and _los(a.pos, e.pos):
+			bd = e.pos.distance_to(a.pos)
+			tgt = e
+	if melee and not tgt.is_empty():
+		if bd > 30.0:
+			_step_to(a, (tgt.pos - a.pos).normalized(), 150.0, delta)
+		a.cd -= delta
+		if bd < 36.0 and a.cd <= 0.0:
+			a.cd = rng.randf_range(0.9, 1.4)
+			Audio.punch()
+			if rng.randf() < a.acc:
+				_damage_foe(tgt, 1.0)
+		return
+	if tgt.is_empty() or bd > 300.0:
+		var slot: Vector2 = player.pos + Vector2(-40, 40 * (allies.find(a) + 1) - 40)
+		if a.pos.distance_to(slot) > 30.0:
+			_step_to(a, (slot - a.pos).normalized(), 150.0, delta)
+	a.cd -= delta
+	if not tgt.is_empty() and a.cd <= 0.0:
+		a.cd = rng.randf_range(0.9, 1.5)
+		tracers.append({"a": a.pos, "b": tgt.pos, "t": 0.08, "col": Color(0.6, 0.8, 1)})
+		Audio.gunshot("pistol")
+		if rng.randf() < a.acc:
+			_damage_foe(tgt, 1.0)
+
+
+## Apply damage to a foe; returns true if he went down. Nonlethal fights knock out instead of kill.
+func _damage_foe(e: Dictionary, dmg: float) -> bool:
+	e.hp -= dmg
+	e.hurt = e.get("hurt", 0) + 1
+	if e.hp <= 0.0 and not e.dead:
+		e.dead = true
+		if nonlethal:
+			e.ko = true
+			kos += 1
+		else:
+			kills += 1
+		Audio.body_fall()
+		return true
+	return false
+
+
+## Start a punch (fists). heavy = right click. Returns true if a swing happened.
+func swing(at: Vector2, heavy := false) -> bool:
+	if done or weapon != "fists" or cd > 0.0 or dodge_t > 0.0:
+		return false
+	var move: Dictionary = HEAVY if heavy else FISTS[combo]
+	if not heavy:
+		combo = (combo + 1) % FISTS.size()
+		combo_t = 0.75
+	else:
+		combo = 0
+	cd = float(move.cd)
+	swing_t = 0.14
+	player.face = (at - player.pos).normalized() if at.distance_to(player.pos) > 1.0 else player.face
+	swing_dir = player.face
+	Audio.punch()
+	var reach: float = float(Arms.weapon("fists").range) + (14.0 if heavy else 0.0) + 12.0
+	var best := {}
+	var bd := 99999.0
 	for e in foes:
 		if e.dead:
 			continue
 		var to: Vector2 = e.pos - player.pos
-		var along: float = to.dot(dir)
-		if along > 0.0 and along < best and (to - dir * along).length() < 13.0 and _los(player.pos, e.pos):
-			best = along
-			hit = e
-	for r in cover: # crates stop bullets
-		var steps := int(best / 10.0)
-		for i in steps:
-			var p: Vector2 = player.pos + dir * (i * 10.0)
-			if r.has_point(p):
-				best = minf(best, i * 10.0)
-				hit = {}
-				break
-	end = player.pos + dir * best
-	tracers.append({"a": player.pos, "b": end, "t": 0.08, "col": Color(1, 0.9, 0.5)})
-	Audio.gunshot("pistol")
-	if not hit.is_empty():
-		var roll := rng.randf()
-		var zone := "head" if roll < 0.12 else ("limb" if roll > 0.88 else "chest")
-		hit.hp -= Arms.hit_damage("pistol", zone, hit.armor, hit.helmet)
-		hit.hurt = hit.get("hurt", 0) + 1
-		if hit.helmet and zone == "head":
-			Audio.play_sfx("hit_punch", 6.0, -6.0) # a clang
-		else:
-			Audio.hit()
-		if hit.hp <= 0:
-			hit.dead = true
-			Audio.body_fall()
+		if to.length() < reach + 11.0 and to.normalized().dot(player.face) > 0.35 and to.length() < bd:
+			bd = to.length()
+			best = e
+	if best.is_empty():
+		return true
+	var dmg: float = Arms.hit_damage("fists", "chest", best.armor, best.helmet) * float(move.mult)
+	var kind: String = "heavy" if heavy else ("hook" if combo == 0 else "jab") # combo already advanced
+	best.state = "advance"
+	var push: Vector2 = player.face * float(move.knock)
+	if not _blocked(best.pos + push):
+		best.pos += push
+	best.aim = 0.0 # a hit knocks the aim off
+	_damage_foe(best, dmg)
+	Audio.hit()
+	tracers.append({"a": player.pos + player.face * 14.0, "b": best.pos, "t": 0.06, "col": Color(1, 0.9, 0.6) if kind != "jab" else Color(1, 1, 1)})
+	return true
+
+
+## The dodge-step (E): a short slide the way you're moving (or facing). Street and rooftop fights only.
+func dodge(d := Vector2.ZERO) -> bool:
+	if done or dodge_t > 0.0 or dodge_cd > 0.0:
+		return false
+	dodge_dir = d.normalized() if d.length() > 0.1 else player.face
+	dodge_t = DODGE_T
+	dodge_cd = DODGE_CD
+	return true
+
+
+func _fire(at: Vector2) -> void:
+	ammo -= 1
+	var w: Dictionary = Arms.weapon(weapon)
+	cd = 0.25 if weapon == "pistol" else 1.0 / maxf(float(w.rate), 0.5)
+	var pellets: int = int(w.get("pellets", 1))
+	var spread: float = 0.05 if weapon == "pistol" else float(w.get("spread", 0.05))
+	var range_px: float = 700.0 if weapon == "pistol" else float(w.range) + 120.0
+	var sound := "pistol" if weapon == "pistol" or str(w["class"]) in ["pistol", "revolver"] else ("shotgun" if str(w["class"]) == "shotgun" else "revolver")
+	var end: Vector2 = at
+	for pi in pellets:
+		var dir: Vector2 = (at - player.pos).normalized().rotated(rng.randf_range(-spread, spread))
+		var best := range_px
+		var hit: Dictionary = {}
+		for e in foes:
+			if e.dead:
+				continue
+			var to: Vector2 = e.pos - player.pos
+			var along: float = to.dot(dir)
+			if along > 0.0 and along < best and (to - dir * along).length() < 13.0 and _los(player.pos, e.pos):
+				best = along
+				hit = e
+		for r in cover: # crates stop bullets
+			var steps := int(best / 10.0)
+			for i in steps:
+				var p: Vector2 = player.pos + dir * (i * 10.0)
+				if r.has_point(p):
+					best = minf(best, i * 10.0)
+					hit = {}
+					break
+		end = player.pos + dir * best
+		tracers.append({"a": player.pos, "b": end, "t": 0.08, "col": Color(1, 0.9, 0.5)})
+		if not hit.is_empty():
+			var roll := rng.randf()
+			var zone := "head" if roll < 0.12 else ("limb" if roll > 0.88 else "chest")
+			var dmg: float = Arms.hit_damage(weapon, zone, hit.armor, hit.helmet)
+			hit.hurt = hit.get("hurt", 0) + 1
+			if hit.helmet and zone == "head":
+				Audio.play_sfx("hit_punch", 6.0, -6.0) # a clang
+			else:
+				Audio.hit()
+			_damage_foe(hit, dmg)
+	Audio.gunshot(sound)
 
 
 func _process(delta: float) -> void:
@@ -223,24 +508,49 @@ func _process(delta: float) -> void:
 	if Input.is_physical_key_pressed(KEY_D): d.x += 1
 	if Input.is_physical_key_pressed(KEY_W): d.y -= 1
 	if Input.is_physical_key_pressed(KEY_S): d.y += 1
+	_last_d = d
 	var sh := get_global_mouse_position() if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else Vector2.INF
+	if weapon == "fists" and not done:
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+			swing(get_global_mouse_position(), true)
+		elif sh != Vector2.INF:
+			swing(sh, false)
 	step(delta, d, sh)
 	if not done:
-		msg.text = ("RAID" if raid else "STREET FIGHT") + "   hp %d   ammo %d/%d%s   foes %d" % [player.hp, ammo, MAG, " (reloading)" if reload_t >= 0.0 else "", foes.filter(func(e): return not e.dead).size()]
+		var left := foes.filter(func(e): return not e.dead).size()
+		var gun := "%s   ammo %d/%d%s" % [PERRO_NAMES.get(weapon, str(Arms.weapon(weapon).name)) if story else "", ammo, mag, " (reloading)" if reload_t >= 0.0 else ""] if weapon != "fists" else "FISTS  (click: jab, jab, hook · right click: heavy)"
+		if story:
+			var gl := {"clear": "Take them all down", "hold": "Hold out %ds" % int(ceil(hold_left)), "reach": "Get to the exit"}.get(goal, "") as String
+			msg.text = "%s   hp %d   %s   foes %d   [E dodge]\n%s" % [str(cfg.get("title", "FIGHT")), player.hp, gun, left, gl]
+		else:
+			msg.text = ("RAID" if raid else "STREET FIGHT") + "   hp %d   ammo %d/%d%s   foes %d" % [player.hp, ammo, MAG, " (reloading)" if reload_t >= 0.0 else "", left]
 	elif not msg.text.begins_with("Done"):
 		_finish()
 	queue_redraw()
 
 
 func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_R and reload_t < 0.0 and ammo < MAG:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_R and reload_t < 0.0 and ammo < mag and weapon != "fists":
 		reload_t = 0.0
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_E:
+		dodge(_last_d)
 	if done and ev.is_pressed() and not ev.is_echo() and (ev is InputEventKey or ev is InputEventMouseButton):
 		_pressed = true
 
 
 func _finish() -> void:
 	Audio.chase_end()
+	if story:
+		msg.text = "Done. You walk away." if won else "Done. %s" % str(cfg.get("why_fail", _why if _why != "" else "They put you down."))
+		msg.text += "\n\n(click or press a key)"
+		await get_tree().create_timer(0.6).timeout
+		_pressed = false
+		while not _pressed:
+			await get_tree().process_frame
+		var flags := {"kills": kills, "ko": kos, "hp_left": int(player.hp), "allies": allies.filter(func(a): return not a.dead).size()}
+		if not FightCfg.finish(get_tree(), won, _why if _why != "" else ("" if won else "You went down."), flags):
+			get_tree().change_scene_to_file("res://scenes/city.tscn")
+		return
 	if won:
 		Game._gain(150 if not raid else 400, 5 if not raid else 15, "Street fight")
 		msg.text = "Done. They won't bother you again. (+$%d)" % (400 if raid else 150)
@@ -258,14 +568,172 @@ func _finish() -> void:
 
 
 func _draw() -> void:
+	if story:
+		_draw_story()
+		return
 	draw_rect(Rect2(0, 0, W, H), Color("33363b"))
 	for r in cover:
 		draw_rect(r, Color("8a6a3a"))
+	if goal == "reach":
+		draw_rect(exit_rect, Color(0.4, 1, 0.5, 0.18))
+	for a in allies:
+		draw_circle(a.pos, 11.0, Color("555555") if a.dead else Color("4a90d9"))
 	for e in foes:
-		draw_circle(e.pos, 11.0, Color("555555") if e.dead else {"advance": Color("c0392b"), "flank": Color("e67e22"), "retreat": Color("8e44ad")}.get(e.state, Color("c0392b")))
+		if e.has("name") and not e.dead:
+			draw_string(ThemeDB.fallback_font, e.pos + Vector2(-24, -18), str(e.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.9, 0.7))
+		draw_circle(e.pos, 11.0, Color("6b7b8c") if e.get("ko", false) else Color("555555") if e.dead else {"advance": Color("c0392b"), "flank": Color("e67e22"), "retreat": Color("8e44ad")}.get(e.state, Color("c0392b")))
 		if not e.dead and e.aim > 0.0:
 			draw_line(e.pos, player.pos, Color(1, 0.2, 0.2, 0.5), 1.0)
 	draw_circle(player.pos, 12.0, Color("f4ead5") if _hit_t > 0.2 else Color("ff5555"))
 	draw_line(player.pos, player.pos + player.face * 18.0, Color.BLACK, 3.0)
+	if swing_t > 0.0: # the punch: a short bright arc in front of you
+		draw_arc(player.pos, 30.0, swing_dir.angle() - 0.7, swing_dir.angle() + 0.7, 8, Color(1, 0.95, 0.7, swing_t * 6.0), 4.0)
+	if dodge_t > 0.0:
+		draw_circle(player.pos - dodge_dir * 22.0, 10.0, Color(1, 1, 1, 0.25))
+	for t in tracers:
+		draw_line(t.a, t.b, t.col, 2.0)
+
+
+# ---------- Story look: a floor and props per map, and full pixel people ----------
+var _looks := {}
+
+func _look_for(key: String, name := "", suit := Color("5a4a3a")) -> Dictionary:
+	if _looks.has(key):
+		return _looks[key]
+	var id := name.to_lower()
+	var l: Dictionary
+	if key == "player":
+		l = PixelPerson.look_for("player")
+	elif id != "" and (Looks.has(id) or Game.PEOPLE.has(id)):
+		l = PixelPerson.look_for(id)
+	elif id.contains("white suit") or id.contains("king"):
+		l = PixelPerson.look_extra(Color("f4f4f4"), Color("e0b48c"))
+	else:
+		l = PixelPerson.look_extra(suit, Color(["e8c4a0", "c8946a", "7a4a2e", "eccaa4"][hash(key) % 4]))
+	_looks[key] = l
+	return l
+
+
+static func _face_idx(v: Vector2) -> int:
+	if absf(v.x) > absf(v.y):
+		return 3 if v.x > 0 else 2
+	return 0 if v.y > 0 else 1
+
+
+func _floor() -> void:
+	var m := str(cfg.get("map", "street"))
+	var R := Rect2(0, 0, W, H)
+	match m:
+		"barber": # checker tiles
+			for ix in int(W / 40.0) + 1:
+				for iy in int(H / 40.0) + 1:
+					draw_rect(Rect2(ix * 40, iy * 40, 40, 40), Color("e8e4d8") if (ix + iy) % 2 == 0 else Color("2a2a30"))
+			draw_rect(Rect2(0, 0, W, 26), Color("5a2a2a")) # back wall with a mirror strip
+			draw_rect(Rect2(60, 4, W - 120, 14), Color("9ab8c8"))
+		"rooftop": # gravel and a parapet
+			draw_rect(R, Color("55524c"))
+			for k in 260:
+				var q := Vector2(fposmod(sin(k * 12.9898) * 43758.5, W), fposmod(sin(k * 78.233) * 24634.6, H))
+				draw_rect(Rect2(q, Vector2(3, 2)), Color("6a665e") if k % 2 == 0 else Color("3e3c38"))
+			for pr in [Rect2(0, 0, W, 18), Rect2(0, H - 18, W, 18), Rect2(0, 0, 18, H), Rect2(W - 18, 0, 18, H)]:
+				draw_rect(pr, Color("8a8478"))
+				draw_rect(Rect2(pr.position, Vector2(pr.size.x, 4) if pr.size.x > pr.size.y else Vector2(4, pr.size.y)), Color("a8a296"))
+		"garage": # concrete, bay lines and oil
+			draw_rect(R, Color("4a4a4e"))
+			for ix in range(60, int(W), 180):
+				draw_rect(Rect2(ix, 40, 4, H - 80), Color("c9c27a"))
+			draw_circle(Vector2(480, 330), 38.0, Color(0.1, 0.1, 0.12, 0.5))
+			draw_rect(Rect2(0, 0, W, 22), Color("2a2a2e"))
+		"alley", "yard": # packed dirt / brick lane
+			draw_rect(R, Color("4a4038") if m == "alley" else Color("5a5a3a"))
+			for k in 120:
+				draw_rect(Rect2(fposmod(sin(k * 12.9898) * 43758.5, W), fposmod(sin(k * 78.233) * 24634.6, H), 6, 3), Color("3a3028") if k % 2 == 0 else Color("6a5a4a"))
+			draw_rect(Rect2(0, 0, W, 14), Color("6a3a30"))
+			draw_rect(Rect2(0, H - 14, W, 14), Color("6a3a30"))
+		_: # street: asphalt, sidewalks, lane dashes
+			draw_rect(R, Color("33363b"))
+			draw_rect(Rect2(0, 0, W, 50), Color("77736a"))
+			draw_rect(Rect2(0, H - 50, W, 50), Color("77736a"))
+			for ix in range(20, int(W), 90):
+				draw_rect(Rect2(ix, H / 2.0 - 2, 44, 4), Color("c9c27a"))
+
+
+func _prop(r: Rect2) -> void:
+	var m := str(cfg.get("map", "street"))
+	var c := r.get_center()
+	match m:
+		"barber": # barber chair: red seat, chrome base
+			draw_rect(r.grow(-4), Color("2a2a30"))
+			draw_rect(Rect2(r.position + Vector2(6, 8), r.size - Vector2(12, 16)), Color("b0302a"))
+			draw_rect(Rect2(r.position + Vector2(r.size.x / 2.0 - 3, 2), Vector2(6, r.size.y - 4)), Color("c8ccd0"))
+		"rooftop":
+			draw_rect(r, Color("6a6e72"))
+			draw_rect(r.grow(-5), Color("8a8e94"))
+			draw_line(r.position + Vector2(6, r.size.y / 2.0), r.position + Vector2(r.size.x - 6, r.size.y / 2.0), Color("55585c"), 3.0)
+		"alley":
+			draw_rect(r, Color("2f5a3a")) # dumpster
+			draw_rect(Rect2(r.position, Vector2(r.size.x, 8)), Color("1f3a28"))
+		"yard":
+			draw_rect(r, Color("8a6a3a"))
+			draw_rect(r.grow(-4), Color("a07a44"))
+		_: # street / terrace / garage: a parked car, seen from above
+			var col := Color(["8a2a2a", "2a4a8a", "d0cdbf", "3a3a40"][int(r.position.x) % 4])
+			draw_rect(r, col.darkened(0.3))
+			draw_rect(r.grow(-3), col)
+			var cab := Rect2(c - Vector2(r.size.x * 0.22, r.size.y * 0.3), Vector2(r.size.x * 0.44, r.size.y * 0.6)) if r.size.x >= r.size.y else Rect2(c - Vector2(r.size.x * 0.3, r.size.y * 0.22), Vector2(r.size.x * 0.6, r.size.y * 0.44))
+			draw_rect(cab, Color("8aa4b8"))
+
+
+func _person(pos: Vector2, look: Dictionary, face: Vector2, state: String, t: float, fall := 0.0) -> void:
+	PixelPerson.draw_combat(self, pos - Vector2(0, 8), look, _face_idx(face), state, t, 0.0, fall, t * 8.0)
+
+
+func _draw_story() -> void:
+	_floor()
+	if goal == "reach":
+		draw_rect(exit_rect, Color(0.4, 1, 0.5, 0.18))
+		draw_string(ThemeDB.fallback_font, exit_rect.position + Vector2(4, -6), "EXIT", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.6, 1, 0.7))
+	for r in cover:
+		_prop(r)
+	var items: Array = []
+	for e in foes:
+		items.append([e.pos.y, "f", e])
+	for a in allies:
+		items.append([a.pos.y, "a", a])
+	items.append([player.pos.y, "p", player])
+	items.sort_custom(func(x, y): return x[0] < y[0])
+	var tm := float(Time.get_ticks_msec()) / 1000.0
+	var suits := {"thug": Color("5a3a2a"), "gang_soldier": Color("2a2a3a"), "gang_lieutenant": Color("1c1c24"), "guard": Color("1c3a7a"), "beat_cop": Color("1c3a7a"), "detective": Color("5a4a3a"), "swat": Color("101014")}
+	for it in items:
+		var kind: String = it[1]
+		var e: Dictionary = it[2]
+		if kind == "f":
+			var look := _look_for("f%d" % int(e.id), str(e.get("name", "")), suits.get(str(e.kind), Color("5a3a2a")))
+			var face: Vector2 = (player.pos - e.pos).normalized()
+			if e.dead:
+				_person(e.pos, look, face, "down" if e.get("ko", false) else "dead", tm, 1.0)
+			else:
+				_person(e.pos, look, face, "wounded" if e.hp < e.max_hp * 0.5 else "aim", tm)
+				if e.has("name"):
+					draw_string(ThemeDB.fallback_font, e.pos + Vector2(-24, -44), str(e.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.9, 0.7))
+				if e.aim > 0.0: # wind-up: a red ring that shrinks onto the target
+					draw_arc(e.pos, 14.0 + e.aim * 30.0, 0, TAU, 20, Color(1, 0.25, 0.2, 0.8), 2.0)
+		elif kind == "a":
+			var look := _look_for("a" + str(e.name), str(e.name), Color("2a4a7a"))
+			_person(e.pos, look, (player.pos - e.pos).normalized() if e.pos.distance_to(player.pos) > 40.0 else player.face, "dead" if e.dead else "aim", tm, 1.0)
+			if not e.dead:
+				draw_string(ThemeDB.fallback_font, e.pos + Vector2(-20, -44), str(e.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.7, 0.85, 1))
+		else:
+			var look := _look_for("player")
+			var st := "wounded" if player.hp <= 1 else "aim"
+			if _hit_t < 0.15:
+				st = "shoot"
+			_person(player.pos, look, player.face, st, tm)
+			if _hit_t < 0.2:
+				draw_circle(player.pos, 14.0, Color(1, 0.2, 0.2, 0.25))
+	if swing_t > 0.0: # the punch: a short bright arc in front of you
+		draw_arc(player.pos, 30.0, swing_dir.angle() - 0.7, swing_dir.angle() + 0.7, 8, Color(1, 0.95, 0.7, swing_t * 6.0), 4.0)
+	if dodge_t > 0.0:
+		draw_circle(player.pos - dodge_dir * 22.0, 10.0, Color(1, 1, 1, 0.25))
 	for t in tracers:
 		draw_line(t.a, t.b, t.col, 2.0)
