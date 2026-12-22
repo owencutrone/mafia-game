@@ -1,0 +1,250 @@
+{
+ "id": "s09",
+ "title": "Nellie's Bar",
+ "chapter": 3,
+ "giver": "nellie",
+ "after": [
+  "m15"
+ ],
+ "ask": "Nellie. The docks. What's the squeeze?",
+ "offer": "I need somebody who can stand in a doorway. Come by the pub.",
+ "scenes": {
+  "squeeze": [
+   {
+    "place": "harbor",
+    "tod": "day",
+    "stage": [
+     "nellie",
+     "you"
+    ],
+    "caption": "Nellie's Anchor Pub"
+   },
+   {
+    "say": "nellie",
+    "text": "Ever since the DeLucas lost the Vault, El Triángulo's been leaning on every pier. A man comes Thursday. Real polite. He has a clipboard. He wants a fee to keep the docks open. A 'safety fee.'"
+   },
+   {
+    "say": "you",
+    "text": "Is there a safety issue?"
+   },
+   {
+    "say": "nellie",
+    "text": "There's *him*. I can pay it, and the Whitecliff boys will say I sold the Port. I don't pay it, and the trucks stop. I need somebody who can stand next to me on Thursday and not say a word."
+   },
+   {
+    "say": "nellie",
+    "text": "My uncle Finn says you're a man who listens. I don't need a man who talks."
+   }
+  ],
+  "thursday": [
+   {
+    "place": "harbor",
+    "tod": "day",
+    "stage": [
+     "nellie",
+     "you"
+    ],
+    "caption": "Pier 9, Thursday"
+   },
+   {
+    "say": "",
+    "text": "The man with the clipboard is called Mr. Prado. He's wearing a beige suit and carrying a thermos, and he has the manner of a dentist about to tell you something about your gums."
+   },
+   {
+    "say": "nellie",
+    "text": "Mr. Prado."
+   },
+   {
+    "say": "",
+    "text": "\"Miss Barry. We've been in touch. The fee is a modest percentage of every container. It's for your safety.\""
+   }
+  ],
+  "p_force": [
+   {
+    "place": "harbor",
+    "tod": "day",
+    "stage": [
+     "nellie",
+     "you"
+    ],
+    "caption": "Pier 9"
+   },
+   {
+    "say": "you",
+    "text": "I'm Shawn Price."
+   },
+   {
+    "say": "",
+    "text": "Prado's thermos stops halfway to his mouth. He looks at Shawn like he's a column on a spreadsheet that just moved."
+   },
+   {
+    "say": "you",
+    "text": "Tell La Reina the docks are not for sale. And tell her it's a *compliment*."
+   },
+   {
+    "say": "",
+    "text": "Prado sets the thermos down very carefully and leaves without taking the clipboard. It sits on a crate for an hour."
+   }
+  ],
+  "p_finesse": [
+   {
+    "place": "harbor",
+    "tod": "day",
+    "stage": [
+     "nellie",
+     "you"
+    ],
+    "caption": "Pier 9"
+   },
+   {
+    "say": "",
+    "text": "Shawn takes out Kee's ledger page, the one he borrowed on purpose. Every container, every dock license, every payment."
+   },
+   {
+    "say": "you",
+    "text": "Page nine. Your own people already take a fee. Port Authority. Line four, Mr. Prado. You're asking her to pay for the same safety twice."
+   },
+   {
+    "say": "",
+    "text": "Prado reads the page. He reads it again. \"This isn't my line,\" he says, which isn't an answer, and he knows it isn't."
+   }
+  ],
+  "p_heart": [
+   {
+    "place": "harbor",
+    "tod": "day",
+    "stage": [
+     "nellie",
+     "you"
+    ],
+    "caption": "Pier 9"
+   },
+   {
+    "say": "",
+    "text": "Shawn doesn't say anything to Prado. He turns to the thirty dockhands behind them, and nods, and one by one they pick up the plates Nellie's cook sent out: oxtail, rice, the cheap beer."
+   },
+   {
+    "say": "",
+    "text": "They eat in front of Prado. Thirty men. Nobody moves. Nobody says a word. A man who's been fed by Nellie Barry every Friday for nine years is a hard man to put a clipboard in front of."
+   },
+   {
+    "say": "",
+    "text": "\"I'll tell them,\" Prado says, and leaves, and the thermos stays behind."
+   }
+  ],
+  "end": [
+   {
+    "place": "harbor",
+    "tod": "night",
+    "stage": [
+     "nellie",
+     "you"
+    ],
+    "caption": "Nellie's Anchor Pub"
+   },
+   {
+    "say": "nellie",
+    "text": "I'm going to owe you, and I don't like owing. I want you to know that I've noticed."
+   },
+   {
+    "say": "nellie",
+    "text": "My uncle Finn has a map. A very old one. He won't show it to anyone. He'll show it to me. When it matters, come find me."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "do": "go",
+   "place": "pub",
+   "text": "Nellie needs somebody who can stand in a doorway.",
+   "room": "pub",
+   "person": "nellie"
+  },
+  {
+   "do": "scene",
+   "id": "squeeze"
+  },
+  {
+   "do": "go",
+   "place": "docks",
+   "text": "Pier 9, Thursday morning."
+  },
+  {
+   "do": "scene",
+   "id": "thursday"
+  },
+  {
+   "do": "choice",
+   "key": "nellie_prado",
+   "prompt": {
+    "say": "",
+    "text": "\"It's for your safety.\""
+   },
+   "options": [
+    {
+     "text": "I'm Shawn Price.",
+     "style": "force",
+     "hint": "Just that. Let him do the math.",
+     "goto": "p_force"
+    },
+    {
+     "text": "Page nine. Line four.",
+     "style": "finesse",
+     "hint": "He's asking her to pay twice.",
+     "goto": "p_finesse"
+    },
+    {
+     "text": "(Nod to the dockhands.)",
+     "style": "heart",
+     "hint": "Nellie feeds them every Friday.",
+     "goto": "p_heart"
+    }
+   ]
+  },
+  {
+   "do": "scene",
+   "id": "p_force",
+   "label": "p_force",
+   "goto": "done"
+  },
+  {
+   "do": "scene",
+   "id": "p_finesse",
+   "label": "p_finesse",
+   "goto": "done"
+  },
+  {
+   "do": "scene",
+   "id": "p_heart",
+   "label": "p_heart"
+  },
+  {
+   "do": "go",
+   "place": "pub",
+   "text": "Back to Nellie's.",
+   "label": "done"
+  },
+  {
+   "do": "scene",
+   "id": "end"
+  },
+  {
+   "do": "set",
+   "flags": {
+    "side_nellie": true,
+    "nellie_trust": true
+   },
+   "rel": {
+    "nellie": 9,
+    "finn": 3
+   },
+   "cash": 200,
+   "rep": {
+    "ocampo": 4
+   },
+   "remember": "Nellie Barry owes you one. She doesn't like owing.",
+   "gossip": "Somebody sent El Triángulo's clipboard man home from Pier 9. Nellie's cook is still talking about it."
+  }
+ ],
+ "side": true
+}

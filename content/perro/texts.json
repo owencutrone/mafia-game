@@ -1,0 +1,218 @@
+{
+ "_rules": "SideContent sends each entry once when its `after` mission is done (if passes). kind: text | voicemail. Tre is ALL CAPS, ASCII emoticons only (the phone font has no emoji). from must be a living cast person.",
+ "texts": [
+  {
+   "id": "tre_01",
+   "from": "tre",
+   "kind": "text",
+   "after": "m01",
+   "text": "SHAWN. BRO. U ALIVE?? EDIES KITCHEN WAS A WAR CRIME. I HAD THE WINNING HAND. IT WAS A SIX. THE SIX IS A PASSING HAND. :D :D :D !!!!"
+  },
+  {
+   "id": "tre_02",
+   "from": "tre",
+   "kind": "text",
+   "after": "m02",
+   "text": "BRO I HEARD ABOUT PUDGE. LISTEN LISTEN LISTEN. I GOT A PLAN. THE PLAN IS WE NEVER TALK ABOUT IT. ITS A GOOD PLAN. :) :) !!!"
+  },
+  {
+   "id": "tre_03",
+   "from": "tre",
+   "kind": "text",
+   "after": "m03",
+   "text": "YO. KEE LOOKED AT ME TODAY. SHE SAID MY NAME. SHE SAID TRE. NOT TREVOR. SHE SAID IT LIKE A DISEASE. BEST DAY OF MY LIFE >:D"
+  },
+  {
+   "id": "tre_04",
+   "from": "tre",
+   "kind": "text",
+   "after": "m04",
+   "text": "THE LAUNDROMAT PLAN WORKED BRO!!!! I TOLD U. I TOLD U. DONT TELL DEE I SAID DRYER. SHE CAN HEAR IT FROM ACROSS TOWN. XD !!!!"
+  },
+  {
+   "id": "tre_05",
+   "from": "tre",
+   "kind": "text",
+   "after": "m05",
+   "text": "MR FISH SOLD U A GUN?? BRO. BRO. BRO. IM NOT SAYING I WANT ONE. IM SAYING IF U GET ANOTHER ONE IM RIGHT HERE. :) <3"
+  },
+  {
+   "id": "tre_06",
+   "from": "tre",
+   "kind": "text",
+   "after": "m06",
+   "text": "THE KINGS LET U IN. LET ME SAY THAT AGAIN. THE KINGS. LET. U. IN. IM CRYING. IM NOT CRYING. THERE IS A SANDWICH IN MY EYE. !!!!!!"
+  },
+  {
+   "id": "tre_07",
+   "from": "tre",
+   "kind": "text",
+   "after": "m07",
+   "text": "BRO SOME GUY IN A WHITE SUIT WAS IN FRONT OF MY BUILDING TODAY. TIPPED ME TWENTY FOR GIVING DIRECTIONS. NICE GUY. WEIRD HAIR. NOT WHAT U THINK. :D"
+  },
+  {
+   "id": "tre_08",
+   "from": "tre",
+   "kind": "text",
+   "after": "m08",
+   "text": "D-BO PRICE IS UR COUSIN?????? U KNOW D-BO PRICE??? I HAVE HIS JERSEY. I HAVE IT ON RIGHT NOW. DONT LOOK AT ME. !!!! <3 <3"
+  },
+  {
+   "id": "tre_09",
+   "from": "tre",
+   "kind": "text",
+   "after": "m09",
+   "text": "I GOT A NEW PLAN. ITS A SECRET PLAN. ITS NOT FOR U ITS FOR ALL OF US. DONT ASK. ASK. NO DONT. ITS GONNA BE GREAT. :) !!!"
+  },
+  {
+   "id": "tre_10",
+   "from": "tre",
+   "kind": "text",
+   "after": "m10",
+   "text": "BRO THE STINGRAY. THE STINGRAY. I AM SO PROUD OF U I AM GOING TO PASS OUT IN LUCKYS CHICKEN. LUCKY SAYS HE CAN SEE ME. U CAN SEE ME. !!!!"
+  },
+  {
+   "id": "tre_11",
+   "from": "tre",
+   "kind": "text",
+   "after": "m11",
+   "text": "I MISS U. DONT TELL ANYBODY I SAID THAT. ALSO WHERE IS MY SPATULA. I LENT U A SPATULA IN 2001. I NEED IT BACK FOR REASONS. :("
+  },
+  {
+   "id": "tre_12",
+   "from": "tre",
+   "kind": "text",
+   "after": "m12",
+   "text": "SHAWN. NO TEXTS FROM U ALL DAY. I ATE A WHOLE CHICKEN WORRYING. A WHOLE ONE. THE HEAD TOO. CALL ME. CALL ME. ITS NOT AN EMERGENCY. ITS AN EMERGENCY. !!!!"
+  },
+  {
+   "id": "tre_13",
+   "from": "tre",
+   "kind": "text",
+   "after": "m13",
+   "text": "IM COMING OVER. DONT SAY NO. IM ALREADY ON THE BUS. I DONT HAVE THE WORDS BRO. I JUST HAVE THE BUS. :(",
+   "if": {
+    "alive.tre": true
+   }
+  },
+  {
+   "id": "tre_14",
+   "from": "tre",
+   "kind": "text",
+   "after": "m14",
+   "text": "I GOT YOU. I GOT YOU FRIDAY. I GOT YOU EVERY DAY. I DONT KNOW HOW TO SAY THE OTHER THING SO I SAID THAT. <3"
+  },
+  {
+   "id": "tre_15",
+   "from": "tre",
+   "kind": "text",
+   "after": "m15",
+   "text": "BRO THEY BURNED THE BLOCK. WHO DOES THAT. WHO BURNS A BLOCK. MY MOM CAN SEE THE SMOKE FROM CHURCH. IM OKAY. IM OKAY. IM KIND OF NOT. !!!"
+  },
+  {
+   "id": "tre_16",
+   "from": "tre",
+   "kind": "text",
+   "after": "m16",
+   "text": "I HAVE A NEW NOTEBOOK. THE OLD ONE IS FULL. THE NEW ONE HAS A SPIRAL. NO PLAN YET. JUST SPIRAL. :) U CAN COME OVER AND LOOK AT IT."
+  },
+  {
+   "id": "tre_17",
+   "from": "tre",
+   "kind": "text",
+   "after": "m17",
+   "text": "DONT BE MAD. I WENT TO A MEETING. ITS FINE. ITS A MEETING THAT IS ALSO A LUNCH. I DIDNT SAY ANYTHING. I SAID NOTHING. I SAID NOTHING IN A LOUD VOICE. :( :("
+  },
+  {
+   "id": "tre_18",
+   "from": "tre",
+   "kind": "text",
+   "after": "m18",
+   "text": "SHAWN. LISTEN LISTEN LISTEN. I MIGHT HAVE DONE SOMETHING. ITS NOT WHAT U THINK. I CAN FIX IT. I ALWAYS FIX IT. I HAVE A PLAN. !!!!"
+  },
+  {
+   "id": "tre_19",
+   "from": "tre",
+   "kind": "text",
+   "after": "m19",
+   "text": "IM AT LUCKYS. THE TAB IS STILL ON THE WALL. I DONT KNOW WHY I TOLD U THAT. COME EAT. FRIDAY. I GOT YOU. FRIDAY. :) <3"
+  },
+  {
+   "id": "vm_edie_01",
+   "from": "edie",
+   "kind": "voicemail",
+   "after": "m01",
+   "text": "Shawn. It's Mama Edie. You didn't eat. I can tell. I can tell from here. There's a plate. It's got another plate on it. Come get it. That's the whole message. Eat."
+  },
+  {
+   "id": "vm_lisa_01",
+   "from": "lisa",
+   "kind": "voicemail",
+   "after": "m02",
+   "text": "It's me. Marcus Jr. drew you a picture. You're in it. You have a gun and a cape. It's a very small gun. Please call your cousin. Please come to dinner. Please don't be the gun and the cape."
+  },
+  {
+   "id": "vm_moss_01",
+   "from": "moss",
+   "kind": "voicemail",
+   "after": "m03",
+   "text": "Moss. Nobody behind you. Count before you talk. Watch the door. That's the message. That's all of it. You're going to forget all three and I'll tell you again."
+  },
+  {
+   "id": "vm_kee_01",
+   "from": "kee",
+   "kind": "voicemail",
+   "after": "m06",
+   "text": "This is Kee. Line nine is closed. You paid. I'm telling you so you don't come looking for me to say it in person. I don't say it in person. Goodbye."
+  },
+  {
+   "id": "vm_dbo_01",
+   "from": "dbo",
+   "kind": "voicemail",
+   "after": "m08",
+   "text": "Hey. Cousin. It's D. There's no camera. I just, I don't know, I wanted to say I'm glad you're back. I forget how quiet it is out there. Anyway. Don't call back. Don't tell Edie I called. I'm glad you're back."
+  },
+  {
+   "id": "vm_pudge_01",
+   "from": "pudge",
+   "kind": "voicemail",
+   "after": "s01",
+   "text": "It's Pudge. She's home. She's eating soup. She's eating soup with a spoon the size of her head. I wanted you to know. That's the whole... I wanted you to know."
+  },
+  {
+   "id": "vm_jazz_01",
+   "from": "jazz",
+   "kind": "voicemail",
+   "after": "s07",
+   "text": "Jazz. Little Lazarus has a verse about you. It doesn't say your name. It says 'a quiet man at four.' My father thinks it's about him. Don't correct it."
+  },
+  {
+   "id": "vm_soup_01",
+   "from": "soup",
+   "kind": "voicemail",
+   "after": "s05",
+   "text": "Soup. Salt. That's the message. You put more salt than you think. Good night."
+  },
+  {
+   "id": "vm_nellie_01",
+   "from": "nellie",
+   "kind": "voicemail",
+   "after": "s09",
+   "text": "Nellie. Prado's boss sent flowers. Lilies. They're dead lilies. I put them on the bar. They're the best-looking thing in here."
+  },
+  {
+   "id": "vm_vaughn_01",
+   "from": "vaughn",
+   "kind": "voicemail",
+   "after": "s10",
+   "text": "Vaughn. This is not an official call. This is not a call. If anybody asks, I was ordering a sandwich. I'm ordering a sandwich."
+  },
+  {
+   "id": "vm_tito_01",
+   "from": "tito",
+   "kind": "voicemail",
+   "after": "s11",
+   "text": "Tito. The truck arrived. It arrived at four-oh-six. I have updated the schedule. I have also, I think, cried a little. It was in the margin. Please disregard."
+  }
+ ]
+}

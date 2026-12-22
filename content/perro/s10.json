@@ -1,0 +1,222 @@
+{
+ "id": "s10",
+ "title": "Vaughn's File",
+ "chapter": 2,
+ "giver": "vaughn",
+ "after": [
+  "m09"
+ ],
+ "ask": "Detective. You wanted to see me.",
+ "offer": "Detective Vaughn would like a word. At the Precinct House. Voluntary. For now.",
+ "scenes": {
+  "file": [
+   {
+    "place": "street",
+    "tod": "day",
+    "stage": [
+     "vaughn",
+     "you"
+    ],
+    "caption": "Precinct House"
+   },
+   {
+    "say": "vaughn",
+    "text": "Mr. Price. Sit. I'm not arresting you. I want you to understand that I'm not, and also that I could."
+   },
+   {
+    "say": "vaughn",
+    "text": "I've been ten years on the five crews and two on the Payment. I'm tired. Here's what I've got."
+   },
+   {
+    "say": "",
+    "text": "He slides a file across the desk. It's thin. It's got three photographs, a map with pins, and a sticky note: WHO FIRES FIRST?"
+   },
+   {
+    "say": "vaughn",
+    "text": "You know them. I don't. You're from here and you're from there. I want to know who's going to start it. And I'll tell you what I'll do with the answer: nothing. Until I have to."
+   },
+   {
+    "say": "you",
+    "text": "Until you have to."
+   },
+   {
+    "say": "vaughn",
+    "text": "Until the alternative is a funeral. I'm a patient man. I'm not an *idiot*."
+   }
+  ],
+  "diner": [
+   {
+    "place": "diner",
+    "tod": "day",
+    "stage": [
+     "vaughn",
+     "you"
+    ],
+    "caption": "Rosie's Diner"
+   },
+   {
+    "say": "",
+    "text": "Rosie's, ten at night. A booth in the corner, a cup of coffee Vaughn hasn't touched, his coat folded on the seat like a witness."
+   }
+  ],
+  "v_none": [
+   {
+    "place": "diner",
+    "tod": "day",
+    "stage": [
+     "vaughn",
+     "you"
+    ],
+    "caption": "Rosie's Diner"
+   },
+   {
+    "say": "you",
+    "text": "I've got nothing for you, Detective."
+   },
+   {
+    "say": "vaughn",
+    "text": "Mm. That's a very specific kind of nothing."
+   },
+   {
+    "say": "you",
+    "text": "It's the only kind I've got."
+   },
+   {
+    "say": "vaughn",
+    "text": "All right. If it changes, I'm at the same desk. I'm *always* at the same desk. It's a problem."
+   }
+  ],
+  "v_some": [
+   {
+    "place": "diner",
+    "tod": "day",
+    "stage": [
+     "vaughn",
+     "you"
+    ],
+    "caption": "Rosie's Diner"
+   },
+   {
+    "say": "you",
+    "text": "The Marquee's the one who wants war. The rest want it quiet. That's all I'll give you."
+   },
+   {
+    "say": "",
+    "text": "Vaughn writes it down. One line. It takes him a long time to write one line."
+   },
+   {
+    "say": "vaughn",
+    "text": "That's more than I had."
+   }
+  ],
+  "v_all": [
+   {
+    "place": "diner",
+    "tod": "day",
+    "stage": [
+     "vaughn",
+     "you"
+    ],
+    "caption": "Rosie's Diner"
+   },
+   {
+    "say": "",
+    "text": "Shawn gives him all of it. Names, places, what Gianni said at the sit-down. It takes forty minutes. Vaughn's coffee goes cold and then cold again."
+   },
+   {
+    "say": "vaughn",
+    "text": "Why?"
+   },
+   {
+    "say": "you",
+    "text": "Because somebody has to make this legal when it's over."
+   },
+   {
+    "say": "vaughn",
+    "text": "Mr. Price. That is the first time anybody on the Terrace has said that to me and meant it."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "do": "go",
+   "place": "police",
+   "text": "Detective Vaughn would like a word. It's voluntary.",
+   "room": "police_station",
+   "person": "vaughn"
+  },
+  {
+   "do": "scene",
+   "id": "file"
+  },
+  {
+   "do": "go",
+   "place": "diner",
+   "text": "Meet Vaughn at Rosie's. Ten tonight."
+  },
+  {
+   "do": "scene",
+   "id": "diner"
+  },
+  {
+   "do": "choice",
+   "key": "vaughn_file",
+   "prompt": {
+    "say": "vaughn",
+    "text": "Who fires first?"
+   },
+   "options": [
+    {
+     "text": "Nothing, Detective.",
+     "style": "force",
+     "hint": "A very specific kind of nothing.",
+     "goto": "v_none",
+     "value": "none"
+    },
+    {
+     "text": "The Marquee wants war. The rest want quiet.",
+     "style": "finesse",
+     "hint": "One line. No names.",
+     "goto": "v_some",
+     "value": "some"
+    },
+    {
+     "text": "(Tell him everything.)",
+     "style": "heart",
+     "hint": "Somebody has to make it legal.",
+     "goto": "v_all",
+     "value": "all"
+    }
+   ]
+  },
+  {
+   "do": "scene",
+   "id": "v_none",
+   "label": "v_none",
+   "goto": "done"
+  },
+  {
+   "do": "scene",
+   "id": "v_some",
+   "label": "v_some",
+   "goto": "done"
+  },
+  {
+   "do": "scene",
+   "id": "v_all",
+   "label": "v_all"
+  },
+  {
+   "do": "set",
+   "label": "done",
+   "flags": {
+    "side_vaughn": true
+   },
+   "rel": {
+    "vaughn": 4
+   },
+   "remember": "You told Vaughn what you told Vaughn."
+  }
+ ],
+ "side": true
+}

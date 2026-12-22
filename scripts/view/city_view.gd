@@ -162,7 +162,7 @@ func _draw_all() -> void:
 		CityWeather.parade(self, vr, _t)
 	for id in street_people:
 		var d: Dictionary = Game.PEOPLE[id]
-		if Game.people.has(id) and not Game.people[id].alive:
+		if Game.people.has(id) and (not Game.people[id].alive or Missions.away(id)):
 			continue
 		CityLife.person(self, tile_center(street_people[id]) + Vector2(0, 12), PixelPerson.look_for(id), 0, 0.0, false, 0.5)
 	_life.draw_peds(self, vr, zoom)

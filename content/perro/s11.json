@@ -1,0 +1,300 @@
+{
+ "id": "s11",
+ "title": "Tito's Delivery",
+ "chapter": 3,
+ "giver": "tito",
+ "after": [
+  "m16"
+ ],
+ "ask": "Tito. You look like you haven't slept.",
+ "offer": "I have a... I need a favor. It is on a schedule. Please come to the market.",
+ "scenes": {
+  "sched": [
+   {
+    "place": "street",
+    "tod": "day",
+    "stage": [
+     "tito",
+     "you"
+    ],
+    "caption": "El Faro Market"
+   },
+   {
+    "say": "",
+    "text": "Tito Salazar holds a laminated schedule in both hands. There are color-coded tabs. There are six of them. All six are red."
+   },
+   {
+    "say": "tito",
+    "text": "A truck was supposed to arrive at La Carpa at four p.m. It is three-fifteen. The driver is... not arriving. He has a cold. I think he has a cold. I don't know. I haven't heard from him."
+   },
+   {
+    "say": "tito",
+    "text": "I can't drive. I get nervous. I have driven once. I drove into a fruit stand. It was a *whole* fruit stand."
+   },
+   {
+    "say": "you",
+    "text": "What's in the truck?"
+   },
+   {
+    "say": "tito",
+    "text": "Produce."
+   },
+   {
+    "say": "you",
+    "text": "Tito."
+   },
+   {
+    "say": "tito",
+    "text": "...Mostly produce. There is a smaller thing beneath the produce. I'm not paid to ask. I'm paid to *schedule*."
+   }
+  ],
+  "load": [
+   {
+    "place": "street",
+    "tod": "day",
+    "stage": [
+     "tito",
+     "you"
+    ]
+   },
+   {
+    "say": "",
+    "text": "The truck smells like cantaloupe and diesel. The driver's cap is on the passenger seat. The key's in the ignition, with a Virgin of Guadalupe keychain and a tag that says FOURTH TUESDAY, in Tito's handwriting."
+   }
+  ],
+  "cops": [
+   {
+    "place": "street",
+    "tod": "day",
+    "stage": [
+     "you"
+    ],
+    "caption": "On the way to La Carpa"
+   },
+   {
+    "say": "",
+    "text": "A cruiser sits at the light on Fourth, nose-out, watching every truck. Shawn has the right of way. Shawn has a produce manifest. Shawn has, in the cab, two hundred pounds of something that isn't produce."
+   }
+  ],
+  "c_force": [
+   {
+    "place": "street",
+    "tod": "day",
+    "stage": [
+     "you"
+    ]
+   },
+   {
+    "say": "",
+    "text": "Shawn pulls up next to the cruiser, rolls the window down, and nods. The cop nods back. It's the nod of a man who has been told by his sergeant not to look at a certain color of truck."
+   }
+  ],
+  "c_finesse": [
+   {
+    "place": "street",
+    "tod": "day",
+    "stage": [
+     "you"
+    ]
+   },
+   {
+    "say": "",
+    "text": "Shawn takes the next right. And the next one. The long way through the Glades Edge. It adds eleven minutes. Tito's schedule is going to have to be amended in a new color."
+   }
+  ],
+  "c_heart": [
+   {
+    "place": "street",
+    "tod": "day",
+    "stage": [
+     "you"
+    ]
+   },
+   {
+    "say": "",
+    "text": "Shawn pulls over, gets out, and buys a bag of oranges from a stand. He sits on the bumper and eats one. The cruiser leaves after a minute. Nobody ever suspected a man with an orange."
+   }
+  ],
+  "carpa": [
+   {
+    "place": "street",
+    "tod": "day",
+    "stage": [
+     "elena",
+     "you"
+    ],
+    "caption": "La Carpa"
+   },
+   {
+    "say": "elena",
+    "text": "You're not the driver."
+   },
+   {
+    "say": "you",
+    "text": "He has a cold."
+   },
+   {
+    "say": "elena",
+    "text": "No. He has a *situation*. Tito told me. He's very honest. It's the thing that keeps him alive."
+   },
+   {
+    "say": "",
+    "text": "She signs the manifest without reading it. She reads Shawn instead. It takes longer than the manifest would have."
+   },
+   {
+    "say": "elena",
+    "text": "Mr. Price. You've never lied to me."
+   },
+   {
+    "say": "you",
+    "text": "I haven't said much."
+   },
+   {
+    "say": "elena",
+    "text": "That's what I meant."
+   }
+  ],
+  "end": [
+   {
+    "place": "street",
+    "tod": "day",
+    "stage": [
+     "tito",
+     "you"
+    ],
+    "caption": "El Faro Market"
+   },
+   {
+    "say": "",
+    "text": "Tito has colored every line of the schedule green. He has also, apparently, drawn a very small cantaloupe in the margin."
+   },
+   {
+    "say": "tito",
+    "text": "There's a car. Behind the market. A 1986 Impala. A lowrider. Electric blue. It's mine, it was mine, I don't drive. It has hydraulics. The hydraulics are a *separate schedule*."
+   },
+   {
+    "say": "tito",
+    "text": "Take it. I can't be in it. I'll have a stress response."
+   },
+   {
+    "say": "you",
+    "text": "You're giving me a car."
+   },
+   {
+    "say": "tito",
+    "text": "I'm giving you my anxiety, in the shape of a car. It's the least I can do."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "do": "go",
+   "place": "taqueria",
+   "text": "Tito has a schedule and a problem."
+  },
+  {
+   "do": "scene",
+   "id": "sched"
+  },
+  {
+   "do": "go",
+   "place": "taqueria",
+   "text": "Take the truck. The key is in it.",
+   "title": "The truck"
+  },
+  {
+   "do": "scene",
+   "id": "load"
+  },
+  {
+   "do": "scene",
+   "id": "cops"
+  },
+  {
+   "do": "choice",
+   "key": "tito_cops",
+   "prompt": {
+    "say": "",
+    "text": "The cruiser at the light on Fourth is watching every truck."
+   },
+   "options": [
+    {
+     "text": "Nod at the cop.",
+     "style": "force",
+     "hint": "He's been told not to look.",
+     "goto": "c_force"
+    },
+    {
+     "text": "Take the long way.",
+     "style": "finesse",
+     "hint": "Through the Glades Edge. Eleven extra minutes.",
+     "goto": "c_finesse",
+     "hours": 1
+    },
+    {
+     "text": "Stop for oranges.",
+     "style": "heart",
+     "hint": "Nobody suspects a man with an orange.",
+     "goto": "c_heart"
+    }
+   ],
+   "timer": 30,
+   "timeout": "c_finesse"
+  },
+  {
+   "do": "scene",
+   "id": "c_force",
+   "label": "c_force",
+   "goto": "arrive"
+  },
+  {
+   "do": "scene",
+   "id": "c_finesse",
+   "label": "c_finesse",
+   "goto": "arrive"
+  },
+  {
+   "do": "scene",
+   "id": "c_heart",
+   "label": "c_heart"
+  },
+  {
+   "do": "go",
+   "place": "carpa",
+   "text": "Deliver the truck to La Carpa.",
+   "label": "arrive"
+  },
+  {
+   "do": "scene",
+   "id": "carpa"
+  },
+  {
+   "do": "go",
+   "place": "taqueria",
+   "text": "Back to Tito."
+  },
+  {
+   "do": "scene",
+   "id": "end"
+  },
+  {
+   "do": "set",
+   "flags": {
+    "side_tito": true,
+    "lowrider": true
+   },
+   "rel": {
+    "tito": 9,
+    "elena": 2
+   },
+   "cash": 250,
+   "rep": {
+    "hernandez": 4
+   },
+   "vehicle": "sedan",
+   "remember": "You drove Tito's truck to La Carpa. He gave you a lowrider.",
+   "gossip": "Tito Salazar was seen smiling. Somebody should check on him."
+  }
+ ],
+ "side": true
+}

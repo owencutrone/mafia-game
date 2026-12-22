@@ -1,0 +1,403 @@
+{
+ "id": "s05",
+ "title": "Soup's Oxtail",
+ "chapter": 2,
+ "giver": "soup",
+ "after": [
+  "m10"
+ ],
+ "ask": "Big Soup. That oxtail. Was it a special occasion?",
+ "offer": "Come by the kitchen. I'm gonna need your hands for something. Not that. Cooking.",
+ "scenes": {
+  "list": [
+   {
+    "place": "club",
+    "tod": "day",
+    "stage": [
+     "soup",
+     "you"
+    ],
+    "caption": "The Marquee, kitchen"
+   },
+   {
+    "say": "",
+    "text": "The kitchen at the Marquee has the best knife set in Santo Perro and nobody's allowed to touch it. Big Soup stands in front of an empty pot like it said something."
+   },
+   {
+    "say": "soup",
+    "text": "Four things."
+   },
+   {
+    "say": "you",
+    "text": "Okay."
+   },
+   {
+    "say": "soup",
+    "text": "Scotch bonnets. El Faro. The woman at the market. She knows. Allspice, whole, the Port, the grocery. Butter beans, the dry ones, from the Vault, and I don't care who has them. And thyme."
+   },
+   {
+    "say": "you",
+    "text": "Where's the thyme?"
+   },
+   {
+    "say": "soup",
+    "text": "Mr. Fish. Out in the Glades. He has a window box. He doesn't know what he has."
+   },
+   {
+    "say": "soup",
+    "text": "I'm not asking for a favor. I'm asking for a bag of groceries. I just don't want to be seen buying them."
+   },
+   {
+    "say": "you",
+    "text": "Why not?"
+   },
+   {
+    "say": "soup",
+    "text": "Because then people ask me what I'm making."
+   }
+  ],
+  "faro": [
+   {
+    "place": "street",
+    "tod": "day",
+    "stage": [
+     "tito",
+     "you"
+    ],
+    "caption": "El Faro Market"
+   },
+   {
+    "say": "tito",
+    "text": "Scotch bonnets. Yes. Four. Not five. Five is a different schedule. I have it laminated."
+   },
+   {
+    "say": "",
+    "text": "He has them in a paper bag with a sticker that says FRAGILE, and a second sticker that says YES, REALLY."
+   }
+  ],
+  "port": [
+   {
+    "place": "harbor",
+    "tod": "day",
+    "stage": [
+     "you"
+    ],
+    "caption": "Port Grocery"
+   },
+   {
+    "say": "",
+    "text": "The Port Grocery's allspice is a coffee can with a label so old it just says ALLSPICE?. It smells right. The clerk looks at Shawn like he knows exactly who's cooking."
+   }
+  ],
+  "vault": [
+   {
+    "place": "street",
+    "tod": "day",
+    "stage": [
+     "chef_bruno",
+     "you"
+    ],
+    "caption": "Palazzo DeLuca, service door"
+   },
+   {
+    "say": "chef_bruno",
+    "text": "Butter beans? From *me*? They are for the *cassoulet*."
+   },
+   {
+    "say": "you",
+    "text": "It's for a good cause."
+   },
+   {
+    "say": "chef_bruno",
+    "text": "What cause?"
+   },
+   {
+    "say": "you",
+    "text": "A man cooking oxtail, trying not to be seen."
+   },
+   {
+    "say": "chef_bruno",
+    "text": "...Ah. Another one. They all think they're alone. Wait here. Don't tell Mr. Gianni. He thinks I only cook for him."
+   }
+  ],
+  "glades": [
+   {
+    "place": "bait_shop",
+    "tod": "day",
+    "stage": [
+     "fish",
+     "you"
+    ],
+    "caption": "Mr. Fish's Bait & Tackle"
+   },
+   {
+    "say": "fish",
+    "text": "The thyme. Yes. The window box. It's a little... let me show you."
+   },
+   {
+    "say": "",
+    "text": "The thyme is black and wet and has a smell. It's been in the window box next to the bait fridge for three weeks."
+   },
+   {
+    "say": "fish",
+    "text": "I forgot to water it. I also forgot the fridge was leaking."
+   }
+  ],
+  "t_force": [
+   {
+    "place": "bait_shop",
+    "tod": "day",
+    "stage": [
+     "fish",
+     "you"
+    ]
+   },
+   {
+    "say": "you",
+    "text": "There's a nursery on Fourth. I'll be back in ten minutes. The man will give it to me."
+   },
+   {
+    "say": "",
+    "text": "The man does. Ten minutes is generous. Shawn doesn't say what he said."
+   }
+  ],
+  "t_finesse": [
+   {
+    "place": "bait_shop",
+    "tod": "day",
+    "stage": [
+     "fish",
+     "you"
+    ]
+   },
+   {
+    "say": "",
+    "text": "Shawn scrapes the black leaves into the trash, rubs the stems, sniffs. There's a green core under the wet. He packs the clean stems in a paper towel."
+   },
+   {
+    "say": "fish",
+    "text": "That's sixty percent of a thyme."
+   },
+   {
+    "say": "you",
+    "text": "That's enough thyme."
+   }
+  ],
+  "t_heart": [
+   {
+    "place": "bait_shop",
+    "tod": "day",
+    "stage": [
+     "fish",
+     "you"
+    ]
+   },
+   {
+    "say": "you",
+    "text": "I'll tell him the truth."
+   },
+   {
+    "say": "fish",
+    "text": "He's two hundred and eighty pounds of gentleman. He'll be fine."
+   },
+   {
+    "say": "you",
+    "text": "It's about the oxtail. He won't be fine."
+   }
+  ],
+  "cook": [
+   {
+    "place": "club",
+    "tod": "night",
+    "stage": [
+     "soup",
+     "you"
+    ],
+    "caption": "The Marquee, kitchen"
+   },
+   {
+    "say": "",
+    "text": "Big Soup lays out the four bags in a row, looks at the thyme, looks at Shawn, and puts the thyme in the pot."
+   }
+  ],
+  "end": [
+   {
+    "place": "club",
+    "tod": "night",
+    "stage": [
+     "soup",
+     "you"
+    ]
+   },
+   {
+    "say": "",
+    "text": "It takes four hours. Nobody speaks. The kitchen smells like a thing you can't buy."
+   },
+   {
+    "say": "soup",
+    "text": "Eat."
+   },
+   {
+    "say": "",
+    "text": "Shawn eats. He stops chewing around the second bite and doesn't start again for a while."
+   },
+   {
+    "say": "soup",
+    "text": "...Say it."
+   },
+   {
+    "say": "you",
+    "text": "I can't."
+   },
+   {
+    "say": "soup",
+    "text": "Good. That's what it's supposed to do."
+   },
+   {
+    "say": "soup",
+    "text": "One day I'm going to open a place. Soup's. On Ninth. Folding tables. Four odd chairs. You'll be at the first one. Don't pay."
+   },
+   {
+    "say": "you",
+    "text": "I'll pay."
+   },
+   {
+    "say": "soup",
+    "text": "Don't pay. I'm trying to say something."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "do": "go",
+   "place": "club",
+   "text": "Big Soup has a grocery list.",
+   "room": "nightclub",
+   "person": "soup"
+  },
+  {
+   "do": "scene",
+   "id": "list"
+  },
+  {
+   "do": "go",
+   "place": "taqueria",
+   "text": "El Faro Market: the scotch bonnets."
+  },
+  {
+   "do": "scene",
+   "id": "faro"
+  },
+  {
+   "do": "go",
+   "place": "grocery",
+   "text": "Port Grocery: whole allspice."
+  },
+  {
+   "do": "scene",
+   "id": "port"
+  },
+  {
+   "do": "go",
+   "place": "alfredos",
+   "text": "The Vault: butter beans, from Chef Bruno at the service door."
+  },
+  {
+   "do": "scene",
+   "id": "vault"
+  },
+  {
+   "do": "go",
+   "place": "arms",
+   "text": "Mr. Fish's window box: the thyme.",
+   "room": "arms",
+   "person": "fish"
+  },
+  {
+   "do": "scene",
+   "id": "glades"
+  },
+  {
+   "do": "choice",
+   "key": "soup_thyme",
+   "prompt": {
+    "say": "fish",
+    "text": "It's a little... past."
+   },
+   "options": [
+    {
+     "text": "There's a nursery on Fourth.",
+     "style": "force",
+     "hint": "Ten minutes. Don't say what you said.",
+     "goto": "t_force"
+    },
+    {
+     "text": "Save what's green.",
+     "style": "finesse",
+     "hint": "Sixty percent of a thyme.",
+     "goto": "t_finesse"
+    },
+    {
+     "text": "Tell Soup the truth.",
+     "style": "heart",
+     "hint": "It's about the oxtail.",
+     "goto": "t_heart"
+    }
+   ]
+  },
+  {
+   "do": "scene",
+   "id": "t_force",
+   "label": "t_force",
+   "goto": "home"
+  },
+  {
+   "do": "scene",
+   "id": "t_finesse",
+   "label": "t_finesse",
+   "goto": "home"
+  },
+  {
+   "do": "scene",
+   "id": "t_heart",
+   "label": "t_heart"
+  },
+  {
+   "do": "go",
+   "place": "club",
+   "text": "Bring the groceries to Big Soup.",
+   "label": "home"
+  },
+  {
+   "do": "scene",
+   "id": "cook"
+  },
+  {
+   "do": "mini",
+   "game": "side_cook",
+   "text": "Keep the pot in the green.",
+   "cfg": {},
+   "on_fail": "continue"
+  },
+  {
+   "do": "scene",
+   "id": "end"
+  },
+  {
+   "do": "set",
+   "flags": {
+    "side_soup": true,
+    "soup_restaurant": true
+   },
+   "rel": {
+    "soup": 9,
+    "fish": 1,
+    "tito": 1
+   },
+   "cash": 0,
+   "remember": "You carried Big Soup's groceries. The oxtail was the best thing you've ever eaten.",
+   "gossip": "Somebody saw Big Soup crying into a pot. Don't ask him about it."
+  }
+ ],
+ "side": true
+}

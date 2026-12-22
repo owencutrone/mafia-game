@@ -1,0 +1,275 @@
+{
+ "id": "s08",
+ "title": "The Price Foundation",
+ "chapter": 2,
+ "giver": "dbo",
+ "after": [
+  "m08"
+ ],
+ "ask": "D-Bo. Your office said you needed help with something.",
+ "offer": "Westside. The Foundation office. Bring a pen. I'm serious.",
+ "scenes": {
+  "pitch": [
+   {
+    "place": "street",
+    "tod": "day",
+    "stage": [
+     "dbo",
+     "you"
+    ],
+    "caption": "The Price Foundation"
+   },
+   {
+    "say": "dbo",
+    "text": "Family! Cousin! Look at you! You look *alive*!"
+   },
+   {
+    "say": "",
+    "text": "D-Bo is in a Stingrays jacket with the number 88 on it, signing a stack of posters at a pace like he's being timed."
+   },
+   {
+    "say": "dbo",
+    "text": "Okay. Here's the thing. Saturday. A block party at the Rec Center, but, like, bigger. Food. A DJ. A bounce house. Free coats for every kid under twelve. I've got a sponsor and a lawyer and four hundred posters. I don't have anybody who knows the Terrace."
+   },
+   {
+    "say": "you",
+    "text": "I know the Terrace."
+   },
+   {
+    "say": "dbo",
+    "text": "I *know*! That's why I called you! Everybody else I know is from the other thing. The Westside thing. The sponsor thing."
+   }
+  ],
+  "flyers": [
+   {
+    "place": "church",
+    "tod": "day",
+    "stage": [
+     "you"
+    ],
+    "caption": "St. Dismas Church"
+   },
+   {
+    "say": "",
+    "text": "The church lets Shawn tape three posters to the door and nine to the pews. Father Reyes pretends not to see. He tapes a tenth one over the collection box himself."
+   }
+  ],
+  "ask_c": [
+   {
+    "place": "church",
+    "tod": "day",
+    "stage": [
+     "you"
+    ]
+   },
+   {
+    "say": "",
+    "text": "Mr. Ortiz at the bodega says he can't take a poster. Mr. Ortiz at the bodega is very sorry. Mr. Ortiz at the bodega has a cousin on the other side. Mr. Ortiz would very much like a coat for the kid."
+   }
+  ],
+  "o_force": [
+   {
+    "place": "church",
+    "tod": "day",
+    "stage": [
+     "you"
+    ]
+   },
+   {
+    "say": "you",
+    "text": "Put the poster in the window, Mr. Ortiz. I'll tell D-Bo you gave the coats."
+   },
+   {
+    "say": "",
+    "text": "The poster goes in the window. It's the biggest one in the Terrace by Thursday."
+   }
+  ],
+  "o_finesse": [
+   {
+    "place": "church",
+    "tod": "day",
+    "stage": [
+     "you"
+    ]
+   },
+   {
+    "say": "you",
+    "text": "It's a block party. Your cousin can come. You'll see him in line."
+   },
+   {
+    "say": "",
+    "text": "Mr. Ortiz thinks about this. It's not an unreasonable plan."
+   }
+  ],
+  "o_heart": [
+   {
+    "place": "church",
+    "tod": "day",
+    "stage": [
+     "you"
+    ]
+   },
+   {
+    "say": "you",
+    "text": "Take a coat, Mr. Ortiz. For your cousin's kid."
+   },
+   {
+    "say": "",
+    "text": "He doesn't say anything. He puts the coat on the counter, then moves it, then holds it for a while."
+   }
+  ],
+  "night": [
+   {
+    "place": "rec_steps",
+    "tod": "night",
+    "stage": [
+     "dbo",
+     "you"
+    ],
+    "caption": "The Rec Center, Saturday"
+   },
+   {
+    "say": "",
+    "text": "Four hundred coats on a line like a laundry. A DJ plays a song that's been playing every day of the summer. The Rec is full. Old Ray-Ray is running the grill like it owes him."
+   },
+   {
+    "say": "dbo",
+    "text": "It's working. It's actually working. Is it working?"
+   },
+   {
+    "say": "you",
+    "text": "It's working."
+   },
+   {
+    "say": "dbo",
+    "text": "Okay. Okay. Listen. Can I say something without a camera?"
+   },
+   {
+    "say": "",
+    "text": "He takes off the jacket. The 88 isn't on his chest anymore. He's just a tall kid in a T-shirt."
+   },
+   {
+    "say": "dbo",
+    "text": "I've got sixty million dollars and I can't make a coat feel like a coat. You do it by *standing here*. You know that? You do it by being from here. I'm going to give them everything I've got. All of it. Whatever it takes."
+   },
+   {
+    "say": "you",
+    "text": "D-Bo. What does it take?"
+   },
+   {
+    "say": "dbo",
+    "text": "...Just keep showing up, cousin. That's what it takes."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "do": "go",
+   "place": "events_office",
+   "text": "D-Bo's Foundation office, Westside.",
+   "room": "events_office",
+   "person": "dbo"
+  },
+  {
+   "do": "scene",
+   "id": "pitch"
+  },
+  {
+   "do": "go",
+   "place": "church",
+   "text": "Tape up posters at St. Dismas."
+  },
+  {
+   "do": "scene",
+   "id": "flyers"
+  },
+  {
+   "do": "go",
+   "place": "bodega",
+   "text": "Mr. Ortiz at the Terrace Bodega."
+  },
+  {
+   "do": "scene",
+   "id": "ask_c"
+  },
+  {
+   "do": "choice",
+   "key": "foundation_ortiz",
+   "prompt": {
+    "say": "",
+    "text": "Mr. Ortiz would very much like a coat."
+   },
+   "options": [
+    {
+     "text": "Put the poster in the window.",
+     "style": "force",
+     "hint": "The biggest one in the Terrace.",
+     "goto": "o_force"
+    },
+    {
+     "text": "Your cousin can come. You'll see him in line.",
+     "style": "finesse",
+     "hint": "A block party is neutral ground.",
+     "goto": "o_finesse"
+    },
+    {
+     "text": "Take a coat.",
+     "style": "heart",
+     "hint": "For your cousin's kid.",
+     "goto": "o_heart"
+    }
+   ]
+  },
+  {
+   "do": "scene",
+   "id": "o_force",
+   "label": "o_force",
+   "goto": "count"
+  },
+  {
+   "do": "scene",
+   "id": "o_finesse",
+   "label": "o_finesse",
+   "goto": "count"
+  },
+  {
+   "do": "scene",
+   "id": "o_heart",
+   "label": "o_heart"
+  },
+  {
+   "do": "go",
+   "place": "rec",
+   "text": "Count the donations at the Rec Center.",
+   "label": "count"
+  },
+  {
+   "do": "mini",
+   "game": "count_money",
+   "text": "Count the donation jar.",
+   "cfg": {
+    "bills": 10
+   },
+   "on_fail": "continue"
+  },
+  {
+   "do": "scene",
+   "id": "night"
+  },
+  {
+   "do": "set",
+   "flags": {
+    "side_foundation": true,
+    "dbo_generous": true
+   },
+   "rel": {
+    "dbo": 8,
+    "rayray": 2
+   },
+   "cash": 120,
+   "remember": "You helped D-Bo give four hundred coats away. He said something about showing up.",
+   "gossip": "D-Bo threw a block party at the Rec. He stood in line for the bounce house like a regular person."
+  }
+ ],
+ "side": true
+}

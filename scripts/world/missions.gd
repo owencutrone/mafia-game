@@ -20,6 +20,8 @@ extends RefCounted
 ## EFFECTS  flags {}, style "force|finesse|heart", cash, label, rel {id: n}, rep {gang: n}, gossip "", remember "", proof "",
 ##          text [from, words], call [from, words], hours, sleep true, day n (story day), kill id, know [district letters], vehicle, at {place, [room]}
 ##
+## The flag "away_<id>": true takes a person out of their usual rooms and off the street until it is set to false.
+##
 ## State is Game.facts.perro and is saved at every step. JSON turns ints into floats, so read numbers through int().
 
 ## Changes are announced on Game.story_event(kind, data).
@@ -302,6 +304,7 @@ static func _finish() -> void:
 	s.step = 0
 	Game.remember("%s: done." % title_of(id))
 	Game.story_event.emit("mission_done", {"id": id, "title": title_of(id)})
+	SideContent.after_done(id)
 	if not s.parked.is_empty():
 		var p: Dictionary = s.parked
 		s.parked = {}
@@ -396,13 +399,20 @@ static func on_talk(id: String) -> bool:
 	return true
 
 
+## Gone from their usual spots, indoors and on the street: the flag "away_<id>" (Moss in the hospital).
+## A step that asks for them by name still finds them in its room.
+static func away(id: String) -> bool:
+	return Game.is_perro() and bool(flag("away_" + id))
+
+
 ## Where they stand, counted from the door: the first straight ahead, the rest around the room.
 const SEATS := [Vector2i(0, -2), Vector2i(-6, -4), Vector2i(5, -4), Vector2i(-2, -5), Vector2i(3, -6)]
 
 ## Puts the people the mission needs in the room, whatever their schedule says, and keeps the other campaign's people out.
 static func place_people(room: Dictionary, room_id: String) -> void:
+	var who := wanted() if room_of(step()) == room_id else ""
 	for id: String in room.people.keys():
-		if Game.dormant(id):
+		if Game.dormant(id) or (away(id) and id != who):
 			room.people.erase(id)
 	if mission().is_empty() or room_of(step()) != room_id:
 		return
@@ -413,12 +423,12 @@ static func place_people(room: Dictionary, room_id: String) -> void:
 	for d: Dictionary in mission().steps.slice(int(st().step)): # everyone the mission talks to before it leaves this room
 		if d.do == "go" and room_of(d) != room_id:
 			break
-		var who := str(d.get("person", ""))
-		if d.do != "go" or not Game.people.has(who) or room.people.has(who):
+		var guest := str(d.get("person", ""))
+		if d.do != "go" or not Game.people.has(guest) or room.people.has(guest):
 			continue
-		Game.people[who].alive = true
+		Game.people[guest].alive = true
 		var t := Schedule._free_tile(room, room.spawn + (seats.pop_front() if not seats.is_empty() else Vector2i(0, -2)), used)
-		room.people[who] = t
+		room.people[guest] = t
 		used[t] = true
 
 
@@ -428,7 +438,7 @@ static func interior_of(place: String, usual: String) -> String:
 
 
 ## Small talk with anyone the mission is not about: "lines" in their cast row (plain text, or {text, if}), then fresh gossip.
-static func talk(id: String) -> Dictionary:
+static func talk(id: String, choice := "") -> Dictionary:
 	var pool: Array = []
 	for l in Game.PEOPLE[id].get("lines", []):
 		if l is String:
@@ -438,7 +448,9 @@ static func talk(id: String) -> Dictionary:
 	for g: Dictionary in st().gossip.slice(-3):
 		if Game.day - int(g.day) <= 3:
 			pool.append(g.text)
-	return {"name": Game.person_name(id), "text": pool.pick_random() if not pool.is_empty() else "Not now.", "options": []}
+	if randf() < 0.4:
+		pool.append_array(PerroBarks.gossip_for_talk())
+	return SideContent.talk(id, choice, {"name": Game.person_name(id), "text": pool.pick_random() if not pool.is_empty() else "Not now.", "options": []})
 
 
 # ---------- choice ----------

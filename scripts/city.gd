@@ -194,6 +194,11 @@ func _play_encounter() -> bool:
 ## Overheard on the street: a line from content/barks.json for whoever owns this district.
 func _street_bark() -> void:
 	var dist: Dictionary = city.district_at(Game.player_tile)
+	if Game.is_perro():
+		var pl := PerroBarks.street(str(dist.faction), str(dist.name), RandomNumberGenerator.new())
+		if pl != "":
+			hud.show_news(pl)
+		return
 	var barks: Dictionary = Game.content.get("barks", {})
 	var key: String = "street_" + (dist.faction if dist.faction != "" else "neutral")
 	var lines: Array = barks.get(key, barks.get("street_neutral", []))
@@ -560,7 +565,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if pid != "":
 				tip = city.places[pid].name + "  ·  " + tip + "  ·  shift-click: taxi"
 			for id in City.STREET_PEOPLE:
-				if City.STREET_PEOPLE[id] == t and Game.people[id].alive:
+				if City.STREET_PEOPLE[id] == t and Game.people[id].alive and not Missions.away(id):
 					tip = Game.PEOPLE[id].name + "  ·  click to talk"
 		_tip.text = tip
 		_tip.position = event.position + Vector2(18, 18)
@@ -577,7 +582,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## A left click on a map tile: talk to the person there, go to the place there, or drive to the road tile.
 func _click_tile(t: Vector2i) -> void:
 	for id in City.STREET_PEOPLE:
-		if City.STREET_PEOPLE[id] == t and Game.people[id].alive:
+		if City.STREET_PEOPLE[id] == t and Game.people[id].alive and not Missions.away(id):
 			_go(t + Vector2i.UP if city.is_road(t + Vector2i.UP) else t + Vector2i.DOWN, "talk:" + id)
 			return
 	var pid := city.place_at(t)

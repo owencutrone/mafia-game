@@ -1,0 +1,407 @@
+{
+ "id": "s01",
+ "title": "Pudge's Girl",
+ "chapter": 1,
+ "giver": "pudge",
+ "after": [
+  "m03"
+ ],
+ "ask": "Pudge. You've been looking at your shoes for ten minutes.",
+ "offer": "Come by the garage. Please. I don't know who else to ask.",
+ "scenes": {
+  "ask": [
+   {
+    "place": "pudge_garage",
+    "tod": "day",
+    "stage": [
+     "pudge",
+     "you"
+    ],
+    "caption": "Pudge's Garage"
+   },
+   {
+    "say": "pudge",
+    "text": "It's Aaliyah. The doctor says it's a hole in her heart. A small one. Size of a pencil. He said it like it was good news."
+   },
+   {
+    "say": "you",
+    "text": "Pudge."
+   },
+   {
+    "say": "pudge",
+    "text": "Four thousand dollars. The surgery. I got four hundred. I got a lot of tools. Nobody wants the tools."
+   },
+   {
+    "say": "",
+    "text": "He's holding a wrench the way you hold something so your hands have a job."
+   },
+   {
+    "say": "you",
+    "text": "Who's got money on the Terrace that isn't Moss?"
+   },
+   {
+    "say": "pudge",
+    "text": "Nobody. But everybody's got a little. A little and a little. I can't ask them. Look at me. I'm a rumor on legs. They'll think I'm collecting."
+   },
+   {
+    "say": "you",
+    "text": "I'll ask. You stay here and don't touch anything heavy."
+   },
+   {
+    "say": "pudge",
+    "text": "...I touch everything heavy. That's the job."
+   }
+  ],
+  "odell": [
+   {
+    "place": "terrace_street",
+    "tod": "day",
+    "stage": [
+     "you"
+    ],
+    "caption": "Miss Odell's Flowers"
+   },
+   {
+    "say": "",
+    "text": "Miss Odell keeps a coffee can behind the register. It says TERRACE FUND in marker, and under it, smaller, DO NOT ASK."
+   },
+   {
+    "say": "",
+    "text": "She reads Shawn's face before he opens his mouth."
+   },
+   {
+    "say": "",
+    "text": "\"Pudge's baby,\" she says. \"I heard on Tuesday. I've been waiting for somebody with manners to come ask.\""
+   },
+   {
+    "say": "",
+    "text": "She counts out the can on the counter in fives. It takes a while. It's most of the can."
+   }
+  ],
+  "lucky": [
+   {
+    "place": "terrace_street",
+    "tod": "day",
+    "stage": [
+     "you"
+    ],
+    "caption": "Lucky's Chicken"
+   },
+   {
+    "say": "",
+    "text": "Lucky doesn't look up from the fryer. \"Tre was in. He ran a tab. Laminated it. I don't know where he found a laminator.\""
+   },
+   {
+    "say": "",
+    "text": "On the wall behind the counter, in plastic: TRE OWENS, FRIDAY, I GOT YOU. A line of nineteen dollars. Under it, in a different pen: AND FOR PUDGE'S GIRL, WHATEVER SHE WANTS."
+   },
+   {
+    "say": "",
+    "text": "\"He wrote that Monday,\" Lucky says. \"Before anybody asked him to. I tore up the tab. That's two hundred, and the chicken's on me till she's walking.\""
+   }
+  ],
+  "dee": [
+   {
+    "place": "laundromat",
+    "tod": "day",
+    "stage": [
+     "aunt_dee",
+     "you"
+    ],
+    "caption": "Dee's Laundromat"
+   },
+   {
+    "say": "aunt_dee",
+    "text": "I don't give. I pay. I'll pay you for the bags. Count them, and if you're off by a dollar you'll do it again."
+   },
+   {
+    "say": "you",
+    "text": "It's for Pudge."
+   },
+   {
+    "say": "aunt_dee",
+    "text": "I know who it's for. I'm not deaf. Count."
+   }
+  ],
+  "dee_done": [
+   {
+    "place": "laundromat",
+    "tod": "day",
+    "stage": [
+     "aunt_dee",
+     "you"
+    ]
+   },
+   {
+    "say": "aunt_dee",
+    "text": "Nine hundred and some. You're not stupid. Take it. Tell that big man I said the quarter he put in my dryer in 2001 was crooked and I never forgot it. Take it."
+   },
+   {
+    "say": "",
+    "text": "She's crying a little and she's folding something very hard."
+   }
+  ],
+  "back": [
+   {
+    "place": "pudge_garage",
+    "tod": "day",
+    "stage": [
+     "pudge",
+     "you"
+    ],
+    "caption": "Pudge's Garage"
+   },
+   {
+    "say": "",
+    "text": "Shawn lays it all out on the workbench. Fives. Twenties. A coffee can's worth of ones."
+   },
+   {
+    "say": "pudge",
+    "text": "How much."
+   },
+   {
+    "say": "you",
+    "text": "Three thousand, six hundred and ten."
+   },
+   {
+    "say": "pudge",
+    "text": "...Three-six-one-oh."
+   },
+   {
+    "say": "you",
+    "text": "You're three hundred and ninety short."
+   },
+   {
+    "say": "pudge",
+    "text": "I'll sell the lift. I'll sell the lift. I love that lift."
+   }
+  ],
+  "gap_force": [
+   {
+    "place": "pudge_garage",
+    "tod": "day",
+    "stage": [
+     "pudge",
+     "you"
+    ]
+   },
+   {
+    "say": "you",
+    "text": "Put the lift down. Mr. Ortiz is in the book for three-ninety this month. He'll find it."
+   },
+   {
+    "say": "",
+    "text": "Ortiz finds it. He finds it quickly and he does not say a word about the milk."
+   },
+   {
+    "say": "pudge",
+    "text": "Shawn, you didn't hurt him?"
+   },
+   {
+    "say": "you",
+    "text": "I made it his idea."
+   }
+  ],
+  "gap_finesse": [
+   {
+    "place": "pudge_garage",
+    "tod": "day",
+    "stage": [
+     "pudge",
+     "you"
+    ]
+   },
+   {
+    "say": "you",
+    "text": "The hospital takes payment plans. I made a call. Fifty down. Moss co-signs, in his head, and nobody has to tell him."
+   },
+   {
+    "say": "pudge",
+    "text": "You can do that?"
+   },
+   {
+    "say": "you",
+    "text": "I read upside down. It's a skill."
+   }
+  ],
+  "gap_heart": [
+   {
+    "place": "pudge_garage",
+    "tod": "day",
+    "stage": [
+     "pudge",
+     "you"
+    ]
+   },
+   {
+    "say": "",
+    "text": "Shawn puts his own envelope on the bench. It's what's left from the week. It's not nothing and it's not enough, and he leaves it anyway."
+   },
+   {
+    "say": "pudge",
+    "text": "That's yours."
+   },
+   {
+    "say": "you",
+    "text": "It was. Go see your kid."
+   }
+  ],
+  "end": [
+   {
+    "place": "pudge_garage",
+    "tod": "day",
+    "stage": [
+     "pudge",
+     "you"
+    ]
+   },
+   {
+    "say": "pudge",
+    "text": "I don't drive. You know that. I hate cars. I hate the part where it goes. But when you need somebody to drive, Shawn. Anywhere. I'll drive. I'll hate every second."
+   },
+   {
+    "say": "",
+    "text": "He picks up Aaliyah's drawing from the bench and tucks it in his shirt pocket, over his heart, where a kid would put it."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "do": "go",
+   "place": "pudge",
+   "text": "Pudge needs to talk. Quietly.",
+   "room": "pudge_garage",
+   "person": "pudge"
+  },
+  {
+   "do": "scene",
+   "id": "ask"
+  },
+  {
+   "do": "go",
+   "place": "florist",
+   "text": "Ask Miss Odell about the Terrace Fund."
+  },
+  {
+   "do": "scene",
+   "id": "odell"
+  },
+  {
+   "do": "go",
+   "place": "chicken",
+   "text": "Lucky's Chicken. Tre's been there."
+  },
+  {
+   "do": "scene",
+   "id": "lucky"
+  },
+  {
+   "do": "go",
+   "place": "laundromat",
+   "text": "Dee will pay you to count. She won't call it a gift."
+  },
+  {
+   "do": "scene",
+   "id": "dee"
+  },
+  {
+   "do": "mini",
+   "game": "count_money",
+   "text": "Count Dee's bags.",
+   "cfg": {
+    "bills": 12
+   },
+   "on_fail": "continue",
+   "win": {
+    "rel": {
+     "aunt_dee": 2
+    }
+   }
+  },
+  {
+   "do": "scene",
+   "id": "dee_done"
+  },
+  {
+   "do": "go",
+   "place": "pudge",
+   "text": "Back to Pudge with the money.",
+   "room": "pudge_garage",
+   "person": "pudge"
+  },
+  {
+   "do": "scene",
+   "id": "back"
+  },
+  {
+   "do": "choice",
+   "key": "pudge_gap",
+   "prompt": {
+    "say": "pudge",
+    "text": "Three hundred and ninety. How do I get three hundred and ninety?"
+   },
+   "options": [
+    {
+     "text": "Ortiz is in the book for it.",
+     "style": "force",
+     "hint": "Make it his idea.",
+     "goto": "g_force",
+     "cash": 40
+    },
+    {
+     "text": "The hospital does payment plans.",
+     "style": "finesse",
+     "hint": "Read the paperwork upside down.",
+     "goto": "g_finesse"
+    },
+    {
+     "text": "Take mine.",
+     "style": "heart",
+     "hint": "It's what's left of the week.",
+     "goto": "g_heart",
+     "cash": -120,
+     "flags": {
+      "pudge_envelope": true
+     }
+    }
+   ]
+  },
+  {
+   "do": "scene",
+   "id": "gap_force",
+   "label": "g_force",
+   "goto": "done"
+  },
+  {
+   "do": "scene",
+   "id": "gap_finesse",
+   "label": "g_finesse",
+   "goto": "done"
+  },
+  {
+   "do": "scene",
+   "id": "gap_heart",
+   "label": "g_heart"
+  },
+  {
+   "do": "scene",
+   "id": "end",
+   "label": "done"
+  },
+  {
+   "do": "set",
+   "flags": {
+    "side_pudge": true,
+    "pudge_driver": true
+   },
+   "rel": {
+    "pudge": 8,
+    "aunt_dee": 2
+   },
+   "cash": 60,
+   "remember": "You got Pudge the four thousand for Aaliyah.",
+   "gossip": "Somebody got Pudge the four thousand. The whole Terrace chipped in and nobody will say who started it."
+  }
+ ],
+ "side": true
+}
