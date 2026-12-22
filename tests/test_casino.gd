@@ -12,7 +12,7 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
 	Game.new_game("romano", "")
-	Game.money = 100000
+	Game.money = 1000000
 	# slots pay back ~93% over many pulls
 	var paid := 0
 	for i in 100000:
@@ -52,11 +52,11 @@ func _ready() -> void:
 	# laundering cools Part 2 heat
 	Game.facts.casino.banned_until = -1
 	Game._start_outfit(false)
-	Game.money = 5000
+	Game.money = 50000
 	Game.facts.biz.heat = 40.0
-	print(Casino.launder_books(Game, 1000))
-	check(float(Game.facts.biz.heat) == 20.0 and Game.money == 4850, "books launder: 15% fee, heat -20")
-	print(Casino.launder_chips(Game, 500, rng))
+	print(Casino.launder_books(Game, 10000))
+	check(float(Game.facts.biz.heat) == 20.0 and Game.money == 48500, "books launder: 15% fee, heat -20")
+	print(Casino.launder_chips(Game, 5000, rng))
 	check(float(Game.facts.biz.heat) <= 10.0, "chip wash cools heat")
 	check(JSON.parse_string(JSON.stringify(Game.facts)).has("casino"), "saves")
 	# the Lucky Horseshoe: pays back ~94%, money moves, free spins double, gamble works
@@ -71,7 +71,7 @@ func _ready() -> void:
 	var scat := SlotMachine.score([[7, 1, 1], [1, 7, 1], [1, 1, 7], [3, 3, 3], [2, 2, 2]], 1)
 	check(int(scat.free) == 8 and int(scat.scatter_pay) == 20, "three horseshoes: 8 free spins and 2x total bet")
 	Game.facts.casino.banned_until = -1
-	Game.money = 1000
+	Game.money = 10000
 	var before := Game.money
 	var sp := Casino.slot_spin(Game, 5, rng)
 	check(Game.money == before - 50 + (0 if int(Casino.slot_state(Game).gamble) > 0 else 0) or int(Casino.slot_state(Game).gamble) > 0, "spin costs the total bet")
@@ -79,15 +79,15 @@ func _ready() -> void:
 	Casino.slot_collect(Game)
 	check(Game.money == before - 50 + held, "collect banks the win")
 	Casino.slot_state(Game).free = 3
-	Game.money = 1000
+	Game.money = 10000
 	Casino.slot_spin(Game, 1, rng)
-	check(int(Casino.slot_state(Game).free) >= 2 and Game.money >= 1000, "free spin is free")
+	check(int(Casino.slot_state(Game).free) >= 2 and Game.money >= 10000, "free spin is free")
 	Casino.slot_state(Game).free = 0
 	Casino.slot_state(Game).gamble = 100
 	var gm := Casino.slot_gamble(Game, true, rng)
 	check(int(Casino.slot_state(Game).gamble) in [0, 200], "gamble doubles or loses")
 	# blackjack double down
-	Game.money = 1000
+	Game.money = 10000
 	for i in 40:
 		Casino.bj_deal(Game, 10, rng)
 		if not Casino.hand(Game).done:
@@ -95,7 +95,7 @@ func _ready() -> void:
 			check(Casino.hand(Game).done and int(Casino.hand(Game).bet) == 20 and Casino.hand(Game).player.size() == 3, "double down: bet x2, one card")
 			break
 	# craps, VIP comps, stake and skim
-	Game.money = 100000
+	Game.money = 1000000
 	Game.facts.casino.banned_until = -1
 	var wins := 0
 	var start_m := Game.money
@@ -107,8 +107,8 @@ func _ready() -> void:
 	print("craps pass-line edge: %.3f" % cedge)
 	check(cedge > -0.05 and cedge < 0.08, "craps pass line edge about 1.4%")
 	check(CasinoExtra.craps(Game, "field", 10, rng).begins_with("Dice"), "field bet rolls")
-	Game.facts.casino.vip.handle = 7000
-	check(CasinoExtra.tier_name(Game) == "Gold" and Casino.limit(Game, false) == 400, "Gold VIP: higher floor limit")
+	Game.facts.casino.vip.handle = 70000
+	check(CasinoExtra.tier_name(Game) == "Gold" and Casino.limit(Game, false) == 4000, "Gold VIP: higher floor limit")
 	Game.facts.casino.vip.spent = 0
 	check(CasinoExtra.points(Game) == 350, "comp points from handle")
 	CasinoExtra.redeem(Game, "cashback")
@@ -122,7 +122,7 @@ func _ready() -> void:
 	check(Game.facts.casino.vip.stake == false or Game.facts.get("casino_heist_ready", false), "skim ends in heist hook or getting caught")
 	Game.facts.casino.banned_until = -1
 	# cee-lo is roughly fair; the casino heist is gated behind skimming
-	Game.money = 100000
+	Game.money = 1000000
 	Game.facts.casino.banned_until = -1
 	var cs := Game.money
 	for i in 4000:

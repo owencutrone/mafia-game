@@ -6,14 +6,14 @@ extends RefCounted
 ## a headline moves a market) -> every 7 days the weekly bills come due.
 
 const GOODS := {
-	"cigarettes": {"name": "Cigarettes (no tax stamp)", "base": 8, "heat": 0.2},
-	"fakes": {"name": "Watches (\"Swiss\")", "base": 14, "heat": 0.2},
-	"booze": {"name": "Bootleg whiskey", "base": 22, "heat": 0.5},
-	"stereos": {"name": "Car stereos (warm)", "base": 35, "heat": 1.0},
-	"powder": {"name": "The powder", "base": 90, "heat": 3.0}, # heavy, optional: big money, big heat
-	"weed": {"name": "Weed", "base": 30, "heat": 0.8}, # grown in-house (scripts/world/production.gd)
-	"guns": {"name": "Guns (no serials)", "base": 120, "heat": 2.5}, # built in-house
-	"pills": {"name": "Pills", "base": 50, "heat": 1.5}, # pressed in-house
+	"cigarettes": {"name": "Cigarettes (no tax stamp)", "base": 80, "heat": 0.2},
+	"fakes": {"name": "Watches (\"Swiss\")", "base": 140, "heat": 0.2},
+	"booze": {"name": "Bootleg whiskey", "base": 220, "heat": 0.5},
+	"stereos": {"name": "Car stereos (warm)", "base": 350, "heat": 1.0},
+	"powder": {"name": "The powder", "base": 900, "heat": 3.0}, # heavy, optional: big money, big heat
+	"weed": {"name": "Weed", "base": 300, "heat": 0.8}, # grown in-house (scripts/world/production.gd)
+	"guns": {"name": "Guns (no serials)", "base": 1200, "heat": 2.5}, # built in-house
+	"pills": {"name": "Pills", "base": 500, "heat": 1.5}, # pressed in-house
 }
 ## Where you can sell. Prices differ per district.
 const MARKETS := ["H", "X", "D", "B"]
@@ -24,16 +24,16 @@ const SUPPLIERS := {
 	"solid": {"name": "Old Marco", "cost": 0.6, "quality": 4, "bad": 0.03},
 }
 const STORAGE := [
-	{"id": "trailer", "name": "Rusty trailer", "cap": 10, "rent": 15, "price": 0, "hidden": false},
-	{"id": "lockup", "name": "Lockup garage", "cap": 30, "rent": 50, "price": 600, "hidden": false},
-	{"id": "warehouse", "name": "Warehouse", "cap": 80, "rent": 140, "price": 3000, "hidden": false},
-	{"id": "hidden", "name": "Warehouse with a false floor", "cap": 120, "rent": 220, "price": 9000, "hidden": true},
+	{"id": "trailer", "name": "Rusty trailer", "cap": 10, "rent": 150, "price": 0, "hidden": false},
+	{"id": "lockup", "name": "Lockup garage", "cap": 30, "rent": 500, "price": 6000, "hidden": false},
+	{"id": "warehouse", "name": "Warehouse", "cap": 80, "rent": 1400, "price": 30000, "hidden": false},
+	{"id": "hidden", "name": "Warehouse with a false floor", "cap": 120, "rent": 2200, "price": 90000, "hidden": true},
 ]
 const STREET_PER_DAY := 8 # boxes you can sell yourself per day
 const BUY_LOT := 5 # boxes per purchase
 const HEAT_KEEP := 0.85 # heat left after a day (a steady 8 a day settles around 45; raids start at 60)
 const HEAT_FADE := 1.5
-const BRIBE_PER_HEAT := 2 # weekly envelope for the sergeant, per point of heat
+const BRIBE_PER_HEAT := 20 # weekly envelope for the sergeant, per point of heat
 ## Headlines that move a market, with a named cause (rule: every number needs a story).
 const EVENTS := [
 	["cigarettes", 1.6, "Cigarette tax went up again. Everybody wants smokes with no stamp."],

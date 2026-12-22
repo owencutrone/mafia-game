@@ -19,7 +19,7 @@ const TAGS := {"D": ["nightlife"], "M": ["nightlife"], "H": ["dockside"], "E": [
 	"O": ["residential"], "C": ["nightlife"], "B": ["residential"], "Q": ["residential"], "N": ["residential"], "L": ["residential"], "W": ["dockside", "industrial"]}
 const TAG_GOODS := {"nightlife": ["powder", "pills", "booze"], "dockside": ["stereos", "guns", "cigarettes"],
 	"residential": ["weed", "fakes", "cigarettes"], "industrial": ["guns", "stereos"]}
-const TRIBUTE := 60
+const TRIBUTE := 600
 const TRIBUTE_UNTIL_DISTRICTS := 3
 
 
@@ -96,9 +96,9 @@ static func press(b: Dictionary, game: Node, key: String, how: String) -> String
 			sh.mood = maxi(0, int(sh.mood) - 20)
 			return "You ease off %s. Hearts and minds." % nm
 		"gift":
-			if game.money < 30:
-				return "A fruit basket costs $30."
-			game._cash(-30, "Fruit basket for " + nm)
+			if game.money < 300:
+				return "A fruit basket costs $300."
+			game._cash(-300, "Fruit basket for " + nm)
 			sh.mood = maxi(0, int(sh.mood) - 30)
 			return "You send %s a fruit basket. The owner's wife cries a little." % nm
 	return ""

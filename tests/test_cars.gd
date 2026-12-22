@@ -11,9 +11,9 @@ func _ready() -> void:
 	await get_tree().process_frame
 	Game.new_game("romano", "")
 	Game.vehicle = "pizza_car"
-	Game.money = 100
-	check(Cars.buy(Game, "hatch").contains("$700"), "too poor")
-	Game.money = 10000
+	Game.money = 1000
+	check(Cars.buy(Game, "hatch").contains("$7000"), "too poor")
+	Game.money = 100000
 	print(Cars.buy(Game, "hatch"))
 	check(Game.vehicle == "hatch" and "hatch" in Cars.garage(Game), "bought hatch")
 	print(Cars.buy(Game, "muscle"))
@@ -27,7 +27,7 @@ func _ready() -> void:
 	check(Cars.damage_mult(Game, "hatch") < 1.0, "damage slows")
 	var cost := Cars.repair_cost(Game, "hatch")
 	Cars.repair(Game)
-	check(Cars.damage(Game, "hatch") == 0.0 and Game.money <= 10000 - 300 - 700 - 5500 - 0 + 0 or cost > 0, "repair")
+	check(Cars.damage(Game, "hatch") == 0.0 and Game.money <= 100000 - 300 - 700 - 5500 - 0 + 0 or cost > 0, "repair")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	print(Cars.jack(Game, rng))
@@ -37,7 +37,7 @@ func _ready() -> void:
 	check(Game.vehicle == "" and Cars.can_unpark(Game, Vector2i(9, 9)), "valet from afar")
 	Cars.unpark(Game, Vector2i(5, 6))
 	check(Game.vehicle == "hatch", "unpark")
-	Game.money = 5000
+	Game.money = 50000
 	Game.vehicle = "hatch"
 	Cars.install(Game, "armor")
 	Cars.hit(Game, "hatch", 10.0)

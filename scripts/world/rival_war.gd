@@ -8,7 +8,7 @@ extends RefCounted
 ## State: Turf.state(b).war = {rackets, grudge, offers, vans, next_id}; b.burned while your hideout is torched.
 
 const OFFER_DAYS := 10
-const BURN_REPAIR := 500
+const BURN_REPAIR := 5000
 const VAN_DAYS := 3
 const KINDS := ["tribute", "truce", "alliance", "giveback"]
 
@@ -25,7 +25,7 @@ static func content() -> Dictionary:
 	return _content
 
 static func boss(gang: String) -> Dictionary:
-	return content().get(gang, {"racket": "a racket", "income": 300, "aggression": 0.4, "lines": {}})
+	return content().get(gang, {"racket": "a racket", "income": 3000, "aggression": 0.4, "lines": {}})
 
 static func say(gang: String, key: String) -> String:
 	return str(boss(gang).get("lines", {}).get(key, ""))
@@ -81,12 +81,12 @@ static func sabotage(b: Dictionary, game: Node, gang: String, how: String, id: S
 				return "You tipped the cops about %s. Somebody saw you near the phone booth." % rn
 			return "An anonymous tip about %s. The cops raid it. Nobody knows it was you." % rn
 		"bribe":
-			if game.money < 300:
-				return "A bribe to their driver costs $300."
-			game._cash(-300, "Bribed %s's driver" % gname)
+			if game.money < 3000:
+				return "A bribe to their driver costs $3000."
+			game._cash(-3000, "Bribed %s's driver" % gname)
 			w.rackets[gang] = maxi(0, racket_health(b, gang) - 25)
 			wrong(b, gang, rng.randi_range(0, 15))
-			return "Their driver 'lost' a truckload of %s's goods. $300 well spent." % rn
+			return "Their driver 'lost' a truckload of %s's goods. $3000 well spent." % rn
 		_:
 			if game.crew == null or not game.crew.is_available(id, game.day):
 				return "Nobody free to send."
@@ -377,9 +377,9 @@ static func respond(b: Dictionary, game: Node, id: int, choice: String, crew_id:
 			var out2: Dictionary = Turf._send(game, [crew_id], clampi(4 + RivalAI.power(b, gang) / 50, 3, 7), rng, ["fight"])
 			var r2: String = Turf._best(out2)
 			if r2 == "success" or r2 == "partial":
-				game._gain(400, 3, "Joint raid with %s" % _name(game, gang))
+				game._gain(4000, 3, "Joint raid with %s" % _name(game, gang))
 				Turf._change(b, gang, 18)
-				res = "The raid went well. $400 and %s owes you." % _leader(game, gang)
+				res = "The raid went well. $4000 and %s owes you." % _leader(game, gang)
 			else:
 				Turf._change(b, gang, 4)
 				res = "The raid went sideways.%s" % (" Your man didn't make it." if r2 == "death" else " He got out.")

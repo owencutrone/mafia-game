@@ -12,15 +12,15 @@ const HIT_DANGER := {"street": 5, "lieutenant": 7, "boss_cousin": 9}
 const HIT_PAY := {"street": 250, "lieutenant": 600, "boss_cousin": 1500}
 const HIT_NAMES := {"street": "a street dealer", "lieutenant": "a lieutenant", "boss_cousin": "the boss's cousin"}
 const DEALS := {
-	"truce": {"name": "Truce", "cost": 200, "days": 14, "rel": 15,
-		"tip": "Pay $200: no attacks from them for two weeks."},
-	"protection": {"name": "Protection", "cost": 0, "weekly": 120, "rel": 10,
-		"tip": "$120 a week: they keep their hands off you and half of everyone else's attacks fail."},
+	"truce": {"name": "Truce", "cost": 2000, "days": 14, "rel": 15,
+		"tip": "Pay $2000: no attacks from them for two weeks."},
+	"protection": {"name": "Protection", "cost": 0, "weekly": 1200, "rel": 10,
+		"tip": "$1200 a week: they keep their hands off you and half of everyone else's attacks fail."},
 	"partnership": {"name": "Partnership", "cost": 0, "days": 28, "rel": 20, "need_rel": 0,
 		"tip": "Only with friends: sell in their turf, they get a cut. Their rivals hear about it."},
 }
-const BUY_IN_PER_HOLD := 20       # buy a neutral corner instead of fighting for it
-const TRIBUTE := 100               # weekly protection money from the shops in each district you hold
+const BUY_IN_PER_HOLD := 200       # buy a neutral corner instead of fighting for it
+const TRIBUTE := 1000               # weekly protection money from the shops in each district you hold
 
 
 static func state(b: Dictionary) -> Dictionary:

@@ -32,7 +32,7 @@ func _ready() -> void:
 	check(lines["lucia"] != lines["sal"], "voices differ")
 	# chatter events import; wealth starts a rumor
 	Chatter.note(Game, "betrayal", "vince")
-	Game.money = 50000
+	Game.money = 500000
 	Gossip.tick(Game)
 	var kinds := []
 	for f in Gossip._st(Game)["facts"]: kinds.append(f["kind"])

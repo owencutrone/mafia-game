@@ -12,7 +12,7 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	Game.new_game("romano", "")
-	Game.money = 9000
+	Game.money = 90000
 	Game._start_outfit(false)
 	var b: Dictionary = Game.facts.biz
 	Game.crew = Crew.new()

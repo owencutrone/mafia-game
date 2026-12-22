@@ -48,7 +48,7 @@ func play(g: String, stay: bool) -> void:
 	if not stay:
 		Game.talk(boss(), "ch:leave")
 		check(Game.chapter() == 5 and Game.owns_gang and Game.facts.hideout == "trailer", g + " leave -> trailer")
-		check(Game.money - before < 5000, g + " leave is poor")
+		check(Game.money - before < 50000, g + " leave is poor")
 		return
 	Game.talk(boss(), "ch:stay")
 	check(Game.chapter() == 4 and Game.job.has("heist"), g + " stay -> heist")

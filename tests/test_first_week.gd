@@ -27,7 +27,7 @@ func _ready() -> void:
 	Game._start_outfit(true)
 	var b: Dictionary = Game.facts.biz
 	b.guide = 4
-	Game.money = 40000
+	Game.money = 400000
 	var order := []
 	for n in 12:
 		var i := FirstWeek.step(b, Game)

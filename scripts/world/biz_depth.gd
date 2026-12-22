@@ -13,7 +13,7 @@ const TRAITS := {
 	"greedy": {"name": "Greedy", "tip": "Wants a bigger envelope: wage is 30% higher, but he moves boxes."},
 }
 const TRAIT_IDS := ["charmer", "hothead", "gambler", "thrifty", "greedy"]
-const BASE_WAGE := 25
+const BASE_WAGE := 250
 
 
 static func trait_of(id: String) -> String:

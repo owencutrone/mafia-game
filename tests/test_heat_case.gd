@@ -13,7 +13,7 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4
 	Game.new_game("romano", "")
-	Game.money = 5000
+	Game.money = 50000
 	Game._start_outfit(false)
 	var b: Dictionary = Game.facts.biz
 	Game.crew = Crew.new(); Game.crew.hire_known("tony"); Game.crew.hire_known("vince")

@@ -4,8 +4,8 @@ extends RefCounted
 ## the dead (church or funeral home), and the police front desk. State: facts.safe (cash in
 ## the safe, raids can't touch it), facts.buried [ids], facts.fallen [{id, name, day, kind}].
 
-const SIMPLE := 200
-const PROPER := 1000
+const SIMPLE := 2000
+const PROPER := 10000
 
 
 ## Furniture kind -> the room actions it offers: [[label, action id]].
@@ -15,7 +15,7 @@ static func actions(kind: String, location: String, game: Node) -> Array:
 		"bed":
 			out.append(["Sleep until morning", "sleep"])
 		"safe":
-			out.append(["Stash $100 in the safe (holding $%s)" % Retro.fmt(int(game.facts.get("safe", 0))), "stash"])
+			out.append(["Stash $1000 in the safe (holding $%s)" % Retro.fmt(int(game.facts.get("safe", 0))), "stash"])
 			out.append(["Stash half your cash", "stash_half"])
 			if int(game.facts.get("safe", 0)) > 0:
 				out.append(["Take it all out", "take"])
@@ -52,7 +52,7 @@ static func do(action: String, game: Node) -> String:
 	var f: Dictionary = game.facts
 	match action:
 		"stash", "stash_half":
-			var amt: int = mini(100, game.money) if action == "stash" else game.money / 2
+			var amt: int = mini(1000, game.money) if action == "stash" else game.money / 2
 			if amt <= 0:
 				return "Your pockets are empty."
 			game._cash(-amt, "Into the safe")
