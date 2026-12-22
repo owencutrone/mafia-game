@@ -85,6 +85,12 @@ func talk_through(dlg: Node, who: String) -> void:
 		var key: String = str(dlg._text.text.substr(0, 50))
 		seen[key] = int(seen.get(key, 0)) + 1
 		if int(seen[key]) > 4:
+			var out: Array = bs.filter(func(x): return x.text.strip_edges() == "Goodbye")
+			if not out.is_empty(): # a shop menu that keeps coming back is fine as long as you can leave it
+				out[0].pressed.emit()
+				await frames(2)
+				if not dlg.visible:
+					return
 			fail("DIALOGUE LOOP with %s: '%s'" % [who, key])
 			dlg.close()
 			return
