@@ -183,6 +183,12 @@ func _ready() -> void:
 		check(Interiors.ROOMS.has("front_" + k), "room " + k)
 	var room: Dictionary = FrontRooms.fill(Interiors.ROOMS["front_" + fid].duplicate(), fid, Game)
 	check(str(room.name).contains("(your"), "front room named")
+	# external washing (nightclubs)
+	var cap0 := Fronts.daily_cap(b, Game)
+	Fronts.set_external_wash(b, "club_x", 3000)
+	check(Fronts.daily_cap(b, Game) == cap0 + 3000, "external wash cap")
+	Fronts.set_external_wash(b, "club_x", 0)
+	check(Fronts.daily_cap(b, Game) == cap0, "external wash removed")
 	# tower
 	var tb := Business.start(true, 0)
 	Game.facts.biz = tb

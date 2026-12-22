@@ -97,7 +97,31 @@ static func daily_cap(b: Dictionary, game: Node) -> int:
 	for id in owned(b):
 		if open(b, id, game):
 			n += cap_of(b, id)
-	return n + Finance.extra_cap(b) + Tower.wash_cap(b)
+	return n + Finance.extra_cap(b) + Tower.wash_cap(b) + external_cap(b)
+
+
+## Other systems (the nightclubs) register washing room here: set_external_wash(b, "club_velvet", 3000) each day or
+## when it changes (0 removes it). Washing, fees and scrutiny then work as for any front. add_scrutiny(b, 1.5) lets
+## them push the shared Fronts & Law scrutiny meter (e.g. washing over the till's capacity).
+static func set_external_wash(b: Dictionary, id: String, cap: int) -> void:
+	var s := st(b)
+	if not s.has("ext"):
+		s.ext = {}
+	if cap <= 0:
+		s.ext.erase(id)
+	else:
+		s.ext[id] = cap
+
+
+static func external_cap(b: Dictionary) -> int:
+	var n := 0
+	for v in st(b).get("ext", {}).values():
+		n += int(v)
+	return n
+
+
+static func add_scrutiny(b: Dictionary, amount: float) -> void:
+	st(b).scr = clampf(float(st(b).scr) + amount, 0.0, 100.0)
 
 
 static func income_of(b: Dictionary, id: String) -> int:
@@ -282,7 +306,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var washed := mini(int(s.dirty), want)
 	if washed > 0:
 		var fee := roundi(washed * Legal.fee_rate(b))
-		var shell_part := clampi(washed - (cap - Finance.extra_cap(b) - Tower.wash_cap(b)), 0, Finance.extra_cap(b))
+		var shell_part := clampi(washed - (cap - Finance.extra_cap(b) - Tower.wash_cap(b) - external_cap(b)), 0, Finance.extra_cap(b))
 		fee += roundi(shell_part * maxf(0.0, Finance.SHELL_FEE - Legal.fee_rate(b))) # paper washing costs more
 		s.dirty = int(s.dirty) - washed
 		s.week_washed = int(s.week_washed) + washed
