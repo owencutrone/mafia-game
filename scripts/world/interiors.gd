@@ -293,6 +293,15 @@ const ROOMS := {
 		"extras": [[Vector2i(4, 2), "e9e2cf", "e4b890"], [Vector2i(11, 7), "6b5a45", "f0c8a8"]],
 	},
 	## Not on the map yet: the story code opens these by setting Game.location to the id.
+	"stadium": {
+		"name": "Eastside Stadium", "place": "stadium", "size": Vector2i(20, 12), "exit": Vector2i(10, 11),
+		"spawn": Vector2i(10, 10), "floor": "5a8f3a", "checker": true,
+		"kind": "concrete", "wall": "55606a", "wall_props": [[3, "sign"], [8, "pipes"], [12, "poster"], [16, "vent"]], "lights": [[Vector2i(4, 3), 5, "fff0b0"], [Vector2i(15, 3), 5, "fff0b0"]],
+		"furniture": [[Rect2i(1, 1, 4, 1), "bar"], [Rect2i(15, 1, 4, 1), "bar"], [Rect2i(1, 9, 3, 1), "couch"], [Rect2i(16, 9, 3, 1), "couch"], [Rect2i(9, 1, 2, 1), "shelf"]],
+		"decor": [[Rect2i(3, 3, 14, 5), "rug"]],
+		"people": {"dario": Vector2i(10, 6)},
+		"extras": [[Vector2i(6, 8), "c0392b", "e4b890"], [Vector2i(14, 8), "f1ede4", "c8946a"]],
+	},
 	"sunday_dinner": {
 		"name": "Sunday Dinner", "place": "lucia", "size": Vector2i(16, 9), "exit": Vector2i(8, 8),
 		"spawn": Vector2i(8, 7), "floor": "b08a5a", "checker": false, "tint": "4a2a10",

@@ -153,15 +153,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		# walking is WASD only; clicking a person just talks if you are standing next to them
 		var who := _person_at(view.get_global_mouse_position())
 		if who != "" and _is_adjacent(who):
-			dialogue.open(who)
+			_talk(who)
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_E, KEY_SPACE, KEY_ENTER]:
 		for id in room.people:
 			if Game.people[id].alive and _is_adjacent(id):
-				dialogue.open(id)
+				_talk(id)
 				return
 		var kind := _prop_near()
 		if kind != "":
 			_prop_menu(kind)
+
+
+## Talk to someone; the stadium cousin mission (scripts/world/stadium_job.gd) may take over first.
+func _talk(id: String) -> void:
+	if StadiumJob.wants(id):
+		_intro = Control.new() # blocks walking while the scene plays
+		await StadiumJob.talk(self, id)
+		_intro.queue_free()
+		_intro = null
+		return
+	dialogue.open(id)
 
 
 ## Furniture next to you that does something (bed, safe, coffin, altar, front desk).
@@ -286,8 +297,9 @@ func _process(delta: float) -> void:
 		if view.player_pos.distance_to(target) < 1.0:
 			path.pop_front()
 			if path.is_empty() and pending_talk != "":
-				dialogue.open(pending_talk)
+				var who := pending_talk
 				pending_talk = ""
+				_talk(who)
 		moving = true
 	if moving:
 		_step_t -= delta
