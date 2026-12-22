@@ -138,7 +138,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Array
 		if _goal_met(gd, g, m, b):
 			game._cash(int(gd.reward), "Bonus from %s" % game.person_name(gd.contact))
 			c.goals_done = int(c.goals_done) + 1
-			game.send_text(gd.contact, gd.win + " (+$%d)" % int(gd.reward))
+			game.send_text(gd.contact, gd.win + " (+$%s)" % Retro.fmt(int(gd.reward)))
 			out.append("Goal met: %s paid $%s." % [game.person_name(gd.contact), Retro.fmt(int(gd.reward))])
 		else:
 			c.goals_missed = int(c.goals_missed) + 1

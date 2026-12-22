@@ -130,7 +130,7 @@ static func buy_in(b: Dictionary, game: Node, d: String) -> String:
 		return "Somebody already runs %s. You'd have to push or make a deal." % City.DISTRICTS[d].name
 	var cost := 30 * BUY_IN_PER_HOLD
 	if game.money < cost:
-		return "Buying in costs $%d." % cost
+		return "Buying in costs $%s." % Retro.fmt(int(cost))
 	game._cash(-cost, "Bought in: " + City.DISTRICTS[d].name)
 	t.owner = "you"
 	t.hold = 30
@@ -173,7 +173,7 @@ static func deal(b: Dictionary, game: Node, gang: String, kind: String) -> Strin
 	if feeling(b, gang) < int(spec.get("need_rel", -100)):
 		return "They don't like you enough for that."
 	if game.money < int(spec.cost):
-		return "That costs $%d." % int(spec.cost)
+		return "That costs $%s." % Retro.fmt(int(spec.cost))
 	if int(spec.cost) > 0:
 		game._cash(-int(spec.cost), "%s with %s" % [spec.name, gang])
 	state(b).deals[gang] = {"kind": kind, "until": game.day + int(spec.get("days", 0))}

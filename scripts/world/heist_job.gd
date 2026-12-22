@@ -101,7 +101,7 @@ static func prep_options(game: Node) -> Array:
 		d.why = ""
 		if game.money < int(d.cost):
 			d.ok = false
-			d.why = "Costs $%d." % int(d.cost)
+			d.why = "Costs $%s." % Retro.fmt(int(d.cost))
 	for d in o:
 		if not d.ok:
 			continue

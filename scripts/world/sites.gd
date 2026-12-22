@@ -74,7 +74,7 @@ static func laylow(b: Dictionary, game: Node, k: String, id: String, rng: Random
 	if float(b.heat) < 5.0:
 		return "The heat is already low."
 	if game.money < int(o.cost):
-		return "That costs $%d." % int(o.cost)
+		return "That costs $%s." % Retro.fmt(int(o.cost))
 	var nm := ""
 	var res := "success"
 	if int(o.danger) > 0:
@@ -105,7 +105,7 @@ static func hire_guards(b: Dictionary, game: Node) -> String:
 	if b.get("raid_guard", false):
 		return "Guards are already posted."
 	if game.money < GUARD_COST:
-		return "Guards cost $%d." % GUARD_COST
+		return "Guards cost $%s." % Retro.fmt(int(GUARD_COST))
 	game._cash(-GUARD_COST, "Guards at the door")
 	b.raid_guard = true
 	Audio.play_sfx("gun_rack")

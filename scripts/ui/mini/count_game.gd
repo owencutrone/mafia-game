@@ -60,5 +60,5 @@ func paint(r: Rect2) -> void:
 		var x := r.position.x + r.size.x / 2.0 - 70
 		draw_rect(Rect2(x, r.position.y + 80 + b.y, 140, 54), Color(COLS[b.d]))
 		draw_rect(Rect2(x, r.position.y + 80 + b.y, 140, 54), Color.BLACK, false, 2.0)
-		txt("$%d" % DENOMS[b.d], Vector2(x + 40, r.position.y + 118 + b.y), 28, Color.BLACK)
+		txt("$%s" % Retro.fmt(int(DENOMS[b.d])), Vector2(x + 40, r.position.y + 118 + b.y), 28, Color.BLACK)
 	txt("Right %d   Wrong %d   %s" % [right, wrong, shown], r.position + Vector2(22, 90), 20, Retro.CREAM)

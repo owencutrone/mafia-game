@@ -84,7 +84,7 @@ static func options(game: Node, sid: String) -> Array:
 			d.why = "Wait %d more day(s)." % (int(d.cd) - (game.day - last))
 		elif game.money < int(d.cost):
 			d.ok = false
-			d.why = "Costs $%d." % int(d.cost)
+			d.why = "Costs $%s." % Retro.fmt(int(d.cost))
 		elif d.id in ["suppressors", "drill", "jammer"] and has_gear(game, d.id):
 			d.ok = false
 			d.why = "You already have one."

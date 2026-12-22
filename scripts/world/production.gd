@@ -203,7 +203,7 @@ static func resupply(b: Dictionary, game: Node, i: int, how: String, id: String,
 			b.owed_marco = int(b.get("owed_marco", 0)) + roundi(cost * BizOptions.CREDIT_MARKUP)
 			l.supplies = 1.0
 			b.resupplied = true
-			return "Marco fronts the supplies. You owe him $%d by the end of the week." % roundi(cost * BizOptions.CREDIT_MARKUP)
+			return "Marco fronts the supplies. You owe him $%s by the end of the week." % Retro.fmt(int(roundi(cost * BizOptions.CREDIT_MARKUP)))
 		"steal":
 			var why := BizOptions._crew_ok(game, id)
 			if why != "":
@@ -252,7 +252,7 @@ static func add_station(b: Dictionary, game: Node, i: int) -> String:
 		return "There's no room for another work station."
 	var cost := staff_cost(l)
 	if game.money < cost:
-		return "Another work station costs $%d." % cost
+		return "Another work station costs $%s." % Retro.fmt(int(cost))
 	game._cash(-cost, "Work station: " + PRODUCTS[l.product].name)
 	l.staff = int(l.get("staff", 0)) + 1
 	return "A new work station goes in. Room for %d on the line." % (MAX_WORKERS + int(l.staff))

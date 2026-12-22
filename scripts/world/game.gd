@@ -1168,7 +1168,7 @@ func heist_done(res: Dictionary) -> String:
 	if not res.alarm:
 		pay = int(pay * 1.1)
 		lines.push_front("Quiet as a church. Bonus for no alarm.")
-	lines.push_front("You got away with it. (+$%d)" % pay)
+	lines.push_front("You got away with it. (+$%s)" % Retro.fmt(int(pay)))
 	_gain(pay, 20, h.get("title", "The heist"))
 	remember("Pulled off %s." % h.get("title", "the heist"))
 	lines.append("Now nobody moves. You wait in the dark for dawn.")

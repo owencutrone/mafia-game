@@ -58,10 +58,10 @@ static func buy_truck(b: Dictionary, game: Node) -> String:
 		return "Three trucks is a fleet. You'd need a bigger yard."
 	var c := Fronts.px(b, TRUCK_PRICE)
 	if game.money < c:
-		return "A used truck costs $%d." % c
+		return "A used truck costs $%s." % Retro.fmt(int(c))
 	game._cash(-c, "Bought a truck")
 	t.trucks = int(t.trucks) + 1
-	return "A tired old truck with the name of a bakery painted over. $%d a week to run." % Fronts.px(b, TRUCK_RENT)
+	return "A tired old truck with the name of a bakery painted over. $%s a week to run." % Retro.fmt(int(Fronts.px(b, TRUCK_RENT)))
 
 
 static func idle_trucks(b: Dictionary) -> int:
@@ -80,7 +80,7 @@ static func ship(b: Dictionary, game: Node, g: String, route: String) -> String:
 		return "No room to put %d boxes when it arrives." % LOAD
 	var c := cost(b, g, route)
 	if game.money < c:
-		return "That shipment costs $%d." % c
+		return "That shipment costs $%s." % Retro.fmt(int(c))
 	game._cash(-c, "Shipment: %s via %s" % [Business.GOODS[g].name, ROUTES[route].name])
 	t.ships.append({"good": g, "route": route, "due": game.day + int(ROUTES[route].days)})
 	return "A truck rolls out with %d boxes of %s coming in by %s. Back in %d day%s." % [LOAD, Business.GOODS[g].name.to_lower(), ROUTES[route].name.to_lower(), int(ROUTES[route].days), "" if int(ROUTES[route].days) == 1 else "s"]

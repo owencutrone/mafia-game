@@ -141,7 +141,7 @@ func _finish() -> void:
 		cut = int(Game.facts.get("chase_pay", 0)) / 5 # the cops get the car; the Don takes a cut of the cut
 		if cut > 0:
 			Game._gain(-cut, 0, "Wrecked the getaway car")
-		msg.text = "The car's wrecked and the cops are on you. -$%d" % cut
+		msg.text = "The car's wrecked and the cops are on you. -$%s" % Retro.fmt(int(cut))
 	msg.text += "\n\n(click or press a key)"
 	await get_tree().create_timer(0.6).timeout
 	var ev: InputEvent = await _any_input()

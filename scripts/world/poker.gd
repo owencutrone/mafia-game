@@ -426,8 +426,8 @@ static func leave(game: Node) -> String:
 		var b: Dictionary = game.facts.biz
 		var cleared := mini(int(b.debt), net * 2)
 		b.debt = int(b.debt) - cleared
-		msg += " Benny grunts and knocks $%d off what you owe." % cleared
-		game.remember("Beat Fat Benny at his own poker game. He knocked $%d off the debt." % cleared)
+		msg += " Benny grunts and knocks $%s off what you owe." % Retro.fmt(int(cleared))
+		game.remember("Beat Fat Benny at his own poker game. He knocked $%s off the debt." % Retro.fmt(int(cleared)))
 	game.facts.erase("poker")
 	return msg
 
@@ -447,5 +447,5 @@ static func _tourney_end(game: Node, tb: Dictionary) -> String:
 		game._cash(prize, "Poker tournament prize")
 	game.facts.erase("poker")
 	if place == 1:
-		game.remember("Won the Friday poker tournament at the Golden Horseshoe: $%d." % prize)
+		game.remember("Won the Friday poker tournament at the Golden Horseshoe: $%s." % Retro.fmt(int(prize)))
 	return "You finish %s in the tournament. %s" % [["1st", "2nd", "3rd", "4th", "5th"][mini(place - 1, 4)], "Prize $%d." % prize if prize > 0 else "No prize."]

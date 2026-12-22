@@ -48,7 +48,7 @@ static func build(p, col: VBoxContainer, rng: RandomNumberGenerator) -> void:
 	bet_row.add_child(Retro.row_label("BET / LINE", 18, 120, Retro.EDGE, true))
 	for c in Casino.SLOT_COINS:
 		var cc: int = c
-		p._btn(bet_row, ("> " if line_bet == cc else "") + "$%d" % cc, func(): _set_bet(sl, cc, free), 80, "Total bet is ten times this ($%d)." % (cc * 10))
+		p._btn(bet_row, ("> " if line_bet == cc else "") + "$%s" % Retro.fmt(int(cc)), func(): _set_bet(sl, cc, free), 80, "Total bet is ten times this ($%d)." % (cc * 10))
 	bet_row.add_child(Retro.row_label("   TOTAL $%d" % (line_bet * 10), 18, 120, Retro.TEXT, true))
 	if free > 0:
 		bet_row.add_child(Retro.chip("FREE SPINS %d  x2" % free, Retro.HOT))
@@ -58,7 +58,7 @@ static func build(p, col: VBoxContainer, rng: RandomNumberGenerator) -> void:
 	p._btn(act, "Spin x10", func(): _spin_many(p, line_bet, rng, cheat), 150, "Ten spins in a row. Stops on a big win.")
 	var held: int = int(sl.gamble)
 	if held > 0 and not spinning:
-		p._btn(act, "Collect $%d" % held, func(): p.msg = Casino.slot_collect(Game), 190)
+		p._btn(act, "Collect $%s" % Retro.fmt(int(held)), func(): p.msg = Casino.slot_collect(Game), 190)
 		if held <= 50 * Casino.SLOT_COINS[-1]:
 			p._btn(act, "Gamble: Red", func(): p.msg = Casino.slot_gamble(Game, true, rng), 130, "Double or nothing on a coin flip.")
 			p._btn(act, "Black", func(): p.msg = Casino.slot_gamble(Game, false, rng), 100)

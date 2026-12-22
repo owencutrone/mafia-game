@@ -144,7 +144,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Array
 			s.shops[k].mood = clampi(int(s.shops[k].mood) + ANGER[0], 0, 100)
 	if total > 0:
 		game._cash(total, "Shop collections")
-		out.append("Collections from the shops: $%d." % total)
+		out.append("Collections from the shops: $%s." % Retro.fmt(int(total)))
 	s.last_income = total
 	if tips > 0:
 		b.heat = float(b.heat) + 6.0 * tips
@@ -161,7 +161,7 @@ static func _tribute(b: Dictionary, game: Node) -> Array:
 	if game.money >= TRIBUTE:
 		game._cash(-TRIBUTE, "Envelope for the family")
 		s.tribute_missed = 0
-		return ["You sent $%d to the old family. Sal says you're a good kid." % TRIBUTE]
+		return ["You sent $%s to the old family. Sal says you're a good kid." % Retro.fmt(int(TRIBUTE))]
 	s.tribute_missed = int(s.tribute_missed) + 1
 	Turf._change(b, "romano", -8)
 	var lines := ["You missed the family's envelope (%d in a row)." % int(s.tribute_missed)]

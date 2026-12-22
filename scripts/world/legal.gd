@@ -137,7 +137,7 @@ static func tax_line(b: Dictionary, rng: RandomNumberGenerator) -> Array:
 		due = roundi(due * 0.4)
 		s.scr = minf(100.0, float(s.scr) + (6.0 if int(s.acct) >= 2 else 14.0))
 		return ["Taxes (half the income \"lost\")", due]
-	return ["Taxes on $%d honest income" % base, due]
+	return ["Taxes on $%s honest income" % Retro.fmt(int(base)), due]
 
 
 static func week_lines(b: Dictionary) -> Array:
@@ -246,7 +246,7 @@ static func act(b: Dictionary, game: Node, ci: int, what: String, rng: RandomNum
 				return "The judge is already taken care of."
 			var cost: int = 12000 * sev / (2 if official(b, "judge") else 1)
 			if game.money < cost:
-				return "That costs $%d." % cost
+				return "That costs $%s." % Retro.fmt(int(cost))
 			game._cash(-cost, "Envelope for the court")
 			if not official(b, "judge") and rng.randf() < 0.25:
 				c.sev = mini(3, sev + 1)
@@ -271,12 +271,12 @@ static func act(b: Dictionary, game: Node, ci: int, what: String, rng: RandomNum
 				return "There's hardly any evidence left to lose."
 			var cost2 := 4000
 			if game.money < cost2:
-				return "That costs $%d." % cost2
+				return "That costs $%s." % Retro.fmt(int(cost2))
 			var free := Fronts.open(b, "funeral", game) or Fronts.open(b, "carwash", game)
 			if not free:
 				cost2 = 8000
 				if game.money < cost2:
-					return "Without a funeral home or car wash that costs $%d." % cost2
+					return "Without a funeral home or car wash that costs $%s." % Retro.fmt(int(cost2))
 			game._cash(-cost2, "Evidence \"lost\"")
 			c.evidence = int(c.evidence) + 1
 			return "The evidence goes through the %s. (Win chance up.)" % ("hand wash" if free else "back of a truck")
@@ -284,14 +284,14 @@ static func act(b: Dictionary, game: Node, ci: int, what: String, rng: RandomNum
 			var fine := 5000 * sev
 			game._cash(-mini(fine, game.money), "Plea deal fine")
 			s.cases.remove_at(ci)
-			return "You plead out: a $%d fine, a stern talking-to, no jail." % fine
+			return "You plead out: a $%s fine, a stern talking-to, no jail." % Retro.fmt(int(fine))
 		"skip":
 			var bail := 8000 * sev
 			game._cash(-mini(bail, game.money), "Bail forfeited")
 			s.cases.remove_at(ci)
 			HeatCase.add(b, 20.0)
 			s.scr = minf(100.0, float(s.scr) + 10.0)
-			return "You skip court. Bail ($%d) is gone, there's a warrant, and the case on you grows." % bail
+			return "You skip court. Bail ($%s) is gone, there's a warrant, and the case on you grows." % Retro.fmt(int(bail))
 	return ""
 
 

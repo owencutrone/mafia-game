@@ -53,7 +53,7 @@ static func buy_shell(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> 
 		return "Three shells is plenty. Past that, the lawyers start tripping over them."
 	var cost := Fronts.px(b, SHELL_PRICE)
 	if game.money < cost:
-		return "Setting up a shell company costs $%d (lawyer, mailbox, a man named Gordon)." % cost
+		return "Setting up a shell company costs $%s (lawyer, mailbox, a man named Gordon)." % Retro.fmt(int(cost))
 	var pool: Array = SHELL_NAMES.filter(func(n): return not n in f.shells)
 	var nm: String = pool[rng.randi() % pool.size()]
 	game._cash(-cost, "Shell company: " + nm)
@@ -99,7 +99,7 @@ static func withdraw(b: Dictionary, game: Node, amt: int) -> String:
 	# it comes back as \"consulting fees\": scrutiny nudges up for big pulls
 	var s := Fronts.st(b)
 	s.scr = minf(100.0, float(s.scr) + float(amt) / 50000.0)
-	return "$%d wired home as \"consulting fees\"." % amt
+	return "$%s wired home as \"consulting fees\"." % Retro.fmt(int(amt))
 
 
 # ---------- stocks ----------
@@ -156,7 +156,7 @@ static func sell_stock(b: Dictionary, game: Node, k: String) -> String:
 		var explained := mini(int(s.dirty), profit)
 		s.dirty = int(s.dirty) - explained
 		if explained > 0:
-			msg += " Market gains explain $%d of your cash on paper." % explained
+			msg += " Market gains explain $%s of your cash on paper." % Retro.fmt(int(explained))
 	return msg
 
 

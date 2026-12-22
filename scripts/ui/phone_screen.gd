@@ -598,7 +598,7 @@ func _van(v: VBoxContainer) -> void:
 	for o in Surveillance.OPTS:
 		var d: Dictionary = o.duplicate()
 		d.ok = Game.money >= int(d.cost)
-		d.why = "Costs $%d." % int(d.cost)
+		d.why = "Costs $%s." % Retro.fmt(int(d.cost))
 		var oid: String = d.id
 		_opt_row(v, d, func(): _msg = Surveillance.use(Game, oid, _rng))
 

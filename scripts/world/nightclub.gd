@@ -243,7 +243,7 @@ static func hire_bouncer(b: Dictionary, game: Node, id: String) -> String:
 	if c.bouncers.size() >= MAX_BOUNCERS:
 		return "Four doormen is a wall. Any more and it's a fortress."
 	if game.money < BOUNCER_HIRE:
-		return "Bouncer's signing fee is $%d." % BOUNCER_HIRE
+		return "Bouncer's signing fee is $%s." % Retro.fmt(int(BOUNCER_HIRE))
 	game._cash(-BOUNCER_HIRE, "Hired a bouncer")
 	var bn := _bouncer(c.bouncers.size() + 1)
 	c.bouncers.append(bn)
@@ -261,7 +261,7 @@ static func hire_bartender(b: Dictionary, game: Node, id: String) -> String:
 	if int(c.bartenders) >= MAX_BARTENDERS:
 		return "The bar is full already."
 	if game.money < BARTENDER_HIRE:
-		return "Signing fee is $%d." % BARTENDER_HIRE
+		return "Signing fee is $%s." % Retro.fmt(int(BARTENDER_HIRE))
 	game._cash(-BARTENDER_HIRE, "Hired a bartender")
 	c.bartenders = int(c.bartenders) + 1
 	return "A new bartender. The bar can now serve about %d heads a night." % (int(c.bartenders) * SERVE_PER_BARTENDER)
@@ -279,7 +279,7 @@ static func buy_licence(b: Dictionary, game: Node, id: String) -> String:
 	var L: Dictionary = LICENCES[int(c.lic) + 1]
 	var cost: int = Fronts.px(b, int(L.price))
 	if game.money < cost:
-		return "That licence costs $%d (bribes and paperwork)." % cost
+		return "That licence costs $%s (bribes and paperwork)." % Retro.fmt(int(cost))
 	game._cash(-cost, "Liquor licence")
 	c.lic = int(c.lic) + 1
 	return "Licence upgraded: %s. Later hours, more money, more noise complaints." % L.name
@@ -290,7 +290,7 @@ static func buy_soundproofing(b: Dictionary, game: Node, id: String) -> String:
 	if c.sound:
 		return "Already soundproofed."
 	if game.money < SOUND_PRICE:
-		return "Soundproofing costs $%d." % SOUND_PRICE
+		return "Soundproofing costs $%s." % Retro.fmt(int(SOUND_PRICE))
 	game._cash(-SOUND_PRICE, "Soundproofing")
 	c.sound = true
 	return "Thick walls and felt. The neighbours stop calling. Noise complaints drop by 60%."
@@ -303,7 +303,7 @@ static func add_table(b: Dictionary, game: Node, id: String) -> String:
 		return "No more room for VIP tables."
 	var cost: int = Fronts.px(b, VIP_UP)
 	if game.money < cost:
-		return "A VIP table costs $%d to fit out." % cost
+		return "A VIP table costs $%s to fit out." % Retro.fmt(int(cost))
 	game._cash(-cost, "VIP table")
 	c.vip = int(c.vip) + 1
 	return "Velvet booth installed (%d of %d)." % [int(c.vip), maxt]
@@ -530,7 +530,7 @@ static func night(b: Dictionary, game: Node, id: String, rng: RandomNumberGenera
 	var damage := 0.0
 	if rng.randf() < minf(0.9, tr * 3.0):
 		damage = heads * 0.5 * (0.5 + rng.randf())
-		notes.append("Scuffle at the bar. Damage and a lost tab: $%d." % roundi(damage))
+		notes.append("Scuffle at the bar. Damage and a lost tab: $%s." % Retro.fmt(int(roundi(damage))))
 	cost += damage
 	# buzz
 	var target := 45.0 + draw + crowd_buzz + exclus + (4.0 if int(c.bouncers.size()) >= 2 else 0.0)
@@ -551,7 +551,7 @@ static func night(b: Dictionary, game: Node, id: String, rng: RandomNumberGenera
 		var fine: int = Fronts.px(b, 600)
 		game._cash(-mini(fine, game.money), "Noise fine")
 		c.complaints = 0.0
-		notes.append("NOISE: the neighbours won. $%d fine." % fine)
+		notes.append("NOISE: the neighbours won. $%s fine." % Retro.fmt(int(fine)))
 	elif float(c.complaints) >= 5.0 and not c.get("warned", false):
 		c.warned = true
 		notes.append("NOISE: a patrol car sits outside. Five complaints this week. Soundproofing or an earlier closing would help.")
@@ -830,7 +830,7 @@ static func counter_poach(b: Dictionary, game: Node, accept: bool) -> String:
 	if accept:
 		var cost: int = dj_fee(b, p.club, p.dj) * 4
 		if game.money < cost:
-			return "You can't afford the counter-offer ($%d)." % cost
+			return "You can't afford the counter-offer ($%s)." % Retro.fmt(int(cost))
 		game._cash(-cost, "Counter-offer: " + d.name)
 		return "%s stays. It cost $%s and you've made a point." % [d.name, Retro.fmt(int(cost))]
 	c.slots[p.slot] = ""

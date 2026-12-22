@@ -682,9 +682,9 @@ func _go(to: Vector2i, action: String) -> void:
 			Game.player_tile = last
 			view.player_pos = view.tile_center(last)
 			Game.explore(city.district_key(Vector2i(clampi(last.x / City.BLOCK, 0, City.BW - 1), clampi(last.y / City.BLOCK, 0, City.BH - 1))))
-			hud.show_news("Taxi: $%d. The driver talked about his ex-wife the whole way." % fare)
+			hud.show_news("Taxi: $%s. The driver talked about his ex-wife the whole way." % Retro.fmt(int(fare)))
 		else:
-			hud.show_news("Not enough cash for a taxi ($%d). Driving it is." % fare)
+			hud.show_news("Not enough cash for a taxi ($%s). Driving it is." % Retro.fmt(int(fare)))
 	if path.is_empty():
 		_arrive()
 

@@ -162,12 +162,12 @@ static func open_cars(parent: Node, remote: bool) -> ShopPanel:
 	p.buy = func(id: String) -> String:
 		return Cars.buy_remote(Game, id) if remote else Cars.buy(Game, id)
 	if not remote:
-		p.extras.append(["Mechanic: tune-up ($%d)" % Cars.TUNE_PRICE, func() -> String: return Cars.tune(Game)])
-		p.extras.append(["Mechanic: repair bodywork ($%d)" % Cars.repair_cost(Game, Game.vehicle), func() -> String: return Cars.repair(Game)])
+		p.extras.append(["Mechanic: tune-up ($%s)" % Retro.fmt(int(Cars.TUNE_PRICE)), func() -> String: return Cars.tune(Game)])
+		p.extras.append(["Mechanic: repair bodywork ($%s)" % Retro.fmt(int(Cars.repair_cost(Game, Game.vehicle))), func() -> String: return Cars.repair(Game)])
 		for m in Cars.MODS:
 			p.extras.append(["Garage: %s ($%s)" % [Cars.MODS[m].name, Retro.fmt(int(Cars.MODS[m].price))], func() -> String: return Cars.install(Game, m)])
-		p.extras.append(["Mechanic: patch flat tire ($%d)" % CarTrouble.PATCH_PRICE, func() -> String: return CarTrouble.patch(Game)])
-		p.extras.append(["Mechanic: new paint ($%d)" % Cars.PAINT_PRICE, func() -> String: return Cars.respray(Game)])
+		p.extras.append(["Mechanic: patch flat tire ($%s)" % Retro.fmt(int(CarTrouble.PATCH_PRICE)), func() -> String: return CarTrouble.patch(Game)])
+		p.extras.append(["Mechanic: new paint ($%s)" % Retro.fmt(int(Cars.PAINT_PRICE)), func() -> String: return Cars.respray(Game)])
 	return _open(parent, p)
 
 
@@ -176,7 +176,7 @@ static func open_homes(parent: Node) -> ShopPanel:
 	var p := ShopPanel.new()
 	p.title = "Homes app"
 	p.bought_sfx = "keys"
-	p.blurb = "Buy a building, collect rent every morning. Currently earning $%d a day." % Property.daily_rent(Game)
+	p.blurb = "Buy a building, collect rent every morning. Currently earning $%s a day." % Retro.fmt(int(Property.daily_rent(Game)))
 	p.rows = func() -> Array:
 		var out: Array = []
 		for pid in Property.PROPS:

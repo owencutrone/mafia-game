@@ -105,7 +105,7 @@ static func rows(game: Node, cat: String) -> Array:
 			state = "owned"
 		var desc: String = it.desc
 		if int(it.get("upkeep", 0)) > 0:
-			desc += "  Upkeep $%d a day." % int(it.upkeep)
+			desc += "  Upkeep $%s a day." % Retro.fmt(int(it.upkeep))
 		if it.has("cd") and int(s.last.get(id, -999)) + int(it.cd) > game.day:
 			desc += "  (Again in %d days.)" % (int(s.last[id]) + int(it.cd) - game.day)
 		out.append({"id": id, "name": it.name, "price": it.price, "desc": desc, "state": state})
@@ -122,7 +122,7 @@ static func buy(game: Node, id: String) -> String:
 	if it.has("cd") and int(s.last.get(id, -999)) + int(it.cd) > game.day:
 		return "Too soon. Give it a few days, it means more that way."
 	if game.money < int(it.price):
-		return "$%d. Not yet. Money well spent still has to be money you have." % int(it.price)
+		return "$%s. Not yet. Money well spent still has to be money you have." % Retro.fmt(int(it.price))
 	game._cash(-int(it.price), "Life: " + str(it.name))
 	s.last[id] = game.day
 	if bool(it.get("once", false)):
@@ -177,7 +177,7 @@ static func morning(game: Node) -> String:
 			cash_in += 800
 	if upkeep > 0:
 		game._cash(-upkeep, "Upkeep: houses, boat, staff")
-		lines.append("Upkeep paid: $%d." % upkeep)
+		lines.append("Upkeep paid: $%s." % Retro.fmt(int(upkeep)))
 	if cash_in > 0:
 		game._cash(cash_in, "Your nephew's bookkeeping")
 	var heat: float = float(game.facts.biz.heat)

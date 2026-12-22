@@ -124,7 +124,7 @@ static func buy_cost(g: String, sup: String, b: Dictionary = {}) -> int:
 static func buy(b: Dictionary, game: Node, g: String, sup: String, rng: RandomNumberGenerator) -> String:
 	var cost := buy_cost(g, sup, b)
 	if game.money < cost:
-		return "You can't afford that. ($%d)" % cost
+		return "You can't afford that. ($%s)" % Retro.fmt(int(cost))
 	if stock(b) + BUY_LOT > capacity(b):
 		return "No room. Your %s holds %d boxes." % [storage(b).name.to_lower(), capacity(b)]
 	game._cash(-cost, "Bought %s from %s" % [GOODS[g].name, SUPPLIERS[sup].name])
@@ -303,7 +303,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		lines.append_array(pay_lines)
 		total += pay_total
 	b.ledger = lines
-	var msg := "Weekly bills: $%d." % total
+	var msg := "Weekly bills: $%s." % Retro.fmt(int(total))
 	if lapsed != "":
 		msg += "\n" + lapsed
 	var shift_news := Hideout.weekly(b, game.crew)
@@ -315,7 +315,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		var need: int = total - game.money + 50
 		b.debt = int(b.debt) + need
 		game._cash(need, "Loan from Fat Benny")
-		msg += " You came up short, so Fat Benny lent you $%d. He'll want it back with interest." % need
+		msg += " You came up short, so Fat Benny lent you $%s. He'll want it back with interest." % Retro.fmt(int(need))
 	game._cash(-total, "Weekly bills")
 	if float(b.heat) >= 60.0 and not storage(b).hidden and rng.randf() < (0.5 + 0.1 * Sites.owned(b).size()) * (1.0 - 0.25 * int(b.get("security", 0))):
 		if b.get("raid_guard", false):

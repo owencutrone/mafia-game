@@ -66,7 +66,7 @@ static func quote(game: Node, id: String) -> String:
 	var g: Dictionary = GAMES[id]
 	var bits: Array = []
 	if int(g.cost) > 0:
-		bits.append("Entry $%d" % int(g.cost))
+		bits.append("Entry $%s" % Retro.fmt(int(g.cost)))
 	if int(g.cash) > 0:
 		bits.append("pays up to $%d" % roundi(float(g.cash) * (1.0 if g.get("flat", false) else dwindle(game, id))))
 	if int(g.resp) > 0:
@@ -79,7 +79,7 @@ static func quote(game: Node, id: String) -> String:
 static func why_not(game: Node, id: String) -> String:
 	var g: Dictionary = GAMES[id]
 	if game.money < int(g.cost):
-		return "You need $%d to play." % int(g.cost)
+		return "You need $%s to play." % Retro.fmt(int(g.cost))
 	return ""
 
 
@@ -115,11 +115,11 @@ static func settle(game: Node, id: String, score: float) -> String:
 		game._rel("lucia", 1)
 	var out: Array = []
 	if g.get("flat", false):
-		out.append("Won $%d." % (cash - int(g.cost)) if cash > int(g.cost) else ("Pushed." if cash == int(g.cost) else "Lost $%d." % int(g.cost)))
+		out.append("Won $%d." % (cash - int(g.cost)) if cash > int(g.cost) else ("Pushed." if cash == int(g.cost) else "Lost $%s." % Retro.fmt(int(g.cost))))
 	elif win:
 		var bits: Array = []
 		if cash > 0:
-			bits.append("$%d" % cash)
+			bits.append("$%s" % Retro.fmt(int(cash)))
 		if resp > 0:
 			bits.append("+%d respect" % resp)
 		out.append("%s: %s%s." % [g.name, " ".join(bits) if not bits.is_empty() else "well done", " (-$%d entry)" % int(g.cost) if int(g.cost) > 0 else ""])

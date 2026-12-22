@@ -49,9 +49,9 @@ static func _check(game: Node, bet: int, back: bool) -> String:
 	if back and not back_room_open(game):
 		return "The back room is for friends of Lou's."
 	if bet <= 0 or bet > limit(game, back):
-		return "Table limit is $%d." % limit(game, back)
+		return "Table limit is $%s." % Retro.fmt(int(limit(game, back)))
 	if game.money < bet:
-		return "You don't have $%d." % bet
+		return "You don't have $%s." % Retro.fmt(int(bet))
 	return ""
 
 static func _settle(game: Node, net: int, what: String) -> void:
@@ -78,8 +78,8 @@ static func _cheat(game: Node, amount: float, rng: RandomNumberGenerator, bet: i
 			game._cash(-fine, "Casino: caught cheating")
 		Evidence.crime(game, "cheat", true)
 		game.day += 1
-		game.remember("Got caught cheating at the Golden Horseshoe. Lou's men took $%d and a day off your life." % fine)
-		return "Two big men take you by the elbows. Lou's men take $%d, walk you out the back, and you spend a day in bed. Banned for a week." % fine
+		game.remember("Got caught cheating at the Golden Horseshoe. Lou's men took $%s and a day off your life." % Retro.fmt(int(fine)))
+		return "Two big men take you by the elbows. Lou's men take $%s, walk you out the back, and you spend a day in bed. Banned for a week." % Retro.fmt(int(fine))
 	return ""
 
 static func cool_down(game: Node) -> void:   # call daily: suspicion fades
@@ -218,7 +218,7 @@ static func slot_spin(game: Node, line_bet: int, rng: RandomNumberGenerator, che
 	if free:
 		msg = "FREE SPIN (%d left, pays double). " % sl.free + msg
 	if win >= total_bet * 50:
-		game.remember("Hit a huge jackpot on the Lucky Horseshoe at the Golden Horseshoe: $%d." % win)
+		game.remember("Hit a huge jackpot on the Lucky Horseshoe at the Golden Horseshoe: $%s." % Retro.fmt(int(win)))
 	if cheat:
 		var caught := _cheat(game, 10.0, rng, total_bet)
 		if caught != "":
@@ -235,7 +235,7 @@ static func slot_collect(game: Node) -> String:
 	sl.gamble = 0
 	game._cash(w, "Casino: slot machine win")
 	state(game).won = int(state(game).won) + w
-	return "Collected $%d." % w
+	return "Collected $%s." % Retro.fmt(int(w))
 
 ## Red/black double-or-nothing on the held win. Up to 5 doubles in a row.
 static func slot_gamble(game: Node, red: bool, rng: RandomNumberGenerator) -> String:

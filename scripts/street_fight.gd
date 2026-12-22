@@ -248,7 +248,7 @@ func _finish() -> void:
 		var lost: int = int(Game.money * 0.1)
 		if lost > 0:
 			Game._gain(-lost, 0, "Rolled in a street fight")
-		msg.text = "Done. You wake up in an alley, lighter by $%d." % lost
+		msg.text = "Done. You wake up in an alley, lighter by $%s." % Retro.fmt(int(lost))
 	msg.text += "\n\n(click or press a key)"
 	await get_tree().create_timer(0.6).timeout
 	_pressed = false

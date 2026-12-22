@@ -81,11 +81,11 @@ static func _fronts(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGener
 		var row := HFlowContainer.new()
 		col.add_child(row)
 		if int(f.lvl) < Fronts.MAX_LVL:
-			p._btn(row, "Remodel $%d" % Fronts.upgrade_cost(b, fid), func(): p.msg = Fronts.upgrade(b, Game, fid), 190)
+			p._btn(row, "Remodel $%s" % Retro.fmt(int(Fronts.upgrade_cost(b, fid))), func(): p.msg = Fronts.upgrade(b, Game, fid), 190)
 		if not f.bld:
-			p._btn(row, "Buy building $%d" % Fronts.building_cost(b, fid), func(): p.msg = Fronts.buy_building(b, Game, fid), 230)
+			p._btn(row, "Buy building $%s" % Retro.fmt(int(Fronts.building_cost(b, fid))), func(): p.msg = Fronts.buy_building(b, Game, fid), 230)
 		if not f.guard:
-			p._btn(row, "Guards $%d" % Fronts.GUARD_PRICE, func(): p.msg = Fronts.hire_guard(b, Game, fid), 150, "Stops most firebombs and shakedowns.")
+			p._btn(row, "Guards $%s" % Retro.fmt(int(Fronts.GUARD_PRICE)), func(): p.msg = Fronts.hire_guard(b, Game, fid), 150, "Stops most firebombs and shakedowns.")
 		p._btn(row, "New sign", func(): p.msg = Fronts.rename(b, fid, rng), 130)
 		p._btn(row, "Sell", func(): p.msg = Fronts.sell(b, Game, fid), 100)
 		var srow := HFlowContainer.new()
@@ -149,7 +149,7 @@ static func _law(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerato
 		col.add_child(cr)
 		for ti in CityHall.TIERS.size():
 			var tt: int = ti
-			p._btn(cr, "Donate $%d" % Fronts.px(b, CityHall.TIERS[ti]), func(): p.msg = CityHall.back(b, Game, cc, tt, rng), 180)
+			p._btn(cr, "Donate $%s" % Retro.fmt(int(Fronts.px(b, CityHall.TIERS[ti]))), func(): p.msg = CityHall.back(b, Game, cc, tt, rng), 180)
 	if int(s.favors) > 0:
 		p._btn(col, "Call in a favor at City Hall", func(): p.msg = CityHall.favor(b, Game), 330)
 	col.add_child(Retro.section("Court"))
@@ -251,7 +251,7 @@ static func _money(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenera
 	for i in f.shells.size():
 		var ii: int = i
 		p._btn(col, "%s [dissolve]" % f.shells[i], func(): p.msg = Finance.close_shell(b, ii), 400)
-	p._btn(col, "Set up a shell: $%d" % Fronts.px(b, Finance.SHELL_PRICE), func(): p.msg = Finance.buy_shell(b, Game, rng), 340)
+	p._btn(col, "Set up a shell: $%s" % Retro.fmt(int(Fronts.px(b, Finance.SHELL_PRICE))), func(): p.msg = Finance.buy_shell(b, Game, rng), 340)
 	col.add_child(Retro.section("Offshore account: $%s%s" % [Retro.fmt(int(f.offshore)), "  [FROZEN]" if Finance.frozen(b, Game) else ""]))
 	_line(col, "Safe from raids, robbers and seizures. 5% to send, 0.15% a week interest. A rich account on a nervous bank can get frozen when scrutiny is high.", 14, Retro.DIM)
 	var orow := HFlowContainer.new()

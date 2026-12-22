@@ -54,10 +54,10 @@ func _craps(col: VBoxContainer) -> void:
 	var bm := _row(col)
 	for v in [5, 25, 100, 200]:
 		var vv: int = v
-		_btn(bm, ("> " if bet == vv else "") + "$%d" % vv, func(): bet = vv, 90)
+		_btn(bm, ("> " if bet == vv else "") + "$%s" % Retro.fmt(int(vv)), func(): bet = vv, 90)
 	col.add_child(Retro.section("CEE-LO (from the pool hall)"))
 	col.add_child(Retro.label("Three dice against the banker. 4-5-6 wins, 1-2-3 loses, trips beat points, a pair leaves the odd die as your point. Even money.", 14, Retro.DIM))
-	_btn(col, "Roll cee-lo for $%d" % bet, func(): msg = CasinoExtra.cee_lo(Game, bet, rng), 260)
+	_btn(col, "Roll cee-lo for $%s" % Retro.fmt(int(bet)), func(): msg = CasinoExtra.cee_lo(Game, bet, rng), 260)
 	col.add_child(Retro.section("CRAPS"))
 	var line := CasinoExtra.craps_line(Game)
 	if line != "":
@@ -120,7 +120,7 @@ func _build() -> void:
 	_btn(tabs, ("> " if tab == "floor" else "") + "Tables", func(): tab = "floor", 130, "Blackjack and roulette.")
 	_btn(tabs, ("> " if tab == "craps" else "") + "Dice", func(): tab = "craps", 100, "Craps and cee-lo.")
 	_btn(tabs, ("> " if tab == "slots" else "") + "Slots", func(): tab = "slots", 110, "The Lucky Horseshoe: 5 reels, 10 lines, free spins.")
-	_btn(tabs, ("> " if back else "") + "Back room", func(): tab = "back", 150, "High stakes, up to $%d. Lou has to like you." % Casino.BACK_MAX)
+	_btn(tabs, ("> " if back else "") + "Back room", func(): tab = "back", 150, "High stakes, up to $%s. Lou has to like you." % Retro.fmt(int(Casino.BACK_MAX)))
 	_btn(tabs, ("> " if tab == "poker" else "") + "Poker", func(): tab = "poker", 110, "Texas hold'em against four regulars.")
 	_btn(tabs, ("> " if tab == "lou" else "") + "Lou's office", func(): tab = "lou"; msg = Casino.owner_line(Game), 150)
 	if tab == "back" and not Casino.back_room_open(Game):
@@ -144,17 +144,17 @@ func _build() -> void:
 		br.add_child(Retro.row_label("  limit $%s  " % Retro.fmt(Casino.limit(Game, back)), 14, 110, Retro.DIM))
 		for v in ([5, 25, 100, 200] if not back else [250, 500, 1000, 2000]):
 			var vv: int = v
-			_btn(br, ("> " if bet == vv else "") + "$%d" % vv, func(): bet = vv, 90)
+			_btn(br, ("> " if bet == vv else "") + "$%s" % Retro.fmt(int(vv)), func(): bet = vv, 90)
 		_btn(br, ("[x] " if cheat else "[ ] ") + "Cheat", func(): cheat = not cheat, 130, "Better odds. The eye in the sky is watching.")
 		var h: Dictionary = Casino.hand(Game)
 		col.add_child(Retro.section("BLACKJACK"))
 		if not h.is_empty():
 			var live: bool = not h.get("done", true)
 			col.add_child(Retro.label("Dealer: %s" % (_cards(h.dealer, live)) + ("" if live else "  = %d" % Casino.total(h.dealer)), 20, Retro.TEXT, true))
-			col.add_child(Retro.label("You:      %s  = %d%s" % [_cards(h.player, false), Casino.total(h.player), "   (bet $%d)" % int(h.bet)], 20, Retro.EDGE, true))
+			col.add_child(Retro.label("You:      %s  = %d%s" % [_cards(h.player, false), Casino.total(h.player), "   (bet $%s)" % Retro.fmt(int(h.bet))], 20, Retro.EDGE, true))
 		var bj := _row(col)
 		if h.is_empty() or h.get("done", true):
-			_btn(bj, "Deal $%d" % bet, func(): Audio.card_deal(); msg = Casino.bj_deal(Game, bet, rng, back, cheat), 180, "Pays 3:2 on blackjack. Cheat = count cards.")
+			_btn(bj, "Deal $%s" % Retro.fmt(int(bet)), func(): Audio.card_deal(); msg = Casino.bj_deal(Game, bet, rng, back, cheat), 180, "Pays 3:2 on blackjack. Cheat = count cards.")
 		else:
 			_btn(bj, "Hit", func(): Audio.card_deal(); msg = Casino.bj_hit(Game, rng), 110)
 			_btn(bj, "Stand", func(): Audio.chips(); msg = Casino.bj_stand(Game, rng), 110)

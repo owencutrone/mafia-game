@@ -93,7 +93,7 @@ static func build(p, col: VBoxContainer, b: Dictionary, tab: String, rng: Random
 static func _war(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerator) -> void:
 	if RivalWar.burned(b):
 		col.add_child(Retro.label("Your hideout burned. Production is stopped.", 15, Retro.EDGE))
-		p._btn(col, "Repair the hideout $%d" % RivalWar.BURN_REPAIR, func(): p.msg = RivalWar.repair(b, Game), 300)
+		p._btn(col, "Repair the hideout $%s" % Retro.fmt(int(RivalWar.BURN_REPAIR)), func(): p.msg = RivalWar.repair(b, Game), 300)
 	for o in RivalWar.war(b).offers:
 		var oo: Dictionary = o
 		var gang: String = oo.gang

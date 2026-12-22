@@ -137,7 +137,7 @@ static func _event(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Str
 		0:
 			var tip := rng.randi_range(30, 90)
 			game._cash(tip, "A grateful customer")
-			return "A regular's cousin got a big deal off your goods and left $%d on the counter." % tip
+			return "A regular's cousin got a big deal off your goods and left $%s on the counter." % Retro.fmt(int(tip))
 		1:
 			b.heat = maxf(0.0, float(b.heat) - 5.0)
 			return "The sergeant's nephew got a job at your front. Heat cools down a little."
@@ -149,5 +149,5 @@ static func _event(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Str
 			var fee := mini(game.money, rng.randi_range(20, 50))
 			if fee > 0:
 				game._cash(-fee, "Parking tickets")
-				return "The van collected parking tickets. $%d gone." % fee
+				return "The van collected parking tickets. $%s gone." % Retro.fmt(int(fee))
 	return ""

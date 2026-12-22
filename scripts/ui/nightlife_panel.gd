@@ -213,10 +213,10 @@ static func _vip(p, col: VBoxContainer, b: Dictionary, id: String) -> void:
 	_line(col, "Bottle service. Tables fill with Buzz and weekends; a luxury package in a cold room goes half-empty. Rich crowds spend again on their entourage.", 14, Retro.DIM)
 	var r := HFlowContainer.new()
 	col.add_child(r)
-	p._btn(r, "Add a table ($%d)" % Fronts.px(b, Nightclub.VIP_UP), func(): p.msg = Nightclub.add_table(b, Game, id), 280)
+	p._btn(r, "Add a table ($%s)" % Retro.fmt(int(Fronts.px(b, Nightclub.VIP_UP))), func(): p.msg = Nightclub.add_table(b, Game, id), 280)
 	p._btn(r, "Package -", func(): Nightclub.set_pkg(b, id, -1), 140)
 	p._btn(r, "Package +", func(): Nightclub.set_pkg(b, id, 1), 140)
-	_line(col, "Bottle package: $%d a table." % Nightclub.VIP_PKG[int(c.pkg)], 15)
+	_line(col, "Bottle package: $%s a table." % Retro.fmt(int(Nightclub.VIP_PKG[int(c.pkg)])), 15)
 
 
 static func _staff(p, col: VBoxContainer, b: Dictionary, id: String) -> void:
@@ -239,7 +239,7 @@ static func _staff(p, col: VBoxContainer, b: Dictionary, id: String) -> void:
 	var r3 := HFlowContainer.new()
 	col.add_child(r3)
 	p._btn(r3, "Upgrade licence", func(): p.msg = Nightclub.buy_licence(b, Game, id), 240)
-	p._btn(r3, "Soundproofing ($%d)" % Nightclub.SOUND_PRICE, func(): p.msg = Nightclub.buy_soundproofing(b, Game, id), 300)
+	p._btn(r3, "Soundproofing ($%s)" % Retro.fmt(int(Nightclub.SOUND_PRICE)), func(): p.msg = Nightclub.buy_soundproofing(b, Game, id), 300)
 
 
 static func _rival(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerator) -> void:

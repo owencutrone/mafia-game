@@ -44,7 +44,7 @@ static func hire(b: Dictionary, game: Node, fid: String, role: String, rng: Rand
 		return "You already have a %s here." % ROLES[role].name.to_lower()
 	var wage := Fronts.px(b, int(ROLES[role].wage))
 	if game.money < wage:
-		return "The first week's wage is $%d." % wage
+		return "The first week's wage is $%s." % Retro.fmt(int(wage))
 	var used: Array = list(f).map(func(s): return s.name)
 	var pool: Array = NAMES.filter(func(n): return not n in used)
 	var nm: String = pool[rng.randi() % pool.size()]
