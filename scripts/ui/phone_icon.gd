@@ -2,6 +2,9 @@ class_name PhoneIcon
 extends Control
 ## Flat glyphs for the phone's app tiles, drawn in code (no image files): one bold ink shape each.
 
+## Every app id must have a glyph below (tests/test_phone_apps.gd checks).
+const GLYPHS := ["messages", "contacts", "jobs", "notes", "gangs", "cash", "hustle", "stats", "cars", "homes", "life", "medals", "perks", "services", "heists"]
+
 var kind := ""
 var tile := Color(0, 0, 0, 0) # app tile colour; transparent = just the glyph
 var tint := Color(0.2, 0.2, 0.25) # glyph detail colour (the tile colour, darkened)
@@ -49,6 +52,18 @@ func _draw() -> void:
 		"stats": # three bars
 			for k in 3:
 				_round(o, 18 + k * 26, 62 - k * 18, 18, 22 + k * 18, 4, ink, u)
+		"medals": # a medal on a ribbon
+			draw_colored_polygon(PackedVector2Array([o + Vector2(30, 14) * u, o + Vector2(46, 14) * u, o + Vector2(58, 50) * u, o + Vector2(42, 50) * u]), ink)
+			draw_colored_polygon(PackedVector2Array([o + Vector2(70, 14) * u, o + Vector2(54, 14) * u, o + Vector2(42, 50) * u, o + Vector2(58, 50) * u]), ink.darkened(0.2))
+			draw_circle(o + Vector2(50, 66) * u, 21 * u, ink)
+			draw_circle(o + Vector2(50, 66) * u, 11 * u, tint)
+		"perks": # a star
+			var star := PackedVector2Array()
+			for k in 10:
+				var r := (36.0 if k % 2 == 0 else 15.0) * u
+				var a := -PI / 2.0 + k * PI / 5.0
+				star.append(o + Vector2(50, 54) * u + Vector2(cos(a), sin(a)) * r)
+			draw_colored_polygon(star, ink)
 		"cars":
 			draw_colored_polygon(PackedVector2Array([o + Vector2(10, 62) * u, o + Vector2(14, 46) * u, o + Vector2(32, 44) * u,
 				o + Vector2(40, 30) * u, o + Vector2(66, 30) * u, o + Vector2(78, 46) * u, o + Vector2(92, 50) * u, o + Vector2(92, 62) * u]), ink)
