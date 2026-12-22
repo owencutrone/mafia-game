@@ -70,7 +70,7 @@ func _ready() -> void:
 	var mast := Retro.label("THE HARBOR GAZETTE", 38, INK, true)
 	mast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(mast)
-	var date := Retro.label("Day %d  ·  Little Harbor  ·  5 cents" % Game.day, 15, INK.lightened(0.3))
+	var date := Retro.label(Perro.t("Day %d  ·  Little Harbor  ·  5 cents") % Game.day, 15, INK.lightened(0.3))
 	date.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(date)
 	col.add_child(HSeparator.new())

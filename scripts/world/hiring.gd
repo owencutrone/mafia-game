@@ -39,9 +39,33 @@ const CANDIDATES := [
 		"a": {"why": "Rosa Santos taught me shoes matter. You taught me nothing yet. Let's fix that.", "worst": "Faked a sick note. From a real doctor. Who was my grandpa.", "want": "My own corner one day.", "never": "Wear ugly shoes to a job."}},
 ]
 
+## Santo Perro faces: Terrace and Strip people who walk into the barbershop back room. The old pool is dormant there.
+const PERRO_CANDIDATES := [
+	{"id": "tamika", "name": "Tamika Rowe", "type": "Safe Pro", "skill": 7, "nerve": 7, "charm": 4, "noise": 1, "ult": "iron_nerve", "suit": "3a2a4a", "skin": "7a4a2e", "fee": 1400,
+		"a": {"why": "Twelve years at the credit union. They never once counted what I took home in my head.", "worst": "I know where every camera on the Terrace points.", "want": "A boss who reads the numbers.", "never": "Skim from the people on my own block."}},
+	{"id": "lamar", "name": "Lamar \"Lam\" Whitfield", "type": "Eager Kid", "skill": 3, "nerve": 6, "charm": 7, "noise": 3, "ult": "wheelman", "suit": "c9a86a", "skin": "6a4226", "fee": 300,
+		"a": {"why": "My cousin runs the bus station. I know every shortcut in Santo Perro.", "worst": "Got a ticket doing ninety in a school zone. On a Sunday. Nobody was there.", "want": "A car with a working radio.", "never": "Leave a passenger behind."}},
+	{"id": "big_ez", "name": "Ezekiel \"Big Ez\" Moody", "type": "Old Hand", "skill": 6, "nerve": 8, "charm": 5, "noise": 1, "ult": "brawler", "suit": "4a4a4a", "skin": "7a4a2e", "fee": 900,
+		"a": {"why": "Lost the shop in the fire years back. Moss kept the lights on for my kids.", "worst": "I did a bid in Lowell. I do not talk about Lowell.", "want": "To see my daughter graduate.", "never": "Bring a gun near a kid."}},
+	{"id": "marisol", "name": "Marisol Vega", "type": "Wildcard", "skill": 6, "nerve": 8, "charm": 6, "noise": 3, "ult": "ghost", "suit": "3a2a3a", "skin": "c8946a", "fee": 1100,
+		"a": {"why": "El Faro is loud. I wanted a job where being quiet pays.", "worst": "I borrowed a priest's collar once. For eleven days.", "want": "Out of my brother's shadow.", "never": "Work for the Triangle."}},
+	{"id": "bean", "name": "Dwayne \"Beans\" Okafor", "type": "Lovable Screwup", "skill": 2, "nerve": 4, "charm": 9, "noise": 3, "ult": "lucky", "suit": "8a6e4a", "skin": "6a4226", "fee": 350,
+		"a": {"why": "I lost three jobs this year. All of them were my fault. Nothing against you.", "worst": "I locked the Kings' van in the Reef parking lot. On game day. With the keys on the roof.", "want": "To be useful once.", "never": "Hold a grudge. I forget why by lunch."}},
+	{"id": "gus", "name": "Gus Pappas", "type": "Old Hand", "skill": 7, "nerve": 6, "charm": 5, "noise": 1, "ult": "mother_hen", "suit": "5a4a3a", "skin": "e0b48c", "fee": 900,
+		"a": {"why": "Forty years on the docks. My knees filed a complaint.", "worst": "I once sold the same crate twice. Same buyer. He thanked me.", "want": "A chair by a window.", "never": "Lie to Whitecliff. Father Finn always knows."}},
+	{"id": "neon", "name": "Nia \"Neon\" Castellanos", "type": "Loose Cannon", "skill": 7, "nerve": 8, "charm": 4, "noise": 2, "ult": "brawler", "suit": "1e6b45", "skin": "c8946a", "fee": 1100, "volatile": true,
+		"a": {"why": "I dealt cards at the Marquee. Papa Copper does not tip.", "worst": "Broke a high roller's wrist. He was counting cards. Badly.", "want": "Somebody to point me at.", "never": "Say sorry first."}},
+	{"id": "pops", "name": "Percy \"Pops\" Dunmore", "type": "Safe Pro", "skill": 8, "nerve": 6, "charm": 3, "noise": 1, "ult": "iron_nerve", "suit": "2e3a5a", "skin": "7a4a2e", "fee": 1500,
+		"a": {"why": "Locksmith. Thirty years. People stopped locking things.", "worst": "I opened a door that should have stayed shut. Ask me later.", "want": "Steady work and a quiet week.", "never": "Open a door with a kid behind it."}},
+]
+
+
+static func _all() -> Array:
+	return PERRO_CANDIDATES if Game.is_perro() else CANDIDATES
+
 
 static func get_c(id: String) -> Dictionary:
-	for c in CANDIDATES:
+	for c in PERRO_CANDIDATES + CANDIDATES:
 		if c.id == id:
 			return c
 	return {}
@@ -50,7 +74,7 @@ static func get_c(id: String) -> Dictionary:
 ## This week's 3 faces (same all week). Hired people never come back to the pool.
 static func pool(game: Node) -> Array:
 	var hired: Dictionary = game.facts.get("hires", {})
-	var left: Array = CANDIDATES.filter(func(c): return not hired.has(c.id))
+	var left: Array = _all().filter(func(c): return not hired.has(c.id))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(game.day / 7) * 7919 + 13
 	var out := []

@@ -160,7 +160,7 @@ static func runner(b: Dictionary, game: Node, d: String, g: String, n: int, id: 
 		net = life.hand_in(id, net, game.day)   # a skimmer keeps a bit; the ledger shows it
 	b.heat = float(b.heat) + float(Business.GOODS[g].heat) * n * 0.5
 	game._gain(net, 0, "%s sold %d %s" % [nm, n, Business.GOODS[g].name])
-	return "%s sold %d boxes in %s and handed you $%d after his cut.%s" % [nm, n, Business.MARKET_NAMES[d], net,
+	return "%s sold %d boxes in %s and handed you $%d after his cut.%s" % [nm, n, Business.mname(d), net,
 		" He's banged up." if res == "partial" else ""]
 
 ## Sell a whole good to a fence: instant, no limit, no heat, no reputation, about half price.
@@ -263,7 +263,7 @@ static func settle_week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -
 			out.append("Benny's guys found you. They took $%s and you lost a day in bed." % Retro.fmt(int(fee)))
 		else:
 			out.append("Benny's guys came by your place. You weren't home. This time.")
-	var turf := Turf.week(b, game, rng)   # rival attacks, protection fees (scripts/world/turf.gd)
+	var turf := "" if PerroBiz.quiet(b) else Turf.week(b, game, rng)   # rival attacks, protection fees (scripts/world/turf.gd)
 	if turf != "":
 		out.append(turf)
 	return " ".join(out)

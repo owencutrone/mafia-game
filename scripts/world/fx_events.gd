@@ -38,7 +38,7 @@ const EVENTS := [
 		"text": "Your washers found something in a police cruiser's back seat that someone sure would want back.",
 		"opts": [
 			{"t": "Return it with a smile", "d": {"scr": -6, "heat": -6}, "m": "The officer is very grateful. Heat falls."},
-			{"t": "Keep it, you never know", "d": {"case": 6, "dirty": 0, "cash": 5000}, "m": "It turns out to be worth $5000 to a collector. And one more reason for Detective Brennan to hate you."}]},
+			{"t": "Keep it, you never know", "d": {"case": 6, "dirty": 0, "cash": 5000}, "m": "It turns out to be worth $5000 to a collector. And one more reason for The detective to hate you."}]},
 	{"id": "funeral_mixup", "need": "funeral", "title": "The wrong guest of honor",
 		"text": "The funeral home has two services at once. One casket was meant for a bookie. The other, an old nun. The nun's family is mourning the bookie.",
 		"opts": [
@@ -98,7 +98,7 @@ const EVENTS := [
 			{"t": "Have a talk with the organizer", "d": {"heat": 3, "respect": -1, "rep": -2}, "m": "The clipboard disappeared. So did two waiters."},
 			{"t": "Let them unionize", "d": {"cash": -1500, "respect": 1}, "m": "It's not so bad. Union cafeteria."}]},
 	{"id": "tower_strike", "need": "", "tower": true, "title": "Strike at the tower site",
-		"text": "The ironworkers walked off the Santoro Tower site. A man with a megaphone says it's about safety. Another man says it's about the sandwiches.",
+		"text": "The ironworkers walked off the the Tower site. A man with a megaphone says it's about safety. Another man says it's about the sandwiches.",
 		"opts": [
 			{"t": "Pay them ($60,000)", "d": {"cash": -60000, "respect": 1}, "m": "Everyone gets a raise and a sandwich. Work starts again tomorrow."},
 			{"t": "Send some men to talk", "d": {"heat": 6, "delay": 0}, "p": 0.6, "f": {"delay": 10, "heat": 8, "case": 6}, "m": "The picket line dissolves by lunch.", "fm": "The talk turned into a brawl. The site is shut ten more days and the cops took notes."},

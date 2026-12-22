@@ -924,7 +924,7 @@ func ignore_call() -> void:
 func talk(id: String, choice := "") -> Dictionary:
 	var first: bool = not people[id].met
 	meet(id)
-	if is_perro() and id != "stranger":
+	if is_perro() and id != "stranger" and not Perro.kept(id): # Sascha, Rayven and Dooho Kim keep their own talks
 		return Missions.talk(id)
 	var r := {"name": person_name(id), "text": "", "options": []}
 	if choice == "more_run" and facts.has("run_boss") and not job.get("run", false): # next run handed over on the spot, no trip back

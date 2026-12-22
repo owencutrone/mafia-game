@@ -29,7 +29,7 @@ static func actions(kind: String, location: String, game: Node) -> Array:
 		"counter":
 			out.append(["Ask the desk sergeant about you", "ask"])
 			if game.facts.has("biz") and HeatCase.stage(game.facts.biz) > 0:
-				out.append(["Leave an envelope for Detective Brennan", "envelope"])
+				out.append([Perro.t("Leave an envelope for Detective Brennan"), "envelope"])
 	return out
 
 
@@ -69,7 +69,7 @@ static func do(action: String, game: Node) -> String:
 			if not f.has("biz"):
 				return "The sergeant looks you over. \"Never heard of you.\" For now, that's good news."
 			var st: String = HeatCase.stage_name(f.biz)
-			return "The sergeant doesn't look up. \"Brennan's file on you? %s.\"" % st
+			return Perro.t("The sergeant doesn't look up. \"Brennan's file on you? %s.\"") % st
 		"envelope":
 			var rng := RandomNumberGenerator.new()
 			rng.randomize()

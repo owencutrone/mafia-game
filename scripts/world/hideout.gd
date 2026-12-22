@@ -9,8 +9,8 @@ const FLOORS := 3
 const SLOTS := 4
 const FLOOR_NAMES := ["Basement 1", "Basement 2", "Basement 3"]
 const UTILITY := {
-	"bunk": {"name": "Bunk room", "price": 12000, "tip": "Crew sleep here. Everyone's mood recovers faster."},
-	"gym": {"name": "Gym", "price": 15000, "tip": "Training days count double."},
+	"bunk": {"name": "Bunk room", "price": 30000, "tip": "Crew sleep here. Everyone's mood recovers faster."},
+	"gym": {"name": "Gym", "price": 40000, "tip": "Training days count double."},
 }
 
 

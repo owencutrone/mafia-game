@@ -94,8 +94,8 @@ static func talk(node: Node, id: String) -> void:
 			Game.facts["sky_step"] = 5
 			Game.respect += 4
 			Tower.tw(b).prestige = minf(100.0, float(Tower.tw(b).prestige) + 15.0)
-			Game.remember("The whole family stood on the roof of Santoro Tower.")
-			news = "Santoro Tower: the family is proud. Prestige +15."
+			Game.remember(Perro.t("The whole family stood on the roof of Santoro Tower."))
+			news = Perro.t("Santoro Tower: the family is proud. Prestige +15.")
 		"pol_1":
 			Game.facts["cand_step"] = 1
 			news = "Back a candidate: Business (B) > Fronts & Law > Politics."

@@ -11,7 +11,7 @@ const SLOTS := {
 	"judge": {"name": "Judge Halloran", "help": "+30% to win any trial, and evidence grows at half speed."},
 	"paper": {"name": "Marty Kline at the newspaper", "help": "Heat -1 a day, scrutiny -0.5 a day. No front-page photos."},
 	"inspector": {"name": "Inspector Pruitt", "help": "Scrutiny falls 1 extra a day. Imports get through customs more often."},
-	"detective": {"name": "Detective Brennan's partner", "help": "The case against you shrinks 1.5 a day. Risky."},
+	"detective": {"name": "The detective's partner", "help": "The case against you shrinks 1.5 a day. Risky."},
 	"alderman": {"name": "Alderman Reyes", "help": "Fronts wash 12% more, buildings gain value."},
 	"union": {"name": "Big Lou Brandt, the union", "help": "Honest income +15% and no strikes."},
 }
