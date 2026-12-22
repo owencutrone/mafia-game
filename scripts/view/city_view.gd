@@ -301,6 +301,7 @@ func _draw_ground() -> void:
 					draw_rect(r, fc)
 					for i in (3 if _detail else 0):
 						draw_line(r.position + Vector2(0, 8 + 16 * i), r.position + Vector2(TS, 8 + 16 * i), fc.darkened(0.12), 2)
+	_draw_curves()
 	# sidewalks around every block, then the street paint
 	for by in City.BH:
 		for bx in City.BW:
@@ -359,6 +360,44 @@ func _draw_ground() -> void:
 				draw_rect(Rect2(c + Vector2(TS + 2, 6 + k * 10), Vector2(6, 5)), Color(1, 1, 1, 0.55))
 				draw_rect(Rect2(c + Vector2(6 + k * 10, TS + 2), Vector2(5, 6)), Color(1, 1, 1, 0.55))
 	_draw_gates()
+
+
+## Winding suburban streets: constant-width asphalt with curbs along a smooth centre line, a lane dash, and a
+## turnaround with a grass island at cul-de-sac ends.
+const CURVE_ROAD := 38.0
+const CURVE_CURB := 46.0
+
+func _draw_curves() -> void:
+	var vis: Array = []
+	for cv in city.curves:
+		var rt: Rect2 = cv.rect
+		if Rect2(rt.position * TS, rt.size * TS).intersects(_vr):
+			vis.append(cv)
+	for pass_i in 2:
+		var col: Color = Pal.WALK if pass_i == 0 else Pal.ROAD
+		var w: float = CURVE_CURB if pass_i == 0 else CURVE_ROAD
+		for cv in vis:
+			var pts: PackedVector2Array = PackedVector2Array()
+			for q in cv.pts:
+				pts.append(q * TS)
+			draw_polyline(pts, col, w, true)
+			draw_circle(pts[0], w / 2.0, col)
+			draw_circle(pts[pts.size() - 1], w / 2.0, col)
+			if cv.bulb != Vector2.INF:
+				draw_circle(cv.bulb * TS, (44.0 if pass_i == 0 else 38.0), col)
+	for cv in vis:
+		var acc := 0.0
+		var prev: Vector2 = cv.pts[0] * TS
+		for qi in range(1, cv.pts.size()):
+			var cur: Vector2 = cv.pts[qi] * TS
+			acc += prev.distance_to(cur)
+			if acc > 30.0 and int(acc / 12.0) % 2 == 0 and cur.distance_to(cv.pts[cv.pts.size() - 1] * TS) > 30.0:
+				draw_line(prev, cur, Pal.LINE, 2.0)
+			prev = cur
+		if cv.bulb != Vector2.INF:
+			draw_circle(cv.bulb * TS, 15.0, Pal.WALK)
+			draw_circle(cv.bulb * TS, 12.0, Pal.GRASS)
+			_pxc(cv.bulb * TS + Vector2(0, -2), 6.0, Pal.TREE)
 
 
 ## Where a road runs into the forest it just stops behind a barricade: no invisible wall, a closed road.
@@ -992,7 +1031,7 @@ func _draw_station_sign(r: Rect2, kind: String) -> void:
 ## the ring road carried out over the water on a causeway.
 func _draw_skyline_extras() -> void:
 	var py := City.BH * City.BLOCK * TS
-	for cx in [40, 44, 73, 78, 85, 91]: # tile columns along the boardwalk
+	for cx in [5 + City.OXB * 5, 9 + City.OXB * 5, 38 + City.OXB * 5, 43 + City.OXB * 5, 50 + City.OXB * 5, 56 + City.OXB * 5]: # tile columns along the boardwalk
 		var p := Vector2(cx * TS + TS / 2, py + 8)
 		if not Rect2(p - Vector2(60, 160), Vector2(120, 260)).intersects(_vr):
 			continue
