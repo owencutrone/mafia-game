@@ -1,0 +1,173 @@
+{
+ "id": "m17",
+ "chapter": 3,
+ "title": "The Truce",
+ "story_day": 38,
+ "requires": ["m16"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "call": [
+   {"place": "barber", "tod": "day", "stage": ["kee", "dice", "you"], "caption": "Moss's Barbershop"},
+   {"sfx": "phone_ring"},
+   {"say": "", "text": "Kee answers it. Then she holds it out to him like it's wet."},
+   {"say": "", "who": "speaker", "name": "THE SPEAKER", "text": "Cistern Bank. Two o'clock. All five. The new one comes for the Kings. [[Do not be late.]]"},
+   {"say": "", "text": "That's all. The line doesn't click. It just isn't there anymore."},
+   {"say": "dice", "text": "Was that..."},
+   {"say": "kee", "text": "That was the Bookkeeper.", "name": "KEE"},
+   {"say": "dice", "text": "I thought he'd sound more like a person."},
+   {"say": "kee", "text": "Every crew's bond goes in that bank on the last night of the Feast. Ours is five hundred thousand, and it's every coffee can and mattress on this block. If there's a war on, nobody's putting anything in. So he's calling a truce.", "name": "KEE"},
+   {"say": "you", "text": "What do I wear?"},
+   {"say": "kee", "text": "You've got one jacket, Price.", "name": "KEE"}
+  ],
+  "summit": [
+   {"place": "cistern", "tod": "day", "stage": ["copper", "elena", "you", "finn", "gianni"], "caption": "Cistern Bank\nThe Vault"},
+   {"say": "", "text": "Green marble. Teller cages. Somebody has rolled a table out from the loan department and put five chairs around it. In the middle of the table there's one gray speaker."},
+   {"say": "", "text": "White. Red. Green. Blue. They dress like flags. Shawn's in a windbreaker with a broken zipper. He's the youngest one at the table."},
+   {"say": "finn", "text": "First time, son? Don't eat the biscuits. They're from the last truce.", "name": "FATHER FINN"},
+   {"say": "copper", "text": "Gianni, sweetheart, you look parched. Have a drink.", "name": "PAPA COPPER"},
+   {"say": "gianni", "text": "I don't want a drink.", "name": "GIANNI"},
+   {"say": "copper", "text": "Baby, it's a bank. The drinks are free.", "name": "PAPA COPPER"},
+   {"sfx": "popup"},
+   {"say": "", "who": "speaker", "name": "THE SPEAKER", "text": "Gentlemen. Mrs. Calderon. The truce runs all year. You each put your name to that. On the Night of the Bond I open the book, and I read out who broke it, and the other four split what he put down."},
+   {"say": "", "who": "speaker", "name": "THE SPEAKER", "text": "The bonds are due in four weeks. I am going to say this once. If there is a war on the Night of the Bond, every one of you loses everything."},
+   {"say": "", "text": "The voice is all gravel and static. Shawn's never heard it before. But he's heard somebody say that. Just like that. He can't get hold of where."},
+   {"say": "", "who": "speaker", "name": "THE SPEAKER", "text": "I will hear it from each of you. Terrace Kings."},
+   {"say": "you", "text": "Truce."},
+   {"say": "", "who": "speaker", "name": "THE SPEAKER", "text": "The Marquee."},
+   {"say": "copper", "text": "Truce, baby.", "name": "PAPA COPPER"},
+   {"say": "", "who": "speaker", "name": "THE SPEAKER", "text": "Whitecliff."},
+   {"say": "finn", "text": "God help us. Truce.", "name": "FATHER FINN"},
+   {"say": "", "who": "speaker", "name": "THE SPEAKER", "text": "El Triangulo."},
+   {"say": "elena", "text": "The bonds are not a leash. They are a fence. And fences are for people who cannot afford dogs.", "name": "ELENA"},
+   {"say": "", "text": "She looks at Gianni."},
+   {"say": "elena", "text": "I have dogs. ...Truce.", "name": "ELENA"},
+   {"say": "", "who": "speaker", "name": "THE SPEAKER", "text": "And Mr. [[....]]"},
+   {"say": "", "text": "The speaker stops. One second. Two. You can hear it breathing."},
+   {"say": "", "who": "speaker", "name": "THE SPEAKER", "text": "Mr. DeLuca."},
+   {"say": "gianni", "text": "Truce! Love it. Great word. Where do I sign?", "name": "GIANNI"},
+   {"say": "", "text": "Too fast. He hasn't stopped smiling since he sat down."},
+   {"say": "", "who": "speaker", "name": "THE SPEAKER", "text": "Ten minutes. Then you sign."}
+  ],
+  "corridor": [
+   {"place": "cistern", "tod": "day", "stage": ["gianni", "you"]},
+   {"say": "", "text": "By the deposit boxes, somebody takes Shawn's elbow. White sleeve. Very clean nails."},
+   {"say": "gianni", "text": "Hey. Hey, come on. Off the record. That building? I said a card game. I said flip a table, scare some people. Nobody told me there was a lady still in there. I was sick about it, sweetheart. I didn't eat till, like, dinner.", "name": "GIANNI"},
+   {"say": "", "text": "He means it. That's the horrible part. He's standing there waiting to be told it's okay."},
+   {"say": "gianni", "text": "So. We're good?", "name": "GIANNI"}
+  ],
+  "g_force": [
+   {"place": "cistern", "tod": "day", "stage": ["gianni", "you"]},
+   {"say": "you", "text": "Say her name."},
+   {"say": "", "text": "Gianni opens his mouth. He looks at the ceiling. He doesn't know it."},
+   {"say": "you", "text": "Edie."},
+   {"say": "", "text": "The smile's gone. He gets quiet. It's the first time Shawn's seen what's under all that hair."},
+   {"say": "gianni", "text": "...Careful.", "name": "GIANNI"},
+   {"say": "", "text": "He fixes his pocket square twice. Whatever he was going to say next, he keeps it."}
+  ],
+  "g_finesse": [
+   {"place": "cistern", "tod": "day", "stage": ["gianni", "you"]},
+   {"say": "you", "text": "You were around for the last war. What was it like?"},
+   {"say": "", "text": "He lights up. Nobody ever asks him."},
+   {"say": "gianni", "text": "Two thousand one? Baby. Eleven months. Three hundred people. And for what? For one guy. One guy, sitting in his car, radio on, coffee still hot, not bothering anybody. And boom. Eleven months.", "name": "GIANNI"},
+   {"say": "gianni", "text": "I think about that. I think, who would DO that? That's why I'm the peace guy. You ask anybody.", "name": "GIANNI"}
+  ],
+  "g_heart": [
+   {"place": "cistern", "tod": "day", "stage": ["gianni", "you"]},
+   {"say": "you", "text": "You ever lose anybody?"},
+   {"say": "", "text": "It isn't what he was ready for. For a second he looks about twelve."},
+   {"say": "gianni", "text": "Everybody lost somebody. Three hundred people. You know who I think about? Calderon. Rafael. I didn't even KNOW the guy. Sitting in his car, radio on, coffee still hot. A man should get to finish his coffee.", "name": "GIANNI"},
+   {"say": "gianni", "text": "I can't drink it now. Bruno makes me tea. I think, who would DO that? ...Come on. Why'd you ask me that?", "name": "GIANNI"}
+  ],
+  "listen": [
+   {"place": "cistern", "tod": "day", "stage": ["finn", "you"]},
+   {"say": "", "text": "Gianni goes off to find a mirror. Father Finn wanders over with a flask and stands where Gianni was."},
+   {"say": "finn", "text": "He's a great one for talking, isn't he. I used to hear confessions. You'd be amazed what a man'll tell you while he's telling you something else.", "name": "FATHER FINN"},
+   {"say": "", "text": "Something Gianni said is still standing in the corridor."}
+  ],
+  "h_yes": [
+   {"place": "cistern", "tod": "day", "stage": ["finn", "you"]},
+   {"say": "", "text": "Everybody in the city knows the number. Everybody knows it was a car. Shawn was in the Terrace that whole war, and he heard that story a hundred times."},
+   {"say": "", "text": "Nobody ever said there was a coffee."},
+   {"say": "finn", "text": "You've gone a funny color, son.", "name": "FATHER FINN"},
+   {"say": "you", "text": "I'm good."}
+  ],
+  "h_no": [
+   {"place": "cistern", "tod": "day", "stage": ["finn", "you"]},
+   {"say": "", "text": "He turns it over. Everybody says that. It's what people say."},
+   {"say": "", "text": "Still. There's something wrong with it, like a stair that isn't there. Then somebody calls them back to the table."}
+  ],
+  "break": [
+   {"place": "cistern", "tod": "day", "stage": ["elena", "gordo", "you", "gianni", "guard", "cop"], "looks": {"guard": ["1c3a7a", "e0b48c"], "cop": ["1c2a5a", "e8c4a0"]}},
+   {"say": "", "text": "Two bank guards come in to change the water. Then two cops, to stand by the door. Then four more guards."},
+   {"say": "", "text": "There's an old man on the real door, Henry, thirty-one years in this bank. He looks at the guards. He looks at his own badge. He's never seen any of them before."},
+   {"say": "elena", "text": "Gianni. How many guards does this bank have?", "name": "ELENA"},
+   {"say": "gianni", "text": "Truce, everybody!", "name": "GIANNI"},
+   {"say": "", "text": "He's still smiling. He gets under the table."},
+   {"say": "", "who": "speaker", "name": "THE SPEAKER", "text": "What was that? Who is that? Somebody talk to me. SOMEBODY..."},
+   {"say": "", "text": "For one second the speaker isn't a voice. It's a person, and he's scared. Then somebody shoots it."}
+  ],
+  "lobby": [
+   {"place": "cistern", "tod": "day", "stage": ["soup", "copper", "jazz", "elena", "gordo", "you"]},
+   {"say": "", "text": "Big Soup picks up a desk. It's a whole desk. He throws it."},
+   {"say": "", "text": "Jazz fires once with her eyes shut, and opens them, and somebody's lying down."},
+   {"say": "jazz", "text": "Did I GET him? Don't tell me. Did I?", "name": "JAZZ"},
+   {"say": "", "text": "Papa Copper swings his mink coat round his head and lets go. It goes through a teller window. There are bricks in it."},
+   {"say": "copper", "text": "It's called couture, baby!", "name": "PAPA COPPER"},
+   {"say": "", "text": "More of them on the stairs. One's got a clear line on La Reina, and he takes his time about it."},
+   {"say": "", "text": "El Gordo doesn't shout. He just steps sideways, all four hundred pounds of him, like he's holding a door for his mother."},
+   {"say": "you", "text": "Car. Now. Go. GO."},
+   {"say": "", "text": "He gets one arm round La Reina and takes her out through what used to be the window."}
+  ],
+  "clear": [
+   {"place": "casa", "tod": "dusk", "stage": ["gordo", "elena", "you"], "caption": "El Faro"},
+   {"say": "", "text": "Shawn turns the engine off. Nobody's behind them. The seats are ruined."},
+   {"say": "gordo", "text": "The doctor says one inch to the left and I am a widow. My mother is a widow. Somebody is a widow. I am very light in the head. Is there bread?", "name": "EL GORDO"},
+   {"say": "", "text": "La Reina hasn't got a hair out of place. She's holding her son's hand very hard, down where she thinks nobody can see."},
+   {"say": "elena", "text": "You are the only person in this city who has never lied to me. Remember that. It will matter.", "name": "ELENA", "if": {"lied_to_elena": false}},
+   {"say": "elena", "text": "You lie well. Only twice. I counted. It was polite.", "name": "ELENA", "if": {"lied_to_elena": true}},
+   {"say": "elena", "text": "You did not lie today. Remember that. It will matter.", "name": "ELENA", "if": {"lied_to_elena": true}},
+   {"say": "gordo", "text": "You drive like an angel. Take this, she was under my seat. She was going to be for my birthday.", "name": "EL GORDO"},
+   {"say": "", "text": "It's a small black machine gun, with a bow on it."},
+   {"say": "gordo", "text": "Sunday. You come, you eat. I am not asking.", "name": "EL GORDO"}
+  ],
+  "vaughn": [
+   {"place": "terrace_street", "tod": "night", "stage": ["vaughn", "you"], "caption": "9th and Terrace"},
+   {"say": "", "text": "Detective Vaughn is leaning on his car outside the shop with a coffee that went cold an hour ago."},
+   {"say": "vaughn", "text": "I've got a bank with ninety holes in it, and five people who all say they were at the dentist.", "name": "DETECTIVE VAUGHN"},
+   {"say": "you", "text": "I was at the dentist."},
+   {"say": "vaughn", "text": "I've been doing this for ten years. I know the Peace Payment exists. I just can't prove it. I don't want to arrest you, Shawn. I want to understand you.", "name": "DETECTIVE VAUGHN"},
+   {"say": "", "text": "He looks down 14th Street, at the black part. He doesn't ask about a plate. He used to always ask."},
+   {"say": "vaughn", "text": "I had to start a page on you. It's thin. Every loud thing you do, it gets thicker. Keep it thin.", "name": "DETECTIVE VAUGHN"}
+  ]
+ },
+ "steps": [
+  {"do": "go", "place": "barbershop", "text": "The shop phone's been ringing. Kee wants you."},
+  {"do": "scene", "id": "call"},
+  {"do": "ride", "driver": "dice", "to": "bank_mercantile", "lines": [["d", "I'll be right outside. I'll be so outside."], ["y", "Keep her running."], ["d", "She heard you. She likes it when you're bossy."]]},
+  {"do": "scene", "id": "summit"},
+  {"do": "scene", "id": "corridor"},
+  {"do": "choice", "key": "gianni_corridor", "prompt": {"say": "gianni", "text": "So. We're good?", "name": "GIANNI"}, "options": [
+   {"text": "Say her name.", "style": "force", "hint": "You're close enough to reach him.", "flags": {"gianni_rattled": true}, "rep": {"romano": -3}, "goto": "g_force"},
+   {"text": "You were around for the last war. What was it like?", "style": "finesse", "hint": "He loves to talk. Let him.", "flags": {"heard_2001": true}, "goto": "g_finesse"},
+   {"text": "You ever lose anybody?", "style": "heart", "hint": "See what comes out.", "flags": {"heard_2001": true}, "goto": "g_heart"}]},
+  {"do": "scene", "id": "g_force", "label": "g_force", "goto": "table"},
+  {"do": "scene", "id": "g_finesse", "label": "g_finesse", "goto": "hear"},
+  {"do": "scene", "id": "g_heart", "label": "g_heart"},
+  {"do": "scene", "id": "listen", "label": "hear"},
+  {"do": "choice", "key": "silence_pick", "prompt": {"say": "", "text": "What did he say that he shouldn't have?"}, "options": [
+   {"text": "Three hundred people.", "hint": "It's a lot to say that fast.", "value": "number", "goto": "h_no"},
+   {"text": "Coffee still hot.", "hint": "It's a small thing to know.", "value": "coffee", "proof": "silence", "goto": "h_yes"},
+   {"text": "Who would do that?", "hint": "He asked it like a question.", "value": "who", "goto": "h_no"}]},
+  {"do": "scene", "id": "h_yes", "label": "h_yes", "goto": "table"},
+  {"do": "scene", "id": "h_no", "label": "h_no"},
+  {"do": "scene", "id": "break", "label": "table"},
+  {"do": "fight", "text": "They aren't bank guards. Get to the front doors.", "cfg": {"title": "THE LOBBY", "map": "bank_lobby", "cover": [[300, 90, 40, 170], [300, 380, 40, 170], [560, 250, 140, 50], [760, 90, 60, 120], [760, 430, 60, 120]], "enemies": [{"kind": "thug", "n": 4}, {"kind": "gang_soldier", "n": 4}], "names": ["Fake Guard", "Fake Guard", "Fake Cop", "Fake Guard", "Fake Cop", "Fake Guard", "Fake Guard", "Fake Cop"], "allies": [{"name": "Soup", "hp": 7}, {"name": "Jazz"}, {"name": "Gordo", "hp": 8}], "goal": "clear", "foe_acc": 1.2, "nonlethal": true, "why_fail": "The lobby's a bad place to lie down. Get up."}},
+  {"do": "scene", "id": "lobby"},
+  {"do": "chase", "text": "Get La Reina home.", "cfg": {"title": "GET LA REINA HOME", "length": 45, "vehicle": "lowrider", "lines": ["El Gordo: It went through the fat! That is why I am fat! It is armor!", "Elena: Left.", "You: I see it.", "El Gordo: Mama, I am bleeding on the good seats.", "Elena: We will buy seats. Left again.", "El Gordo: Does anybody have a mint?"], "why_fail": "The lowrider's done. Find another way round."}},
+  {"do": "scene", "id": "clear"},
+  {"do": "set", "flags": {"saved_elena": true, "smg": true}, "rel": {"elena": 10, "gordo": 12, "jazz": 4, "soup": 4}, "rep": {"hernandez": 8, "kim": 3, "romano": -6}, "at": {"place": "barbershop"}},
+  {"do": "scene", "id": "vaughn"},
+  {"do": "biz", "unlock": "heat"},
+  {"do": "set", "sleep": true, "gossip": "Five bosses in one bank and Gianni DeLuca sent in fake cops. They say Edie's boy carried La Reina out the window."}
+ ]
+}

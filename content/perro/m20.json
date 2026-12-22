@@ -1,0 +1,155 @@
+{
+ "id": "m20",
+ "chapter": 3,
+ "title": "The Betrayal",
+ "story_day": 51,
+ "requires": ["m19"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "ledger": [
+   {"place": "barber", "tod": "night", "stage": ["kee", "you"], "caption": "The back room\nWednesday"},
+   {"say": "", "text": "Kee's got the ledger open and two pencils worn down to nothing."},
+   {"say": "kee", "text": "Something doesn't add up. It's small. Forty here. Sixty there. Every Friday since the stadium. Never enough that anybody would say anything.", "name": "KEE"},
+   {"say": "you", "text": "Where's it go?"},
+   {"say": "kee", "text": "Same place every time. A roadhouse out on the Glades road. That's a DeLuca place.", "name": "KEE"},
+   {"say": "kee", "text": "And they knew which corner had nobody on it, Price. Somebody in this crew's been talking.", "name": "KEE"},
+   {"say": "", "text": "She turns the book round so he can read it. Then she puts her hand flat over the name."},
+   {"say": "kee", "text": "You go look. I don't want it to be me that said it.", "name": "KEE"}
+  ],
+  "window": [
+   {"place": "roadhouse", "tod": "night", "stage": ["you"], "caption": "The Glades road"},
+   {"say": "", "text": "One window lit. A booth. Two white suits on one side of it."},
+   {"say": "", "text": "On the other side there's a shirt with parrots on it."},
+   {"say": "", "text": "Tre's crying. He's talking too fast, explaining something with his hands. On the table there's an envelope, and one of the suits is counting what's in it. It's all ones and fives."}
+  ],
+  "pull": [
+   {"place": "roadhouse", "tod": "night", "stage": ["tre", "you"]},
+   {"say": "", "text": "Shawn doesn't remember going in. They're out on the gravel, and he's got a fistful of parrots."},
+   {"say": "tre", "text": "It's not what you think! It's not, listen, listen, listen, it's NOT..."},
+   {"say": "you", "text": "How long?"},
+   {"say": "tre", "text": "Since the stadium. He called me, bro. Gianni. HIM. He said I was the smart one. He said, nobody ever tells you that, do they? And I was like, no! They DON'T!"},
+   {"say": "tre", "text": "So I made a deal. I was paying on you."},
+   {"say": "you", "text": "You were what?"},
+   {"say": "tre", "text": "Like layaway! Every Friday. Forty, sixty, whatever I had. And he leaves you alone, and he leaves the Terrace alone. I had it all worked out. You'd have been paid off by March."},
+   {"say": "", "text": "Every Friday. I got you Friday. He's been saying it since August."},
+   {"say": "you", "text": "You left the corner."},
+   {"say": "tre", "text": "They said they just wanted to talk to Moss! They said, if nobody yells, nobody gets hurt! And I was two blocks away and I heard it, bro. I heard it."},
+   {"say": "tre", "text": "And tonight they said it's not enough. They said, tell us about the bonds. How much the Kings put in, who carries it, which door. And that's it, that's the last payment, you're free. So I told them."},
+   {"say": "", "text": "He's not bouncing. His hands have stopped."},
+   {"say": "tre", "text": "I thought I could fix it. I thought I could fix it, bro. I just wanted to fix it."}
+  ],
+  "f_say": [
+   {"place": "roadhouse", "tod": "night", "stage": ["tre", "you"]},
+   {"say": "you", "text": "You're an idiot. You're my idiot. Get in the car."},
+   {"say": "tre", "text": "...For real?"},
+   {"say": "you", "text": "Get in the car, Tre."}
+  ],
+  "f_night": [
+   {"place": "diner", "tod": "night", "stage": ["tre", "you"], "caption": "Rosie's Diner\nMidnight"},
+   {"say": "", "text": "He eats two dinners. He keeps the receipt. He says he's going to frame it."},
+   {"say": "tre", "text": "I'm gonna pay you back. Every dollar."},
+   {"say": "you", "text": "You were paying for ME, man."},
+   {"say": "tre", "text": "...Oh yeah."},
+   {"say": "", "text": "He laughs so hard he has to put his head down on the table. After a while it isn't laughing. Shawn moves the ketchup so he doesn't get it in his hair."},
+   {"place": "terrace_street", "tod": "night", "stage": ["tre", "you"]},
+   {"say": "", "text": "Shawn drives him home. Tre stops at the door."},
+   {"say": "tre", "text": "Hey. I got you Friday. For real this time."},
+   {"say": "you", "text": "Go to bed."}
+  ],
+  "f_two": [
+   {"place": "terrace_street", "tod": "night", "stage": ["tre"], "caption": "Two in the morning"},
+   {"say": "", "text": "The light goes on in Tre's window."},
+   {"say": "", "text": "He's had an idea. He'll go back out there. He'll tell them the deal's off, and get the money back, all of it, and put it on Kee's table before anybody's up."},
+   {"say": "", "text": "He writes it down in the notebook with the shark on it. He leaves the notebook on the bed, so he won't lose it."},
+   {"say": "tre", "text": "Okay. Okay okay okay. I got a plan."},
+   {"say": "", "text": "You can hear him humming all the way to the corner."}
+  ],
+  "x_say": [
+   {"place": "roadhouse", "tod": "night", "stage": ["tre", "you"]},
+   {"say": "you", "text": "Get out of the Terrace. Don't come back."},
+   {"say": "", "text": "He waits for the rest of it. There's always been a rest of it."},
+   {"say": "tre", "text": "Okay."},
+   {"say": "", "text": "That's all he says. He's never in his life just said okay."}
+  ],
+  "x_two": [
+   {"place": "bus_stop", "tod": "night", "stage": ["tre"], "caption": "Two in the morning"},
+   {"say": "", "text": "One ticket, one way. He reads the schedule. He reads it again. He's got a backpack with a sandwich in it and nothing else."},
+   {"say": "", "text": "He left the notebook on the barbershop step, with a note. FOR SHAWN. THEYRE ALL GOOD ONES."},
+   {"say": "tre", "text": "Okay, so I give it a month. Then I call him, and I go, listen, listen, listen..."},
+   {"say": "", "text": "He's practicing. He does Shawn's part too."},
+   {"say": "", "text": "A car slows down. It's white. Tre stands up and picks up his bag. He's early, or the ride is."}
+  ],
+  "c_say": [
+   {"place": "roadhouse", "tod": "night", "stage": ["tre", "you"]},
+   {"say": "you", "text": "It's not mine to say. You did it to all of them. Kee and Dice decide."},
+   {"say": "tre", "text": "...Yeah. That's fair. I'd be mad at me too."}
+  ],
+  "c_night": [
+   {"place": "barber", "tod": "night", "stage": ["kee", "dice", "tre", "you"], "caption": "The back room"},
+   {"say": "", "text": "Tre tells it again. He doesn't do the voices."},
+   {"say": "kee", "text": "I can't make this one come out. I've been trying since you walked in.", "name": "KEE"},
+   {"say": "dice", "text": "Give him to me. I'll take him for a drive."},
+   {"stage": ["kee", "you"]},
+   {"say": "", "text": "The Boat pulls off. Nobody in the back room says anything. In ten minutes Dice is back, by himself, and he can't look at anybody."},
+   {"stage": ["kee", "dice", "you"]},
+   {"say": "dice", "text": "I couldn't do it. I taught him to drive, man. He hit a mailbox. He got out and said sorry to the MAILBOX."},
+   {"say": "dice", "text": "I told him run. I told him don't tell me where."},
+   {"say": "", "text": "Kee shuts the ledger. She lets out a breath she's been holding for about an hour."},
+   {"say": "kee", "text": "Good.", "name": "KEE"}
+  ],
+  "c_two": [
+   {"place": "terrace_street", "tod": "night", "stage": ["tre"], "caption": "Two in the morning"},
+   {"say": "", "text": "Tre doesn't run. He gets as far as the bridge and stops."},
+   {"say": "", "text": "He's still got his key to the back room. He was going to give it back. And he's got an idea. If he gets the money back, all of it, and puts it on Kee's table with the key on top, then they'll see."},
+   {"say": "", "text": "He leaves the notebook on the seat of the Boat, so somebody'll find it."},
+   {"say": "tre", "text": "Okay. Okay okay okay. I got a plan."},
+   {"say": "", "text": "He turns round and starts walking. The same road. The wrong way."}
+  ],
+  "box": [
+   {"place": "barber", "tod": "day", "stage": ["kee", "you"], "caption": "Thursday"},
+   {"say": "", "text": "In the morning there's a box on the barbershop step. White paper. White ribbon."},
+   {"say": "", "text": "It's a football. A Stingrays ball, old, looked after. D-Bo's name across it as big as a dinner plate. And a card."},
+   {"say": "", "text": "\"You should've stayed on the couch.\""},
+   {"say": "kee", "text": "Why would he send you your own cousin's autograph?", "name": "KEE"},
+   {"say": "", "text": "She turns it over and pulls the laces apart with her thumb. She reads a football like she reads everything else."},
+   {"say": "kee", "text": "There's more under here. It's tiny. \"Para Rafa.\" And a date. September 30, 2001. ...Who's Rafa?", "name": "KEE"},
+   {"say": "", "text": "He called me from the car like a little boy. And when they found him, there was no ball."},
+   {"say": "", "text": "It's been on Gianni's shelf for three years. He liked it too much to ever look at it."}
+  ],
+  "ring": [
+   {"place": "barber", "tod": "day", "stage": ["kee", "you"]},
+   {"say": "kee", "text": "Price. That's a dead man's ball. That's proof. He MAILED you...", "name": "KEE"},
+   {"say": "you", "text": "Where's Tre?"},
+   {"say": "", "text": "Kee stops."},
+   {"say": "you", "text": "Kee. Anybody seen Tre?"},
+   {"sfx": "phone_ring"},
+   {"say": "", "text": "Neither of them moves. It rings four times."},
+   {"say": "fish", "text": "It's Fish. Out past the sugar mill.", "name": "MR. FISH"},
+   {"say": "", "text": "He isn't whispering. He isn't talking to anything but the phone."},
+   {"say": "fish", "text": "Come get your friend.", "name": "MR. FISH"}
+  ]
+ },
+ "steps": [
+  {"do": "go", "place": "barbershop", "text": "Kee's still up. She's found something in the book.", "room": "barber", "person": "kee"},
+  {"do": "scene", "id": "ledger"},
+  {"do": "go", "place": "truckstop", "text": "The roadhouse on the Glades road. Go by yourself."},
+  {"do": "scene", "id": "window"},
+  {"do": "scene", "id": "pull"},
+  {"do": "choice", "key": "tre_fate", "prompt": {"say": "tre", "text": "I just wanted to fix it."}, "options": [
+   {"text": "Get out of the Terrace. Don't come back.", "style": "force", "hint": "Moss is in a hospital bed.", "value": "exile", "goto": "x_say"},
+   {"text": "Kee and Dice decide.", "style": "finesse", "hint": "He did it to all of them.", "value": "crew", "rel": {"kee": 3}, "goto": "c_say"},
+   {"text": "You're an idiot. You're my idiot.", "style": "heart", "hint": "Get in the car.", "value": "forgive", "goto": "f_say"}]},
+  {"do": "scene", "id": "x_say", "label": "x_say"},
+  {"do": "scene", "id": "x_two", "goto": "dawn"},
+  {"do": "scene", "id": "c_say", "label": "c_say"},
+  {"do": "scene", "id": "c_night"},
+  {"do": "scene", "id": "c_two", "goto": "dawn"},
+  {"do": "scene", "id": "f_say", "label": "f_say"},
+  {"do": "scene", "id": "f_night"},
+  {"do": "scene", "id": "f_two"},
+  {"do": "set", "label": "dawn", "sleep": true, "day": 52, "kill": "tre", "flags": {"tre_dead": true, "tre_notebook": true}, "at": {"place": "barbershop"}},
+  {"do": "scene", "id": "box"},
+  {"do": "set", "proof": "ball"},
+  {"do": "scene", "id": "ring"}
+ ]
+}

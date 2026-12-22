@@ -1,0 +1,203 @@
+{
+ "id": "m18",
+ "chapter": 3,
+ "title": "La Reina's Table",
+ "story_day": 41,
+ "requires": ["m17"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "rule": [
+   {"place": "terrace_street", "tod": "dusk", "stage": ["kee", "dice", "you"], "caption": "Sunday"},
+   {"say": "kee", "text": "She's going to offer you something. If the word \"product\" is in it, the answer's no. We don't sell that on the Terrace. That's not me talking. That's been the rule since 1984.", "name": "KEE"},
+   {"say": "dice", "text": "What if the word \"dessert\" is in it?"},
+   {"say": "kee", "text": "Then bring me some.", "name": "KEE"}
+  ],
+  "first": [
+   {"place": "casa", "tod": "dusk", "stage": ["tito", "gordo", "you", "elena"], "caption": "Casa Calderon\nEl Faro"},
+   {"say": "", "text": "Opera on the stereo, loud enough to feel in the forks. El Gordo's wearing a napkin the size of a flag. He's got a bandage under it and he's not supposed to be standing."},
+   {"say": "gordo", "text": "Sit. Sit. Eat. Nobody is dying during the first course. That would be rude.", "name": "EL GORDO"},
+   {"say": "tito", "text": "First course is at seven-oh-five. It is seven-oh-nine.", "name": "TITO"},
+   {"say": "", "text": "He has it laminated."},
+   {"say": "", "text": "There are five places laid and four people. Nobody mentions the fifth one."},
+   {"say": "gordo", "text": "My doctor said no salt. My doctor is not invited. Why is he not eating? You are not eating.", "name": "EL GORDO"}
+  ],
+  "t_force": [
+   {"place": "casa", "tod": "dusk", "stage": ["tito", "gordo", "you", "elena"]},
+   {"say": "you", "text": "Is this a thank you, or is this business?"},
+   {"say": "", "text": "Tito stops breathing."},
+   {"say": "elena", "text": "It is Sunday. We can be two things on a Sunday.", "name": "ELENA"},
+   {"say": "gordo", "text": "Before the SOUP! I like him. I would never hire him, but I like him.", "name": "EL GORDO"}
+  ],
+  "t_finesse": [
+   {"place": "casa", "tod": "dusk", "stage": ["tito", "gordo", "you", "elena"]},
+   {"say": "you", "text": "What's in this?"},
+   {"say": "", "text": "El Gordo puts his hand on his heart."},
+   {"say": "gordo", "text": "Sour orange. Garlic. And four hours that you do not get back. Mama, he TASTES. He is not just putting it in his face!", "name": "EL GORDO"},
+   {"say": "tito", "text": "That was three minutes on the sauce.", "name": "TITO"}
+  ],
+  "t_heart": [
+   {"place": "casa", "tod": "dusk", "stage": ["tito", "gordo", "you", "elena"]},
+   {"say": "you", "text": "My grandmother would've asked you how you made this."},
+   {"say": "", "text": "El Gordo puts his fork down. He hasn't put it down since Shawn got here."},
+   {"say": "gordo", "text": "What did she make?", "name": "EL GORDO"},
+   {"say": "you", "text": "Fish. Rice. Beans."},
+   {"say": "gordo", "text": "Then some Sunday you will bring it, and we will put it there.", "name": "EL GORDO"},
+   {"say": "", "text": "He's pointing at the middle of the table."}
+  ],
+  "offer": [
+   {"place": "casa", "tod": "dusk", "stage": ["tito", "gordo", "you", "elena"]},
+   {"say": "", "text": "The main course takes two people to carry. La Reina waits until they've gone."},
+   {"say": "elena", "text": "El Triangulo will back the Kings. Not as a patron. As a partner. Your neighborhood, my product, a real operation. You will be rich.", "name": "ELENA"},
+   {"say": "", "text": "There's the word."}
+  ],
+  "e_take": [
+   {"place": "casa", "tod": "dusk", "stage": ["tito", "gordo", "you", "elena"]},
+   {"say": "you", "text": "I want the guns. I want them this week."},
+   {"say": "elena", "text": "And the product?", "name": "ELENA"},
+   {"say": "you", "text": "...That's a talk I gotta have at home."},
+   {"say": "elena", "text": "Then have it. We are partners. Tito will send you a schedule.", "name": "ELENA"},
+   {"say": "tito", "text": "It's already laminated.", "name": "TITO"},
+   {"say": "", "text": "There's an envelope by his plate that wasn't there before the soup. He's trying to work out how to tell Kee."}
+  ],
+  "e_lie": [
+   {"place": "casa", "tod": "dusk", "stage": ["tito", "gordo", "you", "elena"]},
+   {"say": "you", "text": "Let me take that back to my people."},
+   {"say": "elena", "text": "You will take it back to your people.", "name": "ELENA"},
+   {"say": "", "text": "She says it slowly, like she's reading it off a label. She knows exactly what it is. She lets him have it."}
+  ],
+  "e_refuse": [
+   {"place": "casa", "tod": "dusk", "stage": ["tito", "gordo", "you", "elena"]},
+   {"say": "you", "text": "No, ma'am. We don't sell that. It's a rule."},
+   {"say": "tito", "text": "She doesn't... people don't usually...", "name": "TITO"},
+   {"say": "elena", "text": "You are refusing me at my own table.", "name": "ELENA"},
+   {"say": "you", "text": "Yes, ma'am."},
+   {"say": "elena", "text": "Good. The last man who said yes to everything at a table of mine now wears white. You will have the guns and not the product. Those are two different trucks.", "name": "ELENA"}
+  ],
+  "coffee": [
+   {"place": "casa", "tod": "dusk", "stage": ["gordo", "you"], "caption": "The coffee"},
+   {"say": "", "text": "La Reina gets up to make the coffee herself. She doesn't let anybody else do it. El Gordo closes his eyes and conducts."},
+   {"say": "", "text": "For a minute nobody's looking at Shawn."}
+  ],
+  "ph_new": [
+   {"place": "casa", "tod": "dusk", "stage": ["gordo", "you"]},
+   {"say": "", "text": "The wall's all family. Weddings, boats, a very fat baby. Then one frame that isn't. It's a newspaper, from the first week of October 2001. CALDERON KILLED IN THE VAULT."},
+   {"say": "", "text": "A car with its door open. Police tape. People standing behind it. One of them's in a white suit. He's younger. The hair's exactly the same."},
+   {"say": "", "text": "There's something round under his arm. The picture stops before you can see what."}
+  ],
+  "ph_old": [
+   {"place": "casa", "tod": "dusk", "stage": ["gordo", "you"]},
+   {"say": "", "text": "It's the same photograph that's on the wall at the car wash. But somebody framed this one whole."},
+   {"say": "", "text": "There's Gianni behind the tape, in the white suit. In this one you can see more of him. There's something round under his arm. The picture stops before you can see what."}
+  ],
+  "chair": [
+   {"place": "casa", "tod": "dusk", "stage": ["gordo", "you", "elena"]},
+   {"say": "you", "text": "Who's the fifth one for?"},
+   {"say": "", "text": "La Reina has come back in without making a sound. She sets the coffee down and turns the empty cup so its handle faces the empty chair."},
+   {"say": "elena", "text": "My husband. He is late.", "name": "ELENA"}
+  ],
+  "eat": [
+   {"place": "casa", "tod": "dusk", "stage": ["gordo", "you"]},
+   {"say": "", "text": "Shawn has a second plate. Then he has a third one. He hadn't noticed how long it's been."},
+   {"say": "gordo", "text": "YES. This is a guest. Tito, look. This is how you do it.", "name": "EL GORDO"}
+  ],
+  "truth": [
+   {"place": "casa", "tod": "night", "stage": ["tito", "gordo", "you", "elena"]},
+   {"say": "", "text": "She pours for everybody. She turns the music down herself, and El Gordo lets her, and that's how Shawn knows."},
+   {"say": "elena", "text": "I have one condition. You will help me prove who killed my husband.", "name": "ELENA"},
+   {"say": "elena", "text": "The DeLucas killed Rafael. I have known this for three years. But I have never had proof. I know the family. I do not know the hand. Bring me proof, and I will burn them down for you.", "name": "ELENA"},
+   {"say": "gordo", "text": "He went to the football that day. I was supposed to go with him. I had a lunch.", "name": "EL GORDO"},
+   {"say": "", "text": "He says \"lunch\" like it's the name of somebody who did him wrong."},
+   {"say": "gordo", "text": "A rookie signed a ball for him. He called me from the car like a little boy. \"Ruben, he wrote my name!\" And when they found him, there was no ball. Who takes a ball?", "name": "EL GORDO"},
+   {"say": "gordo", "text": "The coffee was still hot. The policeman told me that. In the little cup holder, still hot. We asked them to keep it out of the newspaper. My mother wanted one thing that was only ours.", "name": "EL GORDO"}
+  ],
+  "s_have": [
+   {"place": "casa", "tod": "night", "stage": ["gordo", "you", "elena"]},
+   {"say": "", "text": "Shawn puts his cup down very carefully."},
+   {"say": "you", "text": "Who knows about that? The coffee."},
+   {"say": "elena", "text": "The policeman. My son. Myself. ...Why do you ask me this?", "name": "ELENA"},
+   {"say": "you", "text": "'Cause I heard somebody say it."}
+  ],
+  "s_got": [
+   {"place": "casa", "tod": "night", "stage": ["gordo", "you", "elena"]},
+   {"say": "", "text": "The corridor. The white sleeve. A man should be so sorry, and know so much."},
+   {"say": "you", "text": "Who knows about that? Outside this room."},
+   {"say": "elena", "text": "Nobody. ...Why do you ask me this?", "name": "ELENA"},
+   {"say": "you", "text": "'Cause I heard somebody say it."}
+  ],
+  "s_stop": [
+   {"place": "casa", "tod": "night", "stage": ["gordo", "you", "elena"]},
+   {"say": "", "text": "Nobody moves. Even the record has the sense to be between songs."},
+   {"say": "elena", "text": "Do not tell me who. Not until you can put it on a table in front of all of them. If I know the name tonight, there will be a war tonight, and I will win it, and there will be nobody left to have dinner with.", "name": "ELENA"},
+   {"say": "you", "text": "Yes, ma'am."},
+   {"say": "elena", "text": "But you will bring it.", "name": "ELENA"},
+   {"say": "you", "text": "I'll bring it."}
+  ],
+  "s_miss": [
+   {"place": "casa", "tod": "night", "stage": ["gordo", "you", "elena"]},
+   {"say": "you", "text": "I'm sorry."},
+   {"say": "elena", "text": "Everyone is sorry. Bring me something else.", "name": "ELENA"}
+  ],
+  "home": [
+   {"place": "casa", "tod": "night", "stage": ["tito", "gordo", "you"]},
+   {"say": "tito", "text": "We are finished. We are... we are one minute EARLY.", "name": "TITO"},
+   {"say": "", "text": "He has to turn round and face the wall for a second."},
+   {"say": "gordo", "text": "For the lady with the numbers. And one for the man with the boat. And this is for you, and this is for later, and this is in case there is no later.", "name": "EL GORDO"}
+  ],
+  "page": [
+   {"place": "barber", "tod": "night", "stage": ["kee", "you"], "caption": "The back room"},
+   {"say": "", "text": "Kee eats the whole dessert standing up while he tells her. Then she takes out a clean page."},
+   {"say": "kee", "text": "So that's what the DeLucas are sitting on. Say it back to me. What have we got that we could put on a table?", "name": "KEE"},
+   {"page": ["Rafael: what we know", "", "", ""], "if": {"proof.clipping": false, "proof.silence": false}},
+   {"page": ["Rafael: what we know", "The Clipping", "", ""], "if": {"proof.clipping": true, "proof.silence": false}},
+   {"page": ["Rafael: what we know", "", "The Silence", ""], "if": {"proof.clipping": false, "proof.silence": true}},
+   {"page": ["Rafael: what we know", "The Clipping", "The Silence", ""], "if": {"proof.clipping": true, "proof.silence": true}},
+   {"say": "kee", "text": "Three lines. It feels like three.", "name": "KEE"},
+   {"say": "kee", "text": "That photograph's not a rumor. That one we could show somebody.", "name": "KEE", "if": {"proof.clipping": true}},
+   {"say": "kee", "text": "Two of those and a room might believe you. One and it's just you, saying it.", "name": "KEE"}
+  ]
+ },
+ "steps": [
+  {"do": "go", "place": "barbershop", "text": "Sunday. Dinner's at seven. Kee wants a word before you go."},
+  {"do": "scene", "id": "rule"},
+  {"do": "go", "place": "calderon", "text": "Dinner at Casa Calderon, El Faro. Don't be late.", "room": "casa_calderon", "person": "gordo"},
+  {"do": "scene", "id": "first"},
+  {"do": "choice", "key": "table_solution", "prompt": {"say": "gordo", "text": "You are not eating. Why is he not eating?", "name": "EL GORDO"}, "options": [
+   {"text": "Is this a thank you, or is this business?", "style": "force", "hint": "Get it on the table.", "rel": {"elena": 2}, "goto": "t_force"},
+   {"text": "What's in this?", "style": "finesse", "hint": "The way to El Gordo is right there on the plate.", "rel": {"gordo": 4}, "goto": "t_finesse"},
+   {"text": "My grandmother would've asked how you made this.", "style": "heart", "hint": "You weren't going to say that out loud.", "rel": {"gordo": 5, "elena": 2}, "goto": "t_heart"}]},
+  {"do": "scene", "id": "t_force", "label": "t_force", "goto": "main"},
+  {"do": "scene", "id": "t_finesse", "label": "t_finesse", "goto": "main"},
+  {"do": "scene", "id": "t_heart", "label": "t_heart"},
+  {"do": "scene", "id": "offer", "label": "main"},
+  {"do": "choice", "key": "eltri_deal", "prompt": {"say": "elena", "text": "Your neighborhood, my product, a real operation. You will be rich.", "name": "ELENA"}, "options": [
+   {"text": "I want the guns this week.", "style": "force", "hint": "Shake on it. Tell Kee later.", "value": "take", "cash": 2000, "label": "El Triangulo, to start", "rel": {"kee": -8, "elena": 4}, "rep": {"hernandez": 8}, "goto": "e_take"},
+   {"text": "Let me take that back to my people.", "style": "finesse", "hint": "It isn't a yes. It isn't a no.", "value": "lie", "rep": {"hernandez": 2}, "goto": "e_lie"},
+   {"text": "No, ma'am. We don't sell that.", "style": "heart", "hint": "At her own table.", "value": "refuse", "rel": {"kee": 6, "elena": 6}, "rep": {"jackson": 3}, "goto": "e_refuse"}]},
+  {"do": "scene", "id": "e_take", "label": "e_take", "goto": "cup"},
+  {"do": "scene", "id": "e_lie", "label": "e_lie", "goto": "cup"},
+  {"do": "scene", "id": "e_refuse", "label": "e_refuse"},
+  {"do": "scene", "id": "coffee", "label": "cup"},
+  {"do": "choice", "key": "dinner_look", "prompt": {"say": "", "text": "You've got about a minute."}, "options": [
+   {"text": "Look at the pictures on the wall.", "hint": "She keeps everything.", "value": "pictures", "proof": "clipping", "goto": "ph_new", "if": {"proof.clipping": false}},
+   {"text": "Look at the pictures on the wall.", "hint": "You know one of them.", "value": "pictures", "goto": "ph_old", "if": {"proof.clipping": true}},
+   {"text": "Ask about the empty chair.", "hint": "Somebody laid a place for it.", "value": "chair", "rel": {"elena": 2}, "goto": "chair"},
+   {"text": "Have some more.", "hint": "It's the best thing you've eaten since August.", "value": "eat", "rel": {"gordo": 3}, "goto": "eat"}]},
+  {"do": "scene", "id": "ph_new", "label": "ph_new", "goto": "cups"},
+  {"do": "scene", "id": "ph_old", "label": "ph_old", "goto": "cups"},
+  {"do": "scene", "id": "chair", "label": "chair", "goto": "cups"},
+  {"do": "scene", "id": "eat", "label": "eat"},
+  {"do": "scene", "id": "truth", "label": "cups"},
+  {"do": "scene", "id": "s_have", "if": {"proof.silence": true}, "goto": "stop"},
+  {"do": "choice", "key": "silence_again", "if": {"heard_2001": true}, "prompt": {"say": "gordo", "text": "My mother wanted one thing that was only ours.", "name": "EL GORDO"}, "options": [
+   {"text": "Somebody said that to me.", "hint": "In a bank. By the deposit boxes.", "value": "coffee", "proof": "silence", "goto": "s_got"},
+   {"text": "I'm sorry.", "hint": "It's a sad thing to hear at a table.", "value": "sorry", "goto": "s_miss"}]},
+  {"do": "set", "goto": "bye"},
+  {"do": "scene", "id": "s_got", "label": "s_got", "goto": "stop"},
+  {"do": "scene", "id": "s_miss", "label": "s_miss", "goto": "bye"},
+  {"do": "scene", "id": "s_stop", "label": "stop"},
+  {"do": "scene", "id": "home", "label": "bye"},
+  {"do": "set", "flags": {"knows_ball": true}, "rel": {"gordo": 4}, "at": {"place": "barbershop"}},
+  {"do": "scene", "id": "page"},
+  {"do": "set", "sleep": true, "gossip": "Shawn Price ate three courses at Casa Calderon and walked out on his own two feet. With leftovers."}
+ ]
+}

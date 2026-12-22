@@ -1,0 +1,145 @@
+{
+ "id": "m19",
+ "chapter": 3,
+ "title": "The Show Don't Stop",
+ "story_day": 46,
+ "requires": ["m18"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "friday": [
+   {"place": "terrace_street", "tod": "dusk", "stage": ["tre", "you", "kee"], "caption": "Friday"},
+   {"say": "", "text": "There's a green envelope on the shop counter. It sheds glitter on everything it touches. BE IN THE SHOW, it says. TONIGHT."},
+   {"say": "kee", "text": "You take his money, you go when he whistles. That's what that is.", "name": "KEE", "if": {"marquee_deal": "take"}},
+   {"say": "kee", "text": "You told him no and he still sent a card. That man does not hear no.", "name": "KEE", "if": {"marquee_deal": "refuse"}},
+   {"say": "kee", "text": "He thinks you're his. You let him think it. Tonight you find out what that costs.", "name": "KEE", "if": {"marquee_deal": "lie"}},
+   {"say": "you", "text": "Tre. Club Marquee. You coming?"},
+   {"say": "tre", "text": "Can't, bro. It's Friday. I got a thing on Fridays."},
+   {"say": "you", "text": "Since when?"},
+   {"say": "tre", "text": "It's just a thing! It's a, like a class! Tell Jazz I said what's up! Tell her I said it cool!"},
+   {"say": "", "text": "He's gone round the corner before he's finished the sentence. Tre Owens has never missed a party in his life."}
+  ],
+  "club": [
+   {"place": "nightclub", "tod": "night", "stage": ["copper", "jazz", "you", "soup"], "caption": "Club Marquee"},
+   {"say": "copper", "text": "Gianni DeLuca thinks I picked a side. I was standing next to a lady! A man misses her and hits my COAT, that's not me picking a side. That's him having no manners.", "name": "PAPA COPPER"},
+   {"say": "jazz", "text": "He sent a note. It said, \"Sit down, old man.\" Daddy had it framed.", "name": "JAZZ"},
+   {"say": "copper", "text": "It's a nice frame.", "name": "PAPA COPPER"},
+   {"say": "", "text": "Big Soup puts a plate in Shawn's hands without a word. Then he puts a fork in it."},
+   {"say": "soup", "text": "You got thin, little man.", "name": "BIG SOUP"},
+   {"say": "", "text": "The band's halfway through the slow one. That's when the front doors open and don't close again."},
+   {"say": "", "text": "White suits. Eight of them. Not one of them's on the list."},
+   {"say": "copper", "text": "Ladies and gentlemen! We're about to have a little trouble with the lights. Band? The show don't stop.", "name": "PAPA COPPER"},
+   {"say": "jazz", "text": "There's four hundred people on that floor. Shawn. Do something.", "name": "JAZZ"}
+  ],
+  "s_force": [
+   {"place": "nightclub", "tod": "night", "stage": ["copper", "jazz", "you", "soup"]},
+   {"say": "you", "text": "EVERYBODY DOWN!"},
+   {"say": "", "text": "Four hundred people hit the floor in one go, like a dance they all know. It leaves eight men in white suits standing up."},
+   {"say": "jazz", "text": "...Okay. That works.", "name": "JAZZ"}
+  ],
+  "s_finesse": [
+   {"place": "nightclub", "tod": "night", "stage": ["copper", "jazz", "you", "soup"]},
+   {"say": "you", "text": "Kill the lights. Leave the green ones."},
+   {"say": "", "text": "Jazz is already at the switch. Under the green, everybody in the room turns the same color. Except for eight very white suits, which glow."},
+   {"say": "jazz", "text": "Oh, that is beautiful. I'm putting that on an album cover.", "name": "JAZZ"}
+  ],
+  "s_heart": [
+   {"place": "nightclub", "tod": "night", "stage": ["copper", "jazz", "you", "soup"]},
+   {"say": "you", "text": "Soup. The kitchen door. Get them out through the kitchen."},
+   {"say": "", "text": "Big Soup lifts the whole swing door off its hinges and stands there holding it. Four hundred people go past him, and he says \"watch your step\" to every one."},
+   {"say": "jazz", "text": "Then it's you and me, windbreaker.", "name": "JAZZ"}
+  ],
+  "mid": [
+   {"place": "nightclub", "tod": "night", "stage": ["copper", "jazz", "you"]},
+   {"say": "", "text": "The chandelier comes down. The drummer moves his stool eight inches to the left and doesn't miss the fill."},
+   {"say": "copper", "text": "THAT'S a professional!", "name": "PAPA COPPER"},
+   {"say": "", "text": "The last of the suits are backing off through the side door, toward the fire escape next door. Up."},
+   {"say": "jazz", "text": "That's my building. Those are my MASTERS up there. Come on!", "name": "JAZZ"}
+  ],
+  "roof": [
+   {"place": "rooftop", "tod": "night", "stage": ["jazz", "you"], "caption": "The roof of Copperhead Records"},
+   {"say": "", "text": "The whole Strip lit up underneath them. DeLucas on the fire escape. The bass is coming up through the floor. The band's still going."},
+   {"say": "jazz", "text": "You know my father's going to try to adopt you, right? Like legally?", "name": "JAZZ"},
+   {"say": "you", "text": "He can't adopt me, I'm 25."},
+   {"say": "jazz", "text": "He adopted a grown man in 1998. His name is Big Soup. It's not a legal adoption. It's a vibe.", "name": "JAZZ"},
+   {"say": "", "text": "A bullet takes the corner off an air conditioner."},
+   {"say": "jazz", "text": "Ooh. Hold that thought.", "name": "JAZZ"}
+  ],
+  "after": [
+   {"place": "nightclub", "tod": "night", "stage": ["copper", "you"], "caption": "Club Marquee"},
+   {"say": "", "text": "The song ends. There's a hole in the ceiling, and a man asleep in the coat check who isn't a guest. The place goes crazy. They think it was all part of it."},
+   {"say": "copper", "text": "I'll put the Marquee behind you against the DeLucas. All of it. But when this is over, the Terrace is mine. My product in your neighborhood.", "name": "PAPA COPPER"},
+   {"say": "", "text": "You can hear Kee from here. That's been the rule since 1984."},
+   {"say": "", "text": "Before Shawn can open his mouth there's a hand on his shoulder the size of a dinner plate."}
+  ],
+  "soup": [
+   {"place": "nightclub", "tod": "night", "stage": ["soup", "you"], "caption": "The kitchen"},
+   {"say": "soup", "text": "Don't do it. Not for him.", "name": "BIG SOUP"},
+   {"say": "", "text": "He turns something down on the stove. He takes his time."},
+   {"say": "soup", "text": "He's a good man. But he's a showman. And showmen need an audience. You don't wanna be an audience.", "name": "BIG SOUP"}
+  ],
+  "c_take": [
+   {"place": "nightclub", "tod": "night", "stage": ["copper", "you", "jazz"]},
+   {"say": "you", "text": "Then put it behind me. All of it."},
+   {"say": "copper", "text": "See? SEE? I said star quality. Didn't I say it?", "name": "PAPA COPPER"},
+   {"say": "jazz", "text": "You said it, Daddy.", "name": "JAZZ"},
+   {"say": "", "text": "She isn't looking at her father. She's looking at Shawn, like he was a good song and somebody put a bad verse in it."}
+  ],
+  "c_lie": [
+   {"place": "nightclub", "tod": "night", "stage": ["copper", "you", "jazz"]},
+   {"say": "you", "text": "When it's over, we'll talk about when it's over."},
+   {"say": "copper", "text": "That's a yes with its coat on.", "name": "PAPA COPPER"},
+   {"say": "you", "text": "It's what I got."},
+   {"say": "", "text": "Jazz laughs into her sleeve. She knows one when she hears one. She's been doing it to him for years."}
+  ],
+  "c_refuse": [
+   {"place": "nightclub", "tod": "night", "stage": ["copper", "you", "jazz"]},
+   {"say": "you", "text": "You can come by the Terrace any time you want. You can't have it."},
+   {"say": "", "text": "Papa Copper opens his mouth for the big line, and there isn't one. Without it he looks sixty-eight."},
+   {"say": "copper", "text": "That's twice, baby. Nobody tells me no twice.", "name": "PAPA COPPER", "if": {"marquee_deal": "refuse"}},
+   {"say": "copper", "text": "...Any time?", "name": "PAPA COPPER"},
+   {"say": "you", "text": "There's a card table. We're short a player."},
+   {"say": "", "text": "He gets very busy with one of his rings."},
+   {"say": "jazz", "text": "He'll stand next to you. He can't bear to miss anything.", "name": "JAZZ"}
+  ],
+  "raid": [
+   {"place": "terrace_street", "tod": "night", "stage": ["kee", "you"], "caption": "9th and Terrace"},
+   {"say": "", "text": "Kee's waiting up. She picks a piece of glitter off his collar and looks at it."},
+   {"say": "kee", "text": "That's what a raid looks like. Somebody wants what you've got, so they come through the front door. Not ours, not this month. Gianni's got bigger things to be mad at than a laundromat.", "name": "KEE"},
+   {"say": "kee", "text": "But it's coming. When it does, you put people on the door, or you pay to have it watched, or you sweep up after. I made you a page.", "name": "KEE"},
+   {"say": "you", "text": "Tre back yet?"},
+   {"say": "kee", "text": "It's one in the morning, Price. What kind of class is it?", "name": "KEE"}
+  ]
+ },
+ "steps": [
+  {"do": "go", "place": "barbershop", "text": "Something came for you at the shop. It's green."},
+  {"do": "scene", "id": "friday"},
+  {"do": "go", "place": "club", "text": "Papa Copper wants you in the show. Club Marquee.", "room": "nightclub", "person": "copper"},
+  {"do": "scene", "id": "club"},
+  {"do": "choice", "key": "show_solution", "prompt": {"say": "jazz", "text": "There's four hundred people on that floor. Do something.", "name": "JAZZ"}, "options": [
+   {"text": "EVERYBODY DOWN!", "style": "force", "hint": "Loud, and right now.", "rep": {"romano": -3}, "goto": "s_force"},
+   {"text": "Kill the lights. Leave the green ones.", "style": "finesse", "hint": "They came in white.", "rel": {"jazz": 4}, "goto": "s_finesse"},
+   {"text": "Soup. The kitchen door.", "style": "heart", "hint": "You'll be short one giant.", "rel": {"soup": 5}, "rep": {"kim": 3}, "goto": "s_heart"}]},
+  {"do": "scene", "id": "s_force", "label": "s_force"},
+  {"do": "fight", "text": "Hold the floor until the song's over.", "cfg": {"title": "THE BAND WILL NOT STOP", "map": "nightclub", "cover": [[260, 150, 60, 60], [260, 430, 60, 60], [500, 270, 130, 70], [740, 140, 60, 60], [740, 440, 60, 60]], "enemies": [{"kind": "thug", "n": 5}], "names": ["White Suit", "White Suit", "White Suit", "White Suit", "White Suit"], "allies": [{"name": "Soup", "hp": 7}, {"name": "Jazz"}], "goal": "hold", "secs": 45, "foe_acc": 1.2, "nonlethal": true, "why_fail": "You went down before the second chorus."}, "goto": "mid"},
+  {"do": "scene", "id": "s_finesse", "label": "s_finesse"},
+  {"do": "fight", "text": "Hold the floor until the song's over.", "cfg": {"title": "THE BAND WILL NOT STOP", "map": "nightclub", "cover": [[260, 150, 60, 60], [260, 430, 60, 60], [500, 270, 130, 70], [740, 140, 60, 60], [740, 440, 60, 60]], "enemies": [{"kind": "thug", "n": 5}], "names": ["White Suit", "White Suit", "White Suit", "White Suit", "White Suit"], "allies": [{"name": "Soup", "hp": 7}, {"name": "Jazz"}], "goal": "hold", "secs": 45, "foe_acc": 0.9, "nonlethal": true, "why_fail": "You went down before the second chorus."}, "goto": "mid"},
+  {"do": "scene", "id": "s_heart", "label": "s_heart"},
+  {"do": "fight", "text": "Hold the floor until the song's over.", "cfg": {"title": "THE BAND WILL NOT STOP", "map": "nightclub", "cover": [[260, 150, 60, 60], [260, 430, 60, 60], [500, 270, 130, 70], [740, 140, 60, 60], [740, 440, 60, 60]], "enemies": [{"kind": "thug", "n": 4}], "names": ["White Suit", "White Suit", "White Suit", "White Suit"], "allies": [{"name": "Jazz", "hp": 6}], "goal": "hold", "secs": 45, "foe_acc": 1.2, "nonlethal": true, "why_fail": "You went down before the second chorus."}},
+  {"do": "scene", "id": "mid", "label": "mid"},
+  {"do": "scene", "id": "roof"},
+  {"do": "fight", "text": "Clear the roof of Copperhead Records.", "cfg": {"title": "COPPERHEAD ROOF", "map": "rooftop", "enemies": [{"kind": "thug", "n": 4}, {"kind": "gang_soldier", "n": 2}], "names": ["White Suit", "White Suit", "White Suit", "White Suit", "White Suit", "White Suit"], "allies": [{"name": "Jazz", "hp": 6}], "goal": "clear", "foe_acc": 1.2, "nonlethal": true, "why_fail": "They got to the tapes. Jazz is going to kill you."}},
+  {"do": "scene", "id": "after"},
+  {"do": "scene", "id": "soup"},
+  {"do": "choice", "key": "copper_deal2", "prompt": {"say": "copper", "text": "All of it, baby. The whole show. What do you say?", "name": "PAPA COPPER"}, "options": [
+   {"text": "Then put it behind me.", "style": "force", "hint": "You'll pay for it when it's over.", "value": "take", "cash": 1500, "label": "The Marquee, up front", "rel": {"kee": -6, "copper": 8, "soup": -4}, "rep": {"kim": 8}, "goto": "c_take"},
+   {"text": "When it's over, we'll talk.", "style": "finesse", "hint": "It's nearly a yes.", "value": "lie", "rel": {"jazz": 3}, "rep": {"kim": 3}, "goto": "c_lie"},
+   {"text": "You can visit. You can't have it.", "style": "heart", "hint": "Soup's watching through the kitchen door.", "value": "refuse", "rel": {"soup": 8, "kee": 5, "copper": 3}, "rep": {"jackson": 3}, "goto": "c_refuse"}]},
+  {"do": "scene", "id": "c_take", "label": "c_take", "goto": "late"},
+  {"do": "scene", "id": "c_lie", "label": "c_lie", "goto": "late"},
+  {"do": "scene", "id": "c_refuse", "label": "c_refuse"},
+  {"do": "set", "label": "late", "at": {"place": "barbershop"}},
+  {"do": "scene", "id": "raid"},
+  {"do": "biz", "unlock": "protection"},
+  {"do": "set", "sleep": true, "gossip": "They shot up Club Marquee in the middle of a song. The band finished it. People are asking when the next one is."}
+ ]
+}
