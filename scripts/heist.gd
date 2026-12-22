@@ -49,6 +49,10 @@ var panel_t := 0.0
 var back_rect := Rect2() # the service exit: quiet way out
 var sneaking := false
 var coins := 4 # thrown with C to lure guards
+var flashbangs := 2 # thrown with G: guards nearby are stunned 3 s
+var focus := 1.0 # bullet time meter (hold Z); refills on kills
+var focus_on := false
+var hitstop := 0.0 # brief freeze on a kill
 var drill_t := 0.0
 var fx := CombatFx.new()
 var actors: Node2D
@@ -385,9 +389,16 @@ func _zone(z: Array) -> Rect2:
 func _process(delta: float) -> void:
 	if over:
 		return
+	if hitstop > 0.0: # a kill freezes the world for a heartbeat
+		hitstop -= delta
+		cam.offset = Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 14.0 * trauma * trauma + kick
+		return
+	focus_on = Input.is_physical_key_pressed(KEY_Z) and focus > 0.0 and not player.down
+	focus = clampf(focus - delta * 0.5, 0.0, 1.0) if focus_on else minf(1.0, focus + delta * 0.02)
+	var gd := delta * (0.35 if focus_on else 1.0) # guards, crew and bullets slow down; you don't
 	_player(delta)
-	_crew_ai(delta)
-	_guards(delta)
+	_crew_ai(gd)
+	_guards(gd)
 	_objective(delta)
 	elapsed += delta
 	var level := 2.0 if alarm_on else (1.0 if guards.any(func(g): return g.alert and not g.dead) else 0.0)
@@ -464,6 +475,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		takedown()
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_C and result.is_empty():
 		throw_coin(get_global_mouse_position())
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_G and result.is_empty():
+		throw_flashbang(get_global_mouse_position())
 
 
 ## Silent takedown (Q): a guard who hasn't noticed you and has his back to you goes down with no shot and no noise.
@@ -472,11 +485,12 @@ func takedown() -> bool:
 	if over or dragging >= 0:
 		return false
 	for g in guards:
-		if g.dead or g.alert or g.pos.distance_to(player.pos) > 34.0:
+		var stunned: float = float(g.get("stun_t", 0.0))
+		if g.dead or (g.alert and stunned <= 0.0) or g.pos.distance_to(player.pos) > 34.0:
 			continue
 		var to_player: Vector2 = (player.pos - g.pos).normalized()
-		if g.face.dot(to_player) > -0.1:
-			continue # he is facing you
+		if stunned <= 0.0 and g.face.dot(to_player) > -0.1:
+			continue # he is facing you (a blinded guard can be taken from any side)
 		g.dead = true
 		g.hp = 0
 		g.hit_t = 0.0
@@ -484,8 +498,38 @@ func takedown() -> bool:
 		Audio.body_fall()
 		fx.add_blood(g.pos, to_player * -1.0, 1)
 		_flash("Silent takedown")
+		_kill_feel(g)
 		return true
 	return false
+
+
+## Flashbang (G): blinds every guard within ~150 px of the spot for 3 s (he can't see or shoot, and can be taken down
+## from any side). Bright, and a bang heard nearby, but not an alarm by itself. You carry 2.
+func throw_flashbang(at: Vector2) -> bool:
+	if over or flashbangs <= 0 or at.distance_to(player.pos) > 340.0 or player.down:
+		return false
+	flashbangs -= 1
+	tracers.append({"a": player.pos, "b": at, "t": 0.2, "col": Color(1, 1, 1)})
+	trauma = minf(1.0, trauma + 0.35)
+	var n := 0
+	for g in guards:
+		if not g.dead and g.pos.distance_to(at) < 150.0 and _los(at, g.pos):
+			g.stun_t = 3.0
+			g.aim = 0.0
+			n += 1
+	for g in guards: # the bang is heard, not seen, by those who weren't caught in it
+		if not g.dead and float(g.get("stun_t", 0.0)) <= 0.0 and not g.alert and g.pos.distance_to(at) < 220.0:
+			g.lure = at
+			g.lure_t = 4.0
+	_flash("Bang! %d guard%s blinded. Flashbangs left: %d" % [n, "" if n == 1 else "s", flashbangs])
+	return true
+
+
+## Kill feel: a short freeze and a focus refill.
+func _kill_feel(g: Dictionary) -> void:
+	hitstop = 0.06
+	focus = minf(1.0, focus + 0.3)
+	trauma = minf(1.0, trauma + 0.15)
 
 
 ## Coin throw (C): a clink at the mouse that pulls unaware guards near it over to look for a few seconds.
@@ -574,6 +618,7 @@ func _hurt_guard(i: int) -> void:
 	if g.hp <= 0:
 		g.dead = true
 		Audio.body_fall()
+		_kill_feel(g)
 	else:
 		Audio.hit()
 
@@ -767,6 +812,10 @@ func _guards(delta: float) -> void:
 	for g in guards:
 		if g.dead:
 			continue
+		if float(g.get("stun_t", 0.0)) > 0.0:
+			g.stun_t -= delta # blinded: stands there rubbing his eyes
+			g.aim = 0.0
+			continue
 		var tg := {}
 		var best: float = 99999.0
 		for t in _targets():
@@ -935,6 +984,7 @@ func _hud() -> void:
 	goal += "   %d:%02d" % [int(elapsed) / 60, int(elapsed) % 60]
 	if sneaking:
 		goal += "   (sneaking)"
+	goal += "   [C coin %d · G flash %d · Z focus %d%%]" % [coins, flashbangs, int(focus * 100.0)]
 	var hint := ""
 	if _near_downed() >= 0:
 		hint = "Hold E: patch him up   ·   F: drag him"
