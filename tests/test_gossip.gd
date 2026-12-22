@@ -45,5 +45,13 @@ func _ready() -> void:
 	Game.day = 414
 	Gossip.tick(Game)
 	check(Gossip._st(Game)["facts"].size() <= 60, "fact list capped")
+	# passers-by mutter about your money, stable per walker and day
+	Game.reps = {"kim": 0}
+	var said := 0
+	for w in 60:
+		var b := Gossip.bubble(Game, w)
+		check(b == Gossip.bubble(Game, w), "bubble stable")
+		if b != "": said += 1
+	check(said > 5 and said < 45, "some but not all walkers talk (%d)" % said)
 	print("gossip: ", before, " -> ", Gossip._st(Game)["rels"]["danny|sujin"], " fails=", fails)
 	get_tree().quit(fails)

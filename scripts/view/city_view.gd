@@ -157,6 +157,7 @@ func _draw() -> void:
 			continue
 		CityLife.person(self, tile_center(street_people[id]) + Vector2(0, 12), PixelPerson.look_for(id), 0, 0.0, false, 0.5)
 	_life.draw_peds(self, vr, zoom)
+	_life.draw_bubbles(self, _font, player_pos, zoom)
 	_draw_van()
 	_draw_stakeout_van()
 	_draw_rival_vans()
