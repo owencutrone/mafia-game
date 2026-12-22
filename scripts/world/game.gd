@@ -37,6 +37,8 @@ static var RANK_OF := {
 ## DEV FLAG: false = one hero (Rocco Santoro) in the Santoro family; Kim and Hernandez are rival NPC gangs.
 ## true brings back the family choice on the title screen and the Kim/Hernandez openings (code is kept, just gated).
 const MULTI_FAMILY := false
+## Which campaign the title's New game starts. "santoro" brings the old story back (it stays dormant in the code).
+const NEW_GAME_CAMPAIGN := "perro"
 ## DEV FLAG (temporary): true shows the "[TEST] Arena" combat test on the title screen (scripts/dev/). Remove with the arena.
 const DEV_ARENA := true
 ## TEMPORARY testing aid: shows "[TEST] Skip to business" on the title screen. Set false (or delete dev_skip_to_business) to remove it.
