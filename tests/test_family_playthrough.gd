@@ -17,7 +17,17 @@ func talk(id: String, c := "") -> Dictionary:
 	texts.append(str(r.get("text", "")))
 	return r
 
+func drain_scenes() -> void:
+	Game.facts.card_shown = Game.chapter()
+	# the real game plays due story scenes on arrival; the test marks them seen so scene-gated lessons unlock
+	for i in 40:
+		var sc: String = StoryScenes.next()
+		if sc == "":
+			return
+		Game.facts.get_or_add("scenes_seen", {})["story_" + sc] = true
+
 func step_job(g: String) -> String:
+	drain_scenes()
 	var boss: String = Game.FACTIONS[g].boss
 	var who: String = Game.job.get("person", "")
 	if Game.job.get("place", "") == "home" or who == "":
