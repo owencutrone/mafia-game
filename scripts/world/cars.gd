@@ -217,14 +217,17 @@ static func park(game: Node, tile: Vector2i) -> String:
 static func can_unpark(game: Node, tile: Vector2i) -> bool:
 	if game.vehicle != "" or not game.facts.has("parked"):
 		return false
-	var p: Dictionary = game.facts.parked
-	return absi(int(p.x) - tile.x) + absi(int(p.y) - tile.y) <= 2
+	return true   # never strand the player: far away, the valet brings it round
 
 
 static func unpark(game: Node, tile: Vector2i) -> String:
 	if not can_unpark(game, tile):
 		return ""
 	var id: String = game.facts.parked.id
+	var far: bool = absi(int(game.facts.parked.x) - tile.x) + absi(int(game.facts.parked.y) - tile.y) > 2
 	game.facts.erase("parked")
+	if far:
+		game.vehicle = id
+		return "A valet brings the %s round. \"Courtesy of the family.\"" % CARS[id].name.to_lower()
 	game.vehicle = id
 	return "You climb back into the %s." % CARS[id].name.to_lower()
