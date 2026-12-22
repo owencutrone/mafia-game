@@ -60,6 +60,14 @@ func _ready() -> void:
 		vb.text = "Talking voices: On" if Settings.babble else "Talking voices: Off"
 		Settings.save())
 	add_child(vb)
+	var db := MenuStyle.button("Difficulty: " + str(Settings.DIFFICULTIES[Settings.difficulty][0]))
+	db.custom_minimum_size = Vector2(260, 40)
+	db.tooltip_text = "Easy: more street income, lower bills, heat fades faster. Hard: the reverse."
+	db.pressed.connect(func():
+		Settings.difficulty = (Settings.difficulty + 1) % Settings.DIFFICULTIES.size()
+		db.text = "Difficulty: " + str(Settings.DIFFICULTIES[Settings.difficulty][0])
+		Settings.save())
+	add_child(db)
 	var back := MenuStyle.button("Back")
 	back.custom_minimum_size = Vector2(200, 50)
 	back.pressed.connect(func(): back_pressed.emit())
