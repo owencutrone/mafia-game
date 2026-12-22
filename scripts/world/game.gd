@@ -51,7 +51,7 @@ const FACTIONS := {
 		"pitch": "You wash dishes at Nonna Lucia's in Little Harbor. One night she hands you a bakery box for Mr. Santoro."},
 	"hernandez": {"name": "The Hernandez Cartel", "culture": "Mexican", "leader": "Gabriel Hernandez", "boss": "gabriel", "color": "f4a261", "playable": true, "ready": true, "rel": -30,
 		"pitch": "You drive a produce truck in Southside. Gabriel's nephew needs one extra crate of very fresh limes moved."},
-	"kim": {"name": "The Kim Syndicate", "culture": "Korean", "leader": "Dooho Kim", "boss": "dooho", "color": "2a9d8f", "playable": true, "ready": true, "rel": 0,
+	"kim": {"name": "The Kim Syndicate", "culture": "Korean", "leader": "Mr. Kim", "boss": "dooho", "color": "2a9d8f", "playable": true, "ready": true, "rel": 0,
 		"pitch": "You wait tables at a Midtown karaoke bar. You never forget an order and never talk. Somebody noticed."},
 	"santos": {"name": "The Santos Outfit", "culture": "Puerto Rican / Cuban", "leader": "Rosa Santos", "boss": "", "color": "e9c46a", "playable": false, "rel": 20,
 		"pitch": "You run the coat check at an Uptown club, and you stopped a drunk from hurting the band."},
@@ -99,9 +99,9 @@ const PEOPLE := {
 	"stranger": {"name": "Someone on the street", "role": "You've never met them. You might again.", "faction": "", "suit": "6b5a45", "skin": "d9a77e", "hat": true},
 	"tal": {"name": "Tal Pastel", "role": "Head of the Pastel Bratva", "faction": "pastel", "suit": "4a5a3a", "skin": "f0c8a8", "hat": false},
 	"gabriel": {"name": "Gabriel Hernandez", "role": "Head of the Hernandez Cartel", "faction": "hernandez", "suit": "7a3a22", "skin": "a8714a", "hat": false},
-	"dooho": {"name": "Dooho Kim", "role": "Head of the Kim Syndicate", "faction": "kim", "suit": "22303a", "skin": "eccaa4", "hat": false},
+	"dooho": {"name": "Mr. Kim", "role": "Head of the Kim Syndicate", "faction": "kim", "suit": "22303a", "skin": "eccaa4", "hat": false},
 	"sascha": {"name": "Sascha Akabane", "role": "Owns Paper Tiger Cards. Treats trading cards like securities.", "faction": "", "suit": "3a4a6a", "skin": "f0c8a8", "hat": false},
-	"dkim": {"name": "Dooho Kim Jr.", "role": "The Kim boss's son. Rich, loud, never early. Bad-idea investor.", "faction": "kim", "suit": "e9c46a", "skin": "eccaa4", "hat": false},
+	"dkim": {"name": "Dooho Kim", "role": "Rich nepo kid. Loud, never early, bad-idea investor.", "faction": "", "suit": "e9c46a", "skin": "eccaa4", "hat": false},
 }
 
 ## Free runs after chapter one, by rank tier (0 = starting runs): [person, place, what you carry]. Each run is offered once;
@@ -154,7 +154,7 @@ const ENCOUNTERS := [
 		[["Wait for him to move", 0, 0, "After four minutes he moves. You suspect he decided, not you."], ["Share your sandwich", 0, 2, "Biscuit escorts you to the end of the road. Somewhere, a Dixon hears about it."]]],
 	["F", "A woman with a parrot", "A woman flags you down holding a parrot in a cage. \"Ocampo party, two streets over, I'm late, the bird is the gift.\" The parrot says something rude.",
 		[["Drive her over", 10, 1, "She pays in cash and ube jam. The parrot learns your name. It uses it rudely."], ["Say you're busy", 0, 0, "The parrot repeats 'busy, busy, busy' until you're out of earshot."]]],
-	["D", "A kid in a gold jacket", "A convertible stops at the light. The kid inside, DK Kim Jr., is filming himself. \"Hey! You look broke. In a charming way. Hold my phone.\"",
+	["D", "A kid in a gold jacket", "A convertible stops at the light. The kid inside, Dooho Kim, is filming himself. \"Hey! You look broke. In a charming way. Hold my phone.\"",
 		[["Hold the phone", 0, 1, "He tips you $0 and a lot of compliments. You find a hundred in your pocket later. He is a menace, and generous."], ["Tell him to move", 0, 0, "\"Wow. Honest. I love it.\" He drives off, filming the whole thing."]]],
 	["U", "A person with a binder", "A shopkeeper in a Paper Tiger Cards apron is selling single cards off a folding table. \"Sascha's rules: buy low, sleeve everything, never lick a holo.\"",
 		[["Buy a common ($3)", -3, 0, "A Stoop Cat, sleeved. Back at the shop, Sascha approves, in the way that looks like disapproval."], ["Just browse", 0, 1, "Sascha: \"Browsers are future buyers. I can wait. I have a very long timeline.\""]]],
