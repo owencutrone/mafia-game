@@ -9,7 +9,7 @@ const PROMPTS := {"why": "Why this life?", "worst": "Worst thing you've done?", 
 const MAX_ASKS := 3
 ## skill/nerve 1-10, charm 1-10 (trades off with competence), noise = how misleading the report is.
 const CANDIDATES := [
-	{"id": "frankie", "name": "Frankie Bruno", "type": "Safe Pro", "skill": 8, "nerve": 7, "charm": 2, "noise": 1, "ult": "iron_nerve", "suit": "3a3a40", "skin": "e4b890", "fee": 150,
+	{"id": "bruno", "name": "Frankie Bruno", "type": "Safe Pro", "skill": 8, "nerve": 7, "charm": 2, "noise": 1, "ult": "iron_nerve", "suit": "3a3a40", "skin": "e4b890", "fee": 150,
 		"a": {"why": "Pays better than the docks.", "worst": "Nothing I'd tell a stranger.", "want": "Steady work. Fridays off.", "never": "Talk to cops."}},
 	{"id": "gigi", "name": "Gigi Lombardi", "type": "Lovable Screwup", "skill": 2, "nerve": 4, "charm": 9, "noise": 3, "ult": "lucky", "suit": "c06a8a", "skin": "f0c8a8", "fee": 40,
 		"a": {"why": "I got fired from the bakery. For eating the bakery.", "worst": "I once drove a getaway car to the wrong bank. It was closed. We just went home.", "want": "A cool nickname. Not 'Gigi'.", "never": "Miss a birthday. I make cakes for everybody."}},
@@ -89,7 +89,7 @@ static func report(game: Node, id: String) -> String:
 	var lines := ["%s  ·  %s" % [c.name, c.type], "Skill: %s   ·   Nerve: %s   ·   Charm: %s" % [_fuzzy(c.skill, c, n), _fuzzy(c.nerve, c, n), _word(c.charm)]]
 	if c.get("volatile", false) and n >= 1:
 		lines.append("Temper: red flag")
-	lines.append("Signing money $%d  ·  Ultimate: ??? (you find out once he's yours)" % int(c.fee))
+	lines.append(("Signing money $%d  ·  Ultimate: ??? (you find out once he's yours)" if Crew.ABILITIES else "Signing money $%d") % int(c.fee))
 	return "\n".join(lines)
 
 
@@ -126,6 +126,8 @@ static func hire(game: Node, id: String) -> String:
 		game.remember("Hired %s. Told you: \"%s\"" % [c.name, c.a[said[-1]]])
 	else:
 		game.remember("Hired %s without asking much." % c.name)
+	if not Crew.ABILITIES:
+		return "%s is yours." % c.name
 	return "%s is yours. Turns out: %s." % [c.name, Crew.ULTIMATES[c.ult].name if Crew.ULTIMATES.has(c.ult) else c.ult]
 
 

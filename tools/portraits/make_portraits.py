@@ -36,9 +36,14 @@ CAST = {
  "lalo":    dict(skin="brown", hair="#1c1c1c", style="bald", face="stubble", outfit="#f1ede4", accent="#e9c46a", collar="open", extras=["chain"]),
  "nicky":   dict(skin="tan", hair="#2a1d14", style="slick", face="stache", outfit="#a07a3a", accent="#e9c46a", collar="tie", extras=["pinstripe"], hat="fedora", hatc="#6b4f2a"),
  "gino":    dict(skin="tan", hair="#5a5a5a", style="bald", face="stache", outfit="#f1ede4", accent="#c0392b", collar="open", extras=["apron"], hat="none"),
- "park":    dict(skin="pale", hair="#9a9a9a", style="side", face="none", outfit="#e9e2cf", accent="#2a9d8f", collar="tie", extras=["glasses"], eye="almond"),
+ "park":    dict(skin="pale", hair="#1c1c1c", style="side", face="none", outfit="#e9e2cf", accent="#2a9d8f", collar="tie", extras=["glasses"], eye="almond"),
  "walter":  dict(skin="dark", hair="#9a9a9a", style="short", face="beard", outfit="#2e3a5a", accent="#e9c46a", collar="tie", extras=["glasses","watch"], hat="fedora", hatc="#5b4a3a"),
- "frankie": dict(skin="light", hair="#2a1d14", style="slick", face="stubble", outfit="#3a3a40", accent="#e9c46a", collar="tie", extras=[], brow=1),
+ "dario":   dict(skin="tan", hair="#3a2314", style="messy", face="none", outfit="#c0392b", accent="#f4ead5", collar="open", extras=["earring"]),
+ "bruno": dict(skin="light", hair="#2a1d14", style="slick", face="stubble", outfit="#3a3a40", accent="#e9c46a", collar="tie", extras=[], brow=1),
+ "sarge":   dict(skin="light", hair="#9a9a9a", style="short", face="stache", outfit="#5a6a3a", accent="#c9a45a", collar="open", extras=["scar"], hat="cap", hatc="#3e4a2a", brow=1),
+ "frankie": dict(skin="light", hair="#c4c4c4", style="messy", face="stubble", outfit="#b89a6a", accent="#c0392b", collar="tie", extras=["shades_up","crow"], brow=1),
+ "joey":    dict(skin="tan", hair="#1c1c1c", style="slick", face="none", outfit="#1d6fa5", accent="#e9c46a", collar="open", extras=["chain","phones"]),
+ "angie":   dict(skin="light", hair="#5a3a1f", style="long", face="none", outfit="#2a2220", accent="#c0392b", collar="open", extras=["braid","grease"], brow=1),
  "gigi":    dict(skin="light", hair="#3a2314", style="long", face="none", outfit="#c06a8a", accent="#f4d6bf", collar="blouse", extras=["lips"]),
  "sammy":   dict(skin="light", hair="#b5b5b5", style="short", face="stache", outfit="#5a4a3a", accent="#d9c89a", collar="open", extras=[], bags=1),
  "soyeon":  dict(skin="pale", hair="#1c1c1c", style="long", face="none", outfit="#3a2a3a", accent="#e9c46a", collar="blouse", extras=["lips","earring"], eye="almond"),
@@ -200,6 +205,10 @@ def feat_svg(c, ex):
     if "scar" in X: o.append(f'<path d="M150 90 L162 128" stroke="#a44" stroke-width="3" opacity=".7"/>')
     if "earring" in X: o.append(f'<circle cx="82" cy="132" r="4" fill="#e9c46a"/>')
     if "hoops" in X: o.append(f'<circle cx="80" cy="134" r="8" fill="none" stroke="#e9c46a" stroke-width="3"/><circle cx="176" cy="134" r="8" fill="none" stroke="#e9c46a" stroke-width="3"/>')
+    if "shades_up" in X: o.append(f'<rect x="92" y="62" width="30" height="14" rx="5" fill="#15151c"/><rect x="134" y="62" width="30" height="14" rx="5" fill="#15151c"/><path d="M122 68 H134" stroke="#15151c" stroke-width="4"/>')
+    if "crow" in X: o.append('<path d="M84 110 L94 114 M172 110 L162 114" stroke="#a97c5c" stroke-width="3" opacity=".6"/>')
+    if "phones" in X: o.append('<rect x="38" y="206" width="22" height="36" rx="4" fill="#15151c" stroke="#9ad" stroke-width="2"/><rect x="196" y="206" width="22" height="36" rx="4" fill="#15151c" stroke="#e9c46a" stroke-width="2"/>')
+    if "braid" in X: o.append('<path d="M82 120 Q66 170 80 214" stroke="#5a3a1f" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M76 150 H90 M72 180 H86" stroke="#2a1d14" stroke-width="3"/>')
     if "chain" in X: o.append(f'<path d="M104 182 Q128 214 152 182" stroke="#e9c46a" stroke-width="5" fill="none"/>')
     if "cigar" in X: o.append(f'<rect x="132" y="152" width="46" height="8" rx="3" fill="#8b5a2b"/><rect x="170" y="152" width="8" height="8" rx="2" fill="#e76f51"/>')
     if "flower" in X: o.append('<circle cx="170" cy="70" r="9" fill="#f4f0e0"/><circle cx="170" cy="70" r="4" fill="#e9c46a"/><circle cx="160" cy="76" r="7" fill="#e76f51"/>')

@@ -13,7 +13,10 @@ const MODES := {
 	"floor": {"name": "Main floor table", "sb": 10, "bb": 20, "buyin": 400},
 	"back": {"name": "Back room game", "sb": 100, "bb": 200, "buyin": 4000},
 	"benny": {"name": "Fat Benny's game", "sb": 50, "bb": 100, "buyin": 1000},
+	"tourney": {"name": "Friday tournament", "sb": 25, "bb": 50, "buyin": 500, "chips": 1500},
 }
+const TOURNEY_LEVEL := 6          # hands per blind level; blinds double each level
+const TOURNEY_PRIZE := [0.6, 0.3, 0.1]   # share of the 5 x buy-in pool for 1st, 2nd, 3rd
 ## style: tight plays few hands; loose plays many; bluffer raises with nothing;
 ## nervous plays honestly but can't hide it. tell: [when strong, when weak, how often true].
 const REGULARS := [
@@ -134,6 +137,14 @@ static func equity(hole: Array, board: Array, opponents: int, rng: RandomNumberG
 
 # ---------- table ----------
 
+## [small blind, big blind] now. Tournament blinds double every few hands.
+static func blinds(tb: Dictionary) -> Array:
+	var m: Dictionary = MODES[tb.mode]
+	var k := 1
+	if tb.mode == "tourney":
+		k = 1 << mini(6, maxi(0, int(tb.get("hands", 1)) - 1) / TOURNEY_LEVEL)
+	return [int(m.sb) * k, int(m.bb) * k]
+
 static func t(game: Node) -> Dictionary:
 	return game.facts.get("poker", {})
 
@@ -142,13 +153,14 @@ static func sit(game: Node, mode: String) -> String:
 	if game.money < int(m.buyin):
 		return "%s needs $%d to sit down." % [m.name, int(m.buyin)]
 	game._cash(-int(m.buyin), "Bought in: " + m.name)
-	var seats := [{"id": "you", "name": "You", "style": "you", "stack": int(m.buyin)}]
+	var chips := int(m.get("chips", m.buyin))
+	var seats := [{"id": "you", "name": "You", "style": "you", "stack": chips}]
 	for r in REGULARS:
-		seats.append({"id": r.id, "name": r.name, "style": r.style, "stack": int(m.buyin)})
+		seats.append({"id": r.id, "name": r.name, "style": r.style, "stack": chips})
 	if mode == "benny":
 		seats[4] = {"id": "benny", "name": "Fat Benny", "style": "loose", "stack": int(m.buyin) * 3}
 	game.facts.poker = {"mode": mode, "seats": seats, "dealer": 0, "board": [], "deck": [], "street": "done",
-		"log": [], "bet": 0, "turn": -1, "start": int(m.buyin), "benny_start": int(m.buyin) * 3, "hands": 0}
+		"log": [], "bet": 0, "turn": -1, "start": chips, "benny_start": int(m.buyin) * 3, "hands": 0}
 	return "You sit down at %s with $%d." % [m.name, int(m.buyin)]
 
 static func _live(tb: Dictionary) -> Array:
@@ -195,12 +207,13 @@ static func deal(game: Node, rng: RandomNumberGenerator) -> String:
 	tb.dealer = _next(tb, int(tb.dealer))
 	var sb := _next(tb, int(tb.dealer))
 	var bb := _next(tb, sb)
-	_put(tb, sb, int(m.sb))
-	_put(tb, bb, int(m.bb))
-	tb.bet = int(m.bb)
+	var bl := blinds(tb)
+	_put(tb, sb, int(bl[0]))
+	_put(tb, bb, int(bl[1]))
+	tb.bet = int(bl[1])
 	tb.street = "preflop"
 	tb.turn = _next(tb, bb)
-	_say(tb, "New hand. Blinds $%d/$%d." % [int(m.sb), int(m.bb)])
+	_say(tb, "New hand. Blinds $%d/$%d." % [int(bl[0]), int(bl[1])])
 	_tells(tb, rng)
 	_run_ai(game, rng)
 	return "\n".join(tb.log)
@@ -264,7 +277,7 @@ static func _do(tb: Dictionary, i: int, action: String, amount: int) -> void:
 				_say(tb, "%s $%d.%s" % [_v(s, "call"), need, " All in!" if int(s.stack) == 0 else ""])
 		"raise":
 			var m: Dictionary = MODES[tb.mode]
-			var to := maxi(amount, int(tb.bet) + int(m.bb))
+			var to := maxi(amount, int(tb.bet) + int(blinds(tb)[1]))
 			_put(tb, i, to - int(s.put))
 			if int(s.put) > int(tb.bet):
 				tb.bet = int(s.put)
@@ -279,7 +292,7 @@ static func _ai(tb: Dictionary, i: int, rng: RandomNumberGenerator) -> Array:
 	var s: Dictionary = tb.seats[i]
 	var st: Array = STYLE[s.style]
 	var opp := _live(tb).size() - 1
-	var eq := equity(s.cards, tb.board, clampi(opp, 1, 2), rng)
+	var eq := equity(s.cards, tb.board, clampi(opp, 1, 2), rng, 24 if tb.mode == "floor" else 70)   # high-stakes regulars read the board better
 	if opp > 2:
 		eq = pow(eq, float(opp) / 2.0)   # cheap stand-in for more opponents
 	var fair := 1.0 / float(maxi(2, opp + 1))
@@ -289,9 +302,9 @@ static func _ai(tb: Dictionary, i: int, rng: RandomNumberGenerator) -> Array:
 	var m: Dictionary = MODES[tb.mode]
 	var pressure := float(need) / float(maxi(1, int(s.stack) + need))   # big bets scare the cautious
 	if rng.randf() < float(st[2]):
-		return ["raise", int(tb.bet) + maxi(int(m.bb) * 2, p / 2)]   # bluff
+		return ["raise", int(tb.bet) + maxi(int(blinds(tb)[1]) * 2, p / 2)]   # bluff
 	if eq >= float(st[1]) and eq > fair * 1.2:
-		return ["raise", int(tb.bet) + maxi(int(m.bb) * 2, p * 2 / 3)]
+		return ["raise", int(tb.bet) + maxi(int(blinds(tb)[1]) * 2, p * 2 / 3)]
 	if need == 0:
 		return ["check", 0]
 	if eq < odds or (eq < fair * float(st[0]) and pressure * float(st[3]) > 0.15) or eq < fair * float(st[0]) * 0.6:
@@ -402,6 +415,8 @@ static func leave(game: Node) -> String:
 		return ""
 	if tb.street != "done":
 		return "Finish the hand first."
+	if tb.mode == "tourney":
+		return _tourney_end(game, tb)
 	var chips := int(tb.seats[0].stack)
 	if chips > 0:
 		game._cash(chips, "Cashed out: " + MODES[tb.mode].name)
@@ -415,3 +430,22 @@ static func leave(game: Node) -> String:
 		game.remember("Beat Fat Benny at his own poker game. He knocked $%d off the debt." % cleared)
 	game.facts.erase("poker")
 	return msg
+
+
+## Tournament payout by finishing place (alive opponents decide it). Chips are not cash.
+static func _tourney_end(game: Node, tb: Dictionary) -> String:
+	var alive := 0
+	for i in range(1, tb.seats.size()):
+		if int(tb.seats[i].stack) > 0:
+			alive += 1
+	var place := alive + 1 if int(tb.seats[0].stack) <= 0 else (1 if alive == 0 else 5)   # walking away mid-tournament forfeits
+	var pool: int = int(MODES.tourney.buyin) * tb.seats.size()
+	var prize := 0
+	if place <= TOURNEY_PRIZE.size():
+		prize = roundi(pool * float(TOURNEY_PRIZE[place - 1]))
+	if prize > 0:
+		game._cash(prize, "Poker tournament prize")
+	game.facts.erase("poker")
+	if place == 1:
+		game.remember("Won the Friday poker tournament at the Golden Horseshoe: $%d." % prize)
+	return "You finish %s in the tournament. %s" % [["1st", "2nd", "3rd", "4th", "5th"][mini(place - 1, 4)], "Prize $%d." % prize if prize > 0 else "No prize."]

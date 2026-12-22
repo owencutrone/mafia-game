@@ -5,8 +5,9 @@ extends CanvasLayer
 
 const PAPER := Color("e8dcc0")
 const INK := Color("2a1d14")
-const WOOD := Color("4a2e1c")
+const WOOD := Color("1b1511")
 var _body := VBoxContainer.new()
+var _tab := "desk" # "desk" ("phone" kept for old callers)
 
 
 ## Stamp word for a job danger 1-10. Story jobs with no danger are Easy.
@@ -43,12 +44,20 @@ func _ready() -> void:
 
 
 func open() -> void:
-	for c in _body.get_children():
-		c.queue_free()
-	_build()
+	_refresh()
 	visible = true
 	get_tree().paused = true
 	Audio.ui_open()
+
+
+func _refresh() -> void:
+	for c in _body.get_children():
+		c.queue_free()
+	_build()
+	if _tab == "phone":
+		_build_phone()
+	else:
+		_build_desk()
 
 
 func close() -> void:
@@ -77,6 +86,20 @@ func _build() -> void:
 	var x := Retro.button("Close (Tab)", 160)
 	x.pressed.connect(close)
 	head.add_child(x)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	_body.add_child(tabs)
+	for tab_def in [["desk", "Desk"]]: # the phone has its own app (P)
+		var tb := Retro.button(tab_def[1], 140)
+		tb.toggle_mode = true
+		tb.button_pressed = _tab == tab_def[0]
+		tb.pressed.connect(func():
+			_tab = tab_def[0]
+			_refresh())
+		tabs.add_child(tb)
+
+
+func _build_desk() -> void:
 	# job card with danger stamp
 	var card := _page()
 	card.add_child(Retro.label("TODAY'S JOB", 13, INK.lightened(0.35)))
@@ -86,7 +109,11 @@ func _build() -> void:
 	var word := danger_stamp(int(Game.job.get("danger", 1)))
 	var stamp := Retro.label(word, 24, stamp_color(word), true)
 	stamp.autowrap_mode = TextServer.AUTOWRAP_OFF
-	stamp.add_theme_stylebox_override("normal", Retro.box(Color(0, 0, 0, 0), stamp_color(word), 3, 6))
+	var ss := Retro.box(Color(0, 0, 0, 0), stamp_color(word), 6, 6)
+	ss.shadow_size = 0
+	ss.set_border_width_all(3)
+	ss.border_color = stamp_color(word)
+	stamp.add_theme_stylebox_override("normal", ss)
 	stamp.rotation_degrees = -6
 	stamp.pivot_offset = Vector2(40, 20)
 	stamp.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -119,26 +146,103 @@ func _build() -> void:
 		nb.add_child(Retro.label("%s%s: %s" % [fd.name, you, Game.stance(Game.reps[f])], 15, INK))
 
 
+## The phone: Messages (every text you got), Contacts (people you've met) and Jobs.
+func _build_phone() -> void:
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 20)
+	_body.add_child(cols)
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 1.4
+	left.add_theme_constant_override("separation", 8)
+	cols.add_child(left)
+	left.add_child(Retro.label("Messages", 24, Retro.EDGE, true))
+	if Game.text_log.is_empty():
+		left.add_child(Retro.label("No texts yet.", 16, Retro.DIM))
+	for i in range(Game.text_log.size() - 1, maxi(-1, Game.text_log.size() - 13), -1):
+		left.add_child(_message_card(Game.text_log[i]))
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 8)
+	cols.add_child(right)
+	right.add_child(Retro.label("Jobs", 24, Retro.EDGE, true))
+	var jc := _card(Color("1d1712"))
+	var title: String = Game.job.get("title", "Nothing on the books")
+	jc.add_child(Retro.label(title, 20, Retro.TEXT, true))
+	jc.add_child(Retro.label(Game.job.get("text", "Enjoy the quiet. It won't last."), 15, Retro.DIM))
+	var word := danger_stamp(int(Game.job.get("danger", 1)))
+	jc.add_child(Retro.label(word, 16, stamp_color(word), true))
+	right.add_child(jc.get_parent())
+	var done: int = (Game.facts.get("side_done", []) as Array).size()
+	right.add_child(Retro.label("Favours and errands done: %d" % done, 15, Retro.DIM))
+	right.add_child(Retro.label("Contacts", 24, Retro.EDGE, true))
+	var any := false
+	for id in Game.PEOPLE:
+		var st: Dictionary = Game.people[id]
+		if not st.met:
+			continue
+		any = true
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var face := Portrait.new()
+		face.person = id
+		face.round_frame = true
+		face.custom_minimum_size = Vector2(44, 44)
+		row.add_child(face)
+		var d: Dictionary = Game.PEOPLE[id]
+		var status := "Deceased" if not st.alive else Game.feeling(st.rel)
+		var cl := Retro.label("%s  ·  %s" % [d.name, status], 16, Retro.HOT if not st.alive else Retro.TEXT)
+		cl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		cl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(cl)
+		right.add_child(row)
+	if not any:
+		right.add_child(Retro.label("Nobody yet.", 16, Retro.DIM))
+
+
+func _card(bg: Color) -> VBoxContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", Retro.box(bg, Retro.EDGE, 10, 14))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	p.add_child(v)
+	return v
+
+
+func _message_card(m: Dictionary) -> Control:
+	var v := _card(Color("1d1712"))
+	var h := Retro.label("%s  ·  Day %d" % [Game.person_name(m.id), int(m.day)], 13, Retro.DIM)
+	h.autowrap_mode = TextServer.AUTOWRAP_OFF
+	v.add_child(h)
+	v.add_child(Retro.label(m.text, 16, Retro.TEXT))
+	return v.get_parent()
+
+
 func _rolodex_card(id: String, st: Dictionary) -> Control:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Retro.box(PAPER, Color("b9a97f"), 2, 8))
+	var gb := Retro.box(Color(1, 1, 1, 0.07), Color.WHITE, 16, 10)
+	gb.shadow_size = 0
+	p.add_theme_stylebox_override("panel", gb)
 	p.custom_minimum_size = Vector2(300, 0)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 12)
 	p.add_child(row)
 	var face := Portrait.new()
 	face.person = id
 	face.round_frame = true
-	face.custom_minimum_size = Vector2(64, 64)
+	face.custom_minimum_size = Vector2(60, 60)
 	row.add_child(face)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 2)
 	row.add_child(col)
 	var d: Dictionary = Game.PEOPLE[id]
-	col.add_child(Retro.label(d.name, 16, INK, true))
-	var status := "DECEASED" if not st.alive else Game.feeling(st.rel)
-	col.add_child(Retro.label(status, 13, Retro.HOT if not st.alive else INK.lightened(0.3)))
-	col.add_child(Retro.label(d.role, 12, INK.lightened(0.2)))
+	col.add_child(PK.text(d.name, 16, PK.WHITE, 700))
+	if not st.alive:
+		col.add_child(PK.chip("Deceased", PK.RED))
+	else:
+		col.add_child(PK.chip(Game.feeling(st.rel), PK.GREEN if st.rel > 15 else (PK.RED if st.rel < -15 else PK.GOLD)))
+	p.tooltip_text = d.role
 	return p
 
 

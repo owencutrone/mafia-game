@@ -17,7 +17,7 @@ const STEAL_DANGER := {"cigarettes": 3, "fakes": 4, "booze": 5, "stereos": 6, "p
 const STEAL_HEAT := 6.0
 const CREDIT_MARKUP := 1.3         # fronted goods cost 30% more, due next week
 const RUNNER_CUT := 0.15
-const RUNNER_PER_DAY := 6
+const RUNNER_PER_DAY := 8
 const FENCE_RATE := 0.55           # of base price, no heat, no limit, no reputation
 const STASHES := {
 	"friend": {"name": "a friend's basement", "cap": 10, "risk": 0.05},   # free, the friend may get nervous
@@ -35,8 +35,8 @@ const CHOICES := {
 		["credit", "Take it on credit from Marco", "Nothing now, 30% more next week. Miss it and Marco cuts you off."],
 	],
 	"sell": [
-		["street", "Sell it yourself", "Best price, 6 boxes a day, builds heat."],
-		["runner", "Send a runner", "6 more boxes a day. He takes 15%, might get pinched, and might skim."],
+		["street", "Sell it yourself", "Best price, 8 boxes a day, builds heat."],
+		["runner", "Send a runner", "8 more boxes a day. He takes 15%, might get pinched, and might skim."],
 		["fence", "Dump it on a fence", "Instant, any amount, no heat. About half price."],
 	],
 	"store": [
@@ -87,7 +87,7 @@ static func steal(b: Dictionary, game: Node, g: String, id: String, rng: RandomN
 	var why := _crew_ok(game, id)
 	if why != "":
 		return why
-	var room: int = int(Business.storage(b).cap) - Business.stock(b)
+	var room: int = Business.capacity(b) - Business.stock(b)
 	if room <= 0:
 		return "No room to put stolen boxes anywhere."
 	var nm: String = game._short(id)
@@ -120,7 +120,7 @@ static func steal(b: Dictionary, game: Node, g: String, id: String, rng: RandomN
 static func credit(b: Dictionary, game: Node, g: String) -> String:
 	if b.get("cut_off", false):
 		return "Old Marco doesn't front you anymore. You burned that bridge."
-	if Business.stock(b) + Business.BUY_LOT > int(Business.storage(b).cap):
+	if Business.stock(b) + Business.BUY_LOT > Business.capacity(b):
 		return "No room for another lot."
 	var owe := roundi(Business.buy_cost(g, "solid") * CREDIT_MARKUP)
 	b.owed_marco = int(b.get("owed_marco", 0)) + owe
@@ -136,6 +136,8 @@ static func runner(b: Dictionary, game: Node, d: String, g: String, n: int, id: 
 	var why := _crew_ok(game, id)
 	if why != "":
 		return why
+	if HeatCase.laying_low(b, game):
+		return "You're lying low. The runners stay home."
 	n = mini(n, mini(Business.stock_of(b, g), RUNNER_PER_DAY - int(b.get("runner_today", 0))))
 	if n <= 0:
 		return "Nothing to send, or your runners are done for today."
@@ -208,7 +210,7 @@ static func unstash(b: Dictionary, s: String) -> String:
 	var moved := 0
 	var keep := []
 	for l in b.get("stash", {}).get(s, []):
-		var room: int = int(Business.storage(b).cap) - Business.stock(b)
+		var room: int = Business.capacity(b) - Business.stock(b)
 		var k := mini(room, int(l.qty))
 		if k > 0:
 			b.lots.append({"good": l.good, "qty": k, "quality": 3, "bad": false, "sup": "stash"})
@@ -272,7 +274,7 @@ static func settle_week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -
 ## Pay this week's envelope in boxes instead of cash: lowers heat as if paid,
 ## but he wants 1.3x the value.
 static func bribe_in_goods(b: Dictionary, game: Node, g: String) -> String:
-	var want := roundi(float(b.heat)) * 3
+	var want := roundi(float(b.heat)) * Business.BRIBE_PER_HEAT
 	if want <= 0:
 		return "The sergeant isn't asking for anything right now."
 	var boxes := ceili(want * 1.3 / float(Business.GOODS[g].base))

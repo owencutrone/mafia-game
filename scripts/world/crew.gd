@@ -70,7 +70,15 @@ func set_ultimate(id: String, ultimate_id: String) -> bool:
 	members[id]["ultimate_id"] = ultimate_id
 	return true
 
+## DEV FLAG: false = special abilities (Ultimates) are off in gameplay. The data, saves and code stay; set true to bring them back.
+const ABILITIES := false
+
+func _uid(id: String) -> String:
+	return members[id].get("ultimate_id", "") if ABILITIES else ""
+
 func _ult(id: String) -> Dictionary:
+	if not ABILITIES:
+		return {}
 	return ULTIMATES.get(members[id].get("ultimate_id", ""), {})
 
 func _moment_ready(id: String, day: int) -> bool:
@@ -83,12 +91,16 @@ func job_skill(id: String, tags: Array = []) -> float:
 	var s: float = members[id]["skill"]
 	if u.has("tag"):
 		s += u["tag_skill"] if u["tag"] in tags else u.get("else_skill", 0.0)
+	s += Inventory.edge(members[id])  # guns and vests lower job risk
 	return clampf(s, 1.0, MAX_SKILL)
 
 ## Hire someone from STARTERS with their authored stats, or as a green grunt.
 func hire_known(id: String) -> void:
 	var s: Array = STARTERS.get(id, [2.0, 4.0, 50, ""])
 	hire(id, s[0], s[1], s[2], s[3])
+	var ml := Engine.get_main_loop() as SceneTree # no Game autoload when run with -s
+	if ml != null and ml.root.has_node("Game"):
+		ml.root.get_node("Game").meet(id)
 
 func fire(id: String) -> void:
 	members.erase(id)
@@ -112,12 +124,12 @@ func set_right_hand(id: String) -> bool:
 	return true
 
 ## Spend days training a grunt (costs time, no risk). Caps at TRAIN_MAX_SKILL.
-func train(id: String, days: int) -> float:
+func train(id: String, days: int, mult := 1) -> float:
 	if not members.has(id) or not members[id]["alive"]:
 		return 0.0
 	var m: Dictionary = members[id]
 	var before: float = m["skill"]
-	m["training_xp"] += days
+	m["training_xp"] += days * mult
 	while m["training_xp"] >= TRAIN_XP_PER_LEVEL and m["skill"] < TRAIN_MAX_SKILL:
 		m["training_xp"] -= TRAIN_XP_PER_LEVEL
 		m["skill"] = minf(TRAIN_MAX_SKILL, m["skill"] + 1.0)
@@ -187,7 +199,7 @@ func send(ids: Array, danger: int, rng: RandomNumberGenerator, day: int, with_pl
 			m["ambition"] += AMBITION_PER_RISK
 		var dies := rng.randf() < death_chance(id, danger, day, tags, team)
 		if dies:   # Moments: at most one save per member, never more than one step
-			var uid: String = m["ultimate_id"]
+			var uid: String = _uid(id)
 			if uid == "lucky" and _moment_ready(id, day):
 				m["moment_day"] = day; moment = uid
 				dies = rng.randf() < death_chance(id, danger, day, tags, team)
@@ -198,7 +210,7 @@ func send(ids: Array, danger: int, rng: RandomNumberGenerator, day: int, with_pl
 				m["hurt_until_day"] = day + 2
 			if dies and not hen_used:
 				for other in team:
-					if other != id and members[other]["alive"] and members[other]["ultimate_id"] == "mother_hen":
+					if other != id and members[other]["alive"] and _uid(other) == "mother_hen":
 						hen_used = true; moment = "mother_hen"; dies = false
 						result = "partial"; m["hurt_until_day"] = day + rng.randi_range(2, 3)
 						break
@@ -219,6 +231,7 @@ func send(ids: Array, danger: int, rng: RandomNumberGenerator, day: int, with_pl
 			m["alive"] = false
 			out["dead"].append(id)
 			if id == right_hand:
+				m["was_rh"] = true
 				right_hand = ""
 				out["right_hand_lost"] = true
 				out["loyalty_hit"] = RIGHT_HAND_LOYALTY_HIT
@@ -230,7 +243,7 @@ func send(ids: Array, danger: int, rng: RandomNumberGenerator, day: int, with_pl
 	for id in alive_ids():
 		if not out["dead"].is_empty():
 			# Mother Hen's weakness: shaken twice as long if a friend dies on her job
-			var hen: bool = members[id]["ultimate_id"] == "mother_hen" and id in team
+			var hen: bool = _uid(id) == "mother_hen" and id in team
 			members[id]["grief_until_day"] = day + GRIEF_DAYS * (2 if hen else 1)
 		if out["right_hand_lost"]:
 			members[id]["loyalty"] = clampi(members[id]["loyalty"] + RIGHT_HAND_LOYALTY_HIT, 0, 100)

@@ -53,6 +53,39 @@ func _ready() -> void:
 			Settings.text_speed = ii
 			Settings.save())
 		ts.add_child(b)
+	add_child(MenuStyle.label("Display (F11 toggles fullscreen)", 16, MenuStyle.GOLD))
+	var dr := HBoxContainer.new()
+	dr.add_theme_constant_override("separation", 10)
+	add_child(dr)
+	var fs := MenuStyle.button("Fullscreen")
+	fs.toggle_mode = true
+	fs.button_pressed = Settings.fullscreen
+	fs.custom_minimum_size = Vector2(140, 40)
+	fs.toggled.connect(func(on: bool):
+		Settings.fullscreen = on
+		Settings.apply_display()
+		Settings.save())
+	dr.add_child(fs)
+	var sg := ButtonGroup.new()
+	for i in Settings.UI_SCALES.size():
+		var b := MenuStyle.button(Settings.UI_SCALES[i][0])
+		b.toggle_mode = true
+		b.button_group = sg
+		b.button_pressed = Settings.ui_scale == i
+		b.custom_minimum_size = Vector2(90, 40)
+		var ii := i
+		b.pressed.connect(func():
+			Settings.ui_scale = ii
+			Settings.apply_display()
+			Settings.save())
+		dr.add_child(b)
+	var vb := MenuStyle.button("Talking voices: On" if Settings.babble else "Talking voices: Off")
+	vb.custom_minimum_size = Vector2(260, 40)
+	vb.pressed.connect(func():
+		Settings.babble = not Settings.babble
+		vb.text = "Talking voices: On" if Settings.babble else "Talking voices: Off"
+		Settings.save())
+	add_child(vb)
 	var back := MenuStyle.button("Back")
 	back.custom_minimum_size = Vector2(200, 50)
 	back.pressed.connect(func(): back_pressed.emit())

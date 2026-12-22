@@ -15,7 +15,6 @@ const VISITS := {
 	"tony": {3: ["nightclub", Vector2i(13, 5)], 6: ["diner", Vector2i(4, 6)]},
 	"paulie": {2: ["diner", Vector2i(3, 3)], 5: ["diner", Vector2i(3, 3)]}, # pie for the knee
 	"vince": {1: ["kitchen", Vector2i(4, 3)], 4: ["karaoke", Vector2i(6, 6)], 6: ["diner", Vector2i(8, 6)]},
-	"ray": {5: ["alley", Vector2i(4, 2)]},
 	"minjun": {1: ["diner", Vector2i(12, 5)], 5: ["nightclub", Vector2i(11, 6)]},       # Monday coffee, Friday a drink
 	"sujin": {2: ["diner", Vector2i(9, 3)], 4: ["kitchen", Vector2i(3, 6)]},            # watches the neighbors
 	"danny": {3: ["karaoke", Vector2i(10, 4)], 6: ["diner", Vector2i(7, 5)]},           # Wednesday karaoke night
@@ -24,6 +23,48 @@ const VISITS := {
 	"lalo": {2: ["nightclub", Vector2i(9, 6)], 6: ["kitchen", Vector2i(10, 6)]},
 	"han": {2: ["diner", Vector2i(11, 3)]},
 }
+
+
+## id -> [from_hour, to_hour] at their post (to may pass 24 = after midnight). Outside it they are
+## off somewhere else. Never applies on quiet days or to the current job's person.
+const SHIFTS := {
+	"lucia": [6.0, 22.0], "gino": [6.0, 23.0], "hector": [8.0, 21.0],
+	"han": [17.0, 27.0], "danny": [18.0, 28.0], "minjun": [16.0, 27.0], "sujin": [10.0, 23.0],
+	"rosa": [19.0, 29.0], "lalo": [18.0, 28.0], "carmen": [8.0, 22.0],
+	"vince": [9.0, 26.0], "paulie": [8.0, 25.0], "tony": [10.0, 27.0],
+}
+const NIGHT_ROOMS := ["karaoke", "nightclub", "casino"]
+
+
+static func on_shift(id: String, hour: float) -> bool:
+	if not SHIFTS.has(id):
+		return true
+	var s: Array = SHIFTS[id]
+	return (hour >= s[0] and hour < s[1]) or (hour + 24.0 >= s[0] and hour + 24.0 < s[1])
+
+
+## Background folks present right now: crowds by day of week and hour (nightlife fills at night,
+## diners at mealtimes). Returns fresh [tile, suit, skin] copies so they can be moved.
+static func extras_in(room_id: String, game) -> Array:
+	var room: Dictionary = Interiors.ROOMS.get(room_id, {})
+	var base: Array = room.get("extras", [])
+	var out: Array = []
+	var h: float = game.hour()
+	var quiet: bool = game.day <= QUIET_DAYS or room_id in SCRIPTED_ROOMS
+	var p := 1.0
+	if room_id in NIGHT_ROOMS:
+		p = 1.0 if (h >= 18.0 or h < 4.0) else (0.4 if h >= 12.0 else 0.15)
+		if weekday(game.day) in [5, 6]:
+			p = minf(1.0, p + 0.25)
+	elif room_id == "diner":
+		p = 1.0 if (h >= 7.0 and h < 10.0) or (h >= 11.5 and h < 14.0) or (h >= 17.0 and h < 20.0) else 0.45
+	elif h >= 23.0 or h < 6.0:
+		p = 0.4
+	for i in base.size():
+		var roll := float(hash("%s/%d/%d/%d" % [room_id, game.day, int(h / 4.0), i]) % 100) / 100.0
+		if quiet or roll < p:
+			out.append([base[i][0], base[i][1], base[i][2]])
+	return out
 
 
 static func weekday(day: int) -> int:
@@ -43,12 +84,21 @@ static func home_of(id: String) -> String:
 static func where(id: String, game) -> Array:
 	var home := home_of(id)
 	var home_tile = Interiors.ROOMS[home]["people"][id] if home != "" else null
-	if game.day <= QUIET_DAYS or game.job.get("person", "") == id:
+	if game.day <= QUIET_DAYS or game.job.get("person", "") == id or _job_mentions(id, game):
 		return [home, home_tile]
+	if not on_shift(id, game.hour()):
+		return ["", null]   # off the clock: out of every building right now
 	var visit: Array = VISITS.get(id, {}).get(weekday(game.day), [])
 	if visit.is_empty():
 		return [home, home_tile]
 	return visit
+
+## True if the current job's text names this person, so a mission never sends you to an empty room.
+static func _job_mentions(id: String, game) -> bool:
+	var who: String = game.PEOPLE[id].get("name", "") if game.PEOPLE.has(id) else ""
+	var last: String = who.split(" ")[-1] if who != "" else ""
+	var text: String = str(game.job.get("text", "")) + " " + str(game.job.get("title", ""))
+	return last != "" and text.contains(last)
 
 ## {id: tile} of living people in this room today. Use in place of room.people.
 static func people_in(room_id: String, game) -> Dictionary:

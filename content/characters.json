@@ -1,7 +1,7 @@
 {
  "_note": "Look fields are for the portrait artist. Names are Owen's or plain common names for the culture. gang: romano, kim, hernandez, santos, ocampo, pastel, dixon, none.",
  "sal": {
-  "name": "Sal Romano",
+  "name": "Sal Santoro",
   "gang": "romano",
   "culture": "Italian-American",
   "age": "60s",
@@ -15,7 +15,7 @@
   "look": "Tall, lean, dark hair with gray temples, navy suit a size small, dry half-smile."
  },
  "donna": {
-  "name": "Donna Romano",
+  "name": "Donna Santoro",
   "gang": "romano",
   "culture": "Italian-American",
   "age": "30s",
@@ -188,5 +188,33 @@
   "culture": "Mexican",
   "age": "20s",
   "look": "Big, shaved head, tight white t-shirt, gold cross, scraped knuckles, soft voice."
+ },
+ "frankie": {
+  "name": "Uncle Frankie Santoro",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "60s",
+  "look": "Tan suit, wide red tie, wild gray hair, huge grin, sunglasses pushed up on his head."
+ },
+ "joey": {
+  "name": "Joey \"Two Phones\" Santoro",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "25",
+  "look": "Shiny blue track jacket, gold chain, a phone in each hand and an answer for neither."
+ },
+ "angie": {
+  "name": "Angie Santoro",
+  "gang": "romano",
+  "culture": "Italian-American",
+  "age": "28",
+  "look": "Leather jacket, long braid, grease on her cheek, arms already open for a hug."
+ },
+ "sarge": {
+  "name": "Sarge Beaumont",
+  "gang": "",
+  "culture": "American",
+  "age": "60s",
+  "look": "Olive jacket, gray buzz cut under a cap, scar through one eyebrow, ear protectors around his neck, shouts because he cannot hear."
  }
 }

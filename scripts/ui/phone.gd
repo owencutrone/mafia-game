@@ -10,7 +10,6 @@ extends CanvasLayer
 signal call_accepted(id: String)
 
 const REDIAL := 25.0 # seconds before a declined call rings again
-const TEXT_LINGER := 6.0 # seconds a text stays after the last bubble
 
 var allow_calls := true
 var blocked: Callable = func(): return false # true while a menu/dialogue is open: calls wait
@@ -23,7 +22,7 @@ var _text: PanelContainer
 var _col: VBoxContainer
 var _redial_at := 0.0
 var _ring_tw: Tween
-var _next_ring := 0.0
+var _ring_snd: Tween
 var _text_gen := 0
 
 
@@ -42,7 +41,12 @@ func _ready() -> void:
 
 
 func _build_call(root: Control) -> void:
-	_call = Retro.panel()
+	_call = PanelContainer.new() # iPhone-style incoming call banner
+	var csb := PK.sb(Color(0.08, 0.08, 0.1, 0.96), 28, Color(1, 1, 1, 0.14), 14)
+	csb.shadow_color = Color(0, 0, 0, 0.5)
+	csb.shadow_size = 18
+	csb.shadow_offset = Vector2(0, 6)
+	_call.add_theme_stylebox_override("panel", csb)
 	_call.visible = false
 	root.add_child(_call)
 	var row := HBoxContainer.new()
@@ -57,26 +61,31 @@ func _build_call(root: Control) -> void:
 	col.custom_minimum_size = Vector2(260, 0)
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(col)
-	var tag := Retro.label("INCOMING CALL", 13, Retro.DIM)
+	var tag := PK.text("INCOMING CALL", 11, PK.MUTE, 800)
 	tag.autowrap_mode = TextServer.AUTOWRAP_OFF
 	col.add_child(tag)
-	_who = Retro.label("", 22, Retro.EDGE, true)
+	_who = PK.text("", 24, PK.WHITE, 800)
 	_who.autowrap_mode = TextServer.AUTOWRAP_OFF
 	col.add_child(_who)
 	var btns := HBoxContainer.new()
 	btns.add_theme_constant_override("separation", 8)
 	col.add_child(btns)
-	var acc := Retro.button("Accept", 120)
+	var acc := PK.button("Accept", "ok")
+	acc.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	acc.pressed.connect(accept_call)
 	btns.add_child(acc)
-	var dec := Retro.button("Decline", 120)
+	var dec := PK.button("Decline", "go")
+	dec.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dec.pressed.connect(decline_call)
 	btns.add_child(dec)
 
 
 func _build_text(root: Control) -> void:
 	_text = PanelContainer.new()
-	var sb := Retro.box(Color(0.1, 0.07, 0.05, 0.97), Retro.EDGE, 18, 12)
+	var sb := PK.sb(Color(0.08, 0.08, 0.1, 0.96), 26, Color(1, 1, 1, 0.14), 14)
+	sb.shadow_color = Color(0, 0, 0, 0.5)
+	sb.shadow_size = 18
+	sb.shadow_offset = Vector2(0, 6)
 	_text.add_theme_stylebox_override("panel", sb)
 	_text.visible = false
 	root.add_child(_text)
@@ -93,9 +102,6 @@ func _place() -> void:
 
 
 func _process(_d: float) -> void:
-	if ringing and Time.get_ticks_msec() / 1000.0 >= _next_ring:
-		_next_ring += 3.2
-		Audio.phone_ring()
 	if not allow_calls or ringing or Game.pending_call.is_empty() or blocked.call():
 		return
 	if Time.get_ticks_msec() / 1000.0 >= _redial_at:
@@ -112,8 +118,8 @@ func _ring() -> void:
 	_call.size = Vector2.ZERO
 	await get_tree().process_frame
 	_place()
-	Audio.phone_ring()
-	_next_ring = Time.get_ticks_msec() / 1000.0 + 3.2
+	Audio.popup()
+	_ring_loop()
 	if _ring_tw:
 		_ring_tw.kill()
 	_ring_tw = create_tween().set_loops()
@@ -123,12 +129,25 @@ func _ring() -> void:
 	_ring_tw.tween_interval(0.9)
 
 
+## Ring tone every 3.2 s while the call is up (stops with _stop_ring).
+func _ring_loop() -> void:
+	if _ring_snd:
+		_ring_snd.kill()
+	_ring_snd = create_tween().set_loops()
+	_ring_snd.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_ring_snd.tween_callback(Audio.phone_ring)
+	_ring_snd.tween_interval(3.2)
+
+
 func _stop_ring() -> void:
+	if _ring_snd:
+		_ring_snd.kill()
 	ringing = false
 	_call.visible = false
 	_call.rotation = 0.0
 	if _ring_tw:
 		_ring_tw.kill()
+	_next_text.call_deferred()
 
 
 func accept_call() -> void:
@@ -147,43 +166,42 @@ func decline_call() -> void:
 
 # ---------- texts ----------
 func _next_text() -> void:
-	if texting or Game.pending_texts.is_empty():
-		return
+	if texting or ringing or Game.pending_texts.is_empty():
+		return # a text never pops up over a ringing call; it waits for the call to end
 	var m: Dictionary = Game.pending_texts.pop_front()
 	texting = true
 	_text_gen += 1
 	var gen := _text_gen
 	for c in _col.get_children():
 		c.queue_free()
-	var head := Retro.label("TEXT  ·  %s" % Game.person_name(m.id), 14, Retro.DIM)
+	var head := PK.text("MESSAGE  ·  %s" % Game.person_name(m.id).to_upper(), 11, PK.MUTE, 800)
 	head.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_col.add_child(head)
 	_col.add_child(_bubble(m.text, false))
 	var opts: Array = m.get("options", [])
 	if opts.is_empty():
+		_dismiss_button(gen)
 		_show_text()
-		_finish_text(gen, TEXT_LINGER)
 		return
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	_col.add_child(box)
 	for o in opts:
-		var b := Retro.button(o.label, 300)
+		var b := PK.button(o.label)
 		b.pressed.connect(func(): _pick(m.id, o, box, gen))
 		box.add_child(b)
-	_show_text()
-	_finish_text(gen, 40.0) # unanswered texts just go away; the story never waits on a reply
+	var later := PK.button("Not now")
+	later.pressed.connect(func():
+		box.queue_free()
+		_finish_text(gen))
+	box.add_child(later)
+	_show_text() # a text stays until the player answers or dismisses it
 
 
-func _bubble(t: String, mine: bool) -> PanelContainer:
-	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Retro.box(Color("8a4a30") if mine else Color("3a2a1e"), Color(0, 0, 0, 0), 12, 8))
-	var l := Retro.label(t, 16)
-	l.custom_minimum_size = Vector2(290, 0)
-	if mine:
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	p.add_child(l)
-	return p
+func _bubble(t: String, mine: bool) -> Control:
+	var b := PK.bubble(t, mine, 290)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_END if mine else Control.SIZE_SHRINK_BEGIN
+	return b
 
 
 func _pick(id: String, o: Dictionary, box: Node, gen: int) -> void:
@@ -191,12 +209,9 @@ func _pick(id: String, o: Dictionary, box: Node, gen: int) -> void:
 	_col.add_child(_bubble(o.label, true))
 	Game.text_replied.emit(id, o.get("key", ""))
 	if o.get("reply", "") != "":
-		await get_tree().create_timer(0.9).timeout
-		if gen != _text_gen:
-			return
 		_col.add_child(_bubble(o.reply, false))
+	_dismiss_button(gen)
 	_show_text()
-	_finish_text(gen, TEXT_LINGER)
 
 
 func _show_text() -> void:
@@ -208,8 +223,14 @@ func _show_text() -> void:
 	_place()
 
 
-func _finish_text(gen: int, secs: float) -> void:
-	await get_tree().create_timer(secs).timeout
+func _dismiss_button(gen: int) -> void:
+	var ok := PK.button("OK")
+	ok.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ok.pressed.connect(func(): _finish_text(gen))
+	_col.add_child(ok)
+
+
+func _finish_text(gen: int) -> void:
 	if gen != _text_gen:
 		return
 	_text.visible = false

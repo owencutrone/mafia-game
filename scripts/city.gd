@@ -12,16 +12,23 @@ var hud: Hud
 var dialogue: DialogueBox
 var pause: PauseMenu
 var path: Array = []
+var _enter_hint: Label
+var _hint_t := 0.0
 var arrive_action := "" # "place:<id>" or "talk:<id>" once the walk ends
 var _menu: PanelContainer
 var biz: BusinessPanel
 var _tip: Label
 var phone: Phone
 var _bark_t := 12.0
+var _radio_t := 15.0
 var territory: TerritoryOverlay
+var waypoints: WaypointLayer
+var _nb := {}
 
 
 func _ready() -> void:
+	Game.autosave() # a calm moment: you just arrived
+	_dir_rng.randomize()
 	view = load("res://scripts/view/city_view.gd").new()
 	add_child(view)
 	view.set_city(city)
@@ -35,15 +42,30 @@ func _ready() -> void:
 	cam = load("res://scripts/view/camera_controller.gd").new()
 	cam.position = view.player_pos
 	cam.zoom = Vector2(0.9, 0.9)
-	cam.limit_left = -200
-	cam.limit_top = -200
-	cam.limit_right = int(view.size_px().x) + 200
-	cam.limit_bottom = int(view.size_px().y) + 200
+	cam.limit_left = -700 # the camera drifts out over the forest and mountains: nothing blocks it, there is just nothing to drive to
+	cam.limit_top = -700
+	cam.limit_right = int(view.size_px().x) + 700
+	cam.limit_bottom = int(view.size_px().y) + 500
 	add_child(cam)
 	hud = Hud.new()
 	add_child(hud)
-	hud.hint.text = "Click a building to walk there.   WASD or right-drag to look around, mouse wheel to zoom."
+	Coach.once.call_deferred("city", hud)
+	var mm := Minimap.new()
+	mm.setup(city, cam, view)
+	hud.add_minimap(mm)
+	var pins := LandmarkPins.new()
+	view.add_child(pins)
+	pins.setup(city, view)
+	waypoints = WaypointLayer.new()
+	view.add_child(waypoints)
+	waypoints.setup(city, view)
+	mm.waypoints = waypoints
+	mm.waypoint_requested.connect(func(t: Vector2i): _set_waypoint(t))
+	hud.objective = func(): return Waypoint.city_lines(city, _nbrs(), view.tile_at(view.player_pos))
+	hud.arrows.provider = _arrow_targets
+	hud.hint.text = "Click a building to walk there.   Ctrl-click or right-click the minimap: set a waypoint.   WASD drives, wheel zooms, H = help."
 	hud.menu_pressed.connect(func(): pause.open())
+	hud.phone_pressed.connect(func(): pause.open_phone())
 	dialogue = DialogueBox.new()
 	add_child(dialogue)
 	dialogue.closed.connect(_refresh)
@@ -70,6 +92,12 @@ func _ready() -> void:
 	add_child(phone)
 	Game.changed.connect(_refresh)
 	Game.changed.connect(_maybe_chapter_card)
+	Game.changed.connect(_maybe_mourn)
+	Game.changed.connect(_maybe_funeral)
+	Game.changed.connect(_maybe_story)
+	_maybe_story.call_deferred()
+	_maybe_mourn.call_deferred()
+	_maybe_funeral.call_deferred()
 	_maybe_chapter_card.call_deferred()
 	_refresh()
 	Audio.play_music("city")
@@ -107,18 +135,57 @@ func _intro_card() -> void:
 ## Random street encounters: now and then, driving through rougher districts, something happens.
 var _enc_cool := 20.0
 
+var _dir_rng := RandomNumberGenerator.new()
+var _pull_cool := 0.0
+
+## Storyteller cards and cop pull-overs open only once you have stopped (Owen: nothing interrupts driving).
+func _maybe_event() -> void:
+	if not can_interrupt() or Game.story < 2:
+		return
+	if _enc_key != "":
+		if _play_encounter():
+			return
+	if Game.facts.has("event_card"): # dialogue was closed without choosing: drop the stale card so events keep coming
+		Game.facts.erase("event_card")
+	_pull_cool -= 0.3
+	if _pull_cool <= 0.0 and Game.facts.has("biz") and view.cop_near(90.0):
+		_pull_cool = 90.0
+		if Director.pullover(Game, _dir_rng):
+			dialogue.open("stranger")
+			return
+	if Director.open_queued(Game):
+		dialogue.open("stranger")
+
+
 func _maybe_encounter() -> void:
 	_enc_cool -= 1.0
-	if _enc_cool > 0.0 or _busy() or Game.story < 2:
+	if _enc_cool > 0.0 or _busy() or Game.story < 2 or _enc_key != "":
 		return
 	var key := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
 	var chance: float = {"R": 0.08, "X": 0.05, "D": 0.04, "B": 0.05, "F": 0.05}.get(key, 0.02)
 	if randf() < chance:
 		_enc_cool = 40.0
-		path.clear()
-		arrive_action = ""
-		Game.start_encounter(key)
+		_enc_key = key # Owen's rule: nothing interrupts or cancels a drive. It waits until you have stopped.
+
+
+var _enc_key := "" # a street encounter rolled while driving, played once you stop
+
+
+func _play_encounter() -> bool:
+	var key := _enc_key
+	_enc_key = ""
+	var heat_now: float = float(Game.facts.get("biz", {}).get("heat", 0.0)) if Game.facts.get("biz", null) is Dictionary else 0.0
+	if Game.facts.get("first_gun", false) and heat_now >= 50.0 and randf() < 0.25:
+		Game.facts["fight_mode"] = "raid" # high heat: the police come for you, tougher the hotter you are
+		get_tree().change_scene_to_file("res://scenes/street_fight.tscn")
+		return true
+	if Game.facts.get("first_gun", false) and key in ["R", "X", "D"] and randf() < 0.2:
+		get_tree().change_scene_to_file("res://scenes/street_fight.tscn") # thugs with guns: a street shootout
+		return true
+	if Game.start_encounter(key):
 		dialogue.open("stranger")
+		return true
+	return false
 
 
 ## Overheard on the street: a line from content/barks.json for whoever owns this district.
@@ -129,7 +196,17 @@ func _street_bark() -> void:
 	var lines: Array = barks.get(key, barks.get("street_neutral", []))
 	if lines.is_empty():
 		return
+	if randf() < 0.3:
+		var sign_line := FamilyTouches.sign(Game)
+		if sign_line != "":
+			hud.show_news(sign_line)
+			return
 	var line = lines[randi() % lines.size()]
+	var dk := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
+	var hello := Reputation.greeting(Game, dk) if randf() < 0.4 else ""
+	if hello != "":
+		hud.show_news("%s: %s" % [dist.name, hello])
+		return
 	hud.show_news("Overheard in %s: \"%s\"" % [dist.name, str(line)])
 
 
@@ -137,15 +214,65 @@ func save_game() -> bool:
 	return Game.save_game()
 
 
+func _nbrs() -> Dictionary:
+	if _nb.is_empty():
+		_nb = Territory.neighbors(city)
+	return _nb
+
+
+## Targets for the edge-of-screen arrows (world pixels).
+func _arrow_targets() -> Array:
+	var out: Array = []
+	var me: Vector2i = view.tile_at(view.player_pos)
+	for t in waypoints.targets:
+		var tile: Vector2 = t.marker if t.known else t.area
+		var d := Vector2(me).distance_to(tile)
+		out.append({"world": tile * 48.0, "color": t.color, "label": "%s  %s" % [t.name if t.known else "???", Waypoint.fmt_dist(d)]})
+	return out
+
+
+## Set (or, on the same spot, clear) your own waypoint.
+func _set_waypoint(t: Vector2i, nm := "") -> void:
+	var w := Waypoint.click_target(city, t)
+	if nm != "":
+		w.name = nm
+	var cur := Waypoint.custom()
+	if not cur.is_empty() and cur.tile == w.tile:
+		Waypoint.clear_custom()
+		hud.show_news("Waypoint cleared.")
+		return
+	Waypoint.set_custom(w.tile, w.name)
+	Audio.ui_open()
+	var from: Vector2i = view.tile_at(view.player_pos)
+	var tg: Array = Waypoint.targets(city, _nbrs()).filter(func(x): return x.kind == "wp")
+	hud.show_news("Waypoint set: %s  ·  %s" % [w.name, Waypoint.how_far(city, from, tg[0])])
+
+
 func _refresh() -> void:
+	if Game.facts.has("biz"):
+		FirstWeek.sync(Game.facts.biz, Game)
 	view.target_place = Game.job.get("place", "")
 
 
 func _busy() -> bool:
-	return Game.facts.has("wait_to") or biz.visible or dialogue.visible or pause.visible or phone.ringing
+	return _cutscene or get_tree().get_first_node_in_group("cutscene") != null or Game.facts.has("wait_to") or biz.visible or dialogue.visible or pause.visible or phone.ringing
+
+
+## Like _busy(), but a ringing phone doesn't lock the map: you can keep driving and clicking while it rings.
+func _input_busy() -> bool:
+	return _cutscene or get_tree().get_first_node_in_group("cutscene") != null or Game.facts.has("wait_to") or biz.visible or dialogue.visible or pause.visible
 
 
 func _process(delta: float) -> void:
+	_still_t = _still_t + delta if _is_still() else 0.0
+	_poll_t -= delta
+	if _poll_t <= 0.0: # scenes that were held back while you drove fire once you have stopped
+		_poll_t = 0.3
+		_maybe_chapter_card()
+		_maybe_story()
+		_maybe_mourn()
+		_maybe_funeral()
+		_maybe_event()
 	view.label_alpha = clampf((1.0 - cam.zoom.x) * 2.5 + 0.25, 0.0, 1.0)
 	var ct: Vector2i = view.tile_at(cam.get_screen_center_position())
 	if ct.x >= 0 and ct.y >= 0 and ct.x < City.W and ct.y < City.BH * City.BLOCK:
@@ -153,16 +280,40 @@ func _process(delta: float) -> void:
 		if amb == "E" and Vector2(ct).distance_to(Vector2(city.places.railyard.rect.get_center())) < 16.0:
 			amb = "RAIL" # trains, brakes and horns near the yard
 		Audio.set_district(amb) # ambience follows the camera
+	if Game.facts.has("taxi_to") and not _busy() and not get_tree().paused:
+		var to: String = Game.facts.taxi_to
+		Game.facts.erase("taxi_to")
+		if city.places.has(to):
+			_taxi(to)
+	if Game.facts.has("ride_along") and not _busy() and not get_tree().paused:
+		var ra: Dictionary = Game.facts.ride_along
+		Game.facts.erase("ride_along")
+		if city.places.has(ra.get("to", "")):
+			ride_along(ra.to, ra.get("driver", ""), ra.get("lines", []))
 	_bark_t -= delta
 	if _bark_t <= 0.0 and not _busy():
 		_bark_t = randf_range(18.0, 30.0)
 		_street_bark()
+	_radio_t -= delta
+	if _radio_t <= 0.0:
+		_radio_t = randf_range(25.0, 40.0)
+		if Game.vehicle != "" and not _busy():
+			var rl := Radio.line(Game, RandomNumberGenerator.new())
+			if rl != "":
+				Game.news.emit(rl)
 	_van_tick(delta)
+	_update_enter_hint(delta)
+	_check_waypoint_reached()
 	_wasd_drive()
 	cam.set("follow_pos", view.player_pos)
-	if path.is_empty():
+	if path.is_empty() or _busy(): # never autopilot through a dialogue, menu, call or scene
+		_throttle = 0.4
 		return
+	if dialogue.visible or biz.visible:
+		return # a call you accepted mid-drive: the car waits while you talk
 	var target: Vector2 = view.tile_center(path[0])
+	_throttle = minf(1.0, _throttle + delta * 0.5 * Cars.accel(Game.vehicle, Game))
+	_crash_check()
 	var spd := SPEED * _vehicle_mult() * (1.4 if Game.ultimate == "wheelman" else 1.0)
 	if target != view.player_pos:
 		view.player_dir = (target - view.player_pos).normalized()
@@ -170,12 +321,28 @@ func _process(delta: float) -> void:
 	if view.player_pos.distance_to(target) < 1.0:
 		Game.player_tile = path.pop_front()
 		Game.pass_time(0.03) # about two minutes a block
+		var _fl := CarTrouble.roll_flat(Game, _dir_rng)
+		if _fl != "":
+			Game.news.emit(_fl)
 		var tk: Vector2i = Game.player_tile
 		Game.explore(city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))))
+		if tk in city.gates and not Game.facts.has("gate_toast"):
+			hud.show_news("The road ends at a barricade. Past it is forest and mountains: there is nothing out there for you.")
+			Game.facts["gate_toast"] = true
 		_maybe_encounter()
+		Director.roll(Game, city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))), _dir_rng)
 		if path.is_empty():
 			_arrive()
 
+
+
+func _check_waypoint_reached() -> void:
+	var w := Waypoint.custom()
+	if w.is_empty():
+		return
+	if Vector2(w.tile).distance_to(view.player_pos / 48.0) < 1.6 or Vector2(Waypoint.snap_road(city, w.tile)).distance_to(view.player_pos / 48.0) < 0.8:
+		Waypoint.clear_custom()
+		hud.show_news("You've reached your waypoint: %s." % w.name)
 
 
 ## Your delivery van drives from Your Apartment to the market district, then the run resolves.
@@ -183,6 +350,7 @@ var _van_path: Array = []
 
 func _van_tick(delta: float) -> void:
 	var b: Dictionary = Game.facts.get("biz", {})
+	view.rival_vans = RivalWar.map_vans(b, Game)
 	if not b.has("van"):
 		view.van_pos = Vector2.INF
 		_van_path = []
@@ -219,17 +387,20 @@ func _van_tick(delta: float) -> void:
 ## Lent starter cars (Nonna's pizza car, Han's van, Mateo's truck) crawl, so bought cars feel like upgrades.
 const LENT_CARS := ["pizza_car", "delivery_van", "produce_truck"]
 
+var _throttle := 0.4   # eases up to 1.0 while driving; resets after stops or crashes
+
 func _vehicle_mult() -> float:
 	if Game.vehicle == "":
 		return 1.0
 	if Game.vehicle in LENT_CARS:
 		return 0.3
-	return Cars.speed(Game, Game.vehicle) # bought cars differ (scripts/world/cars.gd)
+	var bad: bool = Weather.rain(Game.day, Game.hour()) > 0.5 or Weather.fog(Game.day, Game.hour()) > 0.5
+	return Cars.speed(Game, Game.vehicle) * Cars.damage_mult(Game, Game.vehicle) * CarTrouble.speed_mult(Game) * _throttle * (0.85 if bad else 1.0) # bought cars differ (scripts/world/cars.gd); rain and fog slow you
 
 
 ## WASD drives one road tile at a time; it cancels a click route at the next tile.
 func _wasd_drive() -> void:
-	if _busy():
+	if _input_busy():
 		return
 	var d := Vector2i.ZERO
 	if Input.is_physical_key_pressed(KEY_A): d = Vector2i.LEFT
@@ -240,9 +411,9 @@ func _wasd_drive() -> void:
 		return
 	_menu.visible = false
 	cam.set("follow", true)
+	arrive_action = "" # steering by hand always cancels the click route's "and then go inside"
 	if path.size() > 1:
 		path = [path[0]] # finish the current tile, then obey the keys
-		arrive_action = ""
 	if not path.is_empty():
 		return
 	var cur: Vector2i = view.tile_at(view.player_pos)
@@ -253,22 +424,92 @@ func _wasd_drive() -> void:
 		path = [nxt]
 
 
+## Owen's rule: no cutscene ever interrupts movement. They wait until you have stopped (no route, no drive key, not about to enter a place).
+var _still_t := 0.0
+var _poll_t := 0.0
+
+
+func _is_still() -> bool:
+	if not path.is_empty() or arrive_action != "":
+		return false
+	for k in [KEY_W, KEY_A, KEY_S, KEY_D]:
+		if Input.is_physical_key_pressed(k):
+			return false
+	return true
+
+
+func can_interrupt() -> bool:
+	return _still_t >= 0.5 and not _busy()
+
+
 ## One title card the first time each chapter starts.
 var _card_busy := false
+var _cutscene := false # a ride or story scene is playing
 
 
 func _maybe_chapter_card() -> void:
-	if _card_busy or Game.facts.get("card_shown", 0) >= Game.chapter() or Game.chapter() < 1:
+	if _card_busy or Game.facts.get("card_shown", 0) >= Game.chapter() or Game.chapter() < 1 or not can_interrupt():
 		return
 	_card_busy = true
 	Game.facts["card_shown"] = Game.chapter()
 	await ChapterCard.play(self, Game.chapter())
+	await Rides.play_moment(Game, self, "chapter_open", str(Game.chapter()), "chapter_%d" % Game.chapter())
+	_card_busy = false
+
+
+## Rocco's story scenes (content/story_scenes.json): the next due one plays on the map when nothing else is going on.
+func _maybe_story() -> void:
+	StoryScenes.guide()
+	if _card_busy or not can_interrupt() or Game.location != "" or not Game.facts.get("mourn", []).is_empty():
+		return
+	var id := StoryScenes.next(view.tile_at(view.player_pos), city)
+	if id == "":
+		return
+	_card_busy = true
+	_cutscene = true
+	await StoryScenes.play(self, id)
+	_cutscene = false
+	_card_busy = false
+	_maybe_story.call_deferred() # the next one in the chain, if due
+
+
+## Someone died on a job: a quiet "in memory" scene the next time you're on the map and not mid-talk.
+func _maybe_mourn() -> void:
+	var list: Array = Game.facts.get("mourn", [])
+	if list.is_empty() or _card_busy or not can_interrupt():
+		return
+	Game.facts.erase("mourn")
+	_card_busy = true
+	for id: String in list:
+		var d: Dictionary = Game.PEOPLE.get(id, {})
+		var fam: String = Game.FAMILY.get(id, "their family")
+		var shots: Array = [{"bg": "black"}, {"title": str(d.get("name", id)).to_upper(), "sub": "Day %d" % Game.day},
+			{"say": "", "text": "The job went wrong and %s didn't come home." % str(d.get("name", id)).split(" ")[0]},
+			{"say": "", "text": "Somebody has to tell %s. Your desk has the paper and the pen." % fam}]
+		await Cutscene.play(self, shots)
+	_card_busy = false
+
+
+## The day after someone close to you dies: the funeral (scripts/world/funeral.gd). Only once you have stopped, never mid-drive.
+func _maybe_funeral() -> void:
+	if _card_busy or not can_interrupt() or Game.location != "" or not Game.facts.get("mourn", []).is_empty():
+		return
+	var id := Funeral.due(Game)
+	if id == "":
+		return
+	_card_busy = true
+	_cutscene = true
+	await Funeral.play(self, Game, id)
+	_cutscene = false
 	_card_busy = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T and not dialogue.visible:
 		territory.toggle()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_V and Game.facts.has("biz") and not dialogue.visible and not get_tree().paused:
+		HideoutCutaway.open(self)
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B and Game.facts.has("biz") and not dialogue.visible:
 		if biz.visible:
@@ -277,7 +518,29 @@ func _unhandled_input(event: InputEvent) -> void:
 			_menu.visible = false
 			biz.open()
 		return
-	if _busy():
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R and Game.vehicle != "" and not _input_busy() and not dialogue.visible:
+		var rt := Radio.tune(Game)
+		if rt != "":
+			Game.news.emit(rt)
+			_radio_t = 3.0
+		return
+	if event is InputEventKey and event.pressed and not event.echo and not _input_busy() and not dialogue.visible and (event.physical_keycode == KEY_F or event.physical_keycode == KEY_J):
+		var here: Vector2i = view.tile_at(view.player_pos)
+		var msg := ""
+		if event.physical_keycode == KEY_F:
+			msg = Cars.unpark(Game, here) if Game.vehicle == "" else Cars.park(Game, here) + " " + CarTrouble.park_ticket(Game, city.district_key(Vector2i(clampi(here.x / City.BLOCK, 0, City.BW - 1), clampi(here.y / City.BLOCK, 0, City.BH - 1))) in ["D"], _dir_rng)
+		elif Game.vehicle == "" and not Game.facts.has("parked") and _near_traffic():
+			var jr := RandomNumberGenerator.new()
+			jr.randomize()
+			msg = Cars.jack(Game, jr)
+		if msg != "":
+			Game.news.emit(msg)
+			Game.changed.emit()
+		return
+	if _input_busy():
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+		enter_nearby()
 		return
 	if event is InputEventMouseMotion:
 		var t: Vector2i = view.tile_at(view.get_global_mouse_position())
@@ -300,15 +563,79 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_menu.visible = false
 		var t: Vector2i = view.tile_at(view.get_global_mouse_position())
-		for id in City.STREET_PEOPLE:
-			if City.STREET_PEOPLE[id] == t and Game.people[id].alive:
-				_go(t + Vector2i.UP if city.is_road(t + Vector2i.UP) else t + Vector2i.DOWN, "talk:" + id)
+		if event.ctrl_pressed:
+			if t.x >= 0 and t.y >= 0 and t.x < City.W and t.y < City.H - 2:
+				_set_waypoint(t)
+			return
+		_click_tile(t)
+
+
+## A left click on a map tile: talk to the person there, go to the place there, or drive to the road tile.
+func _click_tile(t: Vector2i) -> void:
+	for id in City.STREET_PEOPLE:
+		if City.STREET_PEOPLE[id] == t and Game.people[id].alive:
+			_go(t + Vector2i.UP if city.is_road(t + Vector2i.UP) else t + Vector2i.DOWN, "talk:" + id)
+			return
+	var pid := city.place_at(t)
+	if pid != "":
+		_go(city.places[pid].door, "place:" + pid)
+	elif city.is_road(t):
+		_go(t, "")
+	else:
+		# a click on the sidewalk, awning or sign next to a building still counts as that building
+		for id in city.places:
+			if city.places[id].rect.grow(1).has_point(t):
+				_go(city.places[id].door, "place:" + id)
 				return
-		var pid := city.place_at(t)
-		if pid != "":
-			_go(city.places[pid].door, "place:" + pid)
-		elif city.is_road(t):
-			_go(t, "")
+		# otherwise drive to the nearest street within a few tiles instead of ignoring the click
+		for r in range(1, 4):
+			for dy in range(-r, r + 1):
+				for dx in range(-r, r + 1):
+					if maxi(absi(dx), absi(dy)) == r and city.is_road(t + Vector2i(dx, dy)):
+						_go(t + Vector2i(dx, dy), "")
+						return
+
+
+## The place whose door you are standing at (or one tile from), or "".
+func nearby_place() -> String:
+	var here: Vector2i = view.tile_at(view.player_pos)
+	var best := ""
+	var best_d := 99
+	for id in city.places:
+		var d: Vector2i = city.places[id].door
+		var dist := maxi(absi(d.x - here.x), absi(d.y - here.y))
+		if dist <= 1 and dist < best_d: # two doors side by side: the nearer one wins
+			best = id
+			best_d = dist
+	return best
+
+
+## E: go inside the building you're at. Cancels any auto-drive first. Returns true if it opened one.
+func enter_nearby() -> bool:
+	var pid := nearby_place()
+	if pid == "":
+		return false
+	path.clear()
+	arrive_action = ""
+	_open_place(pid)
+	return true
+
+
+func _update_enter_hint(delta: float) -> void:
+	_hint_t -= delta
+	if _hint_t > 0.0:
+		return
+	_hint_t = 0.15
+	if _enter_hint == null:
+		_enter_hint = Retro.label("", 20)
+		_enter_hint.add_theme_color_override("font_outline_color", Color.BLACK)
+		_enter_hint.add_theme_constant_override("outline_size", 6)
+		_enter_hint.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		_enter_hint.position.y -= 130
+		_enter_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_tip.get_parent().add_child(_enter_hint)
+	var pid := "" if _input_busy() else nearby_place()
+	_enter_hint.text = "" if pid == "" else "E: enter %s" % city.places[pid].name
 
 
 func _go(to: Vector2i, action: String) -> void:
@@ -317,18 +644,30 @@ func _go(to: Vector2i, action: String) -> void:
 		Game.player_tile = here
 	path = city.road_path(Game.player_tile, to)
 	if path.is_empty() and Game.player_tile != to:
+		arrive_action = "" # no route: stop, don't keep driving the old one
+		hud.show_news("No road leads there from here.")
 		return
 	if not path.is_empty() and path[0] == Game.player_tile:
 		path.pop_front()
 	arrive_action = action
+	cam.set("follow", true) # the camera rides along with a click-drive too
 	# shift-click = taxi: pay by distance, the clock jumps, you're there (the lent car is slow on the big map)
 	if Input.is_key_pressed(KEY_SHIFT) and path.size() > 4:
 		var fare := 8 + path.size() / 3
 		if Game.money >= fare:
 			Game._cash(-fare, "Taxi")
-			Game.pass_time(path.size() * 0.01)
+			Audio.play_sfx("taxi_fare")
+			var hours := path.size() * 0.01
 			var last: Vector2i = path[-1]
 			path.clear()
+			var dname := "downtown"
+			var near := city.place_at(last)
+			if near != "":
+				dname = city.places[near].name
+			_cutscene = true
+			await Rides.play_ride(Game, self, "taxi", dname) # skippable; the clock moves either way
+			_cutscene = false
+			Game.pass_time(hours)
 			Game.player_tile = last
 			view.player_pos = view.tile_center(last)
 			Game.explore(city.district_key(Vector2i(clampi(last.x / City.BLOCK, 0, City.BW - 1), clampi(last.y / City.BLOCK, 0, City.BH - 1))))
@@ -353,31 +692,105 @@ func _ride(from_id: String, to_id: String) -> void:
 	var q: Dictionary = city.ride_cost(from_id, to_id)
 	var line: String = "bus" if city.places[to_id].station == "bus" or city.places[from_id].station == "bus" else "subway"
 	Game._cash(-int(q.fare), "Fare (%s)" % line)
+	Audio.play_sfx("bus_travel" if line == "bus" else "taxi_fare")
+	await _travel(to_id, float(q.hours), "transit", "You rode the %s to %s (%d min, $%d)." % [line, city.places[to_id].name, int(q.hours * 60), int(q.fare)])
+
+
+## Phone taxi (Services app): already paid, so just fade, move you, and show the line.
+func _taxi(to_id: String) -> void:
+	await ride_along(to_id, "", [])
+
+
+## You are the passenger: someone else drives, the camera follows the car through the real city and
+## they talk (captions, no interruption of any controls). Space or Esc skips ahead. lines: [[speaker, text], ...]
+func ride_along(to_id: String, driver: String, lines: Array) -> void:
+	var door: Vector2i = city.places[to_id].door
+	var here: Vector2i = view.tile_at(view.player_pos)
+	if city.is_road(here):
+		Game.player_tile = here
+	var route: Array = city.road_path(Game.player_tile, door)
 	path.clear()
 	arrive_action = ""
+	if route.size() < 3:
+		Game.player_tile = door
+		view.player_pos = view.tile_center(door)
+		return
+	if lines.is_empty():
+		lines = RideTalk.lines(driver, Game)
+	var who: String = "Driver" if driver == "" else str(Game.PEOPLE[driver].name).split(" ")[0]
+	_cutscene = true
+	var saved: String = Game.vehicle
+	Game.vehicle = "sedan"
+	var layer := CanvasLayer.new()
+	layer.layer = 55
+	add_child(layer)
+	var cap := Label.new()
+	cap.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	cap.offset_top = -90
+	cap.offset_bottom = -30
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cap.add_theme_font_size_override("font_size", 20)
+	cap.add_theme_color_override("font_color", Color("f1ede4"))
+	cap.add_theme_color_override("font_outline_color", Color.BLACK)
+	cap.add_theme_constant_override("outline_size", 6)
+	layer.add_child(cap)
+	var step := maxi(1, route.size() / (lines.size() + 1))
+	var li := 0
+	var skip := false
+	for i in route.size():
+		if i > 0 and i % step == 0 and li < lines.size():
+			var ln: Array = lines[li]
+			cap.text = "%s: %s" % [who if ln[0] == "d" else "You", ln[1]]
+			li += 1
+		var tgt: Vector2 = view.tile_center(route[i])
+		if tgt != view.player_pos:
+			view.player_dir = (tgt - view.player_pos).normalized()
+		while view.player_pos.distance_to(tgt) > 1.0 and not skip:
+			view.player_pos = view.player_pos.move_toward(tgt, 4.0 * 48.0 * get_process_delta_time())
+			cam.set("follow_pos", view.player_pos)
+			if Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_ESCAPE):
+				skip = true
+			await get_tree().process_frame
+		Game.pass_time(0.03)
+		Game.player_tile = route[i]
+		if skip:
+			break
+	Game.player_tile = door
+	view.player_pos = view.tile_center(door)
+	Game.explore(city.district_key(Vector2i(clampi(door.x / City.BLOCK, 0, City.BW - 1), clampi(door.y / City.BLOCK, 0, City.BH - 1))))
+	Game.vehicle = saved
+	layer.queue_free()
+	_cutscene = false
+	hud.show_news("%s drops you at %s." % [who, city.places[to_id].name])
+
+
+func _travel(to_id: String, hours: float, kind: String, news: String) -> void:
+	path.clear()
+	arrive_action = ""
+	_cutscene = true
+	await Rides.play_ride(Game, self, kind, city.places[to_id].name) # cab, lift or train: skippable, ends on black
 	var layer := CanvasLayer.new()
 	layer.layer = 60
 	add_child(layer)
 	var fade := ColorRect.new()
-	fade.color = Color(0, 0, 0, 0)
+	fade.color = Color(0, 0, 0, 1)
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fade.mouse_filter = Control.MOUSE_FILTER_STOP
 	layer.add_child(fade)
-	var tw := create_tween()
-	tw.tween_property(fade, "color:a", 1.0, 0.5)
-	await tw.finished
 	var door: Vector2i = city.places[to_id].door
-	Game.pass_time(float(q.hours))
+	Game.pass_time(hours)
 	Game.player_tile = door
 	view.player_pos = view.tile_center(door)
 	Game.explore(city.district_key(Vector2i(door.x / City.BLOCK, door.y / City.BLOCK)))
 	cam.position = view.player_pos
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.3).timeout
 	var tw2 := create_tween()
 	tw2.tween_property(fade, "color:a", 0.0, 0.5)
 	await tw2.finished
 	layer.queue_free()
-	hud.show_news("You rode the %s to %s (%d min, $%d)." % [line, city.places[to_id].name, int(q.hours * 60), int(q.fare)])
+	_cutscene = false
+	hud.show_news(news)
 
 
 func _open_place(pid: String) -> void:
@@ -393,12 +806,18 @@ func _open_place(pid: String) -> void:
 		var f: Dictionary = Game.FACTIONS[p.faction]
 		col.add_child(Retro.label("%s turf  ·  %s" % [f.name, Game.stance(Game.reps[p.faction])], 15, Color(f.color).lightened(0.2)))
 	var any := false
+	var wpb := Retro.button("Set waypoint here", 280)
+	wpb.pressed.connect(func():
+		_menu.visible = false
+		_set_waypoint(p.door, p.name))
+	col.add_child(wpb)
 	if p.interior != "":
 		any = true
 		var b := Retro.button("Go inside", 280)
 		b.pressed.connect(func():
 			Game.location = p.interior
-			get_tree().change_scene_to_file(INTERIOR_SCENE))
+			Audio.door_open()
+			Iris.go(get_tree(), INTERIOR_SCENE))
 		col.add_child(b)
 	for id in p.people:
 		if not Game.people[id].alive:
@@ -420,7 +839,8 @@ func _open_place(pid: String) -> void:
 		var room_id: String = er[1]
 		b.pressed.connect(func():
 			Game.location = room_id
-			get_tree().change_scene_to_file(INTERIOR_SCENE))
+			Audio.door_open()
+			Iris.go(get_tree(), INTERIOR_SCENE))
 		col.add_child(b)
 	if p.station != "":
 		any = true
@@ -437,32 +857,34 @@ func _open_place(pid: String) -> void:
 				_menu.visible = false
 				_ride(pid, to_id))
 			col.add_child(rb)
-	if pid == "dealer":
-		any = true
-		for cid in Cars.CARS:
-			if cid == "beater":
-				continue
-			var c: Dictionary = Cars.CARS[cid]
-			var ccid: String = cid
-			var owned: bool = cid in Cars.garage(Game)
-			var cb := Retro.button(("Drive your " + c.name.to_lower()) if owned else "%s  $%d" % [c.name, int(c.price)], 280)
-			cb.tooltip_text = "%s\nSpeed %.1f  ·  Trunk %d  ·  Draws heat: %s" % [c.pitch, float(c.speed), int(c.trunk), ["none", "a little", "some", "a lot"][clampi(roundi(float(c.heat) * 2.0), 0, 3)]]
-			cb.pressed.connect(func():
-				_menu.visible = false
-				hud.show_news(Cars.buy(Game, ccid)))
-			col.add_child(cb)
-		var tb := Retro.button("Mechanic: tune-up ($%d)" % Cars.TUNE_PRICE, 280)
-		tb.pressed.connect(func():
-			_menu.visible = false
-			hud.show_news(Cars.tune(Game)))
-		col.add_child(tb)
 	if pid == "home" and Game.facts.has("hideout"):
 		any = true
 		var hb := Retro.button("Go inside the hideout", 280)
 		hb.pressed.connect(func():
 			Game.location = "hideout_" + (str(Business.storage(Game.facts.biz).id) if Game.facts.has("biz") else str(Game.facts.hideout))
-			get_tree().change_scene_to_file(INTERIOR_SCENE))
+			Audio.door_open()
+			Iris.go(get_tree(), INTERIOR_SCENE))
 		col.add_child(hb)
+	if pid == "home" and Game.facts.has("biz"):
+		for sid in Sites.owned(Game.facts.biz):
+			var sidd: String = sid
+			var sb := Retro.button("Visit the " + Sites.SITES[sid].name.to_lower(), 280)
+			sb.pressed.connect(func():
+				Game.location = "site_" + sidd
+				Audio.door_open()
+				Iris.go(get_tree(), INTERIOR_SCENE))
+			col.add_child(sb)
+	if pid == "home" and Game.facts.has("biz"):
+		for fid in Fronts.owned(Game.facts.biz):
+			if fid == "nightclub":
+				continue # the nightclub has its own place (club workers)
+			var ffid: String = fid
+			var fb := Retro.button("Visit %s" % str(Fronts.st(Game.facts.biz).fronts[fid].name), 280)
+			fb.pressed.connect(func():
+				Game.location = "front_" + ffid
+				Audio.door_open()
+				get_tree().change_scene_to_file(INTERIOR_SCENE))
+			col.add_child(fb)
 	if pid == "home" and not Hiring.roster(Game).is_empty():
 		col.add_child(Retro.label("Your people:\n" + "\n".join(Hiring.roster(Game)), 15, Retro.DIM))
 	if pid == "home" and Game.facts.has("biz"):
@@ -492,3 +914,29 @@ func _open_place(pid: String) -> void:
 	var vp := get_viewport().get_visible_rect().size
 	_menu.position = Vector2(vp.x - _menu.size.x - 24, vp.y / 2 - _menu.size.y / 2)
 	Audio.ui_open()
+
+
+## Driving into moving traffic dents the car and kills your speed.
+var _crash_cd := 0.0
+func _crash_check() -> void:
+	_crash_cd -= get_process_delta_time()
+	if Game.vehicle == "" or _crash_cd > 0.0 or not Cars.CARS.has(Game.vehicle):
+		return
+	for car in view._cars:
+		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
+		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
+		if p.distance_to(view.player_pos) < 16.0:
+			Cars.hit(Game, Game.vehicle, 8.0)
+			_throttle = 0.2
+			_crash_cd = 1.5
+			Game.news.emit("Crunch! Your %s took a hit (%d%% damage)." % [Cars.CARS[Game.vehicle].name.to_lower(), int(Cars.damage(Game, Game.vehicle))])
+			return
+
+
+func _near_traffic() -> bool:
+	for car in view._cars:
+		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
+		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
+		if p.distance_to(view.player_pos) < 40.0:
+			return true
+	return false

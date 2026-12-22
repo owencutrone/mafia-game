@@ -5,7 +5,18 @@ extends RefCounted
 
 const TS := 48.0
 const PED_SCALE := 0.36
-const KINDS := ["sedan", "sedan", "hatch", "van", "pickup", "taxi"]
+const KINDS := ["sedan", "sedan", "sedan", "hatch", "hatch", "van", "pickup", "taxi", "suv", "suv", "delivery", "limo"]
+const TAXI_YELLOW := Color("f2c230")
+const DELIVERY_STRIPES := [Color("c1432a"), Color("2a5a9a"), Color("2a8a5a")]
+
+
+## Paint for a kind: taxis are always yellow, delivery vans white, limos black, the rest pick from the palette.
+static func paint(kind: String, idx: int) -> Color:
+	match kind:
+		"taxi": return TAXI_YELLOW
+		"delivery": return Color("ecebe4")
+		"limo": return Color("17171c")
+	return Color(CAR_COLORS[idx % CAR_COLORS.size()])
 const CAR_COLORS := ["e76f51", "2a9d8f", "f4a261", "264653", "c9b79c", "a8432a", "5a7a3a", "3a3a46", "d8cfae", "8a5a8a"]
 const NEON := {"karaoke": "ff5aa8", "starbar": "5ad8ff", "club": "c070ff", "diner": "ff7a5a", "taqueria": "5aff8a", "pizzeria": "ff4a4a", "grocery": "ffe85a", "barbershop": "5ad8ff", "casino": "ffd24a"}
 
@@ -26,7 +37,7 @@ func setup(c: City) -> void:
 		for bx in City.BW:
 			var b := Vector2i(bx, by)
 			var dist: Dictionary = City.DISTRICTS[c.district_key(b)]
-			if dist.style == "trailer":
+			if dist.style == "trailer" or not c.is_grid_block(b):
 				continue
 			var dkey := c.district_key(b)
 			var busy := maxi({"tower": 3, "shop": 2, "brick": 2, "warehouse": 1, "house": 1, "rough": 1}.get(dist.style, 1) as int, {"C": 3, "O": 3, "D": 3}.get(dkey, 0) as int)
@@ -43,7 +54,7 @@ func setup(c: City) -> void:
 				for k in group:
 					var hair := ["1c1410", "3a2418", "6a4a2a", "8a8a8a", "a0642a"][rng.randi() % 5] as String
 					peds.append({"block": b, "s": s0 + k * 22.0, "dir": dir, "speed": 0.0 if stand else spd, "pause": rng.randf_range(0.0, 6.0),
-						"look": {"suit": Color(["ffcf33", "ff6f91", "3cd4c4", "ff9a3c", "9be564"][rng.randi() % 5]) if tourists else Color(suits[rng.randi() % suits.size()]), "skin": Color(skins[rng.randi() % skins.size()]), "hat": tourists or rng.randf() < 0.18,
+						"dest": s0 + k * 22.0 + dir * rng.randf_range(3.0, 8.0) * TS, "inside": false, "look": {"suit": Color(["ffcf33", "ff6f91", "3cd4c4", "ff9a3c", "9be564"][rng.randi() % 5]) if tourists else Color(suits[rng.randi() % suits.size()]), "skin": Color(skins[rng.randi() % skins.size()]), "hat": tourists or rng.randf() < 0.18,
 							"hair": Color(hair), "long": rng.randf() < 0.3, "tie": Pal.RED}, "facing": rng.randi() % 4, "phase": rng.randf() * 6.0})
 			# street props on the corners and mid-sides of the sidewalk loop
 			var o := Vector2(bx * City.BLOCK + 1, by * City.BLOCK + 1) * TS
@@ -53,25 +64,36 @@ func setup(c: City) -> void:
 			for i in 6:
 				var sd := (float(i) + rng.randf_range(0.2, 0.8)) / 6.0 * 16.0 * TS
 				props.append({"pos": _perimeter(o, sd, 3.0), "kind": kinds[i], "seed": rng.randi()})
-	# parked cars along the curbs, mid-block only, on the paved part
-	var paved_w := City.PAVED_W
-	for line in range(0, City.BH * City.BLOCK + 1, City.BLOCK):   # horizontal streets
-		for blk in range(0, 13):
+	# parked cars along the curbs of the square streets, mid-block only
+	for line in range(0, City.BH * City.BLOCK, City.BLOCK):   # horizontal streets
+		for blk in range(0, City.BW):
 			for side in [-1.0, 1.0]:
 				if rng.randf() < 0.45:
 					var x := (blk * City.BLOCK + rng.randf_range(1.8, 3.8)) * TS
-					if x < paved_w * TS and line < City.BH * City.BLOCK:
+					if _paved_run(c, int(x / TS), line, true):
 						parked.append(_parked_car(Vector2(x, line * TS + TS / 2 + side * 17.0), false, rng))
-	for line in range(0, paved_w + 1, City.BLOCK):   # vertical streets
+	for line in range(0, City.W, City.BLOCK):   # vertical streets
 		for blk in range(0, City.BH):
 			for side in [-1.0, 1.0]:
 				if rng.randf() < 0.4:
 					var y := (blk * City.BLOCK + rng.randf_range(1.8, 3.8)) * TS
-					parked.append(_parked_car(Vector2(line * TS + TS / 2 + side * 17.0, y), true, rng))
+					if _paved_run(c, line, int(y / TS), false):
+						parked.append(_parked_car(Vector2(line * TS + TS / 2 + side * 17.0, y), true, rng))
+
+
+## Is this a straight paved stretch (road both ways along it, and a grid block beside it)?
+func _paved_run(c: City, x: int, y: int, horizontal: bool) -> bool:
+	var d := Vector2i(1, 0) if horizontal else Vector2i(0, 1)
+	for k in range(-1, 2):
+		var t := Vector2i(x, y) + d * k
+		if t.x < 0 or t.y < 0 or t.x >= City.W or t.y >= City.H or c.tiles[t.y][t.x] != City.ROAD:
+			return false
+	return c.is_grid_block(Vector2i(x / City.BLOCK, y / City.BLOCK)) or c.is_grid_block(Vector2i(maxi(x / City.BLOCK - (0 if horizontal else 1), 0), maxi(y / City.BLOCK - (1 if horizontal else 0), 0)))
 
 
 func _parked_car(pos: Vector2, vertical: bool, rng: RandomNumberGenerator) -> Dictionary:
-	return {"pos": pos, "vertical": vertical, "kind": KINDS[rng.randi() % KINDS.size()], "color": Color(CAR_COLORS[rng.randi() % CAR_COLORS.size()]), "dir": 1.0 if rng.randf() < 0.5 else -1.0}
+	var kind: String = KINDS[rng.randi() % KINDS.size()]
+	return {"pos": pos, "vertical": vertical, "kind": kind, "color": paint(kind, rng.randi()), "dir": 1.0 if rng.randf() < 0.5 else -1.0}
 
 
 ## Point on the sidewalk loop of a block, s = distance clockwise from the top-left corner.
@@ -98,12 +120,33 @@ func update(delta: float) -> void:
 		p.phase += delta * 8.0
 		if p.speed <= 0.0:
 			continue
-		p.pause -= delta
 		if p.pause > 0.0:
+			p.pause -= delta
+			if p.pause <= 0.0:
+				p.inside = false
+				p.dest = p.s + (randf_range(3.0, 9.0) * (1.0 if randf() < 0.5 else -1.0)) * TS   # leaves the shop, heads for the next errand
 			continue
-		if randf() < delta * 0.05:
-			p.pause = randf_range(1.5, 4.0)   # stops to look around
-		p.s += p.dir * p.speed * delta
+		var diff: float = p.dest - p.s
+		if absf(diff) < 3.0:   # arrived: goes inside, or stops to check the phone
+			p.pause = randf_range(3.0, 9.0)
+			p.inside = randf() < 0.55
+			continue
+		p.dir = signf(diff)
+		p.s += p.dir * minf(p.speed * delta, absf(diff))
+
+
+## Walkers within `radius` of a point (a crash, an arrest) stop and watch for a while.
+func gawk(points: Array, radius: float) -> void:
+	for p in peds:
+		if p.speed <= 0.0 or p.pause > 0.0:
+			continue
+		var pos := _perimeter(_o(p.block), p.s, 3.0)
+		for q in points:
+			if pos.distance_to(q) < radius:
+				p.pause = randf_range(4.0, 9.0)
+				p.inside = false
+				p.dest = p.s
+				break
 
 
 func _o(b: Vector2i) -> Vector2:
@@ -145,6 +188,8 @@ func draw_peds(ci: CanvasItem, vr: Rect2, zoom: float) -> void:
 	if zoom < 0.4:
 		return
 	for p in peds:
+		if p.inside:
+			continue
 		var o := _o(p.block)
 		var pos := _perimeter(o, p.s, 3.0)
 		if not vr.grow(40).has_point(pos):
@@ -158,6 +203,27 @@ func draw_peds(ci: CanvasItem, vr: Rect2, zoom: float) -> void:
 		ci.draw_set_transform(pos + Vector2(0, -PED_SCALE * 18.0 * 3.0 * 0.0), 0.0, Vector2(PED_SCALE, PED_SCALE))
 		PixelPerson.draw(ci, Vector2.ZERO - Vector2(0, PixelPerson.FEET), p.look, facing, p.phase, moving)
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Opinion bubbles over walkers close to the player (text from Gossip.bubble, scripts/world/gossip.gd).
+func draw_bubbles(ci: CanvasItem, font: Font, near: Vector2, zoom: float) -> void:
+	if zoom < 0.7:
+		return
+	for i in peds.size():
+		var p: Dictionary = peds[i]
+		if p.inside or p.speed <= 0.0:
+			continue
+		var pos := _perimeter(_o(p.block), p.s, 3.0)
+		if pos.distance_to(near) > 60.0:
+			continue
+		var txt := Gossip.bubble(Game, i)
+		if txt == "":
+			continue
+		var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 8.0
+		var r := Rect2(pos + Vector2(-w / 2.0, -34), Vector2(w, 13))
+		ci.draw_rect(r, Color(0.98, 0.95, 0.86, 0.95))
+		ci.draw_rect(r, Color(0.1, 0.08, 0.06, 0.8), false, 1.0)
+		ci.draw_string(font, r.position + Vector2(4, 10), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.1, 0.08, 0.06))
 
 
 ## A pixel person on the map (the player on foot). `ring` marks the player.
@@ -176,6 +242,9 @@ static func car(ci: CanvasItem, p: Vector2, vertical: bool, dir: float, kind: St
 		"van": L = 28.0; W = 14.0
 		"pickup": L = 27.0
 		"hatch": L = 21.0
+		"suv": L = 25.0; W = 14.0
+		"delivery": L = 30.0; W = 14.0
+		"limo": L = 34.0
 	var ang := (PI * 0.5 if dir > 0 else -PI * 0.5) if vertical else (0.0 if dir > 0 else PI)
 	# shadow stays unrotated
 	var sz := Vector2(W, L) if vertical else Vector2(L, W)
@@ -197,11 +266,25 @@ static func car(ci: CanvasItem, p: Vector2, vertical: bool, dir: float, kind: St
 			ci.draw_rect(Rect2(-L / 2 + 2, -W / 2 + 2, L * 0.42, W - 4), color.darkened(0.3))      # open bed
 			ci.draw_rect(Rect2(-L * 0.02, -W / 2 + 2, L * 0.28, W - 4), Color("2c3a46"))
 			ci.draw_rect(Rect2(L * 0.02, -W / 2 + 3, L * 0.14, W - 6), color.lightened(0.1))
+		"delivery":
+			ci.draw_rect(Rect2(-L / 2 + 2, -W / 2 + 2, L * 0.64, W - 4), color.darkened(0.06))     # box roof
+			ci.draw_rect(Rect2(-L / 2 + 2, -1, L * 0.64, 2), DELIVERY_STRIPES[int(L + W + dir + 5.0) % 3])  # livery stripe
+			ci.draw_rect(Rect2(L * 0.2, -W / 2 + 2, L * 0.16, W - 4), Color("2c3a46"))
+		"suv":
+			ci.draw_rect(Rect2(-L * 0.3, -W / 2 + 2, L * 0.6, W - 4), Color("2c3a46"))
+			ci.draw_rect(Rect2(-L * 0.26, -W / 2 + 3, L * 0.42, W - 6), color.lightened(0.1))
+			ci.draw_rect(Rect2(-L * 0.26, -W / 2 + 3, L * 0.42, 1), color.darkened(0.25))           # roof rack
+			ci.draw_rect(Rect2(-L * 0.26, W / 2 - 4, L * 0.42, 1), color.darkened(0.25))
+		"limo":
+			ci.draw_rect(Rect2(-L * 0.36, -W / 2 + 2, L * 0.7, W - 4), Color("2c3a46"))
+			ci.draw_rect(Rect2(-L * 0.32, -W / 2 + 3, L * 0.62, W - 6), color.lightened(0.08))
+			ci.draw_rect(Rect2(-L * 0.1, -W / 2 + 2, 1, W - 4), Color("2c3a46"))                   # split between cabins
 		_:
 			ci.draw_rect(Rect2(-L * 0.2, -W / 2 + 2, L * 0.46, W - 4), Color("2c3a46"))             # glass
 			ci.draw_rect(Rect2(-L * 0.12, -W / 2 + 3, L * 0.28, W - 6), color.lightened(0.12))      # roof
 			if kind == "taxi":
-				ci.draw_rect(Rect2(-L * 0.04, -2, 5, 4), Color("fff3b0"))
+				ci.draw_rect(Rect2(-L * 0.04, -2, 5, 4), Color("fff3b0"))   # roof sign
+				ci.draw_rect(Rect2(-L * 0.2, -W / 2 + 2, L * 0.46, 1), Color("1c1c20"))       # checker band
 	# lights: yellow front, red rear (brighter at night)
 	var lit := Color("ffe9a0") if night > 0.3 or moving else Color("c8b878")
 	ci.draw_rect(Rect2(L / 2 - 2, -W / 2 + 1, 2, 3), lit)

@@ -19,8 +19,8 @@ const DEALS := {
 	"partnership": {"name": "Partnership", "cost": 0, "days": 28, "rel": 20, "need_rel": 0,
 		"tip": "Only with friends: sell in their turf, they get a cut. Their rivals hear about it."},
 }
-const BUY_IN_PER_HOLD := 15       # buy a neutral corner instead of fighting for it
-const TRIBUTE := 200               # weekly protection money from the shops in each district you hold
+const BUY_IN_PER_HOLD := 20       # buy a neutral corner instead of fighting for it
+const TRIBUTE := 100               # weekly protection money from the shops in each district you hold
 
 
 static func state(b: Dictionary) -> Dictionary:
@@ -50,6 +50,8 @@ static func _change(b: Dictionary, gang: String, amount: int) -> void:
 	var g := rel(b)
 	g.change("you", gang, amount)
 	_save_rel(b, g)
+	if amount < 0:
+		RivalWar.wrong(b, gang, -amount)   # bosses remember (scripts/world/rival_war.gd)
 
 static func owner(b: Dictionary, d: String) -> String:
 	return str(state(b).districts.get(d, {}).get("owner", ""))
@@ -250,12 +252,23 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		else:
 			continue
 		_log(b, game, out[-1])
+	for line in RivalWar.week(b, game, rng):   # rackets, offers, retaliation (scripts/world/rival_war.gd)
+		out.append(line)
+		_log(b, game, line)
 	for line in RivalAI.week(b, game, rng):   # the other gangs' week (scripts/world/rival_ai.gd)
+		out.append(line)
+		_log(b, game, line)
+	for line in BossMood.week(b, game, rng):   # rival boss personalities, telegraphed moves (boss_mood.gd)
+		out.append(line)
+		_log(b, game, line)
+	for line in Campaign.week(b, game, rng):   # rank, objectives, weekly goal (scripts/world/campaign.gd)
 		out.append(line)
 		_log(b, game, line)
 	var end_line := Endgame.week(b, game)
 	if end_line != "":
 		out.append(end_line)
+	for m in Medals.check(game):
+		out.append("Medal: %s." % m.name)
 	return " ".join(out)
 
 ## Lines for the weekly report screen: money, crew moods, heat, turf and disputes.

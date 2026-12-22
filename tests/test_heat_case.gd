@@ -47,13 +47,13 @@ func _ready() -> void:
 	var cash := Game.money
 	print(HeatCase.raid(b, Game))
 	check(Business.stock(b) == 10 and Game.money == cash, "compartments and safe protect you")
-	b.hideout = []
+	b.hideout_up = []
 	b.lots = [{"good": "booze", "qty": 10, "quality": 3, "bad": false, "sup": "x"}]
 	print(HeatCase.raid(b, Game))
 	check(Business.stock(b) == 0 and Game.money < cash, "no upgrades: raid takes stock and cash")
 
 	# save/load keeps every new system
-	b.hideout = ["safe", "security"]
+	b.hideout_up = ["safe", "security"]
 	BizOptions.stash(b, "booze", 0, "trunk")
 	Turf.state(b)
 	Turf.deal(b, Game, "santos", "partnership")
@@ -64,7 +64,7 @@ func _ready() -> void:
 	Game.facts = {}
 	check(Game.load_game(), "loaded")
 	var after := JSON.stringify(Game.facts, "", true)
-	check(Game.facts.biz.hideout == ["safe", "security"], "hideout saved")
+	check(Game.facts.biz.hideout_up == ["safe", "security"], "hideout saved")
 	check(Game.facts.biz.has("case") and Game.facts.biz.has("turf"), "case and turf saved")
 	check(int(Game.facts.casino.rel) == 25, "casino saved")
 	check(Game.facts.has("poker") and Game.facts.poker.seats.size() == 5, "poker table saved")

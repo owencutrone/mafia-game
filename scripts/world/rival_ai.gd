@@ -43,6 +43,9 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Array
 		var p := power(b, g)
 		var gname: String = game.FACTIONS[g].name
 		var roll := rng.randf()
+		if b.get("warned", {}).get(g, false) and (Turf.feeling(b, g) > -40 or Turf.has_deal(b, game, g, "truce")):
+			b.warned.erase(g)
+			news.append("%s scouts went home. Whatever they planned, it's off." % gname)
 		# 1) grab an empty district
 		if roll < 0.25:
 			var empty: Array = t.districts.keys().filter(func(d): return t.districts[d].owner == "")
@@ -86,6 +89,15 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Array
 					break
 		# 5) ambush a weak crew of yours
 		elif roll < 0.8 and Turf.feeling(b, g) <= -40 and game.crew != null:
+			# telegraphed: the first time you get a warning a week early; a truce or a better name in that week cancels it
+			var warned: Dictionary = b.get("warned", {})
+			if not warned.get(g, false):
+				warned[g] = true
+				b.warned = warned
+				news.append("Warning: %s scouts have been watching your crew. Expect trouble next week unless you make peace." % gname)
+				continue
+			warned.erase(g)
+			b.warned = warned
 			var weak: Array = game.crew.alive_ids().filter(func(i): return game.crew.members[i].skill <= 4.0 and game.crew.is_available(i, game.day))
 			if not weak.is_empty() and not Turf.has_deal(b, game, g, "truce"):
 				var id: String = weak[rng.randi() % weak.size()]
