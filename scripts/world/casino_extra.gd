@@ -184,3 +184,67 @@ static func skim(game: Node, rng: RandomNumberGenerator) -> String:
 		game.remember("Three skims in and I know the vault schedule at the Horseshoe. A real score is possible.")
 		return "You pocket $%d. Three skims in, you know exactly when the vault is fullest. A casino heist is possible now." % SKIM_AMOUNT
 	return "You skim $%d from the count room. Nobody blinks." % SKIM_AMOUNT
+
+
+# ---------- cee-lo (the pool hall dice game, brought inside) ----------
+
+## Three dice. 4-5-6 wins at once, 1-2-3 loses at once, a triple beats any point, a pair leaves the odd die as the
+## point, anything else rolls again (up to three tries, then it counts as nothing).
+static func _celo_roll(rng: RandomNumberGenerator) -> Dictionary:
+	var trace := []
+	for tries in 3:
+		var d := [rng.randi_range(1, 6), rng.randi_range(1, 6), rng.randi_range(1, 6)]
+		d.sort()
+		trace.append("%d-%d-%d" % [d[0], d[1], d[2]])
+		if d == [4, 5, 6]:
+			return {"score": 100, "text": " > ".join(trace) + " (4-5-6!)"}
+		if d == [1, 2, 3]:
+			return {"score": -1, "text": " > ".join(trace) + " (1-2-3)"}
+		if d[0] == d[2]:
+			return {"score": 50 + d[0], "text": " > ".join(trace) + " (trips)"}
+		if d[0] == d[1]:
+			return {"score": d[2], "text": " > ".join(trace) + " (point %d)" % d[2]}
+		if d[1] == d[2]:
+			return {"score": d[0], "text": " > ".join(trace) + " (point %d)" % d[0]}
+	return {"score": 0, "text": " > ".join(trace) + " (nothing)"}
+
+static func cee_lo(game: Node, bet: int, rng: RandomNumberGenerator, back := false) -> String:
+	var why := Casino._check(game, bet, back)
+	if why != "":
+		return why
+	var you := _celo_roll(rng)
+	var house := _celo_roll(rng)
+	var net := 0
+	if int(you.score) > int(house.score):
+		net = bet
+	elif int(you.score) < int(house.score):
+		net = -bet
+	add_handle(game, bet)
+	Casino._settle(game, net, "cee-lo")
+	return "You: %s\nBanker: %s\n%s" % [you.text, house.text, "You win $%d." % net if net > 0 else ("Push." if net == 0 else "You lose $%d." % -net)]
+
+
+# ---------- staff talk ----------
+
+## A line from dealer Nina or the floor, to sit under a result. net: what the last play did to your cash.
+static func staff_line(net: int, rng: RandomNumberGenerator) -> String:
+	var d := _content()
+	if d.is_empty():
+		return ""
+	var r := rng.randf()
+	if r < 0.55:
+		var pool: Array = d.dealer.win if net > 0 else (d.dealer.lose if net < 0 else d.dealer.lines)
+		return "Nina: \"%s\"" % pool[rng.randi() % pool.size()]
+	if r < 0.8:
+		return "Overheard: \"%s\"" % d.overheard[rng.randi() % d.overheard.size()]
+	return ""
+
+static var _cache := {}
+static func _content() -> Dictionary:
+	if _cache.is_empty():
+		var f := FileAccess.open("res://content/casino.json", FileAccess.READ)
+		if f != null:
+			var j: Variant = JSON.parse_string(f.get_as_text())
+			if j is Dictionary:
+				_cache = j
+	return _cache

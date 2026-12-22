@@ -292,7 +292,7 @@ static func _ai(tb: Dictionary, i: int, rng: RandomNumberGenerator) -> Array:
 	var s: Dictionary = tb.seats[i]
 	var st: Array = STYLE[s.style]
 	var opp := _live(tb).size() - 1
-	var eq := equity(s.cards, tb.board, clampi(opp, 1, 2), rng)
+	var eq := equity(s.cards, tb.board, clampi(opp, 1, 2), rng, 24 if tb.mode == "floor" else 70)   # high-stakes regulars read the board better
 	if opp > 2:
 		eq = pow(eq, float(opp) / 2.0)   # cheap stand-in for more opponents
 	var fair := 1.0 / float(maxi(2, opp + 1))

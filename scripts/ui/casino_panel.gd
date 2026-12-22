@@ -32,7 +32,13 @@ func _btn(col: Control, text: String, f: Callable, wide := 200, tip := "") -> vo
 	var b := Retro.button(text, wide)
 	b.tooltip_text = tip
 	b.pressed.connect(func():
+		var before: int = int(Casino.state(Game).won)
+		var m0 := msg
 		f.call()
+		if msg != m0 and tab in ["floor", "craps", "back"] and msg != "" and not msg.begins_with("Lou"):
+			var extra := CasinoExtra.staff_line(int(Casino.state(Game).won) - before, rng)
+			if extra != "":
+				msg += "\n" + extra
 		if visible:
 			_build())
 	col.add_child(b)
@@ -44,6 +50,10 @@ func _craps(col: VBoxContainer) -> void:
 	for v in [5, 25, 100, 200]:
 		var vv: int = v
 		_btn(bm, ("> " if bet == vv else "") + "$%d" % vv, func(): bet = vv, 90)
+	col.add_child(Retro.section("CEE-LO (from the pool hall)"))
+	col.add_child(Retro.label("Three dice against the banker. 4-5-6 wins, 1-2-3 loses, trips beat points, a pair leaves the odd die as your point. Even money.", 14, Retro.DIM))
+	_btn(col, "Roll cee-lo for $%d" % bet, func(): msg = CasinoExtra.cee_lo(Game, bet, rng), 260)
+	col.add_child(Retro.section("CRAPS"))
 	var line := CasinoExtra.craps_line(Game)
 	if line != "":
 		col.add_child(Retro.label(line, 18, Retro.EDGE, true))
@@ -102,7 +112,7 @@ func _build() -> void:
 	col.add_child(Retro.header("The Golden Horseshoe", Game.money, "Lou's place. House always wins, mostly."))
 	var tabs := _row(col)
 	_btn(tabs, ("> " if tab == "floor" else "") + "Tables", func(): tab = "floor", 130, "Blackjack and roulette.")
-	_btn(tabs, ("> " if tab == "craps" else "") + "Craps", func(): tab = "craps", 100, "Roll the dice.")
+	_btn(tabs, ("> " if tab == "craps" else "") + "Dice", func(): tab = "craps", 100, "Craps and cee-lo.")
 	_btn(tabs, ("> " if tab == "slots" else "") + "Slots", func(): tab = "slots", 110, "The Lucky Horseshoe: 5 reels, 10 lines, free spins.")
 	_btn(tabs, ("> " if back else "") + "Back room", func(): tab = "back", 150, "High stakes, up to $%d. Lou has to like you." % Casino.BACK_MAX)
 	_btn(tabs, ("> " if tab == "poker" else "") + "Poker", func(): tab = "poker", 110, "Texas hold'em against four regulars.")
