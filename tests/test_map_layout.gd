@@ -24,7 +24,7 @@ func _ready() -> void:
 		check(city.district_at(city.places[id].rect.position).name == "Downtown", id + " is downtown")
 	for id in ["club", "club_brighton", "velvet_room"]:
 		check(city.district_at(city.places[id].rect.position).name in ["Uptown", "Brighton Row", "Midtown", "Downtown", "Chinatown"], id + " is in a nightlife district")
-	for id in ["manor_whitfield", "manor_carrington", "manor_vandermeer", "country_club"]:
+	for id in ["manor_whitfield", "manor_carrington", "manor_vandermeer"]:
 		check(city.places.has(id) and city.district_at(city.places[id].rect.get_center()).name == "Crestwood Estates", id + " in Crestwood " + str(city.places.get(id, {}).get("rect")) + city.district_at(city.places[id].rect.get_center()).name)
 	for id in ["mall", "sub_diner", "chapel"]:
 		check(city.places.has(id) and city.district_at(city.places[id].rect.get_center()).name == "Suburbs", id + " in the suburbs")

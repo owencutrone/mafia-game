@@ -31,7 +31,7 @@ func _ready() -> void:
 	rng.randomize()
 	raid = Game.facts.get("fight_mode", "") == "raid"
 	Game.facts.erase("fight_mode")
-	for i in 4:
+	for i in (3 if raid else 4):
 		_spawn(Vector2(W - 80, 100 + i * 140), _kind_for(i))
 	started = foes.size()
 	var cam := Camera2D.new()
@@ -53,9 +53,12 @@ func _heat() -> float:
 
 func _kind_for(i: int) -> String:
 	var heat := _heat()
-	if raid: # a police raid: who answers depends on the heat (beat cops, detectives, SWAT, heavies, a marksman)
-		return Arms.police_for_heat(heat, rng.randf())
-	if heat >= 60.0 and i % 4 == 3:
+	if raid: # a police raid: the lead unit depends on the heat; the rest are beat cops and detectives so it stays winnable
+		if i == 0:
+			var lead := Arms.police_for_heat(heat, rng.randf())
+			return "swat" if lead in ["swat_heavy", "swat_sniper"] else lead # a pistol can't realistically drop a heavy
+		return "detective" if i % 3 == 0 else "beat_cop"
+	if heat >= 60.0 and i == 3:
 		return "gang_lieutenant"
 	return "gang_soldier" if i % 3 == 2 else "thug"
 
@@ -143,7 +146,7 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 					player.hp -= 1
 					_hit_t = 0.0
 					Audio.hit()
-	if EnemyAI.wants_backup(alive, started, backup_called):
+	if not raid and EnemyAI.wants_backup(alive, started, backup_called):
 		backup_called = true
 		backup_t = 3.0
 		msg.text = "One of them is on the phone: more are coming!"
