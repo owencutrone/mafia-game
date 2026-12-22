@@ -761,6 +761,8 @@ func _talk_gig(r: Dictionary, c: String) -> void:
 		Audio.play_sfx({"race": "race_start", "taxi": "taxi_fare"}.get(str(g.kind), "gig_done"))
 	var res := Gigs.resolve(self, int(facts.gig), int(c.substr(1)), randf())
 	r.text = res.text
+	if g.has("ride") and c == "e0":   # a friend gives you a lift: the city view plays it as a ride-along
+		facts.ride_along = {"driver": g.ride.driver, "to": g.ride.to}
 	facts.erase("gig")
 
 
