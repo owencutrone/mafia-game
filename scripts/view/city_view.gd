@@ -253,6 +253,16 @@ func _draw_ground() -> void:
 						_speckle(r, y, x, Pal.GRASS.darkened(0.15), 4)
 				City.DIRT:
 					draw_rect(r, Color("8a6a45"))
+					if _detail:
+						_speckle(r, x, y, Color("8a6a45").darkened(0.12), 3)
+				City.FOREST:
+					draw_rect(r, Pal.TREE.darkened(0.42))
+					if _detail:
+						var fh: int = (x * 73 + y * 151) % 7
+						var fc2 := r.position + Vector2(12 + fh * 4, 14 + ((x * 31 + y * 17) % 5) * 5)
+						_pxc(fc2 + Vector2(4, 6), 15, Pal.SHADOW)
+						_pxc(fc2, 16, Pal.TREE.darkened(0.25))
+						_pxc(fc2 + Vector2(-3, -3), 7, Pal.TREE.lightened(0.02))
 				City.FIELD:
 					var fc := Color("a8984f") if (x / 3 + y / 4) % 2 == 0 else Color("8f9a48")
 					draw_rect(r, fc)
@@ -265,41 +275,76 @@ func _draw_ground() -> void:
 				continue
 			var o := Vector2(bx * City.BLOCK + 1, by * City.BLOCK + 1) * TS
 			var blk := Rect2(o, Vector2(4, 4) * TS)
-			if City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
+			var grid_blk := city.is_grid_block(Vector2i(bx, by))
+			if grid_blk and City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
 				draw_rect(blk, Pal.WALK, false, 6.0)
-			if Vector2i(bx, by) in City.PARKS:
+			if Vector2i(bx, by) in City.NEW_PARKS or Vector2i(bx, by) - City.ORG / City.BLOCK in City.PARKS:
 				_draw_park(blk)
-			if City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
+			if grid_blk and City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
 				_draw_lamp(o + Vector2(1, 1))
 				_draw_lamp(o + blk.size - Vector2(1, 1))
-	var city_w := City.PAVED_W # the paved part, left of Cedar Flats
-	for i in range(0, City.W, City.BLOCK):
-		var p := i * TS + TS / 2
-		var y := 0.0
-		while y < City.W * TS:
-			if fposmod(y, City.BLOCK * TS) > TS * 1.2: # skip the dashes inside crossings
-				if i <= city_w and y < City.BH * City.BLOCK * TS and i != City.HWY_X and Rect2(p - 2, y, 4, 12).intersects(_vr):
-					draw_line(Vector2(p, y), Vector2(p, y + 12), Pal.LINE, 2)
-				if i < City.BH * City.BLOCK and y < city_w * TS and i != City.HWY_Y and Rect2(y, p - 2, 12, 4).intersects(_vr):
-					draw_line(Vector2(y, p), Vector2(y + 12, p), Pal.LINE, 2)
-			y += 24
+	# lane dashes on every paved straight (windy suburban streets get them too), skipping crossings
+	var lx0 := clampi(floori(_vr.position.x / TS), 0, City.W - 1)
+	var lx1 := clampi(ceili(_vr.end.x / TS), 0, City.W - 1)
+	var ly0 := clampi(floori(_vr.position.y / TS), 0, City.H - 1)
+	var ly1 := clampi(ceili(_vr.end.y / TS), 0, City.H - 1)
+	for y in range(ly0, ly1 + 1):
+		for x in range(lx0, lx1 + 1):
+			if city.tiles[y][x] != City.ROAD or city.is_highway(x, y):
+				continue
+			var rl: bool = city.tiles[y][x - 1] == City.ROAD if x > 0 else false
+			var rr: bool = city.tiles[y][x + 1] == City.ROAD if x < City.W - 1 else false
+			var ru: bool = city.tiles[y - 1][x] == City.ROAD if y > 0 else false
+			var rd: bool = city.tiles[y + 1][x] == City.ROAD if y < City.H - 1 else false
+			var c := Vector2(x, y) * TS + Vector2(TS, TS) / 2
+			if rl and rr and not ru and not rd:
+				draw_line(c + Vector2(-12, 0), c + Vector2(12, 0), Pal.LINE, 2)
+			elif ru and rd and not rl and not rr:
+				draw_line(c + Vector2(0, -12), c + Vector2(0, 12), Pal.LINE, 2)
 	# highways: solid double yellow, white edge lines, no dashes
 	var hy := City.HWY_Y * TS + TS / 2
 	var hx := City.HWY_X * TS + TS / 2
+	var hx0 := City.MARGIN * TS
+	var hx1 := (City.W - City.MARGIN) * TS
+	var hy1 := City.BH * City.BLOCK * TS
 	for off in [-3.0, 1.0]:
-		draw_rect(Rect2(0, hy + off, City.W * TS, 2), Pal.LINE)
-		draw_rect(Rect2(hx + off, 0, 2, City.BH * City.BLOCK * TS), Pal.LINE)
+		draw_rect(Rect2(hx0, hy + off, hx1 - hx0, 2), Pal.LINE)
+		draw_rect(Rect2(hx + off, hx0, 2, hy1 - hx0), Pal.LINE)
 	for off in [-21.0, 19.0]:
-		draw_rect(Rect2(0, hy + off, City.W * TS, 2), Color(1, 1, 1, 0.5))
-		draw_rect(Rect2(hx + off, 0, 2, City.BH * City.BLOCK * TS), Color(1, 1, 1, 0.5))
-	for gy in range(0, City.BH * City.BLOCK, City.BLOCK): # crosswalk stripes at each crossing
-		for gx in range(0, city_w, City.BLOCK):
+		draw_rect(Rect2(hx0, hy + off, hx1 - hx0, 2), Color(1, 1, 1, 0.5))
+		draw_rect(Rect2(hx + off, hx0, 2, hy1 - hx0), Color(1, 1, 1, 0.5))
+	for gy in range(0, City.BH * City.BLOCK, City.BLOCK): # crosswalk stripes at each square crossing
+		for gx in range(0, City.W - 1, City.BLOCK):
 			var c := Vector2(gx, gy) * TS
 			if not Rect2(c, Vector2.ONE * TS * 2).intersects(_vr):
+				continue
+			if not city.is_grid_block(Vector2i(gx / City.BLOCK, gy / City.BLOCK)) and not city.is_grid_block(Vector2i(gx / City.BLOCK - 1, gy / City.BLOCK - 1)):
+				continue
+			if not (city.tiles[gy][gx] == City.ROAD and city.tiles[gy][gx + 1] == City.ROAD and city.tiles[gy + 1][gx] == City.ROAD):
 				continue
 			for k in 4:
 				draw_rect(Rect2(c + Vector2(TS + 2, 6 + k * 10), Vector2(6, 5)), Color(1, 1, 1, 0.55))
 				draw_rect(Rect2(c + Vector2(6 + k * 10, TS + 2), Vector2(5, 6)), Color(1, 1, 1, 0.55))
+	_draw_gates()
+
+
+## Where a road runs into the forest it just stops behind a barricade: no invisible wall, a closed road.
+func _draw_gates() -> void:
+	for g in city.gates:
+		var r := Rect2(Vector2(g) * TS, Vector2(TS, TS))
+		if not r.grow(40).intersects(_vr):
+			continue
+		var hwy := city.is_highway(g.x, g.y)
+		var vertical: bool = g.y <= City.MARGIN or city.tiles[g.y - 1][g.x] == City.FOREST
+		var bar := Rect2(r.position + Vector2(2, TS * 0.55), Vector2(TS - 4, 9)) if vertical else Rect2(r.position + Vector2(TS * 0.55, 2), Vector2(9, TS - 4))
+		for k in 6:
+			var seg := Rect2(bar.position + (Vector2(k * bar.size.x / 6.0, 0) if vertical else Vector2(0, k * bar.size.y / 6.0)), Vector2(bar.size.x / 6.0, bar.size.y) if vertical else Vector2(bar.size.x, bar.size.y / 6.0))
+			draw_rect(seg, Color("e8e2d0") if k % 2 == 0 else Color("c0392b"))
+		if hwy:
+			var sp := r.position + Vector2(8, 6) if vertical else r.position + Vector2(6, 8)
+			draw_rect(Rect2(sp, Vector2(28, 14)), Color("e9c46a"))
+			draw_rect(Rect2(sp, Vector2(28, 14)), Retro.INK, false, 2.0)
+			draw_string(_font, sp + Vector2(3, 12), "CLOSED", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Retro.INK)
 
 
 func _draw_park(r: Rect2) -> void:
@@ -342,10 +387,28 @@ func _draw_building(b: Dictionary) -> void:
 	_draw_building_body(b)
 	if pid != "" and city.places[pid].station == "" and city.places[pid].faction != "dixon":
 		Landmarks.base(self, _brect(b), _height(b), Pal.BUILDINGS[int(b.tint * 97) % Pal.BUILDINGS.size()], _t)
+	if pid != "":
+		_draw_place_trim(b)
 	if pid != "" and Landmarks.has(pid):
 		Landmarks.draw(self, pid, _brect(b), _height(b), _t, night)
 	if pid != "" and city.places[pid].station != "":
 		_draw_station_sign(_brect(b), city.places[pid].station)
+
+
+## Everything you can walk into gets a bright awning at the door, gold roof trim and a doormat, so it
+## reads as a proper building next to the plain filler around it.
+func _draw_place_trim(b: Dictionary) -> void:
+	var r := _brect(b)
+	var h := _height(b)
+	var tint: Color = Color(Game.FACTIONS[city.places[b.place].faction].color) if city.places[b.place].faction != "" else Color("e9c46a")
+	var top := r
+	draw_rect(top.grow(1), Retro.INK, false, 2.0)
+	draw_rect(Rect2(top.position + Vector2(2, 2), Vector2(top.size.x - 4, 3)), tint.lightened(0.25))
+	var aw := Rect2(Vector2(r.position.x + r.size.x * 0.5 - 15, r.end.y + h - 13), Vector2(30, 9))
+	for k in 5:
+		draw_rect(Rect2(aw.position + Vector2(k * 6, 0), Vector2(6, aw.size.y)), tint if k % 2 == 0 else Color("f4ead5"))
+	draw_rect(Rect2(aw.position + Vector2(0, aw.size.y), Vector2(aw.size.x, 2)), Color(0, 0, 0, 0.3))
+	draw_rect(Rect2(Vector2(r.position.x + r.size.x * 0.5 - 7, r.end.y + h + 1), Vector2(14, 4)), Color("7b2a2a")) # doormat
 
 
 func _draw_building_body(b: Dictionary) -> void:
@@ -374,6 +437,26 @@ func _draw_building_body(b: Dictionary) -> void:
 				_pxc(t + Vector2(3, 5), 10, Pal.SHADOW)
 				_pxc(t, 10, Pal.TREE)
 				return
+		"mansion": # an estate: stone body, pitched slate roof, columns, a fountain on the drive
+			var lawn2 := Rect2(Vector2(b.rect.position) * TS + Vector2(3, 3), Vector2(b.rect.size) * TS - Vector2(6, 6))
+			var body := Rect2(lawn2.position + Vector2(lawn2.size.x * 0.12, lawn2.size.y * 0.1), Vector2(lawn2.size.x * 0.76, lawn2.size.y * 0.58))
+			var stone: Color = [Color("e6dcc6"), Color("d8c9ae"), Color("cfd4d0")][int(b.tint * 31) % 3]
+			Pal.box(self, body, stone, 16)
+			draw_rect(Rect2(body.position, Vector2(body.size.x, body.size.y * 0.5)), Color("5b6672")) # slate roof
+			draw_rect(Rect2(body.position, Vector2(body.size.x, 4)), Color("7a8794"))
+			draw_line(Vector2(body.position.x, body.get_center().y), Vector2(body.end.x, body.get_center().y), Color("3f4852"), 3)
+			for ci in 4: # columns
+				draw_rect(Rect2(body.position.x + 10 + ci * (body.size.x - 24) / 3.0, body.position.y + body.size.y * 0.52, 5, body.size.y * 0.46), Color("fbf6ea"))
+			for wi in 3:
+				draw_rect(Rect2(body.position.x + 18 + wi * (body.size.x - 44) / 2.0, body.position.y + body.size.y * 0.2, 9, 8), Color("e9c46a").darkened(0.1))
+			var fc := Vector2(lawn2.get_center().x, lawn2.end.y - 12)
+			_pxc(fc, 9, Pal.WALK)
+			_pxc(fc, 6, Pal.WATER.lightened(0.15))
+			draw_rect(Rect2(lawn2.position + Vector2(2, 2), lawn2.size - Vector2(4, 4)), Color("2f5f2f"), false, 2.0) # hedge
+			for tp in [Vector2(10, lawn2.size.y - 14), Vector2(lawn2.size.x - 12, lawn2.size.y - 14)]:
+				_pxc(lawn2.position + tp + Vector2(3, 5), 8, Pal.SHADOW)
+				_pxc(lawn2.position + tp, 8, Pal.TREE)
+			return
 		"trailer": # a mobile home and a pickup truck in the dirt
 			var tr := Rect2(Vector2(b.rect.position) * TS + Vector2(14, 22), Vector2(56, 22))
 			Pal.box(self, tr, Color("e9e2cf"), 5)
@@ -388,6 +471,8 @@ func _draw_building_body(b: Dictionary) -> void:
 			c = [Color("a8553a"), Color("8a4a32"), Color("c26a4a")][int(b.tint * 31) % 3] if place == "" else c
 		"warehouse":
 			c = [Color("8a8478"), Color("9a6a4a"), Color("6e7a7a")][int(b.tint * 31) % 3] if place == "" else c
+	if place == "": # generic filler: toned down so the buildings you can use stand out
+		c = c.lerp(Color(c.get_luminance(), c.get_luminance(), c.get_luminance()), 0.35).darkened(0.06)
 	if place != "" and place == hover_place:
 		c = c.lightened(0.18)
 	Pal.box(self, r, c, h, false)
@@ -702,9 +787,10 @@ func _build_outside() -> void:
 func _draw_outside() -> void:
 	var o := _outside
 	var m := size_px()
+	var land := Vector2(m.x, City.BH * City.BLOCK * TS)
 	var big := Rect2(Vector2(-OUT_PAD, -OUT_PAD), m + Vector2(OUT_PAD, OUT_PAD) * 2)
-	var meadow := Pal.GRASS.darkened(0.12)
-	o.draw_rect(big, meadow)
+	var forest_floor := Pal.TREE.darkened(0.42)
+	o.draw_rect(big, forest_floor)
 	# sea: everything south of the harbor
 	var sea := Rect2(Vector2(big.position.x, m.y), Vector2(big.size.x, OUT_PAD))
 	o.draw_rect(sea, Pal.WATER)
@@ -712,73 +798,44 @@ func _draw_outside() -> void:
 		var wx := big.position.x + fposmod(i * 977.0, big.size.x)
 		var wy := m.y + 40 + fposmod(i * 389.0, OUT_PAD - 60)
 		o.draw_rect(Rect2(wx, wy, 36, 3), Pal.WATER.lightened(0.14))
-	# fields east of Cedar Flats
-	var ex := m.x
-	for fy in range(0, int(City.BH * City.BLOCK * TS), 192):
-		for fx in range(0, 12):
-			var fc := Color("a8984f") if (fx + fy / 192) % 2 == 0 else Color("8f9a48")
-			var fr := Rect2(ex + fx * 192, fy, 192, 192)
-			o.draw_rect(fr, fc)
-			for k in 4:
-				o.draw_rect(Rect2(fr.position.x, fr.position.y + 20 + k * 46, 192, 3), fc.darkened(0.12))
-	# streets continuing west and north (and the dirt road east) to a turnaround
-	var reach := OUT_ROAD * TS
-	for k in 6:
-		var y := k * City.BLOCK * TS
-		_outside_road(Rect2(-reach, y, reach, TS), Pal.ROAD, true)
-	for k in 14:
-		var x := k * City.BLOCK * TS
-		_outside_road(Rect2(x, -reach, TS, reach), Pal.ROAD, false)
-	_outside_road(Rect2(m.x, City.HWY_Y * TS, reach, TS), Pal.ROAD, true) # the county highway rolls on east
-	for dx in [75, 85]: # and the dirt roads run off the north edge
-		_outside_road(Rect2(dx * TS, -reach, TS, reach), Color("8a6a45"), false)
-	# woods: deterministic scatter, kept off the streets and off the map itself
+	# dense woods all round, thinning toward the map so the tiles' own trees blend in
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
 	var x := big.position.x
 	while x < big.end.x:
 		var y := big.position.y
-		while y < m.y:
-			var p := Vector2(x + rng.randf() * 110, y + rng.randf() * 110)
-			y += 130
-			if Rect2(Vector2(-60, -60), m + Vector2(120, 120)).has_point(p):
+		while y < land.y + 60:
+			var p := Vector2(x + rng.randf() * 80, y + rng.randf() * 80)
+			y += 74
+			if Rect2(Vector2.ZERO, land).has_point(p):
 				continue
-			if p.x > m.x and p.y > -40 and p.y < City.BH * City.BLOCK * TS + 80: # fields, not woods
-				continue
-			if _near_outside_road(p):
-				continue
-			var rad := rng.randf_range(12, 20)
+			var rad := rng.randf_range(15, 24)
 			Pal.pxc(o, p + Vector2(5, 7), rad, Pal.SHADOW)
-			Pal.pxc(o, p + Vector2(0, 3), rad, Pal.side(Pal.TREE))
-			Pal.pxc(o, p, rad, Pal.TREE)
-			Pal.pxc(o, p + Vector2(-3, -3), rad * 0.45, Pal.TREE.lightened(0.12))
-		x += 130
+			Pal.pxc(o, p + Vector2(0, 3), rad, Pal.side(Pal.TREE).darkened(0.2))
+			Pal.pxc(o, p, rad, Pal.TREE.darkened(0.2))
+			Pal.pxc(o, p + Vector2(-3, -3), rad * 0.45, Pal.TREE.lightened(0.04))
+		x += 74
+	# mountains: ridges well past the trees on the north, west and east, so the world seems to go on
+	for side in 3:
+		var span: float = (m.x + 1800.0) if side == 0 else (land.y + 1800.0)
+		var n := int(span / 170.0)
+		for k in n:
+			var along := -900.0 + k * 170.0 + rng.randf() * 80.0
+			var off := 820.0 + rng.randf() * 380.0
+			var c := Vector2(along, -off) if side == 0 else (Vector2(-off, along + 300.0) if side == 1 else Vector2(m.x + off, along + 300.0))
+			var hgt := 380.0 + rng.randf() * 420.0
+			var wid := 300.0 + rng.randf() * 240.0
+			var tip := c + Vector2(0, -hgt)
+			o.draw_colored_polygon(PackedVector2Array([c + Vector2(-wid, 0), tip, c + Vector2(wid, 0)]), Color("5d6a73").darkened(0.15))
+			o.draw_colored_polygon(PackedVector2Array([tip, c + Vector2(wid, 0), c + Vector2(wid * 0.1, 0)]), Color("5d6a73").darkened(0.38))
+			o.draw_colored_polygon(PackedVector2Array([tip + Vector2(-wid * 0.2, hgt * 0.3), tip, tip + Vector2(wid * 0.2, hgt * 0.3), tip + Vector2(0, hgt * 0.2)]), Color("e9eef0"))
 
 
 func _outside_road(r: Rect2, col: Color, horizontal: bool) -> void:
-	_outside.draw_rect(r, col)
-	var end := r.position if (horizontal and r.position.x < 0) or (not horizontal and r.position.y < 0) else r.end
-	var c := (Vector2(r.position.x, r.get_center().y) if horizontal else Vector2(r.get_center().x, r.position.y))
-	if not horizontal:
-		c = Vector2(r.get_center().x, r.position.y)
-	var turn := c if (r.position.x < 0 or r.position.y < 0) else Vector2(r.end.x, r.get_center().y)
-	Pal.pxc(_outside, turn, 36, col)
-	var d := 0.0
-	var span := r.size.x if horizontal else r.size.y
-	while d < span:
-		var a := Vector2(r.position.x + d, r.get_center().y - 1) if horizontal else Vector2(r.get_center().x - 1, r.position.y + d)
-		_outside.draw_rect(Rect2(a, Vector2(12, 3) if horizontal else Vector2(3, 12)), Pal.LINE)
-		d += 24.0
+	pass
 
 
 func _near_outside_road(p: Vector2) -> bool:
-	var reach := OUT_ROAD * TS + 40
-	for k in 6:
-		if p.x < 40 and p.x > -reach and absf(p.y - (k * City.BLOCK * TS + TS / 2)) < 70:
-			return true
-	for k in 14:
-		if p.y < 40 and p.y > -reach and absf(p.x - (k * City.BLOCK * TS + TS / 2)) < 70:
-			return true
 	return false
 
 
@@ -862,7 +919,7 @@ func _draw_station_sign(r: Rect2, kind: String) -> void:
 ## the ring road carried out over the water on a causeway.
 func _draw_skyline_extras() -> void:
 	var py := City.BH * City.BLOCK * TS
-	for cx in [5, 9, 38, 43, 50, 56]: # tile columns along the boardwalk
+	for cx in [40, 44, 73, 78, 85, 91]: # tile columns along the boardwalk
 		var p := Vector2(cx * TS + TS / 2, py + 8)
 		if not Rect2(p - Vector2(60, 160), Vector2(120, 260)).intersects(_vr):
 			continue

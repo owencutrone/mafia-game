@@ -176,7 +176,7 @@ var people := {} # id -> {met, alive, rel}
 var reps := {} # gang id -> -100..100, how that gang feels about you
 var memories: Array = [] # "Day 2: ..." lines, newest last
 var text_log: Array = [] # {id, text, day} every text you got, newest last: the phone's Messages tab
-var player_tile := Vector2i(10, 14)
+var player_tile := Vector2i(10, 14) + City.ORG
 var pending_call := {} # {id, text}: someone will phone you next time you're on the map
 var pending_texts: Array = [] # {id, text, options: [{key, label, reply}]}, shown by the phone UI
 var location := "" # "" on the city map, else the interior id you are inside
@@ -431,7 +431,7 @@ func new_game(start_gang := "romano", ult := "", keep_gang := false) -> void:
 			_set_job("Finish the late shift", "Manager Han wants a word before close. Walk over (WASD) and press E next to her.", "karaoke", "han")
 			remember("Another late shift at Seoul Garden Karaoke.")
 		"hernandez": # driving the produce truck in Southside
-			player_tile = Vector2i(15, 23)
+			player_tile = Vector2i(15, 23) + City.ORG
 			location = ""
 			_set_job("Fourth stop of the day", "A man is waiting by Hernandez Produce. Click him on the street.", "produce", "mateo")
 			remember("Fourth stop of the day on the produce truck.")
@@ -681,7 +681,8 @@ func sleep() -> String:
 ## District letter -> the street_people.json areas you meet people in.
 const STREET_AREAS := {"D": ["downtown", "station"], "H": ["docks", "street", "church"], "R": ["rough", "alley", "bar"], "S": ["suburbs", "park"],
 	"Y": ["brighton_row", "bar"], "X": ["market", "street"], "M": ["street", "bar"], "U": ["downtown", "bar"], "E": ["docks", "station"],
-	"J": ["street", "church"], "F": ["market", "park"], "B": ["rough"], "O": ["street", "church", "bar"], "C": ["market", "street"]}
+	"J": ["street", "church"], "F": ["market", "park"], "B": ["rough"], "O": ["street", "church", "bar"], "C": ["market", "street"],
+	"N": ["suburbs", "park"], "Q": ["suburbs", "park"], "L": ["rough"], "W": ["docks", "station"]}
 
 func start_encounter(district: String) -> bool: # false = nobody new to meet
 	facts.erase("street")
@@ -907,6 +908,9 @@ func talk(id: String, choice := "") -> Dictionary:
 		var news_line := Chatter.react(id, self)
 		if news_line != "" and not news_line in r.text:
 			r.text += "\n\n" + news_line
+		var gossip_line := Gossip.line(id, self)   # rumors that reached them (scripts/world/gossip.gd)
+		if gossip_line != "":
+			r.text += "\n\n" + gossip_line
 	if choice == "" and id == "lucia" and not first and randf() < 0.5:
 		var photo := FamilyTouches.photo_line(self)
 		if photo != "":
@@ -1891,7 +1895,7 @@ func place_name(id: String) -> String:
 func save_game() -> bool:
 	var data := {"gang": gang, "vehicle": vehicle, "owns_gang": owns_gang, "ultimate": ultimate, "crew": crew.to_dict() if crew != null else {}, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
 		"facts": facts, "people": people, "reps": reps, "memories": memories, "text_log": text_log,
-		"tile": [player_tile.x, player_tile.y], "location": location, "call": pending_call}
+		"tile": [player_tile.x, player_tile.y], "map": 2, "location": location, "call": pending_call}
 	var f := FileAccess.open(slot_path(save_slot), FileAccess.WRITE)
 	if f == null:
 		return false
@@ -2032,6 +2036,8 @@ func load_game(slot := 0) -> bool:
 		if reps.has(f):
 			reps[f] = int(d.reps[f])
 	player_tile = Vector2i(int(d.tile[0]), int(d.tile[1]))
+	if int(d.get("map", 1)) < 2:
+		player_tile += City.ORG # saved on the old, smaller map
 	location = d.location
 	pending_call = d.get("call", {})
 	changed.emit()

@@ -5,7 +5,7 @@ extends Control
 ## Click or drag on it to move the camera there.
 
 const TS := 48.0
-const SC := 2.7 # minimap pixels per tile
+const SC := 1.9 # minimap pixels per tile
 const PAD := 8.0
 
 var city: City

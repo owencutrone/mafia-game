@@ -39,10 +39,10 @@ func _ready() -> void:
 	cam = load("res://scripts/view/camera_controller.gd").new()
 	cam.position = view.player_pos
 	cam.zoom = Vector2(0.9, 0.9)
-	cam.limit_left = -200
-	cam.limit_top = -200
-	cam.limit_right = int(view.size_px().x) + 200
-	cam.limit_bottom = int(view.size_px().y) + 200
+	cam.limit_left = -700 # the camera drifts out over the forest and mountains: nothing blocks it, there is just nothing to drive to
+	cam.limit_top = -700
+	cam.limit_right = int(view.size_px().x) + 700
+	cam.limit_bottom = int(view.size_px().y) + 500
 	add_child(cam)
 	hud = Hud.new()
 	add_child(hud)
@@ -292,6 +292,9 @@ func _process(delta: float) -> void:
 		Game.pass_time(0.03) # about two minutes a block
 		var tk: Vector2i = Game.player_tile
 		Game.explore(city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))))
+		if tk in city.gates and not Game.facts.has("gate_toast"):
+			hud.show_news("The road ends at a barricade. Past it is forest and mountains: there is nothing out there for you.")
+			Game.facts["gate_toast"] = true
 		_maybe_encounter()
 		Director.roll(Game, city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))), _dir_rng)
 		if path.is_empty():
