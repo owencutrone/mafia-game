@@ -33,6 +33,8 @@ static func cast_rows() -> Dictionary:
 	for id in rows:
 		var r: Dictionary = rows[id]
 		out[id] = {"name": r.name, "role": r.role, "faction": r.faction, "suit": r.suit, "skin": r.skin, "hat": r.hat}
+		if r.has("lines"):
+			out[id]["lines"] = r.lines # small talk: plain text or {text, if}
 	return out
 
 static func cast_ids() -> Array:
@@ -112,13 +114,25 @@ static func places_table(old: Dictionary) -> Dictionary:
 	var ren: Dictionary = pl.get("rename", {})
 	for id in ren:
 		if out.has(id):
-			out[id].merge(ren[id], true)
+			var r: Dictionary = ren[id].duplicate()
+			if r.has("block"):
+				r["block"] = Vector2i(int(r.block[0]), int(r.block[1]))
+			out[id].merge(r, true)
 	var add: Dictionary = pl.get("add", {})
 	for id in add:
 		var r: Dictionary = add[id].duplicate()
 		var b: Array = r.block
 		r["block"] = Vector2i(int(b[0]), int(b[1]))
 		out[id] = r
+	return out
+
+## Interiors.ROOMS with the walk-in room names changed.
+static func rooms_table(old: Dictionary) -> Dictionary:
+	var out := old.duplicate(true)
+	var rows: Dictionary = load_json("places").get("rooms", {})
+	for k in rows:
+		if out.has(k):
+			out[k]["name"] = rows[k]
 	return out
 
 ## City.STREET_PEOPLE (old tile coords; the caller adds City.ORG).

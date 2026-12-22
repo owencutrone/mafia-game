@@ -42,7 +42,7 @@ func _ready() -> void:
 	# dormant: every old person is either dormant, kept or in the cast; the kept side characters stay visible
 	var people := Perro.people_table(Game.PEOPLE)
 	var dormant := Perro.dormant_ids(Game.PEOPLE)
-	for keep in ["rayven", "dkim"]:
+	for keep in ["rayven", "dkim", "sascha"]:
 		check(people.has(keep) and not keep in dormant, keep + " stays in every campaign")
 	for old in ["sal", "vince", "tony", "lucia", "donna", "brennan"]:
 		if Game.PEOPLE.has(old):
@@ -67,12 +67,17 @@ func _ready() -> void:
 	var pd := Perro.places_table(City.PLACE_DEFS)
 	var dist := Perro.districts_table(City.DISTRICTS)
 	for id in City.PLACE_DEFS:
-		check(pd[id].block == City.PLACE_DEFS[id].block and pd[id].lot == City.PLACE_DEFS[id].lot, "place stays put: " + id)
+		if id != "home": # Lisa's apartment moves to the Terrace, the one exception
+			check(pd[id].block == City.PLACE_DEFS[id].block and pd[id].lot == City.PLACE_DEFS[id].lot, "place stays put: " + id)
 	var used := {}
 	for id in City.PLACE_DEFS:
-		used[[City.PLACE_DEFS[id].block, City.PLACE_DEFS[id].lot]] = id
+		if id != "home":
+			used[[City.PLACE_DEFS[id].block, City.PLACE_DEFS[id].lot]] = id
+	var hb: Vector2i = pd.home.block
+	check(not used.has([hb, pd.home.lot]) and City.LAYOUT[hb.y + City.OYB][hb.x + City.OXB] == "J", "Lisa's apartment sits on a free Terrace lot")
+	used[[hb, pd.home.lot]] = "home"
 	var add: Dictionary = Perro.load_json("places").get("add", {})
-	check(add.size() >= 8, "new places added")
+	check(add.size() >= 12, "new places added")
 	for id in add:
 		var b: Vector2i = pd[id].block
 		var key := [b, pd[id].lot]
