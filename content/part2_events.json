@@ -340,7 +340,7 @@
      "result": "She leaves."
     },
     {
-     "text": "Call Donna-style fixer",
+     "text": "Call a fixer",
      "cost": -1000,
      "result": "Fixed. You owe a favor."
     }
@@ -458,6 +458,75 @@
      "text": "Sell it",
      "cost": 600,
      "result": "Okay money."
+    }
+   ]
+  },
+  {
+   "id": "soup_audit",
+   "title": "A cook with a conscience",
+   "text": "Your night cook refuses to serve anything he hasn't salted himself. The line is out the door. So is the customer's patience.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Let him cook",
+     "cost": 0,
+     "result": "Best night of the month. Nobody can say why."
+    },
+    {
+     "text": "Hurry him up",
+     "cost": -300,
+     "result": "He sulks. The soup is fine. The mood is not."
+    },
+    {
+     "text": "Taste it yourself",
+     "cost": 0,
+     "result": "It needed salt. He nods like a man who has won."
+    }
+   ]
+  },
+  {
+   "id": "plate_left",
+   "title": "A plate on the step",
+   "text": "Someone left a covered plate on your step with a note: EAT. No name. The foil is still warm.",
+   "tone": "good",
+   "options": [
+    {
+     "text": "Eat it",
+     "cost": 0,
+     "result": "Best meal of the week. Crew morale up."
+    },
+    {
+     "text": "Share it with the crew",
+     "cost": 0,
+     "result": "Everybody eats. Nobody asks who. Rep up."
+    },
+    {
+     "text": "Wash the plate and return it",
+     "cost": 0,
+     "result": "It reappears next week. This is how it works now."
+    }
+   ]
+  },
+  {
+   "id": "tab_laminated",
+   "title": "The laminated tab",
+   "text": "A kid shows up with a laminated tab from a chicken shop and says someone told him you'd cover it. The tab is four pages long.",
+   "tone": "mixed",
+   "options": [
+    {
+     "text": "Pay it",
+     "cost": -200,
+     "result": "The kid cries a little. The chicken man cries a little more."
+    },
+    {
+     "text": "Frame it",
+     "cost": 0,
+     "result": "It hangs by the register. Morale up. Cash unchanged."
+    },
+    {
+     "text": "Send him to Kee",
+     "cost": 0,
+     "result": "Kee finds seven dollars of mistakes. The kid is relieved."
     }
    ]
   }
