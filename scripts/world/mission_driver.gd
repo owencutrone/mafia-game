@@ -9,6 +9,8 @@ extends Node
 const CARDS := "res://scripts/ui/perro_cards.gd"
 const SKIP_WORDS := {"fight": "Skip this fight", "chase": "Skip this chase"}
 
+signal _picked(i: int) # a button on the plain card
+
 var _host: Node
 var _busy := false
 var _poll := 0.0
@@ -197,8 +199,8 @@ func _retry(d: Dictionary) -> bool:
 
 
 func _story_end() -> void:
-	var pack: Script = load(Game.PERRO_PACK) if ResourceLoader.exists(Game.PERRO_PACK) else null
-	var can := pack != null and pack.get_script_method_list().any(func(m): return m.name == "start_part2")
+	var pack: Script = load("res://scripts/world/perro.gd")
+	var can := pack.get_script_method_list().any(func(m): return m.name == "start_part2")
 	var c := _card("story_end")
 	var go := false
 	if c != null:
@@ -234,12 +236,10 @@ func _ask_card(text: String, buttons: Array) -> int:
 	var l := Retro.label(text, 22, Retro.EDGE, true)
 	l.custom_minimum_size = Vector2(460, 0)
 	col.add_child(l)
-	var picked := [-1]
 	for i in buttons.size():
 		var b := Retro.button(buttons[i], 460)
-		b.pressed.connect(func(): picked[0] = i)
+		b.pressed.connect(func(): _picked.emit(i))
 		col.add_child(b)
-	while picked[0] < 0:
-		await get_tree().process_frame
+	var i: int = await _picked
 	layer.queue_free()
-	return picked[0]
+	return i

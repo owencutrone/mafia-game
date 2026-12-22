@@ -21,6 +21,11 @@ static func shared_city() -> City:
 	return _city
 
 
+## The campaign changed, and places with it.
+static func forget_city() -> void:
+	_city = null
+
+
 # ---------- custom waypoint ----------
 static func custom() -> Dictionary:
 	var w: Dictionary = Game.facts.get("waypoint", {})

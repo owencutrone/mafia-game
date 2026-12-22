@@ -12,17 +12,17 @@ const FAKE := {"id": "m01", "chapter": 1, "title": "Two Weeks", "story_day": 1, 
 		{"do": "scene", "id": "kitchen"},
 		{"do": "choice", "key": "pudge_solution", "timer": 60, "timeout": "paid", "options": [
 			{"text": "Pay it.", "style": "heart", "cash": -10, "goto": "paid"},
-			{"text": "Then we got a problem.", "style": "force", "hint": "Shawn steps closer.", "rel": {"walter": -5}},
+			{"text": "Then we got a problem.", "style": "force", "hint": "Shawn steps closer.", "rel": {"moss": -5}},
 			{"text": "Hidden.", "if": {"nope": true}}]},
 		{"do": "fight", "cfg": {"enemies": 2}, "win": {"flags": {"won_fight": true}}},
 		{"do": "go", "place": "barbershop", "text": "See the barber.", "label": "paid"},
-		{"do": "go", "place": "barbershop", "room": "barber", "person": "walter", "text": "Talk to him."},
+		{"do": "go", "place": "barbershop", "room": "barber", "person": "moss", "text": "Talk to him."},
 		{"do": "stealth", "cfg": {}}, {"do": "chase", "cfg": {}},
-		{"do": "ride", "driver": "walter", "to": "docks", "lines": [["d", "Get in."]]},
+		{"do": "ride", "driver": "moss", "to": "docks", "lines": [["d", "Get in."]]},
 		{"do": "mini", "game": "not_built_yet"},
 		{"do": "biz", "unlock": "goods"},
 		{"do": "set", "if": {"style.force": {"min": 1}}, "flags": {"mean": true}},
-		{"do": "set", "gossip": "The kid pays his own way.", "proof": "ledger", "rel": {"walter": 3}},
+		{"do": "set", "gossip": "The kid pays his own way.", "proof": "ledger", "rel": {"moss": 3}},
 		{"do": "scene", "id": "after"}]}
 const SECOND := {"id": "m02", "chapter": 2, "title": "Pudge Problems", "story_day": 4, "requires": ["m01"], "steps": [
 	{"do": "go", "place": "home", "text": "Go home."}, {"do": "fight", "cfg": {}, "on_fail": "continue", "lose": {"flags": {"beaten": true}}}]}
@@ -51,6 +51,7 @@ func _run() -> void:
 	_failing()
 	_switching()
 	await _on_screen()
+	await _every_room()
 	Missions.use([])
 	Game.delete_slot(3)
 	print("PERRO RUNNER TEST ", "PASS" if ok else "FAIL")
@@ -132,7 +133,9 @@ func _switching() -> void:
 	Game.save_slot = 3
 	Game._write_safely(Game.slot_path(3), JSON.stringify({"gang": "romano", "money": 12}))
 	Game.new_game("jackson", "", false, "perro")
+	check(Game.PEOPLE.moss.name != "" and Game.dormant("sal") and Game.HERO.short == "Shawn" and City.PLACE_DEFS.barbershop.name == "Moss's Barbershop", "perro cast and places are live")
 	check(Game.load_game(3) and Game.campaign == "santoro" and Game.gang == "romano", "old saves are santoro")
+	check(not Game.PEOPLE.has("moss") and not Game.dormant("sal") and Game.HERO.short == "Rocco" and City.PLACE_DEFS.barbershop.name != "Moss's Barbershop" and City.STREET_PEOPLE.has("nicky"), "switching back restores everything")
 
 
 ## The driver plays it: scene, choice, drive to the door, walk in, talk, stub fight, retry card, the end card.
@@ -143,8 +146,8 @@ func _on_screen() -> void:
 		{"do": "scene", "id": "kitchen"},
 		{"do": "choice", "options": [{"text": "A", "style": "heart"}, {"text": "B", "style": "force"}]},
 		{"do": "go", "place": "barbershop", "text": "See the barber."},
-		{"do": "go", "place": "barbershop", "room": "barber", "person": "gino", "text": "Talk to him."},
-		{"do": "fight", "cfg": {}}, {"do": "ride", "driver": "walter", "to": "docks"}, {"do": "scene", "id": "after"}]}])
+		{"do": "go", "place": "barbershop", "room": "barber", "person": "kee", "text": "Talk to him."},
+		{"do": "fight", "cfg": {}}, {"do": "ride", "driver": "moss", "to": "docks"}, {"do": "scene", "id": "after"}]}])
 	get_tree().change_scene_to_file("res://scenes/city.tscn")
 	await _until(func(): return int(Missions.st().step) == 2, "scene and choice")
 	check(Missions.flag("m01_style") == "force", "picked the second option")
@@ -156,10 +159,29 @@ func _on_screen() -> void:
 	await _until(func(): return get_tree().current_scene != null and "room" in get_tree().current_scene, "walked in")
 	await get_tree().process_frame
 	var room = get_tree().current_scene
-	check(room.room.people.has("gino"), "the person you need is there")
-	room._talk("gino")
+	check(room.room.people.has("kee"), "the person you need is there")
+	room._talk("kee")
 	await _until(func(): return Missions.st().ended and Missions.st().has("end_card"), "fight, ride and last scene")
 	check(Game.location == "" and Missions.flag("done.m01"), "the ride took you outside and the mission is done")
+
+
+## Every place you can walk into opens, shows nobody from the other campaign, and never falls over.
+func _every_room() -> void:
+	var done := {}
+	var places: Dictionary = City.new().places
+	for pid in places:
+		var rid: String = places[pid].interior
+		if rid == "" or done.has(rid):
+			continue
+		done[rid] = true
+		Game.location = rid
+		get_tree().change_scene_to_file("res://scenes/interior.tscn")
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var sc = get_tree().current_scene
+		check(sc != null and "room" in sc and sc.room.people.keys().all(func(id): return not Game.dormant(id)), "room %s opens clean" % rid)
+	check(done.size() > 10, "rooms walked: %d" % done.size())
+	Game.location = ""
 
 
 func _until(done: Callable, what: String) -> void:

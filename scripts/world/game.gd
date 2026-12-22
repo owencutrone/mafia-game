@@ -161,7 +161,6 @@ static var ENCOUNTERS := [
 ## Which story this save plays: "santoro" (the original, kept dormant) or "perro" (Santo Perro, run by scripts/world/missions.gd).
 ## The tables above (and City, Interiors, Looks) are vars, not consts, so a campaign can load its own cast and names over them.
 var campaign := "santoro"
-const PERRO_PACK := "res://scripts/world/perro.gd" ## optional: static func apply(game, campaign), called before every new game or load
 var gang := "romano"
 var vehicle := "" # borrowed or owned car id ("pizza_car" from Nonna). Empty = on foot.
 var owns_gang := false # until you run your own outfit, your boss pays family costs
@@ -403,11 +402,32 @@ func is_perro() -> bool:
 	return campaign == "perro"
 
 
-## Swap the content pack. The pack restores its own copy of the original tables for "santoro", so saves never mix casts.
+var _originals := {} # the Made Man tables as written, kept so switching saves never mixes casts
+
+
+## Swap the cast, crews and place names. Always built from the originals (scripts/world/perro.gd returns changed copies).
 func set_campaign(camp: String) -> void:
+	if _originals.is_empty():
+		_originals = {"people": PEOPLE, "factions": FACTIONS, "rank_names": RANK_NAMES, "rank_of": RANK_OF, "hero": HERO,
+			"districts": City.DISTRICTS, "places": City.PLACE_DEFS, "street": City.STREET_PEOPLE, "voices": content.get("voices", {})}
 	campaign = camp if camp == "perro" else "santoro"
-	if ResourceLoader.exists(PERRO_PACK):
-		load(PERRO_PACK).call("apply", self, campaign)
+	var o := _originals
+	var perro := is_perro()
+	PEOPLE = Perro.people_table(o.people) if perro else o.people
+	FACTIONS = Perro.factions_table(o.factions) if perro else o.factions
+	RANK_NAMES = Perro.rank_names_table(o.rank_names) if perro else o.rank_names
+	RANK_OF = Perro.rank_of() if perro else o.rank_of
+	HERO = Perro.hero() if perro else o.hero
+	City.DISTRICTS = Perro.districts_table(o.districts) if perro else o.districts
+	City.PLACE_DEFS = Perro.places_table(o.places) if perro else o.places
+	City.STREET_PEOPLE = o.street
+	content.voices = Perro.voices_table(o.voices) if perro else o.voices
+	if perro:
+		City.STREET_PEOPLE = {}
+		var street := Perro.street_people()
+		for id in street:
+			City.STREET_PEOPLE[id] = street[id] + City.ORG
+	Waypoint.forget_city()
 	_name_re = {} # names may have changed
 	Missions.reset()
 
