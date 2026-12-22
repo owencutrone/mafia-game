@@ -3,7 +3,7 @@ extends RefCounted
 ## "Fronts & Law" tab of the business panel. Rules: scripts/world/fronts.gd, legal.gd, sabotage.gd, fx_events.gd.
 ## Sub-tabs: Fronts, Laundering, Law, Property, Rivals.
 
-const SUBS := [["fronts", "My fronts"], ["wash", "Laundering"], ["law", "Law & officials"], ["prop", "Property & supply"], ["rival", "Rivals & extras"]]
+const SUBS := [["fronts", "My fronts"], ["wash", "Laundering"], ["law", "Law & officials"], ["prop", "Property & supply"], ["money", "Shells, offshore & stocks"], ["trade", "Trucks & imports"], ["rival", "Rivals & extras"]]
 
 
 static func _line(col: Control, t: String, size := 15, color := Retro.EDGE) -> void:
@@ -44,6 +44,10 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 			_law(p, col, b, rng)
 		"prop":
 			_prop(p, col, b, rng)
+		"money":
+			_money(p, col, b, rng)
+		"trade":
+			_trade(p, col, b)
 		"rival":
 			_rival(p, col, b, rng)
 	if not s.log.is_empty():
@@ -72,6 +76,22 @@ static func _fronts(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGener
 			p._btn(row, "Guards $%d" % Fronts.GUARD_PRICE, func(): p.msg = Fronts.hire_guard(b, Game, fid), 150, "Stops most firebombs and shakedowns.")
 		p._btn(row, "New sign", func(): p.msg = Fronts.rename(b, fid, rng), 130)
 		p._btn(row, "Sell", func(): p.msg = Fronts.sell(b, Game, fid), 100)
+		var srow := HFlowContainer.new()
+		col.add_child(srow)
+		for role in Staff.ROLES:
+			var rr: String = role
+			if Staff.has_role(f, rr):
+				for st in f.staff:
+					if st.role == rr:
+						p._btn(srow, "%s %s: %s (chat)" % [Staff.ROLES[rr].name, st.name, Staff.mood_word(float(st.mood))], func(): p.msg = Staff.chat(b, Game, fid, rr), 330, "Talk to him: mood +15, once a day.")
+				p._btn(srow, "Fire", func(): p.msg = Staff.fire(b, fid, rr), 90)
+			else:
+				p._btn(srow, "Hire %s ($%d/wk)" % [Staff.ROLES[rr].name.to_lower(), Fronts.px(b, int(Staff.ROLES[rr].wage))], func(): p.msg = Staff.hire(b, Game, fid, rr, rng), 250, Staff.ROLES[rr].blurb)
+		for ri in Staff.regulars(f).size():
+			var r: Dictionary = f.regs[ri]
+			var rii: int = ri
+			var d: Array = Staff.REGULARS[f.kind][int(r.i)]
+			p._btn(srow, "Regular: %s (%s)" % [d[0], {"gift": "tips you", "alibi": "vouches for you", "gossip": "hears things"}[d[2]]], func(): p.msg = Staff.chat_regular(b, Game, fid, rii), 420, d[1])
 	col.add_child(Retro.section("Open a new front (max 5)"))
 	for id in Fronts.FRONTS:
 		if s.fronts.has(id):
@@ -210,3 +230,63 @@ static func _rival(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenera
 		row2.add_child(Retro.row_label(s.fronts[id].name, 15, 200))
 		p._btn(row2, "Throw a party $1500", func(): p.msg = Sabotage.party(b, Game, fid), 230, "Respect, reputation and scrutiny.")
 		p._btn(row2, "Burn it for the insurance", func(): p.msg = Sabotage.torch(b, Game, fid, rng), 270, "Illegal. Needs insurance on. 35% you get caught.")
+
+
+static func _money(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerator) -> void:
+	var f := Finance.fin(b)
+	col.add_child(Retro.section("Shell companies (%d/%d)" % [Finance.shells(b), Finance.SHELL_MAX]))
+	_line(col, "Paper companies with no real business. Each washes $%d a day at %d%% and muddies the trail (scrutiny falls), $%d a week." % [Finance.SHELL_CAP, roundi(Finance.SHELL_FEE * 100), Fronts.px(b, Finance.SHELL_RENT)], 14, Retro.DIM)
+	for i in f.shells.size():
+		var ii: int = i
+		p._btn(col, "%s [dissolve]" % f.shells[i], func(): p.msg = Finance.close_shell(b, ii), 400)
+	p._btn(col, "Set up a shell: $%d" % Fronts.px(b, Finance.SHELL_PRICE), func(): p.msg = Finance.buy_shell(b, Game, rng), 340)
+	col.add_child(Retro.section("Offshore account: $%s%s" % [Retro.fmt(int(f.offshore)), "  [FROZEN]" if Finance.frozen(b, Game) else ""]))
+	_line(col, "Safe from raids, robbers and seizures. 5% to send, 0.3% a week interest. A rich account on a nervous bank can get frozen when scrutiny is high.", 14, Retro.DIM)
+	var orow := HFlowContainer.new()
+	col.add_child(orow)
+	for amt in [1000, 5000, 20000]:
+		var aa: int = amt
+		p._btn(orow, "Send $%s" % Retro.fmt(aa), func(): p.msg = Finance.deposit(b, Game, aa), 160)
+	for amt in [1000, 5000, 20000]:
+		var aa2: int = amt
+		p._btn(orow, "Bring back $%s" % Retro.fmt(aa2), func(): p.msg = Finance.withdraw(b, Game, aa2), 200)
+	col.add_child(Retro.section("Stock market (portfolio $%s)" % Retro.fmt(Finance.portfolio(b))))
+	_line(col, "%d shares a trade, 1%% fee. Profits explain dirty cash on paper. Insider tips move fast but raise scrutiny." % Finance.LOT, 14, Retro.DIM)
+	if str(f.news) != "":
+		_line(col, "News: " + str(f.news), 14)
+	for k in Finance.STOCKS:
+		var kk: String = k
+		var row := HFlowContainer.new()
+		col.add_child(row)
+		row.add_child(Retro.row_label("%s $%.2f%s" % [k, Finance.price(b, k), "  TIP!" if f.tip.has(k) else ""], 15, 190, Retro.HOT if f.tip.has(k) else Retro.EDGE))
+		p._btn(row, "Buy %d" % Finance.LOT, func(): p.msg = Finance.buy_stock(b, Game, kk), 130, Finance.STOCKS[k].name)
+		if Finance.held(b, k) > 0:
+			p._btn(row, "Sell %d (own %d)" % [Finance.LOT, Finance.held(b, k)], func(): p.msg = Finance.sell_stock(b, Game, kk), 200)
+
+
+static func _trade(p, col: VBoxContainer, b: Dictionary) -> void:
+	var t := Trade.trd(b)
+	col.add_child(Retro.section("Trucks: %d (%d idle)" % [int(t.trucks), Trade.idle_trucks(b)]))
+	_line(col, "A truck carries %d boxes. Pick a good, then a route. Cargo lands in your stock; customs, cops and angry rivals can take it." % Trade.LOAD, 14, Retro.DIM)
+	p._btn(col, "Buy a truck $%d (rent $%d/wk)" % [Fronts.px(b, Trade.TRUCK_PRICE), Fronts.px(b, Trade.TRUCK_RENT)], func(): p.msg = Trade.buy_truck(b, Game), 400)
+	if p.tgood == "":
+		p.tgood = "cigarettes"
+	var grow := HFlowContainer.new()
+	col.add_child(grow)
+	for g in Business.GOODS:
+		var gg: String = g
+		p._btn(grow, ("> " if p.tgood == gg else "") + Business.GOODS[g].name.split(" (")[0], func(): p.tgood = gg, 190)
+	for rt in Trade.ROUTES:
+		var rr: String = rt
+		var r: Dictionary = Trade.ROUTES[rt]
+		if not (p.tgood in r.goods):
+			continue
+		if not Trade.unlocked(b, rt):
+			_line(col, "%s: locked. %s" % [r.name, r.blurb], 14, Retro.DIM)
+			continue
+		p._btn(col, "%s: $%d, %d day(s), customs risk %s. %s" % [r.name, Trade.cost(b, p.tgood, rt), int(r.days), Trade.risk_word(Trade.risk(b, rt)), r.blurb], func(): p.msg = Trade.ship(b, Game, p.tgood, rr), 740)
+	if not t.ships.is_empty():
+		col.add_child(Retro.section("On the road"))
+		for sh in t.ships:
+			_line(col, "%s by %s, due day %d" % [Business.GOODS[sh.good].name, Trade.ROUTES[sh.route].name.to_lower(), int(sh.due)], 14)
+	_line(col, "Delivered: %d   Lost: %d" % [int(t.delivered), int(t.lost)], 13, Retro.DIM)

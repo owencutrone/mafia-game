@@ -5,6 +5,7 @@ extends Slab
 
 var tab := "sell"
 var fsub := "fronts"
+var tgood := ""
 var setup_site := ""
 var van_good := "cigarettes"
 var van_to := "D"

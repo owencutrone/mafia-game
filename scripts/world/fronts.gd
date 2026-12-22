@@ -97,7 +97,7 @@ static func daily_cap(b: Dictionary, game: Node) -> int:
 	for id in owned(b):
 		if open(b, id, game):
 			n += cap_of(b, id)
-	return n
+	return n + Finance.extra_cap(b)
 
 
 static func income_of(b: Dictionary, id: String) -> int:
@@ -143,7 +143,7 @@ static func buy(b: Dictionary, game: Node, id: String, rng: RandomNumberGenerato
 		return "Five fronts is plenty. More and the books stop making sense."
 	game._cash(-price, "Opened: " + f.name)
 	var nm: String = f.names[rng.randi() % f.names.size()]
-	s.fronts[id] = {"lvl": 1, "name": nm, "shut": -1, "bld": false, "guard": false, "bought": game.day}
+	s.fronts[id] = {"lvl": 1, "name": nm, "shut": -1, "bld": false, "guard": false, "bought": game.day, "kind": id}
 	Audio.upgrade()
 	log_line(b, "Day %d: opened %s." % [game.day, nm])
 	game.remember("Opened %s, a %s." % [nm, f.name.to_lower()])
@@ -260,10 +260,10 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		var f: Dictionary = s.fronts[id]
 		if not open(b, id, game):
 			continue
-		var inc := roundi(float(income_of(b, id)) * rng.randf_range(0.7, 1.3) * (1.0 + 0.2 * float(Turf.yours(b).size())))
+		var inc := roundi(float(income_of(b, id)) * rng.randf_range(0.7, 1.3) * (1.0 + 0.2 * float(Turf.yours(b).size())) * (1.0 + Staff.inc_bonus(f)))
 		honest += inc
 		var d: Dictionary = FRONTS[id]
-		scr += float(d.get("scr", 0.0))
+		scr += float(d.get("scr", 0.0)) - 0.6 * float(Finance.shells(b)) / maxf(1.0, float(s.fronts.size())) # shells muddy the paper trail
 		heat_pr += float(d.get("heat", 0.0))
 		if d.has("case"):
 			HeatCase.add(b, float(d.case))
@@ -282,6 +282,8 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var washed := mini(int(s.dirty), want)
 	if washed > 0:
 		var fee := roundi(washed * Legal.fee_rate(b))
+		var shell_part := clampi(washed - (cap - Finance.extra_cap(b)), 0, Finance.extra_cap(b))
+		fee += roundi(shell_part * maxf(0.0, Finance.SHELL_FEE - Legal.fee_rate(b))) # paper washing costs more
 		s.dirty = int(s.dirty) - washed
 		s.week_washed = int(s.week_washed) + washed
 		s.total_washed = int(s.total_washed) + washed
@@ -318,6 +320,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var e := FxEvents.roll(b, game, rng)
 	if e != "":
 		out.append(e)
+	for part in [Staff.end_day(b, game, rng), Finance.end_day(b, game, rng), Trade.end_day(b, game, rng)]:
+		if part != "":
+			out.append(part)
 	var r := Sabotage.end_day(b, game, rng)
 	if r != "":
 		out.append(r)
@@ -344,6 +349,9 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	for gl in s.fronts.values().filter(func(f): return f.guard):
 		lines.append(["Guards: " + gl.name, px(b, 120)])
 	lines.append_array(Legal.week_lines(b))
+	lines.append_array(Finance.week_lines(b))
+	lines.append_array(Trade.week_lines(b))
+	lines.append_array(Staff.week_lines(b))
 	var tax := Legal.tax_line(b, rng)
 	if not tax.is_empty():
 		lines.append(tax)
@@ -351,6 +359,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	for l in lines:
 		total += int(l[1])
 	var msg := ""
+	var paid: bool = game.money >= total
 	if total > 0:
 		var pay := mini(total, game.money)
 		game._cash(-pay, "Weekly front, retainers and taxes")
@@ -360,6 +369,8 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		b.ledger.append_array(lines)
 	msg += Legal.week(b, game, rng)
 	msg += CityHall.week(b, game)
+	msg += Finance.week(b, game)
+	msg += Staff.week(b, game, paid)
 	msg += _realty_week(b, game, rng)
 	s.week_clean = 0
 	s.week_washed = 0
