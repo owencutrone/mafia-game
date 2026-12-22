@@ -984,7 +984,7 @@ func _noise(p: Vector2, radius: float) -> void:
 
 func _targets() -> Array: # things guards shoot at
 	var out := []
-	if not player.down:
+	if not player.get("down", false):
 		out.append(player)
 	for c in crew:
 		if not c.down and c.state != "dead" and c.floor == fl:
@@ -1483,7 +1483,7 @@ func _draw_actors() -> void:
 
 
 func _draw() -> void:
-	if not room.is_empty():
+	if not room.is_empty() or player.is_empty(): # drawn once before the heist is set up
 		return
 	draw_rect(Rect2(0, 0, W * TS, H * TS), Color("3a342c"))
 	draw_rect(_zone(VAULT), Color("4a4238"))
@@ -1511,7 +1511,7 @@ func _draw() -> void:
 			continue
 		var cc := Color("444444") if c.state == "dead" else (Color("b08040") if c.down else Color("e9c46a"))
 		draw_circle(c.pos, 11.0, cc)
-	var pc := Color("b08040") if player.down else Color("f4ead5")
+	var pc := Color("b08040") if player.get("down", false) else Color("f4ead5")
 	draw_circle(player.pos, 12.0, pc)
 	if not player.down:
 		draw_line(player.pos, player.pos + (get_global_mouse_position() - player.pos).normalized() * 22.0, Color.BLACK, 4.0)
