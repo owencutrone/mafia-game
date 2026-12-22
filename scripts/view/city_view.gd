@@ -420,6 +420,11 @@ func _draw_sign(id: String) -> void:
 
 
 ## Business heat (0-100) drives how many cops patrol and whether they chase.
+## True when a cop car is within `r` pixels of you while you are wanted (used by city.gd for the pull-over).
+func cop_near(r: float) -> bool:
+	return _traffic.cop_near(player_pos, CityTraffic.stars(wanted_heat()), r)
+
+
 func wanted_heat() -> float:
 	var f: Dictionary = Game.facts
 	return float(f.biz.get("heat", 0.0)) if f.has("biz") else 0.0

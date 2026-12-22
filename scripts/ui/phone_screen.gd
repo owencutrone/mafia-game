@@ -323,11 +323,49 @@ func _services(v: VBoxContainer) -> void:
 			v.add_child(Retro.label(d.blurb, 12, Retro.DIM))
 		return
 	v.add_child(Retro.label("%s  ·  $%d" % [Services.LIST[_svc].name, Game.money], 18, Retro.EDGE, true))
+	if _svc == "evidence":
+		_evidence(v)
+		return
+	if _svc == "payoffs":
+		_payoffs(v)
+		return
 	for d in Services.options(Game, _svc):
 		_opt_row(v, d, func():
 			_msg = Services.use(Game, _svc, d.id, _rng)
 			if Game.facts.has("taxi_to"):
 				close())
+
+
+func _evidence(v: VBoxContainer) -> void:
+	var t := Evidence.board(Game)
+	if t.is_empty():
+		v.add_child(Retro.label("The board is empty. Nothing happened. Nothing ever happens.", 13, Retro.DIM))
+		return
+	v.add_child(Retro.label("%d on the board. Cops lean on it: pressure %d of 3. Files close after %d days." % [t.size(), Evidence.pressure(Game), Evidence.EXPIRE], 13, Retro.DIM))
+	for i in t.size():
+		var k: String = t[i].kind
+		v.add_child(Retro.label("%s  ·  day %d  ·  %s" % [Evidence.KINDS[k].name, int(t[i].day), Evidence.KINDS[k].tip], 13, Retro.TEXT))
+		for cid in Evidence.CLEANERS:
+			var idx := i
+			var cl: String = cid
+			var b := Retro.button("%s: $%d" % [Evidence.CLEANERS[cl].name, Evidence.price(Game, k, cl)], 340)
+			b.pressed.connect(func():
+				_msg = Evidence.remove(Game, idx, cl, _rng)
+				_draw())
+			v.add_child(b)
+
+
+func _payoffs(v: VBoxContainer) -> void:
+	v.add_child(Retro.label("Paid slots are billed with the weekly bills. Can't cover them and they all lapse.", 13, Retro.DIM))
+	for id in Payoffs.SLOTS:
+		var pid: String = id
+		var on := Payoffs.paid(Game, pid)
+		var b := Retro.button("%s: $%d/wk  [%s]" % [Payoffs.SLOTS[pid].name, Payoffs.price(Game, pid), "PAID" if on else "off"], 340)
+		b.pressed.connect(func():
+			_msg = Payoffs.toggle(Game, pid)
+			_draw())
+		v.add_child(b)
+		v.add_child(Retro.label(Payoffs.SLOTS[pid].help, 12, Retro.DIM))
 
 
 func _heists(v: VBoxContainer) -> void:

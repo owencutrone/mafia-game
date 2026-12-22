@@ -75,6 +75,7 @@ static func _cheat(game: Node, amount: float, rng: RandomNumberGenerator, bet: i
 		var fine := mini(game.money, bet)
 		if fine > 0:
 			game._cash(-fine, "Casino: caught cheating")
+		Evidence.crime(game, "cheat", true)
 		game.day += 1
 		game.remember("Got caught cheating at the Golden Horseshoe. Lou's men took $%d and a day off your life." % fine)
 		return "Two big men take you by the elbows. Lou's men take $%d, walk you out the back, and you spend a day in bed. Banned for a week." % fine
