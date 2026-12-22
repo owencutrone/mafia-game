@@ -55,8 +55,13 @@ var line_t := 0.0
 func _ready() -> void:
 	rng.randomize()
 	pay = int(Game.facts.get("chase_pay", 0))
-	if cfg.is_empty():
+	var from_runner := cfg.is_empty()
+	if from_runner:
 		cfg = FightCfg.read()
+	if FightCfg.auto_win(get_tree(), from_runner and not cfg.is_empty(), cfg):
+		set_process(false)
+		set_process_unhandled_input(false)
+		return
 	story = not cfg.is_empty()
 	if story:
 		var v: Dictionary = VEHICLES.get(str(cfg.get("vehicle", "sedan")), VEHICLES.sedan)

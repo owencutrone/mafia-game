@@ -24,3 +24,12 @@ static func finish(tree: SceneTree, ok: bool, why := "", flags := {}) -> bool:
 	r.call("finish_action", ok, {"why": why, "flags": flags})
 	r.call("leave", tree)
 	return true
+
+
+## Headless runs (CI, bots) that reach a mission fight, heist or chase on screen cannot play it: the step wins itself,
+## unless the cfg says "play": true. Scenes that a test fills with its own cfg are never auto-won.
+static func auto_win(tree: SceneTree, from_runner: bool, cfg: Dictionary) -> bool:
+	if not from_runner or DisplayServer.get_name() != "headless" or cfg.get("play", false):
+		return false
+	finish.call_deferred(tree, true, "", {"auto": true})
+	return true

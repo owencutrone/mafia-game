@@ -124,6 +124,10 @@ func _ready() -> void:
 	job = HeistJob.active(Game)
 	if story.is_empty():
 		story = FightCfg.read()
+		if FightCfg.auto_win(get_tree(), not story.is_empty(), story):
+			set_process(false)
+			set_process_unhandled_input(false)
+			return
 	if not story.is_empty():
 		job = false
 		title = str(story.get("title", "The Job"))

@@ -77,8 +77,13 @@ var _last_d := Vector2.ZERO
 
 func _ready() -> void:
 	rng.randomize()
-	if cfg.is_empty():
+	var from_runner := cfg.is_empty()
+	if from_runner:
 		cfg = FightCfg.read()
+	if FightCfg.auto_win(get_tree(), from_runner and not cfg.is_empty(), cfg):
+		set_process(false)
+		set_process_unhandled_input(false)
+		return
 	story = not cfg.is_empty()
 	raid = not story and Game.facts.get("fight_mode", "") == "raid"
 	Game.facts.erase("fight_mode")
