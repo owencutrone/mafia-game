@@ -160,8 +160,8 @@ func _process(delta: float) -> void:
 	_van_tick(delta)
 	_wasd_drive()
 	cam.set("follow_pos", view.player_pos)
-	if path.is_empty():
-		return
+	if path.is_empty() or _busy():
+		return # menus, calls and talks freeze the car; it must not drive on and open a place behind them
 	var target: Vector2 = view.tile_center(path[0])
 	var spd := SPEED * _vehicle_mult() * (1.4 if Game.ultimate == "wheelman" else 1.0)
 	if target != view.player_pos:
@@ -240,9 +240,9 @@ func _wasd_drive() -> void:
 		return
 	_menu.visible = false
 	cam.set("follow", true)
+	arrive_action = "" # keys always cancel a clicked destination
 	if path.size() > 1:
 		path = [path[0]] # finish the current tile, then obey the keys
-		arrive_action = ""
 	if not path.is_empty():
 		return
 	var cur: Vector2i = view.tile_at(view.player_pos)
@@ -317,6 +317,7 @@ func _go(to: Vector2i, action: String) -> void:
 		Game.player_tile = here
 	path = city.road_path(Game.player_tile, to)
 	if path.is_empty() and Game.player_tile != to:
+		hud.show_news("You can't get there from here.")
 		return
 	if not path.is_empty() and path[0] == Game.player_tile:
 		path.pop_front()
