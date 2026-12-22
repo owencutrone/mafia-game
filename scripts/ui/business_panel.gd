@@ -89,10 +89,16 @@ func _build() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	col.custom_minimum_size = Vector2(760, 0)
-	# Scrollable so the screen always fits the window, whatever its size.
+	# Side rail of tabs on the left; the page scrolls on the right so it always fits the window.
+	var root := HBoxContainer.new()
+	root.add_theme_constant_override("separation", 18)
+	add_child(root)
+	var rail := VBoxContainer.new()
+	rail.add_theme_constant_override("separation", 4)
+	root.add_child(rail)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
+	root.add_child(scroll)
 	scroll.add_child(col)
 	var st: Dictionary = Business.storage(b)
 	col.add_child(Retro.header("Your outfit", Game.money, "Day %d  ·  %s" % [Game.day, st.name]))
@@ -103,7 +109,12 @@ func _build() -> void:
 		["BILLS", "%.1f wk" % Business.runway(b, Game), Retro.HOT if Business.runway(b, Game) < 1.0 else Color("3d5a7a")]]
 	if int(b.debt) > 0:
 		stats.append(["OWE BENNY", "$" + Retro.fmt(int(b.debt)), Retro.HOT])
-	col.add_child(Retro.chips(stats))
+	var tiles := HFlowContainer.new()
+	tiles.add_theme_constant_override("h_separation", 10)
+	tiles.add_theme_constant_override("v_separation", 8)
+	for sx in stats:
+		tiles.add_child(Retro.tile(sx[0], sx[1], sx[2]))
+	col.add_child(tiles)
 	if str(b.news) != "":
 		col.add_child(Retro.banner("Today: " + str(b.news), Retro.EDGE, 15))
 	var prob := Business.problem(b, Game)
@@ -126,11 +137,16 @@ func _build() -> void:
 		var wh := FirstWeek.hint(b, Game)
 		if wh != "":
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
-	var tabs := HFlowContainer.new()
-	col.add_child(tabs)
+	var rail_t := Retro.label("MENU", 12, Retro.DIM)
+	rail.add_child(rail_t)
 	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["home", "Hideout & bills"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["report", "Weekly report"], ["hire", "Hire"], ["make", "Production"], ["van", "Deliveries"], ["shake", "Shakedown"], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
-		_btn(tabs, ("> " if tab == tid else "") + t[1], func(): tab = tid; msg = "", 180)
+		var nb := Retro.nav(t[1], tab == tid)
+		nb.pressed.connect(func():
+			tab = tid
+			msg = ""
+			_build())
+		rail.add_child(nb)
 	match tab:
 		"sell":
 			col.add_child(Retro.section("Where to sell"))
@@ -155,13 +171,15 @@ func _build() -> void:
 				col.add_child(Retro.label("Nothing in stock. Buy some first.", 15, Retro.DIM))
 		"buy":
 			for g in Business.GOODS:
+				var bc := Retro.card(Retro.EDGE)
+				col.add_child(bc)
 				var row := HFlowContainer.new()
-				col.add_child(row)
-				row.add_child(Retro.row_label(Business.GOODS[g].name, 16, 130))
+				bc.get_child(0).add_child(row)
+				row.add_child(Retro.row_label(Business.GOODS[g].name, 17, 170, Retro.TEXT, true))
 				for s in Business.SUPPLIERS:
 					var gg: String = g
 					var ss: String = s
-					_btn(row, "%s $%d" % [Business.SUPPLIERS[s].name, Business.buy_cost(g, s)], func(): msg = Business.buy(b, Game, gg, ss, rng), 200, _tip("supply", "buy_" + ss))
+					_btn(row, "%s $%d" % [Business.SUPPLIERS[s].name, Business.buy_cost(g, s)], func(): msg = Business.buy(b, Game, gg, ss, rng), 175, _tip("supply", "buy_" + ss))
 				var g2: String = g
 				if BizOptions.STEAL_DANGER.has(g2):
 					_btn(row, "Hijack", func(): msg = BizOptions.steal(b, Game, g2, _man(), rng), 110, _tip("supply", "steal"))
