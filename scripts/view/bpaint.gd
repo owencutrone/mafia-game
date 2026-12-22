@@ -281,8 +281,8 @@ func shopfront(x: float, y: float, ww: float, hh: float, trim: Color, goods: Arr
 	var inside := Color("5a4030").lerp(glow, 0.22)
 	vg(x, y, ww, hh, inside.darkened(0.25), inside)
 	dark(x - 1, y - 1, ww + 2, hh + 2)
-	l(x, y, ww, hh, glow.darkened(0.12))
-	l(x, y, ww, 1.5, glow.lightened(0.35))
+	l(x, y, ww, hh, glow.darkened(0.3))
+	l(x, y, ww, 1.5, glow)
 	var gx := x + 1.5
 	var i := 0
 	while goods.size() > 0 and gx < x + ww - 2:
@@ -298,7 +298,7 @@ func shopfront(x: float, y: float, ww: float, hh: float, trim: Color, goods: Arr
 		i += 1
 	poly([Vector2(x + ww * 0.2, y), Vector2(x + ww * 0.32, y), Vector2(x + ww * 0.18, y + hh), Vector2(x + ww * 0.06, y + hh)] as Array[Vector2], Color(1, 1, 1, 0.2))
 	poly([Vector2(x + ww * 0.75, y), Vector2(x + ww * 0.8, y), Vector2(x + ww * 0.66, y + hh), Vector2(x + ww * 0.61, y + hh)] as Array[Vector2], Color(1, 1, 1, 0.16))
-	glows.append({"p": Vector2(x + ww / 2, y + hh + 3), "r": maxf(16.0, ww * 0.8), "c": glow})
+	glows.append({"p": Vector2(x + ww / 2, y + hh + 3), "r": clampf(ww * 0.5, 14.0, 30.0), "c": glow})
 
 
 func door(x: float, y: float, ww: float, hh: float, c: Color, trim: Color, glass := true) -> void:
