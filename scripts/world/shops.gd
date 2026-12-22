@@ -44,6 +44,7 @@ const STORES := {
 		{"id": "shotgun", "name": "Shotgun", "price": 3800, "desc": "Bulky. Crewmen love it.", "gun": "shotgun"},
 		{"id": "spare_vest", "name": "Spare Kevlar vest", "price": 2500, "desc": "For a crewman. Yours is separate.", "gun": "vest"},
 		{"id": "engraved", "name": "Engraved pistol", "price": 3000, "desc": "Pearl grip. Doesn't shoot better. Looks incredible.", "respect": 2}]},
+	"pawn": {"name": "Lucky Strike Pawn", "blurb": "Bats, knives, cheap iron. Stock changes. Nobody asks.", "arms_stock": "pawn", "items": []},
 	"furniture": {"name": "Marconi Hi-Fi & Furniture", "blurb": "Make the apartment feel like yours. Delivered to your door.", "items": [
 		{"id": "f_tv", "name": "Color television", "price": 1400, "desc": "Wood-grain cabinet. Two channels, both snow."},
 		{"id": "f_record", "name": "Record player", "price": 900, "desc": "Sinatra, mostly."},

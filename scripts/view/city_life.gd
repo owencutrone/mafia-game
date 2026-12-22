@@ -211,11 +211,13 @@ func draw_parked(ci: CanvasItem, vr: Rect2, night: float) -> void:
 
 
 func draw_peds(ci: CanvasItem, vr: Rect2, zoom: float) -> void:
-	if zoom < 0.4:
-		return
-	for p in peds:
-		if p.inside or p.slot > crowd:
-			continue
+	if zoom < 0.4 or (Settings.low_graphics and zoom < 0.6):
+		return # Low graphics: no walkers until you are close
+	var skip: int = 2 if Settings.low_graphics else 1 # Low graphics draws every other walker
+	for i in peds.size():
+		var p: Dictionary = peds[i]
+		if p.inside or p.slot > crowd or i % skip != 0 or (at_work(p) and fmod(hour, 1.0) >= 0.5 + p.slot * 0.4):
+			continue # on shift they step inside for part of every hour
 		var o := _o(p.block)
 		var pos := _perimeter(o, p.s, 3.0)
 		if not vr.grow(40).has_point(pos):
