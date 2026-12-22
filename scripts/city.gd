@@ -139,8 +139,10 @@ var _pull_cool := 0.0
 
 ## Storyteller cards and cop pull-overs open only once you have stopped (Owen: nothing interrupts driving).
 func _maybe_event() -> void:
-	if not can_interrupt() or Game.story < 2 or Game.facts.has("event_card"):
+	if not can_interrupt() or Game.story < 2:
 		return
+	if Game.facts.has("event_card"): # dialogue was closed without choosing: drop the stale card so events keep coming
+		Game.facts.erase("event_card")
 	_pull_cool -= 0.3
 	if _pull_cool <= 0.0 and Game.facts.has("biz") and view.cop_near(90.0):
 		_pull_cool = 90.0
@@ -299,6 +301,9 @@ func _process(delta: float) -> void:
 	if view.player_pos.distance_to(target) < 1.0:
 		Game.player_tile = path.pop_front()
 		Game.pass_time(0.03) # about two minutes a block
+		var _fl := CarTrouble.roll_flat(Game, _dir_rng)
+		if _fl != "":
+			Game.news.emit(_fl)
 		var tk: Vector2i = Game.player_tile
 		Game.explore(city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))))
 		if tk in city.gates and not Game.facts.has("gate_toast"):
@@ -370,7 +375,7 @@ func _vehicle_mult() -> float:
 	if Game.vehicle in LENT_CARS:
 		return 0.3
 	var bad: bool = Weather.rain(Game.day, Game.hour()) > 0.5 or Weather.fog(Game.day, Game.hour()) > 0.5
-	return Cars.speed(Game, Game.vehicle) * Cars.damage_mult(Game, Game.vehicle) * _throttle * (0.85 if bad else 1.0) # bought cars differ (scripts/world/cars.gd); rain and fog slow you
+	return Cars.speed(Game, Game.vehicle) * Cars.damage_mult(Game, Game.vehicle) * CarTrouble.speed_mult(Game) * _throttle * (0.85 if bad else 1.0) # bought cars differ (scripts/world/cars.gd); rain and fog slow you
 
 
 ## WASD drives one road tile at a time; it cancels a click route at the next tile.
@@ -502,7 +507,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var here: Vector2i = view.tile_at(view.player_pos)
 		var msg := ""
 		if event.physical_keycode == KEY_F:
-			msg = Cars.unpark(Game, here) if Game.vehicle == "" else Cars.park(Game, here)
+			msg = Cars.unpark(Game, here) if Game.vehicle == "" else Cars.park(Game, here) + " " + CarTrouble.park_ticket(Game, city.district_key(Vector2i(clampi(here.x / City.BLOCK, 0, City.BW - 1), clampi(here.y / City.BLOCK, 0, City.BH - 1))) in ["D"], _dir_rng)
 		elif Game.vehicle == "" and not Game.facts.has("parked") and _near_traffic():
 			var jr := RandomNumberGenerator.new()
 			jr.randomize()

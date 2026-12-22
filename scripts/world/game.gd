@@ -685,6 +685,7 @@ const STREET_AREAS := {"D": ["downtown", "station"], "H": ["docks", "street", "c
 	"N": ["suburbs", "park"], "Q": ["suburbs", "park"], "L": ["rough"], "W": ["docks", "station"]}
 
 func start_encounter(district: String) -> bool: # false = nobody new to meet
+	facts.erase("event_card") # a card left open (dialogue closed early) must not hide a normal encounter
 	facts.erase("street")
 	facts.erase("gig")
 	facts.gig_dist = district
@@ -780,6 +781,10 @@ func _talk_stranger(r: Dictionary, c: String, _first: bool) -> void:
 			r.text = str(card.text)
 			for k in card.choices.size():
 				r.options.append([str(card.choices[k].label), "e%d" % k])
+			return
+		if c == "x": # "Never mind": walk away from the card
+			facts.erase("event_card")
+			r.text = "You let it go."
 			return
 		r.text = Director.resolve(self, int(c.substr(1)))
 		if facts.has("event_card"): # could not afford it: the card stays open

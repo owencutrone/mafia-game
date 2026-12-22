@@ -35,7 +35,7 @@ static func build(p, col: VBoxContainer, b: Dictionary) -> void:
 	col.add_child(Retro.section("Objectives"))
 	for o in Campaign.OBJECTIVES:
 		_item(col, o, c, m)
-	col.add_child(Retro.section("Optional challenges"))
+	col.add_child(Retro.section("Side goals"))
 	for o in Campaign.CHALLENGES:
 		_item(col, o, c, m)
 	if b.has("ending"):

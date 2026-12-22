@@ -100,7 +100,7 @@ static func buy_remote(game: Node, id: String) -> String:
 
 
 ## Garage upgrades, bought once per car at Sal's: tires (+30% handling), armor (half crash damage), plates (no daily heat).
-const MODS := {"tires": {"name": "Racing tires", "price": 450}, "armor": {"name": "Armor plating", "price": 900}, "plates": {"name": "Clean plates", "price": 600}}
+const MODS := {"stash": {"name": "Hidden compartment", "price": 700}, "tires": {"name": "Racing tires", "price": 450}, "armor": {"name": "Armor plating", "price": 900}, "plates": {"name": "Clean plates", "price": 600}}
 
 static func has_mod(game: Node, id: String, mod: String) -> bool:
 	return mod in game.facts.get("mods", {}).get(id, [])
@@ -217,14 +217,17 @@ static func park(game: Node, tile: Vector2i) -> String:
 static func can_unpark(game: Node, tile: Vector2i) -> bool:
 	if game.vehicle != "" or not game.facts.has("parked"):
 		return false
-	var p: Dictionary = game.facts.parked
-	return absi(int(p.x) - tile.x) + absi(int(p.y) - tile.y) <= 2
+	return true   # never strand the player: far away, the valet brings it round
 
 
 static func unpark(game: Node, tile: Vector2i) -> String:
 	if not can_unpark(game, tile):
 		return ""
 	var id: String = game.facts.parked.id
+	var far: bool = absi(int(game.facts.parked.x) - tile.x) + absi(int(game.facts.parked.y) - tile.y) > 2
 	game.facts.erase("parked")
+	if far:
+		game.vehicle = id
+		return "A valet brings the %s round. \"Courtesy of the family.\"" % CARS[id].name.to_lower()
 	game.vehicle = id
 	return "You climb back into the %s." % CARS[id].name.to_lower()
