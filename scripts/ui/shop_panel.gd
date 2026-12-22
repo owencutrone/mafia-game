@@ -59,13 +59,18 @@ func _ready() -> void:
 	_msg = Retro.label("", 17, Retro.HOT)
 	_msg.custom_minimum_size = Vector2(620, 0)
 	col.add_child(_msg)
+	var xbox: Container = col
+	if extras.size() > 3: # many tabs: a wrapped row of small buttons
+		xbox = HFlowContainer.new()
+		xbox.custom_minimum_size = Vector2(640, 0)
+		col.add_child(xbox)
 	for e in extras:
-		var eb := Retro.button(str(e[0]), 640)
+		var eb := Retro.button(str(e[0]), 640 if extras.size() <= 3 else 100)
 		var fn: Callable = e[1]
 		eb.pressed.connect(func() -> void:
 			_msg.text = fn.call()
 			_refresh())
-		col.add_child(eb)
+		xbox.add_child(eb)
 	var close := Retro.button("Leave", 640)
 	close.pressed.connect(_close)
 	col.add_child(close)
@@ -158,6 +163,10 @@ static func open_cars(parent: Node, remote: bool) -> ShopPanel:
 		return Cars.buy_remote(Game, id) if remote else Cars.buy(Game, id)
 	if not remote:
 		p.extras.append(["Mechanic: tune-up ($%d)" % Cars.TUNE_PRICE, func() -> String: return Cars.tune(Game)])
+		p.extras.append(["Mechanic: repair bodywork ($%d)" % Cars.repair_cost(Game, Game.vehicle), func() -> String: return Cars.repair(Game)])
+		for m in Cars.MODS:
+			p.extras.append(["Garage: %s ($%d)" % [Cars.MODS[m].name, int(Cars.MODS[m].price)], func() -> String: return Cars.install(Game, m)])
+		p.extras.append(["Mechanic: new paint ($%d)" % Cars.PAINT_PRICE, func() -> String: return Cars.respray(Game)])
 	return _open(parent, p)
 
 
@@ -175,4 +184,23 @@ static func open_homes(parent: Node) -> ShopPanel:
 				"desc": "%s Rent $%d a day." % [str(d.desc), int(d.rent)], "state": "owned" if pid in Property.owned(Game) else "buy"})
 		return out
 	p.buy = func(id: String) -> String: return Property.buy(Game, id)
+	return _open(parent, p)
+
+
+## The Life app: spend profits on homes, cars, style, nightlife, art, a yacht, giving, family, rest and security.
+static func open_life(parent: Node, cat: String) -> ShopPanel:
+	var p := ShopPanel.new()
+	p.title = "Life: " + str(Lifestyle.CATS[cat])
+	p.bought_sfx = "register"
+	p.blurb = Lifestyle.summary(Game)
+	p.rows = func() -> Array: return Lifestyle.rows(Game, cat)
+	p.buy = func(id: String) -> String: return Lifestyle.buy(Game, id)
+	for c in Lifestyle.CATS:
+		if c == cat:
+			continue
+		var target: String = c
+		p.extras.append(["-> " + str(Lifestyle.CATS[c]), func() -> String:
+			p._close()
+			open_life(parent, target)
+			return ""])
 	return _open(parent, p)

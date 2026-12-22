@@ -13,7 +13,7 @@ const BACK_MAX := 2000
 const BACK_ROOM_REL := 20          # owner's liking you need for the back room
 const BACK_ROOM_RESPECT := 80      # or this much street respect
 const BAN_DAYS := 7
-const CHEAT_ROULETTE := 0.55         # past-posting turns this share of losing spins into wins (paid at most 2:1)
+const CHEAT_ROULETTE := 0.40         # past-posting turns this share of losing spins into wins (paid at most 2:1)
 const CHEAT_SLOTS := 0.10            # the magnet trick: this share of losing spins pay Cherry x6
 const LAUNDER_FEE := 0.15          # Lou's books: safe, 15%
 const CHIP_FEE := 0.05             # chip washing: cheap, small amounts, raises suspicion
@@ -40,7 +40,7 @@ static func back_room_open(game: Node) -> bool:
 	return int(state(game).rel) >= BACK_ROOM_REL or game.respect >= BACK_ROOM_RESPECT
 
 static func limit(game: Node, back: bool) -> int:
-	return BACK_MAX if back else FLOOR_MAX
+	return BACK_MAX if back else CasinoExtra.floor_limit(game)
 
 ## Checks a bet; returns "" if fine, else why not.
 static func _check(game: Node, bet: int, back: bool) -> String:
@@ -58,6 +58,7 @@ static func _settle(game: Node, net: int, what: String) -> void:
 	if net != 0:
 		game._cash(net, "Casino: " + what)
 	state(game).won = int(state(game).won) + net
+	CasinoExtra.add_handle(game, net)
 	if net < 0:   # the house likes losers
 		state(game).rel = mini(100, int(state(game).rel) + maxi(1, -net / 100))
 
@@ -84,6 +85,10 @@ static func _cheat(game: Node, amount: float, rng: RandomNumberGenerator, bet: i
 static func cool_down(game: Node) -> void:   # call daily: suspicion fades
 	var st := state(game)
 	st.suspicion = maxf(0.0, float(st.suspicion) - 5.0)
+	if game.day % 7 == 0:
+		var line := CasinoExtra.weekly(game, RandomNumberGenerator.new())
+		if line != "":
+			game.remember(line)
 
 
 # ---------- roulette (single zero) ----------
@@ -111,6 +116,9 @@ static func roulette(game: Node, bet: int, kind: String, pick: int, rng: RandomN
 		won = bet if kind in ["red", "black", "odd", "even", "low", "high"] else bet * 2   # paid 2:1 at most, so a number bet can't be farmed
 		flipped = true
 	_settle(game, won, "roulette")
+	var spins: Array = state(game).get("spins", [])
+	spins.append(n)
+	state(game).spins = spins.slice(maxi(0, spins.size() - 12))
 	var msg := "The ball lands on %d %s. %s" % [n, "green" if n == 0 else ("red" if n in RED else "black"),
 		"You win $%d." % won if won > 0 else "You lose $%d." % -won]
 	if flipped:
@@ -158,6 +166,91 @@ static func slots(game: Node, bet: int, rng: RandomNumberGenerator, cheat := fal
 		if caught != "":
 			return msg + "\n" + caught
 	return msg
+
+
+# ---------- Lucky Horseshoe (the deep slot machine, rules in slot_machine.gd) ----------
+
+const SLOT_COINS := [1, 2, 5, 10, 20]   # per line; ten lines, so the total bet is ten times this
+
+static func slot_state(game: Node) -> Dictionary:
+	var st := state(game)
+	if not st.has("slot"):
+		st.slot = {"free": 0, "line_bet": 1, "grid": [], "last": 0, "gamble": 0}
+	return st.slot
+
+## One spin. Free spins cost nothing and pay double. Returns {msg, grid, result}.
+static func slot_spin(game: Node, line_bet: int, rng: RandomNumberGenerator, cheat := false) -> Dictionary:
+	var sl := slot_state(game)
+	var free: bool = int(sl.free) > 0
+	if free:
+		line_bet = int(sl.line_bet)
+	var total_bet := line_bet * 10
+	var why := _check(game, total_bet, false)
+	if why != "":
+		return {"msg": why, "grid": sl.grid, "result": {}}
+	if sl.gamble > 0:   # walking away from a gamble takes the win
+		slot_collect(game)
+	var mult := SlotMachine.FREE_MULT if free else 1
+	if free:
+		sl.free = int(sl.free) - 1
+	else:
+		game._cash(-total_bet, "Casino: slot machine")
+		sl.line_bet = line_bet
+		CasinoExtra.add_handle(game, total_bet)
+	var grid := SlotMachine.random_grid(rng)
+	var r := SlotMachine.score(grid, line_bet, mult)
+	if cheat and int(r.total) == 0 and rng.randf() < CHEAT_SLOTS:   # the magnet trick: a row of cherries
+		for reel in 3:
+			grid[reel][1] = SlotMachine.CHERRY
+		r = SlotMachine.score(grid, line_bet, mult)
+	sl.grid = grid
+	sl.free = int(sl.free) + int(r.free)
+	var win: int = r.total
+	if win > 0:
+		sl.gamble = win   # held until collected, so you can gamble it
+		sl.last = win
+	else:
+		sl.last = 0
+	state(game).won = int(state(game).won) - (0 if free else total_bet)
+	if win == 0 and not free:
+		state(game).rel = mini(100, int(state(game).rel) + maxi(0, total_bet / 100))
+	var msg := "Nothing. The machine hums at you." if win == 0 else "WIN $%d!  %s" % [win, SlotMachine.win_text(r)]
+	if free:
+		msg = "FREE SPIN (%d left, pays double). " % sl.free + msg
+	if win >= total_bet * 50:
+		game.remember("Hit a huge jackpot on the Lucky Horseshoe at the Golden Horseshoe: $%d." % win)
+	if cheat:
+		var caught := _cheat(game, 10.0, rng, total_bet)
+		if caught != "":
+			sl.gamble = 0
+			return {"msg": msg + "\n" + caught, "grid": grid, "result": r}
+	return {"msg": msg, "grid": grid, "result": r}
+
+## Bank the held win.
+static func slot_collect(game: Node) -> String:
+	var sl := slot_state(game)
+	var w := int(sl.gamble)
+	if w <= 0:
+		return ""
+	sl.gamble = 0
+	game._cash(w, "Casino: slot machine win")
+	state(game).won = int(state(game).won) + w
+	return "Collected $%d." % w
+
+## Red/black double-or-nothing on the held win. Up to 5 doubles in a row.
+static func slot_gamble(game: Node, red: bool, rng: RandomNumberGenerator) -> String:
+	var sl := slot_state(game)
+	if int(sl.gamble) <= 0:
+		return "Nothing to gamble."
+	if int(sl.gamble) > 50 * SLOT_COINS[-1]:
+		return slot_collect(game) + " (That's too big to gamble.)"
+	var is_red := rng.randi() % 2 == 0
+	if is_red == red:
+		sl.gamble = int(sl.gamble) * 2
+		return "%s! Doubled to $%d." % ["Red" if is_red else "Black", int(sl.gamble)]
+	var lost := int(sl.gamble)
+	sl.gamble = 0
+	return "%s. You lose the $%d." % ["Red" if is_red else "Black", lost]
 
 
 # ---------- blackjack ----------
@@ -220,6 +313,18 @@ static func bj_hit(game: Node, rng: RandomNumberGenerator) -> String:
 	if total(h.player) > 21:
 		return _bj_finish(game, rng)
 	return _bj_show(h)
+
+## Double the bet, take exactly one card, then the dealer plays. Only on the first two cards.
+static func bj_double(game: Node, rng: RandomNumberGenerator) -> String:
+	var h := hand(game)
+	if h.is_empty() or h.done or h.player.size() != 2:
+		return "You can only double on your first two cards."
+	var extra: int = h.bet
+	if game.money < extra * 2 or extra * 2 > limit(game, h.back):
+		return "Not enough room to double."
+	h.bet = extra * 2
+	h.player.append(_draw(h, rng))
+	return _bj_finish(game, rng)
 
 static func bj_stand(game: Node, rng: RandomNumberGenerator) -> String:
 	var h := hand(game)

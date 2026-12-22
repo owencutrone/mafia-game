@@ -55,13 +55,97 @@ func _ready() -> void:
 	check(h.takedown() and fg.dead, "stunned guard taken from the front")
 	check(h.hitstop > 0.0 and h.focus <= 1.0, "kill hitstop")
 	h.hitstop = 0.0
+	# smoke: a guard can't see a player standing in it
+	var sg: Dictionary = h.guards[2]
+	sg.alert = false
+	sg.sus = 0.0
+	sg.face = Vector2.RIGHT
+	h.player.pos = sg.pos + Vector2(80, 0)
+	check(h.throw_smoke(h.player.pos) and h.in_smoke(h.player.pos) and h.smokes_left == 1, "smoke thrown")
+	for k in 60:
+		h._guards(0.05)
+	check(not sg.alert, "guard doesn't spot you in smoke")
+	h.smokes.clear()
+	# hostage: needs to be behind him; then guards hold fire
+	sg.face = Vector2.RIGHT
+	h.player.pos = sg.pos + Vector2(20, 0)
+	check(not h.toggle_hostage(), "no hostage from the front")
+	h.player.pos = sg.pos + Vector2(-20, 0)
+	check(h.toggle_hostage() and h.hostage >= 0, "grab hostage from behind")
+	check(h.toggle_hostage() and sg.dead and h.hostage == -1, "release knocks him out")
+	sg.dead = false # back on his feet for the tests below
+	sg.held = false
+	sg.hp = 2
+	# disguise: strip the body from the takedown test, a guard at 100 px stays unaware
+	var dg: Dictionary = h.guards[h.guards.size() - 1]
+	h.player.pos = dg.pos
+	check(h.take_uniform() and h.disguised, "uniform taken")
+	check(not h.take_uniform(), "can't strip twice")
+	var og: Dictionary = h.guards[3]
+	og.alert = false
+	og.sus = 0.0
+	og.face = Vector2.RIGHT
+	h.player.pos = og.pos + Vector2(100, 0)
+	for k in 40:
+		h._guards(0.05)
+	check(not og.alert, "disguised player unnoticed at 100 px")
+	# melee: a facing alerted guard is stunned, then a stunned one goes down on the next whack
+	var mg: Dictionary = h.guards[h.guards.size() - 2]
+	mg.alert = true
+	mg.dead = false
+	mg.face = Vector2.LEFT
+	h.player.pos = mg.pos + Vector2(-25, 0)
+	h.player.face = Vector2.RIGHT
+	h.melee_cd = 0.0
+	check(h.melee() and mg.stun_t > 0.0 and not mg.dead, "pistol-whip stuns")
+	h.melee_cd = 0.0
+	h.player.pos = mg.pos + Vector2(-20, 0)
+	check(h.melee() and mg.dead, "second whack knocks him out")
+	mg.dead = false # revive for the tests below
+	mg.stun_t = 0.0
+	mg.alert = false
+	mg.hp = 2
+	# ammo and reload
+	var a0: int = h.ammo
+	h.player.pos = h.guards[0].pos + Vector2(-40, 0)
+	h._shot_cd = 0.0
+	h.shoot(h.guards[0].pos)
+	check(h.ammo == a0 - 1 or h.ammo == a0, "a shot uses a round (jam excepted)")
+	h.ammo = 0
+	h._shot_cd = 0.0
+	h.shoot(h.guards[0].pos)
+	check(h.reload_t >= 0.0, "empty gun starts a reload")
+	h.reload_t = 0.7 # inside the 40-65% window of 1.4 s
+	h.reload_press()
+	check(h.ammo == h.MAG and h.reload_t < 0.0, "perfect reload")
+	h.ammo = 3
+	h.reload_press()
+	h.reload_t = 0.1
+	h.reload_press()
+	check(h.reload_t >= 0.0 and h.ammo == 3, "fumble keeps reloading")
+	h.reload_t = -1.0
+	h.ammo = h.MAG
+	# plan board: kits, Plan B only after the alarm and only once
+	h.apply_plan("quiet")
+	check(h.smokes_left == 3 and h.coins == 6, "quiet kit")
+	var ao: bool = h.alarm_on
+	h.alarm_on = false
+	check(not h.plan_b(), "no Plan B before the alarm")
+	h.alarm_on = true
+	check(h.plan_b() and h.plan == "loud" and h.flashbangs >= 3, "Plan B switches kit")
+	check(not h.plan_b(), "Plan B only once")
+	h.alarm_on = ao
+	h.plan_b_used = false
 	# shoot the first guard twice from point blank
 	var g: Dictionary = h.guards[0]
 	h.player.pos = g.pos + Vector2(-40, 0)
-	h.shoot(g.pos)
-	h.bloom = 0.0
-	h.shoot(g.pos)
-	check(g.dead, "two hits drop a guard")
+	for k in 8: # the starter gun jams now and then, so keep pulling until it falls
+		if g.dead:
+			break
+		h._shot_cd = 0.0
+		h.bloom = 0.0
+		h.shoot(g.pos)
+	check(g.dead, "shots drop a guard")
 	check(h.alarm > 0.0, "gunshots raise the alarm")
 	# down a crew member, stabilize him, down him again, drag him to the car
 	var c: Dictionary = h.crew[0]

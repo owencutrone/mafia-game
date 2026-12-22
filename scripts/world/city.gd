@@ -83,7 +83,7 @@ const PLACE_DEFS := {
 	"barbershop": {"name": "Jackson's Barbershop", "block": Vector2i(5, 2), "lot": 0, "faction": "jackson", "people": ["walter"], "interior": "barber", "floors": 2},
 	"bathhouse": {"name": "Brighton Bathhouse", "block": Vector2i(6, 4), "lot": 0, "faction": "pastel", "people": ["tal"], "floors": 2},
 	"club": {"name": "Club Santos", "block": Vector2i(4, 1), "lot": 2, "faction": "santos", "people": ["rosa"], "interior": "nightclub", "floors": 2},
-	"pub": {"name": "The Anchor Pub", "block": Vector2i(8, 1), "lot": 0, "faction": "", "people": [], "floors": 2},
+	"pub": {"name": "The Anchor Pub", "block": Vector2i(8, 1), "lot": 0, "faction": "", "people": [], "interior": "pub", "floors": 2},
 	"deli": {"name": "Mulberry Deli", "block": Vector2i(0, 3), "lot": 0, "faction": "", "people": [], "interior": "deli", "floors": 2},
 	"tailor": {"name": "Bellini & Sons Tailors", "block": Vector2i(3, 2), "lot": 0, "faction": "", "people": [], "interior": "tailor", "floors": 3},
 	"tattoo": {"name": "Ink & Anchor Tattoo", "block": Vector2i(3, 4), "lot": 2, "faction": "", "people": [], "interior": "tattoo", "floors": 1},

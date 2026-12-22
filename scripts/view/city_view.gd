@@ -5,6 +5,10 @@ extends Node2D
 
 const TS := 48.0 # pixels per tile
 const NEON_PLACES := ["karaoke", "starbar", "club", "diner", "taqueria", "pizzeria", "grocery", "barbershop", "casino"]
+## District mood: a faint colour wash per district so each part of town reads differently at a glance.
+const MOOD := {"D": Color(0.55, 0.7, 1.0, 0.07), "U": Color(1.0, 0.85, 0.5, 0.08), "R": Color(0.45, 0.55, 0.3, 0.13),
+	"E": Color(0.5, 0.55, 0.65, 0.1), "O": Color(0.9, 0.6, 0.35, 0.08), "C": Color(1.0, 0.3, 0.25, 0.07),
+	"B": Color(0.85, 0.75, 0.4, 0.09), "X": Color(1.0, 0.6, 0.2, 0.07), "S": Color(0.7, 1.0, 0.6, 0.05)}
 const OUT_ROAD := 20 # tiles the streets keep running past the map edge
 const OUT_PAD := 2600.0 # how far the countryside and sea are drawn around the map
 
@@ -37,6 +41,7 @@ var _vr := Rect2(-1e6, -1e6, 2e6, 2e6)
 var _cars: Array = [] # {pos, dir, color, lane_axis}
 var _life := CityLife.new()
 var _glow := CityGlow.new()
+var _beams: Array = []
 var _grade := CityGrade.new()
 var _traffic := CityTraffic.new()
 var _gawk_t := 0.0
@@ -82,7 +87,7 @@ func _process(delta: float) -> void:
 	if _glow.get_parent() == null:
 		add_child(_glow)
 		add_child(_grade)
-	_grade.update(Game.hour(), night, Weather.rain(Game.day, Game.hour()))
+	_grade.update(Game.hour(), night, Weather.rain(Game.day, Game.hour()), delta)
 	_life.update(delta)
 	var dy: int = Game.day
 	var hr := Game.hour()
@@ -114,6 +119,7 @@ func _draw() -> void:
 	if city == null:
 		return
 	_lights.clear()
+	_beams.clear()
 	var vr: Rect2 = get_canvas_transform().affine_inverse() * get_viewport_rect()
 	_vr = vr.grow(160.0) # everything off screen is skipped: the city is big now
 	_detail = get_canvas_transform().get_scale().x > 0.45 # zoomed far out: skip tiny ground details nobody can see
@@ -154,6 +160,13 @@ func _draw() -> void:
 	_draw_rival_vans()
 	if show_player:
 		_draw_player()
+	for by in City.BH:
+		for bx in City.BW:
+			var mk: String = city.district_key(Vector2i(bx, by))
+			if MOOD.has(mk):
+				var mr := Rect2(Vector2(bx, by) * City.BLOCK * TS, Vector2.ONE * City.BLOCK * TS)
+				if mr.intersects(_vr):
+					draw_rect(mr, MOOD[mk])
 	_draw_night()
 	if night > 0.2:
 		for b in city.buildings:
@@ -370,6 +383,8 @@ func _draw_building(b: Dictionary) -> void:
 		_draw_stadium(_brect(b))
 		return
 	_draw_building_body(b)
+	if pid != "" and city.places[pid].station == "" and city.places[pid].faction != "dixon":
+		Landmarks.base(self, _brect(b), _height(b), Pal.BUILDINGS[int(b.tint * 97) % Pal.BUILDINGS.size()], _t)
 	if pid != "":
 		_draw_place_trim(b)
 	if pid != "" and Landmarks.has(pid):
@@ -536,6 +551,8 @@ func _draw_cars() -> void:
 		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night)
 		if night > 0.3:
 			_lights.append({"p": front, "r": 34.0})
+			var fd := Vector2(0, car.dir) if not car.h else Vector2(car.dir, 0)
+			_beams.append({"p": front, "d": fd, "len": 70.0, "c": Color(1.0, 0.92, 0.65, 0.34 * night)})
 
 
 func _draw_van() -> void:
@@ -574,13 +591,24 @@ func _draw_rival_vans() -> void:
 		draw_string(_font, c + Vector2(-26, -20), str(v.gang).capitalize(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.95, 0.85, 0.9))
 
 
+func _draw_parked() -> void:
+	if Game.vehicle != "" or not Game.facts.has("parked"):
+		return
+	var pk: Dictionary = Game.facts.parked
+	var c := tile_center(Vector2i(int(pk.x), int(pk.y)))
+	draw_rect(Rect2(c + Vector2(-12, -5), Vector2(30, 16)), Pal.SHADOW)
+	draw_rect(Rect2(c + Vector2(-15, -8), Vector2(30, 16)), Color(Cars.color_of(Game, str(pk.id))))
+	draw_rect(Rect2(c + Vector2(-6, -6), Vector2(12, 12)), Color("3a3a42"))
+
+
 func _draw_player() -> void:
+	_draw_parked()
 	if Game.vehicle != "": # the borrowed starter vehicle: Nonna's pizza car, Han's van, the yard's truck
 		draw_arc(player_pos, 20, 0, TAU, 24, Pal.RED, 3)
 		draw_set_transform(player_pos, player_dir.angle())
 		var r := Rect2(Vector2(-15, -8), Vector2(30, 16))
 		draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Pal.SHADOW)
-		draw_rect(r, {"pizza_car": Color("f1ede4"), "delivery_van": Color("2a9d8f"), "produce_truck": Color("8ab17d"), "beater": Color("8a6e4a"), "sedan": Color("1e1e24")}.get(Game.vehicle, Color(Cars.CARS.get(Game.vehicle, {}).get("color", "f1ede4"))))
+		draw_rect(r, {"pizza_car": Color("f1ede4"), "delivery_van": Color("2a9d8f"), "produce_truck": Color("8ab17d"), "beater": Color("8a6e4a"), "sedan": Color("1e1e24")}.get(Game.vehicle, Color(Cars.color_of(Game, Game.vehicle))))
 		draw_rect(Rect2(r.position + Vector2(9, 2), Vector2(12, 12)), Color("3a3a42"))
 		draw_rect(Rect2(r.position + Vector2(11, 5), Vector2(8, 6)), Pal.RED)
 		draw_rect(Rect2(Vector2(13, -6), Vector2(2, 4)), Color("ffe9a0")) # headlights show which way it faces
@@ -668,6 +696,8 @@ func _draw_night() -> void:
 				CityWeather.reflection(self, l.p, rain, maxf(night, 0.3))
 	if night <= 0.01:
 		_glow.pools = []
+		_glow.cones = []
+		_glow.streaks = []
 		_glow.queue_redraw()
 		_draw_weather_overlay()
 		return
@@ -682,6 +712,13 @@ func _draw_night() -> void:
 			var rc: Rect2 = l.rect
 			pools.append({"p": rc.get_center(), "r": 22.0, "c": Color(1.0, 0.8, 0.45, 0.22 * night)})
 	_glow.pools = pools
+	_glow.cones = _beams.duplicate()
+	var wet: Array = []
+	if rain > 0.1:
+		for l in _lights:
+			if l.has("p") and l.r < 60.0 and _vr.has_point(l.p):
+				wet.append({"p": l.p, "c": Color(1.0, 0.8, 0.5, 0.28 * rain * maxf(night, 0.3))})
+	_glow.streaks = wet
 	_glow.queue_redraw()
 	_draw_weather_overlay()
 

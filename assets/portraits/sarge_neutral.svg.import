@@ -2,7 +2,11 @@
 
 importer="texture"
 type="CompressedTexture2D"
+<<<<<<< HEAD
 uid="uid://dpcshnns3lh85"
+=======
+uid="uid://lq1ht1advvw6"
+>>>>>>> origin/main
 path="res://.godot/imported/sarge_neutral.svg-538586757041d181f51314e41c46eaee.ctex"
 metadata={
 "vram_texture": false

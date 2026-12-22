@@ -77,7 +77,7 @@ func step(delta: float, d: Vector2, drift := false) -> void:
 		_hurt(false)
 	# cops: spawn behind and weave toward you
 	_spawn -= delta
-	if _spawn <= 0.0 and cops.size() < 2 + int(t / 12.0):
+	if _spawn <= 0.0 and cops.size() < 2 + int(t / 20.0):
 		_spawn = rng.randf_range(2.5, 4.0)
 		cops.append({"pos": Vector2(rng.randf_range(ROAD.position.x + 40, ROAD.end.x - 40), H + 60), "vel": Vector2.ZERO})
 	for c in cops:
@@ -86,10 +86,10 @@ func step(delta: float, d: Vector2, drift := false) -> void:
 			c.vel.x = move_toward(c.vel.x, clampf(to.x, -1, 1) * 150.0, 300.0 * delta)
 			c.pos.x += c.vel.x * delta
 		c.lunge = float(c.get("lunge", rng.randf_range(3.0, 6.0))) - delta
-		if c.lunge <= -0.7: # wound up (the siren flashes red for 0.7 s), now he charges: dodge sideways
+		if c.lunge <= -1.0: # wound up (the siren flashes red for 1 s), now he charges: dodge sideways
 			c.pos.y -= 330.0 * delta
 			if c.pos.y < car.y - 20.0:
-				c.lunge = rng.randf_range(4.0, 7.0)
+				c.lunge = rng.randf_range(5.0, 8.0)
 		elif c.lunge <= 0.0:
 			pass # winding up: holds still, aimed at where you are
 		else:

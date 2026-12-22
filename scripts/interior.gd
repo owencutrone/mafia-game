@@ -33,6 +33,8 @@ func _ready() -> void:
 			room.furniture.append([e[0], e[1]])
 	room.people = Schedule.people_in(Game.location, Game) # who is here today (scripts/world/schedule.gd)
 	room.extras = Schedule.extras_in(Game.location, Game) # crowd depends on day and hour
+	if Game.location.begins_with("front_"): # your own front: its sign, its staff and regulars stand around
+		room = FrontRooms.fill(room, Game.location.substr(6), Game)
 	if Game.location == "funeral_home" and not Rites.unburied(Game).is_empty(): # the photo by the coffin is whoever died last
 		var wp: Array = room.wall_props.duplicate(true)
 		for w in wp:
@@ -73,7 +75,8 @@ func _ready() -> void:
 		add_child(cl)
 		casino = CasinoPanel.new()
 		cl.add_child(casino)
-		hud.hint.text += "   ·   G to play the tables."
+		hud.hint.text += "   ·   Walk up to a slot machine or table and press E (or G) to gamble. Open all hours."
+		hud.show_news("The Golden Horseshoe never closes. Walk up to a machine or table and press E.")
 	_refresh_target()
 	Audio.set_district("")
 	if Game.story == 0 and not Game.facts.has("intro_seen"):
@@ -141,12 +144,17 @@ func _person_at(world: Vector2) -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if casino != null and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_G and not dialogue.visible:
 		if casino.visible:
-			casino.visible = false
+			casino._close()
 		else:
 			casino.open()
 		return
 	if _busy():
 		return
+	if casino != null and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_E, KEY_SPACE, KEY_ENTER]:
+		var game := _casino_game_near()
+		if game != "":
+			casino.open(game)
+			return
 	if event is InputEventMouseMotion:
 		view.hover_person = _person_at(view.get_global_mouse_position())
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -176,11 +184,25 @@ func _talk(id: String) -> void:
 
 
 ## Furniture next to you that does something (bed, safe, coffin, altar, front desk).
+## Casino: which game the machine or table next to you plays ("" if none).
+func _casino_game_near() -> String:
+	var me := _tile_of(view.player_pos)
+	for f in room.furniture:
+		var r: Rect2i = f[0]
+		if not r.grow(1).has_point(me):
+			continue
+		match str(f[1]):
+			"slots": return "slots"
+			"bar": return "lou"
+			"pokertable": return "poker" if r.position.y >= 8 or r.position.x == 12 else "floor"
+	return ""
+
+
 func _prop_near() -> String:
 	var me := _tile_of(view.player_pos)
 	for f in room.furniture:
 		var r: Rect2i = f[0]
-		if not str(f[1]) in ["bed", "safe", "coffin", "altar", "counter", "register"]:
+		if not str(f[1]) in ["bed", "safe", "coffin", "altar", "counter", "register"] and SideGames.station(str(f[1]), Game.location) == "":
 			continue
 		if r.grow(1).has_point(me):
 			return str(f[1])
@@ -188,6 +210,18 @@ func _prop_near() -> String:
 
 
 func _prop_menu(kind: String) -> void:
+	var side := SideGames.station(kind, Game.location) # darts, pool, dice, bag, stove, barber chair (scripts/world/side_games.gd)
+	if side != "":
+		_intro = Control.new() # blocks walking while the game plays
+		var line: String = await SideGames.run(self, side)
+		_intro.queue_free()
+		_intro = null
+		if line != "":
+			hud.show_news(line)
+		return
+	if kind == "register" and room.has("life"): # a Life place: the counter opens that Life tab (Lifestyle.CATS)
+		ShopPanel.open_life(self, str(room.life))
+		return
 	if kind == "register" and room.has("shop"):
 		if str(room.shop) == "cars":
 			ShopPanel.open_cars(self, false)
@@ -315,7 +349,7 @@ func _leave() -> void:
 	Audio.door_close()
 	Game.location = ""
 	Game.player_tile = City.new().places[room.place].door
-	get_tree().change_scene_to_file(CITY_SCENE)
+	Iris.go(get_tree(), CITY_SCENE)
 
 
 func _show_intro() -> void:

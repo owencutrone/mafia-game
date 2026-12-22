@@ -12,6 +12,7 @@ uniform float warm = 0.0;
 uniform float vignette = 0.25;
 uniform float bloom = 0.0;
 uniform float sat = 1.05;
+uniform float flash = 0.0;
 void fragment() {
 	vec3 c = texture(scr, SCREEN_UV).rgb;
 	vec3 b = textureLod(scr, SCREEN_UV, 3.0).rgb;
@@ -24,11 +25,14 @@ void fragment() {
 	c = (c - 0.5) * 1.06 + 0.5;
 	vec2 q = SCREEN_UV - 0.5;
 	c *= 1.0 - smoothstep(0.25, 0.85, length(q * vec2(1.0, 1.15))) * vignette;
+	c += vec3(0.75, 0.82, 1.0) * flash;
 	COLOR = vec4(c, 1.0);
 }
 """
 
 var _mat := ShaderMaterial.new()
+var _bolt := 6.0 # seconds to the next lightning
+var _flash := 0.0
 
 
 func _init() -> void:
@@ -43,7 +47,8 @@ func _init() -> void:
 	add_child(r)
 
 
-func update(hour: float, night: float, rain: float) -> void:
+func update(hour: float, night: float, rain: float, delta := 0.016) -> void:
+	_storm(rain, delta)
 	var h := fposmod(hour, 24.0)
 	var golden := clampf(1.0 - absf(h - 17.5) / 2.0, 0.0, 1.0) + clampf(1.0 - absf(h - 7.0) / 1.5, 0.0, 1.0)
 	_mat.set_shader_parameter("warm", clampf(golden, 0.0, 1.0))
@@ -51,3 +56,15 @@ func update(hour: float, night: float, rain: float) -> void:
 	_mat.set_shader_parameter("vignette", 0.2 + night * 0.3 + rain * 0.1)
 	_mat.set_shader_parameter("bloom", 0.2 + night * 0.5)
 	_mat.set_shader_parameter("sat", 1.08 - rain * 0.2)
+
+
+## Lightning in heavy rain: a double flash that fades fast, every few seconds.
+func _storm(rain: float, delta: float) -> void:
+	_flash = maxf(_flash - delta * 3.5, 0.0)
+	if rain > 0.8:
+		_bolt -= delta
+		if _bolt <= 0.0:
+			_bolt = randf_range(5.0, 14.0)
+			_flash = 0.55
+			get_tree().create_timer(0.14).timeout.connect(func(): _flash = 0.4)
+	_mat.set_shader_parameter("flash", _flash * 0.35)

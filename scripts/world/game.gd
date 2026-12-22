@@ -30,7 +30,7 @@ const RANK_OF := {
 	"dooho": 5, "han": 4, "joon": 1,
 	"gabriel": 5, "mateo": 4, "ernesto": 1,
 	"minjun": 3, "sujin": 2, "danny": 1, "carmen": 3, "hector": 2, "lalo": 1,
-	"rosa": 5, "walter": 5, "tal": 5,
+	"rosa": 5, "walter": 5, "tal": 5, "rayven": 5,
 }
 
 ## DEV FLAG: false = one hero (Rocco Santoro) in the Santoro family; Kim and Hernandez are rival NPC gangs.
@@ -57,7 +57,7 @@ const FACTIONS := {
 		"pitch": "You run the coat check at an Uptown club, and you stopped a drunk from hurting the band."},
 	"dixon": {"name": "The Dixon Boys", "culture": "Rural American", "leader": "Earl Dixon", "boss": "", "color": "a0703a", "playable": false, "rel": 0,
 		"pitch": "You pump gas on the edge of the city. Earl's cousin Wade needs a \"keg of pickles\" hauled to a barn."},
-	"ocampo": {"name": "The Ocampo Crew", "culture": "Filipino", "leader": "Rayven Ocampo", "boss": "", "color": "d45d8a", "playable": false, "rel": -15,
+	"ocampo": {"name": "The Ocampo Crew", "culture": "Filipino", "leader": "Rayven Ocampo", "boss": "rayven", "color": "d45d8a", "playable": false, "rel": -15,
 		"pitch": "You ride deliveries for a Filipino grocery. Rayven's cousin Joy needs a crate of ube jam, a parrot and a karaoke machine taken to a \"birthday\"."},
 	"pastel": {"name": "The Pastel Bratva", "culture": "Ukrainian / Russian", "leader": "Tal Pastel", "boss": "", "color": "7d8fb3", "playable": false, "rel": 0,
 		"pitch": "You fix cars in Brighton Row. Tal's driver brings in a car with \"a small noise\" that needs a test drive."},
@@ -88,6 +88,7 @@ const PEOPLE := {
 	"han": {"name": "Manager Han", "role": "Runs the floor at Seoul Garden. Notices everything.", "faction": "kim", "suit": "3a2a3a", "skin": "eccaa4", "hat": false},
 	"joon": {"name": "Joon", "role": "Bartender at the Lucky Star. Sings, badly.", "faction": "kim", "suit": "e9e2cf", "skin": "eccaa4", "hat": false},
 	"mateo": {"name": "Mateo Hernandez", "role": "Gabriel Hernandez's nephew", "faction": "hernandez", "suit": "c9a86a", "skin": "b07a50", "hat": true},
+	"rayven": {"name": "Rayven Ocampo", "role": "Head of the Ocampo Crew. Sells karaoke machines, parrots and ube.", "faction": "ocampo", "suit": "efe3c2", "skin": "b98a5f", "hat": false},
 	"ernesto": {"name": "Ernesto Ruiz", "role": "Runs El Farolito Taqueria", "faction": "hernandez", "suit": "f1ede4", "skin": "a8714a", "hat": false},
 	"minjun": {"name": "Choi Minjun", "role": "Kim veteran. Says only what is needed.", "faction": "kim", "suit": "3a3f47", "skin": "eccaa4", "hat": false},
 	"sujin": {"name": "Lee Sujin", "role": "Kim grunt. Nobody remembers her face.", "faction": "kim", "suit": "8a8f98", "skin": "eccaa4", "hat": false},
@@ -261,7 +262,7 @@ func _side_morning() -> String:
 	var wd: String = ["sunday", "", "", "", "", "friday", ""][day % 7]
 	var done: Array = facts.get("side_done", [])
 	var options: Array = content.get("side_missions", {}).get("missions", {}).get(gang, []).filter(
-		func(m): return not m.id in done and people.has(m.giver) and alive(m.giver) and (m.get("when", "") == "" or m.when == wd))
+		func(m): return not m.id in done and people.has(m.giver) and alive(m.giver) and (m.get("when", "") == "" or m.when == wd) and story >= int(m.get("min_story", 0)) and (m.get("after", "") == "" or m.after in done))
 	if options.is_empty() or randf() > (0.9 if wd != "" else 0.35):
 		return ""
 	var m: Dictionary = options[randi() % options.size()]
@@ -289,6 +290,8 @@ func _side_reply(_id: String, key: String) -> void:
 				_rel(who, int(ch.rel[who]))
 		if int(m.get("pay", 0)) != 0:
 			_cash(int(m.pay), m.title)
+		if ch.has("ride"):   # a rival's driver takes you: ride-along in the city view
+			facts.ride_along = ch.ride
 		if not facts.has("side_done"):
 			facts.side_done = []
 		facts.side_done.append(mid)
@@ -574,6 +577,8 @@ func _cash(amount: int, label: String) -> void:
 		return
 	var spent := amount if amount > 0 else maxi(amount, -money)
 	money += spent
+	if spent > 0:
+		Medals.life(self).earned = int(Medals.life(self).get("earned", 0)) + spent
 	ledger.append({"day": day, "label": label, "amount": spent})
 	if facts.has("biz"):
 		BizDepth.record(facts.biz, spent)
@@ -651,6 +656,9 @@ func sleep() -> String:
 	var rent_line := Property.morning(self)
 	if rent_line != "":
 		msg += "\n" + rent_line
+	var life_line := Lifestyle.morning(self)
+	if life_line != "":
+		msg += "\n" + life_line
 	Casino.cool_down(self)
 	var hires_line := Hiring.morning(self)
 	if hires_line != "":
@@ -759,6 +767,8 @@ func _talk_gig(r: Dictionary, c: String) -> void:
 		Audio.play_sfx({"race": "race_start", "taxi": "taxi_fare"}.get(str(g.kind), "gig_done"))
 	var res := Gigs.resolve(self, int(facts.gig), int(c.substr(1)), randf())
 	r.text = res.text
+	if g.has("ride") and c == "e0":   # a friend gives you a lift: the city view plays it as a ride-along
+		facts.ride_along = {"driver": g.ride.driver, "to": g.ride.to}
 	facts.erase("gig")
 
 
@@ -1003,8 +1013,9 @@ func _range_pending() -> bool:
 
 func _set_chapter(n: int) -> void:
 	facts.chapter = n
-	news.emit("Chapter %d: %s" % [n, chapter_name()])
-	remember("Chapter %d began: %s." % [n, chapter_name()])
+	var lead := "Part Two" if n >= 5 else "Chapter %d" % n
+	news.emit("%s: %s" % [lead, chapter_name()])
+	remember("%s began: %s." % [lead, chapter_name()])
 	if n == 2:
 		var back := Cars.take_back(self)
 		if back != "":
@@ -1141,6 +1152,9 @@ func heist_done(res: Dictionary) -> String:
 		_set_job(h.get("title", "The heist"), "Try the job again: talk to them when it's dark.", job.place, job.person, {"heist": int(job.get("heist", 0))})
 		return "\n".join(lines)
 	var pay: int = int(h.get("pay", 45000))
+	if res.get("plan_b", false):
+		pay = int(pay * 0.9)
+		lines.push_front("Plan B cost you 10% of the take.")
 	if not res.alarm:
 		pay = int(pay * 1.1)
 		lines.push_front("Quiet as a church. Bonus for no alarm.")
@@ -1897,11 +1911,12 @@ func finished_families() -> Dictionary:
 
 
 func record_finish(ending_title: String) -> void:
+	Medals.check(self)
 	var done: Dictionary = finished_families()
 	done[gang] = ending_title
 	var f := FileAccess.open(META_PATH, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"finished": done}))
+		f.store_string(JSON.stringify({"finished": done, "medals": Medals.meta_ids()}))
 
 
 func slot_path(n: int) -> String:

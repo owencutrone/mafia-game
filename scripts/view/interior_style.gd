@@ -224,18 +224,25 @@ static func _wall_prop(ci: CanvasItem, x: float, kind: String, wc: Color, t: flo
 
 
 # ---------- lighting (drawn last, over everything) ----------
-static func lighting(ci: CanvasItem, room: Dictionary, t: float, night := 0.0) -> void:
+static func lighting(ci: CanvasItem, room: Dictionary, t: float, night := 0.0, glow: CityGlow = null) -> void:
 	var size: Vector2i = room.size
 	var W := Vector2(size) * TS
+	var pools: Array = []
 	for L in room.get("lights", []):
 		var p: Vector2 = (Vector2(L[0]) + Vector2(0.5, 0.5)) * TS
 		var rad: float = L[1] * TS
 		var col := Color(L[2])
 		var flick := 1.0 + 0.04 * sin(t * 7.0 + p.x)
 		var a := 0.045 * (1.0 + 2.2 * night) * (0.3 + 0.7 * night if room.get("outdoor", false) else 1.0)
+		if glow != null:
+			pools.append({"p": p, "r": rad * 1.15 * flick, "c": Color(col.r, col.g, col.b, minf(a * 7.0, 0.5))})
+			continue
 		for i in 7:
 			var k := float(i) / 7.0
 			ci.draw_circle(p, rad * (1.0 - k) * flick, Color(col.r, col.g, col.b, a))
+	if glow != null:
+		glow.pools = pools
+		glow.queue_redraw()
 	# keep glow inside the room: paint the outside back to the backdrop
 	var back := Color("151519")
 	ci.draw_rect(Rect2(-3000, -3000, 6000 + W.x, 3000), back)

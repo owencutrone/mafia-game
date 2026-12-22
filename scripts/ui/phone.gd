@@ -41,7 +41,12 @@ func _ready() -> void:
 
 
 func _build_call(root: Control) -> void:
-	_call = Retro.panel()
+	_call = PanelContainer.new() # iPhone-style incoming call banner
+	var csb := PK.sb(Color(0.08, 0.08, 0.1, 0.96), 28, Color(1, 1, 1, 0.14), 14)
+	csb.shadow_color = Color(0, 0, 0, 0.5)
+	csb.shadow_size = 18
+	csb.shadow_offset = Vector2(0, 6)
+	_call.add_theme_stylebox_override("panel", csb)
 	_call.visible = false
 	root.add_child(_call)
 	var row := HBoxContainer.new()
@@ -56,26 +61,31 @@ func _build_call(root: Control) -> void:
 	col.custom_minimum_size = Vector2(260, 0)
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(col)
-	var tag := Retro.label("INCOMING CALL", 13, Retro.DIM)
+	var tag := PK.text("INCOMING CALL", 11, PK.MUTE, 800)
 	tag.autowrap_mode = TextServer.AUTOWRAP_OFF
 	col.add_child(tag)
-	_who = Retro.label("", 22, Retro.EDGE, true)
+	_who = PK.text("", 24, PK.WHITE, 800)
 	_who.autowrap_mode = TextServer.AUTOWRAP_OFF
 	col.add_child(_who)
 	var btns := HBoxContainer.new()
 	btns.add_theme_constant_override("separation", 8)
 	col.add_child(btns)
-	var acc := Retro.button("Accept", 120)
+	var acc := PK.button("Accept", "ok")
+	acc.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	acc.pressed.connect(accept_call)
 	btns.add_child(acc)
-	var dec := Retro.button("Decline", 120)
+	var dec := PK.button("Decline", "go")
+	dec.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dec.pressed.connect(decline_call)
 	btns.add_child(dec)
 
 
 func _build_text(root: Control) -> void:
 	_text = PanelContainer.new()
-	var sb := Retro.box(Color(0.1, 0.07, 0.05, 0.97), Retro.EDGE, 18, 12)
+	var sb := PK.sb(Color(0.08, 0.08, 0.1, 0.96), 26, Color(1, 1, 1, 0.14), 14)
+	sb.shadow_color = Color(0, 0, 0, 0.5)
+	sb.shadow_size = 18
+	sb.shadow_offset = Vector2(0, 6)
 	_text.add_theme_stylebox_override("panel", sb)
 	_text.visible = false
 	root.add_child(_text)
@@ -164,7 +174,7 @@ func _next_text() -> void:
 	var gen := _text_gen
 	for c in _col.get_children():
 		c.queue_free()
-	var head := Retro.label("TEXT  ·  %s" % Game.person_name(m.id), 14, Retro.DIM)
+	var head := PK.text("MESSAGE  ·  %s" % Game.person_name(m.id).to_upper(), 11, PK.MUTE, 800)
 	head.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_col.add_child(head)
 	_col.add_child(_bubble(m.text, false))
@@ -177,10 +187,10 @@ func _next_text() -> void:
 	box.add_theme_constant_override("separation", 4)
 	_col.add_child(box)
 	for o in opts:
-		var b := Retro.button(o.label, 300)
+		var b := PK.button(o.label)
 		b.pressed.connect(func(): _pick(m.id, o, box, gen))
 		box.add_child(b)
-	var later := Retro.button("Not now", 300)
+	var later := PK.button("Not now")
 	later.pressed.connect(func():
 		box.queue_free()
 		_finish_text(gen))
@@ -188,15 +198,10 @@ func _next_text() -> void:
 	_show_text() # a text stays until the player answers or dismisses it
 
 
-func _bubble(t: String, mine: bool) -> PanelContainer:
-	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Retro.box(Color("8a4a30") if mine else Color("3a2a1e"), Color(0, 0, 0, 0), 12, 8))
-	var l := Retro.label(t, 16)
-	l.custom_minimum_size = Vector2(290, 0)
-	if mine:
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	p.add_child(l)
-	return p
+func _bubble(t: String, mine: bool) -> Control:
+	var b := PK.bubble(t, mine, 290)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_END if mine else Control.SIZE_SHRINK_BEGIN
+	return b
 
 
 func _pick(id: String, o: Dictionary, box: Node, gen: int) -> void:
@@ -219,7 +224,8 @@ func _show_text() -> void:
 
 
 func _dismiss_button(gen: int) -> void:
-	var ok := Retro.button("OK", 120)
+	var ok := PK.button("OK")
+	ok.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ok.pressed.connect(func(): _finish_text(gen))
 	_col.add_child(ok)
 

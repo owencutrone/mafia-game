@@ -7,7 +7,7 @@ const PAPER := Color("e8dcc0")
 const INK := Color("2a1d14")
 const WOOD := Color("1b1511")
 var _body := VBoxContainer.new()
-var _tab := "desk" # "desk" or "phone"
+var _tab := "desk" # "desk" ("phone" kept for old callers)
 
 
 ## Stamp word for a job danger 1-10. Story jobs with no danger are Easy.
@@ -89,7 +89,7 @@ func _build() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	_body.add_child(tabs)
-	for tab_def in [["desk", "Desk"], ["phone", "Phone"]]:
+	for tab_def in [["desk", "Desk"]]: # the phone has its own app (P)
 		var tb := Retro.button(tab_def[1], 140)
 		tb.toggle_mode = true
 		tb.button_pressed = _tab == tab_def[0]
@@ -109,7 +109,11 @@ func _build_desk() -> void:
 	var word := danger_stamp(int(Game.job.get("danger", 1)))
 	var stamp := Retro.label(word, 24, stamp_color(word), true)
 	stamp.autowrap_mode = TextServer.AUTOWRAP_OFF
-	stamp.add_theme_stylebox_override("normal", Retro.box(Color(0, 0, 0, 0), stamp_color(word), 3, 6))
+	var ss := Retro.box(Color(0, 0, 0, 0), stamp_color(word), 6, 6)
+	ss.shadow_size = 0
+	ss.set_border_width_all(3)
+	ss.border_color = stamp_color(word)
+	stamp.add_theme_stylebox_override("normal", ss)
 	stamp.rotation_degrees = -6
 	stamp.pivot_offset = Vector2(40, 20)
 	stamp.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -216,24 +220,29 @@ func _message_card(m: Dictionary) -> Control:
 
 func _rolodex_card(id: String, st: Dictionary) -> Control:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Retro.box(PAPER, Color("b9a97f"), 2, 8))
+	var gb := Retro.box(Color(1, 1, 1, 0.07), Color.WHITE, 16, 10)
+	gb.shadow_size = 0
+	p.add_theme_stylebox_override("panel", gb)
 	p.custom_minimum_size = Vector2(300, 0)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 12)
 	p.add_child(row)
 	var face := Portrait.new()
 	face.person = id
 	face.round_frame = true
-	face.custom_minimum_size = Vector2(64, 64)
+	face.custom_minimum_size = Vector2(60, 60)
 	row.add_child(face)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 2)
 	row.add_child(col)
 	var d: Dictionary = Game.PEOPLE[id]
-	col.add_child(Retro.label(d.name, 16, INK, true))
-	var status := "DECEASED" if not st.alive else Game.feeling(st.rel)
-	col.add_child(Retro.label(status, 13, Retro.HOT if not st.alive else INK.lightened(0.3)))
-	col.add_child(Retro.label(d.role, 12, INK.lightened(0.2)))
+	col.add_child(PK.text(d.name, 16, PK.WHITE, 700))
+	if not st.alive:
+		col.add_child(PK.chip("Deceased", PK.RED))
+	else:
+		col.add_child(PK.chip(Game.feeling(st.rel), PK.GREEN if st.rel > 15 else (PK.RED if st.rel < -15 else PK.GOLD)))
+	p.tooltip_text = d.role
 	return p
 
 

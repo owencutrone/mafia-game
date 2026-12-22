@@ -162,12 +162,12 @@ static func player_look(game: Node, look: Dictionary) -> Dictionary:
 
 ## Heist hooks: starting hit points (a vest soaks one hit) and the aim spread multiplier.
 static func heist_hp(game: Node) -> int:
-	return 4 if "vest" in game.facts.get("shop", {}).get("owned", []) else 3
+	return (4 if "vest" in game.facts.get("shop", {}).get("owned", []) else 3) + Lifestyle.hp_bonus(game)
 
 
 static func aim_spread(game: Node) -> float:
 	var base: float = GunRange.looseness(game) # the Hand-Me-Down is loose until you buy a real pistol
-	return base * (SIGHT_SPREAD if "sights" in game.facts.get("shop", {}).get("owned", []) else 1.0)
+	return base * Perks.spread_mult(game) * (SIGHT_SPREAD if "sights" in game.facts.get("shop", {}).get("owned", []) else 1.0)
 
 
 ## Furniture you bought, as extra room furniture for the apartment.

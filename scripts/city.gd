@@ -158,6 +158,9 @@ func _maybe_encounter() -> void:
 		_enc_cool = 40.0
 		path.clear()
 		arrive_action = ""
+		if Game.facts.get("first_gun", false) and key in ["R", "X", "D"] and randf() < 0.2:
+			get_tree().change_scene_to_file("res://scenes/street_fight.tscn") # thugs with guns: a street shootout
+			return
 		if Game.start_encounter(key):
 			dialogue.open("stranger")
 
@@ -275,8 +278,11 @@ func _process(delta: float) -> void:
 	_wasd_drive()
 	cam.set("follow_pos", view.player_pos)
 	if path.is_empty():
+		_throttle = 0.4
 		return
 	var target: Vector2 = view.tile_center(path[0])
+	_throttle = minf(1.0, _throttle + delta * 0.5 * Cars.accel(Game.vehicle, Game))
+	_crash_check()
 	var spd := SPEED * _vehicle_mult() * (1.4 if Game.ultimate == "wheelman" else 1.0)
 	if target != view.player_pos:
 		view.player_dir = (target - view.player_pos).normalized()
@@ -347,13 +353,15 @@ func _van_tick(delta: float) -> void:
 ## Lent starter cars (Nonna's pizza car, Han's van, Mateo's truck) crawl, so bought cars feel like upgrades.
 const LENT_CARS := ["pizza_car", "delivery_van", "produce_truck"]
 
+var _throttle := 0.4   # eases up to 1.0 while driving; resets after stops or crashes
+
 func _vehicle_mult() -> float:
 	if Game.vehicle == "":
 		return 1.0
 	if Game.vehicle in LENT_CARS:
 		return 0.3
 	var bad: bool = Weather.rain(Game.day, Game.hour()) > 0.5 or Weather.fog(Game.day, Game.hour()) > 0.5
-	return Cars.speed(Game, Game.vehicle) * (0.85 if bad else 1.0) # bought cars differ (scripts/world/cars.gd); rain and fog slow you
+	return Cars.speed(Game, Game.vehicle) * Cars.damage_mult(Game, Game.vehicle) * _throttle * (0.85 if bad else 1.0) # bought cars differ (scripts/world/cars.gd); rain and fog slow you
 
 
 ## WASD drives one road tile at a time; it cancels a click route at the next tile.
@@ -465,6 +473,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T and not dialogue.visible:
 		territory.toggle()
 		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_V and Game.facts.has("biz") and not dialogue.visible and not get_tree().paused:
+		HideoutCutaway.open(self)
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B and Game.facts.has("biz") and not dialogue.visible:
 		if biz.visible:
 			biz.visible = false
@@ -477,6 +488,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		if rt != "":
 			Game.news.emit(rt)
 			_radio_t = 3.0
+		return
+	if event is InputEventKey and event.pressed and not event.echo and not _busy() and not dialogue.visible and (event.physical_keycode == KEY_F or event.physical_keycode == KEY_J):
+		var here: Vector2i = view.tile_at(view.player_pos)
+		var msg := ""
+		if event.physical_keycode == KEY_F:
+			msg = Cars.unpark(Game, here) if Game.vehicle == "" else Cars.park(Game, here)
+		elif Game.vehicle == "" and not Game.facts.has("parked") and _near_traffic():
+			var jr := RandomNumberGenerator.new()
+			jr.randomize()
+			msg = Cars.jack(Game, jr)
+		if msg != "":
+			Game.news.emit(msg)
+			Game.changed.emit()
 		return
 	if _busy():
 		return
@@ -692,7 +716,7 @@ func _open_place(pid: String) -> void:
 		b.pressed.connect(func():
 			Game.location = p.interior
 			Audio.door_open()
-			get_tree().change_scene_to_file(INTERIOR_SCENE))
+			Iris.go(get_tree(), INTERIOR_SCENE))
 		col.add_child(b)
 	for id in p.people:
 		if not Game.people[id].alive:
@@ -715,7 +739,7 @@ func _open_place(pid: String) -> void:
 		b.pressed.connect(func():
 			Game.location = room_id
 			Audio.door_open()
-			get_tree().change_scene_to_file(INTERIOR_SCENE))
+			Iris.go(get_tree(), INTERIOR_SCENE))
 		col.add_child(b)
 	if p.station != "":
 		any = true
@@ -738,7 +762,7 @@ func _open_place(pid: String) -> void:
 		hb.pressed.connect(func():
 			Game.location = "hideout_" + (str(Business.storage(Game.facts.biz).id) if Game.facts.has("biz") else str(Game.facts.hideout))
 			Audio.door_open()
-			get_tree().change_scene_to_file(INTERIOR_SCENE))
+			Iris.go(get_tree(), INTERIOR_SCENE))
 		col.add_child(hb)
 	if pid == "home" and Game.facts.has("biz"):
 		for sid in Sites.owned(Game.facts.biz):
@@ -747,8 +771,19 @@ func _open_place(pid: String) -> void:
 			sb.pressed.connect(func():
 				Game.location = "site_" + sidd
 				Audio.door_open()
-				get_tree().change_scene_to_file(INTERIOR_SCENE))
+				Iris.go(get_tree(), INTERIOR_SCENE))
 			col.add_child(sb)
+	if pid == "home" and Game.facts.has("biz"):
+		for fid in Fronts.owned(Game.facts.biz):
+			if fid == "nightclub":
+				continue # the nightclub has its own place (club workers)
+			var ffid: String = fid
+			var fb := Retro.button("Visit %s" % str(Fronts.st(Game.facts.biz).fronts[fid].name), 280)
+			fb.pressed.connect(func():
+				Game.location = "front_" + ffid
+				Audio.door_open()
+				get_tree().change_scene_to_file(INTERIOR_SCENE))
+			col.add_child(fb)
 	if pid == "home" and not Hiring.roster(Game).is_empty():
 		col.add_child(Retro.label("Your people:\n" + "\n".join(Hiring.roster(Game)), 15, Retro.DIM))
 	if pid == "home" and Game.facts.has("biz"):
@@ -778,3 +813,29 @@ func _open_place(pid: String) -> void:
 	var vp := get_viewport().get_visible_rect().size
 	_menu.position = Vector2(vp.x - _menu.size.x - 24, vp.y / 2 - _menu.size.y / 2)
 	Audio.ui_open()
+
+
+## Driving into moving traffic dents the car and kills your speed.
+var _crash_cd := 0.0
+func _crash_check() -> void:
+	_crash_cd -= get_process_delta_time()
+	if Game.vehicle == "" or _crash_cd > 0.0 or not Cars.CARS.has(Game.vehicle):
+		return
+	for car in view._cars:
+		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
+		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
+		if p.distance_to(view.player_pos) < 16.0:
+			Cars.hit(Game, Game.vehicle, 8.0)
+			_throttle = 0.2
+			_crash_cd = 1.5
+			Game.news.emit("Crunch! Your %s took a hit (%d%% damage)." % [Cars.CARS[Game.vehicle].name.to_lower(), int(Cars.damage(Game, Game.vehicle))])
+			return
+
+
+func _near_traffic() -> bool:
+	for car in view._cars:
+		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
+		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
+		if p.distance_to(view.player_pos) < 40.0:
+			return true
+	return false
