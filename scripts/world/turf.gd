@@ -97,6 +97,8 @@ static func push(b: Dictionary, game: Node, d: String, ids: Array, rng: RandomNu
 	if ids.is_empty():
 		return "Nobody free to send."
 	var t: Dictionary = state(b).districts[d]
+	if str(t.owner) != "you" and str(t.owner) != "":
+		PerroBiz.attacked(b, str(t.owner)) # the Bookkeeper's peace ends with the first push
 	if t.owner == "you":
 		return "That's already yours."
 	if t.owner != "" and has_deal(b, game, t.owner, "truce"):
@@ -151,6 +153,7 @@ static func hit(b: Dictionary, game: Node, gang: String, target: String, id: Str
 	var nm: String = game._short(id)
 	var gname: String = game.FACTIONS[gang].name if game.FACTIONS.has(gang) else gang
 	b.heat = float(b.heat) + 8.0
+	PerroBiz.attacked(b, gang)
 	if res == "success":
 		game._gain(int(HIT_PAY[target]), 5, "Hit on " + gname)
 		_change(b, gang, -35)
@@ -224,7 +227,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		for id in game.crew.alive_ids():
 			guard += float(game.crew.members[id].skill)
 	for gang in game.FACTIONS:
-		if gang == game.gang or feeling(b, gang) > -40 or has_deal(b, game, gang, "truce") \
+		if PerroBiz.calm(b) or gang == game.gang or feeling(b, gang) > -40 or has_deal(b, game, gang, "truce") \
 				or has_deal(b, game, gang, "partnership") or gang == protected_by:
 			continue
 		var chance := clampf(0.35 - guard / 100.0, 0.05, 0.35) * (0.5 if protected_by != "" else 1.0) \
@@ -252,13 +255,13 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		else:
 			continue
 		_log(b, game, out[-1])
-	for line in RivalWar.week(b, game, rng):   # rackets, offers, retaliation (scripts/world/rival_war.gd)
+	for line in ([] if PerroBiz.calm(b) else RivalWar.week(b, game, rng)):   # rackets, offers, retaliation (scripts/world/rival_war.gd)
 		out.append(line)
 		_log(b, game, line)
-	for line in RivalAI.week(b, game, rng):   # the other gangs' week (scripts/world/rival_ai.gd)
+	for line in ([] if PerroBiz.calm(b) else RivalAI.week(b, game, rng)):   # the other gangs' week (scripts/world/rival_ai.gd)
 		out.append(line)
 		_log(b, game, line)
-	for line in BossMood.week(b, game, rng):   # rival boss personalities, telegraphed moves (boss_mood.gd)
+	for line in ([] if PerroBiz.calm(b) else BossMood.week(b, game, rng)):   # rival boss personalities, telegraphed moves (boss_mood.gd)
 		out.append(line)
 		_log(b, game, line)
 	for line in Campaign.week(b, game, rng):   # rank, objectives, weekly goal (scripts/world/campaign.gd)
@@ -288,7 +291,7 @@ static func report(b: Dictionary, game: Node) -> Array:
 				line += ": %s. %s" % [life.band(game.crew, id, game.day), ", ".join(life.reasons(id, game.day).slice(0, 2))]
 			lines.append(line)
 	lines.append("Heat: %d%s.  %s's case: %s." % [roundi(float(b.heat)), "  (raid risk)" if float(b.heat) >= 45.0 else "",
-		HeatCase.DETECTIVE, HeatCase.stage_name(b)])
+		HeatCase.detective(), HeatCase.stage_name(b)])
 	var mine := yours(b)
 	lines.append("Your turf: %s" % (", ".join(mine.map(func(d): return City.DISTRICTS[d].name)) if not mine.is_empty() else "none yet"))
 	for gang in game.FACTIONS:

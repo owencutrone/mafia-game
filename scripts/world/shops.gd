@@ -32,7 +32,7 @@ const STORES := {
 	"tattoo": {"name": "Ink & Anchor Tattoo", "blurb": "Sailors, soldiers and the occasional made man.", "items": [
 		{"id": "tat_anchor", "name": "Anchor, left forearm", "price": 600, "desc": "Harbor pride.", "respect": 1},
 		{"id": "tat_rose", "name": "Rose and dagger", "price": 900, "desc": "Old school.", "respect": 1},
-		{"id": "tat_mom", "name": "'MOM' in a heart", "price": 400, "desc": "Nonna will cry. In a good way.", "respect": 0},
+		{"id": "tat_mom", "name": "'MOM' in a heart", "price": 400, "desc": "Grandma will cry. In a good way.", "respect": 0},
 		{"id": "tat_skull", "name": "Skull with a cigar", "price": 1400, "desc": "Makes the new guys nervous.", "respect": 2},
 		{"id": "tat_sleeve", "name": "Full sleeve", "price": 3200, "desc": "Three sessions. Many questions from your mother.", "respect": 3}]},
 	"arms": {"name": "Harbor Arms", "blurb": "No questions. Receipt optional.", "arms_stock": "gunshop", "items": [
@@ -48,7 +48,7 @@ const STORES := {
 		{"id": "f_tv", "name": "Color television", "price": 1400, "desc": "Wood-grain cabinet. Two channels, both snow."},
 		{"id": "f_record", "name": "Record player", "price": 900, "desc": "Sinatra, mostly."},
 		{"id": "f_chair", "name": "Leather armchair", "price": 700, "desc": "For thinking about what you did."},
-		{"id": "f_plant", "name": "Rubber plant", "price": 250, "desc": "Nonna says it will die. It will not."}]},
+		{"id": "f_plant", "name": "Rubber plant", "price": 250, "desc": "Grandma says it will die. It will not."}]},
 }
 
 ## Apartment furniture slots: item id -> [furniture kind, Rect2i]. Positions fit the small apartment room.

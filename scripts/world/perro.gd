@@ -152,7 +152,34 @@ static func voices_table(old: Dictionary) -> Dictionary:
 			out[id] = rows[id]
 	return out
 
+## The side characters that live in every campaign (card shop, Rayven, Dooho Kim): they keep their own talks.
+static func kept(id: String) -> bool:
+	return id in load_json("cast").get("keep", [])
+
+
+## The ending card offers Part 2 (A Saint, B King, C Ghost, D Bookkeeper). See perro_biz.gd.
+static func start_part2(ending: String) -> void:
+	PerroBiz.start(ending)
+
+
 ## True when text names the old family or town. Whole words only, so "Sally" is fine and "Sal" is not.
+## Old-story words swapped for the Santo Perro ones, longest first. Part 2 text is written once, in the old words.
+const SWAP := [
+	["Detective Anne Brennan", "Detective Ike Vaughn"], ["Detective Brennan", "Detective Vaughn"], ["Brennan", "Vaughn"],
+	["Rocco's Garage", "Dice's Garage"], ["Rocco", "Shawn"], ["Nonna Lucia's", "Lisa's"], ["Nonna's", "Lisa's"], ["Nonna", "Lisa"],
+	["Jackson's chair", "Moss's chair"], ["Little Harbor", "The Port"], ["Santoro Tower", "Price Tower"], ["Santoro", "Price"],
+]
+
+## The text, with old-story names swapped in a perro game. Anything else comes back as it was.
+static func t(text: String) -> String:
+	if not Game.is_perro():
+		return text
+	var out := text
+	for p in SWAP:
+		out = out.replace(p[0], p[1])
+	return out
+
+## True when text names the old family or town.
 static func leaks(text: String) -> Array:
 	var found := []
 	for w in BANNED:

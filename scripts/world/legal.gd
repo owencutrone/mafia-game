@@ -8,7 +8,7 @@ const OFFICIALS := {
 		"tip": "Heat cools 3 extra a day. Knows when a raid is coming."},
 	"inspector": {"name": "Inspector Pruitt", "job": "city inspector", "week": 700, "scr": 1.0, "sting": 0.02,
 		"tip": "Health and tax inspectors look the other way: scrutiny falls 1 extra a day."},
-	"detective": {"name": "Detective Brennan's partner", "job": "detective", "week": 2200, "case": -1.5, "sting": 0.08,
+	"detective": {"name": "The detective's partner", "job": "detective", "week": 2200, "case": -1.5, "sting": 0.08,
 		"tip": "Her case against you shrinks 1.5 a day. Risky: she keeps good notes."},
 	"judge": {"name": "Judge Halloran", "job": "criminal court judge", "week": 2500, "trial": 0.3, "sting": 0.04,
 		"tip": "+30% to win any trial. Sleeps like a baby."},
@@ -21,15 +21,15 @@ const OFFICIALS := {
 }
 const LAWYERS := [
 	{"name": "A public defender with a stack of files", "week": 0, "win": 0.0},
-	{"name": "Sam \"Sleazy\" Weiss", "week": 1000, "win": 0.15},
-	{"name": "Hargrove & Pike", "week": 2500, "win": 0.27},
-	{"name": "Marguerite Duval, \"The Fixer\"", "week": 5000, "win": 0.38},
+	{"name": "Sam \"Sleazy\" Weiss", "week": 2500, "win": 0.15},
+	{"name": "Hargrove & Pike", "week": 6000, "win": 0.27},
+	{"name": "Marguerite Duval, \"The Fixer\"", "week": 12000, "win": 0.38},
 ]
 const ACCOUNTANTS := [
 	{"name": "Your cousin with a calculator", "week": 0, "fee": 0.14, "tax": 0.24, "scr": 0.0},
-	{"name": "Bookkeeper Dot", "week": 600, "fee": 0.10, "tax": 0.18, "scr": 0.3},
-	{"name": "CPA Murray Goldfarb", "week": 1600, "fee": 0.07, "tax": 0.13, "scr": 0.7},
-	{"name": "Lars, the offshore wizard", "week": 3600, "fee": 0.05, "tax": 0.08, "scr": 1.2},
+	{"name": "Bookkeeper Dot", "week": 1500, "fee": 0.10, "tax": 0.18, "scr": 0.3},
+	{"name": "CPA Murray Goldfarb", "week": 3500, "fee": 0.07, "tax": 0.13, "scr": 0.7},
+	{"name": "Lars, the offshore wizard", "week": 7000, "fee": 0.05, "tax": 0.08, "scr": 1.2},
 ]
 const FIRST_ENVELOPE_WEEKS := 3
 const COURT_DAYS := 4
@@ -325,7 +325,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		s.cases.remove_at(ci)
 		var sev: int = int(c.sev)
 		if rng.randf() < p:
-			out.append("VERDICT: not guilty on %s. The courthouse steps, a few photographers, and Rocco's smile." % c.title)
+			out.append(Perro.t("VERDICT: not guilty on %s. The courthouse steps, a few photographers, and Rocco's smile.") % c.title)
 			game.press("price", "Charges Dismissed Against Local Businessman")
 			HeatCase.add(b, -15.0)
 		else:

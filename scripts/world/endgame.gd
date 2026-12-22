@@ -13,7 +13,7 @@ const PATHS := {
 	"escape": {"title": "Gone", "need": "Get raided twice, then have $400,000 to vanish with.",
 		"text": "A new name, a one-way ticket, a beach where nobody knows your face. You'll never go home. But you're free."},
 	"taken_down": {"title": "Taken Down", "need": "",
-		"text": "The cuffs are cold. Detective Brennan reads you your rights like she's enjoying it. The papers will call it the end of an era. Your crew will call it something else."},
+		"text": "The cuffs are cold. The detective reads you your rights like she's enjoying it. The papers will call it the end of an era. Your crew will call it something else."},
 }
 
 

@@ -54,5 +54,5 @@ static func use(game: Node, oid: String, rng: RandomNumberGenerator) -> String:
 				HeatCase.add(b, 3.0)
 				return "A flashlight, a shout. You run. They have your height and your coat."
 			game.facts.van = {"gone_until": game.day + 3}
-			return "A snip in the dark. By morning a tow truck hauls the van away. Detective Brennan is not amused."
+			return Perro.t("A snip in the dark. By morning a tow truck hauls the van away. Detective Brennan is not amused.")
 	return ""

@@ -7,7 +7,7 @@ extends RefCounted
 ## Until then the owned "nightclub" front stands in (buzz 40 + 8 per upgrade). Rival hooks: rival_hit().
 ## Numbers follow design/money-scale.md ($2,000 is the top bet; a back room pays back in about 3 months).
 
-const PRICE := 90000
+const PRICE := 400000
 const STAKES := {
 	"off": {"name": "No game", "buy": 0, "players": 0, "rake": 0.0, "odds": 0.0, "exp": 0.0, "buzz": 0},
 	"friendly": {"name": "Friendly game ($1,000 buy-in)", "buy": 1000, "players": 3, "rake": 0.05, "odds": 1.0, "exp": 1.5, "buzz": 0},
@@ -23,9 +23,9 @@ const BOUNCER_WEEK := 450
 const MAX_DEALERS := 3
 const MAX_BOUNCERS := 3
 const UPGRADES := {
-	"sound": {"name": "Soundproofing", "price": 25000, "tip": "Thick walls: exposure falls 2 extra a night."},
-	"cameras": {"name": "Door cameras", "price": 18000, "tip": "Spots undercover cops 7 times in 10."},
-	"lounge": {"name": "Private lounge", "price": 35000, "tip": "Where officials drink free and VIPs say too much. Unlocks blackmail."},
+	"sound": {"name": "Soundproofing", "price": 75000, "tip": "Thick walls: exposure falls 2 extra a night."},
+	"cameras": {"name": "Door cameras", "price": 55000, "tip": "Spots undercover cops 7 times in 10."},
+	"lounge": {"name": "Private lounge", "price": 105000, "tip": "Where officials drink free and VIPs say too much. Unlocks blackmail."},
 }
 const TILL := {
 	"honest": {"name": "Honest till", "mult": 1.0, "scr": 0.0},
@@ -93,6 +93,8 @@ static func _officials(b: Dictionary) -> int:
 
 static func raid_chance(b: Dictionary, game: Node) -> float:
 	var s := st(b)
+	if PerroBiz.quiet(b):
+		return 0.0
 	var p := 0.02 + float(s.exp) * 0.004 + float(b.heat) * 0.002 - 0.01 * float(_officials(b))
 	if s.informant:
 		p += 0.04

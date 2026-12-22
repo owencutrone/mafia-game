@@ -35,7 +35,7 @@ const TIPS := [
 	"Sleep at your apartment to move the day on. Some news only happens overnight.",
 	"People remember. Favors, insults and funerals all come back later.",
 	"Sending green crew on dangerous work gets them killed. Train them, or go along yourself.",
-	"Heat brings Detective Brennan. Lay low, pay her off, or buy a safe before the raid.",
+	"Heat brings The detective. Lay low, pay her off, or buy a safe before the raid.",
 	"Every business problem has more than one answer. Cheap is risky; safe is expensive.",
 ]
 

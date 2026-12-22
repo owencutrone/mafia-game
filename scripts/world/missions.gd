@@ -285,6 +285,7 @@ static func _goto(i: int, fresh := true) -> void:
 			for f in (u if u is Array else [u]):
 				if not f in s.unlocked:
 					s.unlocked.append(f)
+					PerroBiz.on_unlock(str(f)) # the business opens with the first feature
 		else:
 			break
 		s.step = _after(d)

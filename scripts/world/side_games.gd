@@ -2,7 +2,7 @@ class_name SideGames
 extends RefCounted
 ## Side activities and mini-games (scripts/ui/mini/*.gd). Rules only: what each costs, pays, and risks.
 ## State: facts.side_games = {plays: {id: n today}, day, best: {id: score}, count, earned}. JSON-safe.
-## Where they live: pub props (darts, pool, cee-lo, fight club), Nonna's stove (cook), Jackson's booth (shave),
+## Where they live: pub props (darts, pool, cee-lo, fight club), Grandma's stove (cook), Jackson's booth (shave),
 ## and the phone's Hustles app (HUSTLES). Money pays less each time you repeat the same game on one day.
 
 ## cost: entry/stake. cash: payout at a perfect score. resp: respect at a perfect score. heat: added on a win.
@@ -12,7 +12,7 @@ const GAMES := {
 	"pool": {"name": "Pool", "cost": 20, "cash": 120, "resp": 1, "heat": 0.0, "fail_heat": 0.0, "min": 0.6, "hours": 0.5, "blurb": "Five shots, sink three. A hustler's respect."},
 	"ceelo": {"name": "Cee-lo", "cost": 25, "cash": 50, "resp": 0, "heat": 0.0, "fail_heat": 0.0, "min": 0.0, "flat": true, "hours": 0.3, "blurb": "Street dice for $25 a throw. Win doubles it."},
 	"boxing": {"name": "Fight club", "cost": 0, "cash": 180, "resp": 3, "heat": 0.5, "fail_heat": 0.0, "min": 0.6, "hours": 1.0, "blurb": "Back-room bout. Win for purse and respect."},
-	"cook": {"name": "Cook for Nonna", "cost": 0, "cash": 0, "resp": 2, "heat": 0.0, "fail_heat": 0.0, "min": 0.5, "hours": 1.0, "blurb": "Nonna's sauce. She remembers who helps."},
+	"cook": {"name": "Cook for Grandma", "cost": 0, "cash": 0, "resp": 2, "heat": 0.0, "fail_heat": 0.0, "min": 0.5, "hours": 1.0, "blurb": "Grandma's sauce. She remembers who helps."},
 	"shave": {"name": "Hot-towel shave", "cost": 0, "cash": 0, "resp": 0, "heat": 0.0, "fail_heat": 0.0, "min": 0.5, "hours": 0.5, "blurb": "Walter lets you earn a tip behind the chair."},
 	"lockpick": {"name": "Pick a lock", "cost": 0, "cash": 220, "resp": 0, "heat": 2.0, "fail_heat": 3.0, "min": 0.5, "hours": 1.0, "blurb": "A flat nobody's watching. Quick cash, some heat."},
 	"safecrack": {"name": "Crack a safe", "cost": 0, "cash": 700, "resp": 1, "heat": 4.0, "fail_heat": 6.0, "min": 0.5, "hours": 2.0, "blurb": "An office safe. Big money, big heat."},

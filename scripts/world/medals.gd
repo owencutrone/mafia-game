@@ -36,7 +36,7 @@ static func defs() -> Array:
 		{"id": "favours5", "set": "Diplomat", "name": "Good Neighbour", "need": "Finish 5 favours.",
 			"line": "Strange for a mobster, but nice.", "t": func(g, b): return (g.facts.get("side_done", []) as Array).size() >= 5},
 		{"id": "clean_case", "set": "Ghost", "name": "Spotless", "need": "Reach Part Two with no open case.",
-			"line": "Detective Brennan is bored.", "t": func(g, b): return int(g.facts.get("chapter", 1)) >= 5 and HeatCase.stage(b) == 0},
+			"line": "The detective is bored.", "t": func(g, b): return int(g.facts.get("chapter", 1)) >= 5 and HeatCase.stage(b) == 0},
 		{"id": "raided", "set": "Ghost", "name": "Door Kicked In", "need": "Survive a police raid.",
 			"line": "They took the cash. Not the cannoli.", "t": func(g, b): return int(HeatCase.case(b).raids) >= 1},
 		{"id": "end_any", "set": "Legend", "name": "The End", "need": "Reach any ending.",

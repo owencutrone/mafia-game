@@ -82,8 +82,8 @@ static func buy_lot(b: Dictionary, game: Node) -> String:
 	if err != "":
 		return err
 	t.stage = 1
-	game.remember("Bought the downtown lot where Nonna's bakery used to stand.")
-	return "You buy the corner lot downtown. Nonna's bakery stood here once. A man in a hard hat is already measuring."
+	game.remember(Perro.t("Bought the downtown lot where Nonna's bakery used to stand."))
+	return Perro.t("You buy the corner lot downtown. Nonna's bakery stood here once. A man in a hard hat is already measuring.")
 
 
 static func permit_cost(b: Dictionary) -> int:
@@ -254,9 +254,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 				t.stage = 7
 				t.open = true
 				t.prestige = minf(100.0, float(t.prestige) + 25.0)
-				out.append("TOWER: SANTORO TOWER OPENS. Rocco cuts the ribbon with the whole family in the front row. Uncle Frankie gets lost in the lobby.")
-				game.press("price", "Santoro Tower Opens Downtown")
-				game.remember("Santoro Tower opened downtown.")
+				out.append(Perro.t("TOWER: SANTORO TOWER OPENS. Rocco cuts the ribbon with the whole family in the front row. Uncle Frankie gets lost in the lobby."))
+				game.press("price", Perro.t("Santoro Tower Opens Downtown"))
+				game.remember(Perro.t("Santoro Tower opened downtown."))
 	for f in t.floors:
 		if not bool(f.built) and game.day >= int(f.due):
 			f.built = true
@@ -275,7 +275,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 			t.floors = []
 			t.spent = 0
 			t.seized = int(t.seized) + 1
-			out.append("RICO: federal agents seize Santoro Tower. The government sells it at 60%%: you get $%s back. A good lawyer and lower scrutiny would have saved it." % Retro.fmt(worth))
+			out.append(Perro.t("RICO: federal agents seize Santoro Tower. The government sells it at 60%%: you get $%s back. A good lawyer and lower scrutiny would have saved it.") % Retro.fmt(worth))
 	return "\n".join(out)
 
 
@@ -291,7 +291,7 @@ static func week(b: Dictionary, game: Node) -> String:
 	var rent := rent_week(b)
 	var up := upkeep_week(b)
 	game._cash(rent, "Tower rent")
-	var msg := "\nSantoro Tower: rent $%s (occupancy %d%%), upkeep $%s." % [Retro.fmt(rent), roundi(float(t.occ)), Retro.fmt(up)]
+	var msg := Perro.t("\nSantoro Tower: rent $%s (occupancy %d%%), upkeep $%s.") % [Retro.fmt(rent), roundi(float(t.occ)), Retro.fmt(up)]
 	if game.money >= up:
 		game._cash(-up, "Tower upkeep")
 	else:

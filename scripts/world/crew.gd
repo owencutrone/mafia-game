@@ -41,15 +41,19 @@ const STARTERS := {
 	"lalo": [3.0, 5.0, 75, "brawler"],
 	"hector": [4.0, 5.0, 60, "wheelman"],
 	"carmen": [7.0, 8.0, 65, "mother_hen"],
+	# Terrace Kings (Santo Perro): Dice drives, Kee keeps the books
+	"dice": [6.0, 7.0, 70, "wheelman"],
+	"kee": [5.0, 8.0, 65, "mother_hen"],
 }
 ## Who joins a player's crew by gang, and at which rank (2 = first guys, 3 = the rest).
 const CREW_OF := {
 	"romano": {2: ["vince"], 3: ["paulie"]},
 	"kim": {2: ["danny", "sujin"], 3: ["minjun"]},
 	"hernandez": {2: ["lalo", "hector"], 3: ["carmen"]},
+	"jackson": {2: ["dice"], 3: ["kee"]},
 }
 ## Who hands out crew jobs: the underboss, not the player's own right-hand.
-const HANDLER := {"romano": "tony", "kim": "han", "hernandez": "mateo"}
+const HANDLER := {"romano": "tony", "kim": "han", "hernandez": "mateo", "jackson": "moss"}
 
 var members: Dictionary = {}       # id -> member dict
 var right_hand: String = ""

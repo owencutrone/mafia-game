@@ -28,6 +28,8 @@ const DATA := {
 	"sarge":   [78,  "saw", 34, -1.5, 0.3, 0.0, 0.15, 0.30, 1, [0, 0, 5, 0],    0.95],  # range owner: barked, half-deaf
 	"joey":    [380, "sq",  30, 0.0, 3.2, 0.0, 0.85, 0.00, 1, [0, 7, 3, 9, 5, 12], 0.60],  # hustler: rapid, high, jittery pitch
 	"angie":   [88,  "pul", 90, -1.0, 0.0, 0.0, 0.20, 0.00, 3, [0, 0, 0, 12],      0.95],  # deadpan low, sudden loud
+	"dice":    [196, "tri", 58, 0.5,  0.5, 2.0, 0.45, 0.00, 1, [0, 3, 0, -2, 5],  0.75],    # Kings driver: easy, rolling, a little sing-song
+	"kee":     [248, "sin", 46, 0.0,  0.1, 0.0, 0.60, 0.05, 2, [0, 0, 4, 0],     0.70],    # keeps the books: even, careful, counts under her breath
 	"gigi":    [412, "tri", 42, 2.0,  2.4, 6.0, 0.60, 0.00, 1, [0, 5, 2, 7, 4], 0.80],     # lovable screwup, bubbly
 	"bruno":   [135, "fm",  60, 0.0,  0.4, 0.0, 0.50, 0.00, 1, [0, 2, 0, 2, -3], 0.70],
 	# Kim syndicate

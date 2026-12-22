@@ -41,7 +41,7 @@ static func start(b: Dictionary, game: Node, g: String, to: String, route: Strin
 	b.lots = b.lots.filter(func(l): return int(l.qty) > 0)
 	b.van = {"good": g, "qty": n, "to": to, "route": route, "driver": driver}
 	var who := "You drive" if driver == "" else "%s drives" % game._short(driver)
-	return "%s %d boxes of %s to %s by the %s." % [who, n, Business.GOODS[g].name, Business.MARKET_NAMES.get(to, to), ROUTES[route].name.to_lower()]
+	return "%s %d boxes of %s to %s by the %s." % [who, n, Business.GOODS[g].name, Business.mname(to, to), ROUTES[route].name.to_lower()]
 
 
 ## Called when the van arrives (or immediately in tests). Returns what happened.
@@ -66,7 +66,7 @@ static func resolve(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	if roll < stop + float(r.hijack):
 		var lost := int(v.qty) / 2
 		return "HIJACKED in the back streets. They got %d boxes before %s floored it out of there." % [lost, who] + _sell(b, game, v.to, v.good, int(v.qty) - lost)
-	return "The van made it to %s." % Business.MARKET_NAMES.get(v.to, v.to) + _sell(b, game, v.to, v.good, int(v.qty))
+	return "The van made it to %s." % Business.mname(v.to, v.to) + _sell(b, game, v.to, v.good, int(v.qty))
 
 
 static func _sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> String:
@@ -77,5 +77,5 @@ static func _sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> St
 		earned += roundi(Business.price(b, d, g) * BULK)
 		b.supply[d + ":" + g] = float(b.supply.get(d + ":" + g, 0.0)) + 1.0
 	b.heat = float(b.heat) + float(Business.GOODS[g].heat) * n * 0.5
-	game._gain(earned, 2, "Van run: %d %s to %s" % [n, Business.GOODS[g].name, Business.MARKET_NAMES.get(d, d)])
+	game._gain(earned, 2, "Van run: %d %s to %s" % [n, Business.GOODS[g].name, Business.mname(d, d)])
 	return " Sold %d boxes for $%s." % [n, Retro.fmt(int(earned))]
