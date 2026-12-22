@@ -43,5 +43,23 @@ func _ready() -> void:
 		n += 1
 	print("dodger hp=", c2.hp, " won=", c2.won)
 	check(c2.done and c2.won, "a gap-finding bot clears the roadblocks")
+	# PIT cop: pulls alongside and shoves; handbrake leaves marks; big hit freezes briefly
+	var c3 := Chase.new()
+	c3.rng.seed = 3
+	c3.msg = Label.new()
+	c3.t = 11.0
+	c3._spawned = 2
+	c3._spawn = 0.0
+	c3.step(0.02, Vector2.ZERO)
+	check(c3.cops.size() == 1 and c3.cops[0].pit, "third cop after 10s is a PIT cop")
+	var hp0 := c3.hp
+	for i in 400:
+		c3.step(0.02, Vector2.ZERO)
+		if c3.hp < hp0:
+			break
+	check(c3.hp < hp0, "PIT cop shoves you")
+	c3.vel.x = 200.0
+	c3.step(0.02, Vector2(1, 0), true)
+	check(not c3.marks.is_empty(), "handbrake leaves tire marks")
 	print("CHASE TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()
