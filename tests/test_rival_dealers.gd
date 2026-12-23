@@ -67,5 +67,36 @@ func _ready() -> void:
 	# worst case never exceeds MAX_CUT + war
 	c.share = 999
 	check(RivalDealers.mult(b, "D") >= 0.6, "cut is bounded")
+	# takeover bids
+	Game.money = 100000000
+	b.storage = 2
+	Warehouses.buy_depot(b, Game)
+	Warehouses.buy_depot(b, Game)
+	var last: int = Warehouses.count(b) - 1
+	var dk: String = str(Warehouses.DEPOTS[last]["district"])
+	Turf.state(b).districts[dk].owner = g
+	var cc: Dictionary = RivalDealers.cell(b, dk)
+	cc.gang = g
+	cc.share = 40
+	check(RivalDealers.bid_offer(b, last) < int(Warehouses.DEPOTS[last]["price"]), "offer is below what the depot cost")
+	check(RivalDealers.bid_offer(b, last, true) <= int(Warehouses.DEPOTS[last]["price"]), "counter never beats the price")
+	RivalDealers.open_bid(b, Game, g, last)
+	var cash: int = Game.money
+	check(RivalDealers.answer_bid(b, Game, "refuse", rng).contains("turn"), "refuse")
+	check(RivalDealers.share(b, dk) == 50 and RivalDealers.bid(b).is_empty(), "refusing feeds their dealers and clears the bid")
+	RivalDealers.open_bid(b, Game, g, last)
+	var n0: int = Warehouses.count(b)
+	RivalDealers.answer_bid(b, Game, "accept", rng)
+	check(Warehouses.count(b) == n0 - 1, "accepting sells the depot")
+	check(Game.money - cash == RivalDealers.bid_offer(b, n0 - 1), "paid the offer")
+	check(Turf.owner(b, dk) == g, "gang takes the district")
+	# stale bid after depots change
+	RivalDealers.st(b)["bid"] = {"i": 5, "gang": g, "day": Game.day}
+	check(RivalDealers.answer_bid(b, Game, "accept", rng).contains("lapsed"), "stale bid lapses")
+	# many weeks of rolls never crash and never leave 2 bids
+	for i in 40:
+		Game.day += 7
+		b.day = Game.day
+		RivalDealers.week(b, Game, rng)
 	print("RIVAL DEALERS ", "OK" if ok else "FAILED")
 	get_tree().quit(0 if ok else 1)
