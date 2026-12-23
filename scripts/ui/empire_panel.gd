@@ -12,7 +12,7 @@ static func _line(col: VBoxContainer, t: String, size := 15, color := Retro.EDGE
 static func build(p, col: VBoxContainer, b: Dictionary) -> void:
 	var c := Campaign.state(b)
 	var m := Campaign.metrics(b, Game)
-	col.add_child(Retro.label("Rank: %s" % Campaign.rank_name(b), 24, Retro.HOT, true))
+	BizPic.row(col, "rank", "Rank: %s" % Campaign.rank_name(b), 24, Retro.HOT, 64)
 	var nx := Campaign.next_rank(b)
 	if nx.is_empty():
 		_line(col, "You are the top of the ladder. Pick how it ends.", 15, Retro.DIM)
@@ -20,6 +20,7 @@ static func build(p, col: VBoxContainer, b: Dictionary) -> void:
 		_line(col, "Next: %s. %s" % [nx.name, ", ".join(Campaign.progress_lines(nx.need, m).map(Perro.t))], 15, Retro.DIM)
 	col.add_child(Retro.section("Your empire"))
 	var heat := roundi(float(m.heat))
+	BizPic.row(col, "turf", "%d of 6 districts held. %d crew, %d properties." % [m.turf, m.crew, m.props], 15, Retro.TEXT, 48)
 	_line(col, "Turf: %d of 6 districts    Crew: %d    Properties: %d    Cash: $%s" % [m.turf, m.crew, m.props, Retro.fmt(int(m.cash))])
 	_line(col, "Last week's cash change: %s$%d    Heat: %d%s    %s's case: %s" % ["+" if int(m.week_gain) >= 0 else "-", absi(int(m.week_gain)),
 		heat, " (raid risk)" if heat >= 45 else "", HeatCase.detective(), HeatCase.stage_name(b)])

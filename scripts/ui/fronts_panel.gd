@@ -77,6 +77,7 @@ static func _fronts(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGener
 		var fid: String = id
 		var shut: bool = not Fronts.open(b, fid, Game)
 		col.add_child(Retro.section("%s (%s, level %d)%s" % [f.name, Fronts.FRONTS[id].name.to_lower(), int(f.lvl), "  [CLOSED for repairs]" if shut else ""]))
+		BizPic.row(col, str(f.kind), "Level %d %s" % [int(f.lvl), Fronts.FRONTS[id].name.to_lower()], 14, Retro.DIM, 48, not shut)
 		_line(col, "Washes $%s/day, earns $%s/day honestly, rent $%s/week%s. %s" % [Retro.fmt(int(Fronts.cap_of(b, fid))), Retro.fmt(int(Fronts.income_of(b, fid))), Retro.fmt(int(Fronts.rent_of(b, fid))), " (you own the building)" if f.bld else "", Fronts.FRONTS[id].perk], 14)
 		var row := HFlowContainer.new()
 		col.add_child(row)
@@ -139,7 +140,7 @@ static func _law(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerato
 	var s := Fronts.st(b)
 	col.add_child(Retro.section("City Hall"))
 	var m := CityHall.mayor(b)
-	_line(col, "%s: cops are %s, taxes x%.2f. Prices up %d%% since you started. Next election in %d days. Favors owed: %d." % [m.name, CityHall.strict_word(b).to_lower(), CityHall.tax_mult(b), roundi((float(s.infl) - 1.0) * 100.0), CityHall.days_to_election(Game), int(s.favors)], 14)
+	BizPic.row(col, "cityhall", "%s: cops are %s, taxes x%.2f. Prices up %d%% since you started. Next election in %d days. Favors owed: %d." % [m.name, CityHall.strict_word(b).to_lower(), CityHall.tax_mult(b), roundi((float(s.infl) - 1.0) * 100.0), CityHall.days_to_election(Game), int(s.favors)], 14, Retro.EDGE, 56)
 	var cands := CityHall.candidates(b, Game, rng)
 	for ci in cands.size():
 		var cd: Dictionary = cands[ci]
@@ -153,6 +154,7 @@ static func _law(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerato
 	if int(s.favors) > 0:
 		p._btn(col, "Call in a favor at City Hall", func(): p.msg = CityHall.favor(b, Game), 330)
 	col.add_child(Retro.section("Court"))
+	BizPic.row(col, "court", "%d open case%s." % [s.cases.size(), "" if s.cases.size() == 1 else "s"], 14, Retro.DIM, 48)
 	if s.cases.is_empty():
 		_line(col, "No charges. Keep it that way.", 15, Retro.DIM)
 	for ci in s.cases.size():
@@ -190,7 +192,7 @@ static func _prop(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 	for i in s.props.size():
 		var pr: Dictionary = s.props[i]
 		var ii: int = i
-		_line(col, "%s in %s: paid $%s, worth $%s%s" % [pr.name, Business.mname(pr.d), Retro.fmt(int(pr.paid)), Retro.fmt(int(pr.value)), ", rented" if pr.rented else ""], 15)
+		BizPic.row(col, "building", "%s in %s: paid $%s, worth $%s%s" % [pr.name, Business.mname(pr.d), Retro.fmt(int(pr.paid)), Retro.fmt(int(pr.value)), ", rented" if pr.rented else ""], 15, Retro.TEXT, 48)
 		var row := HFlowContainer.new()
 		col.add_child(row)
 		if int(pr.reno) < 2:
@@ -307,6 +309,7 @@ static func _trade(p, col: VBoxContainer, b: Dictionary) -> void:
 static func _tower(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerator) -> void:
 	var t := Tower.tw(b)
 	col.add_child(Retro.section(Perro.t("Santoro Tower: ") + Tower.stage_name(b)))
+	BizPic.row(col, "tower", "%d floors fitted out." % t.floors.size(), 15, Retro.DIM, 64, int(t.stage) > 0)
 	_line(col, "You can't spend a pile of dirty cash on a pizzeria. Everyone in the city will know this building is yours, and nobody will ask where the money came from. Each stage needs CLEAN cash, so washing is the real limit. Net worth $%s, clean cash $%s." % [Retro.fmt(Tower.net_worth(b, Game)), Retro.fmt(Tower.clean_cash(b, Game))], 14, Retro.DIM)
 	var st: int = int(t.stage)
 	if st > 0 and st < 7 and int(t.due) >= 0:
