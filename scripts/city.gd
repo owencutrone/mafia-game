@@ -1050,7 +1050,15 @@ func _open_place(pid: String) -> void:
 var _crash_cd := 0.0
 func _crash_check() -> void:
 	_crash_cd -= get_process_delta_time()
-	if Game.vehicle == "" or _crash_cd > 0.0 or not Cars.CARS.has(Game.vehicle):
+	if Game.vehicle == "" or not Cars.CARS.has(Game.vehicle):
+		return
+	var hits: Dictionary = view.ai_hits()   # cops ramming, gang cars shooting from the side
+	if hits.rams > 0 or hits.shots > 0:
+		Cars.hit(Game, Game.vehicle, 10.0 * hits.rams + 4.0 * hits.shots)
+		_throttle = minf(_throttle, 0.4)
+		Audio.tire_screech()
+		Game.news.emit("%s! Your %s is taking damage (%d%%)." % ["A cop rams you" if hits.rams > 0 else "Shots from a rival car", Cars.CARS[Game.vehicle].name.to_lower(), int(Cars.damage(Game, Game.vehicle))])
+	if _crash_cd > 0.0:
 		return
 	for car in view._cars:
 		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
