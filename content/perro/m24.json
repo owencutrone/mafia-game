@@ -1,0 +1,91 @@
+{
+ "id": "m24",
+ "chapter": 4,
+ "title": "The Cistern",
+ "story_day": 61,
+ "requires": ["m23"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "lobby": [
+   {"hud": "hide"},
+   {"place": "cistern", "tod": "day", "stage": ["dbo", "you"], "caption": "Cistern Bank"},
+   {"say": "", "text": "Green marble. Brass teller cages. A clock over the door that has been four minutes slow since the Truman administration. The whole place smells of floor wax and money that has been sitting still for a long time."},
+   {"say": "dbo", "text": "Say hello to Mr. Cheever's nephew from out of town. That's you. You're thinking of opening a safe deposit box. Look impressed.", "name": "D-BO"},
+   {"say": "you", "text": "I am impressed."},
+   {"say": "dbo", "text": "Good. Don't stop.", "name": "D-BO"},
+   {"say": "", "text": "A teller waves at him. Three people in the lobby ask for an autograph. He signs the back of a deposit slip and writes, to the old man at the next window, GO STINGRAYS."},
+   {"say": "dbo", "text": "I'm the only person in this building who's allowed to be in this building. Remember that. It's going to be the whole job.", "name": "D-BO"},
+   {"say": "", "text": "He leads Shawn down a staircase. Then another. Then through a steel door the size of a garage that nobody has put a lock on since 1998."}
+  ],
+  "walk": [
+   {"place": "vault", "tod": "day", "stage": ["dbo", "you"], "caption": "The Cistern"},
+   {"say": "", "text": "It was a reservoir once. Brick arches, ankle-deep in nothing, a ceiling that goes up into a dark nobody's lit. At the far end there's a vault door the color of a bruise."},
+   {"say": "dbo", "text": "Cameras on this floor: four. Film. Somebody's got to change the reels. That's Henry, nine and three. Between nine and three-oh-four, nobody's looking at the east aisle.", "name": "D-BO"},
+   {"say": "dbo", "text": "The code's two-two-nine-oh-one. Don't ask. It's the date they poured it. Everybody's known it for seventy-five years. Nobody's ever had the nerve.", "name": "D-BO"},
+   {"say": "dbo", "text": "Five bonds. Each one's a box about the size of a toaster. Together they're about forty-five million. Together they weigh sixty pounds.", "name": "D-BO"},
+   {"say": "you", "text": "That's all?"},
+   {"say": "dbo", "text": "It's paper. It was always paper. That's what's so stupid about it.", "name": "D-BO"}
+  ],
+  "henry": [
+   {"hud": "hide"},
+   {"place": "vault", "tod": "day", "stage": ["henry", "you"], "caption": "The east aisle"},
+   {"say": "", "text": "There's a chair against the wall of the Cistern with a thermos under it. A man is sitting in the chair with his hands on his knees. He looks at the wall. He doesn't look at the money."},
+   {"say": "henry", "text": "That's far enough, son. I'm not supposed to talk to you.", "name": "HENRY"},
+   {"say": "henry", "text": "Thirty-one years I've been working here. You know what I do on the Night of the Bond? I sit in this chair and I look at the wall and I don't look at the money. Thirty-one years I've been not looking.", "name": "HENRY"},
+   {"say": "henry", "text": "Somebody walked fake guards in here this month. I noticed. I'm fifty-eight, I'm not blind. I said nothing. I'm real good at saying nothing.", "name": "HENRY"},
+   {"say": "you", "text": "What do you want, Henry?"}
+  ],
+  "h_force": [
+   {"place": "vault", "tod": "day", "stage": ["henry", "you"]},
+   {"say": "you", "text": "On the night, you're going to be sick. You'll go home at eight. You're not going to see me."},
+   {"say": "", "text": "Henry looks at the wall. He's very good at it."},
+   {"say": "henry", "text": "I've got a daughter in Tampa. I'd like to see her again.", "name": "HENRY"},
+   {"say": "you", "text": "Then you'll see her."}
+  ],
+  "h_finesse": [
+   {"place": "vault", "tod": "day", "stage": ["henry", "you"]},
+   {"say": "you", "text": "Fifteen hundred dollars. You take a long weekend. The whole weekend, Henry. Somewhere with a pool."},
+   {"say": "", "text": "He thinks about it for a long time. He's got an old man's patience."},
+   {"say": "henry", "text": "I'll go to Tampa. I'll be so far away. But I want it written down that I was paid to not look. It's the first time anybody ever bothered to say it.", "name": "HENRY"},
+   {"say": "", "text": "Shawn writes it down on the back of a deposit slip. Henry folds it and puts it in his hat."}
+  ],
+  "h_heart": [
+   {"place": "vault", "tod": "day", "stage": ["henry", "you"]},
+   {"say": "you", "text": "What do you do all night? When you're looking at the wall?"},
+   {"say": "", "text": "Henry turns his head, slowly, as if nobody's asked him in years."},
+   {"say": "henry", "text": "I think about my wife. Thirty-one years I've been in this chair and she's been in the ground for nine of them. ...I tell her about the day.", "name": "HENRY"},
+   {"say": "you", "text": "What do you tell her?"},
+   {"say": "henry", "text": "That nothing happened. It's the best thing I ever said to her.", "name": "HENRY"},
+   {"say": "henry", "text": "You come in on the night. I'll leave the east door open. I won't be looking.", "name": "HENRY"},
+   {"say": "you", "text": "Thank you, Henry."},
+   {"say": "henry", "text": "Don't thank me. Make it matter.", "name": "HENRY"}
+  ],
+  "drain": [
+   {"place": "vault", "tod": "day", "stage": ["dbo", "you"], "caption": "The drain"},
+   {"say": "", "text": "A grate in the far wall of the Cistern. Behind it, a storm drain from the 1920s, brick-lined, running downhill into the dark. It smells like the river."},
+   {"say": "dbo", "text": "That's the way out. It lets out on the Vault's riverfront. Dice parks the hearse right at the bottom.", "name": "D-BO"},
+   {"say": "you", "text": "The hearse."},
+   {"say": "dbo", "text": "Tre's page. I wasn't going to say anything. I read it too.", "name": "D-BO"},
+   {"say": "", "text": "They stand and look at the drain. Somebody upstairs is dropping a coin into a cup. It echoes."},
+   {"say": "dbo", "text": "One more thing. The Night of the Bond, all five bosses come to verify the count. That's the tradition. They all come down into the Cistern. They all stand in the same room.", "name": "D-BO"},
+   {"say": "dbo", "text": "That's the part I actually want. I want them in the same room with the money in the middle. Because that's the only time in my life I've got all five of them in one place.", "name": "D-BO"},
+   {"say": "you", "text": "And then?"},
+   {"say": "dbo", "text": "And then I say what I've been wanting to say since I was nineteen.", "name": "D-BO"},
+   {"say": "you", "text": "Which is?"},
+   {"say": "dbo", "text": "I'll know it when I hear it.", "name": "D-BO"}
+  ]
+ },
+ "steps": [
+  {"do": "go", "place": "bank_mercantile", "text": "Cistern Bank. D-Bo's meeting you in the lobby. Dress nice."},
+  {"do": "scene", "id": "lobby"},
+  {"do": "stealth", "text": "Walk the bank like a client. Find the east door of the Cistern and don't be looked at twice.", "cfg": {"title": "CISTERN BANK, RECON", "floors": 1, "goal": "reach_vault", "goal_text": "Get down to the Cistern, far right. Shift sneaks. You're only looking.", "loadout": {"armed": false, "hp": 5, "coins": 4, "flash": 0, "smoke": 2}, "noise_scale": 0.4, "guards": 3, "tier": -1, "why_fail": "A teller got a good look at you. Try the walk again."}},
+  {"do": "scene", "id": "walk"},
+  {"do": "scene", "id": "henry"},
+  {"do": "choice", "key": "henry_solution", "prompt": {"say": "henry", "text": "What do you want, Henry?", "name": "HENRY"}, "options": [{"text": "You're sick that night. You go home.", "style": "force", "hint": "Make it easy for him to obey.", "flags": {"henry_scared": true}, "goto": "h_force"}, {"text": "Fifteen hundred and a long weekend.", "style": "finesse", "hint": "Pay him to not look.", "cash": -1500, "flags": {"henry_paid": true}, "goto": "h_finesse"}, {"text": "What do you do all night?", "style": "heart", "hint": "Talk to him.", "flags": {"henry_door": true}, "rel": {"henry": 10}, "goto": "h_heart"}]},
+  {"do": "scene", "id": "h_force", "label": "h_force", "goto": "drain"},
+  {"do": "scene", "id": "h_finesse", "label": "h_finesse", "goto": "drain"},
+  {"do": "scene", "id": "h_heart", "label": "h_heart"},
+  {"do": "scene", "id": "drain", "label": "drain"},
+  {"do": "set", "flags": {"cistern_known": true}, "sleep": true, "day": 61, "remember": "The Cistern: east aisle, code 22901, the drain to the river, Dice and the hearse at the bottom.", "gossip": "Mr. Cheever's nephew opened a safe deposit box. Nobody at the bank can remember what he looked like."}
+ ]
+}

@@ -34,6 +34,17 @@ func _run() -> void:
 			worst = ms
 			worst_day = d
 	print("84 heavy days: avg %.1f ms, worst %.1f ms (day %d), mem %.0f MB" % [total / 84.0, worst, worst_day, OS.get_static_memory_usage() / 1048576.0])
+	var st := Time.get_ticks_usec()
+	Game.save_game()
+	var save_ms := (Time.get_ticks_usec() - st) / 1000.0
+	var save_kb := FileAccess.get_file_as_bytes(Game.SAVE_PATH).size() / 1024.0
+	st = Time.get_ticks_usec()
+	Game.load_game()
+	print("heavy save: %.0f KB, write %.0f ms, load %.0f ms" % [save_kb, save_ms, (Time.get_ticks_usec() - st) / 1000.0])
+	if save_kb > 400.0 or save_ms > 250.0:
+		print("FAIL: heavy save too big or slow")
+		get_tree().quit(1)
+		return
 	if total / 84.0 > 15.0 or worst > 80.0:
 		print("FAIL: heavy Part 2 day simulation over budget")
 		get_tree().quit(1)

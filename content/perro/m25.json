@@ -1,0 +1,74 @@
+{
+ "id": "m25",
+ "chapter": 4,
+ "title": "Gameday",
+ "story_day": 66,
+ "requires": ["m24"],
+ "on_fail": "retry_step",
+ "scenes": {
+  "setup": [
+   {"hud": "hide", "sfx": "feast_song"},
+   {"place": "stadium_field", "tod": "dusk", "stage": ["dbo", "you"], "caption": "The Reef\nChampionship night"},
+   {"say": "", "text": "Sixty thousand people. The Stingrays against the Barracudas. The last night of the Feast, and the whole city's here, or wishes it was."},
+   {"say": "", "text": "D-Bo's in his pads in the tunnel with a helmet under one arm. He's got a flip phone in the other. He's been smiling for an hour and it's gone soft at the edges."},
+   {"say": "dbo", "text": "If I don't play, the city notices. If the city notices, the whole thing falls apart. So I've got to play. Do you know what that's like? I've got to go win a championship so my cousin can rob a bank.", "name": "D-BO"},
+   {"say": "you", "text": "You don't have to win."},
+   {"say": "dbo", "text": "Bro. I've never been able to lose. That's the whole problem.", "name": "D-BO"},
+   {"say": "", "text": "He puts the phone in his sock. He keeps it there, with the ringer off, like a heartbeat."},
+   {"say": "dbo", "text": "Call me when you're in. I'll feel it. I'll feel it go off in my sock.", "name": "D-BO"}
+  ],
+  "door": [
+   {"place": "church", "tod": "night", "stage": ["finn", "you"], "caption": "Chapel of the Dry Dock"},
+   {"say": "", "text": "The first firework goes up over the harbor, a little white flower that lights the stained glass for one second. The floor behind the altar slides open."},
+   {"say": "", "text": "Father Finn Barry is standing in the hole with a lantern and his collar open. He's sober. It looks strange on him, like a new haircut."},
+   {"say": "finn", "text": "The door's open. I'm not going to say a prayer. I'd get it wrong.", "name": "FINN"},
+   {"say": "kee", "text": "Three bags.", "name": "KEE"},
+   {"say": "dice", "text": "Three doors.", "name": "DICE"},
+   {"say": "soup", "text": "Three minutes.", "name": "BIG SOUP"},
+   {"say": "rayray", "text": "Nobody talks.", "name": "OLD RAY-RAY"},
+   {"say": "", "text": "They go down into the dark, one at a time, with a notebook in Shawn's coat pocket that's just a little too heavy."}
+  ],
+  "stadium_a": [
+   {"place": "stadium_field", "tod": "night", "stage": ["dbo"], "caption": "The Reef\nFirst quarter"},
+   {"say": "", "text": "D-Bo takes a reverse and runs sixty yards in the wrong direction. The crowd goes up like a gunshot. The coach throws his clipboard."},
+   {"say": "", "text": "On the sideline, between plays, he takes the phone out of his sock. He opens it. He looks at it. He closes it."},
+   {"say": "dbo", "text": "Where are you? Where are you? Where are you?", "name": "D-BO"}
+  ],
+  "vault": [
+   {"place": "vault", "tod": "night", "stage": ["kee", "dice", "soup", "you"], "caption": "The Cistern"},
+   {"say": "", "text": "The east aisle's clear. A chair against the wall, a thermos under it. On the seat, a note in a careful hand: GONE TO TAMPA.", "if": {"henry_paid": true}},
+   {"say": "", "text": "The east aisle's clear. The chair is empty, and the thermos is gone. He was sick tonight. Everybody says so.", "if": {"henry_scared": true}},
+   {"say": "", "text": "The east door is open a hand's width. Henry's in the chair. He's looking at the wall. He doesn't turn his head as they go by, and he doesn't have to.", "if": {"henry_door": true}},
+   {"say": "kee", "text": "Two-two-nine-oh-one.", "name": "KEE"},
+   {"say": "", "text": "The vault door rolls back. It makes a noise like the inside of a church bell, one low note that goes on and on."}
+  ],
+  "stadium_b": [
+   {"place": "stadium_field", "tod": "night", "stage": ["dbo"], "caption": "The Reef\nFourth quarter"},
+   {"say": "", "text": "Down by four. Ninety seconds. D-Bo's lined up wide and the crowd is a single animal, screaming. He reads the defense. He looks at the clock. He looks at his sock."},
+   {"say": "dbo", "text": "Please. Please. Please.", "name": "D-BO"}
+  ],
+  "reveal": [
+   {"hud": "hide", "sfx": "stop_music"},
+   {"place": "vault", "tod": "night", "stage": ["kee", "dice", "soup", "you"], "caption": "The Cistern"},
+   {"say": "", "text": "Up above, a whole city screams at once. The Stingrays have won the championship on a forty-yard pass in the last four seconds. The roar comes down through the brick like surf."},
+   {"say": "", "text": "Fireworks over the stadium. Fireworks over the Vault. Nobody's looking at the bank."},
+   {"say": "soup", "text": "Did we win?", "name": "BIG SOUP"},
+   {"say": "kee", "text": "We won. I think we won. Price. Price, look.", "name": "KEE"},
+   {"say": "", "text": "The vault is lit. Five steel crates on the floor in a ring, each the size of a toaster, with a colored stripe down the lid. White. Red. Green. Blue. Black."},
+   {"say": "", "text": "And around them, in the dark, in a ring that's been there a while, standing on five different colors of floor: everybody."},
+   {"say": "", "text": "A phone buzzes in a sock, a long way up."}
+  ]
+ },
+ "steps": [
+  {"do": "go", "place": "stadium", "text": "The Reef. D-Bo's going to play. He wants a word first."},
+  {"do": "scene", "id": "setup"},
+  {"do": "go", "place": "chapel", "text": "The Chapel of the Dry Dock. The first firework is Finn's signal."},
+  {"do": "scene", "id": "door"},
+  {"do": "scene", "id": "stadium_a"},
+  {"do": "stealth", "text": "Three floors, three bags, three minutes of everything. Quiet first, then loud. Shift sneaks.", "cfg": {"title": "THE CISTERN JOB", "floors": 3, "goal": "reach_vault", "goal_text": "Take the stairs up and in. Cut the alarm panels. Don't be seen.", "loadout": {"armed": false, "hp": 5, "coins": 5, "flash": 1, "smoke": 3}, "noise_scale": 0.4, "guards": 4, "tier": 0, "crew": ["kee", "dice", "soup"], "why_fail": "The alarm went. Everybody's out of the tunnel. Try again."}},
+  {"do": "scene", "id": "stadium_b"},
+  {"do": "scene", "id": "vault"},
+  {"do": "scene", "id": "reveal"},
+  {"do": "set", "flags": {"checkpoint_m25": true}, "day": 66, "remember": "The vault is open and the room is full. Five colors. Everybody."}
+ ]
+}

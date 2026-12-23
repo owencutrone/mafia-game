@@ -32,6 +32,10 @@ const FISTS := [{"mult": 1.0, "cd": 0.28, "knock": 8.0}, {"mult": 1.0, "cd": 0.2
 const HEAVY := {"mult": 3.0, "cd": 0.85, "knock": 70.0}
 const WEAPON_ALIAS := {"deluca_special": "pistol", "precious": "revolver", "sweetheart": "pistol_sd", "oxtail": "ak", "gun": "pistol"} ## story names -> Arms ids
 const MELEE_REACH := 40.0 ## fist fights: how close a foe must be to swing
+const STYLE_AIM := {"shotgun": 0.65, "burst": 0.3, "snipe": 0.9} ## enemy wind-up before a shot, by style (see Arms.ENEMIES)
+const STYLE_CD := {"shotgun": 1.5, "burst": 0.5, "snipe": 2.0} ## and how long before the next one
+const OPEN_ACC := 0.33 ## street shootouts (random encounters) are not story set pieces: a human with 4 HP must be able to win them
+const OPEN_ACC_RAID := 0.45 ## police raids hit harder than street thugs
 const DODGE_T := 0.16
 const DODGE_CD := 0.55
 
@@ -92,6 +96,10 @@ func _ready() -> void:
 	if story:
 		_setup_story()
 	else:
+		weapon = Inventory.best_gun(Game) # what you carry is what you fight with
+		mag = maxi(int(Arms.weapon(weapon).get("mag", MAG)), 1) if weapon != "pistol" else MAG
+		mag = int(mag * (1.5 if _owns("ext_mag") else 1.0))
+		ammo = mag
 		for i in (3 if raid else 4):
 			_spawn(Vector2(W - 80, 100 + i * 140), _kind_for(i))
 	started = foes.size()
@@ -104,6 +112,8 @@ func _ready() -> void:
 	msg.position = Vector2(20, 12)
 	msg.add_theme_font_size_override("font_size", 18)
 	cl.add_child(msg)
+	if story:
+		Coach.banner(cl, "fight", Vector2(20, H - 40))
 	Audio.chase_start()
 
 
@@ -194,7 +204,7 @@ func _spawn(p: Vector2, kind := "") -> void:
 	if kind == "":
 		kind = _kind_for(foes.size())
 	var st := EnemyAI.stats(kind)
-	foes.append({"pos": p, "kind": kind, "hp": float(st.hp), "max_hp": float(st.hp), "armor": str(st.armor), "helmet": bool(st.helmet), "id": foes.size() + 1, "state": "advance", "cd": rng.randf_range(0.8, 1.6), "aim": 0.0, "speed": 70.0 * float(st.speed), "acc": float(st.acc), "sight": float(st.sight), "dead": false, "retreated": 0})
+	foes.append({"pos": p, "kind": kind, "hp": float(st.hp), "max_hp": float(st.hp), "armor": str(st.armor), "helmet": bool(st.helmet), "id": foes.size() + 1, "state": "advance", "cd": rng.randf_range(0.8, 1.6), "aim": 0.0, "speed": 70.0 * float(st.speed), "acc": float(st.acc) * (1.0 if story else (OPEN_ACC_RAID if raid else OPEN_ACC)), "sight": float(st.sight), "dead": false, "retreated": 0, "style": str(st.get("style", "shoot"))})
 
 
 func _blocked(p: Vector2) -> bool:
@@ -237,6 +247,7 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 		if reload_t >= (1.4 if weapon == "pistol" else float(Arms.weapon(weapon).get("reload", 1.4))):
 			reload_t = -1.0
 			ammo = mag
+			Audio.reload_done()
 	if dodge_t > 0.0: # the dodge-step: a short fast slide, hits miss you while it lasts
 		dodge_t -= delta
 		_step_to(player, dodge_dir, 520.0, delta)
@@ -250,6 +261,7 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 		if cd <= 0.0 and reload_t < 0.0:
 			if ammo <= 0:
 				reload_t = 0.0
+				Audio.reload_start()
 			else:
 				_fire(shoot_at)
 	for a in allies:
@@ -266,7 +278,8 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 			continue
 		e.state = EnemyAI.choose(e, player, alive)
 		var g: Vector2 = EnemyAI.goal(e, player, cover)
-		if melee and e.state != "retreat": # a fist fight: walk right up to the nearest of you and your friends
+		var rush: bool = e.get("style", "shoot") == "rush"
+		if (melee or rush) and e.state != "retreat": # a fist fight, or a brawler closing in with a bat: walk right up to the nearest of you and your friends
 			g = _target_for(e).pos
 		var before: Vector2 = e.pos
 		if float(e.get("detour", 0.0)) > 0.0: # stuck on a crate: sidestep for a moment instead of grinding against it
@@ -288,24 +301,28 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 				e.hide_t = 0.0
 				e.retreated += 1
 		var tgt := _target_for(e)
-		var see: bool = _los(e.pos, tgt.pos) and e.pos.distance_to(tgt.pos) < (MELEE_REACH if melee else minf(480.0, e.sight + 100.0))
+		var swing: bool = melee or rush
+		var style: String = str(e.get("style", "shoot"))
+		var see: bool = _los(e.pos, tgt.pos) and e.pos.distance_to(tgt.pos) < (MELEE_REACH if swing else minf(480.0 if style != "snipe" else 760.0, e.sight + 100.0))
 		e.cd -= delta
 		if see and e.aim <= 0.0 and e.cd <= 0.0:
-			e.aim = 0.5 if melee else 0.45 # a fist wind-up you can see, and dodge, or interrupt by hitting him
-			e.cd = rng.randf_range(1.0, 1.6) * (1.0 if not melee else 0.9)
+			e.aim = 0.5 if swing else (STYLE_AIM.get(style, 0.45) as float) # a wind-up you can see, and dodge, or interrupt by hitting him
+			e.cd = rng.randf_range(1.0, 1.6) * (0.9 if swing else (STYLE_CD.get(style, 1.0) as float))
 		elif e.aim > 0.0:
 			e.aim -= delta
 			if e.aim <= 0.0:
-				var hit: bool = rng.randf() < e.acc and _los(e.pos, tgt.pos)
-				if melee:
-					hit = hit and e.pos.distance_to(tgt.pos) < MELEE_REACH + 16.0
+				var far: float = e.pos.distance_to(tgt.pos)
+				var chance: float = e.acc * (1.0 if style != "shotgun" else (1.0 if far < 200.0 else 0.35)) # a shotgun is a close-range gun
+				var hit: bool = rng.randf() < chance and _los(e.pos, tgt.pos)
+				if swing:
+					hit = hit and far < MELEE_REACH + 16.0
 					Audio.punch()
 				else:
 					tracers.append({"a": e.pos, "b": tgt.pos if hit else tgt.pos + Vector2(rng.randf_range(-50, 50), rng.randf_range(-50, 50)), "t": 0.08, "col": Color(1, 0.5, 0.4)})
 					Audio.gunshot("revolver")
 				if hit and tgt == player:
 					if dodge_cd <= DODGE_CD - 0.18: # the first 0.18 s of a dodge-step is untouchable
-						player.hp -= 1
+						player.hp -= 2 if style == "shotgun" and far < 200.0 else 1
 						_hit_t = 0.0
 						Audio.hit()
 				elif hit:
@@ -321,7 +338,7 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 			_wave_t = 9.0
 			_spawn(Vector2(W - 40, 100 + rng.randf() * (H - 200.0)), _kind_for(started))
 			started += 1
-	if not raid and not story and EnemyAI.wants_backup(alive, started, backup_called):
+	if not raid and not story and not _owns("suppressor") and EnemyAI.wants_backup(alive, started, backup_called):
 		backup_called = true
 		backup_t = 3.0
 		msg.text = "One of them is on the phone: more are coming!"
@@ -377,6 +394,7 @@ func _ally_tick(a: Dictionary, delta: float) -> void:
 		a.cd -= delta
 		if bd < 36.0 and a.cd <= 0.0:
 			a.cd = rng.randf_range(0.9, 1.4)
+			Audio.swing()
 			Audio.punch()
 			if rng.randf() < a.acc:
 				_damage_foe(tgt, 1.0)
@@ -406,6 +424,10 @@ func _damage_foe(e: Dictionary, dmg: float) -> bool:
 		else:
 			kills += 1
 		Audio.body_fall()
+		if not story and str(e.get("style", "shoot")) != "shoot" and rng.randf() < 0.35: # heavy hitters drop what they carried
+			var gid: String = str(Arms.enemy(str(e.kind)).weapon)
+			if Inventory.ITEMS.has(gid) and Inventory.add(Game, gid) != "":
+				loot.append(str(Arms.weapon(gid).name))
 		return true
 	return false
 
@@ -424,6 +446,7 @@ func swing(at: Vector2, heavy := false) -> bool:
 	swing_t = 0.14
 	player.face = (at - player.pos).normalized() if at.distance_to(player.pos) > 1.0 else player.face
 	swing_dir = player.face
+	Audio.swing()
 	Audio.punch()
 	var reach: float = float(Arms.weapon("fists").range) + (14.0 if heavy else 0.0) + 12.0
 	var best := {}
@@ -460,13 +483,23 @@ func dodge(d := Vector2.ZERO) -> bool:
 	return true
 
 
+func _owns(att: String) -> bool:
+	return att in Game.facts.get("shop", {}).get("owned", [])
+
+
+const AMMO_COST := {"pistol": 3, "revolver": 4, "smg": 3, "shotgun": 6, "rifle": 6, "lmg": 5, "sniper": 12, "launcher": 400} ## dollars a round, money-scale
+var shots := 0
+var loot: Array = []
+
+
 func _fire(at: Vector2) -> void:
 	ammo -= 1
+	shots += 1
 	var w: Dictionary = Arms.weapon(weapon)
 	cd = 0.25 if weapon == "pistol" else 1.0 / maxf(float(w.rate), 0.5)
 	var pellets: int = int(w.get("pellets", 1))
-	var spread: float = 0.05 if weapon == "pistol" else float(w.get("spread", 0.05))
-	var range_px: float = 700.0 if weapon == "pistol" else float(w.range) + 120.0
+	var spread: float = (0.05 if weapon == "pistol" else float(w.get("spread", 0.05))) * (0.7 if not story and _owns("scope") else 1.0)
+	var range_px: float = (700.0 if weapon == "pistol" else float(w.range) + 120.0) * (1.3 if not story and _owns("scope") else 1.0)
 	var sound := "pistol" if weapon == "pistol" or str(w["class"]) in ["pistol", "revolver"] else ("shotgun" if str(w["class"]) == "shotgun" else "revolver")
 	var end: Vector2 = at
 	for pi in pellets:
@@ -488,6 +521,7 @@ func _fire(at: Vector2) -> void:
 				if r.has_point(p):
 					best = minf(best, i * 10.0)
 					hit = {}
+					Audio.ricochet()
 					break
 		end = player.pos + dir * best
 		tracers.append({"a": player.pos, "b": end, "t": 0.08, "col": Color(1, 0.9, 0.5)})
@@ -554,13 +588,19 @@ func _finish() -> void:
 			get_tree().change_scene_to_file("res://scenes/city.tscn")
 		return
 	if won:
-		Game._gain(150 if not raid else 400, 5 if not raid else 15, "Street fight")
-		msg.text = "Done. They won't bother you again. (+$%d)" % (400 if raid else 150)
+		Game._gain(600 if not raid else 1500, 5 if not raid else 15, "Street fight")
+		msg.text = "Done. They won't bother you again. (+$%d)" % (1500 if raid else 600)
+		if not loot.is_empty():
+			msg.text += "\nYou pick up: %s." % ", ".join(loot)
 	else:
 		var lost: int = int(Game.money * 0.1)
 		if lost > 0:
 			Game._gain(-lost, 0, "Rolled in a street fight")
 		msg.text = "Done. You wake up in an alley, lighter by $%s." % Retro.fmt(int(lost))
+	var bill: int = shots * int(AMMO_COST.get(str(Arms.weapon(weapon)["class"]), 3))
+	if bill > 0 and weapon != "fists":
+		Game._gain(-mini(bill, maxi(Game.money, 0)), 0, "Ammo")
+		msg.text += "\nAmmo: -$%d." % bill
 	msg.text += "\n\n(click or press a key)"
 	await get_tree().create_timer(0.6).timeout
 	_pressed = false
@@ -632,12 +672,25 @@ func _floor() -> void:
 					draw_rect(Rect2(ix * 40, iy * 40, 40, 40), Color("e8e4d8") if (ix + iy) % 2 == 0 else Color("2a2a30"))
 			draw_rect(Rect2(0, 0, W, 26), Color("5a2a2a")) # back wall with a mirror strip
 			draw_rect(Rect2(60, 4, W - 120, 14), Color("9ab8c8"))
+			draw_rect(Rect2(W * 0.5 - 150, H * 0.5 - 90, 300, 180), Color(0.55, 0.12, 0.14, 0.55)) # rug
+			draw_rect(Rect2(W * 0.5 - 150, H * 0.5 - 90, 300, 180), Color("e9c46a", 0.5), false, 3.0)
+			for k in 6: # shelf of bottles along the back wall
+				draw_rect(Rect2(110 + k * 130, 28, 18, 26), Color("3a6a8a") if k % 2 == 0 else Color("a8322a"))
+			draw_rect(Rect2(100, 52, W - 200, 4), Color("3a2a22"))
+			for k in 8: # barber pole stripes on the left wall
+				draw_rect(Rect2(6, 80 + k * 22, 18, 11), Color("c0392b") if k % 2 == 0 else Color("f4f4f0"))
+			draw_rect(Rect2(0, H - 12, W, 12), Color("3a2a22")) # baseboard
 		"bank_lobby": # marble checker
 			for ix in int(W / 50.0) + 1:
 				for iy in int(H / 50.0) + 1:
 					draw_rect(Rect2(ix * 50, iy * 50, 50, 50), Color("d8d4c8") if (ix + iy) % 2 == 0 else Color("a8a49a"))
 			draw_rect(Rect2(0, 0, W, 24), Color("3a3a3e"))
 			draw_rect(Rect2(W / 2.0 - 60, 0, 120, 24), Color("c9a24a")) # the vault door
+			draw_rect(Rect2(W / 2.0 - 160, H / 2.0 - 70, 320, 140), Color(0.45, 0.1, 0.12, 0.45)) # a long red carpet
+			for cx in [160.0, W - 180.0]: # marble columns
+				draw_circle(Vector2(cx, 70), 22.0, Color("e8e4d8"))
+				draw_circle(Vector2(cx, H - 70), 22.0, Color("e8e4d8"))
+			draw_rect(Rect2(0, H - 14, W, 14), Color("3a3a3e"))
 		"nightclub": # dark floor, green light squares, stage strip
 			draw_rect(R, Color("14141c"))
 			for ix in int(W / 55.0) + 1:
@@ -646,6 +699,12 @@ func _floor() -> void:
 						draw_rect(Rect2(ix * 55 + 4, iy * 55 + 4, 47, 47), Color(0.1, 0.8, 0.4, 0.22))
 			draw_rect(Rect2(0, 0, W, 60), Color("3a2a4a"))
 			draw_rect(Rect2(0, 54, W, 6), Color(0.1, 1, 0.5, 0.6))
+			draw_rect(Rect2(W * 0.3, 8, W * 0.4, 40), Color("7a1a2a")) # stage curtain
+			for k in 8:
+				draw_rect(Rect2(W * 0.3 + k * W * 0.05, 8, 3, 40), Color("a82a3a"))
+			var pulse := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) / 400.0)
+			for k in 4: # disco spots
+				draw_circle(Vector2(W * (0.2 + k * 0.2), H * 0.55), 70.0, Color(1.0, 0.3 + 0.2 * k, 0.8 - 0.15 * k, 0.05 + 0.05 * pulse))
 		"rooftop": # gravel and a parapet
 			draw_rect(R, Color("55524c"))
 			for k in 260:
@@ -654,24 +713,56 @@ func _floor() -> void:
 			for pr in [Rect2(0, 0, W, 18), Rect2(0, H - 18, W, 18), Rect2(0, 0, 18, H), Rect2(W - 18, 0, 18, H)]:
 				draw_rect(pr, Color("8a8478"))
 				draw_rect(Rect2(pr.position, Vector2(pr.size.x, 4) if pr.size.x > pr.size.y else Vector2(4, pr.size.y)), Color("a8a296"))
+			for q in [Vector2(120, 520), Vector2(900, 90), Vector2(70, 120)]: # tar patches and a vent pipe
+				draw_rect(Rect2(q, Vector2(70, 40)), Color("2e2c28", 0.6))
+			draw_circle(Vector2(W - 70, H - 80), 16.0, Color("6a6e72"))
+			draw_circle(Vector2(W - 70, H - 80), 9.0, Color("2a2a2e"))
 		"garage": # concrete, bay lines and oil
 			draw_rect(R, Color("4a4a4e"))
 			for ix in range(60, int(W), 180):
 				draw_rect(Rect2(ix, 40, 4, H - 80), Color("c9c27a"))
 			draw_circle(Vector2(480, 330), 38.0, Color(0.1, 0.1, 0.12, 0.5))
 			draw_rect(Rect2(0, 0, W, 22), Color("2a2a2e"))
+			for k in 3: # workbench, tool wall and tire stacks along the back
+				draw_rect(Rect2(90 + k * 300, 2, 200, 18), Color("5a3a22"))
+				draw_rect(Rect2(100 + k * 300, 4, 20, 8), Color("8a8a92"))
+			for k in 3:
+				draw_circle(Vector2(30, 120 + k * 22), 20.0, Color("1c1c20"))
+				draw_circle(Vector2(30, 120 + k * 22), 8.0, Color("5a5a62"))
+			draw_rect(Rect2(0, H - 16, W, 16), Color("2a2a2e"))
+			draw_rect(Rect2(W - 120, H - 15, 100, 12), Color("c9a24a")) # a hazard stripe by the roll door
 		"alley", "yard": # packed dirt / brick lane
 			draw_rect(R, Color("4a4038") if m == "alley" else Color("5a5a3a"))
 			for k in 120:
 				draw_rect(Rect2(fposmod(sin(k * 12.9898) * 43758.5, W), fposmod(sin(k * 78.233) * 24634.6, H), 6, 3), Color("3a3028") if k % 2 == 0 else Color("6a5a4a"))
 			draw_rect(Rect2(0, 0, W, 14), Color("6a3a30"))
 			draw_rect(Rect2(0, H - 14, W, 14), Color("6a3a30"))
+			for k in int(W / 36.0) + 1: # brick courses and fence slats
+				draw_rect(Rect2(k * 36, 0, 2, 14), Color("3a1a14"))
+				draw_rect(Rect2(k * 36 + 18, H - 14, 2, 14), Color("3a1a14"))
+			if m == "yard":
+				for k in int(W / 24.0) + 1:
+					draw_rect(Rect2(k * 24, 14, 2, 34), Color("8a8a8e", 0.6))
+			else:
+				draw_circle(Vector2(W * 0.5, H * 0.5), 34.0, Color(0.2, 0.28, 0.36, 0.55)) # a puddle
+				draw_circle(Vector2(W * 0.28, H * 0.7), 20.0, Color(0.2, 0.28, 0.36, 0.5))
 		_: # street: asphalt, sidewalks, lane dashes
 			draw_rect(R, Color("33363b"))
 			draw_rect(Rect2(0, 0, W, 50), Color("77736a"))
 			draw_rect(Rect2(0, H - 50, W, 50), Color("77736a"))
 			for ix in range(20, int(W), 90):
 				draw_rect(Rect2(ix, H / 2.0 - 2, 44, 4), Color("c9c27a"))
+			for k in int(W / 130.0): # shopfronts and awnings behind the top sidewalk, curbs, a crosswalk
+				var sx := 20.0 + k * 130.0
+				draw_rect(Rect2(sx, 0, 110, 30), [Color("8a3a2a"), Color("3a5a6a"), Color("6a5a2a")][k % 3])
+				draw_rect(Rect2(sx, 22, 110, 10), Color("c0392b") if k % 2 == 0 else Color("e9c46a"))
+				draw_rect(Rect2(sx + 40, 6, 24, 16), Color("2a1a10"))
+			draw_rect(Rect2(0, 50, W, 4), Color("55524a"))
+			draw_rect(Rect2(0, H - 54, W, 4), Color("55524a"))
+			for k in 8:
+				draw_rect(Rect2(W - 160, 60 + k * 18, 70, 8), Color("e8e4d8", 0.7))
+			draw_circle(Vector2(180, H * 0.72), 14.0, Color("1c1c20")) # a manhole cover
+			draw_circle(Vector2(180, H * 0.72), 9.0, Color("3a3a40"))
 
 
 func _prop(r: Rect2) -> void:
@@ -730,7 +821,7 @@ func _draw_story() -> void:
 	items.append([player.pos.y, "p", player])
 	items.sort_custom(func(x, y): return x[0] < y[0])
 	var tm := float(Time.get_ticks_msec()) / 1000.0
-	var suits := {"thug": Color("5a3a2a"), "gang_soldier": Color("2a2a3a"), "gang_lieutenant": Color("1c1c24"), "guard": Color("1c3a7a"), "beat_cop": Color("1c3a7a"), "detective": Color("5a4a3a"), "swat": Color("101014")}
+	var suits := {"thug": Color("5a3a2a"), "gang_soldier": Color("2a2a3a"), "gang_lieutenant": Color("1c1c24"), "guard": Color("1c3a7a"), "beat_cop": Color("1c3a7a"), "detective": Color("5a4a3a"), "swat": Color("101014"), "brawler": Color("7a3a1a"), "gang_shotgunner": Color("3a2a1a"), "gang_heavy": Color("15151a"), "gang_marksman": Color("2a3a2a")}
 	for it in items:
 		var kind: String = it[1]
 		var e: Dictionary = it[2]

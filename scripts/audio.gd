@@ -597,3 +597,24 @@ func crowd_cheer() -> void: play_sfx("crowd_cheer", 0.0, -4.0)
 func heartbeat() -> void: play_sfx("heartbeat", 0.0, -2.0)
 func sizzle() -> void: play_sfx("sizzle", 0.0, -8.0)
 func monitor_beep() -> void: play_sfx("monitor_beep", 0.0, -8.0)
+
+
+# ---------- combat, driving and menu sounds ----------
+## Audio.menu_confirm() / menu_back() / menu_error() / tab_switch(); Audio.pickup(); Audio.car_door(); Audio.engine_start();
+## Audio.tire_screech(); Audio.explosion(); Audio.glass_break(); Audio.ricochet(); Audio.swing(); Audio.dry_fire();
+## Audio.reload_start() / reload_done() (street fights call these).
+func menu_confirm() -> void: play_sfx("menu_confirm", 0.0, -4.0)
+func menu_back() -> void: play_sfx("menu_back", 0.0, -4.0)
+func menu_error() -> void: play_sfx("menu_error", 0.0, -4.0)
+func tab_switch() -> void: play_sfx("tab_switch", 0.0, -6.0)
+func pickup() -> void: play_sfx("pickup", 0.0, -4.0)
+func car_door() -> void: play_sfx("car_door", 0.0, -4.0)
+func engine_start() -> void: play_sfx("engine_start", 0.0, -6.0)
+func tire_screech() -> void: play_sfx("tire_screech", 0.0, -6.0)
+func explosion() -> void: play_sfx("explosion")
+func glass_break() -> void: play_sfx("glass_break", 0.0, -4.0)
+func ricochet() -> void: play_sfx("ricochet", 0.0, -8.0)
+func swing() -> void: play_sfx("swing", 0.0, -6.0)
+func dry_fire() -> void: play_sfx("dry_fire", 0.0, -4.0)
+func reload_start() -> void: play_sfx("reload", 0.0, -4.0)
+func reload_done() -> void: play_sfx("reload_done", 0.0, -4.0)

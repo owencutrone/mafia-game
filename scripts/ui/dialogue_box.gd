@@ -24,6 +24,7 @@ var _phone := false
 var _babble := Babble.new()
 var _scroll := ScrollContainer.new()   # the bar never grows past the screen: long talk scrolls
 var _col: VBoxContainer
+var _type_tween: Tween   # the text typing in; click the bar to finish it at once
 
 
 func _ready() -> void:
@@ -46,6 +47,7 @@ func _ready() -> void:
 	sb.shadow_size = 0
 	_bar.add_theme_stylebox_override("panel", sb)
 	root.add_child(_bar)
+	_bar.gui_input.connect(_skip_typing)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -88,6 +90,35 @@ func open(id: String, phone := false) -> void:
 	_layout()
 	Game.meet(id)
 	_show(Game.call_text(id) if phone else Game.talk(id))
+
+
+func _skip_typing(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _text.visible_ratio < 1.0:
+		_finish_typing()
+
+
+## Keyboard: Enter / Space / E finish the typing at once; 1-9 pick the numbered reply.
+func _input(e: InputEvent) -> void:
+	if not visible or not (e is InputEventKey and e.pressed and not e.echo):
+		return
+	var k: int = e.physical_keycode
+	if k in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E] and _text.visible_ratio < 1.0:
+		_finish_typing()
+		get_viewport().set_input_as_handled()
+	elif k >= KEY_1 and k <= KEY_9 and not (get_viewport().gui_get_focus_owner() is LineEdit):
+		var i := k - KEY_1
+		if i < _options.get_child_count():
+			var b := _options.get_child(i) as Button
+			if b != null and not b.is_queued_for_deletion() and not b.disabled:
+				b.pressed.emit()
+				get_viewport().set_input_as_handled()
+
+
+func _finish_typing() -> void:
+	if _type_tween != null and _type_tween.is_valid():
+		_type_tween.kill()
+	_text.visible_ratio = 1.0
+	_babble.stop()
 
 
 func close() -> void:
@@ -157,15 +188,19 @@ func _show(r: Dictionary) -> void:
 	var cps: float = Settings.TEXT_SPEEDS[Settings.text_speed][1]   # text speed from Settings
 	if cps > 0.0 and r.text.length() > 0:
 		_text.visible_ratio = 0.0
-		create_tween().tween_property(_text, "visible_ratio", 1.0, r.text.length() / cps)
+		if _type_tween != null and _type_tween.is_valid():
+			_type_tween.kill()
+		_type_tween = create_tween()
+		_type_tween.tween_property(_text, "visible_ratio", 1.0, r.text.length() / cps)
 	else:
 		_text.visible_ratio = 1.0
 	_babble.speak(person, str(r.text), cps)
 	_fill_card()
 	for c in _options.get_children():
+		_options.remove_child(c) # now, so numbering and 1-9 keys never see the old buttons
 		c.queue_free()
 	for o in r.options:
-		var b := Retro.button("  " + o[0], 0)
+		var b := Retro.button("  %d.  %s" % [_options.get_child_count() + 1, o[0]] if _options.get_child_count() < 9 else "  " + o[0], 0)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.custom_minimum_size = Vector2(460, 38)
@@ -178,7 +213,7 @@ func _show(r: Dictionary) -> void:
 				_layout())
 		_options.add_child(b)
 	if r.options.is_empty():
-		var bye := Retro.button("  Hang up" if _phone else "  Goodbye", 0)
+		var bye := Retro.button("  1.  Hang up" if _phone else "  1.  Goodbye", 0)
 		bye.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bye.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		bye.custom_minimum_size = Vector2(460, 38)

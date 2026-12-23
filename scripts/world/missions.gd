@@ -206,6 +206,8 @@ static func start(id: String) -> bool:
 	Game.story_event.emit("mission_started", {"id": id, "title": str(m.get("title", ""))})
 	_check_reputation()
 	_goto(0)
+	if not m.get("side", false):
+		PerroKeep.on_start(id)
 	return true
 
 
@@ -233,6 +235,8 @@ static func ensure() -> void:
 	var s := st()
 	if mission().is_empty(): # nothing running, or its file is gone
 		s.mission = ""
+		if s.get("ended", false) and next_main() == "":
+			return # story over (Part 2): keep the job card the Part 2 start wrote, do not reset it to "Free roam" on every load
 		_next_mission()
 	else:
 		_goto(int(s.step), false) # the file may have changed since the save
@@ -595,6 +599,8 @@ static func apply(d: Dictionary) -> void:
 		_know(str(k))
 	if d.has("vehicle"):
 		Game.vehicle = str(d.vehicle)
+		if Cars.CARS.has(Game.vehicle) and not Game.vehicle in Cars.garage(Game):
+			Cars.garage(Game).append(Game.vehicle) # the Boat goes in the garage too
 	if d.has("at"):
 		var c := Waypoint.shared_city()
 		if c.places.has(d.at.get("place", "")):

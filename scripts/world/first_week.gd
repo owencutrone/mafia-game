@@ -13,6 +13,8 @@ const STEPS := [
 	["shop", "Week 1 · Stores: walk into a shop on the map and buy something.", ""],
 	["heat", "Week 1 · Heat: open Heat & hideout. Heat builds with every sale. Know your cover.", "heat"],
 	["rivals", "Week 1 · Rivals: open Turf & rivals. They are watching your corners.", "turf"],
+	["hire", "Week 2 · Crew: open Hire. More hands mean more boxes sold a day, but wages come due every week.", "hire"],
+	["front", "Week 2 · Fronts: open Fronts & Law. A front washes dirty cash and pays every day. Save up for a vending route.", "fronts"],
 ]
 
 
@@ -36,6 +38,8 @@ static func done(b: Dictionary, game: Node, id: String) -> bool:
 		"shop": return not Shops.state(game).owned.is_empty()
 		"heat": return _flag(b, "heat")
 		"rivals": return _flag(b, "turf")
+		"hire": return _flag(b, "hire") or not BusinessPanel.tab_unlocked("hire", b, int(b.get("day", 0)))
+		"front": return _flag(b, "fronts") or not BusinessPanel.tab_unlocked("fronts", b, int(b.get("day", 0)))
 	return true
 
 

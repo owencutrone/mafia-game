@@ -26,6 +26,9 @@ func _draw() -> void:
 	match kind:
 		"top_family": _skyline(s, true)
 		"kingpin": _skyline(s, false)
+		"skyline": _tower(s)
+		"city_hall": _hall(s)
+		"nightlife": _neon(s)
 		"retire": _porch(s)
 		"escape": _beach(s)
 		"taken_down": _prison(s)
@@ -235,3 +238,60 @@ func _prison(s: Vector2) -> void:
 	_pxc(Vector2(bx, s.y * 0.24), 8, Color("ffe9a0"))
 	_pxc(Vector2(bx, s.y * 0.24), 40, Color(1, 0.9, 0.5, 0.07))
 	draw_rect(Rect2(0, 0, s.x, s.y), Color(0, 0, 0, 0.18)) # gloom
+
+
+## Santoro Tower at dusk: one tall lit tower over the old skyline.
+func _tower(s: Vector2) -> void:
+	var hz := s.y * 0.8
+	_bands(s, Color("2a1d4a"), Color("f4a261"), hz)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	var x := 0.0
+	while x < s.x:
+		var w := rng.randf_range(24, 46)
+		var h := rng.randf_range(24, 70)
+		draw_rect(Rect2(x, hz - h, w, h), Color("3a2a55"))
+		x += w + 2
+	var tx := s.x * 0.5 - 24.0
+	draw_rect(Rect2(tx, hz - s.y * 0.7, 48, s.y * 0.7), Color("120d22"))
+	draw_rect(Rect2(tx + 21, hz - s.y * 0.7 - 24, 6, 24), Color("120d22"))
+	for wy in range(int(hz - s.y * 0.7) + 8, int(hz) - 6, 10):
+		for wx in range(int(tx) + 5, int(tx) + 44, 9):
+			if int(wx * 7 + wy * 3) % 5 != 0:
+				draw_rect(Rect2(wx, wy, 5, 6), Color("ffd24a"))
+	var blink := 0.5 + 0.5 * sin(_t * 3.0)
+	draw_rect(Rect2(tx + 21, hz - s.y * 0.7 - 30, 6, 6), Color(1, 0.2, 0.2, blink))
+	draw_rect(Rect2(0, hz, s.x, s.y - hz), Color("0a0816"))
+
+
+## City Hall steps at dusk: columns, a flag, the boss's silhouette on the stairs.
+func _hall(s: Vector2) -> void:
+	var hz := s.y * 0.7
+	_bands(s, Color("3b2a5a"), Color("e9a46a"), hz)
+	var bx := s.x * 0.5 - 90.0
+	draw_rect(Rect2(bx, hz - 70, 180, 70), Color("d9c9a8"))
+	draw_colored_polygon(PackedVector2Array([Vector2(bx - 8, hz - 70), Vector2(bx + 90, hz - 105), Vector2(bx + 188, hz - 70)]), Color("c8b690"))
+	for i in 6:
+		draw_rect(Rect2(bx + 10 + i * 28, hz - 66, 8, 66), Color("f2e6c8"))
+	draw_rect(Rect2(bx + 88, hz - 130, 2, 26), Color("2a2030"))
+	draw_rect(Rect2(bx + 90 + sin(_t * 2.0) * 2.0, hz - 130, 16, 10), Color("c0392b"))
+	for i in 5:
+		draw_rect(Rect2(bx - 10 - i * 4, hz + i * 4, 200 + i * 8, 4), Color("b5a587").darkened(i * 0.05))
+	draw_rect(Rect2(0, hz + 20, s.x, s.y), Color("1d1428"))
+	_person(Vector2(s.x * 0.5, hz + 20), Color("000000"))
+
+
+## Three neon club signs over a wet street.
+func _neon(s: Vector2) -> void:
+	var hz := s.y * 0.75
+	_bands(s, Color("0b0d25"), Color("2a1545"), hz)
+	var cols := [Color("ff3ea5"), Color("3ee8ff"), Color("ffd24a")]
+	for i in 3:
+		var cx := s.x * (0.2 + 0.3 * i)
+		draw_rect(Rect2(cx - 40, hz - 90, 80, 90), Color("14102a"))
+		var a := 0.7 + 0.3 * sin(_t * 4.0 + i * 2.0)
+		draw_rect(Rect2(cx - 30, hz - 80, 60, 12), Color(cols[i].r, cols[i].g, cols[i].b, a))
+		draw_rect(Rect2(cx - 8, hz - 36, 16, 36), Color(cols[i].r, cols[i].g, cols[i].b, 0.35))
+		draw_rect(Rect2(cx - 40, hz + 6, 80, 40), Color(cols[i].r, cols[i].g, cols[i].b, 0.12))
+	draw_rect(Rect2(0, hz, s.x, s.y - hz), Color(0.04, 0.03, 0.09, 0.6))
+	_person(Vector2(s.x * 0.5, hz + 30), Color("000000"))

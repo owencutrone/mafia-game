@@ -41,9 +41,20 @@ static func goal(e: Dictionary, me: Dictionary, cover: Array) -> Vector2:
 			var side: Vector2 = to.normalized().rotated(PI / 2.0 * (1.0 if int(e.id) % 4 == 1 else -1.0))
 			return me.pos + side * 170.0
 		_:
+			if _blocked_line(e.pos, me.pos, cover): # a crate between you: keep coming round it instead of parking behind it
+				return me.pos
 			return me.pos - to.normalized() * (150.0 if to.length() > 150.0 else to.length())
 
 
 ## True once, when enough of them have fallen or run, so the boss yells for friends.
 static func wants_backup(alive: int, started: int, called: bool) -> bool:
 	return not called and started >= 3 and alive <= started / 2
+
+
+static func _blocked_line(a: Vector2, b: Vector2, cover: Array) -> bool:
+	var steps := int(a.distance_to(b) / 12.0)
+	for r in cover:
+		for i in range(1, steps):
+			if r.has_point(a.lerp(b, float(i) / steps)):
+				return true
+	return false

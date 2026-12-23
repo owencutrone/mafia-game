@@ -55,7 +55,7 @@
   ],
   "offer": [
    {"place": "club", "tod": "night", "stage": ["copper", "jazz", "you"]},
-   {"say": "copper", "text": "So here's the number. The DeLucas are gonna come at that barbershop. Everybody at this bar knows it. You put my name behind yours, and they've gotta come through me first.", "name": "PAPA COPPER"},
+   {"say": "copper", "text": "So here's the number. The DeLucas are gonna come back at that barbershop. Everybody at this bar knows it. You put my name behind yours, and they've gotta come through me first.", "name": "PAPA COPPER"},
    {"say": "you", "text": "And what do you get?"},
    {"say": "copper", "text": "I get a face in the Terrace. Yours. You smile, you shake hands, you say Papa Copper sent me. I'm a patron, baby, not a boss. And a little something moves through the neighborhood, now and then.", "name": "PAPA COPPER"},
    {"say": "you", "text": "What kind of something?"},
@@ -77,7 +77,7 @@
    {"say": "you", "text": "I'm in."},
    {"say": "copper", "text": "He's IN! Somebody hit a cymbal!", "name": "PAPA COPPER"},
    {"say": "", "text": "Somebody hits a cymbal. Papa Copper puts an envelope in Shawn's jacket and pats it twice. Behind him, Jazz is watching Shawn's face. She doesn't blink much."},
-   {"say": "jazz", "text": "You touch your eyebrow when you lie."},
+   {"say": "jazz", "text": "You just touched your eyebrow."},
    {"say": "you", "text": "...I had an itch."},
    {"say": "jazz", "text": "Mm-hm. I'm not going to tell him. I want to see how it comes out."}
   ],
@@ -88,7 +88,7 @@
    {"say": "", "text": "He isn't smiling when he says it. For a second there's just an old man in a hot room, hoping somebody will stay."},
    {"say": "you", "text": "Okay. Then I'm in the show. But nothing hard goes past Ninth Street."},
    {"say": "copper", "text": "We'll talk about it, baby.", "name": "PAPA COPPER"},
-   {"say": "jazz", "text": "You know my father's going to try to adopt you, right? Like legally?"}
+   {"say": "jazz", "text": "My father is going to keep you, you know. Like a very loud pet."}
   ],
   "favor": [
    {"place": "street", "tod": "night", "stage": ["soup", "you"], "caption": "The alley behind the Marquee"},
@@ -162,7 +162,7 @@
   {"do": "scene", "id": "m_take", "label": "m_take"},
   {"do": "biz", "unlock": "nightlife", "label": "favor"},
   {"do": "scene", "id": "favor"},
-  {"do": "go", "place": "cleaners", "text": "Meet Big Soup in the Vault. The butcher's is round the back of Sunshine Cleaners."},
+  {"do": "go", "place": "cleaners", "text": "Meet Big Soup in the Vault, outside Sunshine Cleaners. He wants you to stand next to him at a butcher's."},
   {"do": "scene", "id": "counter"},
   {"do": "fight", "text": "Brown it first.", "cfg": {"title": "DELUCA & SONS", "mode": "fists", "map": "barber", "cover": [[300, 110, 50, 130], [300, 400, 50, 130], [600, 120, 50, 130], [600, 390, 50, 130], [820, 270, 60, 100]], "enemies": 4, "names": ["White Coat", "White Coat", "White Coat", "White Coat"], "allies": [{"name": "soup", "hp": 12}], "goal": "clear", "nonlethal": true}},
   {"do": "scene", "id": "recipe"},

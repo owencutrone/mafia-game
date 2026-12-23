@@ -19,7 +19,7 @@ const SAVE_KEY := "heist_result"
 ##   goal_text (the HUD line until you are there)
 ##   goal "crack" (crack the safe, then get out; default) | "reach_vault" (win on stepping into the vault) | "reach" (just get out) | "escort" (get out with the escort alive),
 ##   loadout {armed: false = no gun, ammo: spare mags, coins, flash, smoke, hp}, noise_scale (0.5 = quiet shots),
-##   escort {name, id, hp}, guards (max per floor), tier (-1..+1 shift), alert (true: they start alerted), crew [ids], crack_secs, why_fail "text".
+##   caught_fails (true: the first guard who is sure of you ends the job), escort {name, id, hp}, guards (max per floor), tier (-1..+1 shift), alert (true: they start alerted), crew [ids], crack_secs, why_fail "text".
 ## Result goes back through Missions.finish_action(ok, {why, flags: {alarm, escort_ok}}) then Missions.leave.
 const PERRO := true
 const CRACK_BASE := 50.0 # seconds of holding E on the safe (the vault is slow on purpose)
@@ -302,10 +302,10 @@ func _build_floor(base: Dictionary, idx: int, count := 3) -> Dictionary:
 	var spots: Array = []
 	var tiers: Array = []
 	if i == 0:
-		spots = [Vector2(0.25, 0.3), Vector2(0.7, 0.35), Vector2(0.5, 0.55), Vector2(0.8, 0.7)]
+		spots = [Vector2(0.25, 0.3), Vector2(0.7, 0.3), Vector2(0.45, 0.32), Vector2(0.82, 0.45)] # none within a few tiles of the front door
 		tiers = [0, 0, 0, 0]
 	elif i == 1:
-		spots = [Vector2(0.2, 0.25), Vector2(0.5, 0.3), Vector2(0.8, 0.3), Vector2(0.35, 0.7)]
+		spots = [Vector2(0.2, 0.25), Vector2(0.5, 0.3), Vector2(0.66, 0.62), Vector2(0.35, 0.7)] # none on the stairs you arrive by
 		tiers = [0, 1, 1, 1]
 	else:
 		for e in base.heist.enemies:
@@ -776,14 +776,17 @@ func reload_press() -> bool:
 		if ammo >= MAG or spare <= 0:
 			return false
 		reload_t = 0.0
+		Audio.reload_start()
 		_flash("Reloading...")
 		return true
 	var f := reload_t / RELOAD
 	if f >= 0.4 and f <= 0.65:
 		_finish_reload()
+		Audio.reload_done()
 		_flash("Perfect reload!")
 	else:
 		reload_t = maxf(0.0, reload_t - 0.6)
+		Audio.menu_error()
 		_flash("Fumbled it.")
 	return true
 
@@ -921,7 +924,7 @@ func shoot(at: Vector2) -> void:
 	disguised = false
 	if rng.randf() < GunRange.jam_chance(Game): # the Hand-Me-Down jams; the Tidy .38 hardly does
 		_shot_cd = 1.1
-		_flash("Jam! Racking the slide...")
+		_flash("Jam! Racking the slide..." if not GunRange.has_revolver(Game) else "Click. Thumbing the hammer...")
 		return
 	ammo -= 1
 	var dir: Vector2 = (at - player.pos).normalized().rotated(rng.randf_range(-0.04, 0.04) * Shops.aim_spread(Game) * (1.0 if player.hp >= 3 else 3.0) * (1.0 + bloom) * (0.5 if sneaking else 1.0))
@@ -981,7 +984,7 @@ func _noise(p: Vector2, radius: float) -> void:
 
 func _targets() -> Array: # things guards shoot at
 	var out := []
-	if not player.down:
+	if not player.get("down", false):
 		out.append(player)
 	for c in crew:
 		if not c.down and c.state != "dead" and c.floor == fl:
@@ -1196,9 +1199,15 @@ func _guards(delta: float) -> void:
 				g.sus = float(g.get("sus", 0.0)) + delta * (2.4 if best < 110.0 else 1.3)
 				g.face = (tg.pos - g.pos).normalized()
 				if g.sus < 1.0:
+					if g.sus > 0.45 and not g.get("warned", false) and bool(story.get("caught_fails", false)):
+						g.warned = true
+						_flash("A guard is looking right at you. Get out of his sight!")
 					continue
 				g.alert = true
 				_noise(g.pos, 300.0) # "HEY!"
+				if bool(story.get("caught_fails", false)) and not over: # a pure sneak job: one guard who is sure of you ends it
+					_end(false, "")
+					return
 			g.seen = tg.pos
 			alarm = minf(100.0, alarm + 9.0 * delta)
 			g.face = (tg.pos - g.pos).normalized()
@@ -1474,15 +1483,20 @@ func _draw_actors() -> void:
 
 
 func _draw() -> void:
+<<<<<<< HEAD
 	if not room.is_empty() or walls.is_empty():
 		return # (walls stay empty when a story job wins itself in _ready before the level is built)
+=======
+	if not room.is_empty() or player.is_empty(): # drawn once before the heist is set up
+		return
+>>>>>>> origin/main
 	draw_rect(Rect2(0, 0, W * TS, H * TS), Color("3a342c"))
 	draw_rect(_zone(VAULT), Color("4a4238"))
 	var ex := exit_rect
 	draw_rect(ex, Color("2b2b30"))
 	draw_rect(Rect2(ex.position + Vector2(18, 70), Vector2(80, 130)), Color("1e1e24")) # the car
 	draw_rect(Rect2(ex.position + Vector2(26, 80), Vector2(64, 34)), Color("5a6e8a"))
-	for i in WALLS.size():
+	for i in mini(WALLS.size(), walls.size()):
 		draw_rect(walls[i], Color("1c1814"))
 	for i in range(WALLS.size(), walls.size()):
 		draw_rect(walls[i], Color("8a6a3a"))
@@ -1502,7 +1516,7 @@ func _draw() -> void:
 			continue
 		var cc := Color("444444") if c.state == "dead" else (Color("b08040") if c.down else Color("e9c46a"))
 		draw_circle(c.pos, 11.0, cc)
-	var pc := Color("b08040") if player.down else Color("f4ead5")
+	var pc := Color("b08040") if player.get("down", false) else Color("f4ead5")
 	draw_circle(player.pos, 12.0, pc)
 	if not player.down:
 		draw_line(player.pos, player.pos + (get_global_mouse_position() - player.pos).normalized() * 22.0, Color.BLACK, 4.0)

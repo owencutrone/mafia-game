@@ -1,2 +1,1 @@
 # Tests the runner skips (tools/run_tests.sh) until fixed. Name, then why. Remove the line when it passes.
-test_family_playthrough  story soft lock: job 'Run to Gabriel Hernandez' (person gabriel) never completes in the Santoro story; the story is being rewritten

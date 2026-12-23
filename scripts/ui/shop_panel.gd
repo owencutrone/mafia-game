@@ -119,6 +119,8 @@ func _refresh() -> void:
 			_msg.text = buy.call(id)
 			if Game.money < before:
 				Audio.call(bought_sfx)
+			elif b.disabled == false:
+				Audio.menu_error() # nothing was bought
 			_refresh())
 		row.add_child(b)
 

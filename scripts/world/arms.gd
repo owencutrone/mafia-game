@@ -8,7 +8,7 @@ extends RefCounted
 ## dmg: HP per bullet/pellet to the chest. rate: shots a second (hold-to-fire for auto). range: px (arena scale, 32 px a tile).
 ## pen: armor penetration 0-4, compare with armor rating. noise: 0 whisper, 1 quiet, 2 loud, 3 deafening (alerts, heat).
 ## price: dollars (base scale), multiplied by PRICE_SCALE so the money-scale can be retuned in one place.
-const PRICE_SCALE := 1.0
+const PRICE_SCALE := 10.0 ## money-scale.md: modern dollars are the old table x10
 
 const WEAPONS := {
 	# melee
@@ -71,11 +71,15 @@ const ENEMIES := {
 	"swat": {"name": "SWAT officer", "hp": 3.5, "armor": "vest", "helmet": true, "speed": 0.95, "acc": 0.7, "weapon": "smg", "sight": 440.0, "heat": 50, "tier": 2},
 	"swat_heavy": {"name": "SWAT heavy", "hp": 4.0, "armor": "riot_gear", "helmet": true, "speed": 0.8, "acc": 0.65, "weapon": "lmg", "sight": 440.0, "heat": 75, "tier": 2},
 	"swat_sniper": {"name": "SWAT marksman", "hp": 3.0, "armor": "vest", "helmet": true, "speed": 0.9, "acc": 0.85, "weapon": "marksman_rifle", "sight": 700.0, "heat": 85, "tier": 2},
+	"brawler": {"name": "Brawler", "hp": 3.0, "armor": "none", "helmet": false, "speed": 1.2, "acc": 0.6, "weapon": "bat", "sight": 300.0, "heat": 0, "tier": 0, "style": "rush"},
+	"gang_shotgunner": {"name": "Gang shotgunner", "hp": 2.5, "armor": "vest", "helmet": false, "speed": 0.95, "acc": 0.7, "weapon": "pump_shotgun", "sight": 300.0, "heat": 0, "tier": 1, "style": "shotgun"},
+	"gang_heavy": {"name": "Gang heavy", "hp": 4.0, "armor": "vest", "helmet": false, "speed": 0.75, "acc": 0.45, "weapon": "lmg", "sight": 420.0, "heat": 0, "tier": 2, "style": "burst"},
+	"gang_marksman": {"name": "Gang marksman", "hp": 2.0, "armor": "none", "helmet": false, "speed": 0.85, "acc": 0.85, "weapon": "marksman_rifle", "sight": 700.0, "heat": 0, "tier": 2, "style": "snipe"},
 	"boss": {"name": "Rival boss", "hp": 5.0, "armor": "heavy_vest", "helmet": true, "speed": 0.9, "acc": 0.8, "weapon": "deagle", "sight": 460.0, "heat": 0, "tier": 3},
 }
 
 const DEFAULT_WEAPON := {"name": "?", "class": "pistol", "dmg": 1.0, "rate": 3.0, "mag": 8, "reload": 1.4, "range": 450.0, "spread": 0.06, "jam": 0.02, "pen": 0, "noise": 2, "price": 120, "size": 1, "pellets": 1, "sold": []}
-const DEFAULT_ENEMY := {"name": "Man", "hp": 2.0, "armor": "none", "helmet": false, "speed": 1.0, "acc": 0.4, "weapon": "pistol", "sight": 300.0, "heat": 0, "tier": 0}
+const DEFAULT_ENEMY := {"name": "Man", "hp": 2.0, "armor": "none", "helmet": false, "speed": 1.0, "acc": 0.4, "weapon": "pistol", "sight": 300.0, "heat": 0, "tier": 0, "style": "shoot"}
 const DEFAULT_ARMOR := {"name": "No armor", "rating": 0, "absorb": 0.0, "head": 0.0, "speed": 1.0, "price": 0, "sold": []}
 
 ## Shops: id -> name, who may buy, and what is on the shelf (weapons and armor ids). Placement lives in the map table.

@@ -111,7 +111,7 @@
    {"text": "I'm sorry.", "goto": "yes"}]},
   {"do": "scene", "id": "no", "label": "no", "goto": "key"},
   {"do": "scene", "id": "yes", "label": "yes"},
-  {"do": "set", "vehicle": "clunker", "flags": {"boat_sorry": true}},
+  {"do": "set", "vehicle": "boat", "flags": {"boat_sorry": true}},
   {"do": "go", "place": "arms", "text": "Take the Boat out to the Glades. Mr. Fish's Bait & Tackle."},
   {"do": "scene", "id": "fish"},
   {"do": "choice", "key": "fish_solution", "prompt": {"say": "fish", "text": "Three hundred dollars.", "name": "MR. FISH"}, "options": [
