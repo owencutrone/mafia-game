@@ -143,6 +143,7 @@ var _enc_cool := 20.0
 var _dir_rng := RandomNumberGenerator.new()
 var _pull_cool := 0.0
 var _street_cool := 20.0
+var _scenes := WorldScenes.new() ## live roaming scenes (scripts/world/world_scenes.gd)
 
 ## Storyteller cards and cop pull-overs open only once you have stopped (Owen: nothing interrupts driving).
 func _maybe_event() -> void:
@@ -155,7 +156,11 @@ func _maybe_event() -> void:
 		Game.facts.erase("pending_mini")
 		_play_street_mini(mid)
 		return
+	if Game.story >= 2:
+		_world_scene_tick(0.3) # the marker may appear while you drive; the card only opens once you stop
 	if not can_interrupt() or Game.story < 2:
+		return
+	if Game.facts.has("event_card") and dialogue.visible:
 		return
 	if _enc_key != "":
 		if _play_encounter():
@@ -178,6 +183,25 @@ func _maybe_event() -> void:
 		var dk := city.district_key(Vector2i(Game.player_tile.x / City.BLOCK, Game.player_tile.y / City.BLOCK))
 		if StreetEvents.roll(Game, str(d.faction), dk, _dir_rng):
 			dialogue.open("stranger")
+
+
+## Roaming scenes: one spawns now and then near you (marker on the map); stop or walk up to it and its card opens.
+func _world_scene_tick(delta: float) -> void:
+	if not Game.is_perro() or Game.location != "" or _cutscene:
+		return
+	view.world_scene = _scenes
+	if _scenes.is_active():
+		var r := _scenes.tick(delta, Game.player_tile, can_interrupt())
+		if r == "open" and _scenes.open_card(Game, _dir_rng):
+			dialogue.open("stranger")
+		elif r == "gone":
+			_scenes.cooldown = randf_range(WorldScenes.SPAWN_MIN, WorldScenes.SPAWN_MAX)
+		return
+	_scenes.cooldown -= delta
+	if _scenes.cooldown <= 0.0:
+		_scenes.cooldown = randf_range(WorldScenes.SPAWN_MIN, WorldScenes.SPAWN_MAX)
+		if not _busy() and _scenes.spawn(Game, city, Game.player_tile, _dir_rng, func(t: Vector2i) -> bool: return city.is_road(t)):
+			hud.show_news("Something is going on nearby. Look for the orange marker.")
 
 
 ## A fare or a tail starts on the real map: the waypoint leads you (scripts/world/fares.gd).

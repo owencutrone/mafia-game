@@ -545,6 +545,7 @@ var street_props: Array:
 			_street_props = StreetProps.build(city)
 		return _street_props
 var drive_event: DriveEvents = null ## set by city.gd
+var world_scene: WorldScenes = null ## set by city.gd (live street scene)
 
 
 ## Hits since the last call from cop rams and gang drive-bys: {rams, shots}.
@@ -562,6 +563,7 @@ func _draw_cars() -> void:
 	if pursuit != null:
 		PursuitDraw.draw(self, pursuit, _vr, _t, _lights)
 	DriveEventDraw.draw(self, drive_event, _vr, _t)
+	SceneDraw.draw(self, world_scene, TS, _vr, _t)
 	_ai.draw_signals(self, _vr)
 	for car in _cars:
 		if parade_on and car.h and car.line == CityWeather.PARADE_ROW: # the parade street is closed to traffic
