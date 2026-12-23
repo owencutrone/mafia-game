@@ -579,6 +579,8 @@ func _services(v: VBoxContainer) -> void:
 	if _svc == "van":
 		_van(v)
 		return
+	if _svc == "cover":
+		v.add_child(PK.text(Cover.status(Game), 13, PK.MUTE))
 	for d in Services.options(Game, _svc):
 		_opt_row(v, d, func():
 			_msg = Services.use(Game, _svc, d.id, _rng)

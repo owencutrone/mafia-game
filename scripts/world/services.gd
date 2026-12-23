@@ -16,6 +16,7 @@ const LIST := {
 	"van": {"name": "Surveillance van", "who": "The plumbing van outside", "blurb": "Detective Brennan's eyes on your door."},
 	"racing": {"name": "Street league", "who": "Dice Ruiz's crowd", "blurb": "Weekly races, bets, a championship and night car meets."},
 	"ring": {"name": "Car ring", "who": "The chop shop", "blurb": "Thieves who work nights. The shop pays by the car."},
+	"cover": {"name": "Cover", "who": "The costume man, Benny's cousin's cousin", "blurb": "Disguises, fake plates, a safehouse, paying off a chase or a witness."},
 	"dealer": {"name": "Gun dealer", "who": "Harbor Arms, after hours", "blurb": "No questions. Delivered to you."},
 }
 
@@ -79,6 +80,14 @@ static func options(game: Node, sid: String) -> Array:
 		for pid in TAXI_STOPS:
 			out.append({"id": "cab:" + pid, "name": "Cab to " + TAXI_STOPS[pid], "desc": "Straight there.", "cost": 200, "risk": "", "cd": 0, "ok": true, "why": ""})
 		out.append({"id": "loop:home", "name": "Shake a tail, then home", "desc": "The driver loops the block. Heat drops, and it takes a while.", "cost": 600, "risk": "", "cd": 1, "ok": true, "why": ""})
+	elif sid == "cover":
+		for o in Cover.options(game):
+			var d: Dictionary = o.duplicate()
+			d.ok = true
+			d.why = Cover.why_not(game, str(d.id))
+			if d.why != "":
+				d.ok = false
+			out.append(d)
 	elif sid in ["racing", "ring"]:
 		for o in StreetLeague.options(game, sid):
 			var d: Dictionary = o.duplicate()
@@ -152,6 +161,8 @@ static func _use(game: Node, sid: String, oid: String, rng: RandomNumberGenerato
 	var b: Dictionary = game.facts.biz
 	var s := svc(game)
 	s.last[sid + "/" + oid] = game.day
+	if sid == "cover": # takes its own payment
+		return Cover.use(game, oid, rng)
 	if oid == "tune": # these take their own payment
 		return Cars.tune(game)
 	if sid in ["racing", "ring"]: # these take their own payment

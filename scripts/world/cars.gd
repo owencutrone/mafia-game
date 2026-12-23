@@ -97,7 +97,7 @@ static func tune(game: Node) -> String:
 
 ## Flashy cars draw police attention each day you own and drive them.
 static func daily_heat(game: Node) -> float:
-	if has_mod(game, game.vehicle, "plates"):
+	if has_mod(game, game.vehicle, "plates") or Cover.plates_on(game):
 		return 0.0
 	return float(CARS.get(game.vehicle, {}).get("heat", 0.0)) + (1.0 if is_hot(game, game.vehicle) else 0.0)
 

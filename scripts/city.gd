@@ -577,11 +577,25 @@ func _pursuit_tick(delta: float) -> void:
 	if Game.vehicle == "" and _car.velocity_world.length() < 20.0:
 		pu.hidden = true # on foot and keeping still: cops cruise past
 	var before := pu.stars
+	pu.lose_rate = Cover.lose_rate(Game)
+	if Game.facts.has("call_off"): # a cop on the payroll called the chase off (Cover)
+		Game.facts.erase("call_off")
+		if pu.stars > 0:
+			pu.reset()
+			Audio.chase_end()
+			Game.facts.biz.heat = minf(float(Game.facts.biz.heat), 14.0)
+			Game.news.emit("The chase is called off.")
+		return
 	pu.update(delta, _car, want)
+	if pu.stars > 0:
+		Game.facts["chase_stars"] = pu.stars
+	elif Game.facts.has("chase_stars"):
+		Game.facts.erase("chase_stars")
 	if pu.stars > 0:
 		Audio.siren_distance(pu.nearest_cop_dist(_car.pos))
 	if pu.stars > 0 and before == 0:
 		Audio.chase_start()
+		Cover.chase_started(Game) # they have your car and plate now: swap cars, plates or disguise to shake it
 		Game.news.emit("Sirens! The cops are after you (%d star%s). Lose them: break line of sight, hide, or outrun them." % [pu.stars, "" if pu.stars == 1 else "s"])
 	for h in pu.hits:
 		if Game.vehicle != "" and Cars.CARS.has(Game.vehicle):
@@ -925,6 +939,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			msg = Cars.jack_kind(Game, str(tgt.kind), str(tgt.color), jr)
 			if Game.vehicle != "":
 				Audio.car_door()
+				var wm := Cover.witness(Game, jr, "jack", 1.4 if _near_traffic() else 1.0)
+				if wm != "":
+					msg += " " + wm
 		if msg != "":
 			Game.news.emit(msg)
 			Game.changed.emit()
