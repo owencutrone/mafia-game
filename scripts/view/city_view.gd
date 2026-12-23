@@ -106,6 +106,8 @@ func _process(delta: float) -> void:
 	market_on = Weather.market(dy, hr)
 	crews = Weather.crew_working(dy, hr)
 	var stars_n := CityTraffic.stars(wanted_heat())
+	if pursuit != null and pursuit.stars > 0:
+		stars_n = mini(stars_n, 1) # free-roaming pursuit cars (scripts/world/pursuit.gd) do the chasing; the patrol rail cars just patrol
 	_traffic.on_break = CityTraffic.donut_hour(hr)
 	_traffic.update(delta, player_pos, stars_n, _vr, player_dir)
 	_gawk_t -= delta
@@ -534,6 +536,9 @@ func cop_near(r: float) -> bool:
 	return _traffic.cop_near(player_pos, CityTraffic.stars(wanted_heat()), r)
 
 
+var pursuit: Pursuit = null ## set by city.gd
+
+
 ## Hits since the last call from cop rams and gang drive-bys: {rams, shots}.
 func ai_hits() -> Dictionary:
 	return {"rams": _ai.take_rams(), "shots": _ai.take_shots()}
@@ -545,7 +550,9 @@ func wanted_heat() -> float:
 
 
 func _draw_cars() -> void:
-	_traffic.draw(self, _vr, _t, night, CityTraffic.stars(wanted_heat()), _lights)
+	_traffic.draw(self, _vr, _t, night, mini(CityTraffic.stars(wanted_heat()), 1) if (pursuit != null and pursuit.stars > 0) else CityTraffic.stars(wanted_heat()), _lights)
+	if pursuit != null:
+		PursuitDraw.draw(self, pursuit, _vr, _t, _lights)
 	_ai.draw_signals(self, _vr)
 	for car in _cars:
 		if parade_on and car.h and car.line == CityWeather.PARADE_ROW: # the parade street is closed to traffic
