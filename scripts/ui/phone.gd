@@ -218,7 +218,11 @@ func _show_text() -> void:
 	_text.visible = true
 	_text.size = Vector2.ZERO
 	Audio.popup()
+	if not is_inside_tree(): # a text landed as the scene changed (a fight or chase opened): nothing to lay out
+		return
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	_text.size = _text.get_combined_minimum_size()
 	_place()
 
