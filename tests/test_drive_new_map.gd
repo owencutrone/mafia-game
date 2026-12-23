@@ -160,5 +160,21 @@ func _ready() -> void:
 			if city.tiles[tt.y][tt.x] == City.WATER:
 				swam = true
 		check(not swam, "the car cannot drive off the bridge into the water")
+	# 6. tunnel: drive its whole length
+	check(city.tunnels.size() == 1, "tunnel exists")
+	if city.tunnels.size() == 1:
+		var tr: Rect2 = city.tunnels[0]
+		var tp: Array = []
+		for tx in range(int(tr.position.x / 48.0) - 2, int(tr.end.x / 48.0) + 2):
+			tp.append(Vector2i(tx, int(tr.position.y / 48.0) + 1))
+		var c7 := _car_at(tp[0], 0.0)
+		var r7 := _drive(c7, tp, 140.0, 40.0)
+		check(r7.done and r7.hits <= 1, "bot drives the tunnel %s" % str(r7))
+	# 7. interchange: a car can go from the east highway lane onto the vertical highway by the slip road
+	var ix := city.interchange
+	var east := Vector2i(ix.x + City.RDW + 4, ix.y + 1)
+	var north := Vector2i(ix.x + 1, ix.y - 5)
+	var slip: Array = city.road_path(east, north)
+	check(not slip.is_empty() and slip.size() < 30, "interchange joins the highways (%d tiles)" % slip.size())
 	print("drive test ", "OK" if fails == 0 else "FAILED")
 	get_tree().quit(fails)

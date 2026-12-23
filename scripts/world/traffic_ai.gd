@@ -419,6 +419,9 @@ func _crossing(c: Dictionary, prev: float, player: Vector2) -> void:
 				nd = ow2   # onto a one-way street only the legal way
 			if turn_p > 0.0 and not _merge_clear(other, cross_c, nd, c):
 				turn_p = 0.0   # no gap in that lane: keep going straight instead of cutting in
+			var run: float = (other.hi - cross_c) if nd > 0.0 else (cross_c - maxf(other.lo, 0.0))
+			if run < 90.0:
+				turn_p = 0.0   # a stub street too short to drive: cars would just ping-pong on it
 			if rng.randf() < turn_p and cross_c >= other.lo and cross_c <= other.hi and not _tunnel_at(other, cross_c):
 				set_seg(c, other)
 				c.at = cross_c

@@ -569,15 +569,15 @@ static func is_key(event: InputEvent) -> bool:
 
 func _opt_row(v: VBoxContainer, d: Dictionary, f: Callable) -> void:
 	var risk: String = d.get("risk", "")
-	var head := "%s   $%s%s" % [d.name, Retro.fmt(int(d.cost)), ("   ·   Risk: " + risk) if risk != "" else ""]
+	var head := "%s   $%s%s" % [Perro.t(d.name), Retro.fmt(int(d.cost)), ("   ·   Risk: " + risk) if risk != "" else ""]
 	var b := PK.button(head)
 	b.disabled = not d.ok
-	b.tooltip_text = d.why if not d.ok else d.desc
+	b.tooltip_text = Perro.t(d.why if not d.ok else d.desc)
 	b.pressed.connect(func():
 		f.call()
 		_draw())
 	v.add_child(b)
-	v.add_child(PK.text(d.desc if d.ok else d.why, 12, PK.MUTE if d.ok else PK.RED))
+	v.add_child(PK.text(Perro.t(d.desc if d.ok else d.why), 12, PK.MUTE if d.ok else PK.RED))
 
 
 func _say(v: VBoxContainer) -> void:
