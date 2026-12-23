@@ -35,7 +35,7 @@ const CHOICES := {
 		["credit", "Take it on credit from Marco", "Nothing now, 30% more next week. Miss it and Marco cuts you off."],
 	],
 	"sell": [
-		["street", "Sell it yourself", "Best price, 8 boxes a day, builds heat."],
+		["street", "Sell it yourself", "Best price, 10 boxes a day, builds heat."],
 		["runner", "Send a runner", "8 more boxes a day. He takes 15%, might get pinched, and might skim."],
 		["fence", "Dump it on a fence", "Instant, any amount, no heat. About a quarter of the going price."],
 	],

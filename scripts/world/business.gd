@@ -21,20 +21,20 @@ const MARKET_NAMES := {"H": "Little Harbor", "X": "Southside", "D": "Downtown", 
 ## Suppliers: the one decision when buying. Cheap means more bad batches.
 const SUPPLIERS := {
 	"cheap": {"name": "Lenny's Discount", "cost": 0.45, "quality": 2, "bad": 0.18},
-	"solid": {"name": "Old Marco", "cost": 0.6, "quality": 4, "bad": 0.03},
+	"solid": {"name": "Old Marco", "cost": 0.5, "quality": 4, "bad": 0.03},
 }
 const STORAGE := [
 	{"id": "trailer", "name": "Rusty trailer", "cap": 10, "rent": 150, "price": 0, "hidden": false},
-	{"id": "lockup", "name": "Lockup garage", "cap": 30, "rent": 500, "price": 6000, "hidden": false},
-	{"id": "warehouse", "name": "Warehouse", "cap": 80, "rent": 1400, "price": 30000, "hidden": false},
+	{"id": "lockup", "name": "Lockup garage", "cap": 30, "rent": 300, "price": 6000, "hidden": false},
+	{"id": "warehouse", "name": "Warehouse", "cap": 80, "rent": 1400, "price": 20000, "hidden": false},
 	{"id": "hidden", "name": "Warehouse with a false floor", "cap": 120, "rent": 2200, "price": 90000, "hidden": true},
 ]
-const STREET_PER_DAY := 8 # boxes you can sell yourself per day
+const STREET_PER_DAY := 10 # boxes you can sell yourself per day
 const BUY_LOT := 5 # boxes per purchase
 const HEAT_KEEP := 0.85 # heat left after a day (a steady 8 a day settles around 45; raids start at 60)
 const HEAT_FADE := 1.5
 const BRIBE_PER_HEAT := 20 # weekly envelope for the sergeant, per point of heat (full rate from the warehouse up)
-const BRIBE_SMALL := [6, 12] # a trailer or a lockup is small fry: the sergeant asks for less (a careful empire bot sat in the trailer for 95 days at 20)
+const BRIBE_SMALL := [4, 8] # a trailer or a lockup is small fry: the sergeant asks for less (a careful empire bot sat in the trailer for 95 days at 20)
 
 
 static func bribe_rate(b: Dictionary) -> int:
@@ -116,7 +116,7 @@ static func stock_of(b: Dictionary, g: String) -> int:
 static func price(b: Dictionary, d: String, g: String) -> int:
 	var base: float = GOODS[g].base
 	var mult: float = 1.0 + float({"D": 0.25, "B": -0.15}.get(d, 0.0)) # downtown pays more, the boonies less
-	mult -= float(b.supply.get(d + ":" + g, 0.0)) * 0.03 # dumping stock crashes your own price
+	mult -= float(b.supply.get(d + ":" + g, 0.0)) * 0.02 # dumping stock crashes your own price
 	var ev: Dictionary = b.event
 	if ev.get("good", "") == g and ev.get("district", "") == d:
 		mult *= float(ev.mult)

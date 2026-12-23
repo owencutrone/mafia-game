@@ -10,10 +10,10 @@ const GOALS := [
 	["sell", "Sell them on the street", "Open Sell, pick a district, press Sell. Different districts pay differently.", "sell", ""],
 	["day", "End your first day", "Press End the day at the bottom of the business panel. Prices move overnight.", "sell", ""],
 	["k1", "Make $1,000", "Buy, sell, end the day. Repeat. Keep a few dollars for tomorrow's stock.", "sell", "cash:1000"],
-	["hire", "Hire your first hand", "Open Hire. Another pair of hands sells more boxes a day. Wages come due weekly.", "hire", ""],
 	["k5", "Make $5,000", "Try a better good (watches, whiskey, stereos) once cigarettes pay the bills.", "buy", "cash:5000"],
 	["lockup", "Rent a lockup garage", "Open Hideout & bills and move up from the trailer. More room, more rent.", "home", "cash:6000"],
-	["k30", "Save $30,000", "A real warehouse is the next big step. Keep selling and hiring.", "sell", "cash:30000"],
+	["hire", "Hire your first hand", "Your lockup opens the Hire tab. Another pair of hands sells more boxes a day. Wages come due weekly.", "hire", ""],
+	["k30", "Save $20,000", "A real warehouse is the next big step. Keep selling and hiring.", "sell", "cash:20000"],
 	["warehouse", "Buy a warehouse", "Open Hideout & bills and move into the warehouse. It opens the depot network.", "home", ""],
 	["depot", "Build your first depot", "Open Warehouses and buy the Dockside shed. Staff there sell pallets for you.", "depots", "cash:80000"],
 	["staff10", "Put 10 people on the payroll", "Open Warehouses and hit Staff up. Pay them every week or they walk.", "depots", "staff:10"],
@@ -41,7 +41,7 @@ static func _met(b: Dictionary, game: Node, id: String) -> bool:
 		"hire": return not game.facts.get("hires", {}).is_empty() or Warehouses.staff(b) > 0
 		"k5": return game.money >= 5000
 		"lockup": return int(b.get("storage", 0)) >= 1
-		"k30": return game.money >= 30000
+		"k30": return game.money >= 20000
 		"warehouse": return int(b.get("storage", 0)) >= 2
 		"depot": return Warehouses.count(b) >= 1
 		"staff10": return Warehouses.staff(b) >= 10

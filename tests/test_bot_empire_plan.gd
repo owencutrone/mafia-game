@@ -50,6 +50,8 @@ func dismiss(_old: Node, label: String) -> void:
 			Input.parse_input_event(up)
 		await frames(2)
 		n += 2
+	if n >= 600 and is_instance_valid(sc):
+		print("STUCK scene children: ", sc.get_children().map(func(c): return c.name + ":" + c.get_class()).slice(-8), " stars ", sc._pursuit.stars if sc.get("_pursuit") else "?", " vehicle ", Game.vehicle)
 	check(n < 600, "%s: cards/scenes never cleared" % label)
 
 func start_from_title() -> Node:
@@ -150,9 +152,9 @@ func plan_day(sc: Node, st: Dictionary) -> void:
 	await frames(3)
 	var heat := float(b.heat)
 	var m_start := Game.money
-	# 1. sell what we have, in every market (8 boxes a day yourself; runners for the rest)
+	# 1. sell what we have, in every market (10 boxes a day yourself; runners for the rest)
 	if await press_tab(sc, "Sell"):
-		for d in Business.MARKETS:
+		for d in ["D", "X", "H", "B"]: # Downtown pays +25%, a careful player sells there first and spreads the rest
 			for bt in page(panel):
 				if bt.text.strip_edges().to_lower().begins_with(("> " if false else "") + Business.mname(d).to_lower()) or bt.text.strip_edges().to_lower().ends_with(Business.mname(d).to_lower()):
 					bt.pressed.emit()
@@ -177,7 +179,7 @@ func plan_day(sc: Node, st: Dictionary) -> void:
 			rows.append([g, idx, per])
 			idx += per
 		for _i in 6:
-			if Business.stock(b) + Business.BUY_LOT > Business.capacity(b) or Game.money < 150:
+			if Business.stock(b) + Business.BUY_LOT > mini(Business.capacity(b), 20) or Game.money < 150: # a careful player buys about two days of selling, not a full shelf
 				break
 			var bought := false
 			# prefer the dearest good of the cheap four that we can afford from Marco
@@ -212,15 +214,15 @@ func plan_day(sc: Node, st: Dictionary) -> void:
 	if await press_tab(sc, "Hideout"):
 		var money := Game.money
 		var s0 := int(b.storage)
-		if int(b.get("security", 0)) < 1 and money > 3000:
+		if int(b.get("security", 0)) < 1 and money > 3000 and int(b.storage) >= 2: # careful: guards come after the warehouse
 			await press_where(sc, "Security:", 1)
-		if int(b.storage) + 1 < Business.STORAGE.size() and money >= int(Business.STORAGE[int(b.storage) + 1].price) + 1200:
+		if int(b.storage) + 1 < Business.STORAGE.size() and money >= int(Business.STORAGE[int(b.storage) + 1].price) + (3000 if int(b.storage) >= 1 else 1200): # keep two weeks of bills and working capital
 			await press_where(sc, "Move to a", 1)
 		if int(b.debt) > 0 and Game.money > int(b.debt) + 600:
 			await press_where(sc, "Pay back", 1)
 		if int(b.storage) != s0:
 			st.storage_day[int(b.storage)] = Game.day
-	if int(b.storage) >= 2 and Game.money > 4000 and int(st.get("hired", 0)) < 3 + Game.day / 30 and await press_tab(sc, "Hire"):
+	if int(b.storage) >= 2 and Game.money > 9000 and int(st.get("hired", 0)) < 3 + Game.day / 30 and await press_tab(sc, "Hire"):
 		var h := await press_where(sc, "Hire", 1)
 		st.hired = int(st.get("hired", 0)) + h
 	if await press_tab(sc, "Warehouses"):
@@ -246,20 +248,29 @@ func _ready() -> void:
 	for d in days:
 		await dismiss(sc, "day %d" % d)
 		sc = tree().current_scene
+		var m_day := Game.money
 		await plan_day(sc, st)
 		if d % 6 == 0:
 			await travel(sc, d, st)
+		var m_pre := Game.money
 		Game.sleep()
 		await frames(2)
+		st.overnight = int(st.get("overnight", 0)) + Game.money - m_pre
+		st.dayplay = int(st.get("dayplay", 0)) + m_pre - m_day
 		sc = tree().current_scene
 		var b: Dictionary = Game.facts.biz
 		peak = maxi(peak, Game.money)
 		if d % 5 == 0:
-			print("plan day %d income %d spent %d owed %d money %d heat %.0f stock %d/%d storage %d depots %d hired %d raids %d resp %d bill %s" % [d, int(st.get("income", 0)), int(st.get("spent", 0)), int(b.get("owed_marco", 0)), Game.money, float(b.heat), Business.stock(b), Business.capacity(b), int(b.storage), Warehouses.depots(b).size(), int(st.get("hired", 0)), int(HeatCase.case(b).raids), Game.respect, str(b.get("debt", 0))])
+			print("plan day %d income %d spent %d owed %d money %d heat %.0f stock %d/%d storage %d depots %d hired %d raids %d resp %d debt %s ledger %d" % [d, int(st.get("income", 0)), int(st.get("spent", 0)), int(b.get("owed_marco", 0)), Game.money, float(b.heat), Business.stock(b), Business.capacity(b), int(b.storage), Warehouses.depots(b).size(), int(st.get("hired", 0)), int(HeatCase.case(b).raids), Game.respect, str(b.get("debt", 0)), (b.ledger as Array).reduce(func(a, l): return a + int(l[1]), 0) if b.has("ledger") else 0])
 		if b.has("ending"):
 			print("plan ENDED day %d: %s" % [d, b.ending])
 			break
+	print("plan boxes sold_total ", Game.facts.biz.get("sold_total", 0), " rep ", Game.facts.biz.rep, " money ", Game.money)
 	print("plan summary: ", st, " peak ", peak, " final ", Game.money, " heat ", Game.facts.biz.heat)
+	if days >= 90:
+		var wd := int(st.storage_day.get(2, 999))
+		check(wd >= 30 and wd <= 65, "a careful player reaches the $20,000 warehouse in 30-65 days (day %d)" % wd)
+		check(not st.has("early_hire"), "no hire before the lockup")
 	check(not Game.facts.biz.has("ending"), "the careful plan survived %d days (ending %s)" % [days, str(Game.facts.biz.get("ending", ""))])
 	Game.delete_slot(3)
 	print("PASS: empire plan bot" if ok else "FAILED: empire plan bot")
