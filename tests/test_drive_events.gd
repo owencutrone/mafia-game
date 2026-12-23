@@ -30,6 +30,17 @@ func _ready() -> void:
 		t += 0.1
 	check(ev.phase == "done" and ev.score >= 0.0, "race finishes when all checkpoints reached")
 	check(ev.place == 1 and ev.score == 1.0, "teleporting wins the race (place %d)" % ev.place)
+	# starting on a kerb (not a road tile): rivals still follow the road and take real time to finish
+	var kerb := start
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(2, 0), Vector2i(0, 2), Vector2i(-2, 0), Vector2i(0, -2)]:
+		if not city.is_road(home + d):
+			kerb = Pursuit.center_of(home + d)
+			break
+	var evk := DriveEvents.new()
+	evk.rng.seed = 5
+	evk.start("street_race", city, kerb)
+	for r in evk.rivals:
+		check(float(r.len) > 200.0, "rival %s has a real route from a kerb start (len %.0f)" % [r.name, r.len])
 	# a car that never moves loses
 	var ev2 := DriveEvents.new()
 	ev2.rng.seed = 5
