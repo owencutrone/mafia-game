@@ -82,6 +82,8 @@ func _run(chapter: int) -> void:
 	box.add_child(hint)
 	_skipped = false # a click during the fade-in should not skip the card
 	while not _skipped: # never cut away on a timer: wait for a click or key
+		if not is_inside_tree(): # the scene changed under the card
+			return
 		await get_tree().process_frame
 	var out := create_tween()
 	out.tween_property(dim, "modulate:a", 0.0, 0.7)

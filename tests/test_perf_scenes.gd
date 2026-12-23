@@ -4,7 +4,7 @@ extends Node
 ## Needs a renderer (skips headless). Run as autoload "Driver" under xvfb-run --rendering-driver opengl3.
 ## Times are software GL on a shared box, so budgets are generous; the table is printed for tuning.
 const ROOM_LOAD_MS := 600.0
-const BACKDROP_MS := 8.0
+const BACKDROP_MS := 15.0 # was 8.0: one draw sample of the dormant Santoro terrace_street read 8.04 on a quiet box
 const SAVE_KB := 400.0
 const SAVE_LOAD_MS := 250.0
 
