@@ -725,6 +725,13 @@ const WALK_SPEED := 130.0
 func _free_drive(delta: float) -> void:
 	_hit_cd -= delta
 	Crash.heal(Game, delta * 0.12) # injuries mend: about 8 minutes of play from badly hurt to fine
+	if _thrown_t > 0.0: # flung out of the saddle or the windscreen: a ragdoll for a moment, then back on your feet
+		_thrown_t -= delta
+		_car.stop()
+		Audio.drive_stop()
+		if _thrown_t <= 0.0:
+			_end_throw()
+		return
 	if _input_busy():
 		_car.stop()
 		Audio.drive_stop()
@@ -768,6 +775,7 @@ func _free_drive(delta: float) -> void:
 			_hit_cd = 1.2
 			_report_crash(_car.last_impact, "wall", _car.pos)
 		_crash_check()
+		_hit_walkers(delta)
 		_last_drift_fx -= delta
 		if _car.is_sliding and absf(_car.speed) > 70.0 and _last_drift_fx <= 0.0:
 			_last_drift_fx = 0.12
@@ -1426,6 +1434,52 @@ func _open_place(pid: String) -> void:
 	Audio.ui_open()
 
 
+var _thrown_t := 0.0
+var _throw_body: Dictionary = {}
+var _walker_cd := 0.0
+
+
+## A hard crash flings the rider off a bike, or the driver through the windscreen of a car at ejection speed.
+func _maybe_throw(closing: float) -> void:
+	if _thrown_t > 0.0 or not Ragdoll.thrown(Game, Game.vehicle, closing):
+		return
+	var bike := Ragdoll.is_bike(Game.vehicle)
+	var fwd := Vector2.from_angle(_car.heading) * (1.0 if _car.speed >= 0.0 else -1.0)
+	_throw_body = view.ragdolls.launch(_car.pos, fwd * minf(closing * 0.9, 460.0), PixelPerson.look_for("player"), "rider")
+	view.player_hidden = true
+	_thrown_t = 2.2 if bike else 1.8
+	Crash.injure(Game, Ragdoll.thrown_injury(closing, bike))
+	Audio.body_fall()
+	Game.news.emit("You are thrown off the bike!" if bike else "You are thrown from the car!")
+
+
+func _end_throw() -> void:
+	view.player_hidden = false
+	if not _throw_body.is_empty():
+		_throw_body["hide"] = true
+		_throw_body = {}
+
+
+## Driving into walkers knocks them down (they lie a few seconds, then get up). No one dies; the cops do not like it.
+func _hit_walkers(delta: float) -> void:
+	_walker_cd -= delta
+	if _walker_cd > 0.0 or not Ragdoll.walker_hit(_car.speed):
+		return
+	var fwd := Vector2.from_angle(_car.heading) * (1.0 if _car.speed >= 0.0 else -1.0)
+	var hit: Array = view._life.knock_down(_car.pos + fwd * 8.0, 17.0)
+	if hit.is_empty():
+		return
+	_walker_cd = 0.25
+	for h in hit:
+		view.ragdolls.launch(h.pos, Ragdoll.car_hit_velocity(_car.velocity_world, _car.pos, h.pos, Cars.weight(Game.vehicle)), h.look)
+	Audio.body_fall()
+	_car.apply_impulse(_car.velocity_world * 0.85, 0.0)
+	view._life.gawk([_car.pos], 150.0)
+	if Game.facts.get("biz", null) is Dictionary and Game.facts.biz.has("heat"):
+		Game.facts.biz.heat = minf(100.0, float(Game.facts.biz.heat) + 3.0 * hit.size())
+	Game.news.emit("You knocked down %s!" % ("a pedestrian" if hit.size() == 1 else "%d pedestrians" % hit.size()))
+
+
 ## Damage, injury, sound and bystanders for one impact (closing speed in px/s); the same rules for walls and cars.
 func _report_crash(closing: float, what: String, at: Vector2) -> void:
 	if Game.vehicle == "" or not Cars.CARS.has(Game.vehicle):
@@ -1441,6 +1495,7 @@ func _report_crash(closing: float, what: String, at: Vector2) -> void:
 		Audio.glass_break()
 	if hurt > 0.0:
 		Audio.body_fall()
+	_maybe_throw(closing)
 	view.add_skid(at, Vector2.from_angle(_car.heading), 0.8, true)
 	view._life.gawk([at], 170.0) # walkers stop and stare at the noise
 	var nm: String = Cars.CARS[Game.vehicle].name.to_lower()

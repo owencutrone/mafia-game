@@ -432,6 +432,8 @@ func _damage_foe(e: Dictionary, dmg: float) -> bool:
 	e.hurt = e.get("hurt", 0) + 1
 	if e.hp <= 0.0 and not e.dead:
 		e.dead = true
+		if float(e.get("kick_t", 0.0)) > 0.0:
+			e.erase("kick") # an old shove must not make the body skid now
 		if nonlethal:
 			e.ko = true
 			kos += 1
@@ -559,6 +561,8 @@ func _fire(at: Vector2) -> void:
 			var zone := "head" if roll < 0.12 else ("limb" if roll > 0.88 else "chest")
 			var dmg: float = Arms.hit_damage(weapon, zone, hit.armor, hit.helmet)
 			hit.hurt = hit.get("hurt", 0) + 1
+			hit["kick"] = dir * Ragdoll.kick_for(str(w.get("class", "pistol"))) # flinches away from the bullet; a dead man skids along it
+			hit["kick_t"] = 0.0
 			if hit.helmet and zone == "head":
 				Audio.play_sfx("hit_punch", 6.0, -6.0) # a clang
 			else:
@@ -581,6 +585,9 @@ func _process(delta: float) -> void:
 		elif sh != Vector2.INF:
 			swing(sh, false)
 	step(delta, d, sh)
+	for e in foes:
+		if e.has("kick_t"):
+			e.kick_t += delta
 	if not done:
 		var left := foes.filter(func(e): return not e.dead).size()
 		var gun := "%s   ammo %d/%d%s" % [PERRO_NAMES.get(weapon, str(Arms.weapon(weapon).name)) if story else "", ammo, mag, " (reloading)" if reload_t >= 0.0 else ""] if weapon != "fists" else "FISTS  (click: jab, jab, hook · right click: heavy)"
@@ -833,6 +840,10 @@ func _prop(r: Rect2) -> void:
 			draw_rect(cab, Color("8aa4b8"))
 
 
+func _shot_off(e: Dictionary, dead: bool) -> Vector2:
+	return Ragdoll.shot_offset(e.get("kick", Vector2.ZERO), float(e.get("kick_t", 9.0)), dead)
+
+
 func _person(pos: Vector2, look: Dictionary, face: Vector2, state: String, t: float, fall := 0.0) -> void:
 	PixelPerson.draw_combat(self, pos - Vector2(0, 8), look, _face_idx(face), state, t, 0.0, fall, t * 8.0)
 
@@ -860,9 +871,9 @@ func _draw_story() -> void:
 			var look := _look_for("f%d" % int(e.id), str(e.get("name", "")), suits.get(str(e.kind), Color("5a3a2a")))
 			var face: Vector2 = (player.pos - e.pos).normalized()
 			if e.dead:
-				_person(e.pos, look, face, "down" if e.get("ko", false) else "dead", tm, 1.0)
+				_person(e.pos + _shot_off(e, true), look, face, "down" if e.get("ko", false) else "dead", tm, 1.0)
 			else:
-				_person(e.pos, look, face, "wounded" if e.hp < e.max_hp * 0.5 else "aim", tm)
+				_person(e.pos + _shot_off(e, false), look, face, "wounded" if e.hp < e.max_hp * 0.5 else "aim", tm)
 				if e.has("name"):
 					draw_string(ThemeDB.fallback_font, e.pos + Vector2(-24, -44), str(e.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.9, 0.7))
 				if e.aim > 0.0: # wind-up: a red ring that shrinks onto the target
