@@ -8,6 +8,11 @@ extends RefCounted
 const FRIEND_AT := 30
 const HOSTILE_AT := -40
 const MAX_CARS := 4
+const WAR_CARS := 6          # gang war day: the streets fill
+const WAR_AT := -70          # feeling at or below this makes war days possible
+const GRAB_HOLD := 35        # hold knocked off a rival corner by a successful grab
+const GRAB_COST := 600       # crew pay for a grab attempt, lost if it fails
+const GRAB_FAIL_FEEL := -12
 const GRUDGE_CARS_AT := 25   # RivalWar grudge that sends their cars after you anywhere
 const LOOKOUT_RANGE := 150.0
 const BARK_COOLDOWN := 25.0
@@ -57,7 +62,12 @@ static func car_wants(vans: Array, here: String) -> Array:
 		out.append({"gang": str(v.gang), "color": Color(str(v.color))})
 	var b: Dictionary = Game.facts.get("biz", {})
 	var own: String = str(owners().get(here, ""))
-	if is_gang(own) and mood(own) == "hostile":
+	var war := war_gang(b, Game.day)
+	if war != "":
+		for i in WAR_CARS:
+			out.append({"gang": war, "color": tag_color(war)})
+		return out.slice(0, WAR_CARS)
+	if is_gang(own) and mood(own) == "hostile" and not suppressed(b, own):
 		var n := 2 if feeling(own) <= -70 else 1
 		for i in n:
 			out.append({"gang": own, "color": tag_color(own)})
@@ -66,7 +76,7 @@ static func car_wants(vans: Array, here: String) -> Array:
 			if g == Game.gang or g == own:
 				continue
 			var gr := RivalWar.grudge(b, g)
-			if gr >= GRUDGE_CARS_AT and mood(g) == "hostile":
+			if gr >= GRUDGE_CARS_AT and mood(g) == "hostile" and not suppressed(b, g):
 				for i in (2 if gr >= 60 else 1):
 					out.append({"gang": g, "color": tag_color(g)})
 	return out.slice(0, MAX_CARS)
@@ -98,3 +108,69 @@ static func lookout_spots(bx: int, by: int) -> Array:
 	var span := (City.BLOCK - City.RDW) * 48.0
 	var flip := (bx * 3 + by) % 2 == 0
 	return [o + Vector2(10, 14) if flip else o + Vector2(span - 10, 14), o + Vector2(span - 10, span - 10) if flip else o + Vector2(10, span - 10)]
+
+
+## A truce, protection or partnership with a gang keeps its cars and lookouts off you.
+static func suppressed(b: Dictionary, gang: String) -> bool:
+	if b.is_empty() or gang == "":
+		return false
+	for k in ["truce", "protection", "partnership"]:
+		if Turf.has_deal(b, Game, gang, k):
+			return true
+	return false
+
+
+## The gang that has the streets on this day, or "". Needs real hatred (feeling at WAR_AT), no deal, and every third day.
+static func war_gang(b: Dictionary, day: int) -> String:
+	if b.is_empty() or day % 3 != 0:
+		return ""
+	var worst := ""
+	var low := WAR_AT + 1
+	for g in Game.FACTIONS:
+		if g == Game.gang or suppressed(b, g):
+			continue
+		var f := Turf.feeling(b, g)
+		if f < low:
+			low = f
+			worst = g
+	return worst
+
+
+## Suit colour a walker wears in a gang's district (every third walker, so it reads as members among civilians).
+static func walker_tint(gang: String, idx: int) -> Color:
+	if idx % 3 != 0 or not is_gang(gang):
+		return Color(0, 0, 0, 0)
+	return tag_color(gang).darkened(0.2)
+
+
+## Muscle a corner off a rival: crew skill and their weak hold decide it. Returns the line to show.
+## Success cuts their hold (and takes the district if it falls); failure costs crew pay and sours them.
+static func grab(b: Dictionary, game: Node, dk: String, rng: RandomNumberGenerator) -> String:
+	if b.is_empty() or not City.DISTRICTS.has(dk):
+		return "Nothing to grab here."
+	var own := str(Turf.owner(b, dk))
+	if own == "you":
+		return "This corner is already yours."
+	if own == "":
+		return "Nobody holds this corner. Buy it in from the Turf tab."
+	if game.money < GRAB_COST:
+		return "Your crew wants $%s up front." % Retro.fmt(GRAB_COST)
+	var skill := 0.0
+	if game.crew != null:
+		for id in game.crew.alive_ids():
+			skill += float(game.crew.members[id].skill)
+	var t: Dictionary = Turf.state(b).districts[dk]
+	var chance := clampf(0.35 + skill / 200.0 - float(t.hold) / 250.0, 0.15, 0.85)
+	game._cash(-GRAB_COST, "Crew pay for a corner grab")
+	var gname: String = str(game.FACTIONS[own].name)
+	if rng.randf() < chance:
+		t.hold = int(t.hold) - GRAB_HOLD
+		Turf._change(b, own, -15)
+		if int(t.hold) <= 0:
+			t.owner = "you"
+			t.hold = 40
+			game.remember("Took %s from %s." % [City.DISTRICTS[dk].name, gname])
+			return "Your crew ran %s off the corner. %s is yours now." % [gname, City.DISTRICTS[dk].name]
+		return "Your crew leaned on %s's corner (their hold %d). They'll want it back." % [gname, int(t.hold)]
+	Turf._change(b, own, GRAB_FAIL_FEEL)
+	return "%s's crew was ready. Your boys ran, and they know your face now." % gname
