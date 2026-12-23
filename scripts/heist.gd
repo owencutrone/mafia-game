@@ -1485,6 +1485,8 @@ func _draw_actors() -> void:
 func _draw() -> void:
 	if not room.is_empty():
 		return
+	if walls.is_empty():
+		return # an auto-won headless step never built the level
 	draw_rect(Rect2(0, 0, W * TS, H * TS), Color("3a342c"))
 	draw_rect(_zone(VAULT), Color("4a4238"))
 	var ex := exit_rect

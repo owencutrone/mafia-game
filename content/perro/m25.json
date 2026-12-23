@@ -65,7 +65,7 @@
   {"do": "go", "place": "chapel", "text": "The Chapel of the Dry Dock. The first firework is Finn's signal."},
   {"do": "scene", "id": "door"},
   {"do": "scene", "id": "stadium_a"},
-  {"do": "stealth", "text": "Three floors, three bags, three minutes of everything. Quiet first, then loud. Shift sneaks.", "cfg": {"title": "THE CISTERN JOB", "floors": 3, "goal": "reach_vault", "goal_text": "Take the stairs up and in. Cut the alarm panels. Don't be seen.", "loadout": {"armed": false, "hp": 5, "coins": 5, "flash": 1, "smoke": 3}, "noise_scale": 0.4, "guards": 4, "tier": 0, "crew": ["kee", "dice", "soup"], "why_fail": "The alarm went. Everybody's out of the tunnel. Try again."}},
+  {"do": "stealth", "text": "Three floors, three bags, three minutes of everything. Quiet first, then loud. Shift sneaks.", "cfg": {"title": "THE CISTERN JOB", "room": "cistern_vault", "floors": 3, "goal": "reach_vault", "goal_text": "Take the stairs up and in. Cut the alarm panels. Don't be seen.", "loadout": {"armed": false, "hp": 5, "coins": 5, "flash": 1, "smoke": 3}, "noise_scale": 0.4, "guards": 4, "tier": 0, "crew": ["kee", "dice", "soup"], "why_fail": "The alarm went. Everybody's out of the tunnel. Try again."}},
   {"do": "scene", "id": "stadium_b"},
   {"do": "scene", "id": "vault"},
   {"do": "scene", "id": "reveal"},
