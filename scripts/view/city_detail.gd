@@ -144,3 +144,68 @@ static func _piece(ci: CanvasItem, p: Vector2, inward: Vector2, kind: int, lamp:
 			ci.draw_rect(Rect2(p + Vector2(-6, -3), Vector2(12, 6)), Color("d8cfb4"))
 			for i in 4:
 				ci.draw_rect(Rect2(p + Vector2(-7 + i * 3.7, -6), Vector2(3.7, 4)), Color("c8402a") if i % 2 == 0 else Color("f0e8d0"))
+
+
+## The moving part of the downtown detail, drawn every frame (cheap: only what is on screen).
+## Traffic lights that really cycle, steam from the painted manholes, flags and blinking aviation lamps on towers.
+static func animated(ci: CanvasItem, city: City, vr: Rect2, t: float, night: float) -> void:
+	var gx0 := maxi(0, floori(vr.position.x / TS / City.BLOCK))
+	var gx1 := mini(City.BW - 1, floori(vr.end.x / TS / City.BLOCK))
+	var gy0 := maxi(0, floori(vr.position.y / TS / City.BLOCK))
+	var gy1 := mini(City.BH - 1, floori(vr.end.y / TS / City.BLOCK))
+	for by in range(gy0, gy1 + 1):
+		for bx in range(gx0, gx1 + 1):
+			if not URBAN.has(city.district_key(Vector2i(bx, by))):
+				continue
+			var tx := bx * City.BLOCK
+			var ty := by * City.BLOCK
+			if ty + 2 < City.H and tx + 2 < City.W and city.tiles[ty][tx] == City.ROAD and city.tiles[ty + 1][tx + 1] == City.ROAD and not city.is_highway(tx, ty):
+				_signal(ci, Vector2(tx, ty) * TS, t, bx * 31 + by)
+			# manhole steam (same tiles the ground layer marked)
+			for y in range(ty, ty + City.BLOCK):
+				for x in range(tx, tx + City.BLOCK):
+					if x >= City.W or y >= City.H or city.tiles[y][x] != City.ROAD or city.is_highway(x, y):
+						continue
+					if _h(x, y) % 17 == 3 and _h(x, y) % 2 == 0:
+						var p := (Vector2(x, y) + Vector2(0.5, 0.5)) * TS
+						if vr.has_point(p):
+							CityAnim.steam(ci, p, t, x * 5 + y)
+	var n := 0
+	for b in city.buildings:
+		n += 1
+		if b.style != "tower":
+			continue
+		var r := Rect2(Vector2(b.rect.position) * TS, Vector2(b.rect.size) * TS)
+		if not r.intersects(vr):
+			continue
+		if n % 6 == 0:
+			CityAnim.flag(ci, r.position + Vector2(r.size.x - 14, 34), [Color("b8352a"), Color("2a5a9a"), Color("2a7a4a")][n % 3], t)
+		elif n % 3 == 0:
+			var on := fposmod(t * 0.8 + n * 0.37, 2.0) < 0.35 # slow red blink
+			if on:
+				var p := r.position + Vector2(r.size.x * 0.5, 14)
+				Pal.pxc(ci, p, 3, Color(1, 0.15, 0.1, 0.95))
+				if night > 0.2:
+					Pal.pxc(ci, p, 9, Color(1, 0.15, 0.1, 0.22 * night))
+
+
+## One traffic light on each corner of a 2x2 crossing at `o` (pixel position of its top-left tile). The two
+## directions alternate: green 6 s, amber 1 s, red 7 s.
+static func _signal(ci: CanvasItem, o: Vector2, t: float, seed_i: int) -> void:
+	var ph := fposmod(t + seed_i * 1.7, 14.0)
+	var ns := 0 if ph < 6.0 else (1 if ph < 7.0 else 2) # 0 green 1 amber 2 red for the north-south street
+	var ew := 2 if ph < 7.0 else (0 if ph < 13.0 else 1)
+	var s := 2.0 * TS
+	for k in 4:
+		var corner := Vector2(0 if k % 2 == 0 else s, 0 if k < 2 else s)
+		var pos := o + corner + Vector2(-5 if k % 2 == 0 else 5, -5 if k < 2 else 5)
+		var st := ns if k % 2 == 0 else ew
+		ci.draw_rect(Rect2(pos + Vector2(-2, -4), Vector2(5, 10)), Color(0, 0, 0, 0.2))
+		ci.draw_rect(Rect2(pos + Vector2(-2, -5), Vector2(4, 9)), Color("1d1a18"))
+		var cols := [Color("2ad070"), Color("f0c030"), Color("e03a2a")] # indexed by state: 0 green 1 amber 2 red
+		for i in 3:
+			var c: Color = cols[[2, 1, 0][i]]
+			var on: bool = st == [2, 1, 0][i]
+			ci.draw_rect(Rect2(pos + Vector2(-1, -4 + i * 3), Vector2(2, 2)), c if on else c.darkened(0.8))
+			if on:
+				Pal.pxc(ci, pos + Vector2(0, -3 + i * 3), 5, Color(c, 0.18))

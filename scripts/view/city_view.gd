@@ -164,6 +164,8 @@ func _draw_all() -> void:
 		if Weather.site_active(Game.day, i) and _sites[i].rect.grow(160.0).intersects(_vr):
 			CityWeather.construction(self, _sites[i].rect, _t, crews, i)
 	_draw_life_details()
+	if _detail:
+		CityDetail.animated(self, city, _vr, _t, night)
 	if market_on:
 		CityWeather.market(self, vr, _t)
 	if parade_on:
