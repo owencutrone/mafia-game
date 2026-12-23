@@ -283,6 +283,17 @@ func add_minimap(m: Control) -> void:
 	m.offset_bottom = -40
 
 
+## Speedometer and wanted stars (scripts/ui/drive_hud.gd), bottom left above the hint line.
+func add_drive_hud(d: Control) -> void:
+	var root: Control = get_child(0)
+	root.add_child(d)
+	d.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	d.offset_left = 12
+	d.offset_right = 12 + d.custom_minimum_size.x
+	d.offset_top = -d.custom_minimum_size.y - 40
+	d.offset_bottom = -40
+
+
 func _set_stats() -> void:
 	var nr := Game.next_rank()
 	var carry := "   ·   Carrying: %s" % Game.item if Game.item != "" else ""

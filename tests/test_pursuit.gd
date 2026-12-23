@@ -48,6 +48,18 @@ func _ready() -> void:
 	check(off_road == 0, "cops stay on roads (%d bad frames)" % off_road)
 	check(pu.busted and pu.phase == "busted", "a parked player gets busted (t=%.1f)" % t)
 
+	# 5 stars: cops open fire before they reach a parked player; 2 stars never shoot
+	var pu5 := Pursuit.new()
+	pu5.rng.seed = 11
+	pu5.is_road = pu.is_road
+	var me5 := _player(city, start)
+	var t5 := 0.0
+	while t5 < 40.0 and not pu5.busted:
+		pu5.update(0.05, me5, 5)
+		t5 += 0.05
+	check(pu5.shots_fired > 0, "5 stars: cops shoot (%d)" % pu5.shots_fired)
+	check(pu.shots_fired == 0, "2 stars: no shooting")
+
 	# busted consequences
 	Game.money = 5000
 	Game.facts["biz"] = {"heat": 60.0}

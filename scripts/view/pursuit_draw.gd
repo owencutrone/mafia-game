@@ -3,6 +3,9 @@ extends RefCounted
 ## Draws Pursuit's free-roaming cop cars and roadblocks on the city map (rotated bodies, siren flash, smoke on wrecks).
 
 static func draw(ci: CanvasItem, pu: Pursuit, vr: Rect2, t: float, lights: Array) -> void:
+	for tr in pu.tracers:
+		ci.draw_line(tr.from, tr.to, Color(1.0, 0.9, 0.5, 0.9), 2.0)
+		ci.draw_circle(tr.from, 3.0, Color(1.0, 0.8, 0.3, 0.8))
 	for b in pu.blocks:
 		if not vr.grow(60).has_point(b.pos):
 			continue

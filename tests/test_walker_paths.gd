@@ -16,7 +16,7 @@ func _ready() -> void:
 	var ts := CityLife.TS
 	var bad := {}
 	for p in life.peds:
-		var o := Vector2(p.block.x * City.BLOCK + 1, p.block.y * City.BLOCK + 1) * ts
+		var o := Vector2(p.block.x * City.BLOCK + City.RDW, p.block.y * City.BLOCK + City.RDW) * ts
 		for k in 64:
 			var pos: Vector2 = life._perimeter(o, float(k) / 64.0 * 16.0 * ts, 3.0)
 			var tx := int(pos.x / ts)

@@ -70,7 +70,7 @@ func _ready() -> void:
 	# player yield: car slows and honks for the player standing in its lane ahead
 	var yc := {"speed": 80.0, "dir": 1.0, "at": maxf(hs.lo, 0.0) + 40.0}
 	ai.set_seg(yc, hs)
-	var py: float = hs.line * TS() + TS() / 2 + 8.0
+	var py: float = hs.line * TS() + TS() + TS() / 2.0
 	var pl := Vector2(yc.at + 160.0, py)
 	var closest := 1e9
 	for i in 120:
@@ -80,35 +80,25 @@ func _ready() -> void:
 	check(closest > 14.0, "car stops short of the player (%.1f px)" % closest)
 	check(ai.honks.size() > 0, "driver honks at the player")
 
-	# cop pursuit: closes distance, rams, roadblock holds
+	# rail cops only patrol now: the chase is Pursuit (tests/test_pursuit.gd)
 	var traffic := CityTraffic.new()
 	traffic.ai = ai
 	traffic.setup(segs, 5)
 	var player: Vector2 = node.pos + Vector2(8, 0)
 	var rect := Rect2(player - Vector2(600, 400), Vector2(1200, 800))
-	var rams := 0
-	var near_t := 1e9
-	for i in 2400:
-		traffic.update(0.05, player, 3, rect, Vector2.RIGHT)
-		ai.step(traffic.live_cops(3), 0.05, player)
-		rams += ai.take_rams()
-		for c in traffic.live_cops(3):
-			near_t = minf(near_t, TrafficAI.pos(c).distance_to(player))
-	check(near_t < 60.0, "chasing cop reaches the player (%.0f px)" % near_t)
-	check(rams > 0, "cop rams the player (%d)" % rams)
-	var block := 0
 	for i in 200:
 		traffic.update(0.05, player, 5, rect, Vector2.RIGHT)
 		ai.step(traffic.live_cops(5), 0.05, player)
+	var chasing := 0
 	for c in traffic.live_cops(5):
-		if c.get("hold", false):
-			block += 1
-	check(block == 1, "five stars: exactly one roadblock unit (%d)" % block)
+		if c.chasing or c.get("hold", false):
+			chasing += 1
+	check(chasing == 0 and ai.take_rams() == 0, "rail cops patrol only (%d chasing)" % chasing)
 
 	# gang car: hunts and shoots
 	var g := {"speed": 80.0, "dir": 1.0, "at": maxf(hs.lo, 0.0), "gang": true, "hunter": true}
 	ai.set_seg(g, hs)
-	var gp := Vector2(node.pos.x + 300.0, hs.line * TS() + TS() / 2)
+	var gp := Vector2(node.pos.x + 300.0, hs.line * TS() + TS() + TS() / 2.0)
 	var shots := 0
 	for i in 1500:
 		ai.pursue(g, gp, 105.0)

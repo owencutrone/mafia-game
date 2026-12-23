@@ -140,6 +140,12 @@ func _draw() -> void:
 		var half := get_viewport_rect().size / cam.zoom.x / TS / 2.0
 		var c := cam.get_screen_center_position() / TS
 		draw_rect(Rect2(_p(c - half), half * 2.0 * SC), Color(1, 1, 1, 0.8), false, 1.0)
+	if view != null and view.pursuit != null:
+		for cop in view.pursuit.cops: # patrol cars flash red and blue while you are wanted
+			var cp: Vector2 = _p(cop.car.pos / TS)
+			draw_circle(cp, 2.4, Color("2a6fd6") if fmod(_t, 0.5) < 0.25 else Color("d62828"))
+		for b in view.pursuit.blocks:
+			draw_rect(Rect2(_p(b.pos / TS) - Vector2(2.5, 2.5), Vector2(5, 5)), Color("ffd23f"))
 	if view != null:
 		var me: Vector2 = _p(view.player_pos / TS)
 		if fmod(_t, 1.0) < 0.65:
