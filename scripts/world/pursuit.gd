@@ -353,6 +353,15 @@ func _cop_vs_player(player: CarPhysics) -> void:
 ## At 4+ stars patrol and PIT cops open fire from up to SHOOT_RANGE. Hard to hit a fast, drifting target; a stopped one is easy meat.
 const SHOOT_RANGE := 300.0
 
+## True when the straight line between two points runs over road tiles only (nothing solid in the way).
+func _clear_line(a: Vector2, b: Vector2) -> bool:
+	var n := ceili(a.distance_to(b) / 16.0)
+	for i in range(1, n):
+		if not is_road.call(tile_of(a.lerp(b, float(i) / n))):
+			return false
+	return true
+
+
 func _shoot(delta: float, player: CarPhysics) -> void:
 	if stars < 4 or phase != "chase":
 		return
@@ -361,8 +370,8 @@ func _shoot(delta: float, player: CarPhysics) -> void:
 		if c.stun > 0.0 or c.peel or c.kind == "suv" or c.shot_cd > 0.0:
 			continue
 		var d: float = c.car.pos.distance_to(player.pos)
-		if d > SHOOT_RANGE or d < 24.0:
-			continue
+		if d > SHOOT_RANGE or d < 24.0 or not _clear_line(c.car.pos, player.pos):
+			continue # no shooting through buildings
 		c.shot_cd = rng.randf_range(1.4, 2.4) - 0.15 * (stars - 4)
 		var hit_p := clampf(0.55 - player.speed / 700.0 - (0.15 if player.is_sliding else 0.0) + 0.1 * (stars - 4), 0.08, 0.7)
 		shots_fired += 1

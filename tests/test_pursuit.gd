@@ -48,6 +48,12 @@ func _ready() -> void:
 	check(off_road == 0, "cops stay on roads (%d bad frames)" % off_road)
 	check(pu.busted and pu.phase == "busted", "a parked player gets busted (t=%.1f)" % t)
 
+	# no line of fire through buildings
+	var lf := Pursuit.new()
+	lf.is_road = func(t: Vector2i) -> bool: return t.y == 0 and t.x != 4
+	check(not lf._clear_line(Vector2(24, 24), Vector2(400, 24)), "a wall tile blocks the line of fire")
+	check(lf._clear_line(Vector2(24, 24), Vector2(150, 24)), "open road does not")
+
 	# 5 stars: cops open fire before they reach a parked player; 2 stars never shoot
 	var pu5 := Pursuit.new()
 	pu5.rng.seed = 11

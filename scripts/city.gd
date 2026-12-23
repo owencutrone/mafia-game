@@ -1478,6 +1478,8 @@ func _near_traffic() -> bool:
 
 func _near_moving_traffic() -> bool:
 	for car in view._cars:
+		if car.get("gang", false) or car.get("cop", false):
+			continue # same rule as _jack_target: you cannot jack a police or gang car, and J must not hand out a free sedan
 		var p: Vector2 = TrafficAI.pos(car)
 		if p.distance_to(view.player_pos) < 40.0:
 			return true
