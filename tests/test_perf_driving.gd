@@ -1,0 +1,102 @@
+extends Node
+## Perf budget for the new driving in the real city scene (Driver autoload, runs headless): full-speed WASD driving with
+## 5 stars (cop pursuit, PIT/SUV cops, roadblocks), rail cops, gang cars, ~48 traffic cars and repeated crashes.
+## Measures script time of one city frame (city._process + view._process) by calling them by hand, plus a scaling
+## check with 4x the traffic. Budgets are generous for a shared box: avg 4 ms, worst 20 ms; 4x traffic avg 10 ms.
+const AVG_MS := 4.0
+const WORST_MS := 20.0
+const AVG_MS_4X := 10.0
+var fails := 0
+func check(c: bool, m: String) -> void:
+	if not c:
+		fails += 1
+		print("FAIL: ", m)
+
+func _key(code: Key, down: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.keycode = code
+	e.pressed = down
+	Input.parse_input_event(e)
+
+func _ready() -> void:
+	_run.call_deferred()
+
+## Drives `frames` frames at full throttle with a weaving steer, rams the nearest car now and then, returns [avg, worst] ms.
+func _drive(s: Node, frames: int) -> Array:
+	var view = s.view
+	var total := 0.0
+	var worst := 0.0
+	_key(KEY_W, true)
+	for i in frames:
+		await get_tree().process_frame
+		s.biz.visible = false # the business panel can pop open and would pause the drive
+		if i % 60 == 0:
+			_key(KEY_A, i % 120 != 0)
+			_key(KEY_D, i % 120 == 0)
+		if i % 90 == 45 and not view._cars.is_empty(): # a crash: put the car right behind a traffic car at speed
+			var c: Dictionary = view._cars[(i / 90) % view._cars.size()]
+			var lane: float = c.line * 48.0 + 24.0 + (8.0 if c.dir > 0 else -8.0)
+			var axis := Vector2.RIGHT if c.h else Vector2.DOWN
+			var tp: Vector2 = Vector2(c.at, lane) if c.h else Vector2(lane, c.at)
+			s._car.pos = tp - axis * 40.0
+			s._car.velocity_world = axis * 240.0
+			s._car.heading = axis.angle()
+			s._car.speed = 240.0
+			s._crash_cd = 0.0
+		var a := Time.get_ticks_usec()
+		s._process(0.016)
+		view._process(0.016)
+		var ms := (Time.get_ticks_usec() - a) / 1000.0
+		total += ms
+		worst = maxf(worst, ms)
+	_key(KEY_W, false)
+	_key(KEY_A, false)
+	_key(KEY_D, false)
+	return [total / frames, worst]
+
+func _run() -> void:
+	var tree := get_tree()
+	Game.new_game("santoro", "wheelman")
+	Game.facts.intro_seen = true
+	Game.story = 2
+	Game.money = 5000000
+	Game._start_outfit(false)
+	Game.facts.biz.heat = 100.0
+	Game.facts.hour = 14.0
+	Game.vehicle = "sedan"
+	tree.change_scene_to_file("res://scenes/city.tscn")
+	for i in 10: await tree.process_frame
+	var s = tree.current_scene
+	var view = s.view
+	Game.facts.biz.heat = 100.0
+	var bake_frames := 0
+	while Exteriors._warmed < view.city.buildings.size() and bake_frames < 1500: # building pictures bake in a budget per frame; let them finish
+		await tree.process_frame
+		bake_frames += 1
+	for i in 30: await tree.process_frame # warm-up: texture loads and first-frame setup are not what this budget is about
+	s.biz.visible = false # the business panel pops open on story 2 and would pause the drive
+	var cops: Array = view._traffic.live_cops(CityTraffic.stars(100.0))
+	check(not cops.is_empty(), "rail cops exist")
+	if not cops.is_empty(): # park next to a patrol car so it spots us and the chase starts
+		view.player_pos = view._traffic.cop_pos(cops[0]) + Vector2(60, 0)
+	s._car.pos = view.player_pos
+	var r1: Array = await _drive(s, 600)
+	print("driving 5 stars, %d traffic cars, %d pursuit cops: avg %.2f ms, worst %.2f ms (budget %.0f / %.0f)" % [view._cars.size(), s._pursuit.cops.size(), r1[0], r1[1], AVG_MS, WORST_MS])
+	check(r1[0] <= AVG_MS, "driving avg frame over budget")
+	check(r1[1] <= WORST_MS, "driving worst frame over budget")
+	check(s._pursuit.stars > 0, "the chase actually ran (stars %d)" % s._pursuit.stars)
+	# 4x traffic
+	var base: int = view._cars.size()
+	var segs: Array = view._ai.segs
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	for i in base * 3:
+		var sg: Dictionary = segs[rng.randi() % segs.size()]
+		view._cars.append({"seg": sg, "h": sg.h, "line": sg.line, "at": rng.randf_range(maxf(sg.lo, 0.0), sg.hi), "dir": 1.0 if rng.randf() < 0.5 else -1.0,
+			"lo": sg.lo, "hi": sg.hi, "speed": rng.randf_range(40, 95), "color": Color.GRAY, "kind": "sedan"})
+	var r2: Array = await _drive(s, 300)
+	print("4x traffic (%d cars): avg %.2f ms, worst %.2f ms (budget %.0f)" % [view._cars.size(), r2[0], r2[1], AVG_MS_4X])
+	check(r2[0] <= AVG_MS_4X, "4x traffic avg frame over budget")
+	print("FAIL: driving perf budget" if fails > 0 else "PASS: driving perf budget")
+	tree.quit(1 if fails > 0 else 0)

@@ -18,6 +18,7 @@ const RAM_RANGE := 26.0
 var segs: Array = []
 var nodes: Array = []      # crossings: {pos, h_seg, v_seg, off}
 var _by_seg := {}          # seg id -> [{at, other, off}] sorted by at
+var _lanes := {}           # seg id * 2 + (dir > 0) -> cars in that lane, rebuilt every step
 var t := 0.0
 var rng := RandomNumberGenerator.new()
 var rams := 0              # cop rams since last take_rams()
@@ -87,9 +88,14 @@ func green(off: float, horizontal: bool, time: float) -> bool:
 ## Moves every car one tick. `cars` all share the same dict shape. `player` is the player's map position.
 func step(cars: Array, delta: float, player: Vector2, player_dir := Vector2.RIGHT, view_rect := Rect2()) -> void:
 	t += delta
+	_lanes.clear()
 	for c in cars:
 		if not c.has("v"):
 			c["v"] = c.speed
+		var key: int = int(c.seg.get("id", -1)) * 2 + (1 if c.dir > 0.0 else 0)
+		if not _lanes.has(key):
+			_lanes[key] = []
+		_lanes[key].append(c)
 	for c in cars:
 		if c.get("hold", false) or c.get("stuck", false):
 			c.v = 0.0
@@ -117,7 +123,8 @@ func _desired_speed(c: Dictionary, cars: Array, player: Vector2, pdir: Vector2, 
 	var want: float = c.speed
 	var hunting: bool = c.get("hunter", false) and c.get("hunting", false)
 	# car ahead in the same lane
-	for o in cars:
+	var lane_key: int = int(c.seg.get("id", -1)) * 2 + (1 if c.dir > 0.0 else 0)
+	for o in _lanes.get(lane_key, cars):   # only the cars in my own lane (a full scan was O(n^2) in the traffic count)
 		if o == c or o.seg != c.seg or o.dir != c.dir:
 			continue
 		var d: float = (o.at - c.at) * c.dir
