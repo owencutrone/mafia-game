@@ -217,7 +217,7 @@ func _milestones() -> void:
 		return
 	var stg := MoneyFeel.new_stage(Game)
 	if stg >= 0:
-		show_payout("Empire: " + str(MoneyFeel.STAGES[stg][1]), MoneyFeel.summary(Game).map(func(r): return [r[0], r[1], "plain"]), "NEW STAGE", "YOUR EMPIRE")
+		show_payout("Empire: " + str(Warehouses.STAGES[stg][0]), MoneyFeel.summary(Game).map(func(r): return [r[0], r[1], "plain"]), "NEW STAGE", "YOUR EMPIRE")
 	var wait := 4.0 if stg >= 0 else 0.0 # one fanfare at a time: after the stage card has counted in
 	for m in MoneyFeel.check(Game):
 		if stg >= 0 and (str(m[0]).begins_with("warehouse") or str(m[0]) == "lockup"):
