@@ -23,7 +23,7 @@ func _ready() -> void:
 		var sg: Dictionary = segs[rng.randi() % segs.size()]
 		var c := {"h": sg.h, "line": sg.line, "lo": sg.lo, "hi": sg.hi, "at": rng.randf_range(maxf(sg.lo, 0.0), sg.hi),
 			"dir": 1.0 if rng.randf() < 0.5 else -1.0, "speed": rng.randf_range(40, 95)}
-		ai.set_seg(c, sg)
+		ai.set_seg(c, sg)   # set_seg faces one-way streets the legal way
 		cars.append(c)
 	var far := Vector2(-9000, -9000)
 	var turned := 0
