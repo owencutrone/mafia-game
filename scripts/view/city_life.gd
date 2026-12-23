@@ -41,7 +41,7 @@ func setup(c: City) -> void:
 		for bx in City.BW:
 			var b := Vector2i(bx, by)
 			var dist: Dictionary = City.DISTRICTS[c.district_key(b)]
-			if dist.style == "trailer" or not c.is_grid_block(b):
+			if dist.style == "trailer" or not c.is_grid_block(b) or c.carved.has(b):
 				continue
 			var dkey := c.district_key(b)
 			var busy := maxi({"tower": 3, "shop": 2, "brick": 2, "warehouse": 1, "house": 1, "rough": 1}.get(dist.style, 1) as int, {"C": 3, "O": 3, "D": 3}.get(dkey, 0) as int)
@@ -285,7 +285,7 @@ func draw_parked(ci: CanvasItem, vr: Rect2, night: float) -> void:
 			car(ci, c.pos, c.vertical, c.dir, c.kind, c.color, night, false, 0.0, true)
 
 
-func draw_peds(ci: CanvasItem, vr: Rect2, zoom: float) -> void:
+func draw_peds(ci: CanvasItem, vr: Rect2, zoom: float, night := 0.0, lights: Array = []) -> void:
 	if zoom < 0.4 or (Settings.low_graphics and zoom < 0.6):
 		return # Low graphics: no walkers until you are close
 	var skip: int = 2 if Settings.low_graphics else 1 # Low graphics draws every other walker
@@ -303,6 +303,8 @@ func draw_peds(ci: CanvasItem, vr: Rect2, zoom: float) -> void:
 			var sd := _side_of(p.s)
 			var fwd: bool = p.dir > 0.0
 			facing = [3, 0, 2, 1][sd] if fwd else [2, 1, 3, 0][sd]
+		if night > 0.3 and zoom >= 0.7 and i % 4 == 0 and lights.size() < 90:
+			lights.append({"p": pos + Vector2(0, -4), "r": 12.0, "c": Color(0.7, 0.85, 1.0, 0.2)})   # a phone or torch glow
 		ci.draw_set_transform(pos + Vector2(0, -PED_SCALE * 18.0 * 3.0 * 0.0), 0.0, Vector2(PED_SCALE, PED_SCALE))
 		PixelPerson.draw(ci, Vector2.ZERO - Vector2(0, PixelPerson.FEET), p.look, facing, p.phase, moving)
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -365,9 +367,6 @@ static func car(ci: CanvasItem, p: Vector2, vertical: bool, dir: float, kind: St
 	body(ci, kind, color, night, moving, dmg, parked)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var fwd := Vector2(0, dir) if vertical else Vector2(dir, 0)
-	if night > 0.3 and not parked:
-		var tail := p - fwd * (L / 2 + 1)   # red glow behind the car at night
-		ci.draw_circle(tail, 6.0, Color(1.0, 0.1, 0.05, 0.10 * night))
 	return p + fwd * (L / 2 + 2)
 
 
@@ -454,6 +453,48 @@ static func body(ci: CanvasItem, kind: String, color: Color, night := 0.0, movin
 		ci.draw_rect(Rect2(L / 2 - 4, -hw + 1, 4, W - 2), dark.darkened(0.2))
 		ci.draw_rect(Rect2(L / 2 - 2, -hw + 1, 2, 3), Color("2a2a2e"))
 		ci.draw_rect(Rect2(L * 0.14, -hw + 3, 4, W - 6), color.lightened(0.3))
+
+
+## A bike or motorcycle with its rider seen from above. kind "moto" or "bike"; dir +1/-1 along the axis
+## (vertical: +1 = down). lean -1..1 tips the rider into the corner. Returns the headlight position.
+static func bike(ci: CanvasItem, p: Vector2, vertical: bool, dir: float, kind: String, color: Color, rider: Dictionary, lean := 0.0, moving := true, night := 0.0) -> Vector2:
+	var ang := (PI * 0.5 if dir > 0 else -PI * 0.5) if vertical else (0.0 if dir > 0 else PI)
+	var L := 17.0 if kind == "moto" else 14.0
+	var sz := Vector2(5, L) if vertical else Vector2(L, 5)
+	ci.draw_rect(Rect2(p - sz / 2 + Vector2(2, 3), sz), Pal.SHADOW)
+	ci.draw_set_transform(p, ang, Vector2.ONE)
+	bike_body(ci, kind, color, rider, lean, moving)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var fwd := Vector2(0, dir) if vertical else Vector2(dir, 0)
+	return p + fwd * (L / 2 + 2)
+
+
+## Bike body in local space, nose +x. Wheels, frame, bars, then the rider's back, helmet and arms on top.
+static func bike_body(ci: CanvasItem, kind: String, color: Color, rider: Dictionary, lean := 0.0, moving := true) -> void:
+	var moto := kind == "moto"
+	var L := 17.0 if moto else 14.0
+	var wheel := Color("1c1c20")
+	var wh := 3.0 if moto else 1.5
+	ci.draw_rect(Rect2(-L / 2, -wh / 2, 4.5, wh), wheel)          # rear wheel
+	ci.draw_rect(Rect2(L / 2 - 4.5, -wh / 2, 4.5, wh), wheel)     # front wheel
+	ci.draw_rect(Rect2(-L / 2 + 3, -1.5 if moto else -0.5, L - 7, 3 if moto else 1), color)   # frame / tank
+	if moto:
+		ci.draw_rect(Rect2(-1, -1.5, 5, 3), color.lightened(0.2))  # tank highlight
+		ci.draw_rect(Rect2(-L / 2 - 1, -1, 2, 2), Color("c1432a" if moving else "ff3a2a"))   # tail lamp
+		ci.draw_rect(Rect2(L / 2, -1, 2, 2), Color("ffe9a0"))      # headlamp
+	ci.draw_rect(Rect2(L / 2 - 4, -3, 1, 6), Color("3a3a42"))      # handlebars
+	var ly := lean * 2.0
+	var suit: Color = rider.get("suit", Color("3a3a46"))
+	var skin: Color = rider.get("skin", Color("d9a77e"))
+	ci.draw_rect(Rect2(-3, -3 + ly, 6, 6), suit)                   # back and shoulders
+	ci.draw_rect(Rect2(-3, -3 + ly, 6, 1), suit.lightened(0.15))
+	ci.draw_rect(Rect2(3, -3 + ly * 0.5, 4, 1), suit.darkened(0.15))   # arms to the bars
+	ci.draw_rect(Rect2(3, 2 + ly * 0.5, 4, 1), suit.darkened(0.15))
+	ci.draw_circle(Vector2(0, ly), 2.6, Color("1c1c20") if moto else rider.get("hair", Color("3a2418")))   # helmet / hair
+	if moto:
+		ci.draw_rect(Rect2(1, -1 + ly, 1, 2), skin.darkened(0.2))    # visor edge
+	if not moving:
+		ci.draw_rect(Rect2(-1, 3, 1, 2), Color("1c1c20"))             # a foot down
 
 
 ## Neon sign glow over a shop front. Call after the night tint.

@@ -62,9 +62,12 @@ func _draw() -> void:
 		if lit and blink and i == stars - 1:
 			col = Color("ffd23f")
 		_star(sp, 8.0, col)
+	if stars > 0: # words and a count too, so the meter never relies on red versus grey alone
+		var word := "SEARCHING" if phase == "search" else ("BUSTED" if phase == "busted" else "CHASE")
+		draw_string(f, Vector2(88, 78), "%d/5 %s" % [stars, word], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color.WHITE)
 	if stars > 0 and phase == "search":
-		draw_rect(Rect2(88, 86, 52, 4), Color(1, 1, 1, 0.15))
-		draw_rect(Rect2(88, 86, 52 * lose_frac, 4), Color("4aa3ff"))
+		draw_rect(Rect2(88, 87, 52, 4), Color(1, 1, 1, 0.15))
+		draw_rect(Rect2(88, 87, 52 * lose_frac, 4), Color("4aa3ff"))
 
 
 func _star(c: Vector2, r: float, col: Color) -> void:
