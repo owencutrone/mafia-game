@@ -406,6 +406,8 @@ func _draw_ground() -> void:
 			for k in 4:
 				draw_rect(Rect2(c + Vector2(TS + 2, 6 + k * 10), Vector2(6, 5)), Color(1, 1, 1, 0.55))
 				draw_rect(Rect2(c + Vector2(6 + k * 10, TS + 2), Vector2(5, 6)), Color(1, 1, 1, 0.55))
+	if _detail:
+		CityDetail.draw(self, city, _vr, _draw_lamp)
 	_draw_gates()
 
 

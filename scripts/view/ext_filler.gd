@@ -99,6 +99,15 @@ static func _tower(b: BPaint, v: int) -> void:
 				b.r(x + 1.3, y, 0.7, body - 14, c.darkened(0.3))
 	b.wall_finish(4, y, w - 8, body)
 	b.cornice(3, y - 2, w - 6, c.lightened(0.2), v % 2 == 1)
+	if v % 4 == 0: # helipad on the roof
+		b.ell(w * 0.5, 7 + rd * 0.5, 9, 6, Color("4a4a50"))
+		b.r(w * 0.5 - 3, 6 + rd * 0.5, 0.8, 4, BPaint.CREAM)
+		b.r(w * 0.5 + 2, 6 + rd * 0.5, 0.8, 4, BPaint.CREAM)
+		b.r(w * 0.5 - 3, 7.5 + rd * 0.5, 6, 0.8, BPaint.CREAM)
+	elif v % 4 == 2: # radio mast with a red lamp
+		b.r(w * 0.5 - 0.4, 3, 0.8, rd, BPaint.INK)
+		b.r(w * 0.5 - 3, 7, 6, 0.5, BPaint.INK)
+		b.r(w * 0.5 - 1, 2, 2, 2, Color("e0402a"))
 	# lobby
 	b.r(5, bot - 13, w - 10, 12, c.darkened(0.42))
 	b.dark(5, bot - 13, w - 10, 12)
@@ -181,6 +190,9 @@ static func _walkup(b: BPaint, v: int, rough: bool) -> void:
 		b.poly([Vector2(36, 12), Vector2(50, 10), Vector2(53, 20), Vector2(39, 22)] as Array[Vector2], Color("4a4644"))
 	else:
 		b.vent(44, 12)
+		if v % 3 == 1: # satellite dish
+			b.ell(w - 34, 13, 4, 3, Color("d8d6cc"))
+			b.r(w - 34.5, 13, 1, 4, BPaint.INK)
 	var y := 3 + rd
 	var bot := h - 8
 	b.brick(4, y, w - 8, bot - y, c, 5, 2.5)
@@ -204,6 +216,9 @@ static func _walkup(b: BPaint, v: int, rough: bool) -> void:
 				b.win(x, wy, 8, 9, CREAM.darkened(0.35 if rough else 0.12), 0.3 if rough else 0.5, 1)
 	b.wall_finish(4, y, w - 8, bot - y)
 	b.cornice(3, y - 1, w - 6, c.lightened(0.28))
+	if not rough: # a striped canopy over the stoop
+		var ax := roundf(6 + (mid + 0.5) * (w - 12) / cols - 4) - 4
+		b.awning(ax, bot - 19, 18, 4, _pick(["a8402f", "3a6a5a", "2f4a7a", "8a6a2a"], v), CREAM, 4.5)
 	if v % 3 != 2: # fire escape
 		var fx := 8.0 if v % 2 == 0 else w - 27.0
 		for j in rows - 1:
