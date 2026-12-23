@@ -277,3 +277,32 @@ static func draw_combat(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 
 			draw(ci, Vector2(0, -FEET), lk, 1 if state == "dead" and facing == 1 else 0, 0.0, false)
 			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return tip
+
+
+## A person thrown or falling, drawn as loose pieces (head, torso, flailing limbs) around p, which is the body centre.
+## angle tumbles the whole body; t is seconds since the hit; settled 0..1 blends from flailing to lying splayed.
+static func draw_ragdoll(ci: CanvasItem, p: Vector2, look: Dictionary, angle := 0.0, t := 0.0, settled := 0.0) -> void:
+	var suit: Color = look.suit
+	var skin: Color = look.skin
+	var pants := suit.darkened(0.35)
+	ci.draw_rect(Rect2(p + Vector2(-5, 3), Vector2(12, 4)), Pal.SHADOW)
+	ci.draw_set_transform(p, angle, Vector2(1.0, 1.0))
+	var fl := (1.0 - settled)
+	var a1 := sin(t * 14.0) * 5.0 * fl + 4.0 * settled
+	var a2 := sin(t * 14.0 + 2.1) * 5.0 * fl - 4.0 * settled
+	# legs, then arms, then torso and head on top
+	ci.draw_line(Vector2(-1, 5), Vector2(-3 + a1, 12), pants, 2.5)
+	ci.draw_line(Vector2(1, 5), Vector2(3 + a2, 12), pants, 2.5)
+	ci.draw_rect(Rect2(-4 + a1, 11.5, 3, 1.5), Color("1c1410"))
+	ci.draw_rect(Rect2(2 + a2, 11.5, 3, 1.5), Color("1c1410"))
+	ci.draw_line(Vector2(-4, -4), Vector2(-8 - a2, 3 + a1 * 0.4), suit.darkened(0.15), 2.0)
+	ci.draw_line(Vector2(4, -4), Vector2(8 + a1, 3 + a2 * 0.4), suit.darkened(0.15), 2.0)
+	ci.draw_circle(Vector2(-8 - a2, 3 + a1 * 0.4), 1.3, skin)
+	ci.draw_circle(Vector2(8 + a1, 3 + a2 * 0.4), 1.3, skin)
+	ci.draw_rect(Rect2(-4, -6, 8, 12), suit)
+	ci.draw_rect(Rect2(-4, -6, 1, 12), suit.lightened(0.1))
+	ci.draw_rect(Rect2(-4, 3, 8, 1), Color("1c1410"))
+	ci.draw_circle(Vector2(0, -9), 3.5, skin)
+	ci.draw_circle(Vector2(0, -10.2), 3.5, look.hair)
+	ci.draw_circle(Vector2(0, -8.6), 2.6, skin)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
