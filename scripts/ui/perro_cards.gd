@@ -443,20 +443,20 @@ static func choice(parent: Node, step: Dictionary, options: Array, _backdrop: Di
 			row.add_child(chip)
 		col.add_child(row)
 	col.add_child(hint)
-	var t_left := float(step.get("timer", 60)) if timed else 0.0
+	var left := [float(step.get("timer", 60)) if timed else 0.0] # in an array: a lambda copies plain variables, so a bare float would never count down
 	var ticker: Timer = null
 	if timed:
 		ticker = Timer.new()
 		ticker.wait_time = 1.0
 		ticker.autostart = true
 		shade.add_child(ticker)
-		clock.text = _clock_text(t_left)
+		clock.text = _clock_text(left[0])
 		ticker.timeout.connect(func():
-			t_left -= 1.0
-			clock.text = _clock_text(t_left)
-			if t_left <= 10.0:
+			left[0] -= 1.0
+			clock.text = _clock_text(left[0])
+			if left[0] <= 10.0:
 				clock.add_theme_color_override("font_color", RED)
-			if t_left <= 0.0:
+			if left[0] <= 0.0:
 				pick.picked.emit(-1))
 	var i: int = await pick.picked
 	layer.queue_free()
