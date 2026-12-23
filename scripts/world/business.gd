@@ -344,6 +344,9 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	var wh_week := Warehouses.week(b, game.money >= total)
 	if wh_week != "":
 		msg += "\n" + wh_week
+	var wh_raid := Warehouses.week_raids(b, game, rng)
+	if wh_raid != "":
+		msg += "\n" + wh_raid
 	if lapsed != "":
 		msg += "\n" + lapsed
 	var shift_news := Hideout.weekly(b, game.crew)
