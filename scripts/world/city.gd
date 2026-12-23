@@ -139,6 +139,8 @@ var places := {} # id -> {name, rect, door, faction, people, interior}
 ## roads; their tiles are CURVE (not filled) so cars and the walker still follow them tile by tile.
 var curves: Array = [] # {pts: PackedVector2Array, bulb: Vector2 (Vector2.INF if none), loop: bool}
 var gates: Array = [] # road tiles that end at the forest edge: a barricade is drawn there
+var canal_blocks: Array = [] # block column and rows of the Eastside canal (bridges are where streets cross it)
+var ramps: Array = [] # highway crossings given slip-ramp corners
 var roundabouts: Array = [] # pixel centres of suburban roundabouts (grid crossings with a central island)
 const ISLAND_R := 30.0
 var hideouts := {} # alley tiles: sit in one and chasing cops lose sight twice as fast
@@ -241,6 +243,8 @@ func _init(seed_value := 1931) -> void:
 					"tint": rng.randf(), "place": "", "style": dist.style})
 				_take(r, taken)
 	_carve_alleys_and_yards(taken)
+	_carve_canal(taken)
+	_cut_ramps(taken)
 	_place_roundabouts()
 	_houses(rng, taken)
 	_houses(rng, taken)
@@ -311,6 +315,87 @@ func _place_roundabouts() -> void:
 					ok = false
 			if ok:
 				roundabouts.append(Vector2(gx + RDW / 2.0, gy + RDW / 2.0) * TILE_PX)
+
+
+## A drained-in canal two tiles wide down the middle of one column of filler blocks. Streets that cross it are bridges
+## (road tiles between water tiles: the water is a wall for cars, so they cannot fall in).
+func _carve_canal(taken: Dictionary) -> void:
+	var busy := {}
+	for id in places:
+		var r: Rect2i = places[id].rect
+		busy[Vector2i(r.position.x / BLOCK, r.position.y / BLOCK)] = true
+		busy[Vector2i((r.end.x - 1) / BLOCK, (r.end.y - 1) / BLOCK)] = true
+	var best_x := -1
+	var best_y0 := 0
+	var best_len := 0
+	for bx in range(OXB + 2, BW - 3):
+		var run := 0
+		for by in range(OYB + 1, BH - 1):
+			var b := Vector2i(bx, by)
+			var ok: bool = _grid_blocks.has(b) and not busy.has(b) and not carved.has(b) and tiles[lot_rect(b, -1).position.y][lot_rect(b, -1).position.x] == LOT and not (b - ORG / BLOCK in PARKS)
+			if ok:
+				run += 1
+				if run > best_len:
+					best_len = run
+					best_x = bx
+					best_y0 = by - run + 1
+			else:
+				run = 0
+	if best_len < 3:
+		return
+	for by in range(best_y0, best_y0 + mini(best_len, 6)):
+		var b := Vector2i(best_x, by)
+		var blk := lot_rect(b, -1)
+		for bd in buildings.duplicate():
+			if blk.encloses(bd.rect) and bd.place == "":
+				buildings.erase(bd)
+		for y in range(blk.position.y, blk.end.y):
+			for x in range(blk.position.x, blk.end.x):
+				taken.erase(Vector2i(x, y))
+				tiles[y][x] = WATER if (x - blk.position.x) in [1, 2] else PARK
+		canal_blocks.append(b)
+		carved[b] = "canal"
+	# the canal must not cut the streets: keep the road tiles between blocks as they are (they are the bridges)
+
+
+## Slip-ramp corners at highway crossings: the four lot tiles touching the crossing become road, rounding the turn on and
+## off the highway and giving room to drift.
+func _cut_ramps(taken: Dictionary) -> void:
+	var cross: Array = []
+	for gx in range(BLOCK * 2, W - BLOCK * 2, BLOCK):
+		cross.append(Vector2i(gx, HWY_Y))
+	for gy in range(BLOCK * 2, BH * BLOCK - BLOCK, BLOCK):
+		cross.append(Vector2i(HWY_X, gy))
+	for c: Vector2i in cross:
+		var okc := true
+		for d: Vector2i in [Vector2i(-1, 0), Vector2i(RDW, 0), Vector2i(0, -1), Vector2i(0, RDW), Vector2i(-1, 1), Vector2i(RDW, 1), Vector2i(1, -1), Vector2i(1, RDW)]:
+			var q: Vector2i = c + d
+			if q.x < 0 or q.y < 0 or q.x >= W or q.y >= H or tiles[q.y][q.x] != ROAD:
+				okc = false
+		if not okc:
+			continue
+		var done := false
+		for d: Vector2i in [Vector2i(-1, -1), Vector2i(RDW, -1), Vector2i(-1, RDW), Vector2i(RDW, RDW)]:
+			var q: Vector2i = c + d
+			if tiles[q.y][q.x] != LOT or place_at(q) != "":
+				continue
+			var hit: Dictionary = {}
+			for bd in buildings:
+				if bd.rect.has_point(q):
+					hit = bd
+			if not hit.is_empty() and hit.place != "":
+				continue
+			if not hit.is_empty():
+				buildings.erase(hit) # a filler lot gives way: its other tiles become a verge
+				for yy in range(hit.rect.position.y, hit.rect.end.y):
+					for xx in range(hit.rect.position.x, hit.rect.end.x):
+						taken.erase(Vector2i(xx, yy))
+						tiles[yy][xx] = PARK
+			tiles[q.y][q.x] = ROAD
+			carved[Vector2i(q.x / BLOCK, q.y / BLOCK)] = "ramp" # no sidewalk loop through the slip road
+			done = true
+		if done:
+			ramps.append(c)
 
 
 func _add_place(id: String, d: Dictionary, r: Rect2i, taken: Dictionary, rng: RandomNumberGenerator, style_in: String) -> void:
