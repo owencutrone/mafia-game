@@ -19,12 +19,17 @@ const GAMES := {
 	"pickpocket": {"name": "Pick a pocket", "cost": 0, "cash": 110, "resp": 0, "heat": 1.0, "fail_heat": 3.0, "min": 0.5, "hours": 0.5, "blurb": "A tourist's wallet. Don't get caught."},
 	"count": {"name": "Count the take", "cost": 0, "cash": 90, "resp": 2, "heat": 0.0, "fail_heat": 0.0, "min": 0.5, "hours": 1.0, "blurb": "File the family's cash. A clean count earns trust."},
 	"race": {"name": "Street race", "cost": 100, "cash": 380, "resp": 2, "heat": 2.0, "fail_heat": 1.0, "min": 0.6, "hours": 1.0, "blurb": "Night race, $100 in. Win the pot."},
+	"street_race": {"name": "Street race (open city)", "cost": 150, "cash": 650, "resp": 3, "heat": 3.0, "fail_heat": 1.0, "min": 0.6, "hours": 0.5, "blurb": "Four checkpoints across town against Dutch, Marisol and Tito. $150 in. First or second pays."},
+	"drift": {"name": "Drift challenge", "cost": 0, "cash": 320, "resp": 2, "heat": 1.0, "fail_heat": 0.0, "min": 0.4, "hours": 0.3, "blurb": "60 seconds to slide your car for points. Long chains build the multiplier; walls hurt."},
+	"getaway": {"name": "Getaway driving test", "cost": 0, "cash": 500, "resp": 4, "heat": 0.0, "fail_heat": 2.0, "min": 0.55, "hours": 0.3, "blurb": "Reach the drop on time with cops on your tail. Crews pay for a real wheelman."},
 	"light": {"name": "Light the don's cigar", "cost": 0, "cash": 0, "resp": 2, "heat": 0.0, "fail_heat": 0.0, "min": 0.6, "hours": 0.2, "blurb": "Manners matter. Three lights, timed right."},
 	"bribe": {"name": "Bribe the sergeant", "cost": 150, "cash": 0, "resp": 1, "heat": -8.0, "fail_heat": 2.0, "min": 0.6, "hours": 0.5, "blurb": "$150 in an envelope. Right amount cools the heat."},
 	"reload": {"name": "Reload drill", "cost": 0, "cash": 60, "resp": 1, "heat": 0.0, "fail_heat": 0.0, "min": 0.6, "hours": 0.5, "blurb": "Sarge's range pays for quick hands."},
 	"bowling": {"name": "Bowling night", "cost": 15, "cash": 90, "resp": 1, "heat": 0.0, "fail_heat": 0.0, "min": 0.6, "hours": 1.5, "blurb": "League night. Wholesome, mostly."},
 	"fish": {"name": "Pier fishing", "cost": 0, "cash": 60, "resp": 0, "heat": -2.0, "fail_heat": 0.0, "min": 0.5, "hours": 1.5, "blurb": "Quiet money, and the heat cools down."},
 }
+## Driving challenges: played on the city map in your own car (scripts/world/drive_events.gd).
+const DRIVES := ["street_race", "drift", "getaway"]
 const HUSTLES := ["lockpick", "safecrack", "pickpocket", "count", "race", "fish", "light", "bribe", "reload", "bowling"]
 ## Furniture kind -> game, by room (rooms not listed have none).
 const STATIONS := {
