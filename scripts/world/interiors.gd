@@ -5,6 +5,7 @@ extends RefCounted
 
 static var ROOMS := {
 	"kitchen": {
+		"art": "home",
 		"name": "Nonna Lucia's Kitchen", "place": "lucia", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(2, 2), "floor": "c9b79c", "checker": true,
 		"kind": "tile", "wall": "8a6a48", "wall_props": [[2, "window"], [5, "pipes"], [8, "clock"], [11, "poster"]], "lights": [[Vector2i(4, 3), 4, "ffd88a"], [Vector2i(9, 3), 4, "ffd88a"]],
@@ -191,6 +192,7 @@ static var ROOMS := {
 		"production": {"plants": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(7, 3)], "lights": [Vector2i(4, 2), Vector2i(6, 2)], "rack": Vector2i(9, 2), "bench": Vector2i(9, 4), "pack": Vector2i(9, 6), "crates": Vector2i(7, 5), "van": Vector2i(10, 6), "clock": Vector2i(6, 0), "radio": Vector2i(1, 4), "coffee": Vector2i(1, 5)},
 	},
 	"apartment": {
+		"art": "home",
 		"name": "Your Apartment", "place": "home", "size": Vector2i(11, 7), "exit": Vector2i(5, 6),
 		"spawn": Vector2i(5, 5), "floor": "7a5a3a", "checker": false, "tint": "201008",
 		"kind": "wood", "wall": "7a5a48", "wall_props": [[2, "photo:lucia"], [3, "photo:sal"], [5, "photo:vince"], [8, "window"]],
@@ -384,6 +386,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(6, 1), "2a2a30", "e0b090"]],
 	},
 	"church": {
+		"art": "home",
 		"name": "St. Dom's Church", "place": "church", "size": Vector2i(14, 12), "exit": Vector2i(7, 11),
 		"spawn": Vector2i(7, 10), "floor": "8a7a62", "checker": false, "tint": "181018",
 		"kind": "stone", "wall": "6a5a4a", "wall_props": [[2, "stained"], [4, "stained"], [6, "cross"], [8, "stained"], [10, "stained"], [12, "tapestry"]],
@@ -392,6 +395,7 @@ static var ROOMS := {
 		"people": {"dom": Vector2i(7, 3)}, "extras": [[Vector2i(4, 4), "2a2a2a", "e0b090"]],
 	},
 	"funeral_home": {
+		"art": "home",
 		"name": "Lombardi Funeral Home", "place": "funeral", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "4a2a30", "checker": false, "tint": "180c10",
 		"kind": "carpet", "wall": "3a2028", "wall_props": [[3, "sconce"], [6, "photo:nicky"], [9, "cross"], [12, "sconce"]],
@@ -484,6 +488,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(3, 3), "6b5a45", "e4b890"], [Vector2i(9, 7), "5a3a3a", "e0b090"]],
 	},
 	"diner": {
+		"art": "home",
 		"name": "Rosie's Diner", "place": "diner", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(7, 7), "floor": "d8cfae", "checker": true,
 		"kind": "tile", "wall": "a07858", "wall_props": [[2, "window"], [4, "clock"], [6, "menu"], [9, "sign"], [12, "poster"]], "lights": [[Vector2i(4, 3), 4, "fff0b0"], [Vector2i(9, 3), 4, "fff0b0"]],
@@ -502,6 +507,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(6, 8), "c0392b", "e4b890"], [Vector2i(14, 8), "f1ede4", "c8946a"]],
 	},
 	"sunday_dinner": {
+		"art": "home",
 		"name": "Sunday Dinner", "place": "lucia", "size": Vector2i(16, 9), "exit": Vector2i(8, 8),
 		"spawn": Vector2i(8, 7), "floor": "b08a5a", "checker": false, "tint": "4a2a10",
 		"kind": "planks", "wall": "7a5238", "wall_props": [[2, "poster"], [5, "window"], [9, "window"], [12, "clock"]], "lights": [[Vector2i(8, 3), 6, "ffc878"]],
@@ -511,11 +517,39 @@ static var ROOMS := {
 		"extras": [[Vector2i(4, 2), "6b4a3a", "e8c4a0"], [Vector2i(12, 2), "8a4f3a", "f0c8a8"]],
 	},
 	"wall": {
+		"art": "home",
 		"name": "Wall of the Fallen", "place": "docks", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
 		"spawn": Vector2i(7, 6), "floor": "5a4636", "checker": false, "tint": "1a1008",
-		"kind": "planks", "wall": "4a3a2c", "wall_props": [[2, "sconce"], [6, "clock"], [11, "sconce"]], "lights": [[Vector2i(7, 4), 4, "ffb060"]],
+		"kind": "planks", "wall": "4a3a2c", "wall_props": [[2, "sconce"], [11, "sconce"]], "lights": [[Vector2i(7, 4), 4, "ffb060"]],
 		"furniture": [[Rect2i(5, 4, 4, 1), "shrine"]],
 		"decor": [[Rect2i(2, 1, 10, 1), "portraits"]],
+		"people": {}, "extras": [],
+	},
+	## Owned properties (Lifestyle): reached from the "home" place menu only when bought.
+	"mansion": {
+		"name": "Hilltop Mansion", "place": "home", "art": "home", "theme": "mansion", "size": Vector2i(22, 14), "exit": Vector2i(11, 13),
+		"spawn": Vector2i(11, 11), "floor": "c8c0b0", "checker": false, "kind": "carpet", "floor_style": "marble", "wall_style": "damask", "head": 78,
+		"wall": "6a2a3a", "wall2": "3a1a22", "curtain": "23594e", "rug": "1f4a44", "ambient": 0.6,
+		"wall_props": [[3, "window"], [7, "painting"], [9, "sconce"], [10, "mirror"], [13, "sconce"], [17, "window"], [19, "clock"]],
+		"lights": [[Vector2i(11, 5), 7, "ffe0b0", 0.7], [Vector2i(4, 4), 4, "ffd8a0"], [Vector2i(18, 4), 4, "ffd8a0"], [Vector2i(5, 10), 4, "ffc890"], [Vector2i(17, 10), 4, "ffc890"], [Vector2i(11, 11), 4, "fff0d0"]],
+		"furniture": [[Rect2i(9, 1, 4, 2), "staircase"], [Rect2i(6, 1, 1, 1), "column"], [Rect2i(15, 1, 1, 1), "column"],
+			[Rect2i(2, 1, 1, 1), "statue"], [Rect2i(19, 1, 1, 1), "statue"], [Rect2i(2, 3, 3, 1), "fireplace"],
+			[Rect2i(2, 6, 3, 1), "couch"], [Rect2i(17, 6, 3, 1), "couch"], [Rect2i(6, 7, 1, 1), "armchair"], [Rect2i(15, 7, 1, 1), "armchair"],
+			[Rect2i(8, 9, 6, 1), "long_table"], [Rect2i(18, 3, 2, 1), "piano"], [Rect2i(1, 10, 1, 1), "plant"], [Rect2i(20, 10, 1, 1), "plant"],
+			[Rect2i(1, 8, 1, 1), "lilies"], [Rect2i(20, 8, 1, 1), "lilies"], [Rect2i(8, 12, 1, 1), "plant"], [Rect2i(13, 12, 1, 1), "plant"]],
+		"decor": [[Rect2i(7, 4, 8, 4), "rug"]],
+		"people": {}, "extras": [],
+	},
+	"beach_house": {
+		"name": "Cape May Beach House", "place": "home", "art": "home", "theme": "beach", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
+		"spawn": Vector2i(8, 7), "floor": "c8a878", "checker": false, "kind": "planks", "floor_style": "planks", "wall_style": "boards", "head": 60,
+		"wall": "e8dcc0", "wall2": "8aa8a0", "curtain": "e8dcc0", "rug": "2f7a8a", "ambient": 0.72,
+		"wall_props": [[2, "window"], [5, "map"], [7, "clock"], [10, "window"], [13, "painting"]],
+		"lights": [[Vector2i(4, 4), 5, "fff0c8", 0.6], [Vector2i(11, 4), 5, "fff0c8", 0.6], [Vector2i(8, 7), 4, "ffe8b8"]],
+		"furniture": [[Rect2i(1, 1, 2, 2), "bed"], [Rect2i(1, 3, 1, 1), "nightstand"], [Rect2i(12, 1, 2, 1), "counter"], [Rect2i(11, 1, 1, 1), "fridge"], [Rect2i(14, 1, 1, 1), "sink"],
+			[Rect2i(5, 1, 2, 1), "shelf"], [Rect2i(3, 5, 3, 1), "couch"], [Rect2i(10, 5, 2, 1), "table"], [Rect2i(7, 5, 1, 1), "armchair"],
+			[Rect2i(13, 6, 2, 1), "surfboards"], [Rect2i(1, 7, 2, 1), "hammock"], [Rect2i(14, 3, 1, 1), "telescope"], [Rect2i(13, 8, 1, 1), "plant"]],
+		"decor": [[Rect2i(5, 3, 5, 3), "rug"]],
 		"people": {}, "extras": [],
 	},
 	## Outdoor spaces. Not hooked to the map unless noted: a mission opens one by setting Game.location to the id.
@@ -607,6 +641,7 @@ static var ROOMS := {
 	},
 	## ---- Santo Perro rooms (Dec 22). Only reached through the perro places pack or missions, never from the old campaign. ----
 	"edie_kitchen": {
+		"art": "home",
 		"name": "Mama Edie's Kitchen", "place": "edie", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(7, 7), "floor": "c8b48a", "checker": true,
 		"kind": "tile", "wall": "b0885a", "lights": [[Vector2i(4, 3), 4, "ffd88a"], [Vector2i(9, 4), 4, "ffd88a"]],
@@ -618,6 +653,7 @@ static var ROOMS := {
 		"extras": [],
 	},
 	"lisa_flat": {
+		"art": "home",
 		"name": "Lisa's Apartment", "place": "edie", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "9a7a5a", "kind": "planks", "wall": "6a8a8a",
 		"lights": [[Vector2i(5, 3), 4, "ffd8a0"], [Vector2i(9, 2), 3, "ffe8c0"]],
@@ -629,6 +665,7 @@ static var ROOMS := {
 		"extras": [],
 	},
 	"pudge_garage": {
+		"art": "home",
 		"name": "Pudge's Garage", "place": "pudge", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "7a746a", "checker": false, "kind": "concrete", "wall": "6a5a4a", "clutter": 14,
 		"lights": [[Vector2i(4, 3), 4, "ffd070"], [Vector2i(11, 3), 5, "ffd070"], [Vector2i(8, 7), 3, "ffd070"]],
@@ -639,6 +676,7 @@ static var ROOMS := {
 		"extras": [],
 	},
 	"rec_center": {
+		"art": "home",
 		"name": "The Rec Center", "place": "rec", "size": Vector2i(18, 10), "exit": Vector2i(9, 9),
 		"spawn": Vector2i(9, 8), "floor": "b09a68", "checker": true, "kind": "planks", "wall": "7a8a6a",
 		"lights": [[Vector2i(4, 3), 5, "ffe8b0"], [Vector2i(13, 3), 5, "ffe8b0"], [Vector2i(9, 6), 4, "ffe8b0"]],
@@ -650,6 +688,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(12, 3), "3a6a8a", "8a5a3a"], [Vector2i(5, 6), "c0392b", "a8714a"]],
 	},
 	"bait_shop": {
+		"art": "home",
 		"name": "Hole in the Wall Bait Shop", "place": "docks", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(7, 7), "floor": "7a6a50", "checker": false, "kind": "planks", "wall": "5a7a7a",
 		"lights": [[Vector2i(4, 3), 4, "ffe0a0"], [Vector2i(10, 3), 4, "d0f0ff"]],
@@ -670,6 +709,7 @@ static var ROOMS := {
 		"heist": {"player": [Vector2i(10, 9)], "crew": [Vector2i(9, 9), Vector2i(11, 9)], "enemies": [Vector2i(4, 2), Vector2i(10, 3), Vector2i(16, 5), Vector2i(7, 6)], "loot": Vector2i(14, 3)},
 	},
 	"casa_calderon": {
+		"art": "home",
 		"name": "Casa Calderon", "place": "calderon", "size": Vector2i(20, 11), "exit": Vector2i(10, 10),
 		"spawn": Vector2i(10, 9), "floor": "b88a58", "checker": true, "kind": "tile", "wall": "a8482a",
 		"lights": [[Vector2i(6, 4), 5, "ffc878"], [Vector2i(14, 4), 5, "ffc878"], [Vector2i(10, 7), 4, "ffd890"]],
@@ -782,6 +822,7 @@ const KINDS := {
 	"container": ["a8432a", 10], "car": ["2a6a8a", 10], "wreck": ["6a4a3a", 10], "bollard": ["3a3a3a", 10],
 	"barrier": ["9a9a9a", 10], "sandbags": ["a89460", 10], "pokertable": ["2f6b45", 10], "vault": ["8a8e94", 10], "safe": ["4a4e54", 10], "cart": ["c8ccd2", 10],
 	"checkpoint": ["d8d0a8", 10], "boomgate": ["e76f51", 10], "safe_room": ["3a3a40", 14], "long_table": ["8a5a30", 10], "shrine": ["3b2417", 12], "slots": ["b0303a", 20], "pooltable": ["2f6b45", 12], "dartboard": ["b33a30", 6], "dicetable": ["5a3a22", 10], "punchbag": ["8a5a30", 24], "bed": ["8a4a3a", 8], "toy_box": ["c0392b", 12], "laundry_rack": ["b8b8c0", 26], "vending": ["2a6aa0", 30], "hoop": ["c8ccd2", 30], "ac_unit": ["a8acb2", 20], "water_tower": ["6a4a2a", 40],
+	"aquarium": ["5a9ab0", 24], "armchair": ["8a4a3a", 12], "candelabra": ["d9a648", 30], "catbed": ["a86c3c", 6], "column": ["efe8da", 40], "confessional": ["4a2a1a", 40], "divider": ["6a4a2a", 36], "fireplace": ["8a8278", 30], "font": ["d8d0b8", 20], "goal": ["f4f4f0", 30], "hammock": ["d8c49a", 20], "lectern": ["6a4a2a", 24], "lilies": ["f4f4f0", 24], "nightstand": ["8a5a30", 14], "organ": ["4a3a2a", 40], "staircase": ["8a6a4a", 30], "statue": ["d8d2c4", 30], "surfboards": ["e8643c", 30], "telescope": ["d9a648", 30], "wreath": ["3f7a3a", 20],
 	"fridge": ["d8dcd8", 30], "tool_wall": ["5a5e66", 26], "teller_cage": ["b8a878", 30], "deposit_wall": ["8a8e94", 30], "pot_rack": ["8a5a30", 24],
 	"locker": ["4a6a8a", 30], "meat_rack": ["b8b8c0", 30], "chopblock": ["a8774a", 12], "sacks": ["d8c8a0", 14], "flames": ["ff7a30", 10], "charred": ["2a1a12", 10], "bus_shelter": ["8ac0d0", 30], "rod_rack": ["8a5a30", 26], "trophy_case": ["6a4a2a", 26],
 	"register": ["8a5a30", 12], "tv": ["2a2a30", 14], "plant": ["2f6b2e", 12], "pew": ["6a4a2a", 10], "altar": ["d8d0b8", 12], "coffin": ["5a3a22", 10], "cell": ["8a8e94", 6], "filing": ["6a7078", 18], "piano": ["2a2024", 14], "freezer": ["c8dce4", 20], "tank": ["5a9ab0", 14], "tires": ["2a2a2e", 14], "billboard": ["d46a2a", 30], "sign_post": ["2a6a3a", 24],

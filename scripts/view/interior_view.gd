@@ -21,6 +21,16 @@ var _glow := CityGlow.new()
 var _prod_refresh := 0.0
 var _floor: Node2D # cached floor layer (scripts/view/room_floor.gd)
 var _font: Font = load("res://assets/fonts/Inter.ttf")
+var shell: RoomShell # homes and story rooms ("art": "home"): cached floor and tall walls with real 2D lights
+var home := false
+
+
+func _ready() -> void:
+	home = room.get("art", "") == "home"
+	if home:
+		shell = RoomShell.new()
+		add_child(shell)
+		shell.set_room(room)
 
 
 func _process(delta: float) -> void:
@@ -48,6 +58,9 @@ func _process(delta: float) -> void:
 		var lc: Color = Game.light()
 		modulate = Color.WHITE.lerp(lc, 1.0 if room.get("outdoor", false) else 0.4)
 		_night = clampf(1.0 - lc.get_luminance() * 1.1, 0.0, 1.0)
+		if home: # the shell lights and tints the room itself
+			modulate = Color.WHITE
+			shell.tick(_t, lc, _night)
 	queue_redraw()
 
 
@@ -64,7 +77,9 @@ func _draw() -> void:
 		return
 	var size: Vector2i = room.size
 	var fc := Color(room.floor)
-	if room.get("outdoor", false):
+	if home:
+		HomeWall.live_wall(self, room, _t)
+	elif room.get("outdoor", false):
 		InteriorStyle.walls(self, room, _t) # animated water and hedges: drawn live
 		InteriorStyle.floor(self, room)
 	else:
@@ -77,15 +92,23 @@ func _draw() -> void:
 			_floor.queue_redraw()
 	# floor decor (dance floor, puddles) sits under everything
 	for d in room.get("decor", []):
-		_draw_decor(d)
-	# the door gap and a mat
+		if home and HomeWall.decor(self, d, _t, room):
+			continue
+		if home and d[1] == "portraits": # these hang on the tall wall, not on the floor
+			draw_set_transform(Vector2(0, -100))
+			_draw_decor(d)
+			draw_set_transform(Vector2.ZERO)
+		else:
+			_draw_decor(d)
+	# the door gap and a mat (a home's shell paints its own)
 	var ex: Vector2i = room.exit
-	draw_rect(Rect2(Vector2(ex) * TS, Vector2(TS, TS)), fc.darkened(0.25))
-	draw_rect(Rect2(Vector2(ex) * TS + Vector2(6, -6), Vector2(TS - 12, 10)), Pal.RED)
+	if not home:
+		draw_rect(Rect2(Vector2(ex) * TS, Vector2(TS, TS)), fc.darkened(0.25))
+		draw_rect(Rect2(Vector2(ex) * TS + Vector2(6, -6), Vector2(TS - 12, 10)), Pal.RED)
 	if exit_hint:
 		_draw_exit_hint()
 	# things to sort by their bottom edge (a room "tint" is laid over the floor for mood)
-	if room.has("tint"):
+	if room.has("tint") and not home:
 		draw_rect(Rect2(Vector2(TS, TS), Vector2(size.x - 2, size.y - 2) * TS), Color(Color(room.tint), 0.28))
 	var items: Array = []
 	if prod != null:
@@ -115,7 +138,10 @@ func _draw() -> void:
 		_draw_prod_status(Vector2(size.x - 1, 1) * TS)
 	if _glow.get_parent() == null:
 		add_child(_glow)
-	InteriorStyle.lighting(self, room, _t, _night, _glow)
+	if home:
+		HomeWall.overhead(self, room, _t, _night)
+	else:
+		InteriorStyle.lighting(self, room, _t, _night, _glow)
 
 ## Room status badge (top-right): green tick = ready, clock = growing, red ! = nobody working or trouble.
 func _draw_prod_status(corner: Vector2) -> void:
@@ -147,6 +173,8 @@ func _draw_prod_status(corner: Vector2) -> void:
 
 func _draw_furniture(f: Array) -> void:
 	var r: Rect2i = f[0]
+	if home and HomeArt.draw(self, f[1], r, _t, room):
+		return
 	if InteriorStyle.prop(self, f[1], r, _t):
 		return
 	var k: Array = Interiors.KINDS[f[1]]
