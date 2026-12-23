@@ -45,5 +45,14 @@ func _run() -> void:
 	var c: Node = load("res://scripts/city.gd").new()
 	check(c._busy(), "a city outside the tree must report busy")
 	c.free()
+	# the place menu opens a frame later; if the map is gone by then it must not touch the viewport (runner fails on SCRIPT ERROR)
+	var city: Node = load("res://scenes/city.tscn").instantiate()
+	add_child(city)
+	await get_tree().process_frame
+	city._open_place("home")
+	remove_child(city)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	city.free()
 	print("PASS: range input" if ok else "FAILED: range input")
 	get_tree().quit(0 if ok else 1)
