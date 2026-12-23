@@ -537,6 +537,7 @@ func cop_near(r: float) -> bool:
 
 
 var pursuit: Pursuit = null ## set by city.gd
+var drive_event: DriveEvents = null ## set by city.gd
 
 
 ## Hits since the last call from cop rams and gang drive-bys: {rams, shots}.
@@ -553,6 +554,7 @@ func _draw_cars() -> void:
 	_traffic.draw(self, _vr, _t, night, mini(CityTraffic.stars(wanted_heat()), 1) if (pursuit != null and pursuit.stars > 0) else CityTraffic.stars(wanted_heat()), _lights)
 	if pursuit != null:
 		PursuitDraw.draw(self, pursuit, _vr, _t, _lights)
+	DriveEventDraw.draw(self, drive_event, _vr, _t)
 	_ai.draw_signals(self, _vr)
 	for car in _cars:
 		if parade_on and car.h and car.line == CityWeather.PARADE_ROW: # the parade street is closed to traffic
