@@ -53,7 +53,8 @@ func _ready() -> void:
 	var cam := Camera2D.new()
 	cam.position = Vector2(room.size) * 24.0
 	add_child(cam)
-	cam.zoom = Vector2.ONE * minf(1.6, minf(1500.0 / (room.size.x * 48.0), 760.0 / (room.size.y * 48.0)))
+	cam.zoom = Vector2.ONE * minf(1.6, minf(1500.0 / (room.size.x * 48.0), 670.0 / (room.size.y * 48.0)))
+	cam.position.y -= 85.0 / cam.zoom.y # sit the room below the job card, above the hint line (the HUD's top-left card is ~200px tall)
 	_build_grid()
 	view.player_pos = view.tile_center(room.spawn)
 	if not Game.location in Schedule.SCRIPTED_ROOMS: # people go about their business (scripts/world/actors.gd)
