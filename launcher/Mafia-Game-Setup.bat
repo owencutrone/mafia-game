@@ -1,7 +1,7 @@
 @echo off
-title Mafia Game setup
+title Santo Perro setup
 setlocal
-echo === Mafia Game setup (safe to run again any time) ===
+echo === Santo Perro setup (safe to run again any time) ===
 echo.
 set "GIT="
 for /f "delims=" %%F in ('where git.exe 2^>nul') do if not defined GIT set "GIT=%%F"
