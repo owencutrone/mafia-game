@@ -113,5 +113,26 @@ func _ready() -> void:
 			pinned += 1
 	check(slid, "the car can drift in the yard")
 	check(pinned < 60, "car is not pinned to walls in the yard (%d hits)" % pinned)
+	# 4. roundabouts: the island is solid, and a car circling at radius 56 never hits it
+	check(city.roundabouts.size() >= 3, "roundabouts exist (%d)" % city.roundabouts.size())
+	if not city.roundabouts.is_empty():
+		var rc: Vector2 = city.roundabouts[0]
+		var c4 := _car_at(Vector2i(0, 0), 0.0)
+		c4.blockers = city.roundabouts
+		c4.pos = rc + Vector2(56, 0)
+		c4.heading = PI / 2.0
+		check(c4._blocked(rc), "the island blocks the middle")
+		var hits4 := 0
+		var ang := 0.0
+		for f in 900:
+			var aim := rc + Vector2.from_angle(ang + 0.5) * 56.0
+			var want := (aim - c4.pos).angle()
+			c4.steer_input = clampf(wrapf(want - c4.heading, -PI, PI) * 2.5, -1.0, 1.0)
+			c4.throttle = 1.0 if c4.speed < 90.0 else 0.0
+			c4.step(1.0 / 60.0)
+			ang = (c4.pos - rc).angle()
+			if c4.last_impact > 20.0:
+				hits4 += 1
+		check(hits4 == 0, "car circles the roundabout without hitting it (%d hits)" % hits4)
 	print("drive test ", "OK" if fails == 0 else "FAILED")
 	get_tree().quit(fails)
