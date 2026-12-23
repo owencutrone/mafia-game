@@ -188,6 +188,18 @@ func _build() -> void:
 			var idx: int = oi
 			var cost: int = int(o.get("cost", 0))
 			_btn(prow, o.text + (" ($%d)" % -cost if cost < 0 else (" (+$%d)" % cost if cost > 0 else "")), func(): msg = Business.solve(b, Game, idx), 240)
+	var deal := BizDeck.pending(b)
+	if not deal.is_empty():
+		col.add_child(Retro.banner("OPPORTUNITY: " + deal.title, Color("3d7a4a"), 17))
+		var dl := Retro.label(BizDeck.text_of(b), 14, Retro.EDGE)
+		dl.autowrap_mode = TextServer.AUTOWRAP_WORD
+		dl.custom_minimum_size = Vector2(620, 0)
+		col.add_child(dl)
+		var drow := HFlowContainer.new()
+		col.add_child(drow)
+		for di in deal.opts.size():
+			var dii: int = di
+			_btn(drow, BizDeck.opt_label(b, di), func(): msg = BizDeck.decide(b, Game, dii, rng), 300)
 	var gs := _guide_step(b)
 	if gs < GUIDE.size():
 		col.add_child(Retro.banner(GUIDE[gs][0], Retro.HOT, 17))
