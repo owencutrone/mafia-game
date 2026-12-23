@@ -54,6 +54,42 @@ func _ready() -> void:
 	check(rates.armored < rates.muscle and rates.van < rates.tuner, "heavy cars lose the race")
 	for r in StreetLeague.RIVALS:
 		check(Cars.CARS.has(r.car), "rival car exists " + str(r.id))
+	# betting is fair-to-the-house: expected return of a $1 bet on any racer stays below 1 (fixed-seed odds)
+	Game.vehicle = "sedan"
+	var probs := StreetLeague.win_probs(Game)
+	var rng_ev := RandomNumberGenerator.new()
+	rng_ev.seed = 31337
+	var wins_ev := {}
+	var entries_ev: Array = [{"id": "me", "power": StreetLeague.power(Game, "sedan")}]
+	for r in StreetLeague.RIVALS:
+		entries_ev.append({"id": r.id, "power": StreetLeague.rival_power(r)})
+	for i in 6000:
+		var w: String = StreetLeague.run(entries_ev, rng_ev)[0]
+		wins_ev[w] = int(wins_ev.get(w, 0)) + 1
+	for k in probs:
+		var ev: float = float(wins_ev.get(k, 0)) / 6000.0 * StreetLeague.odds(Game, k, probs)
+		print("bet EV %-6s p=%.3f odds %.1f ev %.2f" % [k, probs[k], StreetLeague.odds(Game, k, probs), ev])
+		check(ev < 1.0, "betting on %s is not free money (EV %.2f)" % [k, ev])
+	# weekly race income is far under 1% of the car's price a day for every car (design/money-scale.md)
+	for id in ["sedan", "muscle", "coupe"]:
+		var rng_i := RandomNumberGenerator.new()
+		rng_i.seed = 5
+		var tot := 0.0
+		for i in 3000:
+			var en: Array = [{"id": "me", "power": StreetLeague.power(Game, id)}]
+			for r in StreetLeague.RIVALS:
+				en.append({"id": r.id, "power": StreetLeague.rival_power(r)})
+			var place: int = StreetLeague.run(en, rng_i).find("me")
+			tot += float(StreetLeague.PRIZE[mini(place, 5)]) - StreetLeague.ENTRY
+		var per_day: float = tot / 3000.0 / StreetLeague.WEEK
+		print("%s league net per day %.0f vs 1%% cap %.0f" % [id, per_day, float(Cars.CARS[id].price) * 0.01])
+		check(per_day <= float(Cars.CARS[id].price) * 0.01, "league income under 1%% of price/day for " + id)
+	# ring: a thief pays back slowly (<= 1% of what he cost per day on average)
+	var avg_price := 0.0
+	for id in ["sedan", "sedan", "hatch", "hatch", "taxi", "pickup", "van", "suv", "muscle", "coupe", "limo"]:
+		avg_price += float(Cars.CARS[id].price)
+	avg_price /= 11.0
+	check(avg_price * StreetLeague.RING_CUT <= StreetLeague.THIEF_PRICE * 0.01 * 1.05, "ring thief income ~1%% of his price per day (%.0f)" % (avg_price * StreetLeague.RING_CUT))
 	# upgrades improve race power
 	var p0 := StreetLeague.power(Game, "sedan")
 	Cars.install(Game, "engine")
@@ -89,7 +125,7 @@ func _ready() -> void:
 	check(Game.money == mb - StreetLeague.STAKE, "stake taken")
 	StreetLeague.hold_race(Game, false, rng)
 	check(StreetLeague.league(Game).bet.is_empty(), "bet settled")
-	check(StreetLeague.odds(Game, "kid") >= 1.4 and StreetLeague.odds(Game, "coupe_nobody") >= 1.4, "odds floor")
+	check(StreetLeague.odds(Game, "kid") >= 1.1 and StreetLeague.odds(Game, "coupe_nobody") <= 36.0, "odds clamp")
 	# meets
 	Game.facts.hour = 12.0
 	check(StreetLeague.attend_meet(Game, rng).contains("9pm"), "meet closed by day")
@@ -142,6 +178,42 @@ func _ready() -> void:
 	check(StreetLeague.use(Game, "chop", rr).contains("pieces") and Game.money > mc and Game.vehicle == "" and not "van" in Cars.garage(Game), "chop the hot car")
 	check(StreetLeague.use(Game, "chop", rr).contains("only takes"), "cannot chop twice")
 	check(StreetLeague.use(Game, "orders", rr).contains("wants"), "order readout")
+	# motorcycles and boats
+	for id in ["sportbike", "cruiser", "bike", "scooter"]:
+		check(Cars.is_moto(id) and Cars.CARS.has(id), "moto class " + id)
+	check(Cars.speed(Game, "sportbike") > Cars.speed(Game, "coupe") and Cars.weight("sportbike") < 0.5, "sport bike: fastest and light")
+	check(Cars.crash_throw(Game, "sportbike", 190.0) and not Cars.crash_throw(Game, "cruiser", 190.0) and not Cars.crash_throw(Game, "sedan", 900.0), "light bikes throw sooner; cars never")
+	Game.facts.erase("car_damage")
+	Cars.hit(Game, "sportbike", 10.0)
+	Cars.hit(Game, "taxi", 10.0)
+	check(Cars.damage(Game, "sportbike") == 15.0 and Cars.damage(Game, "taxi") == 10.0, "riders take more damage")
+	var cpm := CarPhysics.new()
+	var cps := CarPhysics.new()
+	cpm.setup_for("sportbike", Game, 1.0)
+	cps.setup_for("sedan", Game, 1.0)
+	check(cpm.steer_speed > cps.steer_speed and cpm.max_speed > cps.max_speed, "bikes steer quicker and run faster")
+	check(Cars.stats_line("sportbike").begins_with("Motorcycle"), "dealer shows the class")
+	var sbp := Cars.CARS.sportbike
+	check(int(sbp.price) > int(Cars.CARS.bike.price) and int(Cars.CARS.cruiser.price) < int(Cars.CARS.sportbike.price), "bike price ladder")
+	Game.money = 1000000
+	Game.facts.biz = {"heat": 0.0}
+	check(Boats.buy(Game, "skiff").contains("slip") and Boats.buy(Game, "skiff").contains("already"), "buy a boat once")
+	var br := RandomNumberGenerator.new()
+	br.seed = 12
+	var m_b: int = Game.money
+	var tot_run := 0
+	for i in 200:
+		Game.day += 1
+		Game.facts.biz.heat = 0.0
+		var mm0: int = Game.money
+		Boats.run(Game, "skiff", br)
+		tot_run += Game.money - mm0
+	check(tot_run / 200 <= 18000 * 0.01, "skiff runs average at most 1%% of price (%d)" % (tot_run / 200))
+	check(Boats.run(Game, "skiff", br).contains("already been out"), "one run per boat per day")
+	check(Boats.morning(Game).contains("fees") and Game.money < m_b + tot_run + 1, "slip fees charged")
+	check(Boats.cruise(Game).contains("respect") and Boats.cruise(Game).contains("Once a day"), "cruise once a day")
+	check(Services.options(Game, "boats").size() >= 3, "marina listed in services")
+	check(Services.use(Game, "boats", "cruise", br).length() > 0, "services use boats")
 	# phone wiring and save/load
 	for sid in ["racing", "ring"]:
 		check(Services.options(Game, sid).size() >= 3, "services lists " + sid)
