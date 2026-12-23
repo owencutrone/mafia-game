@@ -175,7 +175,7 @@ func _draw_all() -> void:
 		if Game.people.has(id) and (not Game.people[id].alive or Missions.away(id)):
 			continue
 		CityLife.person(self, tile_center(street_people[id]) + Vector2(0, 12), PixelPerson.look_for(id), 0, 0.0, false, 0.5)
-	_life.draw_peds(self, vr, zoom)
+	_life.draw_peds(self, vr, zoom, night, _lights)
 	_life.draw_bubbles(self, _font, player_pos, zoom)
 	StreetProps.draw(self, street_props, vr)
 	_draw_van()
@@ -587,6 +587,8 @@ func _draw_cars() -> void:
 			draw_string(_font, p + Vector2(-3, -20), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("facc15"))
 		if night > 0.3:
 			_lights.append({"p": front, "r": 34.0})
+			var tail_p: Vector2 = p - (Vector2(0, car.dir) if not car.h else Vector2(car.dir, 0)) * 14.0
+			_lights.append({"p": tail_p, "r": 11.0, "c": Color(1.0, 0.12, 0.08, 0.34)})   # tail lamps glow red
 			var fd := Vector2(0, car.dir) if not car.h else Vector2(car.dir, 0)
 			_beams.append({"p": front, "d": fd, "len": 70.0, "c": Color(1.0, 0.92, 0.65, 0.34 * night)})
 
@@ -743,7 +745,8 @@ func _draw_night() -> void:
 	var pools: Array = _ext_pools.duplicate()
 	for l in _lights:
 		if l.has("p"):
-			pools.append({"p": l.p, "r": l.r * 1.6, "c": Color(1.0, 0.7, 0.34, 0.26 * night)})
+			var lc: Color = l.get("c", Color(1.0, 0.7, 0.34, 0.26))
+			pools.append({"p": l.p, "r": l.r * 1.6, "c": Color(lc.r, lc.g, lc.b, lc.a * night)})
 		else:
 			draw_rect(l.rect, Color(1, 0.86, 0.5, 0.95 * night))
 			if low:
