@@ -191,10 +191,13 @@ func _build() -> void:
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
 	var rail_t := Retro.label("MENU", 12, Retro.DIM)
 	rail.add_child(rail_t)
+	var groups := {"sell": "MONEY", "make": "MAKE", "hire": "PEOPLE", "home": "PROPERTY", "turf": "STREET", "fronts": "LAW & CLUB", "report": "OFFICE"}
 	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["make", "Production"], ["hire", "Hire"], ["home", "Hideout & bills"], ["van", "Deliveries"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["nightlife", "Nightlife" + (" (!)" if not Nightclub.st(b).pending.is_empty() or Nightclub.st(b).has("pending_poach") or Nightclub.st(b).has("pending_offer") else "")], ["report", "Weekly report"], ["cutaway", "Build rooms"], ["shake", "Shakedown"], ["house", "House rules" + (" (!)" if House.open_items(b) > 0 else "")], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
 		if tid != tab and not tab_unlocked(tid, b, Game.day, str(t[1]).contains("(!)")):
 			continue
+		if groups.has(tid):
+			rail.add_child(Retro.label(groups[tid], 12, Retro.DIM))
 		var nb := Retro.nav(t[1], tab == tid)
 		nb.pressed.connect(func():
 			tab = tid
