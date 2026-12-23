@@ -21,6 +21,7 @@ var _toast_label := Retro.label("", 20, Retro.TEXT, true)
 var _people_panel: PanelContainer
 var _people_list := VBoxContainer.new()
 var _shown_money := -1.0
+var _target_money := -1 ## what the cash figure is heading to (floaters show the change against this, not the half-counted number)
 var _money_tween: Tween
 var _env: PanelContainer
 var _env_box := VBoxContainer.new()
@@ -159,7 +160,7 @@ func _ready() -> void:
 	_env.add_child(_env_box)
 	root.add_child(_env)
 	Game.payout.connect(show_payout)
-	Game.recap.connect(func(t: String, l: Array): show_payout(t, l, "DAY CLOSED"))
+	Game.recap.connect(func(t: String, l: Array): show_payout(t, l, "DAY CLOSED", "END OF DAY"))
 	Game.changed.connect(refresh)
 	Game.news.connect(show_news)
 	refresh()
@@ -169,12 +170,14 @@ func _ready() -> void:
 func _count_money() -> void:
 	if _shown_money < 0 or not is_inside_tree():
 		_shown_money = Game.money
+		_target_money = Game.money
 		_last_rank = Game.rank()
 		return
 	_rank_flourish()
-	if int(round(_shown_money)) == Game.money:
+	if _target_money == Game.money:
 		return
-	_floater(Game.money - int(round(_shown_money)))
+	_floater(Game.money - _target_money)
+	_target_money = Game.money
 	if _money_tween:
 		_money_tween.kill()
 	_money_tween = create_tween()
@@ -212,12 +215,21 @@ func _floater(delta: int) -> void:
 func _milestones() -> void:
 	if not Game.facts.has("biz") or not is_inside_tree():
 		return
+	var stg := MoneyFeel.new_stage(Game)
+	if stg >= 0:
+		show_payout("Empire: " + str(MoneyFeel.STAGES[stg][1]), MoneyFeel.summary(Game).map(func(r): return [r[0], r[1], "plain"]), "NEW STAGE", "YOUR EMPIRE")
+	var wait := 4.0 if stg >= 0 else 0.0 # one fanfare at a time: after the stage card has counted in
 	for m in MoneyFeel.check(Game):
-		stamp("MILESTONE\n" + str(m[1]))
-		Audio.reward()
-		Audio.payday()
-		CoinBurst.spawn(get_child(0), Vector2(get_child(0).size.x * 0.5, 160), 30)
-		show_news("Milestone: " + str(m[1]).capitalize())
+		if stg >= 0 and (str(m[0]).begins_with("warehouse") or str(m[0]) == "lockup"):
+			continue # the stage card already cheers for the move
+		var text := str(m[1])
+		get_tree().create_timer(wait).timeout.connect(func():
+			stamp("MILESTONE\n" + text)
+			Audio.reward()
+			Audio.payday()
+			CoinBurst.spawn(get_child(0), Vector2(get_child(0).size.x * 0.5, 330), 36)
+			show_news("Milestone: " + text.capitalize()))
+		wait += 2.4
 
 
 func _rank_flourish() -> void:
@@ -375,11 +387,11 @@ func _rank_sentence() -> void:
 
 
 ## Counted envelope: lines appear one by one with a tick, the cut in red, the total last.
-func show_payout(title: String, lines: Array, stamp_text := "JOB DONE") -> void:
+func show_payout(title: String, lines: Array, stamp_text := "JOB DONE", header := "") -> void:
 	stamp(stamp_text)
 	for c in _env_box.get_children():
 		c.queue_free()
-	_env_box.add_child(Retro.label("ENVELOPE", 12, Retro.DIM))
+	_env_box.add_child(Retro.label(header if header != "" else "ENVELOPE", 12, Retro.DIM))
 	_env_box.add_child(Retro.label(title, 18, Retro.EDGE, true))
 	_env.visible = true
 	_env.modulate.a = 1.0
@@ -388,8 +400,10 @@ func show_payout(title: String, lines: Array, stamp_text := "JOB DONE") -> void:
 		tw.tween_interval(0.55)
 		tw.tween_callback(func():
 			var kind: String = ln[2]
-			var amt: int = ln[1]
-			var txt := "%s    %s$%s" % [ln[0], "-" if amt < 0 else "+", Retro.fmt(int(absi(amt)))]
+			var txt := "%s    %s" % [ln[0], ln[1]] # a text value (stage summary)
+			if ln[1] is int:
+				var amt: int = ln[1]
+				txt = "%s    %s$%s" % [ln[0], "-" if amt < 0 else "+", Retro.fmt(int(absi(amt)))]
 			var col := Retro.HOT if kind == "cut" else (Retro.EDGE if kind == "total" else Retro.TEXT)
 			_env_box.add_child(Retro.label(txt, 22 if kind == "total" else 18, col, kind == "total"))
 			if kind == "total":
@@ -398,7 +412,7 @@ func show_payout(title: String, lines: Array, stamp_text := "JOB DONE") -> void:
 				Audio.play_sfx("cash"))
 	tw.tween_interval(0.5)
 	tw.tween_callback(func():
-		await dismissed # the envelope stays until the player clicks or presses a key
+		await env_dismissed # the envelope stays (news timing out must not close it) until the player clicks or presses a key
 		var out := create_tween()
 		out.tween_property(_env, "modulate:a", 0.0, 0.4)
 		await out.finished
@@ -436,6 +450,7 @@ func refresh() -> void:
 
 
 signal dismissed
+signal env_dismissed ## player input only
 
 var _news_q: Array = []
 var _news_busy := false
@@ -549,6 +564,7 @@ func _fill_people() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo() and (event is InputEventKey or event is InputEventMouseButton):
 		dismissed.emit()
+		env_dismissed.emit()
 
 
 class ClockIcon extends Control:
