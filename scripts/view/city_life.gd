@@ -41,7 +41,7 @@ func setup(c: City) -> void:
 		for bx in City.BW:
 			var b := Vector2i(bx, by)
 			var dist: Dictionary = City.DISTRICTS[c.district_key(b)]
-			if dist.style == "trailer" or not c.is_grid_block(b):
+			if dist.style == "trailer" or not c.is_grid_block(b) or c.carved.has(b):
 				continue
 			var dkey := c.district_key(b)
 			var busy := maxi({"tower": 3, "shop": 2, "brick": 2, "warehouse": 1, "house": 1, "rough": 1}.get(dist.style, 1) as int, {"C": 3, "O": 3, "D": 3}.get(dkey, 0) as int)

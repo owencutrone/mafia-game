@@ -139,6 +139,7 @@ var places := {} # id -> {name, rect, door, faction, people, interior}
 ## roads; their tiles are CURVE (not filled) so cars and the walker still follow them tile by tile.
 var curves: Array = [] # {pts: PackedVector2Array, bulb: Vector2 (Vector2.INF if none), loop: bool}
 var gates: Array = [] # road tiles that end at the forest edge: a barricade is drawn there
+var carved := {} # blocks turned into an alley or a drift yard (no sidewalk loop, no walkers)
 var _grid_blocks := {} # blocks with square streets (the rest wind or run as farm roads)
 
 ## Built later by other threads; a place only gets its walk-in room once that room exists.
@@ -235,10 +236,54 @@ func _init(seed_value := 1931) -> void:
 				buildings.append({"rect": r, "floors": rng.randi_range(dist.floors[0], dist.floors[1]),
 					"tint": rng.randf(), "place": "", "style": dist.style})
 				_take(r, taken)
+	_carve_alleys_and_yards(taken)
 	_houses(rng, taken)
 	_houses(rng, taken)
 	_find_gates()
 	buildings.sort_custom(func(a, b): return a.rect.position.y < b.rect.position.y)
+
+
+## Alleys through downtown blocks (a car-wide lane with a grass strip beside it, to duck into) and open gravel
+## yards in the industrial blocks (room to drift). Only filler blocks are touched, never a named place.
+func _carve_alleys_and_yards(taken: Dictionary) -> void:
+	for by in BH:
+		for bx in BW:
+			var b := Vector2i(bx, by)
+			if not _grid_blocks.has(b):
+				continue
+			var k := district_key(b)
+			var srng := RandomNumberGenerator.new()
+			srng.seed = bx * 7919 + by * 104729 + 17
+			var yard: bool = k in ["E", "R"] and srng.randf() < 0.3
+			var alley: bool = k in ["D", "M", "U", "O", "C", "Y"] and srng.randf() < 0.2
+			if not yard and not alley:
+				continue
+			var lots: Array = [0, 1, 2, 3] if yard else [1, 3]
+			var drop: Array = []
+			var ok := true
+			for bd in buildings:
+				for l in lots:
+					if bd.rect == lot_rect(b, l):
+						if bd.place != "":
+							ok = false
+						drop.append(bd)
+			if not ok or drop.size() != lots.size():
+				continue
+			var blk := lot_rect(b, -1)
+			if tiles[blk.position.y][blk.position.x] != LOT:
+				continue # parks and the like
+			carved[b] = "yard" if yard else "alley"
+			for bd in drop:
+				buildings.erase(bd)
+				for y in range(bd.rect.position.y, bd.rect.end.y):
+					for x in range(bd.rect.position.x, bd.rect.end.x):
+						taken.erase(Vector2i(x, y))
+			if yard:
+				_fill(blk, DIRT)
+			else:
+				for y in range(blk.position.y, blk.end.y):
+					tiles[y][blk.position.x + 2] = ROAD
+					tiles[y][blk.position.x + 3] = PARK
 
 
 func _add_place(id: String, d: Dictionary, r: Rect2i, taken: Dictionary, rng: RandomNumberGenerator, style_in: String) -> void:
@@ -423,13 +468,22 @@ func _spline(ctrl: Array, closed: bool) -> PackedVector2Array:
 
 ## Lay a smooth street (and an optional cul-de-sac bulb) into the tile grid if all its tiles are free.
 func _add_curve(pts: PackedVector2Array, bulb: Vector2, loop: bool, reserved: Dictionary) -> void:
-	var cells := _raster(pts)
+	# streets are two tiles wide like the grid: rasterise the centre line, then widen each cell right and down
+	var shifted := PackedVector2Array()
+	for q in pts:
+		shifted.append(q - Vector2(0.5, 0.5))
+	var cells := _raster(shifted)
 	if bulb != Vector2.INF:
-		for dy in range(-2, 3):
-			for dx in range(-2, 3):
-				var c := Vector2i(floori(bulb.x) + dx, floori(bulb.y) + dy)
-				if Vector2(c.x + 0.5, c.y + 0.5).distance_to(bulb) <= 1.25:
+		for dy in range(-3, 4):
+			for dx in range(-3, 4):
+				var c := Vector2i(floori(bulb.x - 0.5) + dx, floori(bulb.y - 0.5) + dy)
+				if Vector2(c.x + 1.0, c.y + 1.0).distance_to(bulb) <= 1.9:
 					cells.append(c)
+	var wide: Array = []
+	for c: Vector2i in cells:
+		for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+			wide.append(c + d)
+	cells = wide
 	for c in cells:
 		if c.x < MARGIN + 1 or c.y < MARGIN + 1 or c.x >= W - MARGIN - 1 or c.y >= BH * BLOCK or reserved.has(c):
 			return
