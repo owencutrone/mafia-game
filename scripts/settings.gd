@@ -24,7 +24,9 @@ var look := 0 # which art style (see Look.STYLES), picked in Settings
 
 func _ready() -> void:
 	if OS.is_debug_build():
-		_add_fps_counter()
+		_add_fps_counter() # hidden for players; F3 shows it, --dev starts with it on
+		var dev := OS.get_cmdline_user_args().has("--dev") or OS.get_cmdline_args().has("--dev") or OS.get_environment("MADEMAN_DEV") == "1"
+		(get_meta("fps_label") as Label).visible = dev
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_fit_window()
 	for n in ["Music", "Effects", "Ambience"]:
@@ -58,7 +60,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		toggle_fullscreen()
 		get_viewport().set_input_as_handled()
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F3 and has_meta("fps_label"):
-		var lab: Label = get_meta("fps_label") # debug builds: F3 hides the fps counter
+		var lab: Label = get_meta("fps_label") # debug builds: F3 shows or hides the fps counter
 		lab.visible = not lab.visible
 
 

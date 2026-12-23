@@ -123,6 +123,15 @@ static func resolve(game: Node, i: int) -> String:
 		if game.reps.has(f):
 			game._rep(f, int(o.frep[f]))
 	var dk := str(game.facts.get("gig_dist", ""))
+	if game.facts.has("biz") and (o.get("grab", false) or o.get("truce", false)): # gang turf wars (scripts/world/turf_life.gd)
+		var b: Dictionary = game.facts.biz
+		var rg := RandomNumberGenerator.new()
+		rg.randomize()
+		if o.get("grab", false):
+			return TurfLife.grab(b, game, dk, rg)
+		var own := str(Turf.owner(b, dk))
+		if TurfLife.is_gang(own):
+			return Turf.deal(b, game, own, "truce")
 	if o.has("rep") and dk != "":
 		var rn: String = Reputation.add(game, dk, int(o.rep))
 		if rn != "":

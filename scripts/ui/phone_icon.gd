@@ -3,7 +3,7 @@ extends Control
 ## Flat glyphs for the phone's app tiles, drawn in code (no image files): one bold ink shape each.
 
 ## Every app id must have a glyph below (tests/test_phone_apps.gd checks).
-const GLYPHS := ["messages", "contacts", "jobs", "notes", "gangs", "cash", "hustle", "stats", "cars", "homes", "life", "medals", "perks", "services", "heists"]
+const GLYPHS := ["messages", "contacts", "jobs", "notes", "gangs", "cash", "hustle", "stats", "cars", "homes", "life", "medals", "perks", "services", "heists", "turf"]
 
 var kind := ""
 var tile := Color(0, 0, 0, 0) # app tile colour; transparent = just the glyph
@@ -83,6 +83,9 @@ func _draw() -> void:
 			draw_rect(Rect2(o + Vector2(18, 62) * u, Vector2(64, 8) * u), ink)
 			draw_circle(o + Vector2(50, 28) * u, 5 * u, ink)
 			draw_rect(Rect2(o + Vector2(30, 76) * u, Vector2(40, 7) * u), ink)
+		"turf": # a map of four blocks
+			for q in 4:
+				_round(o, 18 + (q % 2) * 34, 18 + (q / 2) * 34, 30, 30, 5, ink if q != 1 else tint, u)
 		"heists": # a money bag
 			draw_circle(o + Vector2(50, 62) * u, 28 * u, ink)
 			draw_colored_polygon(PackedVector2Array([o + Vector2(38, 24) * u, o + Vector2(62, 24) * u, o + Vector2(56, 40) * u, o + Vector2(44, 40) * u]), ink)
