@@ -26,7 +26,7 @@ var home := false
 
 
 func _ready() -> void:
-	home = room.get("art", "") == "home"
+	home = room.get("art", "") in ["home", "biz"] # "biz" = shops and businesses: same shell, BizArt furniture
 	if home:
 		shell = RoomShell.new()
 		add_child(shell)
@@ -173,7 +173,7 @@ func _draw_prod_status(corner: Vector2) -> void:
 
 func _draw_furniture(f: Array) -> void:
 	var r: Rect2i = f[0]
-	if home and HomeArt.draw(self, f[1], r, _t, room):
+	if room.get("art", "") == "home" and HomeArt.draw(self, f[1], r, _t, room):
 		return
 	if InteriorStyle.prop(self, f[1], r, _t):
 		return
