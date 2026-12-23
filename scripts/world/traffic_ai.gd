@@ -208,9 +208,6 @@ func _hunt_effects(c: Dictionary, player: Vector2, delta: float) -> void:
 		if d < 120.0:
 			shots += 1
 			c.cd = 4.0
-	elif d < RAM_RANGE:
-		rams += 1
-		c.cd = 3.0
 
 
 ## Pursuit target for a hunter: head along its street toward the player, speed from `pursuit` (px/s).

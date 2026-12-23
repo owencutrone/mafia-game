@@ -180,6 +180,59 @@ static func _store(b: BPaint, pid: String, s: Dictionary) -> void:
 	elif not s.has("crates") and not s.has("tables"):
 		b.planter(7, bot + 2, 10, Color("e86a5a"))
 		b.planter(w - 17, bot + 2, 10, Color("e86a5a"))
+	_flair(b, pid, s, dx, y, sy, bot)
+
+
+## What makes this shop its own: a different rooftop, a welcome mat with light spilling out of the door, and a
+## neon OPEN sign (or its own hanging board) in the window. Picked by the shop's id so it never changes.
+static func _flair(b: BPaint, pid: String, s: Dictionary, dx: float, y: float, sy: float, bot: float) -> void:
+	var w := b.w
+	var h := hash(pid)
+	# welcome mat and the warm pool of light on the pavement (only at night)
+	b.r(dx - 0.5, bot + 0.5, 13, 3, Color("5a2a24"))
+	b.r(dx + 0.5, bot + 1.2, 11, 1.6, Color("7a3a2e"))
+	b.r(dx - 0.5, bot + 0.5, 13, 0.5, GOLD.darkened(0.2))
+	b.l(dx - 3, bot, 19, 6, Color(1.0, 0.82, 0.48, 0.3))
+	b.l(dx, bot + 0.5, 12, 3, Color(1.0, 0.9, 0.6, 0.6))
+	# OPEN sign in the window beside the door, and a lit hours plate on the door frame
+	var ox := 12.0 if dx > w * 0.4 else w - 26.0
+	if not s.has("garden") and not s.has("sky") and s.goods.size() > 0:
+		b.r(ox - 1, sy + 2, 14, 5, BPaint.INK)
+		b.r(ox, sy + 3, 12, 3, Color("3a1414"))
+		for i in 4:
+			b.r(ox + 1.2 + i * 2.7, sy + 3.8, 1.6, 1.4, Color("7a2a2a"))
+		b.anim.append({"k": "blink", "r": Rect2(ox, sy + 3, 12, 3), "c": Color(1.0, 0.3, 0.25, 0.85), "rate": 0.4, "off": float(h % 10) / 10.0})
+		b.glows.append({"p": Vector2(ox + 6, sy + 4.5), "r": 12.0, "c": Color("ff4a3a")})
+	b.r(dx + 13.5, bot - 11, 2.5, 4, Color("c8b88a"))
+	b.both(dx + 13.8, bot - 10.4, 1.9, 2.8, BPaint.WARM)
+	# rooftop: flat roofs get something of their own in the gap beside the emblem
+	if s.roof[0] == "flat":
+		match absi(h) % 6:
+			0: # water tower
+				b.tank(27, 15, 4.5)
+			1: # radio mast with a red lamp
+				b.r(27, 12, 0.5, 15, BPaint.INK)
+				b.r(23, 16, 9, 0.5, BPaint.INK)
+				b.r(24.5, 20, 6, 0.5, BPaint.INK)
+				b.both(26.6, 11, 1.5, 1.5, Color("ff3a2a"))
+			2: # satellite dish
+				b.ell(28, 20, 5, 5, BPaint.INK)
+				b.ell(28, 19.7, 4.3, 4.3, Color("d8dde0"))
+				b.ell(28, 19.7, 1.2, 1.2, Color("7a8088"))
+				b.line(Vector2(28, 19.7), Vector2(31, 14), 0.6, BPaint.INK)
+			3: # stair hut
+				b.stair_hut(21, 12, Color(s.wall[1]))
+			4: # skylight
+				b.skylight(21, 14, 12, 8)
+			_: # a row of pigeons and a pipe
+				b.r(21, 21, 12, 1.5, Color("6a6a70"))
+				for i in 3:
+					b.r(23 + i * 3.5, 18.6, 2.2, 2.4, Color("a8a8b0") if i != 1 else Color("c8c0b8"))
+		# the far side: a vent stack and a stack of crates
+		if absi(h / 7) % 3 == 0:
+			b.r(70, 22, 8, 6, WOOD)
+			b.r(70, 24.5, 8, 0.5, WOOD.darkened(0.4))
+			b.r(70, 22, 8, 0.5, WOOD.lightened(0.3))
 
 
 ## The big thing on the roof. Centre x, y; about 28 pixels across.
