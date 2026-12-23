@@ -879,6 +879,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			Game.news.emit(rt)
 			_radio_t = 3.0
 		return
+	if event is InputEventKey and event.pressed and not event.echo and not _input_busy() and not dialogue.visible and event.physical_keycode == KEY_G and (Game.vehicle == "" or _car.velocity_world.length() < 20.0):
+		Game.news.emit(Cars.next_owned(Game)) # G: the valet swaps in the next car in your garage ($150)
+		_car.stop()
+		Game.changed.emit()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and not _input_busy() and not dialogue.visible and (event.physical_keycode == KEY_F or event.physical_keycode == KEY_J):
 		var here: Vector2i = view.tile_at(view.player_pos)
 		var msg := ""
@@ -901,7 +906,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif Game.vehicle == "" and not Game.facts.has("parked") and _near_traffic():
 			var jr := RandomNumberGenerator.new()
 			jr.randomize()
-			msg = Cars.jack(Game, jr)
+			var tgt := _jack_target()
+			msg = Cars.jack_kind(Game, str(tgt.kind), str(tgt.color), jr)
+			if Game.vehicle != "":
+				Audio.car_door()
 		if msg != "":
 			Game.news.emit(msg)
 			Game.changed.emit()
@@ -1396,7 +1404,8 @@ func _crash_check() -> void:
 		return
 	var hits: Dictionary = view.ai_hits()   # cops ramming, gang cars shooting from the side
 	if hits.rams > 0 or hits.shots > 0:
-		Cars.hit(Game, Game.vehicle, 10.0 * hits.rams + 4.0 * hits.shots)
+		Cars.hit(Game, Game.vehicle, 10.0 * hits.rams / maxf(1.0, Cars.weight(Game.vehicle)))
+		Cars.shot(Game, Game.vehicle, 4.0 * hits.shots)
 		_throttle = minf(_throttle, 0.4)
 		Audio.tire_screech()
 		Game.news.emit("%s! Your %s is taking damage (%d%%)." % ["A cop rams you" if hits.rams > 0 else "Shots from a rival car", Cars.CARS[Game.vehicle].name.to_lower(), int(Cars.damage(Game, Game.vehicle))])
@@ -1429,7 +1438,47 @@ func _crash_check() -> void:
 		return
 
 
+## The street car J takes: nearest moving or parked car (within 40 / 60 px). It leaves the street.
+## Returns {kind, color hex}; kind "sedan" if none (only when called without a car near).
+func _jack_target() -> Dictionary:
+	var best := -1
+	var best_d := 40.0
+	for i in view._cars.size():
+		var car: Dictionary = view._cars[i]
+		if car.get("gang", false) or car.get("cop", false):
+			continue
+		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
+		var d := (Vector2(car.at, lane) if car.h else Vector2(lane, car.at)).distance_to(view.player_pos)
+		if d < best_d:
+			best_d = d
+			best = i
+	if best >= 0:
+		var c: Dictionary = view._cars[best]
+		view._cars.remove_at(best)
+		return {"kind": str(c.kind), "color": Color(c.color).to_html(false)}
+	var pl: Array = view._life.parked
+	var bp := -1
+	var bpd := 60.0
+	for i in pl.size():
+		var d: float = pl[i].pos.distance_to(view.player_pos)
+		if d < bpd:
+			bpd = d
+			bp = i
+	if bp >= 0:
+		var c: Dictionary = pl[bp]
+		pl.remove_at(bp)
+		return {"kind": str(c.kind), "color": Color(c.color).to_html(false)}
+	return {"kind": "sedan", "color": ""}
+
+
 func _near_traffic() -> bool:
+	for c in view._life.parked:
+		if c.pos.distance_to(view.player_pos) < 60.0:
+			return true
+	return _near_moving_traffic()
+
+
+func _near_moving_traffic() -> bool:
 	for car in view._cars:
 		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
 		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
