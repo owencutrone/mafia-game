@@ -102,10 +102,6 @@ func _ready() -> void:
 		ammo = mag
 		for i in (3 if raid else 4):
 			_spawn(Vector2(W - 80, 100 + i * 140), _kind_for(i))
-		weapon = PlayerGear.weapon(Game) # street fights and raids: the best gun in your pockets
-		if weapon != "pistol":
-			mag = maxi(int(Arms.weapon(weapon).get("mag", MAG)), 1)
-			ammo = mag
 	started = foes.size()
 	var cam := Camera2D.new()
 	cam.position = Vector2(W / 2.0, H / 2.0)

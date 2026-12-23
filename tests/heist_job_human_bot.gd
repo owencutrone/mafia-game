@@ -30,9 +30,12 @@ func _setup(tid: String, prep: String) -> void:
 	Game.new_game("romano", "")
 	_gear()
 	Game.facts.chapter = 4
+	if not Game.facts.has("biz"):
+		Game.facts.biz = Business.start(false, 5000)
 	Game.crew = Crew.new()
 	Game.crew.hire_known("vince")
 	Game.crew.hire_known("paulie")
+	Game.facts.casino_heist_ready = true
 	HeistJob.start(Game, tid)
 	var p: Dictionary = HeistJob.plan(Game)
 	p.crew = ["vince", "paulie"]
