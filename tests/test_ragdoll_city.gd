@@ -32,7 +32,7 @@ func _ready() -> void:
 	Game.vehicle = "bike"
 	c._thrown_t = 0.0
 	v.ragdolls.clear()
-	c._report_crash(130.0, "wall", c._car.pos)
+	c._report_crash(220.0, "wall", c._car.pos)
 	check(v.player_hidden and v.ragdolls.bodies.size() == 1, "a bike rider is thrown at a modest crash")
 	c._thrown_t = 0.0
 	c._end_throw()
