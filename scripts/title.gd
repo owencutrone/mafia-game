@@ -74,15 +74,25 @@ func _build_ui() -> void:
 	holder.add_child(card)
 	_menu.add_theme_constant_override("separation", 12)
 	card.add_child(_menu)
-	var logo := HBoxContainer.new() # one strong line: MADE in gold, MAN in mob red
+	var logo := HBoxContainer.new() # one strong line: SANTO in gold, PERRO in mob red
 	logo.add_theme_constant_override("separation", 16)
-	for w in [["MADE", Retro.EDGE], ["MAN", Retro.HOT]]:
-		var lw := Retro.label(w[0], 84, w[1], true)
+	for w in [["SANTO", Retro.EDGE], ["PERRO", Retro.HOT]]:
+		var lw := Retro.label(w[0], 76, w[1], true)
 		lw.autowrap_mode = TextServer.AUTOWRAP_OFF
 		logo.add_child(lw)
 	_menu.add_child(logo)
-	_menu.add_child(Retro.label("From the bottom of the family to the top.", 16, Retro.DIM))
-	_menu.add_child(Retro.label("A city. A family. A debt.", 14, Retro.HOT))
+	var sub := Retro.label("THE TERRACE SAINT", 26, Retro.EDGE, true)
+	sub.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_menu.add_child(sub)
+	var rule := ColorRect.new() # thin gold rule under the name
+	rule.color = Retro.EDGE
+	rule.custom_minimum_size = Vector2(0, 2)
+	_menu.add_child(rule)
+	if Game.NEW_GAME_CAMPAIGN == "perro":
+		_menu.add_child(Retro.label("A city. A debt. A saint on the terrace.", 14, Retro.HOT))
+	else:
+		_menu.add_child(Retro.label("From the bottom of the family to the top.", 16, Retro.DIM))
+		_menu.add_child(Retro.label("A city. A family. A debt.", 14, Retro.HOT))
 	if Game.NEW_GAME_CAMPAIGN != "perro": # the Santoro family faces belong to the dormant old story
 		_menu.add_child(_family_strip())
 	var spacer := Control.new()
@@ -379,8 +389,8 @@ func _photo(chapter: int) -> Control:
 
 
 func _credits_panel(col: VBoxContainer, _close: Callable) -> void:
-	col.add_child(Retro.label("MADE MAN", 44, Retro.EDGE, true))
-	col.add_child(Retro.label("The Santoro family thanks you for coming to dinner.", 15, Retro.DIM))
+	col.add_child(Retro.label("SANTO PERRO", 44, Retro.EDGE, true))
+	col.add_child(Retro.label("The Terrace Saint. Thank you for playing.", 15, Retro.DIM))
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(620, 380)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -395,7 +405,7 @@ func _credits_panel(col: VBoxContainer, _close: Callable) -> void:
 	for line in [
 		["Created by", "Owen"],
 		["Built with", "Claude (Anthropic)"],
-		["Starring", "Rocco Santoro, Sal, Nonna Lucia, Uncle Frankie, Cousin Joey and Cousin Angie"],
+		["Starring", "Shawn Price and the people of Santo Perro" if Game.NEW_GAME_CAMPAIGN == "perro" else "Rocco Santoro, Sal, Nonna Lucia, Uncle Frankie, Cousin Joey and Cousin Angie"],
 		["Engine", "Godot Engine, godotengine.org (MIT license)"],
 		["Fonts", "Bebas Neue and Inter (SIL Open Font License)"],
 		["Music and sound", "Made for this game (CC0)"],
