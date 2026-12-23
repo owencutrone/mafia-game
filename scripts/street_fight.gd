@@ -283,6 +283,11 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 		if e.dead:
 			continue
 		e.state = EnemyAI.choose(e, player, alive)
+		if e.state == "retreat": # a hurt man who cannot reach his cover (a prop in the way) must not run on the spot for ever
+			e.run_t = float(e.get("run_t", 0.0)) + delta
+			if e.run_t > 6.0:
+				e.run_t = 0.0
+				e.retreated = 2
 		var g: Vector2 = EnemyAI.goal(e, player, cover)
 		var rush: bool = e.get("style", "shoot") == "rush"
 		if (melee or rush) and e.state != "retreat": # a fist fight, or a brawler closing in with a bat: walk right up to the nearest of you and your friends

@@ -238,7 +238,7 @@ static func _set_turf(b: Dictionary, e: String) -> void:
 
 # ---------- the weekly rules of each ending ----------
 const B_CUT := 1000 ## each of the four crews pays this a week
-const D_FEE := 1500 ## the Bookkeeper's weekly fee
+const D_FEE := 800 ## the Bookkeeper's weekly fee
 const FOUNDATION := 1500 ## what the Price Foundation needs each week in ending A
 const GANGS := ["romano", "hernandez", "kim", "ocampo"]
 

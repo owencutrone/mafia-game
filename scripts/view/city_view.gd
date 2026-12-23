@@ -43,6 +43,8 @@ var _glow := CityGlow.new()
 var _beams: Array = []
 var _grade := CityGrade.new()
 var _traffic := CityTraffic.new()
+var _ai := TrafficAI.new()
+var _gang_t := 0.0
 var layer := "" # "ground" or "buildings" on the child CityViews that draw only that cached layer (see _update_layer)
 var _layers := {} # layer name -> {node, rect, zoom, key}
 var _gawk_t := 0.0
@@ -62,9 +64,11 @@ func set_city(c: City) -> void:
 		var dir := 1.0 if rng.randf() < 0.5 else -1.0
 		var along := rng.randf_range(maxf(sg.lo, 0.0), minf(sg.hi, (City.W if sg.h else City.H) * TS))
 		var kind: String = CityLife.KINDS[rng.randi() % CityLife.KINDS.size()]
-		_cars.append({"h": sg.h, "line": sg.line, "at": along, "dir": dir, "lo": sg.lo, "hi": sg.hi, "speed": rng.randf_range(40, 95) * (1.6 if sg.hwy else 1.0) * (0.7 if kind in ["delivery", "limo"] else 1.0),
+		_cars.append({"seg": sg, "h": sg.h, "line": sg.line, "at": along, "dir": dir, "lo": sg.lo, "hi": sg.hi, "speed": rng.randf_range(40, 95) * (1.6 if sg.hwy else 1.0) * (0.7 if kind in ["delivery", "limo"] else 1.0),
 			"color": CityLife.paint(kind, rng.randi()), "kind": kind})
 	_life.setup(c)
+	_ai.setup(segs)
+	_traffic.ai = _ai
 	_traffic.setup(segs)
 	Exteriors.restart_warm()
 	_pick_sites()
@@ -105,21 +109,22 @@ func _process(delta: float) -> void:
 	if pursuit != null and pursuit.stars > 0:
 		stars_n = mini(stars_n, 1) # free-roaming pursuit cars (scripts/world/pursuit.gd) do the chasing; the patrol rail cars just patrol
 	_traffic.on_break = CityTraffic.donut_hour(hr)
-	_traffic.update(delta, player_pos, stars_n, _vr)
+	_traffic.update(delta, player_pos, stars_n, _vr, player_dir)
 	_gawk_t -= delta
 	if _gawk_t <= 0.0:
 		_gawk_t = 1.0
 		_life.gawk(_traffic.focus_points(), 140.0)   # walkers stop to watch crashes and arrests
+	_sync_gang_cars(delta)
 	for car in _cars:
-		if _traffic.blocks(car.h, car.line, car.at, car.dir):
-			continue   # stuck behind a fender bender, an arrest, a tow truck
-		car.at += car.dir * car.speed * delta
-		if car.at > car.hi:
-			car.at = car.hi
-			car.dir = -1.0
-		elif car.at < car.lo:
-			car.at = car.lo
-			car.dir = 1.0
+		if car.get("stun", 0.0) > 0.0: # shoved by a crash: slides, then sits stalled and smoking
+			car.stun -= delta
+			car.at = clampf(car.at + car.get("push", 0.0) * delta, car.lo, car.hi)
+			car.push = move_toward(car.get("push", 0.0), 0.0, 140.0 * delta)
+			car["stuck"] = true
+		else:
+			car["stuck"] = _traffic.blocks(car.h, car.line, car.at, car.dir)   # behind a fender bender, an arrest, a tow truck
+	_ai.honks.clear()
+	_ai.step(_cars + _traffic.live_cops(stars_n), delta, player_pos, player_dir, _vr)
 	Exteriors.warm(city.buildings)
 	queue_redraw()
 
@@ -353,7 +358,7 @@ func _draw_ground() -> void:
 			var blk := Rect2(o, Vector2(4, 4) * TS)
 			var grid_blk := city.is_grid_block(Vector2i(bx, by))
 			if grid_blk and City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
-				draw_rect(blk, Pal.WALK, false, 6.0)
+				draw_rect(blk.grow(-City.CURB / 2.0), Pal.WALK, false, City.CURB)
 			if Vector2i(bx, by) in City.NEW_PARKS or Vector2i(bx, by) - City.ORG / City.BLOCK in City.PARKS:
 				_draw_park(blk)
 			if grid_blk and City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
@@ -494,6 +499,23 @@ func _draw_park(r: Rect2) -> void:
 
 
 func _draw_building(b: Dictionary) -> void:
+	# set back from the street: shrink the art by the curb strip on every side that faces a road
+	var r: Rect2i = b.rect
+	var l := 0.0; var t := 0.0; var rr := 0.0; var bo := 0.0
+	for x in range(r.position.x, r.end.x):
+		if city.is_road(Vector2i(x, r.position.y - 1)): t = City.CURB
+		if city.is_road(Vector2i(x, r.end.y)): bo = City.CURB
+	for y in range(r.position.y, r.end.y):
+		if city.is_road(Vector2i(r.position.x - 1, y)): l = City.CURB
+		if city.is_road(Vector2i(r.end.x, y)): rr = City.CURB
+	if l + t + rr + bo > 0.0:
+		var px := Rect2(Vector2(r.position) * TS, Vector2(r.size) * TS)
+		var sx := (px.size.x - l - rr) / px.size.x
+		var sy := (px.size.y - t - bo) / px.size.y
+		draw_set_transform_matrix(Transform2D(Vector2(sx, 0), Vector2(0, sy), Vector2(px.position.x * (1.0 - sx) + l, px.position.y * (1.0 - sy) + t)))
+		Exteriors.draw(self, Exteriors.id_of(b), b.rect, night, b.place != "" and b.place == hover_place, _ext_pools)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		return
 	Exteriors.draw(self, Exteriors.id_of(b), b.rect, night, b.place != "" and b.place == hover_place, _ext_pools)
 
 
@@ -517,6 +539,11 @@ func cop_near(r: float) -> bool:
 var pursuit: Pursuit = null ## set by city.gd
 
 
+## Hits since the last call from cop rams and gang drive-bys: {rams, shots}.
+func ai_hits() -> Dictionary:
+	return {"rams": _ai.take_rams(), "shots": _ai.take_shots()}
+
+
 func wanted_heat() -> float:
 	var f: Dictionary = Game.facts
 	return float(f.biz.get("heat", 0.0)) if f.has("biz") else 0.0
@@ -526,6 +553,7 @@ func _draw_cars() -> void:
 	_traffic.draw(self, _vr, _t, night, mini(CityTraffic.stars(wanted_heat()), 1) if (pursuit != null and pursuit.stars > 0) else CityTraffic.stars(wanted_heat()), _lights)
 	if pursuit != null:
 		PursuitDraw.draw(self, pursuit, _vr, _t, _lights)
+	_ai.draw_signals(self, _vr)
 	for car in _cars:
 		if parade_on and car.h and car.line == CityWeather.PARADE_ROW: # the parade street is closed to traffic
 			continue
@@ -533,7 +561,16 @@ func _draw_cars() -> void:
 		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
 		if not _vr.has_point(p):
 			continue
-		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night)
+		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night, car.get("stun", 0.0) <= 0.0)
+		var cd: float = car.get("dmg", 0.0)
+		if cd >= 15.0: # dents show as dark scrapes; a hard hit smokes while the car sits stalled
+			draw_rect(Rect2(p + Vector2(-5, -3), Vector2(7, 3)), Color(0.12, 0.1, 0.1, 0.7))
+		if cd >= 30.0 and car.get("stun", 0.0) > 0.0:
+			for k in 3:
+				var rise := fposmod(_t * 14.0 + k * 9.0, 27.0)
+				draw_circle(p + Vector2(sin(_t * 3.0 + k) * 3.0, -8.0 - rise), 3.0 + rise * 0.12, Color(0.35, 0.35, 0.36, 0.55 * (1.0 - rise / 27.0)))
+		if car.get("honk", 0.0) > 0.0:
+			draw_string(_font, p + Vector2(-3, -20), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("facc15"))
 		if night > 0.3:
 			_lights.append({"p": front, "r": 34.0})
 			var fd := Vector2(0, car.dir) if not car.h else Vector2(car.dir, 0)
@@ -912,3 +949,30 @@ func _draw_life_details() -> void:
 				CityAnim.steam(self, vp, _t, bx * 11 + by)
 	if night < 0.4 and rain < 0.1:
 		CityAnim.birds(self, _vr, _t, City.W * TS)
+
+
+## Rival-gang cars: while a war has vans on the map, up to 3 gang cars roam and hunt you when you drive near.
+func _sync_gang_cars(delta: float) -> void:
+	_gang_t -= delta
+	if _gang_t > 0.0:
+		return
+	_gang_t = 1.0
+	var want := mini(3, rival_vans.size())
+	var have := _cars.filter(func(c): return c.get("gang", false)).size()
+	if have < want:
+		var sg: Dictionary = _ai.segs[_ai.rng.randi() % _ai.segs.size()]
+		var car := {"seg": sg, "h": sg.h, "line": sg.line, "at": _ai.rng.randf_range(maxf(sg.lo, 0.0), sg.hi), "dir": 1.0, "lo": sg.lo, "hi": sg.hi,
+			"speed": 80.0, "color": Color(rival_vans[have % rival_vans.size()].get("color", Color("5a2a2a"))), "kind": "sedan", "gang": true, "hunter": true}
+		_cars.append(car)
+	elif have > want:
+		for i in range(_cars.size() - 1, -1, -1):
+			if _cars[i].get("gang", false):
+				_cars.remove_at(i)
+				break
+	for c in _cars:
+		if c.get("gang", false):
+			var near: bool = TrafficAI.pos(c).distance_to(player_pos) < 700.0 and Game.vehicle != ""
+			if near:
+				_ai.pursue(c, player_pos, 105.0)
+			else:
+				_ai.release(c, 80.0)
