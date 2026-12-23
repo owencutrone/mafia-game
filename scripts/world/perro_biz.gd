@@ -14,7 +14,7 @@ extends RefCounted
 const CAPS := [150, 600, 2500, 6000] ## most the business may pay in one day, by chapter 1 to 4. Ch1 is a trailer side hustle (about a mission's pay a day);
 ## the whole story (about 66 days) cannot earn more than about $150k from it, far under the mansion ($4.5M), yacht ($6.5M) or tower (~$3.6M): a money paywall, not a lock.
 ## Schedule and reasoning: /mnt/project-files/design/story-business-pacing.md
-const ENDINGS := ["A", "B", "C", "D"]
+const ENDINGS := ["A", "B", "C", "D", "E"] ## E = Business Empire: no story, a trailer hustle that grows
 
 ## Feature (a Missions "biz" unlock) -> the Business panel tabs it opens.
 const TABS := {
@@ -153,9 +153,9 @@ static func start(ending_id: String) -> bool:
 	var s := Missions.st()
 	s.part2 = e
 	s.ended = true
-	var free := e == "C"
-	var cash: int = {"A": 15000, "B": 60000, "C": 40, "D": 25000}[e]
-	var store: int = {"A": 1, "B": 2, "C": 0, "D": 1}[e]
+	var free := e == "C" or e == "E"
+	var cash: int = {"A": 15000, "B": 60000, "C": 40, "D": 25000, "E": 300}[e]
+	var store: int = {"A": 1, "B": 2, "C": 0, "D": 1, "E": 0}[e]
 	Game.money = cash
 	Game.owns_gang = true
 	Game.facts.start_score = cash
@@ -176,11 +176,13 @@ static func start(ending_id: String) -> bool:
 	Game.facts.biz = b
 	Game.facts.hideout = "warehouse" if store >= 2 else "trailer"
 	Game.vehicle = "sedan" if e == "B" else "beater"
+	if e == "E":
+		b.p2.peace = true # a soft first fortnight: rivals ignore a trailer hustler until you are worth noticing
 	if not Game.vehicle in Cars.garage(Game):
 		Cars.garage(Game).append(Game.vehicle)
 	# people: Dice and Kee come with A, B (cold) and D (Kee only). C is alone.
 	Game.crew = Crew.new()
-	var crew_ids: Array = {"A": ["dice", "kee"], "B": ["dice", "kee"], "C": [], "D": ["kee"]}[e]
+	var crew_ids: Array = {"A": ["dice", "kee"], "B": ["dice", "kee"], "C": [], "D": ["kee"], "E": ["kee"]}[e]
 	if e == "A" and Missions.flag("pudge_ally"):
 		crew_ids.append("pudge")
 	for id in crew_ids:
@@ -203,17 +205,19 @@ static func start(ending_id: String) -> bool:
 	return true
 
 
-const START_PLACE := {"A": "rec", "B": "bank_mercantile", "C": "arms", "D": "bank_mercantile"}
+const START_PLACE := {"A": "rec", "B": "bank_mercantile", "C": "arms", "D": "bank_mercantile", "E": "home"}
 const START_MEMORY := {
 	"A": "Gave the $45 million to the blocks. The Rec Center back room is yours now.",
 	"B": "Took the $45 million and held it. The Cistern Bank office, a white suit, four crews who pay.",
 	"C": "Burned it and left. A year on, a bus, $40 and a bag.",
 	"D": "Gave it back. Nobody won. The Cistern, alone, and a very quiet year.",
+	"E": "A trailer, $300 and a plan. Nobody in the Terrace knows your name yet.",
 }
 const START_JOB := {
 	"A": ["The Foundation", "Run the Terrace from the Rec Center back room. The Price Foundation needs money every week. Press B for the business."],
 	"B": ["The King of the Perro", "Four crews pay you. They hate it. Keep them paid, keep them scared. Press B for the business."],
 	"C": ["One more year", "El Triangulo holds the Terrace. You have $40 and a bag. Start with whatever is on the street. Press B for the business."],
+	"E": ["Business Empire", "Build it from the trailer: buy low, sell high, hire a kid, wash the money, take blocks. Press B for the business."],
 	"D": ["The Bookkeeper's peace", "The five crews keep the peace while nobody attacks anyone. Press B for the business."],
 }
 
@@ -231,7 +235,7 @@ static func _set_turf(b: Dictionary, e: String) -> void:
 			"A": # the four crews lost their war chests: weak
 				pass
 	# crew strength after the ending
-	var power: int = {"A": 20, "B": 55, "C": 55, "D": 40}[e]
+	var power: int = {"A": 20, "B": 55, "C": 55, "D": 40, "E": 30}[e]
 	for g in RivalAI.gangs(Game):
 		RivalAI._set_power(b, g, power)
 	var g := Turf.rel(b)
@@ -271,6 +275,7 @@ const FIRST_WEEK := {
 	"A": "First week: the Foundation's phone rang forty times. Lisa wrote the list on the back of a menu. It is a long list.",
 	"B": "First week: four crews, four envelopes, and not one hello. Kee counted it twice and left without a word.",
 	"C": "First week: forty dollars and a bag. The Terrace looks different when nobody is looking at you.",
+	"E": "First week: a trailer, a cheap car and a corner. Everybody starts somewhere. Buy low, sell high, and put your first kid on the street.",
 	"D": "First week: the book is open on your desk. Everybody is at peace. Nobody is sure for how long.",
 }
 
@@ -316,6 +321,19 @@ static func week(b: Dictionary, game: Node, _rng: RandomNumberGenerator) -> Stri
 			out.append("The Bookkeeper's fee: $%s. The peace is kept." % Retro.fmt(D_FEE))
 			if not bool(p.peace):
 				out.append("The peace is gone. All four crews are watching you.")
+		"E":
+			if bool(p.peace) and int(p.week) >= 3:
+				p.peace = false
+				out.append("Word got around. The four crews know your name now, and they are not sending flowers.")
+			if game.money < 50 and not b.has("ending"):
+				p.broke = int(p.get("broke", 0)) + 1
+				out.append("Broke again. (%d of 3 weeks) Sell stock, call in a favour, do anything." % int(p.broke))
+				if int(p.broke) >= 3:
+					b.ending = "bankrupt"
+					game.record_finish(Endgame.PATHS.bankrupt.title)
+					out.append("ENDING: Bankrupt.")
+			else:
+				p.broke = 0
 		"C":
 			out.append(GHOST_WEEKS[(int(p.week) - 1) % GHOST_WEEKS.size()])
 	if int(p.week) == 1 and FIRST_WEEK.has(str(p.ending)):

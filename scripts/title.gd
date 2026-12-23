@@ -88,7 +88,11 @@ func _build_ui() -> void:
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 10)
 	_menu.add_child(spacer)
-	var new_b := Retro.button("New game", 320)
+	var emp_b := Retro.button("Business Empire", 320)
+	emp_b.tooltip_text = "No story. Start with a trailer and $300 and build a criminal business empire."
+	emp_b.pressed.connect(_start_empire)
+	_menu.add_child(emp_b)
+	var new_b := Retro.button("Story mode", 320)
 	if Game.NEW_GAME_CAMPAIGN == "perro":
 		new_b.pressed.connect(_start_perro)
 	else:
@@ -289,6 +293,12 @@ func _start(id: String, ult := "") -> void:
 func _start_perro() -> void:
 	Game.save_slot = Game.free_slot()
 	Game.new_game("jackson", "", false, "perro")
+	get_tree().change_scene_to_file("res://scenes/city.tscn")
+
+
+func _start_empire() -> void:
+	Game.save_slot = Game.free_slot()
+	Perro.start_empire()
 	get_tree().change_scene_to_file("res://scenes/city.tscn")
 
 
