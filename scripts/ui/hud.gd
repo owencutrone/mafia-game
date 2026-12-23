@@ -159,6 +159,7 @@ func _ready() -> void:
 	_env.add_child(_env_box)
 	root.add_child(_env)
 	Game.payout.connect(show_payout)
+	Game.recap.connect(func(t: String, l: Array): show_payout(t, l, "DAY CLOSED"))
 	Game.changed.connect(refresh)
 	Game.news.connect(show_news)
 	refresh()
@@ -199,10 +200,24 @@ func _floater(delta: int) -> void:
 	tw.tween_property(l, "position:y", -6.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.45)
 	tw.chain().tween_callback(l.queue_free)
+	if delta >= 100:
+		CoinBurst.spawn(get_child(0), Vector2(get_child(0).size.x - 300, 60), MoneyFeel.coins_for(delta) / 2)
 	_cash_lbl.pivot_offset = _cash_lbl.size / 2.0
 	var bump := create_tween()
 	bump.tween_property(_cash_lbl, "scale", Vector2(1.12, 1.12), 0.08)
 	bump.tween_property(_cash_lbl, "scale", Vector2.ONE, 0.18)
+
+
+## Big-moment fanfare: stamp, coin fountain from the cash slab, a bell.
+func _milestones() -> void:
+	if not Game.facts.has("biz") or not is_inside_tree():
+		return
+	for m in MoneyFeel.check(Game):
+		stamp("MILESTONE\n" + str(m[1]))
+		Audio.reward()
+		Audio.payday()
+		CoinBurst.spawn(get_child(0), Vector2(get_child(0).size.x * 0.5, 160), 30)
+		show_news("Milestone: " + str(m[1]).capitalize())
 
 
 func _rank_flourish() -> void:
@@ -360,8 +375,8 @@ func _rank_sentence() -> void:
 
 
 ## Counted envelope: lines appear one by one with a tick, the cut in red, the total last.
-func show_payout(title: String, lines: Array) -> void:
-	stamp("JOB DONE")
+func show_payout(title: String, lines: Array, stamp_text := "JOB DONE") -> void:
+	stamp(stamp_text)
 	for c in _env_box.get_children():
 		c.queue_free()
 	_env_box.add_child(Retro.label("ENVELOPE", 12, Retro.DIM))
@@ -411,6 +426,7 @@ func _set_objective() -> void:
 
 func refresh() -> void:
 	_count_money()
+	_milestones()
 	_set_stats()
 	_set_objective()
 	_job_title.text = Game.job.get("title", "")

@@ -115,8 +115,14 @@ func _btn(col: Control, text: String, f: Callable, wide := 260, tip := "", cost 
 		b.disabled = true
 		b.tooltip_text = "Need $%s more." % Retro.fmt(cost - Game.money)
 	b.pressed.connect(func():
+		var before: int = Game.money
+		var at := get_global_mouse_position()
 		f.call()
-		_build())
+		_build()
+		var gained: int = Game.money - before
+		if gained > 0: # the till rings: coins fly from the button, +$ pops
+			Audio.register()
+			CoinBurst.spawn(self, at, MoneyFeel.coins_for(gained), gained))
 	col.add_child(b)
 
 
