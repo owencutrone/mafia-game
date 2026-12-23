@@ -139,9 +139,15 @@ static func install(game: Node, mod: String) -> String:
 		return "Sal only works on cars you own."
 	if has_mod(game, id, mod):
 		return "It already has %s." % MODS[mod].name.to_lower()
-	if game.money < int(MODS[mod].price):
-		return "%s costs $%s." % [MODS[mod].name, Retro.fmt(int(MODS[mod].price))]
-	game._cash(-int(MODS[mod].price), "Mechanic: " + MODS[mod].name.to_lower())
+	var price := int(MODS[mod].price)
+	var disc: bool = bool(game.facts.get("meet_discount", false))
+	if disc:
+		price = int(price * 0.8)
+	if game.money < price:
+		return "%s costs $%s." % [MODS[mod].name, Retro.fmt(price)]
+	if disc:
+		game.facts.erase("meet_discount")
+	game._cash(-price, "Mechanic: " + MODS[mod].name.to_lower())
 	if not game.facts.has("mods"):
 		game.facts.mods = {}
 	if not game.facts.mods.has(id):
@@ -341,6 +347,8 @@ static func next_owned(game: Node) -> String:
 static func park(game: Node, tile: Vector2i, pos := Vector2.INF, ang := 0.0) -> String:
 	if game.vehicle == "" or not CARS.has(game.vehicle):
 		return ""
+	if game.facts.has("test_drive"):
+		return StreetLeague.end_test_drive(game)
 	game.facts.parked = {"id": game.vehicle, "x": tile.x, "y": tile.y}
 	if pos != Vector2.INF: # exact spot and heading, so the car stays where you left it
 		game.facts.parked.px = pos.x

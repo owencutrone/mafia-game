@@ -14,6 +14,8 @@ const LIST := {
 	"evidence": {"name": "Evidence board", "who": "Mr. Wolf or Benny's cousin", "blurb": "What the cops could pin on you. Clean it before it costs you."},
 	"payoffs": {"name": "Weekly payoffs", "who": "Your envelopes", "blurb": "Precinct, judge, newspaper. Pay weekly or pay later."},
 	"van": {"name": "Surveillance van", "who": "The plumbing van outside", "blurb": "Detective Brennan's eyes on your door."},
+	"racing": {"name": "Street league", "who": "Dice Ruiz's crowd", "blurb": "Weekly races, bets, a championship and night car meets."},
+	"ring": {"name": "Car ring", "who": "The chop shop", "blurb": "Thieves who work nights. The shop pays by the car."},
 	"dealer": {"name": "Gun dealer", "who": "Harbor Arms, after hours", "blurb": "No questions. Delivered to you."},
 }
 
@@ -77,6 +79,12 @@ static func options(game: Node, sid: String) -> Array:
 		for pid in TAXI_STOPS:
 			out.append({"id": "cab:" + pid, "name": "Cab to " + TAXI_STOPS[pid], "desc": "Straight there.", "cost": 200, "risk": "", "cd": 0, "ok": true, "why": ""})
 		out.append({"id": "loop:home", "name": "Shake a tail, then home", "desc": "The driver loops the block. Heat drops, and it takes a while.", "cost": 600, "risk": "", "cd": 1, "ok": true, "why": ""})
+	elif sid in ["racing", "ring"]:
+		for o in StreetLeague.options(game, sid):
+			var d: Dictionary = o.duplicate()
+			d.ok = true
+			d.why = ""
+			out.append(d)
 	else:
 		for o in OPTS[sid]:
 			var d: Dictionary = o.duplicate()
@@ -146,6 +154,8 @@ static func _use(game: Node, sid: String, oid: String, rng: RandomNumberGenerato
 	s.last[sid + "/" + oid] = game.day
 	if oid == "tune": # these take their own payment
 		return Cars.tune(game)
+	if sid in ["racing", "ring"]: # these take their own payment
+		return StreetLeague.use(game, oid, rng)
 	if oid == "repair":
 		return Cars.repair(game)
 	if oid == "haul":
