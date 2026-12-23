@@ -164,6 +164,18 @@ static func open_cars(parent: Node, remote: bool) -> ShopPanel:
 	p.buy = func(id: String) -> String:
 		return Cars.buy_remote(Game, id) if remote else Cars.buy(Game, id)
 	if not remote:
+		p.extras.append(["Test drive the next car on the lot (1 hour)", func() -> String:
+			if Game.facts.has("test_drive"):
+				return StreetLeague.end_test_drive(Game)
+			var lot: Array = []
+			for cid in Cars.CARS:
+				if not cid in Cars.garage(Game) and int(Cars.CARS[cid].price) > 0:
+					lot.append(cid)
+			if lot.is_empty():
+				return "You own the whole lot."
+			var i: int = int(Game.facts.get("showroom_i", 0)) % lot.size()
+			Game.facts["showroom_i"] = i + 1
+			return StreetLeague.test_drive(Game, lot[i])])
 		p.extras.append(["Mechanic: tune-up ($%s)" % Retro.fmt(int(Cars.TUNE_PRICE)), func() -> String: return Cars.tune(Game)])
 		p.extras.append(["Mechanic: repair bodywork ($%s)" % Retro.fmt(int(Cars.repair_cost(Game, Game.vehicle))), func() -> String: return Cars.repair(Game)])
 		for m in Cars.MODS:
