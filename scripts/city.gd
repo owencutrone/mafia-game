@@ -573,7 +573,7 @@ func _pursuit_tick(delta: float) -> void:
 	elif Pursuit.stars_for_heat(heat) > 0 and view.cop_near(320.0) and (Pursuit.stars_for_heat(heat) >= 2 or absf(_car.speed) > 140.0):
 		want = Pursuit.stars_for_heat(heat) # a patrol car spots a wanted man (or a speeder): the chase starts
 	var tk: Vector2i = view.tile_at(_car.pos)
-	pu.hidden = city.tiles[tk.y][tk.x] == City.DIRT if (tk.x >= 0 and tk.y >= 0 and tk.y < city.tiles.size() and tk.x < city.tiles[0].size()) else false
+	pu.hidden = city.is_hideout(tk)
 	if Game.vehicle == "" and _car.velocity_world.length() < 20.0:
 		pu.hidden = true # on foot and keeping still: cops cruise past
 	var before := pu.stars
@@ -740,6 +740,9 @@ func _free_drive(delta: float) -> void:
 	_car.is_road = func(t: Vector2i) -> bool: return city.is_road(t)
 	_car.solid_rect = city.solid_rect
 	if Game.vehicle != "":
+		if not Game.facts.get("drive_tip_shown", false) and not dialogue.visible: # one-time driving tutorial on first car use
+			Game.facts["drive_tip_shown"] = true
+			Game.news.emit("Driving: %s accelerates, %s brakes, %s and %s steer, %s is the handbrake (drift). %s gets you out, and H lists every key." % [Keys.name_of("forward"), Keys.name_of("back"), Keys.name_of("left"), Keys.name_of("right"), Keys.name_of("handbrake"), Keys.name_of("vehicle")])
 		_car.setup_for(Game.vehicle, Game, _free_mult())
 		_car.throttle = 1.0 if fwd else 0.0
 		_car.braking = 1.0 if back else 0.0

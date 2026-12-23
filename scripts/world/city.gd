@@ -97,7 +97,7 @@ static var PLACE_DEFS := {
 	"funeral": {"name": "Lombardi Funeral Home", "block": Vector2i(9, 0), "lot": 1, "faction": "", "people": [], "interior": "funeral_home", "floors": 2},
 	"church": {"name": "St. Dom's Church", "block": Vector2i(9, 0), "lot": 3, "faction": "", "people": [], "interior": "church", "floors": 3},
 	"dragon": {"name": "Golden Dragon Restaurant", "block": Vector2i(11, 1), "lot": 1, "faction": "", "people": [], "floors": 2},
-	"cityhall": {"name": "City Hall", "block": Vector2i(8, 2), "lot": 0, "faction": "", "people": [], "floors": 7},
+	"cityhall": {"name": "City Hall", "block": Vector2i(8, 2), "lot": 0, "faction": "", "people": [], "floors": 7, "interior": "cityhall"},
 	"railyard": {"name": "Eastside Rail Yard", "block": Vector2i(7, 3), "lot": -1, "faction": "", "people": [], "floors": 1},
 	"truckstop": {"name": "Highway Truck Stop", "block": Vector2i(13, 2), "lot": 2, "faction": "", "people": [], "floors": 1},
 	"gasstation": {"name": "Cedar Flats Gas", "block": Vector2i(14, 3), "lot": 1, "faction": "dixon", "people": [], "floors": 1},
@@ -112,10 +112,10 @@ static var PLACE_DEFS := {
 	"sub_oldtown": {"name": "Old Town Station", "block": Vector2i(8, 0), "lot": 0, "faction": "", "people": [], "floors": 1, "station": "subway"},
 	"sub_chinatown": {"name": "Chinatown Station", "block": Vector2i(10, 0), "lot": 0, "faction": "", "people": [], "floors": 1, "station": "subway"},
 	"bus_cedar": {"name": "Cedar Flats Bus Stop", "block": Vector2i(13, 2), "lot": 3, "faction": "", "people": [], "floors": 1, "station": "bus"},
-	"bank_mercantile": {"name": "First Mercantile Bank", "block": Vector2i(2, 3), "lot": -1, "faction": "", "people": [], "floors": 16},
-	"bank_trust": {"name": "Harbor Trust Bank", "block": Vector2i(5, 3), "lot": 1, "faction": "", "people": [], "floors": 12},
-	"bank_savings": {"name": "Pacific Savings & Loan", "block": Vector2i(9, 3), "lot": 0, "faction": "", "people": [], "floors": 10},
-	"exchange": {"name": "City Stock Exchange", "block": Vector2i(3, 2), "lot": 3, "faction": "", "people": [], "floors": 18},
+	"bank_mercantile": {"name": "First Mercantile Bank", "block": Vector2i(2, 3), "lot": -1, "faction": "", "people": [], "floors": 16, "interior": "bank_mercantile"},
+	"bank_trust": {"name": "Harbor Trust Bank", "block": Vector2i(5, 3), "lot": 1, "faction": "", "people": [], "floors": 12, "interior": "bank_trust"},
+	"bank_savings": {"name": "Pacific Savings & Loan", "block": Vector2i(9, 3), "lot": 0, "faction": "", "people": [], "floors": 10, "interior": "bank_savings"},
+	"exchange": {"name": "City Stock Exchange", "block": Vector2i(3, 2), "lot": 3, "faction": "", "people": [], "floors": 18, "interior": "exchange"},
 	"club_brighton": {"name": "Brighton Ballroom", "block": Vector2i(6, 4), "lot": 2, "faction": "", "people": [], "floors": 3},
 	"gallery": {"name": "Meridian Art Gallery", "block": Vector2i(2, 1), "lot": 3, "faction": "", "people": [], "interior": "gallery", "floors": 3},
 	"velvet_room": {"name": "The Velvet Room", "block": Vector2i(3, 0), "lot": 1, "faction": "", "people": [], "interior": "velvet_room", "floors": 2},
@@ -139,6 +139,8 @@ var places := {} # id -> {name, rect, door, faction, people, interior}
 ## roads; their tiles are CURVE (not filled) so cars and the walker still follow them tile by tile.
 var curves: Array = [] # {pts: PackedVector2Array, bulb: Vector2 (Vector2.INF if none), loop: bool}
 var gates: Array = [] # road tiles that end at the forest edge: a barricade is drawn there
+var hideouts := {} # alley tiles: sit in one and chasing cops lose sight twice as fast
+var yard_tiles := {} # open gravel yards (DIRT, but wide open: no hiding)
 var carved := {} # blocks turned into an alley or a drift yard (no sidewalk loop, no walkers)
 var _grid_blocks := {} # blocks with square streets (the rest wind or run as farm roads)
 
@@ -280,9 +282,13 @@ func _carve_alleys_and_yards(taken: Dictionary) -> void:
 						taken.erase(Vector2i(x, y))
 			if yard:
 				_fill(blk, DIRT)
+				for yy in range(blk.position.y, blk.end.y):
+					for xx in range(blk.position.x, blk.end.x):
+						yard_tiles[Vector2i(xx, yy)] = true
 			else:
 				for y in range(blk.position.y, blk.end.y):
 					tiles[y][blk.position.x + 2] = ROAD
+					hideouts[Vector2i(blk.position.x + 2, y)] = true
 					tiles[y][blk.position.x + 3] = PARK
 
 
@@ -737,6 +743,13 @@ func solid_rect(p: Vector2i) -> Rect2:
 	var c := curb_sides(p)
 	var o := Vector2(p) * TILE_PX
 	return Rect2(o + Vector2(c.x, c.y) * CURB, Vector2(TILE_PX, TILE_PX) - Vector2(c.x + c.z, c.y + c.w) * CURB)
+
+
+## True where a chased driver can tuck out of sight: an alley or a dirt lane (not an open gravel yard).
+func is_hideout(p: Vector2i) -> bool:
+	if hideouts.has(p):
+		return true
+	return p.x >= 0 and p.y >= 0 and p.y < tiles.size() and p.x < tiles[0].size() and tiles[p.y][p.x] == DIRT and not yard_tiles.has(p)
 
 
 func is_road(p: Vector2i) -> bool:

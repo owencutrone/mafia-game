@@ -19,6 +19,7 @@ var _moving := false
 var _night := 0.0
 var _glow := CityGlow.new()
 var _prod_refresh := 0.0
+var _floor: Node2D # cached floor layer (scripts/view/room_floor.gd)
 var _font: Font = load("res://assets/fonts/Inter.ttf")
 var shell: RoomShell # homes and story rooms ("art": "home"): cached floor and tall walls with real 2D lights
 var home := false
@@ -76,11 +77,19 @@ func _draw() -> void:
 		return
 	var size: Vector2i = room.size
 	var fc := Color(room.floor)
-	if not home:
-		InteriorStyle.walls(self, room, _t)
+	if home:
+		HomeWall.live_wall(self, room, _t)
+	elif room.get("outdoor", false):
+		InteriorStyle.walls(self, room, _t) # animated water and hedges: drawn live
 		InteriorStyle.floor(self, room)
 	else:
-		HomeWall.live_wall(self, room, _t)
+		if _floor == null:
+			_floor = load("res://scripts/view/room_floor.gd").new()
+			_floor.z_index = -1
+			add_child(_floor)
+		if not is_same(_floor.room, room):
+			_floor.room = room
+			_floor.queue_redraw()
 	# floor decor (dance floor, puddles) sits under everything
 	for d in room.get("decor", []):
 		if home and HomeWall.decor(self, d, _t, room):
