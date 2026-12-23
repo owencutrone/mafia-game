@@ -21,6 +21,8 @@ var is_sliding := false
 var is_drifting := false
 var drift_angle := 0.0
 var last_impact := 0.0 # speed (px/s) of the last wall hit, 0 when none this step
+var last_normal := Vector2.ZERO # unit vector pointing away from the wall that was hit this step
+var spin := 0.0 # extra yaw from a crash (rad/s): a spin-out; it decays and the tyres lose grip while it lasts
 
 var engine_power := 900.0
 var reverse_power := 420.0
@@ -58,7 +60,15 @@ func setup_for(id: String, game: Node, spd_mult: float) -> void:
 	inertia = 1.0 + (br - 1.0) * 0.4
 
 
+## A hit from another car or a kick from a wall: change velocity and throw the car into a spin.
+func apply_impulse(new_velocity: Vector2, spin_kick: float) -> void:
+	velocity_world = new_velocity
+	spin = clampf(spin + spin_kick, -6.0, 6.0)
+	speed = velocity_world.dot(Vector2.from_angle(heading))
+
+
 func stop() -> void:
+	spin = 0.0
 	velocity_world = Vector2.ZERO
 	speed = 0.0
 	angular_velocity = 0.0
@@ -72,6 +82,7 @@ func stop() -> void:
 
 func step(delta: float) -> void:
 	last_impact = 0.0
+	last_normal = Vector2.ZERO
 	_steer(delta)
 	_engine(delta)
 	_grip(delta)
@@ -117,11 +128,15 @@ func _grip(delta: float) -> void:
 	var lat := velocity_world.dot(rv)
 	var g := handbrake_lateral_grip if handbrake else lateral_grip
 	g *= 1.0 - clampf(absf(speed) / max_speed, 0.0, 1.0) * 0.25
+	g /= 1.0 + absf(spin) * 0.8 # spinning out: the tyres let go
 	lat *= exp(-g * delta)
 	velocity_world = fv * fw + rv * lat
 
 
 func _rot(delta: float) -> void:
+	if absf(spin) > 0.01:
+		heading = wrapf(heading + spin * delta, -PI, PI)
+		spin = move_toward(spin, 0.0, (1.6 + absf(speed) / max_speed * 1.2) * delta)
 	if absf(speed) < 12.0:
 		angular_velocity = move_toward(angular_velocity, 0.0, 8.0 * delta)
 		return
@@ -157,9 +172,11 @@ func _integrate(delta: float) -> void:
 	var move := velocity_world * delta
 	var hit := false
 	var impact := 0.0
+	var normal := Vector2.ZERO
 	var nx := pos + Vector2(move.x, 0.0)
 	if _blocked(nx):
 		impact = maxf(impact, absf(velocity_world.x))
+		normal.x = -signf(velocity_world.x)
 		velocity_world.x *= -collision_bounce
 		hit = true
 	else:
@@ -167,12 +184,16 @@ func _integrate(delta: float) -> void:
 	var ny := pos + Vector2(0.0, move.y)
 	if _blocked(ny):
 		impact = maxf(impact, absf(velocity_world.y))
+		normal.y = -signf(velocity_world.y)
 		velocity_world.y *= -collision_bounce
 		hit = true
 	else:
 		pos = ny
 	if hit:
 		last_impact = impact
+		last_normal = normal.normalized() if normal != Vector2.ZERO else Vector2.ZERO
+		if last_normal != Vector2.ZERO and impact > 80.0:
+			spin = clampf(spin + Crash.spin_kick(heading, last_normal, impact) * 0.6, -6.0, 6.0)
 		velocity_world *= 1.0 - collision_speed_loss * clampf(impact / max_speed, 0.1, 1.0)
 		angular_velocity *= 0.5
 		for i in 6: # a car pinned inside a wall by rotation is pushed back out

@@ -68,6 +68,36 @@ const GOALS := [
 		"win": "You did it! Brace yourself. (Hug.)", "lose": "Aww. Hug anyway?"},
 ]
 
+## Santo Perro games: the same goals, same order, asked by the new cast in their own voices.
+const PERRO_GOALS := [
+	{"contact": "dice", "ask": "Numbers, Shawn. Put $15,000 more in the till by Sunday. How is your business.",
+		"win": "That's real money. The envelope is yours.", "lose": "Nothing? Next week then. Count better."},
+	{"contact": "dice", "ask": "Big ask. $40,000 up this week. Run the contracts, hit the fence, whatever. The bigger the number, the louder the street.",
+		"win": "Forty. Now I'm nervous about you. Good nervous.", "lose": "Too big a swing. No shame. Some shame."},
+	{"contact": "moss", "ask": "I want to hear you hold 2 districts by Sunday. Buy a quiet corner or push in. Pick the cheap blood.",
+		"win": "Two corners. Mama Edie would be proud.", "lose": "Still two short? Patience is also a weapon."},
+	{"contact": "moss", "ask": "Four districts by Sunday. Don't make me sound like a prophet and then miss.",
+		"win": "Four. Say it out loud, it sounds like a country.", "lose": "Four was a lot. Try again when you've got the people."},
+	{"contact": "aunt_dee", "ask": "Baby, get 3 on your crew by Sunday. I'll bring the food. Don't ask.",
+		"win": "THREE! I told the whole block.", "lose": "Short a person? I volunteer. I'm very good at standing."},
+	{"contact": "aunt_dee", "ask": "Five people at your table. A real crew. I'll bring the folding chairs.",
+		"win": "Five! That's a card game and a church supper at once.", "lose": "Four is a start. Five is a table. Hire carefully."},
+	{"contact": "pudge", "ask": "Keep the heat under 30 by Sunday. I looked it up. Twice.",
+		"win": "Cool as a freezer. I knew it.", "lose": "Too hot. Go easy, or pay someone to lose a file."},
+	{"contact": "pudge", "ask": "No raids this week. Not a one. I've got a bad feeling and a second opinion that agrees.",
+		"win": "Quiet week. Suspiciously quiet. Enjoy it.", "lose": "They raided. I'd say I told you, but I said it quietly."},
+	{"contact": "kee", "ask": "Make 2,500 this week and I'll let you buy me lunch. That is not a joke.",
+		"win": "You did it! Lunch is on you.", "lose": "Aww. Lunch anyway?"},
+]
+
+## Goal i for this game: the Made Man row, or its Santo Perro voice.
+static func _gd(game: Node, i: int) -> Dictionary:
+	var gd: Dictionary = GOALS[i]
+	if game.is_perro():
+		gd = gd.duplicate()
+		gd.merge(PERRO_GOALS[i], true)
+	return gd
+
 
 # ---------- state ----------
 static func state(b: Dictionary) -> Dictionary:
@@ -143,7 +173,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Array
 	# resolve this week's goal
 	var g: Dictionary = c.goal
 	if not g.is_empty():
-		var gd: Dictionary = GOALS[int(g.idx)]
+		var gd: Dictionary = _gd(game, int(g.idx))
 		if _goal_met(gd, g, m, b):
 			game._cash(int(gd.reward), "Bonus from %s" % game.person_name(gd.contact))
 			c.goals_done = int(c.goals_done) + 1
@@ -191,7 +221,7 @@ static func _offer(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> voi
 	var m := metrics(b, game)
 	var pool := []
 	for i in GOALS.size():
-		var cand: Dictionary = GOALS[i]
+		var cand: Dictionary = _gd(game, i)
 		var skip := false
 		if cand.kind in ["turf", "crew"]:
 			skip = int(m[cand.kind]) >= int(cand.n) or int(m[cand.kind]) + 2 < int(cand.n)
@@ -206,7 +236,7 @@ static func _offer(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> voi
 		return
 	var idx: int = pool[rng.randi() % pool.size()]
 	c.goal_offer = {"idx": idx}
-	var gd: Dictionary = GOALS[idx]
+	var gd: Dictionary = _gd(game, idx)
 	game.send_text(gd.contact, "%s (Risk: %s, bonus $%s.)" % [gd.ask, gd.risk, Retro.fmt(int(gd.reward))], [
 		{"key": "goal_yes", "label": "I'm in.", "reply": "Good. Sunday I check."},
 		{"key": "goal_no", "label": "Not this week.", "reply": "Fine. The offer walks when I do."}])
@@ -225,8 +255,8 @@ static func replied(b: Dictionary, game: Node, key: String) -> void:
 static func goal_line(b: Dictionary, game: Node) -> String:
 	var c := state(b)
 	if not c.goal.is_empty():
-		var gd: Dictionary = GOALS[int(c.goal.idx)]
+		var gd: Dictionary = _gd(game, int(c.goal.idx))
 		return "%s wants: %s (%s risk, +$%s)" % [game.person_name(gd.contact), gd.ask.split(".")[0] + ".", gd.risk, Retro.fmt(int(gd.reward))]
 	if not c.goal_offer.is_empty():
-		return "Open offer from %s. Answer the text on your phone." % game.person_name(GOALS[int(c.goal_offer.idx)].contact)
+		return "Open offer from %s. Answer the text on your phone." % game.person_name(_gd(game, int(c.goal_offer.idx)).contact)
 	return "No goal this week. Next one comes Sunday."

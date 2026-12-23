@@ -213,6 +213,8 @@ func hand_in(id: String, amount: int, day: int) -> int:
 	elif sk["marked"]:
 		sk["marked"] = false     # clean run: the test clears him
 	ledger.append({"day": day, "id": id, "expected": amount, "handed": handed})
+	while ledger.size() > 1 and day - int(ledger[0]["day"]) > 2 * WEEK:   # only the last week matters: keep saves and scans small
+		ledger.pop_front()
 	return handed
 
 ## Ledger lines for the last week. Shortfalls are the clue; the player has to notice.
