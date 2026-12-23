@@ -573,15 +573,29 @@ func _pursuit_tick(delta: float) -> void:
 	elif Pursuit.stars_for_heat(heat) > 0 and view.cop_near(320.0) and (Pursuit.stars_for_heat(heat) >= 2 or absf(_car.speed) > 140.0):
 		want = Pursuit.stars_for_heat(heat) # a patrol car spots a wanted man (or a speeder): the chase starts
 	var tk: Vector2i = view.tile_at(_car.pos)
-	pu.hidden = city.tiles[tk.y][tk.x] == City.DIRT if (tk.x >= 0 and tk.y >= 0 and tk.y < city.tiles.size() and tk.x < city.tiles[0].size()) else false
+	pu.hidden = city.is_hideout(tk)
 	if Game.vehicle == "" and _car.velocity_world.length() < 20.0:
 		pu.hidden = true # on foot and keeping still: cops cruise past
 	var before := pu.stars
+	pu.lose_rate = Cover.lose_rate(Game)
+	if Game.facts.has("call_off"): # a cop on the payroll called the chase off (Cover)
+		Game.facts.erase("call_off")
+		if pu.stars > 0:
+			pu.reset()
+			Audio.chase_end()
+			Game.facts.biz.heat = minf(float(Game.facts.biz.heat), 14.0)
+			Game.news.emit("The chase is called off.")
+		return
 	pu.update(delta, _car, want)
+	if pu.stars > 0:
+		Game.facts["chase_stars"] = pu.stars
+	elif Game.facts.has("chase_stars"):
+		Game.facts.erase("chase_stars")
 	if pu.stars > 0:
 		Audio.siren_distance(pu.nearest_cop_dist(_car.pos))
 	if pu.stars > 0 and before == 0:
 		Audio.chase_start()
+		Cover.chase_started(Game) # they have your car and plate now: swap cars, plates or disguise to shake it
 		Game.news.emit("Sirens! The cops are after you (%d star%s). Lose them: break line of sight, hide, or outrun them." % [pu.stars, "" if pu.stars == 1 else "s"])
 	for h in pu.hits:
 		if Game.vehicle != "" and Cars.CARS.has(Game.vehicle):
@@ -746,6 +760,7 @@ func _free_drive(delta: float) -> void:
 		cam.set("follow", true)
 	_car.is_road = func(t: Vector2i) -> bool: return city.is_road(t)
 	_car.solid_rect = city.solid_rect
+	_car.blockers = city.roundabouts
 	if Game.vehicle != "":
 		if not Game.facts.get("drive_tip_shown", false) and not dialogue.visible: # one-time driving tutorial on first car use
 			Game.facts["drive_tip_shown"] = true
@@ -933,6 +948,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			msg = Cars.jack_kind(Game, str(tgt.kind), str(tgt.color), jr)
 			if Game.vehicle != "":
 				Audio.car_door()
+				var wm := Cover.witness(Game, jr, "jack", 1.4 if _near_traffic() else 1.0)
+				if wm != "":
+					msg += " " + wm
 		if msg != "":
 			Game.news.emit(msg)
 			Game.changed.emit()
@@ -1309,6 +1327,13 @@ func _open_place(pid: String) -> void:
 			_menu.visible = false
 			dialogue.open(id))
 		col.add_child(b)
+	if pid == Boats.MARINA:
+		any = true
+		var mb := Retro.button("Browse boats", 280)
+		mb.pressed.connect(func():
+			_menu.visible = false
+			ShopPanel.open_marina(self))
+		col.add_child(mb)
 	var extra_rooms := []
 	if pid == "lucia" and Game.gang == "romano" and Game.story >= 12:
 		extra_rooms.append(["Sunday dinner with the family", "sunday_dinner"])
@@ -1347,6 +1372,16 @@ func _open_place(pid: String) -> void:
 			Iris.go(get_tree(), INTERIOR_SCENE))
 		col.add_child(hb)
 	if pid == "home" and Game.facts.has("biz"):
+		for pr in [["beach_house", "Drive down to the beach house"], ["mansion", "Go up to the hilltop mansion"]]:
+			if not Lifestyle.owned(Game, pr[0]):
+				continue
+			var pid2: String = pr[0]
+			var pb := Retro.button(pr[1], 280)
+			pb.pressed.connect(func():
+				Game.location = pid2
+				Audio.door_open()
+				Iris.go(get_tree(), INTERIOR_SCENE))
+			col.add_child(pb)
 		for sid in Sites.owned(Game.facts.biz):
 			var sidd: String = sid
 			var sb := Retro.button("Visit the " + Sites.SITES[sid].name.to_lower(), 280)

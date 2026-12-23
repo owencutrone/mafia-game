@@ -72,6 +72,7 @@ func set_city(c: City) -> void:
 	ragdolls.solid = func(p: Vector2) -> bool:
 		var t := tile_at(p)
 		return not city.is_road(t) and city.solid_rect(t).has_point(p)
+	_ai.set_rings(c.roundabouts)
 	_ai.setup(segs)
 	_traffic.ai = _ai
 	_traffic.setup(segs)
@@ -417,6 +418,11 @@ func _draw_ground() -> void:
 				draw_rect(Rect2(c + Vector2(5 + k * 12, 2 * TS + 4), Vector2(5, 12)), Color(1, 1, 1, 0.55))
 	if _detail:
 		CityDetail.draw(self, city, _vr, _draw_lamp)
+	for rc in city.roundabouts:
+		if Rect2(rc - Vector2(80, 80), Vector2(160, 160)).intersects(_vr):
+			draw_circle(rc, City.ISLAND_R + 5.0, Pal.WALK)
+			draw_circle(rc, City.ISLAND_R, Pal.GRASS)
+			_pxc(rc + Vector2(0, -3), 11.0, Pal.TREE)
 	_draw_gates()
 
 
@@ -566,7 +572,7 @@ func ai_hits() -> Dictionary:
 
 func wanted_heat() -> float:
 	var f: Dictionary = Game.facts
-	return float(f.biz.get("heat", 0.0)) if f.has("biz") else 0.0
+	return Cover.effective(Game, float(f.biz.get("heat", 0.0))) if f.has("biz") else 0.0 # cops act on heat seen through your cover
 
 
 func _draw_cars() -> void:
