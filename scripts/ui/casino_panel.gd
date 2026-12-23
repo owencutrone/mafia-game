@@ -353,7 +353,11 @@ func _roulette(back: bool) -> void:
 func _wrap(f: Callable) -> Callable:
 	return func():
 		var before: int = int(Casino.state(Game).won)
+		var cash0: int = Game.money
 		f.call()
+		var won: int = Game.money - cash0
+		if won > 0: # chips clatter into the tray; a big win rings the jackpot bells
+			Audio.jackpot_bells() if won >= 5000 else Audio.coin_payout()
 		if msg != "" and not CasinoOwn.owned(Game):
 			var extra := CasinoExtra.staff_line(int(Casino.state(Game).won) - before, rng)
 			if extra != "":
@@ -396,7 +400,7 @@ func _craps() -> void:
 	var cl := Retro.label(cap_text, 18, Retro.EDGE, true)
 	cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stage.add_child(cl)
-	var roll := func(kind: String): return func(): msg = CasinoExtra.craps(Game, kind, bet, rng); _read_dice()
+	var roll := func(kind: String): return func(): Audio.dice_roll(); msg = CasinoExtra.craps(Game, kind, bet, rng); _read_dice()
 	if line != "":
 		var r := _center(stage)
 		r.add_child(CasinoKit.spot("ROLL THE DICE", "Roll for the point", Color("b8801c"), _wrap(roll.call("pass")), 260))

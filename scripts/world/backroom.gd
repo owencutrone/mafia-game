@@ -170,6 +170,7 @@ static func hire(b: Dictionary, game: Node, what: String) -> String:
 		return "That costs $%s." % Retro.fmt(int(cost))
 	game._cash(-cost, "Hired a " + what)
 	s[key] = int(s[key]) + 1
+	Audio.hire_bell()
 	return "Hired a %s (wage $%s a week)." % [what, Retro.fmt(int(Fronts.px(b, DEALER_WEEK if what == "dealer" else BOUNCER_WEEK)))]
 
 
@@ -181,6 +182,7 @@ static func fire(b: Dictionary, what: String) -> String:
 	s[key] = int(s[key]) - 1
 	if key == "dealers" and int(s.dealers) == 0:
 		s.good = "off"
+	Audio.fire_thud()
 	return "Let a %s go." % what
 
 
