@@ -88,6 +88,27 @@ func _ready() -> void:
 	check(Warehouses.stage(b) == 7 and Warehouses.stage_name(b) == "Ruler of the city", "six full depots rule the city")
 	check(Warehouses.staff(b) > 300, "hundreds of staff at the top")
 	check(float(b.heat) < 100.0, "heat is a cost, not a cap")
+	# map and room
+	check(Warehouses.depot_at(b, "dock12") == 0 and Warehouses.depot_at(b, "docks") == 5 and Warehouses.depot_at(b, "bank") == -1, "depots stand at map places")
+	check(Warehouses.next_place(b) == "", "all six places taken")
+	for i in 6:
+		var rm: Dictionary = DepotRooms.room(i, Game)
+		check(rm.extras.size() >= 20 and rm.extras.size() <= 90, "depot %d floor shows its crowd (%d)" % [i, rm.extras.size()])
+		check(rm.size.x >= 18 and Rect2i(Vector2i.ZERO, rm.size).has_point(rm.spawn), "depot %d room has a spawn" % i)
+		for e: Array in rm.extras:
+			var blocked := false
+			for f: Array in rm.furniture:
+				if (f[0] as Rect2i).has_point(e[0]):
+					blocked = true
+			check(not blocked, "no worker stands inside furniture")
+	Warehouses.set_shift(b, 0, "idle")
+	check(DepotRooms.room(0, Game).extras.is_empty(), "a closed depot is empty")
+	Warehouses.set_shift(b, 0, "day")
+	Game.day += 1
+	var before_out: float = Warehouses.depot_pallets(b, Warehouses.depots(b)[0])
+	check(Warehouses.dispatch(b, Game, 0).contains("walks the floor"), "manager dispatch works")
+	check(Warehouses.depot_pallets(b, Warehouses.depots(b)[0]) > before_out, "dispatch lifts tonight's output")
+	check(Warehouses.dispatch(b, Game, 0).contains("already"), "dispatch once a day")
 	# raids: they wait for an answer, each answer ends it, guards help, ignoring pays
 	b.heat = 120.0
 	var got := 0
