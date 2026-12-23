@@ -157,10 +157,13 @@ func _build() -> void:
 	for sx in stats:
 		tiles.add_child(Retro.tile(sx[0], sx[1], sx[2]))
 	col.add_child(tiles)
-	if str(b.news) != "":
+	var home_tab: bool = tab == "sell"
+	if home_tab and str(b.news) != "":
 		col.add_child(Retro.banner("Today: " + str(b.news), Retro.EDGE, 15))
 	var prob := Business.problem(b, Game)
-	if not prob.is_empty():
+	if not prob.is_empty() and not home_tab:
+		col.add_child(Retro.label("A problem needs you on the Sell tab.", 14, Retro.HOT))
+	if not prob.is_empty() and home_tab:
 		col.add_child(Retro.banner("PROBLEM: %s. %s" % [prob.title, prob.text], Retro.HOT))
 		var prow := HFlowContainer.new()
 		col.add_child(prow)
@@ -180,7 +183,8 @@ func _build() -> void:
 			FirstWeek.see(b, tab)
 		FirstWeek.sync(b, Game)
 		var wh := FirstWeek.hint(b, Game)
-		if wh != "":
+		if wh != "" and (home_tab or Game.day <= 14):
+			wh = wh.replace("Week 1 · ", "").replace("Week 2 · ", "")
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
 	var rail_t := Retro.label("MENU", 12, Retro.DIM)
 	rail.add_child(rail_t)
