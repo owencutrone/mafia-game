@@ -187,16 +187,20 @@ func step(cars: Array, delta: float, player: Vector2, player_dir := Vector2.RIGH
 			c.erase("hwy_wait")
 		if c.at > c.hi:
 			c.at = c.hi
-			c.dir = -1.0
+			if c.seg.get("oneway", 0.0) == 0.0 and not _merge_clear(c.seg, c.at, -1.0, c):
+				c.v = 0.0   # wait at the dead end until the other lane has room for the u-turn
+			else:
+				c.dir = -1.0
 			if c.seg.get("oneway", 0.0) > 0.0:
-				c.at = maxf(c.lo, 0.0)   # one-way: leave at the far end, come back in at the start
-				c.dir = 1.0
+				_wrap_oneway(c, maxf(c.lo, 0.0), 1.0, view_rect)
 		elif c.at < c.lo:
 			c.at = c.lo
-			c.dir = 1.0
+			if c.seg.get("oneway", 0.0) == 0.0 and not _merge_clear(c.seg, c.at, 1.0, c):
+				c.v = 0.0
+			else:
+				c.dir = 1.0
 			if c.seg.get("oneway", 0.0) < 0.0:
-				c.at = c.hi
-				c.dir = -1.0
+				_wrap_oneway(c, c.hi, -1.0, view_rect)
 		if c.get("hunter", false):
 			_hunt_effects(c, player, delta)
 		c["honk"] = maxf(0.0, c.get("honk", 0.0) - delta)
@@ -398,6 +402,8 @@ func _crossing(c: Dictionary, prev: float, player: Vector2) -> void:
 			if _tunnel_at(c.seg, n.at):
 				return   # no turning off underground
 			var nd: float = 1.0 if rng.randf() < 0.5 else -1.0
+			if c.seg.get("oneway", 0.0) != 0.0 and not c.get("hunting", false) and _last_crossing(c.seg, n.at, c.dir):
+				turn_p = 1.0   # end of a one-way street: take the last turn instead of vanishing off the end and respawning
 			if c.get("hunting", false):
 				var pc: float = player.y if c.h else player.x
 				var diff := pc - cross_c
@@ -411,6 +417,8 @@ func _crossing(c: Dictionary, prev: float, player: Vector2) -> void:
 			var ow2: float = other.get("oneway", 0.0)
 			if ow2 != 0.0:
 				nd = ow2   # onto a one-way street only the legal way
+			if turn_p > 0.0 and not _merge_clear(other, cross_c, nd, c):
+				turn_p = 0.0   # no gap in that lane: keep going straight instead of cutting in
 			if rng.randf() < turn_p and cross_c >= other.lo and cross_c <= other.hi and not _tunnel_at(other, cross_c):
 				set_seg(c, other)
 				c.at = cross_c
@@ -418,6 +426,44 @@ func _crossing(c: Dictionary, prev: float, player: Vector2) -> void:
 				c.v *= 0.6
 				c["fresh"] = true
 			return
+
+
+## A one-way street with no turn left at its end: the car leaves the map there and re-enters at the start,
+## but only while neither end is on screen (else it waits at the end), and only if the start lane is clear.
+func _wrap_oneway(c: Dictionary, start_at: float, dir: float, view_rect: Rect2) -> void:
+	var here := pos(c)
+	c.at = c.hi if dir > 0.0 else maxf(c.lo, 0.0)
+	var there_at := start_at
+	var keep_at: float = c.at
+	c.at = there_at
+	var there := pos(c)
+	c.at = keep_at
+	var seen: bool = view_rect.size != Vector2.ZERO and (view_rect.grow(40).has_point(here) or view_rect.grow(40).has_point(there))
+	var clear := true
+	for o in _lanes.get(int(c.seg.get("id", -1)) * 2 + (1 if dir > 0.0 else 0), []):
+		if o != c and absf(o.at - there_at) < GAP * 2.0:
+			clear = false
+	if seen or not clear:
+		c.v = 0.0
+		c.dir = dir   # still facing the legal way while it waits
+		return   # wait at the end of the street
+	c.at = there_at
+	c.dir = dir
+	c["wrapped"] = true
+
+
+func _merge_clear(sg: Dictionary, at: float, dir: float, me: Dictionary) -> bool:
+	for o in _lanes.get(int(sg.get("id", -1)) * 2 + (1 if dir > 0.0 else 0), []):
+		if o != me and absf(o.at - at) < GAP + 14.0:
+			return false
+	return true
+
+
+func _last_crossing(sg: Dictionary, at: float, dir: float) -> bool:
+	for m in _by_seg.get(sg.id, []):
+		if (m.at - at) * dir > 1.0:
+			return false
+	return true
 
 
 ## What a cop or gang driver does once close to you: ram, or (gang) shoot from the side.
