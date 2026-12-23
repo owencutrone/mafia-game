@@ -174,10 +174,12 @@ func _ready() -> void:
 	check(Cars.haul_deliver(Game, "nowhere") == "" and Cars.haul_deliver(Game, dest).contains("$"), "delivered")
 	check(Game.money == m1 + big and not Game.facts.has("haul"), "paid")
 	Game.vehicle = "scooter"
+	Game.facts.erase("haul_count")
 	Cars.haul_start(Game, rh)
 	check(not Game.facts.has("haul") or int(Game.facts.haul.pay) < big, "scooter earns less")
 	Game.facts.erase("haul")
 	Game.vehicle = "van"
+	Game.facts.erase("haul_count")
 	Cars.haul_start(Game, rh)
 	Game.day += 5
 	var m2: int = Game.money

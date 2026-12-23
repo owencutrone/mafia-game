@@ -39,6 +39,8 @@ var _sites: Array = [] # [{rect: Rect2}] buildings that get scaffolding on their
 var _vr := Rect2(-1e6, -1e6, 2e6, 2e6)
 var _cars: Array = [] # {pos, dir, color, lane_axis}
 var _life := CityLife.new()
+var ragdolls := Ragdoll.new()  # people thrown by cars, riders thrown off bikes (scripts/world/ragdoll.gd)
+var player_hidden := false      # true while the player is a ragdoll
 var _glow := CityGlow.new()
 var _beams: Array = []
 var _grade := CityGrade.new()
@@ -67,6 +69,9 @@ func set_city(c: City) -> void:
 		_cars.append({"seg": sg, "h": sg.h, "line": sg.line, "at": along, "dir": dir, "lo": sg.lo, "hi": sg.hi, "speed": rng.randf_range(40, 95) * (1.6 if sg.hwy else 1.0) * (0.7 if kind in ["delivery", "limo"] else 1.0),
 			"color": CityLife.paint(kind, rng.randi()), "kind": kind})
 	_life.setup(c)
+	ragdolls.solid = func(p: Vector2) -> bool:
+		var t := tile_at(p)
+		return not city.is_road(t) and city.solid_rect(t).has_point(p)
 	_ai.set_rings(c.roundabouts)
 	_ai.setup(segs)
 	_traffic.ai = _ai
@@ -99,6 +104,7 @@ func _process(delta: float) -> void:
 	_life.crowd = StreetEvents.crowd(Game.hour())
 	_life.hour = Game.hour()
 	_life.update(delta)
+	ragdolls.step(delta)
 	StreetProps.update(_street_props, delta)
 	var dy: int = Game.day
 	var hr := Game.hour()
@@ -177,12 +183,13 @@ func _draw_all() -> void:
 			continue
 		CityLife.person(self, tile_center(street_people[id]) + Vector2(0, 12), PixelPerson.look_for(id), 0, 0.0, false, 0.5)
 	_life.draw_peds(self, vr, zoom, night, _lights)
+	ragdolls.draw(self, _vr)
 	_life.draw_bubbles(self, _font, player_pos, zoom)
 	StreetProps.draw(self, street_props, vr)
 	_draw_van()
 	_draw_stakeout_van()
 	_draw_rival_vans()
-	if show_player:
+	if show_player and not player_hidden:
 		_draw_player()
 	for by in City.BH:
 		for bx in City.BW:
@@ -584,7 +591,7 @@ func ai_hits() -> Dictionary:
 
 func wanted_heat() -> float:
 	var f: Dictionary = Game.facts
-	return float(f.biz.get("heat", 0.0)) if f.has("biz") else 0.0
+	return Cover.effective(Game, float(f.biz.get("heat", 0.0))) if f.has("biz") else 0.0 # cops act on heat seen through your cover
 
 
 func _draw_cars() -> void:
