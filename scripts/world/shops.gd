@@ -43,6 +43,7 @@ const STORES := {
 		{"id": "revolver", "name": "Revolver", "price": 2200, "desc": "Six shots, no jams.", "gun": "revolver"},
 		{"id": "shotgun", "name": "Shotgun", "price": 3800, "desc": "Bulky. Crewmen love it.", "gun": "shotgun"},
 		{"id": "spare_vest", "name": "Spare Kevlar vest", "price": 2500, "desc": "For a crewman. Yours is separate.", "gun": "vest"},
+		{"id": "medkit", "name": "Medkit", "price": 400, "desc": "Press M in a fight or a heist: 2 HP back in a fight, 1 in a heist. Takes a pocket slot. Buy a few.", "gun": "medkit"},
 		{"id": "engraved", "name": "Engraved pistol", "price": 3000, "desc": "Pearl grip. Doesn't shoot better. Looks incredible.", "respect": 2}]},
 	"pawn": {"name": "Lucky Strike Pawn", "blurb": "Bats, knives, cheap iron. Stock changes. Nobody asks.", "arms_stock": "pawn", "items": []},
 	"blackmarket": {"name": "Dockside Dealer", "blurb": "Anything, at a markup. Silenced, automatic, no paper.", "arms_stock": "black", "items": [

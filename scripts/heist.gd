@@ -73,6 +73,8 @@ const PLANS := {
 	"loud": {"name": "Loud", "blurb": "2 coins, no smoke, 3 flashbangs, 9 spare mags", "coins": 2, "smokes": 0, "flash": 3, "spare": 9},
 }
 var plan := "balanced"
+var hp_max := 3
+var _med_t := 0.0
 var weapon_id := "pistol" # the best gun in your pockets (PlayerGear); one hitscan ray per shot
 var plan_b_used := false # once the alarm trips you may switch plans (B): the other kit, minus 10% of the take
 var planning := false # the plan board is up (not in headless runs)
@@ -157,6 +159,7 @@ func _ready() -> void:
 		guards = floors[0].guards
 	if not story.is_empty():
 		_story_setup()
+	hp_max = int(player.hp)
 	for id in _crew_ids():
 		var cp: Vector2 = player.pos + Vector2(-30, 30 * crew.size() + 30)
 		if not room.is_empty() and crew.size() < room.heist.crew.size():
@@ -578,6 +581,7 @@ func _process(delta: float) -> void:
 		cam.offset = Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 14.0 * trauma * trauma + kick
 		return
 	melee_cd = maxf(0.0, melee_cd - delta)
+	_med_t = maxf(0.0, _med_t - delta)
 	if reload_t >= 0.0:
 		reload_t += delta
 		if reload_t >= RELOAD:
@@ -680,6 +684,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		throw_smoke(get_global_mouse_position())
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_X and result.is_empty():
 		melee()
+	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_M and result.is_empty():
+		use_medkit()
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_R and result.is_empty():
 		reload_press()
 	elif ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_U and result.is_empty():
@@ -771,6 +777,16 @@ func melee() -> bool:
 
 ## Reload (R): press to start, press again inside the green window for a perfect (instant finish); a mistimed press fumbles
 ## and adds 0.6 s. Walking away from it is fine. Returns true if something happened.
+func use_medkit() -> bool:
+	if over or player.down or player.hp >= hp_max or _med_t > 0.0 or not PlayerGear.use_medkit(Game):
+		return false
+	player.hp = mini(hp_max, int(player.hp) + 1) # a heist has few HP: a kit is +1 here, +2 in street fights
+	_med_t = 1.0
+	Audio.reload_done()
+	_flash("Medkit. HP %d. (%d left)" % [player.hp, PlayerGear.medkits(Game)])
+	return true
+
+
 func reload_press() -> bool:
 	if over or player.down:
 		return false
@@ -1384,7 +1400,7 @@ func _hud() -> void:
 	if sneaking:
 		goal += "   (sneaking)"
 	goal += "   AMMO %d/%d (+%d)%s" % [ammo, MAG, spare, "  RELOADING" if reload_t >= 0.0 else ""]
-	goal += "   [C coin %d · G flash %d · V smoke %d · H hostage · U uniform%s · Z focus %d%%]" % [coins, flashbangs, smokes_left, " ON" if disguised else "", int(focus * 100.0)]
+	goal += "   [C coin %d · G flash %d · V smoke %d · H hostage · U uniform%s · Z focus %d%%%s]" % [coins, flashbangs, smokes_left, " ON" if disguised else "", int(focus * 100.0), " · M medkit %d" % PlayerGear.medkits(Game) if PlayerGear.medkits(Game) > 0 else ""]
 	var hint := ""
 	if _near_downed() >= 0:
 		hint = "Hold E: patch him up   ·   F: drag him"
