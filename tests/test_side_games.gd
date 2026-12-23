@@ -59,6 +59,8 @@ func _ready() -> void:
 	check(Interiors.ROOMS.has("pub") and Interiors.KINDS.has("pooltable"), "pub room")
 	# every game boots, starts, runs a few seconds of input and finishes or gets walked away from
 	for id in SideGames.GAMES:
+		if id in SideGames.DRIVES:
+			continue # played on the city map (tests/test_drive_events.gd)
 		var g: MiniGame = SideGames.make(id)
 		g.title = id
 		add_child(g)

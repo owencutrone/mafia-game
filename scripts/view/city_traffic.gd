@@ -8,6 +8,8 @@ const MAX_COPS := 6
 const KINDS := ["fender_bender", "arrest", "pulled_over", "tow_truck", "dropped_groceries"]
 const LIFE := 32.0
 
+var _own_ai := false
+var ai: TrafficAI          # shared driver brain (set by CityView)
 var segs: Array = []      # road segments: {h, line, lo, hi, hwy}
 var cops: Array = []      # {seg, at, dir, speed, chasing}
 var events: Array = []    # {kind, pos, h, line, t, life, c1, c2, seed}
@@ -32,6 +34,10 @@ static func stars(heat: float) -> int:
 
 func setup(road_segs: Array, seed_v := 99) -> void:
 	segs = road_segs
+	if ai == null:
+		ai = TrafficAI.new()   # standalone use (tests): this object drives its own cops
+		ai.setup(road_segs)
+		_own_ai = true
 	rng.seed = seed_v
 	cops.clear(); events.clear(); _deck.clear(); history.clear()
 	for i in MAX_COPS:
@@ -40,7 +46,10 @@ func setup(road_segs: Array, seed_v := 99) -> void:
 
 func _new_cop() -> Dictionary:
 	var sg: Dictionary = segs[rng.randi() % segs.size()]
-	return {"seg": sg, "at": rng.randf_range(maxf(sg.lo, 0.0), sg.hi), "dir": 1.0 if rng.randf() < 0.5 else -1.0, "speed": rng.randf_range(45.0, 65.0), "chasing": false}
+	var c := {"at": rng.randf_range(maxf(sg.lo, 0.0), sg.hi), "dir": 1.0 if rng.randf() < 0.5 else -1.0, "speed": rng.randf_range(45.0, 65.0), "chasing": false, "cruise": 0.0, "hunter": true}
+	c.cruise = c.speed
+	ai.set_seg(c, sg)
+	return c
 
 
 func active_cops(stars_n: int) -> int:
@@ -48,14 +57,12 @@ func active_cops(stars_n: int) -> int:
 
 
 func cop_pos(c: Dictionary) -> Vector2:
-	var sg: Dictionary = c.seg
-	var lane: float = sg.line * TS + TS + (TS / 2.0 if c.dir > 0 else -TS / 2.0) # one lane per road row
-	return Vector2(c.at, lane) if sg.h else Vector2(lane, c.at)
+	return TrafficAI.pos(c)
 
 
 var _stars := 0
 
-func update(delta: float, player: Vector2, stars_n: int, view_rect: Rect2) -> void:
+func update(delta: float, player: Vector2, stars_n: int, view_rect: Rect2, player_dir := Vector2.RIGHT) -> void:
 	_stars = stars_n
 	if (stars_n >= 2) != _was_chase:
 		_was_chase = stars_n >= 2
@@ -66,27 +73,42 @@ func update(delta: float, player: Vector2, stars_n: int, view_rect: Rect2) -> vo
 	var n := active_cops(stars_n)
 	for i in n:
 		var c: Dictionary = cops[i]
-		var sg: Dictionary = c.seg
+		var was: bool = c.chasing
 		c.chasing = stars_n >= 2
 		if c.chasing:
 			var pp := cop_pos(c)
 			if pp.distance_to(player) > 1000.0 and not view_rect.has_point(pp):
 				_jump_near(c, player, view_rect)   # a unit radios in and joins from off screen
-			sg = c.seg
-			var target: float = player.x if sg.h else player.y
-			var d: float = target - c.at
-			if absf(d) > 24.0:
-				c.dir = signf(d)
-			c.at += c.dir * (95.0 + 18.0 * stars_n) * delta * (1.0 if absf(d) > 24.0 else 0.25)
-		elif not on_break:
-			c.at += c.dir * c.speed * delta
-		if c.at > sg.hi:
-			c.at = sg.hi
-			c.dir = -1.0
-		elif c.at < sg.lo:
-			c.at = sg.lo
-			c.dir = 1.0
+			if stars_n >= 4 and i == n - 1:
+				_blockade(c, player, player_dir)   # the last unit parks across the road ahead of you
+			else:
+				c.erase("hold")
+				ai.pursue(c, player, 95.0 + 18.0 * stars_n)
+		else:
+			c.erase("hold")
+			if was or c.get("hunting", false):
+				ai.release(c, c.cruise)
+			if on_break:
+				c["hold"] = true   # donut hour: parked at the shop
+	if _own_ai:
+		ai.step(live_cops(stars_n), delta, player, player_dir, view_rect)
 	_tick_events(delta, player, view_rect)
+
+
+## Roadblock: park the unit on the player's street about 450 px ahead, re-siting when you leave it behind.
+func _blockade(c: Dictionary, player: Vector2, pdir: Vector2) -> void:
+	c.erase("hunting")
+	var cp := cop_pos(c)
+	var passed: bool = (player - cp).dot(pdir) > 80.0
+	if not c.get("hold", false) or passed or cp.distance_to(player) > 900.0:
+		_jump_near(c, player, Rect2())
+		var along: float = pdir.x if c.h else pdir.y
+		ai.roadblock(c, (player.x if c.h else player.y) + (signf(along) if along != 0.0 else 1.0) * 450.0)
+
+
+## The cop cars that drive this frame (given to TrafficAI.step with the civilians so they see each other).
+func live_cops(stars_n: int) -> Array:
+	return cops.slice(0, active_cops(stars_n))
 
 
 func cop_near(player: Vector2, stars_n: int, r: float) -> bool:
@@ -104,11 +126,11 @@ func _jump_near(c: Dictionary, player: Vector2, view_rect: Rect2) -> void:
 	var best_d := 1e9
 	for sg in segs:
 		var coord: float = player.y if sg.h else player.x
-		var d := absf(sg.line * TS + TS / 2 - coord)
+		var d := absf(sg.line * TS + TS - coord)
 		if d < best_d:
 			best_d = d
 			best = sg
-	c.seg = best
+	ai.set_seg(c, best)
 	var pc: float = player.x if best.h else player.y
 	var side: float = 1.0 if rng.randf() < 0.5 else -1.0
 	c.at = clampf(pc + side * 900.0, maxf(best.lo, 0.0), best.hi)
@@ -142,7 +164,7 @@ func _tick_events(delta: float, player: Vector2, view_rect: Rect2) -> void:
 	var near: Array = []
 	for sg in segs:
 		var coord: float = player.y if sg.h else player.x
-		if absf(sg.line * TS + TS / 2 - coord) < 1500.0:
+		if absf(sg.line * TS + TS - coord) < 1500.0:
 			near.append(sg)
 	if near.is_empty():
 		return

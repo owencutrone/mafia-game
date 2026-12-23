@@ -386,6 +386,8 @@ func _process(delta: float) -> void:
 	_update_enter_hint(delta)
 	_check_waypoint_reached()
 	_free_drive(delta)
+	_pursuit_tick(delta)
+	_drive_event_tick(delta)
 	var look := Vector2.ZERO # the camera leans toward where the car is heading
 	if Game.vehicle != "" and not path.is_empty():
 		look = view.player_dir * 48.0 * 1.5
@@ -508,6 +510,125 @@ func _vehicle_mult() -> float:
 ## Free driving (or walking): WASD steers, Space is the handbrake. A click route (autopilot, taxi, ride-along) owns
 ## the car until you touch a key. Collisions come from the road tiles: anything that is not road is a wall.
 var _car := CarPhysics.new()
+var _pursuit := Pursuit.new()
+var _drive_ev := DriveEvents.new()
+var _pu_msg_cd := 0.0
+
+
+## Cop pursuit (scripts/world/pursuit.gd): stars come from business heat, cops drive the same physics you do, hits shove your car.
+func _pursuit_tick(delta: float) -> void:
+	if view.pursuit == null:
+		view.pursuit = _pursuit
+		view.drive_event = _drive_ev
+		_pursuit.is_road = func(t: Vector2i) -> bool: return city.is_road(t)
+	if _drive_ev.active() and _drive_ev.id == "getaway":
+		if not _input_busy():
+			_pursuit.update(delta, _car, _drive_ev.wanted) # the test's own cops: no heat needed, no fine, no jail
+		return
+	if _input_busy() or _cutscene or Game.story < 2 or not Game.facts.has("biz"):
+		return
+	var pu := _pursuit
+	var heat: float = view.wanted_heat()
+	var want := 0
+	if pu.stars > 0:
+		want = pu.stars
+	elif Pursuit.stars_for_heat(heat) > 0 and view.cop_near(320.0) and (Pursuit.stars_for_heat(heat) >= 2 or absf(_car.speed) > 140.0):
+		want = Pursuit.stars_for_heat(heat) # a patrol car spots a wanted man (or a speeder): the chase starts
+	var before := pu.stars
+	pu.update(delta, _car, want)
+	if pu.stars > 0 and before == 0:
+		Audio.chase_start()
+		Game.news.emit("Sirens! The cops are after you (%d star%s). Lose them: break line of sight, hide, or outrun them." % [pu.stars, "" if pu.stars == 1 else "s"])
+	for h in pu.hits:
+		if Game.vehicle != "" and Cars.CARS.has(Game.vehicle):
+			Cars.hit(Game, Game.vehicle, 5.0 * float(h.dmg))
+		Audio.hit()
+		Audio.play_sfx("fender_crash", 0.0, -6.0)
+	for e in pu.events:
+		match e:
+			"block_up":
+				Game.news.emit("Roadblock ahead! Turn off, or hit it fast to smash through.")
+			"block_smashed":
+				Game.news.emit("You smash through the roadblock!")
+			"star_down":
+				Game.news.emit("Fewer cops on your tail (%d star%s)." % [pu.stars, "" if pu.stars == 1 else "s"])
+				Game.facts.biz.heat = minf(float(Game.facts.biz.heat), pu.stars * 15.0 + 14.0)
+			"lost":
+				Audio.chase_end()
+				Game.news.emit("You lost the cops. Keep your head down for a while.")
+				Game.facts.biz.heat = minf(float(Game.facts.biz.heat), 14.0)
+			"busted":
+				_pursuit_busted()
+
+
+## Street race, drift challenge and getaway test (scripts/world/drive_events.gd), started from the phone's Hustles app.
+func _drive_event_tick(delta: float) -> void:
+	if Game.facts.has("start_drive") and not _busy() and not get_tree().paused:
+		var gid: String = Game.facts.start_drive
+		Game.facts.erase("start_drive")
+		_start_drive_event(gid)
+	if not _drive_ev.active():
+		return
+	if Game.vehicle == "":
+		_drive_ev.score = -1.0
+		_end_drive_event(true)
+		return
+	if _input_busy():
+		return
+	_drive_ev.update(delta, _car, _pursuit)
+	hud.hint.text = _drive_ev.hud_line(_car)
+	for e in _drive_ev.events:
+		match e:
+			"checkpoint":
+				Audio.ui_open()
+			"wreck":
+				Audio.play_sfx("fender_crash", 0.0, -8.0)
+			"combo":
+				Audio.play_sfx("tire_screech", 0.0, -12.0)
+	if not _drive_ev.active():
+		_end_drive_event(false)
+
+
+func _start_drive_event(gid: String) -> void:
+	var why := DriveEvents.why_not(Game, gid)
+	if why != "":
+		hud.show_news(why)
+		return
+	_pursuit.reset()
+	_drive_ev.rng.randomize()
+	_drive_ev.start(gid, city, view.player_pos)
+	if _drive_ev.phase != "run" or (gid != "drift" and _drive_ev.points.is_empty()):
+		hud.show_news("Nowhere to race from here. Try another street.")
+		_drive_ev.phase = "idle"
+		return
+	Waypoint.clear_custom()
+	Game.news.emit("%s: go!" % SideGames.GAMES[gid].name)
+
+
+func _end_drive_event(walked_away: bool) -> void:
+	var gid := _drive_ev.id
+	_drive_ev.phase = "idle"
+	hud.hint.text = "WASD drives (Space = handbrake drift).   F: get in / out of your car.   E: enter a door or talk.   Click a place: set a waypoint.   H = help."
+	if gid == "getaway":
+		_pursuit.reset()
+		Audio.chase_end()
+	if walked_away:
+		hud.show_news("You left the car. Challenge off.")
+		return
+	var line := SideGames.settle(Game, gid, _drive_ev.score)
+	hud.show_news("%s %s" % [_drive_ev.result, line])
+
+
+func _pursuit_busted() -> void:
+	Audio.chase_end()
+	var res := Pursuit.busted_result(Game, _pursuit.stars)
+	_car.stop()
+	Game.pass_time(float(res.hours))
+	Game.news.emit(str(res.line))
+	_pursuit.reset()
+	var door: Vector2i = city.places["police"].door if city.places.has("police") else Game.player_tile
+	view.player_pos = view.tile_center(door) # they drop you at the precinct steps
+	_car.pos = view.player_pos
 var _last_drift_fx := 0.0
 var _hit_cd := 0.0
 const WALK_SPEED := 130.0
@@ -1196,7 +1317,15 @@ func _report_crash(closing: float, what: String, at: Vector2) -> void:
 var _crash_cd := 0.0
 func _crash_check() -> void:
 	_crash_cd -= get_process_delta_time()
-	if Game.vehicle == "" or _crash_cd > 0.0 or not Cars.CARS.has(Game.vehicle):
+	if Game.vehicle == "" or not Cars.CARS.has(Game.vehicle):
+		return
+	var hits: Dictionary = view.ai_hits()   # cops ramming, gang cars shooting from the side
+	if hits.rams > 0 or hits.shots > 0:
+		Cars.hit(Game, Game.vehicle, 10.0 * hits.rams + 4.0 * hits.shots)
+		_throttle = minf(_throttle, 0.4)
+		Audio.tire_screech()
+		Game.news.emit("%s! Your %s is taking damage (%d%%)." % ["A cop rams you" if hits.rams > 0 else "Shots from a rival car", Cars.CARS[Game.vehicle].name.to_lower(), int(Cars.damage(Game, Game.vehicle))])
+	if _crash_cd > 0.0:
 		return
 	var free: bool = path.is_empty()
 	var vp: Vector2 = _car.velocity_world if free else view.player_dir * 90.0
