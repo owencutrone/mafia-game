@@ -46,6 +46,8 @@ static func tab_unlocked(id: String, b: Dictionary, day: int, alert := false) ->
 		return true # opened by a mission, or Part 2 where everything is open
 	if alert:
 		return true
+	if id == "hire" and PerroBiz.part2() == "E" and int(b.get("storage", 0)) < 1:
+		return false # early hands before the lockup drove a careful bot into Fat Benny's debt; the tab opens with the lockup
 	match id:
 		"sell", "buy", "make", "hire":
 			return true
