@@ -23,7 +23,7 @@ static func draw(ci: CanvasItem, city: City, vr: Rect2, lamp: Callable) -> void:
 			var b := Vector2i(bx, by)
 			if not city.is_grid_block(b) or not URBAN.has(city.district_key(b)):
 				continue
-			var o := Vector2(bx * City.BLOCK + 1, by * City.BLOCK + 1) * TS
+			var o := Vector2(bx * City.BLOCK + City.RDW, by * City.BLOCK + City.RDW) * TS
 			var blk := Rect2(o, Vector2(4, 4) * TS)
 			if not blk.grow(60).intersects(vr):
 				continue
@@ -46,14 +46,8 @@ static func _roads(ci: CanvasItem, city: City, vr: Rect2) -> void:
 				continue
 			var r := Rect2(Vector2(x, y) * TS, Vector2(TS, TS))
 			var h := _h(x, y)
-			var rl: bool = city.tiles[y][x - 1] == City.ROAD
-			var rr: bool = city.tiles[y][x + 1] == City.ROAD
-			var ru: bool = city.tiles[y - 1][x] == City.ROAD
-			var rd: bool = city.tiles[y + 1][x] == City.ROAD
-			var horiz := rl and rr and not ru and not rd
-			var vert := ru and rd and not rl and not rr
 			var c := r.get_center()
-			# tar seams and patched asphalt
+			# tar seams, patched asphalt, oil stains and manholes
 			if h % 5 == 0:
 				var px := r.position + Vector2(6 + h % 20, 6 + (h >> 6) % 20)
 				ci.draw_rect(Rect2(px, Vector2(10 + (h >> 3) % 10, 7 + (h >> 9) % 6)), Color(0, 0, 0, 0.11))
@@ -62,54 +56,12 @@ static func _roads(ci: CanvasItem, city: City, vr: Rect2) -> void:
 				var a := r.position + Vector2(4 + h % 30, 4 + (h >> 5) % 30)
 				ci.draw_line(a, a + Vector2(9, 5 + (h >> 4) % 6), Color(0, 0, 0, 0.3), 1)
 				ci.draw_line(a + Vector2(9, 5), a + Vector2(14, 4 + (h >> 7) % 12), Color(0, 0, 0, 0.3), 1)
-			if h % 9 == 2 and (horiz or vert): # oil stain in the lane
-				var off := Vector2(0, 8) if horiz else Vector2(8, 0)
-				Pal.pxc(ci, c + off * (1.0 if h % 2 == 0 else -1.0), 5, Color(0, 0, 0, 0.13))
-			# manholes
-			if h % 11 == 3 and (horiz or vert):
-				Pal.pxc(ci, c + (Vector2(0, -9) if horiz else Vector2(-9, 0)), 5, Color("2c2824"))
-				Pal.pxc(ci, c + (Vector2(0, -9) if horiz else Vector2(-9, 0)), 3, Color("3a342e"))
-				ci.draw_line(c + (Vector2(-3, -9) if horiz else Vector2(-9, -3)), c + (Vector2(3, -9) if horiz else Vector2(-9, 3)), Color("2c2824"), 1)
-			# stop bars and the other zebras next to a crossing (the four-way tile is a road with 3+ road neighbours)
-			if horiz or vert:
-				var nx := Vector2i(x + (1 if horiz else 0), y + (0 if horiz else 1))
-				var pv := Vector2i(x - (1 if horiz else 0), y - (0 if horiz else 1))
-				var cross_n := _junction(city, nx)
-				var cross_p := _junction(city, pv)
-				if cross_n:
-					_stop(ci, r, horiz, true)
-				if cross_p:
-					_stop(ci, r, horiz, false)
-					_zebra(ci, r, horiz, false)
-
-
-static func _junction(city: City, p: Vector2i) -> bool:
-	if not city.is_road(p):
-		return false
-	var n := 0
-	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		if city.is_road(p + d):
-			n += 1
-	return n >= 3
-
-
-## White stop bar across the lane on the side that meets a crossing.
-static func _stop(ci: CanvasItem, r: Rect2, horiz: bool, at_end: bool) -> void:
-	if horiz:
-		var x := r.end.x - 9.0 if at_end else r.position.x + 5.0
-		ci.draw_rect(Rect2(x, r.position.y + (24.0 if at_end else 4.0), 3, 20), WHITE)
-	else:
-		var y := r.end.y - 9.0 if at_end else r.position.y + 5.0
-		ci.draw_rect(Rect2(r.position.x + (24.0 if not at_end else 4.0), y, 20, 3), WHITE)
-
-
-## Zebra on the far leg (the near legs are drawn by CityView).
-static func _zebra(ci: CanvasItem, r: Rect2, horiz: bool, _e: bool) -> void:
-	for k in 4:
-		if horiz:
-			ci.draw_rect(Rect2(r.end.x - 11, r.position.y + 6 + k * 10, 6, 5), WHITE)
-		else:
-			ci.draw_rect(Rect2(r.position.x + 6 + k * 10, r.end.y - 11, 5, 6), WHITE)
+			if h % 9 == 2:
+				Pal.pxc(ci, c + Vector2(((h >> 3) % 9) - 4, ((h >> 7) % 9) - 4), 5, Color(0, 0, 0, 0.13))
+			if h % 17 == 3:
+				Pal.pxc(ci, c, 5, Color("2c2824"))
+				Pal.pxc(ci, c, 3, Color("3a342e"))
+				ci.draw_line(c + Vector2(-3, 0), c + Vector2(3, 0), Color("2c2824"), 1)
 
 
 static func _block(ci: CanvasItem, city: City, b: Vector2i, blk: Rect2, lamp: Callable) -> void:

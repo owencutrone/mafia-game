@@ -61,7 +61,7 @@ func setup(c: City) -> void:
 						"dest": s0 + k * 22.0 + dir * rng.randf_range(3.0, 8.0) * TS, "inside": false, "look": {"suit": Color(["ffcf33", "ff6f91", "3cd4c4", "ff9a3c", "9be564"][rng.randi() % 5]) if tourists else Color(suits[rng.randi() % suits.size()]), "skin": Color(skins[rng.randi() % skins.size()]), "hat": tourists or rng.randf() < 0.18,
 							"hair": Color(hair), "long": rng.randf() < 0.3, "tie": Pal.RED}, "facing": rng.randi() % 4, "phase": rng.randf() * 6.0})
 			# street props on the corners and mid-sides of the sidewalk loop
-			var o := Vector2(bx * City.BLOCK + 1, by * City.BLOCK + 1) * TS
+			var o := Vector2(bx * City.BLOCK + City.RDW, by * City.BLOCK + City.RDW) * TS
 			var kinds := ["hydrant", "mailbox", "trash", "bench", "tree", "tree"]
 			if dist.style == "house":
 				kinds = ["tree", "tree", "tree", "mailbox", "hydrant", "tree"]
@@ -73,16 +73,16 @@ func setup(c: City) -> void:
 		for blk in range(0, City.BW):
 			for side in [-1.0, 1.0]:
 				if rng.randf() < 0.45:
-					var x := (blk * City.BLOCK + rng.randf_range(1.8, 3.8)) * TS
+					var x := (blk * City.BLOCK + rng.randf_range(2.8, 4.8)) * TS
 					if _paved_run(c, int(x / TS), line, true):
-						parked.append(_parked_car(Vector2(x, line * TS + TS / 2 + side * 17.0), false, rng))
+						parked.append(_parked_car(Vector2(x, line * TS + TS + side * (TS - 13.0)), false, rng))
 	for line in range(0, City.W, City.BLOCK):   # vertical streets
 		for blk in range(0, City.BH):
 			for side in [-1.0, 1.0]:
 				if rng.randf() < 0.4:
-					var y := (blk * City.BLOCK + rng.randf_range(1.8, 3.8)) * TS
+					var y := (blk * City.BLOCK + rng.randf_range(2.8, 4.8)) * TS
 					if _paved_run(c, line, int(y / TS), false):
-						parked.append(_parked_car(Vector2(line * TS + TS / 2 + side * 17.0, y), true, rng))
+						parked.append(_parked_car(Vector2(line * TS + TS + side * (TS - 13.0), y), true, rng))
 
 
 ## Is this a straight paved stretch (road both ways along it, and a grid block beside it)?
@@ -176,7 +176,7 @@ func gawk(points: Array, radius: float) -> void:
 
 
 func _o(b: Vector2i) -> Vector2:
-	return Vector2(b.x * City.BLOCK + 1, b.y * City.BLOCK + 1) * TS
+	return Vector2(b.x * City.BLOCK + City.RDW, b.y * City.BLOCK + City.RDW) * TS
 
 
 func draw_props(ci: CanvasItem, vr: Rect2) -> void:

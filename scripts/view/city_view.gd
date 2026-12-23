@@ -354,7 +354,7 @@ func _draw_ground() -> void:
 		for bx in City.BW:
 			if not Rect2(Vector2(bx, by) * City.BLOCK * TS, Vector2.ONE * (City.BLOCK + 1) * TS).intersects(_vr):
 				continue
-			var o := Vector2(bx * City.BLOCK + 1, by * City.BLOCK + 1) * TS
+			var o := Vector2(bx * City.BLOCK + City.RDW, by * City.BLOCK + City.RDW) * TS
 			var blk := Rect2(o, Vector2(4, 4) * TS)
 			var grid_blk := city.is_grid_block(Vector2i(bx, by))
 			if grid_blk and City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
@@ -377,21 +377,21 @@ func _draw_ground() -> void:
 			var rr: bool = city.tiles[y][x + 1] == City.ROAD if x < City.W - 1 else false
 			var ru: bool = city.tiles[y - 1][x] == City.ROAD if y > 0 else false
 			var rd: bool = city.tiles[y + 1][x] == City.ROAD if y < City.H - 1 else false
-			var c := Vector2(x, y) * TS + Vector2(TS, TS) / 2
-			if rl and rr and not ru and not rd:
-				draw_line(c + Vector2(-12, 0), c + Vector2(12, 0), Pal.LINE, 2)
-			elif ru and rd and not rl and not rr:
-				draw_line(c + Vector2(0, -12), c + Vector2(0, 12), Pal.LINE, 2)
+			# two-lane streets: a dashed centre line on the seam between the two road rows (or columns)
+			if rl and rr and rd and not ru:
+				draw_line(Vector2(x, y + 1) * TS + Vector2(10, 0), Vector2(x, y + 1) * TS + Vector2(TS - 10, 0), Pal.LINE, 2)
+			elif ru and rd and rr and not rl:
+				draw_line(Vector2(x + 1, y) * TS + Vector2(0, 10), Vector2(x + 1, y) * TS + Vector2(0, TS - 10), Pal.LINE, 2)
 	# highways: solid double yellow, white edge lines, no dashes
-	var hy := City.HWY_Y * TS + TS / 2
-	var hx := City.HWY_X * TS + TS / 2
+	var hy := City.HWY_Y * TS + TS
+	var hx := City.HWY_X * TS + TS
 	var hx0 := City.MARGIN * TS
 	var hx1 := (City.W - City.MARGIN) * TS
 	var hy1 := City.BH * City.BLOCK * TS
 	for off in [-3.0, 1.0]:
 		draw_rect(Rect2(hx0, hy + off, hx1 - hx0, 2), Pal.LINE)
 		draw_rect(Rect2(hx + off, hx0, 2, hy1 - hx0), Pal.LINE)
-	for off in [-21.0, 19.0]:
+	for off in [-TS + 4.0, TS - 6.0]:
 		draw_rect(Rect2(hx0, hy + off, hx1 - hx0, 2), Color(1, 1, 1, 0.5))
 		draw_rect(Rect2(hx + off, hx0, 2, hy1 - hx0), Color(1, 1, 1, 0.5))
 	for gy in range(0, City.BH * City.BLOCK, City.BLOCK): # crosswalk stripes at each square crossing
@@ -401,11 +401,11 @@ func _draw_ground() -> void:
 				continue
 			if not city.is_grid_block(Vector2i(gx / City.BLOCK, gy / City.BLOCK)) and not city.is_grid_block(Vector2i(gx / City.BLOCK - 1, gy / City.BLOCK - 1)):
 				continue
-			if not (city.tiles[gy][gx] == City.ROAD and city.tiles[gy][gx + 1] == City.ROAD and city.tiles[gy + 1][gx] == City.ROAD):
+			if not (city.tiles[gy][gx] == City.ROAD and city.tiles[gy + 1][gx + 1] == City.ROAD and city.tiles[gy][gx + 2] == City.ROAD and city.tiles[gy + 2][gx] == City.ROAD):
 				continue
-			for k in 4:
-				draw_rect(Rect2(c + Vector2(TS + 2, 6 + k * 10), Vector2(6, 5)), Color(1, 1, 1, 0.55))
-				draw_rect(Rect2(c + Vector2(6 + k * 10, TS + 2), Vector2(5, 6)), Color(1, 1, 1, 0.55))
+			for k in 8: # zebra crossings just outside the 2x2 intersection, east and south of it
+				draw_rect(Rect2(c + Vector2(2 * TS + 4, 5 + k * 12), Vector2(12, 5)), Color(1, 1, 1, 0.55))
+				draw_rect(Rect2(c + Vector2(5 + k * 12, 2 * TS + 4), Vector2(5, 12)), Color(1, 1, 1, 0.55))
 	if _detail:
 		CityDetail.draw(self, city, _vr, _draw_lamp)
 	_draw_gates()
@@ -547,6 +547,7 @@ var street_props: Array:
 			_street_props = StreetProps.build(city)
 		return _street_props
 var drive_event: DriveEvents = null ## set by city.gd
+var world_scene: WorldScenes = null ## set by city.gd (live street scene)
 
 
 ## Hits since the last call from cop rams and gang drive-bys: {rams, shots}.
@@ -564,6 +565,7 @@ func _draw_cars() -> void:
 	if pursuit != null:
 		PursuitDraw.draw(self, pursuit, _vr, _t, _lights)
 	DriveEventDraw.draw(self, drive_event, _vr, _t)
+	SceneDraw.draw(self, world_scene, TS, _vr, _t)
 	_ai.draw_signals(self, _vr)
 	for car in _cars:
 		if parade_on and car.h and car.line == CityWeather.PARADE_ROW: # the parade street is closed to traffic
@@ -955,7 +957,7 @@ func _draw_life_details() -> void:
 			var k := city.district_key(Vector2i(bx, by))
 			if not k in ["D", "E", "R", "O", "C"]:
 				continue
-			var vp := Vector2(bx * City.BLOCK + 2.5, by * City.BLOCK + 0.5) * TS
+			var vp := Vector2(bx * City.BLOCK + City.RDW + 1.5, by * City.BLOCK + 0.5) * TS
 			if _vr.has_point(vp):
 				CityAnim.steam(self, vp, _t, bx * 11 + by)
 	if night < 0.4 and rain < 0.1:

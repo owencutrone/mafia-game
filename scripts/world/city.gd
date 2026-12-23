@@ -6,16 +6,17 @@ extends RefCounted
 
 enum { ROAD, LOT, PARK, WATER, PIER, DIRT, FIELD, FOREST, CURVE }
 
-const BLOCK := 5 # a road every 5 tiles in the old city, so blocks are 4x4 tiles
+const RDW := 2 # streets are two tiles wide: room to drift, lanes, proper intersections
+const BLOCK := 4 + RDW # a street every 6 tiles in the old city: 2 road tiles then a 4x4 block of lots
 const OXB := 8 # blocks added west of the original city (suburbs, estates, farmland)
 const OYB := 6 # blocks added north of it
 const BW := 28 # blocks across: forest edge, new west, the original 18, farmland, forest edge
 const BH := 12 # blocks down
 const MARGIN := 5 # tiles of forest all round (not the harbor side): roads end there at a closed gate
 const PAVED_W := (13 + OXB) * BLOCK # east of this is Cedar Flats, the far-off countryside
-const HWY_Y := 15 + OYB * BLOCK # the county highway runs east-west along this tile row, out to Cedar Flats
-const HWY_X := 60 + OXB * BLOCK # the ring road runs north-south along this tile column
-const W := BW * BLOCK + 1
+const HWY_Y := (3 + OYB) * BLOCK # the county highway runs east-west along this tile row, out to Cedar Flats
+const HWY_X := (12 + OXB) * BLOCK # the ring road runs north-south along this tile column
+const W := BW * BLOCK + RDW
 const H := BH * BLOCK + 3 # + 2 rows of harbor water
 ## The original city sits at blocks (OXB, OYB) and on. Old tile coordinates (start tiles, street people) add this.
 const ORG := Vector2i(OXB * BLOCK, OYB * BLOCK)
@@ -129,7 +130,7 @@ static var PLACE_DEFS := {
 }
 
 ## People who hang around on the street rather than in a building.
-static var STREET_PEOPLE := {"nicky": Vector2i(10, 17) + ORG, "mateo": Vector2i(15, 22) + ORG}
+static var STREET_PEOPLE := {"nicky": from_old(Vector2i(10, 17)), "mateo": from_old(Vector2i(15, 22))}
 
 var tiles: Array = [] # tiles[y][x]
 var buildings: Array = [] # {rect: Rect2i, floors, tint, place, style}
@@ -313,12 +314,12 @@ func _line_rule(n: int, za: String, zb: String, boonies: bool, horizontal: bool)
 
 
 func _road_type(x: int, y: int) -> int:
-	if y == HWY_Y or x == HWY_X:
+	if (y >= HWY_Y and y < HWY_Y + RDW) or (x >= HWY_X and x < HWY_X + RDW):
 		return 1
 	var i := x / BLOCK
 	var j := y / BLOCK
-	var vx := x % BLOCK == 0
-	var hy := y % BLOCK == 0
+	var vx := x % BLOCK < RDW
+	var hy := y % BLOCK < RDW
 	if vx and hy:
 		var rs := [_vact(i, j), _vact(i, j - 1), _hact(i, j), _hact(i - 1, j)]
 		return 1 if 1 in rs else (2 if 2 in rs else 0)
@@ -351,7 +352,7 @@ func _winding_streets(rng: RandomNumberGenerator, reserved: Dictionary) -> void:
 			var big := k == "Q" or k == "N"
 			# local (u along, v across) -> map position
 			var P := func(u: float, v: float) -> Vector2:
-				return o + (Vector2(u, v) if horiz else Vector2(v, u))
+				return o + (Vector2(u, v) if horiz else Vector2(v, u)) * (BLOCK / 5.0) # curves were authored for 10-tile superblocks
 			if k == "Q": # estates: one long private drive, the rest of the superblock is lawn for mansions
 				_cul(P, 0.0, 3.5 + srng.randf() * 3.0, srng.randf_range(5.5, 7.0), reserved, srng)
 				continue
@@ -600,6 +601,16 @@ func _find_gates() -> void:
 					break
 
 
+## A tile in the old 5-tile-block city (street every 5, relative to ORG) on this map. Street tiles map to the first
+## road tile of the street, lot tiles keep their place in the block.
+static func from_old(t: Vector2i) -> Vector2i:
+	var f := func(v: int) -> int:
+		var b: int = v / 5
+		var k: int = v % 5
+		return b * BLOCK + (0 if k == 0 else k + RDW - 1)
+	return Vector2i(f.call(t.x), f.call(t.y)) + ORG
+
+
 func district_key(block: Vector2i) -> String:
 	return LAYOUT[clampi(block.y, 0, BH - 1)][clampi(block.x, 0, BW - 1)]
 
@@ -610,7 +621,7 @@ func district_at(tile: Vector2i) -> Dictionary:
 
 ## Lots: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right; -1 the whole block.
 func lot_rect(block: Vector2i, lot: int) -> Rect2i:
-	var o := Vector2i(block.x * BLOCK + 1, block.y * BLOCK + 1)
+	var o := Vector2i(block.x * BLOCK + RDW, block.y * BLOCK + RDW)
 	if lot == -1:
 		return Rect2i(o, Vector2i(4, 4))
 	return Rect2i(o + Vector2i((lot % 2) * 2, (lot / 2) * 2), Vector2i(2, 2))
@@ -720,7 +731,7 @@ func district_centers() -> Dictionary:
 			var k := district_key(Vector2i(bx, by))
 			if not sums.has(k):
 				sums[k] = [Vector2.ZERO, 0]
-			sums[k][0] += Vector2(bx * BLOCK + 2.5, by * BLOCK + 2.5)
+			sums[k][0] += Vector2(bx * BLOCK + BLOCK / 2.0, by * BLOCK + BLOCK / 2.0)
 			sums[k][1] += 1
 	var out := {}
 	for k in sums:
@@ -729,7 +740,7 @@ func district_centers() -> Dictionary:
 
 
 func is_highway(x: int, y: int) -> bool:
-	return (y == HWY_Y and x < W) or (x == HWY_X and y < BH * BLOCK)
+	return (y >= HWY_Y and y < HWY_Y + RDW and x < W) or (x >= HWY_X and x < HWY_X + RDW and y < BH * BLOCK)
 
 
 ## Subway and bus stops: id -> kind. They are places like any other; the city scene offers rides between them.
