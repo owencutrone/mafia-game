@@ -23,11 +23,15 @@ var actors: Actors
 
 func _ready() -> void:
 	Game.autosave() # a calm moment: you just arrived
-	if not Interiors.ROOMS.has(Game.location): # opened directly, or a bad save: go to the city
+	var depot_i: int = int(Game.location.substr(6)) if Game.location.begins_with("depot_") and Game.location.substr(6).is_valid_int() else -1
+	if depot_i >= 0 and (not Game.facts.has("biz") or depot_i >= Warehouses.count(Game.facts.biz)):
+		depot_i = -1
+		Game.location = "" # a depot you no longer own
+	if depot_i < 0 and not Interiors.ROOMS.has(Game.location): # opened directly, or a bad save: go to the city
 		Game.location = ""
 		get_tree().change_scene_to_file.call_deferred(CITY_SCENE)
 		return
-	room = Interiors.ROOMS[Game.location].duplicate()
+	room = DepotRooms.room(depot_i, Game) if depot_i >= 0 else Interiors.ROOMS[Game.location].duplicate()
 	if Game.location == "apartment": # whatever you bought at Marconi's shows up here
 		room.furniture = room.furniture.duplicate()
 		for e in Shops.apartment_extras(Game):
@@ -38,6 +42,8 @@ func _ready() -> void:
 		if room.people.has("edie"):
 			Audio.edie_motif() # Mama Edie is on screen
 	room.extras = Schedule.extras_in(Game.location, Game) # crowd depends on day and hour
+	if depot_i >= 0: # your own depot: the crowd is your payroll
+		room.extras = DepotRooms.room(depot_i, Game).extras
 	if Game.location.begins_with("front_"): # your own front: its sign, its staff and regulars stand around
 		room = FrontRooms.fill(room, Game.location.substr(6), Game)
 	if Game.location == "funeral_home" and not Rites.unburied(Game).is_empty(): # the photo by the coffin is whoever died last

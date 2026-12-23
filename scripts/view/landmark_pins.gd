@@ -79,10 +79,24 @@ func _draw() -> void:
 			_chip(c + Vector2(0, -34), pl.name, 0.9, id == "casino")
 			continue
 		_pin(c, s, id, pl.name, near or zoom < 0.7 or id == "casino")
+	if Game.facts.has("biz"): # your own depots (always pinned: you own them)
+		var wb: Dictionary = Game.facts.biz
+		for i in Warehouses.count(wb):
+			var pid: String = Warehouses.PLACES[i]
+			if not city.places.has(pid):
+				continue
+			var dc := Vector2(city.places[pid].rect.get_center()) * TS
+			if not vr.grow(160.0 * s).has_point(dc):
+				continue
+			if zoom > 1.15:
+				if me.distance_to(dc) < 14.0 * TS:
+					_chip(dc + Vector2(0, -34), "Depot: " + str(Warehouses.DEPOTS[i]["name"]), 0.9, false)
+				continue
+			_pin(dc, s, pid, "Depot: " + str(Warehouses.DEPOTS[i]["name"]), true, ["crate", Color("c06a3a")])
 
 
-func _pin(c: Vector2, s: float, id: String, nm: String, show_name: bool) -> void:
-	var spec: Array = PINS[id]
+func _pin(c: Vector2, s: float, id: String, nm: String, show_name: bool, spec_in: Array = []) -> void:
+	var spec: Array = spec_in if not spec_in.is_empty() else PINS[id]
 	var col: Color = spec[1]
 	var famous := id == "casino"
 	var bob := sin(_t * 2.4 + c.x) * 2.5 * s if famous else 0.0
@@ -158,6 +172,10 @@ func _icon(kind: String, c: Vector2, u: float) -> void:
 			draw_rect(Rect2(c.x + u * 0.05, c.y - u * 0.85, u * 0.7, u * 0.3), ink)
 		"dollar":
 			draw_string(ThemeDB.fallback_font, c + Vector2(-u * 0.45, u * 0.5), "$", HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 1.7), GOLD)
+		"crate":
+			draw_rect(Rect2(c.x - u * 0.8, c.y - u * 0.6, u * 1.6, u * 1.2), ink)
+			draw_rect(Rect2(c.x - u * 0.8, c.y - u * 0.6, u * 1.6, u * 0.28), INK)
+			draw_line(c + Vector2(-u * 0.8, 0.0), c + Vector2(u * 0.8, 0.0), INK, u * 0.14)
 		"fork":
 			for i in 3:
 				draw_rect(Rect2(c.x - u * 0.6 + i * u * 0.5, c.y - u * 0.9, u * 0.14, u * 0.8), ink)

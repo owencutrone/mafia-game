@@ -119,6 +119,7 @@ static func price(b: Dictionary, d: String, g: String) -> int:
 	mult *= BossMood.demand(int(b.get("day", 0)), g)
 	mult *= House.price_mult(b, g)
 	mult *= RivalDealers.mult(b, d) # rival dealers undercut you (scripts/world/rival_dealers.gd)
+	mult *= BizDeck.price_mult(b)
 	return maxi(1, roundi(base * clampf(mult, 0.4, 2.5)))
 
 
@@ -268,6 +269,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var depth := BizDepth.end_day(b, game, rng) # books, crew traits, rival reactions, events
 	if depth != "":
 		msg += "\n" + depth
+	var deal := BizDeck.roll(b, game, rng) # daily opportunity cards (biz_deck.gd)
+	if deal != "":
+		msg += "\n" + deal
 	var extra := BizOptions.end_day(b, game, rng) # stashes, runners (scripts/world/biz_options.gd)
 	if extra != "":
 		msg += "\n" + extra

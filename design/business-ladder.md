@@ -18,3 +18,9 @@ Pallet = 5 boxes. Each night staff sell pallets at 80% of street price in your 4
 
 ## Money curve (tests print it; net per week after payroll and rent, full staff)
 1 depot ~$27k · 2 ~$72k · 3 ~$135k · 4 ~$250k · 5 ~$275k · 6 ~$450k. Test fails above $600k.
+
+## Phase 2 (PRs 473 and next)
+- Raids (warehouses.gd bottom): weekly roll per depot, cops when heat is high, gangs you are on bad terms with. Answer: pay, fight (odds from guards, manager, hands), bribe captain (cops), retaliate (gangs). Unanswered = paid next night. Guards per depot: 4 levels, weekly fee, cut raid chance.
+- Map: depot i stands at city place `Warehouses.PLACES[i]` (dock12, cannery, scrap, railyard, marina, docks). Owned depots get a crate pin (LandmarkPins); the place card (city.gd) offers buy-next-depot, send the manager round (+15% output tonight, +3 morale, once a day), walk the floor, staff/shifts/guards.
+- Walk-in room: `DepotRooms.room(i, game)`, location "depot_<i>", workers = your hands (max 70), orange-vest foremen, white-shirt manager; closed depot is empty.
+- Screenshot tools: tools/warehouse_shots.gd, tools/depot_shots.gd (Godot 4.3, xvfb-run --rendering-driver opengl3, Driver autoload).
