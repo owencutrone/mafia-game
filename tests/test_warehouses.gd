@@ -109,6 +109,35 @@ func _ready() -> void:
 	check(Warehouses.dispatch(b, Game, 0).contains("walks the floor"), "manager dispatch works")
 	check(Warehouses.depot_pallets(b, Warehouses.depots(b)[0]) > before_out, "dispatch lifts tonight's output")
 	check(Warehouses.dispatch(b, Game, 0).contains("already"), "dispatch once a day")
+	# raids: they wait for an answer, each answer ends it, guards help, ignoring pays
+	b.heat = 120.0
+	var got := 0
+	for t in 200:
+		if Warehouses.week_raids(b, Game, rng) != "":
+			got += 1
+			var r: Dictionary = Warehouses.pending(b)
+			check(Warehouses.raid_options(b).size() == 3, "raid offers three answers")
+			var money0: int = Game.money
+			var kinds := ["pay", "fight", "bribe"]
+			var res: String = Warehouses.answer(b, Game, kinds[got % 3], rng)
+			check(res != "" and Warehouses.pending(b).is_empty(), "raid answered: " + res)
+			check(Game.money <= money0, "an answer never pays you")
+			if got >= 6:
+				break
+	check(got >= 3, "a hot empire gets raided (%d)" % got)
+	Warehouses.depots(b)[0]["guards"] = 3
+	check(Warehouses.fight_chance(b, 0) > 0.8 or Warehouses.fight_chance(b, 0) > 0.6, "guards raise fight odds")
+	check(Warehouses.guard_total(b) == 6500, "guards cost a weekly fee")
+	Warehouses.depots(b)[0]["guards"] = 0
+	b.heat = 120.0
+	for t in 200:
+		if Warehouses.week_raids(b, Game, rng) != "":
+			break
+	check(not Warehouses.pending(b).is_empty(), "raid pending again")
+	Game.day += 2
+	var late: String = Warehouses.settle_raid(b, Game, rng)
+	check(late.contains("never answered") and Warehouses.pending(b).is_empty(), "ignored raid is paid out")
+	b.heat = 0.0
 	# save / load: state is JSON safe
 	var parsed: Variant = JSON.parse_string(JSON.stringify(b["wh"]))
 	check(parsed is Dictionary and int(parsed["depots"].size()) == 6, "state survives JSON")
