@@ -103,6 +103,20 @@ static func build(p, col: VBoxContainer, b: Dictionary) -> void:
 		for o: Array in Warehouses.raid_options(b):
 			var k: String = o[0]
 			p._btn(rr, str(o[1]), func(): p.msg = Warehouses.answer(b, Game, k, p.rng), 330)
+	var rdl: Array = RivalDealers.summary(b, Game)
+	if not rdl.is_empty():
+		col.add_child(Retro.section("Rival dealers"))
+		for t: String in rdl:
+			_line(col, t, 14, Retro.TEXT)
+		for d: String in Business.MARKETS:
+			if RivalDealers.share(b, d) <= 0:
+				continue
+			var dk: String = d
+			var rr2 := HFlowContainer.new()
+			col.add_child(rr2)
+			p._btn(rr2, "%s: price war ($%s)" % [Business.mname(dk), Retro.fmt(RivalDealers.war_cost(b))], func(): p.msg = RivalDealers.answer(b, Game, dk, "war", p.rng), 330, "Undercut them two weeks: your price -10%, their share melts.")
+			p._btn(rr2, "Buy them out ($%s)" % Retro.fmt(RivalDealers.buyout_cost(b, dk)), func(): p.msg = RivalDealers.answer(b, Game, dk, "buyout", p.rng), 280, "They leave for a month and respect the money.")
+			p._btn(rr2, "Send muscle", func(): p.msg = RivalDealers.answer(b, Game, dk, "muscle", p.rng), 160, "Crew leans on them. Heat +4, bad blood, risky.")
 	var row := HFlowContainer.new()
 	col.add_child(row)
 	if Warehouses.count(b) > 0:
