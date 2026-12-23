@@ -177,7 +177,7 @@ static func talk_sascha(game, r: Dictionary, choice: String, first: bool) -> voi
 			var price := int(round(market(id, d) * BUY_RATE))
 			_add(game, id, -1)
 			st.earned = int(st.earned) + price
-			game._gain(price, 0, "Paper Tiger Cards: sold " + str(c[1]))
+			game._cash(price, "Paper Tiger Cards: sold " + str(c[1]))
 			r.text = "Sascha squints at the corners, nods. $%d." % price
 	elif choice == "dupes":
 		var total := 0
@@ -192,7 +192,7 @@ static func talk_sascha(game, r: Dictionary, choice: String, first: bool) -> voi
 			r.text = "No duplicates. Every card in your binder is a single."
 		else:
 			st.earned = int(st.earned) + total
-			game._gain(total, 0, "Paper Tiger Cards: duplicates")
+			game._cash(total, "Paper Tiger Cards: duplicates")
 			r.text = "%d duplicates, $%d. Sascha counts it out in quarters, then in bills, apologizing for neither." % [sold, total]
 	elif choice == "binder":
 		r.text = binder_text(game)
@@ -244,7 +244,7 @@ static func _resolve_deals(game, r: Dictionary) -> void:
 			game._gain(amt * 3, 1, "Dooho deal: %s" % str(dl.name))
 			r.text += "\n\n\"%s! You will not BELIEVE it. Tripled!\" He hands you $%d like it is lunch money. (Genuinely lucky.)" % [str(dl.name).capitalize(), amt * 3]
 		elif roll < 0.45:
-			game._gain(amt, 0, "Dooho deal: %s (refund)" % str(dl.name))
+			game._cash(amt, "Dooho deal: %s (refund)" % str(dl.name))
 			r.text += "\n\n\"%s did... a flat. I am calling it a win. Here is your $%d back.\"" % [str(dl.name).capitalize(), amt]
 		else:
 			r.text += "\n\n\"So %s... did not work out. Actually it does not exist anymore. My accountant says that is normal.\" He pats your shoulder. Your $%d is gone." % [str(dl.name), amt]

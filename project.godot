@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 
-config/name="Made Man"
+config/name="Santo Perro: The Terrace Saint"
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.3")
 

@@ -30,6 +30,8 @@ const FRONTS := {
 		"names": ["Harborview Freight & Trading", "Atlas Global Imports", "Blue Anchor Logistics"]},
 }
 const MAX_LVL := 3
+const SALE_FEE := 0.08  # agent and closing: with appraisals at most 1.05x the asking price, an instant flip always loses
+const RENO_GAIN := 1.3  # per renovation (it costs 25% of the price paid)
 const FEE := 0.10                  # laundering fee, before the accountant
 const PILE_ROBBERY := 40000         # an unwashed pile this big gets noticed
 const AUDIT_AT := 70.0
@@ -424,7 +426,7 @@ static func _roll_listings(b: Dictionary, rng: RandomNumberGenerator) -> void:
 	for i in 3:
 		var base := rng.randi_range(2, 14) * 100000
 		var d: String = Business.MARKETS[rng.randi() % Business.MARKETS.size()]
-		s.listings.append({"name": LISTING_NAMES[rng.randi() % LISTING_NAMES.size()], "d": d, "price": base, "value": roundi(base * rng.randf_range(0.85, 1.2))})
+		s.listings.append({"name": LISTING_NAMES[rng.randi() % LISTING_NAMES.size()], "d": d, "price": base, "value": roundi(base * rng.randf_range(0.85, 1.05))})
 
 
 static func buy_prop(b: Dictionary, game: Node, i: int) -> String:
@@ -453,7 +455,7 @@ static func renovate(b: Dictionary, game: Node, i: int) -> String:
 		return "Renovation costs $%s." % Retro.fmt(int(cost))
 	game._cash(-cost, "Renovated " + p.name)
 	p.reno = int(p.reno) + 1
-	p.value = roundi(int(p.value) * 1.22)
+	p.value = roundi(int(p.value) * RENO_GAIN)
 	return "Contractors (cousins of cousins) fix up the %s. Appraisal: $%s." % [p.name.to_lower(), Retro.fmt(int(p.value))]
 
 
@@ -470,13 +472,13 @@ static func sell_prop(b: Dictionary, game: Node, i: int) -> String:
 		return ""
 	var s := st(b)
 	var p: Dictionary = s.props[i]
-	var net := roundi(int(p.value) * 0.95)
+	var net := roundi(int(p.value) * (1.0 - SALE_FEE))
 	game._cash(net, "Sold: " + p.name)
 	s.props.remove_at(i)
 	# selling real estate is a legitimate source of money: it can explain some dirty cash
 	var explained := mini(int(s.dirty), net / 2)
 	s.dirty = int(s.dirty) - explained
-	return "Sold the %s for $%s (5%% agent fee). Real estate gains explain $%s of your cash on paper." % [p.name.to_lower(), Retro.fmt(int(net)), Retro.fmt(int(explained))]
+	return "Sold the %s for $%s (8%% agent and closing fees). Real estate gains explain $%s of your cash on paper." % [p.name.to_lower(), Retro.fmt(int(net)), Retro.fmt(int(explained))]
 
 
 static func _realty_week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:

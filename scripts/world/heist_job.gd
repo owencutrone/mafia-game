@@ -7,16 +7,17 @@ extends RefCounted
 ## suppressors quiet the shots, ride decides how the getaway goes. Real odds stay hidden: Low/Medium/High only.
 
 const TARGETS := {
-	"jeweler": {"name": "Fifth Avenue Jewelers", "pay": 70000, "strength": 1, "blurb": "Rent-a-cops and a safe older than you. Small, quick, forgiving."},
-	"payroll": {"name": "Union Payroll Office", "pay": 160000, "strength": 2, "blurb": "Friday's wages in cash. Real security on the upper floors."},
-	"casino": {"name": "Golden Horseshoe Vault", "pay": 480000, "strength": 3, "needs": "casino_heist_ready", "blurb": "You skimmed the count room, so you know the schedule. Lou will never forgive you."},
-	"pawn": {"name": "Honest Abe's Pawn", "pay": 35000, "strength": 1, "blurb": "One owner, one dog, one shotgun that has never been fired. A warm-up job."},
-	"racetrack": {"name": "Eastside Racetrack Counting Room", "pay": 130000, "strength": 2, "blurb": "Race-day cash in a room above the stables. The guards love horses more than the money."},
-	"depot": {"name": "Armored Car Depot", "pay": 210000, "strength": 3, "blurb": "Trucks come and go all night. Lots of guns, lots of schedules, and a very good camera system."},
-	"museum": {"name": "Harbor Museum Gala", "pay": 180000, "strength": 2, "blurb": "Tuxedos, canapes, and a necklace nobody can pronounce. Charm beats force here."},
-	"bank": {"name": "First National Night Vault", "pay": 340000, "strength": 3, "blurb": "Police-grade guards all the way up. The big one."},
+	"jeweler": {"name": "Fifth Avenue Jewelers", "pay": 50000, "strength": 1, "blurb": "Rent-a-cops and a safe older than you. Small, quick, forgiving."},
+	"payroll": {"name": "Union Payroll Office", "pay": 110000, "strength": 2, "blurb": "Friday's wages in cash. Real security on the upper floors."},
+	"casino": {"name": "Golden Horseshoe Vault", "pay": 340000, "strength": 3, "needs": "casino_heist_ready", "blurb": "You skimmed the count room, so you know the schedule. Lou will never forgive you."},
+	"pawn": {"name": "Honest Abe's Pawn", "pay": 25000, "strength": 1, "blurb": "One owner, one dog, one shotgun that has never been fired. A warm-up job."},
+	"racetrack": {"name": "Eastside Racetrack Counting Room", "pay": 90000, "strength": 2, "blurb": "Race-day cash in a room above the stables. The guards love horses more than the money."},
+	"depot": {"name": "Armored Car Depot", "pay": 150000, "strength": 3, "blurb": "Trucks come and go all night. Lots of guns, lots of schedules, and a very good camera system."},
+	"museum": {"name": "Harbor Museum Gala", "pay": 125000, "strength": 2, "blurb": "Tuxedos, canapes, and a necklace nobody can pronounce. Charm beats force here."},
+	"bank": {"name": "First National Night Vault", "pay": 240000, "strength": 3, "blurb": "Police-grade guards all the way up. The big one."},
 }
-const COOLDOWN := 5
+const COOLDOWN := 10 # days between any two jobs
+const TARGET_COOLDOWN := 45 # days before the same place can be hit again: they double the guards
 const CUT := 0.10 # each hired specialist takes this share of the haul
 
 
@@ -29,6 +30,9 @@ static func start(game: Node, target: String) -> String:
 		return ""
 	if game.day < int(game.facts.get("heist_cd", 0)):
 		return "The city is still buzzing from the last one. Wait %d day(s)." % (int(game.facts.heist_cd) - game.day)
+	var last: int = int(game.facts.get("heist_hit", {}).get(target, -9999))
+	if game.day - last < TARGET_COOLDOWN:
+		return "They doubled the guards at %s after the last job. Give it %d more day(s)." % [str(TARGETS[target].name), TARGET_COOLDOWN - (game.day - last)]
 	if TARGETS[target].has("needs") and not game.facts.get(TARGETS[target].needs, false):
 		return "You don't know enough about that place yet."
 	game.facts.heist_plan = {"target": target, "active": true, "intel": 2 if target == "casino" else 0, "ride": 0, "safecracker": "", "insider": false, "crew": [], "notes": []}
@@ -305,6 +309,10 @@ static func finish(game: Node, res: Dictionary, rng: RandomNumberGenerator) -> S
 	for g in ["drill", "jammer", "suppressors"]:
 		s.gear.erase(g)
 	game.facts.heist_cd = game.day + COOLDOWN
+	if res.ok:
+		if not game.facts.has("heist_hit"):
+			game.facts["heist_hit"] = {}
+		game.facts.heist_hit[str(p.target)] = game.day
 	game.facts.erase("heist_plan")
 	var seen := Cover.witness(game, rng, "heist", 1.6 if res.alarm else 0.4) # a loud job gets you named; a quiet one rarely
 	if seen != "":

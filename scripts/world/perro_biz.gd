@@ -115,8 +115,46 @@ static func spend_room(b: Dictionary, amount: int) -> void:
 		b.cap_used = int(b.get("cap_used", 0)) + amount
 
 
+const OVERFLOW := 0.2 ## share of an over-the-cap payout that still arrives (a tapped-out day is a bad day, not a dead one)
+const OVERFLOW_MAX := 0.25 ## ...but a day's overflow never passes this share of the cap, so the story's income has a hard ceiling (1.25 x the cap sum)
+
+## True from the first story day until an ending starts Part 2.
+static func story() -> bool:
+	return perro() and part2() == ""
+
+
+## Whoever holds today's cap counter: the business once it exists, else a small record of its own (side money before the first hustle).
+static func _pool() -> Dictionary:
+	var b: Dictionary = Game.facts.get("biz", {})
+	if not b.is_empty():
+		return b
+	if not Game.facts.has("cap0"):
+		Game.facts.cap0 = {"cap_used": 0, "day": 0}
+	var c: Dictionary = Game.facts.cap0
+	if int(c.day) != Game.day:
+		c.day = Game.day
+		c.cap_used = 0
+		c.over_used = 0
+	return c
+
+
+## Every non-mission, non-gambling payout (Game._gain) passes here during the story: side games, gigs, fares, vans, races, boats...
+## all share the business's daily cap, so no pile of side hustles can outrun the chapter's pacing. Past the cap only OVERFLOW arrives.
+static func limit(amount: int) -> int:
+	if amount <= 0 or not story():
+		return amount
+	var p := _pool()
+	var cap: int = int(CAPS[clampi(Game.chapter(), 1, CAPS.size()) - 1])
+	var take := mini(amount, maxi(0, cap - int(p.get("cap_used", 0))))
+	p.cap_used = int(p.get("cap_used", 0)) + take
+	var extra := mini(roundi(float(amount - take) * OVERFLOW), maxi(0, roundi(cap * OVERFLOW_MAX) - int(p.get("over_used", 0))))
+	p.over_used = int(p.get("over_used", 0)) + extra
+	return take + extra
+
+
 static func new_day(b: Dictionary) -> void:
 	b.cap_used = 0
+	b.over_used = 0
 
 
 ## A "biz" step opened a feature: make sure the business exists, and have the cast say how it works.

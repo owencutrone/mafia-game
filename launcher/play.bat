@@ -1,5 +1,5 @@
 @echo off
-rem One-click launcher: pulls the latest mafia game and starts it.
+rem One-click launcher: pulls the latest Santo Perro and starts it.
 setlocal
 set "REPO=%~dp0.."
 cd /d "%REPO%"
@@ -40,7 +40,7 @@ for %%D in ("%USERPROFILE%\Desktop\AI" "%USERPROFILE%\Desktop" "%USERPROFILE%\Do
 :found
 if not defined GD (
   echo.
-  echo Could not find Godot. Tell Claude: "mafia launcher cannot find Godot".
+  echo Could not find Godot. Tell Claude: "Santo Perro launcher cannot find Godot".
   pause
   exit /b 1
 )

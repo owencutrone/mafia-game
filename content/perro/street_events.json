@@ -547,6 +547,66 @@
      "frep": {}
     }
    ]
+  },
+  {
+   "id": "turf_grab",
+   "factions": [
+    "hernandez",
+    "kim",
+    "ocampo",
+    "pastel",
+    "dixon",
+    "jackson",
+    "santos"
+   ],
+   "hours": [
+    10,
+    24
+   ],
+   "max_rep": -5,
+   "title": "A thin corner crew",
+   "text": "Their corner crew is two bored kids and a radio. Your phone buzzes: your boys are a block away and itching.",
+   "choices": [
+    {
+     "label": "Send the crew to take the corner ($600)",
+     "grab": true,
+     "text": ""
+    },
+    {
+     "label": "Let it be",
+     "text": "You let it ride. Somebody on the stoop sighs: opportunity has a short shelf life."
+    }
+   ]
+  },
+  {
+   "id": "turf_truce",
+   "factions": [
+    "hernandez",
+    "kim",
+    "ocampo",
+    "pastel",
+    "dixon",
+    "jackson",
+    "santos"
+   ],
+   "hours": [
+    8,
+    24
+   ],
+   "max_rep": -30,
+   "title": "A man with a message",
+   "text": "A man in a good coat steps off the curb. \"My people would rather talk than count bodies. Two weeks of quiet, for a fee.\"",
+   "choices": [
+    {
+     "label": "Buy the truce ($2000)",
+     "truce": true,
+     "text": ""
+    },
+    {
+     "label": "Tell him to walk",
+     "text": "He nods like he expected it. \"Then watch your mirrors.\""
+    }
+   ]
   }
  ],
  "by_hour": {

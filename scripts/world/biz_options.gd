@@ -18,7 +18,7 @@ const STEAL_HEAT := 6.0
 const CREDIT_MARKUP := 1.3         # fronted goods cost 30% more, due next week
 const RUNNER_CUT := 0.15
 const RUNNER_PER_DAY := 8
-const FENCE_RATE := 0.55           # of base price, no heat, no limit, no reputation
+const FENCE_RATE := 0.25           # of base price, no heat, no limit, no reputation. Must stay under the cheapest buy cost (cheap supplier 0.45 x best source discount 0.57 = 0.2565), or buy-and-fence prints money
 const STASHES := {
 	"friend": {"name": "a friend's basement", "cap": 10, "risk": 0.05},   # free, the friend may get nervous
 	"trunk": {"name": "your car trunk", "cap": 5, "risk": 0.0},           # traffic stops scale with heat
@@ -37,7 +37,7 @@ const CHOICES := {
 	"sell": [
 		["street", "Sell it yourself", "Best price, 8 boxes a day, builds heat."],
 		["runner", "Send a runner", "8 more boxes a day. He takes 15%, might get pinched, and might skim."],
-		["fence", "Dump it on a fence", "Instant, any amount, no heat. About half price."],
+		["fence", "Dump it on a fence", "Instant, any amount, no heat. About a quarter of the going price."],
 	],
 	"store": [
 		["upgrade", "Move to a bigger place", "More room, more rent."],
@@ -163,7 +163,7 @@ static func runner(b: Dictionary, game: Node, d: String, g: String, n: int, id: 
 	return "%s sold %d boxes in %s and handed you $%d after his cut.%s" % [nm, n, Business.mname(d), net,
 		" He's banged up." if res == "partial" else ""]
 
-## Sell a whole good to a fence: instant, no limit, no heat, no reputation, about half price.
+## Sell a whole good to a fence: instant, no limit, no heat, no reputation, about a quarter of street price.
 static func fence(b: Dictionary, game: Node, g: String) -> String:
 	var n := Business.stock_of(b, g)
 	if n <= 0:

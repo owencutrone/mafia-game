@@ -26,6 +26,8 @@ func _process(delta: float) -> void:
 	if follow:
 		position = position.lerp(follow_pos, minf(1.0, delta * 6.0))
 	_speed_zoom(delta)
+	var t: float = Juice.trauma * Juice.trauma # shake: random offset scaled by trauma squared, in screen px
+	offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 14.0 * t / zoom.x if t > 0.0005 else Vector2.ZERO
 
 
 func _unhandled_input(event: InputEvent) -> void:
