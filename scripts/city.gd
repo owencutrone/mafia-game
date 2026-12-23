@@ -358,6 +358,7 @@ func _set_waypoint(t: Vector2i, nm := "") -> void:
 func _refresh() -> void:
 	if Game.facts.has("biz"):
 		FirstWeek.sync(Game.facts.biz, Game)
+		EmpireGoals.sync(Game.facts.biz, Game)
 	view.target_place = Game.job.get("place", "")
 
 
