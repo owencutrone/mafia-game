@@ -375,6 +375,10 @@ func _process(delta: float) -> void:
 	if _poll_t <= 0.0: # scenes that were held back while you drove fire once you have stopped
 		_poll_t = 0.3
 		_maybe_chapter_card()
+		var park_msg := Cars.parking_check(Game)
+		if park_msg != "":
+			Game.news.emit(park_msg)
+			Game.changed.emit()
 		_maybe_story()
 		_maybe_mourn()
 		_maybe_funeral()
@@ -433,7 +437,7 @@ func _process(delta: float) -> void:
 	_crash_check()
 	var spd := SPEED * _vehicle_mult() * (1.4 if Game.ultimate == "wheelman" else 1.0)
 	if path.size() == 1 and Game.vehicle != "": # ease off into the last block; a heavy car floats further. Never below 35%, so arrival always fires
-		var run := 48.0 * Cars.brake(Game.vehicle)
+		var run := 48.0 * Cars.brake(Game.vehicle, Game)
 		spd *= clampf(view.player_pos.distance_to(target) / run, 0.35, 1.0)
 	if target != view.player_pos:
 		var nd: Vector2 = (target - view.player_pos).normalized()
@@ -442,7 +446,7 @@ func _process(delta: float) -> void:
 			view.add_skid(view.player_pos, view.player_dir, sk, true)
 			if sk >= 0.8:
 				Audio.play_sfx("tire_screech", 0.0, -8.0)
-			_throttle = maxf(0.4, _throttle - 0.3 * Cars.brake(Game.vehicle))
+			_throttle = maxf(0.4, _throttle - 0.3 * Cars.brake(Game.vehicle, Game))
 		view.player_dir = nd
 	view.player_pos = view.player_pos.move_toward(target, spd * 48.0 * delta)
 	if view.player_pos.distance_to(target) < 1.0:
@@ -901,7 +905,11 @@ func _unhandled_input(event: InputEvent) -> void:
 					view.player_pos = Cars.parked_pos(pk, view)
 					view.player_dir = Vector2.from_angle(float(pk.get("ang", 0.0)))
 			else:
-				msg = Cars.park(Game, here, view.player_pos, view.player_dir.angle()) + " " + CarTrouble.park_ticket(Game, city.district_key(Vector2i(clampi(here.x / City.BLOCK, 0, City.BW - 1), clampi(here.y / City.BLOCK, 0, City.BH - 1))) in ["D"], _dir_rng)
+				msg = Cars.park(Game, here, view.player_pos, view.player_dir.angle()) + " "
+				var busy_curb: bool = city.district_key(Vector2i(clampi(here.x / City.BLOCK, 0, City.BW - 1), clampi(here.y / City.BLOCK, 0, City.BH - 1))) in ["D"]
+				Cars.mark_parking(Game, busy_curb)
+				if busy_curb and CarTrouble.enabled(Game):
+					msg += "No parking downtown: ticket in %d hours, tow in %d." % [int(Cars.TICKET_HOURS), int(Cars.TOW_HOURS)]
 				_car.stop()
 		elif Game.vehicle == "" and not Game.facts.has("parked") and _near_traffic():
 			var jr := RandomNumberGenerator.new()
@@ -1236,6 +1244,10 @@ func _travel(to_id: String, hours: float, kind: String, news: String) -> void:
 
 
 func _open_place(pid: String) -> void:
+	var haul_msg := Cars.haul_deliver(Game, pid)
+	if haul_msg != "":
+		Game.news.emit(haul_msg)
+		Game.changed.emit()
 	if Game.is_perro() and Missions.on_place(pid): # this is where the mission sent you
 		if Game.location != "":
 			Audio.door_open()
