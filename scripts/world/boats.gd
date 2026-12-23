@@ -75,7 +75,7 @@ static func run(game: Node, id: String, rng: RandomNumberGenerator) -> String:
 			game.facts.biz.heat = heat + 6.0
 		return "The coast guard lights up behind the %s. You dump the load and run. Heat up." % str(b.name).to_lower()
 	var pay := int(float(b.price) * RUN_RATE * rng.randf_range(0.6, 1.0))
-	game._cash(pay, "Boat run")
+	game._gain(pay, 0, "Boat run")
 	if game.facts.has("biz"):
 		game.facts.biz.heat = heat + float(b.heat) * 2.0
 	return "The %s makes the run. $%s, a few wet boxes, no witnesses." % [str(b.name).to_lower(), Retro.fmt(pay)]

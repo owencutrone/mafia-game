@@ -169,7 +169,9 @@ static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> Str
 	b.sold_total = int(b.get("sold_total", 0)) + n
 	b.heat = float(b.heat) + float(GOODS[g].heat) * n
 	PerroBiz.spend_room(b, earned)
+	game.income_counted = true # the street cap was spent above
 	game._gain(earned, 1 if n >= 3 else 0, "Sold %d %s in %s" % [n, GOODS[g].name, mname(d)])
+	game.income_counted = false
 	Audio.sell()
 	var msg := "Sold %d boxes of %s in %s for $%s." % [n, GOODS[g].name, mname(d), Retro.fmt(int(earned))]
 	if bad_sup != "":

@@ -74,16 +74,26 @@ func _build_ui() -> void:
 	holder.add_child(card)
 	_menu.add_theme_constant_override("separation", 12)
 	card.add_child(_menu)
-	var logo := HBoxContainer.new() # one strong line: MADE in gold, MAN in mob red
+	var logo := HBoxContainer.new() # one strong line: SANTO in gold, PERRO in mob red
 	logo.add_theme_constant_override("separation", 16)
 	var perro := Game.NEW_GAME_CAMPAIGN == "perro"
 	for w in ([["SANTO", Retro.EDGE], ["PERRO", Retro.HOT]] if perro else [["MADE", Retro.EDGE], ["MAN", Retro.HOT]]):
-		var lw := Retro.label(w[0], 84, w[1], true)
+		var lw := Retro.label(w[0], 76, w[1], true)
 		lw.autowrap_mode = TextServer.AUTOWRAP_OFF
 		logo.add_child(lw)
 	_menu.add_child(logo)
-	_menu.add_child(Retro.label("The Terrace Saint." if perro else "From the bottom of the family to the top.", 16, Retro.DIM))
-	_menu.add_child(Retro.label("Forty dollars. One duffel bag. A county that owes you nothing." if perro else "A city. A family. A debt.", 14, Retro.HOT))
+	if perro:
+		var sub := Retro.label("THE TERRACE SAINT", 26, Retro.EDGE, true)
+		sub.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_menu.add_child(sub)
+		var rule := ColorRect.new() # thin gold rule under the name
+		rule.color = Retro.EDGE
+		rule.custom_minimum_size = Vector2(0, 2)
+		_menu.add_child(rule)
+		_menu.add_child(Retro.label("Forty dollars. One duffel bag. A county that owes you nothing.", 14, Retro.HOT))
+	else:
+		_menu.add_child(Retro.label("From the bottom of the family to the top.", 16, Retro.DIM))
+		_menu.add_child(Retro.label("A city. A family. A debt.", 14, Retro.HOT))
 	if Game.NEW_GAME_CAMPAIGN != "perro": # the Santoro family faces belong to the dormant old story
 		_menu.add_child(_family_strip())
 	var spacer := Control.new()

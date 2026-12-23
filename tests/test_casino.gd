@@ -111,8 +111,10 @@ func _ready() -> void:
 	check(CasinoExtra.tier_name(Game) == "Gold" and Casino.limit(Game, false) == 4000, "Gold VIP: higher floor limit")
 	Game.facts.casino.vip.spent = 0
 	check(CasinoExtra.points(Game) == 350, "comp points from handle")
+	Game.facts.casino.vip.handle = 400000
+	check(CasinoExtra.points(Game) == 2000, "comp points from a big handle")
 	CasinoExtra.redeem(Game, "cashback")
-	check(CasinoExtra.points(Game) == 100, "comp redeemed")
+	check(CasinoExtra.points(Game) == 500, "comp redeemed")
 	check(CasinoExtra.buy_stake(Game).begins_with("Lou shakes"), "buy stake")
 	for i in 40:
 		Game.facts.casino.banned_until = -1
