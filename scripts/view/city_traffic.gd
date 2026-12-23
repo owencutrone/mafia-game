@@ -49,7 +49,7 @@ func active_cops(stars_n: int) -> int:
 
 func cop_pos(c: Dictionary) -> Vector2:
 	var sg: Dictionary = c.seg
-	var lane: float = sg.line * TS + TS / 2 + (8.0 if c.dir > 0 else -8.0)
+	var lane: float = sg.line * TS + TS + (TS / 2.0 if c.dir > 0 else -TS / 2.0) # one lane per road row
 	return Vector2(c.at, lane) if sg.h else Vector2(lane, c.at)
 
 
@@ -151,7 +151,7 @@ func _tick_events(delta: float, player: Vector2, view_rect: Rect2) -> void:
 	var at := clampf(pc + rng.randf_range(-1400.0, 1400.0), maxf(sg.lo, 0.0) + 120.0, sg.hi - 120.0)
 	if sg.hi - 120.0 < maxf(sg.lo, 0.0) + 120.0:
 		return
-	var lane: float = sg.line * TS + TS / 2
+	var lane: float = sg.line * TS + TS
 	var pos := Vector2(at, lane) if sg.h else Vector2(lane, at)
 	for e in events:
 		if e.pos.distance_to(pos) < 500.0:

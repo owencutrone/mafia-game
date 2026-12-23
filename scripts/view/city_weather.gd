@@ -157,7 +157,7 @@ static func parade(ci: CanvasItem, vr: Rect2, t: float) -> void:
 
 
 static func market(ci: CanvasItem, vr: Rect2, t: float) -> void:
-	var o := Vector2(MARKET_BLOCK.x * City.BLOCK + 1, MARKET_BLOCK.y * City.BLOCK + 1) * TS
+	var o := Vector2(MARKET_BLOCK.x * City.BLOCK + City.RDW, MARKET_BLOCK.y * City.BLOCK + City.RDW) * TS
 	if not Rect2(o - Vector2(20, 20), Vector2(4, 4) * TS + Vector2(40, 40)).intersects(vr):
 		return
 	var cols := ["e76f51", "2a9d8f", "e9c46a", "c070ff", "f4a261", "d4527e"]
