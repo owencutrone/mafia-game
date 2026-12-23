@@ -78,6 +78,8 @@ static var ROOMS := {
 		"extras": [[Vector2i(12, 8), "5a8a5a", "c8946a"], [Vector2i(5, 6), "d45d8a", "e0b090"]],
 	},
 	"hideout_warehouse": {
+		"art": "home",
+		"theme": "hideout",
 		"name": "Your Warehouse", "place": "home", "size": Vector2i(20, 12), "exit": Vector2i(10, 11),
 		"spawn": Vector2i(10, 10), "floor": "6a6458", "checker": false, "tint": "10181a",
 		"kind": "concrete", "wall": "55504a", "wall_props": [[2, "vent"], [6, "pipes"], [15, "sconce"]],
@@ -87,6 +89,8 @@ static var ROOMS := {
 		"production": {"plants": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(7, 3), Vector2i(9, 3), Vector2i(3, 5), Vector2i(5, 5), Vector2i(7, 5), Vector2i(9, 5)], "lights": [Vector2i(4, 2), Vector2i(8, 2), Vector2i(4, 4), Vector2i(8, 4)], "rack": Vector2i(16, 2), "bench": Vector2i(16, 4), "pack": Vector2i(16, 6), "crates": Vector2i(12, 9), "van": Vector2i(17, 9), "clock": Vector2i(10, 0), "radio": Vector2i(18, 8), "coffee": Vector2i(19, 8)},
 	},
 	"hideout_lockup": {
+		"art": "home",
+		"theme": "hideout",
 		"name": "Your Lockup Garage", "place": "home", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "6a645a", "checker": false, "tint": "10181a",
 		"kind": "concrete", "wall": "55504a", "wall_props": [[2, "vent"], [6, "pipes"], [11, "sconce"]],
@@ -96,6 +100,8 @@ static var ROOMS := {
 		"production": {"plants": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(7, 3), Vector2i(3, 5), Vector2i(5, 5), Vector2i(7, 5)], "lights": [Vector2i(4, 2), Vector2i(6, 2), Vector2i(4, 4), Vector2i(6, 4)], "rack": Vector2i(12, 2), "bench": Vector2i(12, 4), "pack": Vector2i(12, 6), "crates": Vector2i(10, 8), "van": Vector2i(13, 8), "clock": Vector2i(8, 0), "radio": Vector2i(1, 4), "coffee": Vector2i(1, 5)},
 	},
 	"hideout_hidden": {
+		"art": "home",
+		"theme": "hideout",
 		"name": "Your Warehouse (false floor)", "place": "home", "size": Vector2i(20, 12), "exit": Vector2i(10, 11),
 		"spawn": Vector2i(10, 10), "floor": "6a6458", "checker": false, "tint": "0c1216",
 		"kind": "concrete", "wall": "55504a", "wall_props": [[2, "vent"], [6, "pipes"], [15, "sconce"]],
@@ -105,6 +111,8 @@ static var ROOMS := {
 		"production": {"plants": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(7, 3), Vector2i(9, 3), Vector2i(3, 5), Vector2i(5, 5), Vector2i(7, 5), Vector2i(9, 5)], "lights": [Vector2i(4, 2), Vector2i(8, 2), Vector2i(4, 4), Vector2i(8, 4)], "rack": Vector2i(16, 2), "bench": Vector2i(16, 4), "pack": Vector2i(16, 6), "crates": Vector2i(12, 9), "van": Vector2i(17, 9), "hatch": Vector2i(7, 9), "clock": Vector2i(10, 0), "radio": Vector2i(18, 8), "coffee": Vector2i(19, 8)},
 	},
 	"hideout_trailer": {
+		"art": "home",
+		"theme": "hideout",
 		"name": "Your Trailer", "place": "home", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(7, 7), "floor": "8a7250", "checker": false, "tint": "10181a",
 		"kind": "planks", "wall": "7a6a52", "wall_props": [[2, "window"], [6, "clock"], [9, "sconce"]],
@@ -156,6 +164,7 @@ static var ROOMS := {
 		"people": {}, "extras": [],
 	},
 	"site_cellar": {
+		"art": "home",
 		"name": "Cellar under the Bakery", "place": "home", "size": Vector2i(12, 9), "exit": Vector2i(6, 8),
 		"spawn": Vector2i(6, 7), "floor": "6a5a4a", "checker": false, "tint": "10181a",
 		"kind": "concrete", "wall": "4a443c", "wall_props": [[2, "vent"], [8, "sconce"]],
@@ -165,6 +174,7 @@ static var ROOMS := {
 		"production": {"plants": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(7, 3), Vector2i(3, 5)], "lights": [Vector2i(4, 2), Vector2i(6, 2)], "rack": Vector2i(9, 2), "bench": Vector2i(9, 4), "pack": Vector2i(9, 6), "crates": Vector2i(7, 6), "van": Vector2i(10, 7), "clock": Vector2i(6, 0), "radio": Vector2i(1, 4), "coffee": Vector2i(1, 5)},
 	},
 	"site_garage": {
+		"art": "home",
 		"name": "Body Shop Back Room", "place": "home", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(7, 7), "floor": "5e5e60", "checker": false, "tint": "10181a",
 		"kind": "concrete", "wall": "4a4c50", "wall_props": [[2, "vent"], [10, "sconce"]],
@@ -174,6 +184,7 @@ static var ROOMS := {
 		"production": {"plants": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(7, 3), Vector2i(3, 5), Vector2i(5, 5)], "lights": [Vector2i(4, 2), Vector2i(6, 2), Vector2i(4, 4)], "rack": Vector2i(11, 2), "bench": Vector2i(11, 4), "pack": Vector2i(11, 6), "crates": Vector2i(9, 6), "van": Vector2i(12, 7), "clock": Vector2i(7, 0), "radio": Vector2i(1, 4), "coffee": Vector2i(1, 5)},
 	},
 	"site_farm": {
+		"art": "home",
 		"name": "Cedar Flats Farmhouse", "place": "home", "size": Vector2i(18, 10), "exit": Vector2i(9, 9),
 		"spawn": Vector2i(9, 8), "floor": "8a6a42", "checker": false, "tint": "10181a",
 		"kind": "planks", "wall": "6a5236", "wall_props": [[2, "vent"], [14, "sconce"]],
@@ -721,6 +732,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(12, 7), "a8322a", "c8946a"]],
 	},
 	"cistern_lobby": {
+		"art": "home",
 		"name": "Cistern Bank: Lobby", "place": "bank_mercantile", "size": Vector2i(20, 11), "exit": Vector2i(10, 10),
 		"spawn": Vector2i(10, 9), "floor": "b8b0a0", "checker": true, "kind": "tile", "wall": "4a5a6a",
 		"lights": [[Vector2i(5, 4), 5, "fff0d0"], [Vector2i(14, 4), 5, "fff0d0"], [Vector2i(10, 8), 4, "fff0d0"]],
@@ -732,6 +744,7 @@ static var ROOMS := {
 		"people": {}, "extras": [[Vector2i(10, 3), "2a3a5a", "e0b090"]],
 	},
 	"cistern_floor": {
+		"art": "home",
 		"name": "Cistern Bank: Bank Floor", "place": "bank_mercantile", "size": Vector2i(22, 12), "exit": Vector2i(11, 11),
 		"spawn": Vector2i(11, 10), "floor": "a8a290", "checker": true, "kind": "tile", "wall": "3a4a5a", "tint": "0a1018",
 		"lights": [[Vector2i(5, 4), 5, "f0f0d0"], [Vector2i(16, 4), 5, "f0f0d0"], [Vector2i(11, 8), 4, "f0f0d0"]],
@@ -743,6 +756,7 @@ static var ROOMS := {
 		"heist": {"player": [Vector2i(11, 10)], "crew": [Vector2i(10, 10), Vector2i(12, 10)], "enemies": [Vector2i(4, 3), Vector2i(18, 3), Vector2i(11, 4), Vector2i(6, 7), Vector2i(16, 7)], "loot": Vector2i(11, 3)},
 	},
 	"cistern_vault": {
+		"art": "home",
 		"name": "Cistern Bank: The Vault", "place": "bank_mercantile", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "6a6e72", "checker": false, "kind": "concrete", "wall": "4a4e54", "tint": "05080c",
 		"lights": [[Vector2i(8, 5), 6, "ffd890"]],
@@ -753,6 +767,7 @@ static var ROOMS := {
 		"heist": {"player": [Vector2i(8, 8)], "crew": [Vector2i(7, 8), Vector2i(9, 8)], "enemies": [Vector2i(3, 7), Vector2i(12, 7), Vector2i(8, 4)], "loot": Vector2i(8, 3)},
 	},
 	"locker_room": {
+		"art": "home",
 		"name": "Eastside Stadium: Locker Room", "place": "stadium", "size": Vector2i(16, 9), "exit": Vector2i(8, 8),
 		"spawn": Vector2i(8, 7), "floor": "8a8a84", "checker": false, "kind": "tile", "wall": "3a5a7a",
 		"lights": [[Vector2i(4, 3), 4, "f0f0d0"], [Vector2i(11, 3), 4, "f0f0d0"]],
@@ -762,6 +777,7 @@ static var ROOMS := {
 		"people": {}, "extras": [],
 	},
 	"butcher_shop": {
+		"art": "home",
 		"name": "Nunzio's Butcher Shop", "place": "club", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "d8d4c8", "checker": true, "kind": "tile", "wall": "8a2a2a",
 		"lights": [[Vector2i(4, 3), 4, "fff0e0"], [Vector2i(11, 3), 4, "fff0e0"]],
@@ -772,6 +788,7 @@ static var ROOMS := {
 		"heist": {"player": [Vector2i(8, 8)], "crew": [Vector2i(7, 8), Vector2i(9, 8)], "enemies": [Vector2i(4, 3), Vector2i(12, 4), Vector2i(8, 6)], "loot": Vector2i(8, 3)},
 	},
 	"burning_walkup": {
+		"art": "home",
 		"name": "Mama Edie's, After the Fire", "place": "edie", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(7, 7), "floor": "5a4a3a", "checker": false, "kind": "planks", "wall": "4a2a1a", "tint": "401008",
 		"lights": [[Vector2i(4, 3), 5, "ff7a30"], [Vector2i(10, 4), 5, "ff5a20"], [Vector2i(7, 6), 4, "ffa040"]],
@@ -781,6 +798,7 @@ static var ROOMS := {
 		"people": {}, "extras": [],
 	},
 	"sugar_mill": {
+		"art": "home",
 		"name": "The Old Sugar Mill", "place": "docks", "size": Vector2i(20, 11), "exit": Vector2i(10, 10),
 		"spawn": Vector2i(10, 9), "floor": "6a5e4a", "checker": false, "kind": "concrete", "wall": "5a4a3a", "clutter": 24,
 		"lights": [[Vector2i(5, 4), 5, "ffc070"], [Vector2i(14, 4), 5, "ffc070"]],
@@ -798,6 +816,7 @@ static var ROOMS := {
 		"people": {}, "extras": [],
 	},
 	"stadium_tunnel": {
+		"art": "home",
 		"name": "The Reef: Tunnel and Lockers", "place": "stadium", "size": Vector2i(26, 12), "exit": Vector2i(13, 11),
 		"spawn": Vector2i(13, 10), "floor": "6a6a66", "checker": false, "kind": "concrete", "wall": "3a5a7a", "clutter": 14,
 		"lights": [[Vector2i(5, 4), 5, "f0f0d0"], [Vector2i(13, 4), 5, "f0f0d0"], [Vector2i(21, 4), 5, "f0f0d0"], [Vector2i(13, 9), 4, "f0f0d0"]],
