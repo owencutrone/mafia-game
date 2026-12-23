@@ -54,6 +54,8 @@ func _ready() -> void:
 	var mm := Minimap.new()
 	mm.setup(city, cam, view)
 	hud.add_minimap(mm)
+	drive_hud = DriveHud.new()
+	hud.add_drive_hud(drive_hud)
 	var pins := LandmarkPins.new()
 	view.add_child(pins)
 	pins.setup(city, view)
@@ -393,6 +395,9 @@ func _process(delta: float) -> void:
 	elif Game.vehicle != "":
 		look = _car.velocity_world * 0.35
 	cam.set("follow_pos", view.player_pos + look)
+	cam.set("drive_speed", absf(_car.speed) if Game.vehicle != "" else 0.0)
+	if drive_hud != null:
+		drive_hud.update_from(_car, Game.vehicle != "", _pursuit)
 	if path.is_empty() or _busy(): # never autopilot through a dialogue, menu, call or scene
 		_throttle = 0.4
 		return
@@ -509,6 +514,7 @@ func _vehicle_mult() -> float:
 ## Free driving (or walking): WASD steers, Space is the handbrake. A click route (autopilot, taxi, ride-along) owns
 ## the car until you touch a key. Collisions come from the road tiles: anything that is not road is a wall.
 var _car := CarPhysics.new()
+var drive_hud: DriveHud
 var _pursuit := Pursuit.new()
 var _pu_msg_cd := 0.0
 
