@@ -1084,6 +1084,8 @@ func ride_along(to_id: String, driver: String, lines: Array) -> void:
 		lines = RideTalk.lines(driver, Game)
 	var who: String = "Driver" if driver == "" or not Game.PEOPLE.has(driver) else str(Game.PEOPLE[driver].name).split(" ")[0]
 	_cutscene = true
+	_pursuit.reset() # a lift is not a getaway: the cops do not follow the cab
+	_car.stop()
 	var saved: String = Game.vehicle
 	Game.vehicle = "sedan"
 	var layer := CanvasLayer.new()
@@ -1125,6 +1127,8 @@ func ride_along(to_id: String, driver: String, lines: Array) -> void:
 	view.player_pos = view.tile_center(door)
 	Game.explore(city.district_key(Vector2i(clampi(door.x / City.BLOCK, 0, City.BW - 1), clampi(door.y / City.BLOCK, 0, City.BH - 1))))
 	Game.vehicle = saved
+	_car.pos = view.player_pos
+	_car.stop()
 	layer.queue_free()
 	_cutscene = false
 	hud.show_news("%s drops you at %s." % [who, city.places[to_id].name])
