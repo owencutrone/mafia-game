@@ -651,6 +651,29 @@ func _door_for(r: Rect2i) -> Vector2i:
 	return Vector2i(r.position.x, r.end.y)
 
 
+## Pixels of mountable sidewalk between a road and the building/lawn beside it: roads drive 2*CURB wider than they look
+## and buildings are drawn set back by the same amount, so drifting round a corner has room.
+const CURB := 10.0
+const TILE_PX := 48.0
+
+
+func curb_sides(p: Vector2i) -> Vector4:
+	if p.x < 0 or p.y < 0 or p.x >= W or p.y >= H:
+		return Vector4.ZERO
+	var t: int = tiles[p.y][p.x]
+	if t != LOT and t != PARK and t != FIELD:
+		return Vector4.ZERO
+	return Vector4(1.0 if is_road(p + Vector2i.LEFT) else 0.0, 1.0 if is_road(p + Vector2i.UP) else 0.0,
+		1.0 if is_road(p + Vector2i.RIGHT) else 0.0, 1.0 if is_road(p + Vector2i.DOWN) else 0.0)
+
+
+## The part of a non-road tile a car cannot enter (the tile shrunk by CURB on every side that touches a road).
+func solid_rect(p: Vector2i) -> Rect2:
+	var c := curb_sides(p)
+	var o := Vector2(p) * TILE_PX
+	return Rect2(o + Vector2(c.x, c.y) * CURB, Vector2(TILE_PX, TILE_PX) - Vector2(c.x + c.z, c.y + c.w) * CURB)
+
+
 func is_road(p: Vector2i) -> bool:
 	if p.x < 0 or p.y < 0 or p.x >= W or p.y >= H:
 		return false

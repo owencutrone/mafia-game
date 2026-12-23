@@ -40,6 +40,7 @@ var collision_bounce := 0.3
 var collision_speed_loss := 0.45
 
 var is_road: Callable = func(_t: Vector2i) -> bool: return true
+var solid_rect := Callable() # optional (tile) -> Rect2: the part of a non-road tile that is a wall (sidewalk edges are drivable)
 
 
 ## Car personality from the existing Cars tables: top speed from Cars.speed, snappiness from ACCEL,
@@ -139,8 +140,11 @@ func _blocked(p: Vector2) -> bool:
 		for tx in range(x0, x1 + 1):
 			if is_road.call(Vector2i(tx, ty)):
 				continue
-			var cx := clampf(p.x, tx * TS, tx * TS + TS)
-			var cy := clampf(p.y, ty * TS, ty * TS + TS)
+			var wall := Rect2(tx * TS, ty * TS, TS, TS)
+			if solid_rect.is_valid():
+				wall = solid_rect.call(Vector2i(tx, ty))
+			var cx := clampf(p.x, wall.position.x, wall.end.x)
+			var cy := clampf(p.y, wall.position.y, wall.end.y)
 			if Vector2(cx, cy).distance_squared_to(p) < RADIUS * RADIUS:
 				return true
 	return false
