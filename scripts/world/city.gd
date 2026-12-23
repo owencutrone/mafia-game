@@ -139,6 +139,8 @@ var places := {} # id -> {name, rect, door, faction, people, interior}
 ## roads; their tiles are CURVE (not filled) so cars and the walker still follow them tile by tile.
 var curves: Array = [] # {pts: PackedVector2Array, bulb: Vector2 (Vector2.INF if none), loop: bool}
 var gates: Array = [] # road tiles that end at the forest edge: a barricade is drawn there
+var roundabouts: Array = [] # pixel centres of suburban roundabouts (grid crossings with a central island)
+const ISLAND_R := 30.0
 var hideouts := {} # alley tiles: sit in one and chasing cops lose sight twice as fast
 var yard_tiles := {} # open gravel yards (DIRT, but wide open: no hiding)
 var carved := {} # blocks turned into an alley or a drift yard (no sidewalk loop, no walkers)
@@ -239,6 +241,7 @@ func _init(seed_value := 1931) -> void:
 					"tint": rng.randf(), "place": "", "style": dist.style})
 				_take(r, taken)
 	_carve_alleys_and_yards(taken)
+	_place_roundabouts()
 	_houses(rng, taken)
 	_houses(rng, taken)
 	_find_gates()
@@ -290,6 +293,24 @@ func _carve_alleys_and_yards(taken: Dictionary) -> void:
 					tiles[y][blk.position.x + 2] = ROAD
 					hideouts[Vector2i(blk.position.x + 2, y)] = true
 					tiles[y][blk.position.x + 3] = PARK
+
+
+## Some 4-way crossings in the suburbs become roundabouts: the 2x2 crossing stays road (so paths and AI are untouched),
+## a round island blocks the middle of it (CarPhysics.blockers) and TrafficAI circles it (set_rings).
+func _place_roundabouts() -> void:
+	for gy in range(BLOCK * 2, BH * BLOCK - BLOCK, BLOCK):
+		for gx in range(BLOCK * 2, W - BLOCK * 2 - RDW, BLOCK):
+			if not district_key(Vector2i(gx / BLOCK, gy / BLOCK)) in ["S", "N"] and not district_key(Vector2i(gx / BLOCK - 1, gy / BLOCK - 1)) in ["S", "N"]:
+				continue
+			if (gx * 31 + gy * 17) % 7 != 0:
+				continue
+			var ok := true
+			for d: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(2, 0), Vector2i(2, 1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(0, 2), Vector2i(1, 2)]:
+				var q: Vector2i = Vector2i(gx, gy) + d
+				if tiles[q.y][q.x] != ROAD or is_highway(q.x, q.y):
+					ok = false
+			if ok:
+				roundabouts.append(Vector2(gx + RDW / 2.0, gy + RDW / 2.0) * TILE_PX)
 
 
 func _add_place(id: String, d: Dictionary, r: Rect2i, taken: Dictionary, rng: RandomNumberGenerator, style_in: String) -> void:
