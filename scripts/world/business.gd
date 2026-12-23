@@ -168,16 +168,16 @@ static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> Str
 	b.sold_today = int(b.sold_today) + n
 	b.heat = float(b.heat) + float(GOODS[g].heat) * n
 	PerroBiz.spend_room(b, earned)
-	game._gain(earned, 1 if n >= 3 else 0, "Sold %d %s in %s" % [n, GOODS[g].name, MARKET_NAMES[d]])
+	game._gain(earned, 1 if n >= 3 else 0, "Sold %d %s in %s" % [n, GOODS[g].name, mname(d)])
 	Audio.sell()
-	var msg := "Sold %d boxes of %s in %s for $%s." % [n, GOODS[g].name, MARKET_NAMES[d], Retro.fmt(int(earned))]
+	var msg := "Sold %d boxes of %s in %s for $%s." % [n, GOODS[g].name, mname(d), Retro.fmt(int(earned))]
 	if bad_sup != "":
 		Audio.bad_batch()
 		game.trigger_text("bad_batch")
 		b.rep[d] = maxf(0.0, float(b.rep[d]) - 15.0)
 		b.heat = float(b.heat) + 3.0
 		msg += "\n\"%s\"" % _line(game, ["customer_reactions", "bad_batch", "street"], "That was garbage, man.")
-		msg += "\nBAD BATCH: buyers in %s are furious. That lot from %s was garbage. Your name took a hit there (reputation -15)." % [MARKET_NAMES[d], SUPPLIERS.get(bad_sup, {"name": "your own line"}).name]
+		msg += "\nBAD BATCH: buyers in %s are furious. That lot from %s was garbage. Your name took a hit there (reputation -15)." % [mname(d), SUPPLIERS.get(bad_sup, {"name": "your own line"}).name]
 	return msg
 
 
@@ -212,7 +212,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var e: Array = evs[rng.randi() % evs.size()]
 	var d: String = MARKETS[rng.randi() % MARKETS.size()]
 	b.event = {"good": e[0], "mult": e[1], "district": d}
-	b.news = "%s: %s (%s %s)" % [MARKET_NAMES[d], e[2], GOODS[e[0]].name, "UP" if float(e[1]) > 1.0 else "DOWN"]
+	b.news = "%s: %s (%s %s)" % [mname(d), e[2], GOODS[e[0]].name, "UP" if float(e[1]) > 1.0 else "DOWN"]
 	if float(e[1]) > 1.0:
 		game.trigger_text("price_up", 0.3)
 	if rng.randf() < 0.5:
