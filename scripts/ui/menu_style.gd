@@ -68,13 +68,30 @@ static func button(text: String) -> Button:
 	b.add_theme_stylebox_override("focus", _box(Retro.INK, GOLD, 8))
 	b.add_theme_stylebox_override("pressed", _box(ACCENT.darkened(0.25), TEXT, 8))
 	b.add_theme_stylebox_override("disabled", _box(Color(Retro.INK, 0.6), Color(TEXT, 0.25)))
+	_hover_pop(b)
 	return b
+
+
+## Hover motion: the button grows a hair from its left edge and settles back on leave (quick, eased).
+static func _hover_pop(b: Button) -> void:
+	b.resized.connect(func(): b.pivot_offset = Vector2(0.0, b.size.y * 0.5))
+	var go := func(to: float):
+		if not b.is_inside_tree() or b.disabled:
+			return
+		var tw := b.create_tween()
+		tw.tween_property(b, "scale", Vector2(to, to), 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	b.mouse_entered.connect(go.bind(1.035))
+	b.mouse_exited.connect(go.bind(1.0))
 
 
 static func panel() -> PanelContainer:
 	var p := Slab.new(Color(0.07, 0.06, 0.06, 0.94), TEXT, 20, 26)
 	p.radius = 24.0
 	p.shadow = Vector2(12, 12)
+	p.modulate.a = 0.0
+	p.tree_entered.connect(func(): # panels ease in instead of popping
+		var tw := p.create_tween()
+		tw.tween_property(p, "modulate:a", 1.0, 0.14))
 	return p
 
 

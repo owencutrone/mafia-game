@@ -37,6 +37,19 @@ func _ready() -> void:
 		await get_tree().process_frame
 		g.queue_free()
 	Settings.low_graphics = false
+	# menu motion: hover grows a button, leaving restores it; panels fade in to full
+	var mb := MenuStyle.button("Play")
+	var mp := MenuStyle.panel()
+	add_child(mp)
+	add_child(mb)
+	await get_tree().process_frame
+	mb.mouse_entered.emit()
+	for i in 20: await get_tree().process_frame
+	check(mb.scale.x > 1.02, "hover grows button")
+	mb.mouse_exited.emit()
+	for i in 20: await get_tree().process_frame
+	check(is_equal_approx(mb.scale.x, 1.0), "leave restores button")
+	check(mp.modulate.a > 0.99, "panel fades in")
 	# crash sparks: capped, and they burn out
 	Game.new_game("romano", "wheelman")
 	Game.facts["card_shown"] = 9
