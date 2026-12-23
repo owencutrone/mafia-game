@@ -411,8 +411,8 @@ func _draw_ground() -> void:
 
 ## Winding suburban streets: constant-width asphalt with curbs along a smooth centre line, a lane dash, and a
 ## turnaround with a grass island at cul-de-sac ends.
-const CURVE_ROAD := 38.0
-const CURVE_CURB := 46.0
+const CURVE_ROAD := 84.0
+const CURVE_CURB := 96.0
 
 func _draw_curves() -> void:
 	var vis: Array = []
@@ -431,7 +431,7 @@ func _draw_curves() -> void:
 			draw_circle(pts[0], w / 2.0, col)
 			draw_circle(pts[pts.size() - 1], w / 2.0, col)
 			if cv.bulb != Vector2.INF:
-				draw_circle(cv.bulb * TS, (44.0 if pass_i == 0 else 38.0), col)
+				draw_circle(cv.bulb * TS, (92.0 if pass_i == 0 else 84.0), col)
 	for cv in vis:
 		var acc := 0.0
 		var prev: Vector2 = cv.pts[0] * TS
@@ -442,9 +442,9 @@ func _draw_curves() -> void:
 				draw_line(prev, cur, Pal.LINE, 2.0)
 			prev = cur
 		if cv.bulb != Vector2.INF:
-			draw_circle(cv.bulb * TS, 15.0, Pal.WALK)
-			draw_circle(cv.bulb * TS, 12.0, Pal.GRASS)
-			_pxc(cv.bulb * TS + Vector2(0, -2), 6.0, Pal.TREE)
+			draw_circle(cv.bulb * TS, 27.0, Pal.WALK)
+			draw_circle(cv.bulb * TS, 22.0, Pal.GRASS)
+			_pxc(cv.bulb * TS + Vector2(0, -3), 10.0, Pal.TREE)
 
 
 ## Where a road runs into the forest it just stops behind a barricade: no invisible wall, a closed road.
