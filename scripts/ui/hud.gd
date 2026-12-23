@@ -215,6 +215,14 @@ func _floater(delta: int) -> void:
 func _milestones() -> void:
 	if not Game.facts.has("biz") or not is_inside_tree():
 		return
+	if EmpireGoals.active(Game.facts.biz):
+		EmpireGoals.sync(Game.facts.biz, Game)
+		for t in EmpireGoals.take_cheers(Game.facts.biz):
+			var goal_text: String = t
+			get_tree().create_timer(1.0).timeout.connect(func():
+				stamp("GOAL DONE\n" + goal_text)
+				Audio.reward()
+				show_news("Goal done: %s. Next: %s" % [goal_text, str(Game.job.get("title", ""))]))
 	var stg := MoneyFeel.new_stage(Game)
 	if stg >= 0:
 		show_payout("Empire: " + str(Warehouses.STAGES[stg][0]), MoneyFeel.summary(Game).map(func(r): return [r[0], r[1], "plain"]), "NEW STAGE", "YOUR EMPIRE")
