@@ -93,6 +93,7 @@ static var PLACE_DEFS := {
 	"arms": {"name": "Harbor Arms", "block": Vector2i(5, 1), "lot": 0, "faction": "", "people": [], "interior": "arms", "floors": 1},
 	"pawnshop": {"name": "Lucky Strike Pawn", "block": Vector2i(6, 1), "lot": 0, "faction": "", "people": [], "interior": "pawn", "floors": 1},
 	"furnishings": {"name": "Marconi Hi-Fi & Furniture", "block": Vector2i(3, 5), "lot": 2, "faction": "", "people": [], "interior": "furniture", "floors": 2},
+	"courthouse": {"name": "County Courthouse", "block": Vector2i(8, 2), "lot": 1, "faction": "", "people": [], "interior": "courtroom", "floors": 4},
 	"police": {"name": "Precinct House", "block": Vector2i(8, 2), "lot": 2, "faction": "", "people": [], "interior": "police_station", "floors": 3},
 	"funeral": {"name": "Lombardi Funeral Home", "block": Vector2i(9, 0), "lot": 1, "faction": "", "people": [], "interior": "funeral_home", "floors": 2},
 	"church": {"name": "St. Dom's Church", "block": Vector2i(9, 0), "lot": 3, "faction": "", "people": [], "interior": "church", "floors": 3},

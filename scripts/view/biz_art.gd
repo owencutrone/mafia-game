@@ -44,8 +44,19 @@ const STYLE := {
 const WALL_KINDS := ["bottles", "wanted", "ticker", "seal", "pinboard", "tapestry", "guns", "salami", "mirror", "flash", "menu", "map", "painting", "keys", "hats", "guitars", "bolts", "tvs", "pizza_sign", "pegboard", "wine", "brochures", "flag", "cards", "lockers_w"]
 
 
-static func _tone(v: float) -> float:
-	return v
+## Kinds whose art moves (glints, flames, steam...) are redrawn every frame; the rest are painted once
+## into the room's cached layer (see InteriorView.draw_static).
+const LIVE := ["stage", "speaker", "jukebox", "shrine", "slots", "fountain", "meat_rack", "flames", "water_tower", "ac_unit", "stove",
+	"deli_case", "jewel_case", "gun_case", "card_case", "sewing", "hifi", "showcar", "washer", "dryer", "pizza_oven", "wash_tunnel", "trading_desk", "roulette", "host_stand",
+	"dining", "lamp_floor", "fridge_case", "vend_row", "tvs"]
+
+
+static func is_live(kind: String, room: String) -> bool:
+	if kind in LIVE:
+		return true
+	if kind == "register" or kind == "counter":
+		return STYLE.has(room) and (STYLE[room][2].has("candle") or STYLE[room][2].has("coffee"))
+	return false
 
 
 static func _rect(ci: CanvasItem, x: float, y: float, w: float, h: float, c: Color) -> void:
@@ -687,6 +698,9 @@ static func _oven(ci: CanvasItem, R: Rect2, t: float) -> void:
 	ci.draw_rect(mouth, Color("1c0c08"))
 	ci.draw_rect(Rect2(mouth.position + Vector2(3, mouth.size.y * 0.4), Vector2(mouth.size.x - 6, mouth.size.y * 0.6 - 2)), Color("ff7a30", 0.75 + 0.2 * sin(t * 8.0)))
 	ci.draw_rect(Rect2(mouth.position + Vector2(6, mouth.size.y * 0.55), Vector2(mouth.size.x - 12, 3)), Color("ffd070", 0.8))
+	for q in 3: # smoke and steam from the flue
+		var sy := fmod(t * 16.0 + q * 10.0, 34.0)
+		ci.draw_circle(Vector2(top.position.x + top.size.x * 0.5 + sin(t * 1.7 + q) * 4.0, top.position.y - 4 - sy), 3.0 + sy * 0.08, Color(0.85, 0.85, 0.85, 0.5 - sy / 70.0))
 
 
 static func _dough(ci: CanvasItem, R: Rect2) -> void:
