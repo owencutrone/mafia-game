@@ -739,6 +739,7 @@ func _free_drive(delta: float) -> void:
 		cam.set("follow", true)
 	_car.is_road = func(t: Vector2i) -> bool: return city.is_road(t)
 	_car.solid_rect = city.solid_rect
+	_car.blockers = city.roundabouts
 	if Game.vehicle != "":
 		if not Game.facts.get("drive_tip_shown", false) and not dialogue.visible: # one-time driving tutorial on first car use
 			Game.facts["drive_tip_shown"] = true
