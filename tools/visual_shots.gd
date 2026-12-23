@@ -35,6 +35,9 @@ func _run() -> void:
 		v.player_pos = pos
 		sc.cam.user_zoom = cfg[2]; sc.cam.zoom = Vector2(cfg[2], cfg[2])
 		sc.cam.position = pos; sc.cam.set("follow_pos", pos)
+		if cfg[0] == "night":
+			v.add_sparks(pos + Vector2(10, -10), Vector2.UP, 1.0)
+			Juice.trauma = 0.0
 		await _snap(cfg[0], false)
 		if cfg[0] == "night" or cfg[0] == "day":
 			await _snap(cfg[0] + "_hud", true)

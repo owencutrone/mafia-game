@@ -1531,6 +1531,7 @@ func _hit_walkers(delta: float) -> void:
 var _cover_rng := RandomNumberGenerator.new()
 func _report_crash(closing: float, what: String, at: Vector2) -> void:
 	Juice.shake(closing / 260.0)
+	view.add_sparks(at, (at - view.player_pos).normalized() if at != view.player_pos else Vector2.UP, closing / 200.0)
 	if closing > 120.0:
 		Juice.hitstop(0.05)
 	if Game.vehicle == "" or not Cars.CARS.has(Game.vehicle):
