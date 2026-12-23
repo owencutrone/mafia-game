@@ -50,6 +50,9 @@ func _ready() -> void:
 	view = load("res://scripts/view/interior_view.gd").new()
 	view.room = room
 	add_child(view)
+	var grade := CityGrade.new() # same soft look as the street: cool shadows, warm lights, vignette (tilt-shift and bloom drop out on Low graphics)
+	add_child(grade)
+	grade.update(19.0, 0.35, 0.0)
 	var cam := Camera2D.new()
 	cam.position = Vector2(room.size) * 24.0
 	add_child(cam)
