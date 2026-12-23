@@ -159,7 +159,7 @@ static func open_cars(parent: Node, remote: bool) -> ShopPanel:
 			elif cid in Cars.garage(Game):
 				st = "drive"
 			out.append({"id": cid, "name": str(c.name), "price": int(c.price) + (Cars.DELIVERY_FEE if remote else 0),
-				"desc": "%s  Speed %.1f, trunk %d, %s." % [str(c.pitch), float(c.speed), int(c.trunk), heat], "state": st})
+				"desc": "%s  %s  (%s)" % [str(c.pitch), Cars.stats_line(cid), heat], "state": st})
 		return out
 	p.buy = func(id: String) -> String:
 		return Cars.buy_remote(Game, id) if remote else Cars.buy(Game, id)

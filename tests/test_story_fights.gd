@@ -125,10 +125,10 @@ func _ready() -> void:
 	c.cfg = {"length": 10.0, "vehicle": "boat", "lines": [["d", "Hold on."], ["y", "Faster!"]], "cops": 1}
 	c.msg = Label.new()
 	add_child(c)
-	check(c.length == 10.0 and c.hp == 7 and c.steer < 260.0, "chase vehicle and length")
+	check(c.length == 10.0 and c.hp == 7 and c.car.max_speed < 270.0, "chase vehicle and length")
 	c.step(3.5, Vector2.ZERO)
 	check(c.line_text.contains("Hold on"), "passenger line shows")
-	c.cops.clear()
+	c.pu.cops.clear()
 	c.step(7.0, Vector2.ZERO)
 	check(c.done, "chase ends at its length")
 	print("RESULT: ", "PASS" if ok else "FAIL")

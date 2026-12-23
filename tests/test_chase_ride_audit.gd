@@ -54,37 +54,24 @@ func _ready() -> void:
 			check(float(cfg.get("length", 40)) > 5.0, tag + ": length")
 			for r in [{}, {"rivals": 2}, {"rivals": 2, "ambush": true}]:
 				var c := Chase.new()
-				c.cfg = cfg.duplicate()
-				c.cfg.merge(r, true)
-				c.story = true
-				c.length = float(c.cfg.get("length", 40))
-				c.rivals = int(c.cfg.get("rivals", 0))
-				c.ambush = bool(c.cfg.get("ambush", false))
+				var cc: Dictionary = cfg.duplicate()
+				cc.merge(r, true)
+				c.setup(cc)
 				c.msg = Label.new()
 				c.rng.seed = 5
 				var n := 0
 				while not c.done and n < 6000:
-					c.step(0.02, Vector2(sin(c.t * 1.3), 0.0), int(c.t) % 3 == 0)
+					c.step(0.02, Vector2(sin(c.t * 1.3), -0.5), int(c.t) % 3 == 0)
 					n += 1
 				check(c.done, tag + ": chase ends %s" % str(r))
-				for cp in c.cops:
-					check(cp.pos.x > -50.0 and cp.pos.x < Chase.W + 50.0, tag + ": car stays near road")
+				for cp in c.pu.cops:
+					var tp: Vector2i = Pursuit.tile_of(cp.car.pos)
+					check(tp.x > -3 and tp.y > -3 and tp.x < Chase.SIZE + 3 and tp.y < Chase.SIZE + 3, tag + ": cop stays in the arena")
 	check(rides >= 3 and chases >= 4, "found the story rides and chases (%d rides, %d chases)" % [rides, chases])
-	# a rival ambush car appears from above and shoves
-	var a := Chase.new()
-	a.rivals = 1
-	a.ambush = true
-	a.msg = Label.new()
-	a.rng.seed = 9
-	a._spawn = 9999.0
-	a._rival_t = 0.0
-	a.step(0.02, Vector2.ZERO)
-	check(a.cops.size() == 1 and a.cops[0].rival and a.cops[0].pos.y < 0.0, "ambush car drops in from ahead")
-	var hp0 := a.hp
-	for i in 600:
-		a.step(0.02, Vector2.ZERO)
-		if a.hp < hp0:
-			break
-	check(a.hp < hp0, "rival car shoves you")
+	var g := Chase.new()
+	g.setup({"rivals": 1, "cops": 0})
+	var p := Chase.new()
+	p.setup({"cops": 0})
+	check(g.start_stars == p.start_stars + 1, "gang cars add a star")
 	print("CHASE RIDE AUDIT ", "PASS" if ok else "FAIL")
 	get_tree().quit()

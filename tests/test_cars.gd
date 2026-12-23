@@ -67,5 +67,58 @@ func _ready() -> void:
 	for i in 40:
 		cv.add_skid(Vector2.ZERO, Vector2.RIGHT, 2.0, true)
 	check(cv._skids.size() <= 80, "skids capped")
+	# street carjacking, variety, garage valet
+	Game.facts.erase("parked")
+	Game.vehicle = ""
+	Game.money = 100000
+	var r3 := RandomNumberGenerator.new()
+	r3.seed = 11
+	var before := Cars.garage(Game).size()
+	print(Cars.jack_kind(Game, "taxi", "e8c42a", r3))
+	check("taxi" in Cars.garage(Game) and Game.vehicle == "taxi" and Cars.is_hot(Game, "taxi"), "jacked taxi is yours and hot")
+	check(Cars.garage(Game).size() == before + 1 and Cars.color_of(Game, "taxi") == "e8c42a", "jack keeps paint")
+	Game.vehicle = "taxi"
+	check(Cars.daily_heat(Game) >= 1.0, "hot car heat")
+	var m0: int = Game.money
+	Game.vehicle = ""
+	print(Cars.jack_kind(Game, "taxi", "", r3))
+	check(Game.vehicle == "" and Game.money > m0, "own it already: chop shop pays")
+	Game.vehicle = "taxi"
+	Cars.respray(Game)
+	check(not Cars.is_hot(Game, "taxi"), "respray cools it")
+	for k in ["sedan", "hatch", "van", "delivery", "pickup", "taxi", "suv", "limo"]:
+		check(Cars.CARS.has(Cars.KIND_CAR[k]), "kind maps " + k)
+	check(Cars.speed(Game, "coupe") > Cars.speed(Game, "pickup") and Cars.brake("suv") > Cars.brake("coupe"), "new cars differ")
+	Game.vehicle = "taxi"
+	print(Cars.next_owned(Game))
+	check(Game.vehicle != "taxi" and Game.vehicle in Cars.garage(Game), "valet swaps")
+	# balance: no car beats a cheaper one in every stat; armored really resists bullets; table printed
+	var ids: Array = Cars.CARS.keys()
+	for a in ids:
+		for b in ids:
+			if a == b or int(Cars.CARS[a].price) <= int(Cars.CARS[b].price) or int(Cars.CARS[b].price) == 0:
+				continue
+			# a costs more than b: b must win somewhere (speed, accel, grip, trunk, brake) or be cheaper-lighter
+			var b_wins: bool = Cars.CARS[b].speed > Cars.CARS[a].speed or Cars.accel(b) > Cars.accel(a) or Cars.grip(b) > Cars.grip(a) or int(Cars.CARS[b].trunk) > int(Cars.CARS[a].trunk) or Cars.brake(b) < Cars.brake(a) or Cars.CARS[b].heat < Cars.CARS[a].heat
+			check(b_wins, "%s (cheaper) wins somewhere vs %s" % [b, a])
+	for id in ids:
+		print("%-9s $%-7d %s" % [id, int(Cars.CARS[id].price), Cars.stats_line(id)])
+		check(Cars.grip(id) > 0.0 and Cars.weight(id) > 0.0 and Cars.armor(id) < 1.0, "stats sane " + id)
+	check(Cars.armor("armored") >= 0.9 and Cars.armor("hatch") == 0.0, "armor table")
+	Game.vehicle = "armored"
+	Game.facts.garage.append("armored")
+	var d_h := Cars.damage(Game, "taxi")
+	Cars.shot(Game, "armored", 40.0)
+	Cars.shot(Game, "taxi", 40.0)
+	check(Cars.damage(Game, "armored") <= 2.5 and Cars.damage(Game, "taxi") - d_h == 40.0, "bullets bounce off armored")
+	var cp_a := CarPhysics.new()
+	var cp_t := CarPhysics.new()
+	cp_a.setup_for("armored", Game, 1.0)
+	cp_t.setup_for("tuner", Game, 1.0)
+	check(cp_t.engine_power > cp_a.engine_power and cp_t.inertia < cp_a.inertia and cp_a.brake_force < cp_t.brake_force, "tuner light and quick, armored heavy")
+	var cp_c := CarPhysics.new()
+	cp_c.setup_for("coupe", Game, 1.0)
+	check(cp_c.max_speed > cp_a.max_speed and cp_c.lateral_grip > cp_t.lateral_grip * 0.9, "coupe fastest, grippy")
+	check(cp_t.handbrake_lateral_grip < cp_c.handbrake_lateral_grip, "tuner slides more")
 	print("CARS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()
