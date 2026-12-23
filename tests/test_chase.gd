@@ -47,11 +47,11 @@ func _ready() -> void:
 	var c3 := Chase.new()
 	c3.rng.seed = 3
 	c3.msg = Label.new()
-	c3.t = 11.0
-	c3._spawned = 2
+	c3.t = 13.0
+	c3._spawned = 3
 	c3._spawn = 0.0
 	c3.step(0.02, Vector2.ZERO)
-	check(c3.cops.size() == 1 and c3.cops[0].pit, "third cop after 10s is a PIT cop")
+	check(c3.cops.size() == 1 and c3.cops[0].pit, "fourth cop after 12s is a PIT cop")
 	var hp0 := c3.hp
 	for i in 400:
 		c3.step(0.02, Vector2.ZERO)

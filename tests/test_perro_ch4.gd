@@ -60,6 +60,18 @@ func _files() -> void:
 					check(who == "you" or Game.PEOPLE.has(who) or sh.get("looks", {}).has(who), "%s: nobody to draw for %s" % [at, who])
 		check(Perro.leaks(JSON.stringify(m)).is_empty(), "%s names the old family: %s" % [id, Perro.leaks(JSON.stringify(m))])
 	check(Chase.VEHICLES.has("hearse"), "the hearse can be driven")
+	# hand-test findings (Dec 22): the stealth jobs need a real bank room (else they ran on the old default level), and the finale
+	# fight and the hearse chase must stay winnable by a human-like player (bot: 54% fight, 80% chase).
+	for id in ["m24", "m25"]:
+		for st: Dictionary in Missions.mission(id).steps:
+			if st.do == "stealth":
+				var rid := str(st.cfg.get("room", ""))
+				check(Interiors.ROOMS.has(rid) and Interiors.ROOMS[rid].has("heist"), "%s: the stealth job has no heist room (%s)" % [id, rid])
+	for st: Dictionary in Missions.mission("m26").steps:
+		if st.do == "fight":
+			check(float(st.cfg.get("foe_acc", 1.0)) <= 0.7, "m26 finale fight is too deadly (foe_acc %s)" % str(st.cfg.get("foe_acc")))
+		if st.do == "chase":
+			check(int(st.cfg.get("cops", 0)) in [1, 2], "m26 hearse chase needs a cop cap of 1 or 2")
 
 
 func _begin(style: String, proofs: Array) -> void:
