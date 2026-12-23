@@ -194,6 +194,7 @@ static func hire(b: Dictionary, game: Node, i: int, role: String, n: int) -> Str
 	else:
 		var key: String = "hands" if role == "hand" else "foremen"
 		d[key] = int(d[key]) + n
+	Audio.hire_bell()
 	return "%d %s%s start at %s. %s" % [n, role, "s" if n > 1 else "", DEPOTS[i]["name"], "Sweeping already." if role == "hand" else ""]
 
 
@@ -234,6 +235,7 @@ static func fire(b: Dictionary, i: int, role: String, n: int) -> String:
 		d[key] = int(d[key]) - n
 	var m: Dictionary = st(b)
 	m["morale"] = maxf(0.0, float(m["morale"]) - 2.0) # word gets around
+	Audio.fire_thud()
 	return "Let go. The others notice who is next."
 
 

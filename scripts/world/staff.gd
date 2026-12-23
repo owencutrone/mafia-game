@@ -58,6 +58,7 @@ static func fire(b: Dictionary, fid: String, role: String) -> String:
 		if f.staff[i].role == role:
 			var nm: String = f.staff[i].name
 			f.staff.remove_at(i)
+			Audio.fire_thud()
 			return "%s is let go. He says he'll tell no one. His face says he'll tell someone." % nm
 	return ""
 

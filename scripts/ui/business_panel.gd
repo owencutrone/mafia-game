@@ -21,6 +21,7 @@ func _ready() -> void:
 	rng.randomize()
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
+	visibility_changed.connect(func(): if not visible: Audio.biz_close())
 
 
 ## Guided first day: [hint, tab to show, done-check]. biz.guide counts finished steps.
@@ -84,9 +85,14 @@ func open() -> void:
 		tab = "buy"
 	_build()
 	Audio.ui_open()
+	Audio.biz_open(_biz_stage())
 	var scene := get_tree().current_scene
 	if scene != null:
 		Coach.once("biz", scene.get("hud"))
+
+
+func _biz_stage() -> int:
+	return Warehouses.stage(_b())
 
 
 func _b() -> Dictionary:
@@ -214,6 +220,8 @@ func _build() -> void:
 		if wh != "" and (home_tab or Game.day <= 14):
 			wh = wh.replace("Week 1 · ", "").replace("Week 2 · ", "")
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
+	Audio.biz_stage(_biz_stage())
+	Audio.biz_tab(tab)
 	var rail_t := Retro.label("MENU", 12, Retro.DIM)
 	rail.add_child(rail_t)
 	var groups := {"sell": "MONEY", "make": "MAKE", "hire": "PEOPLE", "home": "PROPERTY", "turf": "STREET", "fronts": "LAW & CLUB", "report": "OFFICE"}

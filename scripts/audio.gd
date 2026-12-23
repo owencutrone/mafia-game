@@ -260,7 +260,9 @@ func street_event(kind: String, dist: float) -> void:
 func door_open() -> void: play_sfx("door_open", 0.0, -4.0)
 func door_close() -> void: play_sfx("door_close", 0.0, -4.0)
 func shop_bell() -> void: play_sfx("shop_bell", 0.0, -4.0)
-func register() -> void: play_sfx("cash_register", 0.0, -3.0)
+func register() -> void:
+	play_sfx("cash_register", 0.0, -3.0)
+	coin_drop()
 func keys() -> void: play_sfx("keys_jingle")
 func upgrade() -> void: play_sfx("upgrade")
 
@@ -701,3 +703,109 @@ func prop_smash(kind: String, dist: float = 0.0) -> void:
 	var k := clampf(1.0 - dist / 1000.0, 0.0, 1.0)
 	if k > 0.0:
 		play_sfx(f, 0.0, -14.0 + 12.0 * k)
+
+
+# ---------- Business Empire: growth music, shop/warehouse ambience, till and staff sounds ----------
+## The business screen (BusinessPanel) calls biz_open(stage) / biz_close() / biz_stage(stage) / biz_tab(tab).
+## Music tier by Warehouses stage (0..7): 0 trailer lo-fi, 1 hustle, 2 distributor, 3 empire swagger (music/biz_N.ogg).
+## Ambience under it: warehouse (stock/depots), office (paperwork tabs), staff_chatter (people tabs). Made by tools/audio_gen/gen_business_audio.py.
+## Sounds: coin_drop(), coin_stack(), till_ding(), stage_up(), hire_bell(), fire_thud(), dice_roll(), jackpot_bells(), coin_payout(), forklift_beep(), printer(), office_phone().
+const BIZ_DB := -9.0
+const BIZ_TAB_AMB := {"buy": "warehouse", "make": "warehouse", "depots": "warehouse", "van": "warehouse", "home": "warehouse", "cutaway": "warehouse",
+		"hire": "staff_chatter", "turf": "staff_chatter", "shake": "staff_chatter", "nightlife": "staff_chatter", "house": "staff_chatter",
+		"report": "office", "fronts": "office", "empire": "office", "heat": "office", "casino": "office", "sell": "office"}
+var _biz := AudioStreamPlayer.new()
+var _biz_tier := -1
+var _biz_stage := -1
+var _biz_open := false
+var _biz_amb := ""
+var _biz_tween: Tween
+
+
+static func biz_tier_of(stage: int) -> int:
+	return clampi(stage / 2, 0, 3)
+
+
+func biz_tier() -> int: return _biz_tier
+func biz_is_open() -> bool: return _biz_open
+func biz_ambience() -> String: return _biz_amb
+
+
+func biz_open(stage: int) -> void:
+	_biz_open = true
+	_biz_stage = stage
+	_biz_set_tier(biz_tier_of(stage))
+
+
+func biz_close() -> void:
+	if not _biz_open:
+		return
+	biz_tab("")
+	_biz_open = false
+	_biz_tier = -1
+	_biz_stage = -1
+	if _biz_tween:
+		_biz_tween.kill()
+	_biz_tween = create_tween().set_parallel(true)
+	_biz_tween.tween_property(_biz, "volume_db", -40.0, 0.8)
+	_biz_tween.tween_property(_music, "volume_db", MUSIC_DB.get(_current, 0.0), 1.0)
+	_biz_tween.chain().tween_callback(_biz.stop)
+
+
+## Call whenever the screen rebuilds: a higher stage plays the fanfare and switches to the next music tier.
+func biz_stage(stage: int) -> void:
+	if not _biz_open:
+		return
+	if _biz_stage >= 0 and stage > _biz_stage:
+		stage_up()
+	_biz_stage = stage
+	_biz_set_tier(biz_tier_of(stage))
+
+
+func _biz_set_tier(tier: int) -> void:
+	if tier == _biz_tier:
+		return
+	var s: AudioStreamOggVorbis = _load_ogg("music/biz_%d" % tier)
+	if s == null:
+		return
+	if _biz.get_parent() == null:
+		_biz.bus = _bus("Music")
+		add_child(_biz)
+	s.loop = true
+	_biz_tier = tier
+	if _biz_tween:
+		_biz_tween.kill()
+	_biz_tween = create_tween()
+	if _biz.playing:
+		_biz_tween.tween_property(_biz, "volume_db", -40.0, 0.5)
+	_biz_tween.tween_callback(func():
+		_biz.stream = s
+		_biz.volume_db = -40.0
+		_biz.play())
+	_biz_tween.tween_property(_biz, "volume_db", BIZ_DB, 1.0)
+	_biz_tween.parallel().tween_property(_music, "volume_db", MUSIC_DB.get(_current, 0.0) - 20.0, 1.0)
+
+
+func biz_tab(tab: String) -> void:
+	var want: String = BIZ_TAB_AMB.get(tab, "") if _biz_open else ""
+	if want == _biz_amb:
+		return
+	if _biz_amb != "":
+		_loop_off(_biz_amb)
+	_biz_amb = want
+	if want != "":
+		_loop_on(want, -22.0)
+
+
+func coin_drop() -> void: play_sfx("coin_drop", randf_range(-1.0, 1.0), -6.0)
+func coin_stack() -> void: play_sfx("coin_stack", 0.0, -6.0)
+func till_ding() -> void: play_sfx("till_ding", 0.0, -5.0)
+func stage_up() -> void: play_sfx("stage_up", 0.0, -3.0)
+func hire_bell() -> void: play_sfx("hire_bell", 0.0, -4.0)
+func fire_thud() -> void: play_sfx("fire_thud", 0.0, -4.0)
+func dice_roll() -> void: play_sfx("dice_roll", 0.0, -4.0)
+func jackpot_bells() -> void: play_sfx("jackpot_bells", 0.0, -3.0)
+func coin_payout() -> void: play_sfx("coin_payout", 0.0, -5.0)
+func forklift_beep() -> void: play_sfx("forklift_beep", 0.0, -12.0)
+func printer() -> void: play_sfx("printer", 0.0, -10.0)
+func office_phone() -> void: play_sfx("phone_ring_office", 0.0, -8.0)
