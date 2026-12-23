@@ -141,6 +141,7 @@ var places := {} # id -> {name, rect, door, faction, people, interior}
 var curves: Array = [] # {pts: PackedVector2Array, bulb: Vector2 (Vector2.INF if none), loop: bool}
 var gates: Array = [] # road tiles that end at the forest edge: a barricade is drawn there
 var canal_blocks: Array = [] # block column and rows of the Eastside canal (bridges are where streets cross it)
+var seg_flags := {} # "h:<line>" / "v:<line>" -> {oneway: 1.0|-1.0, tunnels: [Vector2(lo_px, hi_px)]} merged into the traffic road segments (TrafficAI)
 var ramps: Array = [] # highway crossings given slip-ramp corners
 var roundabouts: Array = [] # pixel centres of suburban roundabouts (grid crossings with a central island)
 const ISLAND_R := 30.0

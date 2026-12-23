@@ -75,6 +75,7 @@ func set_city(c: City) -> void:
 		var t := tile_at(p)
 		return not city.is_road(t) and city.solid_rect(t).has_point(p)
 	_ai.set_rings(c.roundabouts)
+	_ai.set_ramps(c.ramps.map(func(t: Vector2i) -> Vector2: return Vector2(t.x * TS + TS, t.y * TS + TS)))
 	_ai.setup(segs)
 	_traffic.ai = _ai
 	_traffic.setup(segs)
@@ -610,7 +611,7 @@ func _draw_cars() -> void:
 			continue
 		var lane: float = car.line * TS + TS / 2 + (8.0 if car.dir > 0 else -8.0)
 		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
-		if not _vr.has_point(p):
+		if not _vr.has_point(p) or TrafficAI.hidden(car):   # underground in a tunnel: not drawn
 			continue
 		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night, car.get("stun", 0.0) <= 0.0, car.get("dmg", 0.0))
 		var cd: float = car.get("dmg", 0.0)
@@ -919,7 +920,7 @@ func _road_segments() -> Array:
 							lo = -OUT_ROAD * TS
 						if k == length and h:
 							hi = (length + OUT_ROAD) * TS
-						out.append({"h": h, "line": line, "lo": lo, "hi": hi, "hwy": (h and line == City.HWY_Y) or (not h and line == City.HWY_X)})
+						out.append({"h": h, "line": line, "lo": lo, "hi": hi, "hwy": (h and line == City.HWY_Y) or (not h and line == City.HWY_X)}.merged(city.seg_flags.get("%s:%d" % ["h" if h else "v", line], {})))
 					start = -1
 	return out
 

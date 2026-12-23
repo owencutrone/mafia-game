@@ -27,6 +27,7 @@ var t := 0.0
 var rng := RandomNumberGenerator.new()
 var rams := 0              # cop rams since last take_rams()
 var shots := 0             # gang drive-by shots since last take_shots()
+var ramp_centres: Array = []  # highway crossings with slip ramps (Vector2): exits are likelier, side streets only yield
 var rings: Array = []      # roundabout centres (Vector2); crossings at these points have no signal, cars circle the island
 var honks: Array = []      # positions of cars that just honked (cleared by view)
 
@@ -51,12 +52,16 @@ func setup(road_segs: Array, seed_v := 5) -> void:
 				continue
 			var off: float = float((int(vs.line) * 7 + int(hs.line) * 13) % 10)
 			var ring := _is_ring(Vector2(cx, cy))
+			var ramp := false
+			for rc: Vector2 in ramp_centres:
+				if rc.distance_to(Vector2(cx, cy)) < 4.0:
+					ramp = true
 			var hh: bool = hs.get("hwy", false)
 			var vh: bool = vs.get("hwy", false)
 			var major := ""   # "h" or "v" when a highway crosses an ordinary street: the highway has right of way
 			if hh != vh and not ring:
 				major = "h" if hh else "v"
-			var nd := {"pos": Vector2(cx, cy), "h_seg": hs, "v_seg": vs, "off": off, "ring": ring, "major": major}
+			var nd := {"pos": Vector2(cx, cy), "h_seg": hs, "v_seg": vs, "off": off, "ring": ring, "major": major, "ramp": ramp}
 			nodes.append(nd)
 			_by_seg[hs.id].append({"at": cx, "other": vs, "off": off, "ring": ring, "node": nd})
 			_by_seg[vs.id].append({"at": cy, "other": hs, "off": off, "ring": ring, "node": nd})
@@ -65,6 +70,30 @@ func setup(road_segs: Array, seed_v := 5) -> void:
 
 
 ## Register roundabout centres (map thread: the middle of each carved ring). Call before setup().
+## Slip-ramp crossings (map thread: the centre of each highway crossing given ramp corners). Call before setup().
+func set_ramps(centres: Array) -> void:
+	ramp_centres = centres
+
+
+## Segment keys the map can set: "oneway": 1.0 or -1.0 (the only direction cars may drive it),
+## "tunnels": [Vector2(lo, hi), ...] stretches along the segment where cars are underground (TrafficAI.hidden).
+static func hidden(c: Dictionary) -> bool:
+	var tl = c.seg.get("tunnels", null)
+	if tl == null:
+		return false
+	for r: Vector2 in tl:
+		if c.at >= r.x and c.at <= r.y:
+			return true
+	return false
+
+
+static func _tunnel_at(sg: Dictionary, at: float) -> bool:
+	for r: Vector2 in sg.get("tunnels", []):
+		if at >= r.x - 60.0 and at <= r.y + 60.0:
+			return true
+	return false
+
+
 func set_rings(centres: Array) -> void:
 	rings = centres
 
@@ -124,6 +153,9 @@ func step(cars: Array, delta: float, player: Vector2, player_dir := Vector2.RIGH
 	for c in cars:
 		if not c.has("v"):
 			c["v"] = c.speed
+		var ow: float = c.seg.get("oneway", 0.0)
+		if ow != 0.0 and c.dir != ow and not c.has("ring"):
+			c.dir = ow   # one-way street: nobody drives against it (also holds for pursuers)
 		var key: int = int(c.seg.get("id", -1)) * 2 + (1 if c.dir > 0.0 else 0)
 		if not _lanes.has(key):
 			_lanes[key] = []
@@ -156,9 +188,15 @@ func step(cars: Array, delta: float, player: Vector2, player_dir := Vector2.RIGH
 		if c.at > c.hi:
 			c.at = c.hi
 			c.dir = -1.0
+			if c.seg.get("oneway", 0.0) > 0.0:
+				c.at = maxf(c.lo, 0.0)   # one-way: leave at the far end, come back in at the start
+				c.dir = 1.0
 		elif c.at < c.lo:
 			c.at = c.lo
 			c.dir = 1.0
+			if c.seg.get("oneway", 0.0) < 0.0:
+				c.at = c.hi
+				c.dir = -1.0
 		if c.get("hunter", false):
 			_hunt_effects(c, player, delta)
 		c["honk"] = maxf(0.0, c.get("honk", 0.0) - delta)
@@ -196,7 +234,7 @@ func _desired_speed(c: Dictionary, cars: Array, player: Vector2, pdir: Vector2, 
 					var room_h := maxf(d - STOP_LINE, 0.0)
 					want = minf(want, maxf(sqrt(2.0 * BRAKE * room_h) * 0.9, 30.0))
 					if d < STOP_LINE + 6.0:
-						if _highway_busy(node.node) and c.get("hwy_wait", 0.0) < 6.0:
+						if _highway_busy(node.node) and c.get("hwy_wait", 0.0) < (2.0 if node.node.ramp else 6.0):
 							want = 0.0
 							c["hwy_wait"] = c.get("hwy_wait", 0.0) + delta   # nobody waits forever: after 6 s the driver noses out
 						else:
@@ -352,6 +390,10 @@ func _crossing(c: Dictionary, prev: float, player: Vector2) -> void:
 			var other: Dictionary = n.other
 			var cross_c: float = c.line * TS + TS # my line is the crossing point on the other street
 			var turn_p := 0.22
+			if n.node.ramp and c.seg.get("hwy", false):
+				turn_p = 0.38   # a slip ramp invites highway drivers to take the exit
+			if _tunnel_at(c.seg, n.at):
+				return   # no turning off underground
 			var nd: float = 1.0 if rng.randf() < 0.5 else -1.0
 			if c.get("hunting", false):
 				var pc: float = player.y if c.h else player.x
@@ -363,7 +405,10 @@ func _crossing(c: Dictionary, prev: float, player: Vector2) -> void:
 					if absf(diff) > my_gap * 0.6:
 						turn_p = 1.0
 						nd = signf(diff)
-			if rng.randf() < turn_p and cross_c >= other.lo and cross_c <= other.hi:
+			var ow2: float = other.get("oneway", 0.0)
+			if ow2 != 0.0:
+				nd = ow2   # onto a one-way street only the legal way
+			if rng.randf() < turn_p and cross_c >= other.lo and cross_c <= other.hi and not _tunnel_at(other, cross_c):
 				set_seg(c, other)
 				c.at = cross_c
 				c.dir = nd
