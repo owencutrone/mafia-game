@@ -126,7 +126,7 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, w, GROUND), Color("2a2438"))
 	draw_rect(Rect2(20, 14, 150, GROUND - 14), Color("7a3a2e"))
 	draw_rect(Rect2(30, 24, 40, 24), Color("f0d890", 0.8))
-	draw_string(ThemeDB.fallback_font, Vector2(78, 40), "SANTORO'S", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Retro.CREAM)
+	draw_string(ThemeDB.fallback_font, Vector2(78, 40), ("PRICE'S" if Game.is_perro() else "SANTORO'S"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Retro.CREAM)
 	draw_rect(Rect2(0, GROUND - 6, w, 6), Color("3a342c"))
 	for f in Hideout.FLOORS:
 		for s in Hideout.SLOTS:
@@ -168,7 +168,7 @@ func _draw_slot(f: int, s: int) -> void:
 	if room.is_empty():
 		var hot := hover == Vector2i(f, s) and pick != ""
 		draw_rect(inner.grow(-6), Color(Retro.EDGE, 0.25 if hot else 0.07))
-		draw_string(ThemeDB.fallback_font, r.position + Vector2(14, SH * 0.5 + 5), "Empty: pick a room below" if pick == "" else "Build here", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Retro.DIM)
+		draw_string(ThemeDB.fallback_font, r.position + Vector2(14, SH * 0.5 + 5), "Pick a room below" if pick == "" else "Build here", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Retro.DIM)
 		return
 	# lamp pool
 	draw_circle(r.position + Vector2(SW * 0.5, 14), 34.0, Color("ffd890", 0.10))
