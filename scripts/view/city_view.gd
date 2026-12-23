@@ -565,7 +565,7 @@ func ai_hits() -> Dictionary:
 
 func wanted_heat() -> float:
 	var f: Dictionary = Game.facts
-	return float(f.biz.get("heat", 0.0)) if f.has("biz") else 0.0
+	return Cover.effective(Game, float(f.biz.get("heat", 0.0))) if f.has("biz") else 0.0 # cops act on heat seen through your cover
 
 
 func _draw_cars() -> void:
