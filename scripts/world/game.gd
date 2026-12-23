@@ -2207,16 +2207,19 @@ func load_game(slot := 0) -> bool:
 		if people.has(id): # people added after the save was made keep their defaults
 			var sp: Dictionary = saved_people[id]
 			var met := bool(sp.get("met", false))
-			people[id] = {"met": met, "alive": bool(sp.get("alive", true)), "rel": int(sp.get("rel", 0)), "know": int(sp.get("know", 2 if met else 0))}
+			var extra: Dictionary = sp.duplicate() # keys added later (seen_day ...) must survive a load too
+			extra.merge({"met": met, "alive": bool(sp.get("alive", true)), "rel": int(sp.get("rel", 0)), "know": int(sp.get("know", 2 if met else 0))}, true)
+			people[id] = extra
 			if dormant(id):
 				people[id].dormant = true
 	# saves from before this fix: anyone you have a relationship with, or who works for you, is met
 	for id in people:
-		if int(people[id].rel) != 0:
+		if int(people[id].rel) != 0 and not people[id].met:
 			meet(id)
 	if crew != null:
 		for id in crew.members:
-			meet(id)
+			if people.has(id) and not people[id].met:
+				meet(id) # (meeting again would bump how well you know them: a load must not change anything)
 	var saved_reps: Dictionary = d.get("reps", {})
 	for f in saved_reps:
 		if reps.has(f):

@@ -141,6 +141,7 @@ static func hire(game: Node, id: String) -> String:
 	if game.crew == null:
 		game.crew = Crew.new()
 	# charm makes loyalty; competence makes results
+	Audio.hire_bell()
 	game.crew.hire(id, float(c.skill), float(c.nerve), 40 + int(c.charm) * 4, c.ult)
 	if not game.facts.has("hires"):
 		game.facts.hires = {}
