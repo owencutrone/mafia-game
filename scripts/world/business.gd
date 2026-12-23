@@ -166,6 +166,7 @@ static func sell(b: Dictionary, game: Node, d: String, g: String, n: int) -> Str
 				break
 	b.lots = b.lots.filter(func(l): return int(l.qty) > 0)
 	b.sold_today = int(b.sold_today) + n
+	b.sold_total = int(b.get("sold_total", 0)) + n
 	b.heat = float(b.heat) + float(GOODS[g].heat) * n
 	PerroBiz.spend_room(b, earned)
 	game._gain(earned, 1 if n >= 3 else 0, "Sold %d %s in %s" % [n, GOODS[g].name, mname(d)])
