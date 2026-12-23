@@ -1038,6 +1038,8 @@ func _open_place(pid: String) -> void:
 	_menu.visible = true
 	_menu.size = Vector2.ZERO
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return # a mission scene took the map away while the menu was opening
 	_menu.size = _menu.get_combined_minimum_size()
 	var vp := get_viewport().get_visible_rect().size
 	_menu.position = Vector2(vp.x - _menu.size.x - 24, vp.y / 2 - _menu.size.y / 2)
