@@ -419,6 +419,7 @@ func _process(delta: float) -> void:
 			if rl != "":
 				Game.news.emit(rl)
 	_van_tick(delta)
+	_turf_life_tick(delta)
 	_job_tick(delta)
 	_update_enter_hint(delta)
 	_check_waypoint_reached()
@@ -492,6 +493,39 @@ func _check_waypoint_reached() -> void:
 	if Vector2(w.tile).distance_to(view.player_pos / 48.0) < 1.6 or Vector2(Waypoint.snap_road(city, w.tile)).distance_to(view.player_pos / 48.0) < 0.8:
 		Waypoint.clear_custom()
 		hud.show_news("You've reached your waypoint: %s." % w.name)
+
+
+## Gang turf alive: colours/tags/lookouts follow Turf, gang cars follow turf mood and grudges, lookouts bark as you pass.
+var _turf_t := 0.0
+var _turf_bark_cd := 0.0
+var _turf_rng := RandomNumberGenerator.new()
+
+func _turf_life_tick(delta: float) -> void:
+	_turf_t -= delta
+	_turf_bark_cd -= delta
+	if _turf_t > 0.0:
+		return
+	_turf_t = 0.5
+	var here := city.district_key(Vector2i(clampi(Game.player_tile.x / City.BLOCK, 0, City.BW - 1), clampi(Game.player_tile.y / City.BLOCK, 0, City.BH - 1)))
+	view.turf_owners = TurfLife.owners()
+	view.gang_wants = TurfLife.car_wants(view.rival_vans, here) if Game.story >= 2 else []
+	if _turf_bark_cd > 0.0 or _busy():
+		return
+	var pb := Vector2i(clampi(Game.player_tile.x / City.BLOCK, 0, City.BW - 1), clampi(Game.player_tile.y / City.BLOCK, 0, City.BH - 1))
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var bx := pb.x + dx
+			var by := pb.y + dy
+			if bx < 0 or by < 0 or bx >= City.BW or by >= City.BH:
+				continue
+			var g: String = str(view.turf_owners.get(city.district_key(Vector2i(bx, by)), ""))
+			if not TurfLife.is_gang(g):
+				continue
+			for sp: Vector2 in TurfLife.lookout_spots(bx, by):
+				if sp.distance_to(view.player_pos) < TurfLife.LOOKOUT_RANGE:
+					_turf_bark_cd = TurfLife.BARK_COOLDOWN
+					hud.show_news(str(TurfLife.react(g, _turf_rng).line))
+					return
 
 
 ## Your delivery van drives from Your Apartment to the market district, then the run resolves.
@@ -1305,6 +1339,9 @@ func _open_place(pid: String) -> void:
 		var f: Dictionary = Game.FACTIONS[p.faction]
 		col.add_child(Retro.label("%s turf  ·  %s" % [f.name, Game.stance(Game.reps[p.faction])], 15, Color(f.color).lightened(0.2)))
 	var memory := StreetEvents.shop_line(Game, pid) if Game.is_perro() else ""
+	var prot := TurfLife.protection_line(city.district_key(Vector2i(city.places[pid].rect.position) / City.BLOCK))
+	if prot != "":
+		col.add_child(Retro.label(prot, 13, Retro.EDGE))
 	if memory != "":
 		col.add_child(Retro.label(memory, 14, Retro.EDGE))
 	var any := false
