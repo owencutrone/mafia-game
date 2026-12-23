@@ -740,6 +740,9 @@ func _free_drive(delta: float) -> void:
 	_car.is_road = func(t: Vector2i) -> bool: return city.is_road(t)
 	_car.solid_rect = city.solid_rect
 	if Game.vehicle != "":
+		if not Game.facts.get("drive_tip_shown", false) and not dialogue.visible: # one-time driving tutorial on first car use
+			Game.facts["drive_tip_shown"] = true
+			Game.news.emit("Driving: %s accelerates, %s brakes, %s and %s steer, %s is the handbrake (drift). %s gets you out, and H lists every key." % [Keys.name_of("forward"), Keys.name_of("back"), Keys.name_of("left"), Keys.name_of("right"), Keys.name_of("handbrake"), Keys.name_of("vehicle")])
 		_car.setup_for(Game.vehicle, Game, _free_mult())
 		_car.throttle = 1.0 if fwd else 0.0
 		_car.braking = 1.0 if back else 0.0
