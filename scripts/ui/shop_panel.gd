@@ -166,6 +166,22 @@ static func open_store(parent: Node, store: String) -> ShopPanel:
 	return _open(parent, p)
 
 
+## Cape Marina: buy boats (they stay in your slip; runs and cruises are in the phone's Services app).
+static func open_marina(parent: Node) -> ShopPanel:
+	var p := ShopPanel.new()
+	p.title = "Cape Marina"
+	p.blurb = "Slip fees run 0.1% of the boat's price a day. Cargo runs and cruises: phone, Services, Marina."
+	p.rows = func() -> Array:
+		var out: Array = []
+		for id in Boats.BOATS:
+			var b: Dictionary = Boats.BOATS[id]
+			out.append({"id": id, "name": str(b.name), "price": int(b.price), "desc": "%s  Cargo %d, speed %.1f." % [str(b.pitch), int(b.cargo), float(b.speed)], "state": "owned" if id in Boats.owned(Game) else "buy"})
+		return out
+	p.buy = func(id: String) -> String: return Boats.buy(Game, id)
+	Audio.shop_bell()
+	return _open(parent, p)
+
+
 ## The car lot (in person) or the Cars app (remote = true: $400 delivery, no test drive).
 static func open_cars(parent: Node, remote: bool) -> ShopPanel:
 	var p := ShopPanel.new()

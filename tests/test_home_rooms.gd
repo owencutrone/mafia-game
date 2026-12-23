@@ -14,9 +14,9 @@ func _ready() -> void:
 	Game.facts["intro_seen"] = true
 	var ids: Array = []
 	for id in Interiors.ROOMS:
-		if Interiors.ROOMS[id].get("art", "") == "home":
+		if Interiors.ROOMS[id].get("art", "") in ["home", "biz"]:
 			ids.append(id)
-	check(ids.size() >= 12, "home art is on at least 12 rooms")
+	check(ids.size() >= 70, "the shell is on at least 70 rooms")
 	check("mansion" in ids and "beach_house" in ids, "mansion and beach house exist")
 	for id in ids:
 		var r: Dictionary = Interiors.ROOMS[id]

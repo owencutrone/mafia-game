@@ -39,6 +39,8 @@ var _sites: Array = [] # [{rect: Rect2}] buildings that get scaffolding on their
 var _vr := Rect2(-1e6, -1e6, 2e6, 2e6)
 var _cars: Array = [] # {pos, dir, color, lane_axis}
 var _life := CityLife.new()
+var ragdolls := Ragdoll.new()  # people thrown by cars, riders thrown off bikes (scripts/world/ragdoll.gd)
+var player_hidden := false      # true while the player is a ragdoll
 var _glow := CityGlow.new()
 var _beams: Array = []
 var _grade := CityGrade.new()
@@ -67,6 +69,10 @@ func set_city(c: City) -> void:
 		_cars.append({"seg": sg, "h": sg.h, "line": sg.line, "at": along, "dir": dir, "lo": sg.lo, "hi": sg.hi, "speed": rng.randf_range(40, 95) * (1.6 if sg.hwy else 1.0) * (0.7 if kind in ["delivery", "limo"] else 1.0),
 			"color": CityLife.paint(kind, rng.randi()), "kind": kind})
 	_life.setup(c)
+	ragdolls.solid = func(p: Vector2) -> bool:
+		var t := tile_at(p)
+		return not city.is_road(t) and city.solid_rect(t).has_point(p)
+	_ai.set_rings(c.roundabouts)
 	_ai.setup(segs)
 	_traffic.ai = _ai
 	_traffic.setup(segs)
@@ -98,6 +104,7 @@ func _process(delta: float) -> void:
 	_life.crowd = StreetEvents.crowd(Game.hour())
 	_life.hour = Game.hour()
 	_life.update(delta)
+	ragdolls.step(delta)
 	StreetProps.update(_street_props, delta)
 	var dy: int = Game.day
 	var hr := Game.hour()
@@ -176,12 +183,13 @@ func _draw_all() -> void:
 			continue
 		CityLife.person(self, tile_center(street_people[id]) + Vector2(0, 12), PixelPerson.look_for(id), 0, 0.0, false, 0.5)
 	_life.draw_peds(self, vr, zoom, night, _lights)
+	ragdolls.draw(self, _vr)
 	_life.draw_bubbles(self, _font, player_pos, zoom)
 	StreetProps.draw(self, street_props, vr)
 	_draw_van()
 	_draw_stakeout_van()
 	_draw_rival_vans()
-	if show_player:
+	if show_player and not player_hidden:
 		_draw_player()
 	for by in City.BH:
 		for bx in City.BW:
@@ -290,6 +298,24 @@ func _draw_building_layer() -> void:
 			_draw_building(b)
 
 
+## Bridges: a road tile with water beside it gets a rail on that side (cars cannot leave the deck: water is a wall).
+func _bridge_rails(x: int, y: int, r: Rect2) -> void:
+	var rail := Color("8a8f96")
+	var post := Color("4a4e54")
+	if y > 0 and city.tiles[y - 1][x] == City.WATER:
+		draw_rect(Rect2(r.position, Vector2(TS, 7)), rail)
+		for k in 4:
+			draw_rect(Rect2(r.position + Vector2(2 + k * 12, 0), Vector2(3, 9)), post)
+	if y < City.H - 1 and city.tiles[y + 1][x] == City.WATER and y < City.BH * City.BLOCK - 1:
+		draw_rect(Rect2(r.position + Vector2(0, TS - 7), Vector2(TS, 7)), rail)
+		for k in 4:
+			draw_rect(Rect2(r.position + Vector2(2 + k * 12, TS - 9), Vector2(3, 9)), post)
+	if x > 0 and city.tiles[y][x - 1] == City.WATER:
+		draw_rect(Rect2(r.position, Vector2(7, TS)), rail)
+	if x < City.W - 1 and city.tiles[y][x + 1] == City.WATER:
+		draw_rect(Rect2(r.position + Vector2(TS - 7, 0), Vector2(7, TS)), rail)
+
+
 func _draw_ground() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size_px()), Pal.GROUND)
 	for by in City.BH:
@@ -309,6 +335,7 @@ func _draw_ground() -> void:
 			match t:
 				City.ROAD:
 					draw_rect(r, Pal.ROAD)
+					_bridge_rails(x, y, r)
 					if city.is_highway(x, y):
 						draw_rect(r, Color(0, 0, 0, 0.14))
 					if not _detail:
@@ -410,6 +437,11 @@ func _draw_ground() -> void:
 				draw_rect(Rect2(c + Vector2(5 + k * 12, 2 * TS + 4), Vector2(5, 12)), Color(1, 1, 1, 0.55))
 	if _detail:
 		CityDetail.draw(self, city, _vr, _draw_lamp)
+	for rc in city.roundabouts:
+		if Rect2(rc - Vector2(80, 80), Vector2(160, 160)).intersects(_vr):
+			draw_circle(rc, City.ISLAND_R + 5.0, Pal.WALK)
+			draw_circle(rc, City.ISLAND_R, Pal.GRASS)
+			_pxc(rc + Vector2(0, -3), 11.0, Pal.TREE)
 	_draw_gates()
 
 
@@ -559,7 +591,7 @@ func ai_hits() -> Dictionary:
 
 func wanted_heat() -> float:
 	var f: Dictionary = Game.facts
-	return float(f.biz.get("heat", 0.0)) if f.has("biz") else 0.0
+	return Cover.effective(Game, float(f.biz.get("heat", 0.0))) if f.has("biz") else 0.0 # cops act on heat seen through your cover
 
 
 func _draw_cars() -> void:

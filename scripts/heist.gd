@@ -606,7 +606,12 @@ func _process(delta: float) -> void:
 	for e in [player] + crew + guards:
 		e.shot_t = float(e.get("shot_t", 9.0)) + delta
 		e.hit_t = float(e.get("hit_t", 9.0)) + delta
+		if e.has("kick"):
+			e.kick_age = float(e.get("kick_age", 0.0)) + delta
 		if e.get("dead", false):
+			if e.has("kick") and not e.has("kick_dead") and float(e.get("kick_age", 0.0)) > 0.3:
+				e.erase("kick") # killed some other way than by the shot that shoved him
+			e["kick_dead"] = true
 			e.fall = minf(1.0, float(e.get("fall", 0.0)) + delta * 3.0)
 	if dragging >= 0 and int(_t * 10.0) % 3 == 0:
 		fx.add_smear(crew[dragging].pos, crew[dragging].pos + Vector2(2, 2))
@@ -977,6 +982,8 @@ func _hurt_guard(i: int) -> void:
 	var zone := "head" if roll < 0.12 else ("limb" if roll > 0.88 else "chest")
 	g.hp -= Arms.hit_damage(weapon_id, zone, str(g.get("armor", "none")), bool(g.get("helmet", false)))
 	g.hit_t = 0.0
+	g["kick_age"] = 0.0
+	g["kick"] = (g.pos - player.pos).normalized() * Ragdoll.kick_for(str(Arms.weapon(weapon_id).get("class", "pistol")))
 	g.aim = 0.0 # a hit breaks his aim
 	g.cd = maxf(g.cd, 0.5)
 	_move(g, (g.pos - player.pos).normalized() * 7.0)
@@ -1438,7 +1445,7 @@ func _state(e: Dictionary) -> String:
 func _fighter(e: Dictionary, look: Dictionary) -> void:
 	var f := _facing(e.get("face", Vector2.DOWN))
 	var st := _state(e)
-	var tip := PixelPerson.draw_combat(actors, e.pos, look, f, st, _t, clampf(1.0 - float(e.hit_t) * 8.0, 0.0, 1.0), float(e.get("fall", 0.0)), _t * 10.0)
+	var tip := PixelPerson.draw_combat(actors, e.pos + Ragdoll.shot_offset(e.get("kick", Vector2.ZERO), float(e.get("kick_age", 9.0)), e.get("dead", false)), look, f, st, _t, clampf(1.0 - float(e.hit_t) * 8.0, 0.0, 1.0), float(e.get("fall", 0.0)), _t * 10.0)
 	if float(e.shot_t) < 0.06:
 		CombatFx.muzzle_flash(actors, tip, f, float(e.shot_t))
 

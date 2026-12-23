@@ -53,7 +53,7 @@ func _ready() -> void:
 	var cam := Camera2D.new()
 	cam.position = Vector2(room.size) * 24.0
 	add_child(cam)
-	var tall: float = RoomShell.head(room) + RoomShell.CAP if room.get("art", "") == "home" else 0.0 # the tall walls need room above
+	var tall: float = RoomShell.head(room) + RoomShell.CAP if room.get("art", "") in ["home", "biz"] else 0.0 # the tall walls need room above
 	cam.zoom = Vector2.ONE * minf(1.6, minf(1500.0 / (room.size.x * 48.0), 670.0 / (room.size.y * 48.0 + tall)))
 	cam.position.y -= tall / 2.0
 	cam.position.y -= 85.0 / cam.zoom.y # sit the room below the job card, above the hint line (the HUD's top-left card is ~200px tall)
@@ -92,6 +92,8 @@ func _ready() -> void:
 		Missions.arrived(str(room.get("place", "")), Game.location) # stepping into the asked-for room counts at once, even if you walk straight back out
 	_refresh_target()
 	Audio.set_district("")
+	Audio.room_tone(_tone_for(Game.location, room))
+	tree_exiting.connect(Audio.room_tone_off)
 	if Game.story == 0 and not Game.facts.has("intro_seen"):
 		_show_intro()
 
@@ -363,6 +365,19 @@ func _process(delta: float) -> void:
 			Audio.step()
 	if _tile_of(view.player_pos) == room.exit:
 		_leave()
+
+
+## Which room tone (Audio.room_tone) a room plays: by id first, then by what it is made of.
+const ROOM_TONES := {"pub": "bar", "nightclub": "bar", "karaoke": "bar", "velvet_room": "bar", "alfredos": "kitchen", "diner": "kitchen", "front_pizzeria": "kitchen", "kitchen": "kitchen", "deli": "kitchen",
+	"front_laundromat": "machines", "front_carwash": "machines", "front_vending": "machines", "church": "hall", "funeral_home": "hall", "front_funeral": "hall", "courtroom": "hall", "cityhall": "hush",
+	"bank_mercantile": "hush", "bank_trust": "hush", "bank_savings": "hush", "exchange": "hush", "gallery": "hush", "police_station": "buzz", "bodyguards": "buzz", "warehouse": "buzz", "casino": ""}
+
+func _tone_for(id: String, r: Dictionary) -> String:
+	if ROOM_TONES.has(id):
+		return ROOM_TONES[id]
+	if r.has("shop") or r.has("life"):
+		return "shop"
+	return ""
 
 
 func _leave() -> void:
