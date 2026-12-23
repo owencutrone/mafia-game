@@ -162,6 +162,8 @@ static func _outdoor_edge(ci: CanvasItem, room: Dictionary, t: float) -> void:
 
 
 static func _wall_prop(ci: CanvasItem, x: float, kind: String, wc: Color, t: float) -> void:
+	if BizArt.wall(ci, x, kind, wc, t):
+		return
 	if kind.begins_with("photo:"): # a framed photo of someone; a black ribbon once they are dead
 		var id := kind.substr(6)
 		_px(ci, x + 6, 6, 36, 30, Color("d4a24c"))
@@ -359,7 +361,7 @@ static func detail(ci: CanvasItem, kind: String, rect: Rect2, c: Color, h: float
 
 # ---------- outdoor props (drawn instead of a furniture box) ----------
 static func prop(ci: CanvasItem, kind: String, r: Rect2i, t: float) -> bool:
-	if RoomProps.draw(ci, kind, r, t):
+	if RoomProps.draw(ci, kind, r, t) or BizArt.draw(ci, kind, r, t):
 		return true
 	var R := Rect2(Vector2(r.position) * TS, Vector2(r.size) * TS)
 	var cx := R.get_center().x
