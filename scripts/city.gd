@@ -375,6 +375,10 @@ func _process(delta: float) -> void:
 	if _poll_t <= 0.0: # scenes that were held back while you drove fire once you have stopped
 		_poll_t = 0.3
 		_maybe_chapter_card()
+		var td_msg := StreetLeague.test_drive_check(Game)
+		if td_msg != "":
+			Game.news.emit(td_msg)
+			Game.changed.emit()
 		var park_msg := Cars.parking_check(Game)
 		if park_msg != "":
 			Game.news.emit(park_msg)
