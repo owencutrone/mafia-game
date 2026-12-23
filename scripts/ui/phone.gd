@@ -223,11 +223,7 @@ func _show_text() -> void:
 		return
 	Audio.popup()
 	if not is_inside_tree():
-<<<<<<< HEAD
-		return # a scene change took the phone away mid-text
-=======
 		return
->>>>>>> origin/main
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return

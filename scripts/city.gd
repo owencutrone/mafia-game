@@ -333,13 +333,8 @@ func _refresh() -> void:
 
 
 func _busy() -> bool:
-<<<<<<< HEAD
-	if not is_inside_tree():
-		return true # a deferred story/chapter check can fire after the map was left; never act then
-=======
 	if not is_inside_tree(): # a late callback after the scene changed
 		return true
->>>>>>> origin/main
 	return _cutscene or get_tree().get_first_node_in_group("cutscene") != null or Game.facts.has("wait_to") or biz.visible or dialogue.visible or pause.visible or phone.ringing
 
 
