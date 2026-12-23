@@ -17,6 +17,7 @@ var fullscreen := false
 var low_graphics := false # city: no rain reflections, no window glow pools, no headlight cones, no ground detail
 var ui_scale := 1 # index into UI_SCALES
 var no_timer := false # Santo Perro: timed choices wait for you instead of running out
+var binds := {} # rebound city keys: action -> physical keycode (see Keys)
 var look := 0 # which art style (see Look.STYLES), picked in Settings
 
 
@@ -76,6 +77,8 @@ func save() -> void:
 	cfg.set_value("video", "ui_scale", ui_scale)
 	cfg.set_value("text", "babble", babble)
 	cfg.set_value("text", "no_timer", no_timer)
+	for k in binds:
+		cfg.set_value("keys", k, int(binds[k]))
 	cfg.save(PATH)
 
 
@@ -92,6 +95,9 @@ func _load() -> void:
 	babble = bool(cfg.get_value("text", "babble", true))
 	no_timer = bool(cfg.get_value("text", "no_timer", false))
 	text_speed = clampi(int(cfg.get_value("text", "speed", 0)), 0, TEXT_SPEEDS.size() - 1)
+	if cfg.has_section("keys"):
+		for k in cfg.get_section_keys("keys"):
+			binds[k] = int(cfg.get_value("keys", k))
 
 
 func _apply(bus: String) -> void:

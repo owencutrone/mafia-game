@@ -27,6 +27,8 @@ static func actions(kind: String, location: String, game: Node) -> Array:
 			if out.is_empty():
 				out.append(["Light a candle", "candle"])
 		"counter":
+			if location != "police_station":
+				return out
 			out.append(["Ask the desk sergeant about you", "ask"])
 			if game.facts.has("biz") and HeatCase.stage(game.facts.biz) > 0:
 				out.append([Perro.t("Leave an envelope for Detective Brennan"), "envelope"])
