@@ -380,6 +380,43 @@ static func _house(b: BPaint, v: int) -> void:
 		b.r(tx - 4, 11, 7, 6, Color("d8c690"))
 	b.r(gx - 4 if not flip else gx + 18, h - 8, 1, 5, Color("6a5a48")) # mailbox
 	b.r(gx - 5 if not flip else gx + 17, h - 10, 3.5, 2.5, Color("a84a3c"))
+	# mown stripes, a flower border and a white picket fence round the yard (open at the drive and the front walk)
+	for i in int(w / 12.0):
+		if i % 2 == 0:
+			b.r(2 + i * 12.0, 2, 12, h - 4, Color(1, 1, 0.75, 0.05))
+	var fc := Color("ece6d4")
+	var fy := h - 4.0
+	_picket(b, 3, 3, w - 4, 3, fc)
+	_picket(b, 3, 3, 3, fy, fc)
+	_picket(b, w - 4, 3, w - 4, fy, fc)
+	if flip:
+		_picket(b, 28, fy, dx - 3, fy, fc)
+		_picket(b, dx + 13, fy, w - 4, fy, fc)
+	else:
+		_picket(b, 4, fy, dx - 3, fy, fc)
+		_picket(b, dx + 13, fy, gx - 3, fy, fc)
+	var fl := [Color("e76f51"), Color("f4d35e"), Color("e28ab0"), Color("f2e9f0")]
+	for i in 5: # flower border under the front fence
+		var fx := (x + 4 + i * 7.0) if (x + 4 + i * 7.0) < dx - 3 or (x + 4 + i * 7.0) > dx + 14 else -50.0
+		b.r(fx, h - 8, 2, 2, fl[(v + i) % fl.size()])
+
+
+## A run of picket fence between two points on one axis: a rail and posts every 5px.
+static func _picket(b: BPaint, x0: float, y0: float, x1: float, y1: float, c: Color) -> void:
+	if x1 <= x0 and y1 <= y0:
+		return
+	if y1 == y0:
+		b.r(x0, y0 + 1, x1 - x0, 1, c.darkened(0.25))
+		var px := x0
+		while px < x1:
+			b.r(px, y0 - 1, 1.5, 4, c)
+			px += 5.0
+	else:
+		b.r(x0 + 1, y0, 1, y1 - y0, c.darkened(0.25))
+		var py := y0
+		while py < y1:
+			b.r(x0 - 1, py, 4, 1.5, c)
+			py += 5.0
 
 
 static func _trailer(b: BPaint, v: int) -> void:
@@ -422,6 +459,21 @@ static func _one_trailer(b: BPaint, x: float, y: float, v: int) -> void:
 	b.r(x + 51, y + 55, 8, 9, Color("5a4a3a"))
 	b.r(x + 4, y + 60, 6, 7, Color("8a8a84")) # propane
 	b.r(x + 4, y + 60, 6, 1.5, Color("c0c0b8"))
+	var wood := Color("8a6a45")
+	b.r(x + 2, y + 90, 90, 1.5, wood.lightened(0.2)) # fence along the front of the yard
+	var fx := x + 2
+	while fx < x + 92:
+		b.r(fx, y + 87, 2, 6, wood)
+		fx += 9.0
+	b.r(x + 62, y + 68, 28, 16, Color("6b5034")) # vegetable patch
+	for k in 4:
+		b.r(x + 64, y + 70 + k * 4, 24, 1.2, Color("4f7a35"))
+		for m in 5:
+			b.r(x + 65 + m * 5, y + 69 + k * 4, 2, 2, Color("7fb04a") if (k + m) % 2 == 0 else Color("c0603a"))
+	if v % 2 == 1: # a round hay bale by the fence
+		b.ell(x + 20, y + 80, 7, 6, Color(0, 0, 0, 0.18))
+		b.ell(x + 19, y + 79, 7, 6, Color("d4b655"))
+		b.ell(x + 19, y + 79, 3, 2.5, Color("b8993f"))
 	if v % 3 == 0: # tyre planter and flamingo
 		b.ell(x + 26, y + 66, 5, 4, BPaint.INK)
 		b.ell(x + 26, y + 65.5, 3, 2.2, Color("5f8a3c"))

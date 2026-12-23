@@ -320,6 +320,7 @@ func _draw_ground() -> void:
 					draw_rect(r, Pal.WATER)
 					var wob := sin(x * 0.9 + y * 1.7) * 6.0 # still: the ground is cached
 					draw_line(r.position + Vector2(10 + wob, 18), r.position + Vector2(26 + wob, 18), Pal.WATER.lightened(0.15), 2)
+					NatureArt.water(self, city, x, y, r, _detail)
 					if (x * 7 + y * 13) % 19 == 0:
 						_draw_boat(r.position + Vector2(TS / 2, TS / 2 + wob * 0.3), (x + y) % 2 == 0)
 				City.PIER:
@@ -332,22 +333,15 @@ func _draw_ground() -> void:
 						_speckle(r, x, y, Pal.GRASS.lightened(0.12), 6)
 						_speckle(r, y, x, Pal.GRASS.darkened(0.15), 4)
 				City.DIRT:
-					draw_rect(r, Color("8a6a45"))
-					if _detail:
-						_speckle(r, x, y, Color("8a6a45").darkened(0.12), 3)
+					NatureArt.dirt(self, city, x, y, r, _detail)
+				City.LOT:
+					NatureArt.lot(self, city, x, y, r, _detail)
 				City.FOREST:
-					draw_rect(r, Pal.TREE.darkened(0.42))
-					if _detail:
-						var fh: int = (x * 73 + y * 151) % 7
-						var fc2 := r.position + Vector2(12 + fh * 4, 14 + ((x * 31 + y * 17) % 5) * 5)
-						_pxc(fc2 + Vector2(4, 6), 15, Pal.SHADOW)
-						_pxc(fc2, 16, Pal.TREE.darkened(0.25))
-						_pxc(fc2 + Vector2(-3, -3), 7, Pal.TREE.lightened(0.02))
+					NatureArt.forest_floor(self, x, y, r, _detail)
 				City.FIELD:
-					var fc := Color("a8984f") if (x / 3 + y / 4) % 2 == 0 else Color("8f9a48")
-					draw_rect(r, fc)
-					for i in (3 if _detail else 0):
-						draw_line(r.position + Vector2(0, 8 + 16 * i), r.position + Vector2(TS, 8 + 16 * i), fc.darkened(0.12), 2)
+					NatureArt.field(self, city, x, y, r, _detail)
+	NatureArt.ridge(self, city, _vr)
+	NatureArt.canopy(self, city, tx0, tx1, ty0, ty1, _detail)
 	_draw_curves()
 	# sidewalks around every block, then the street paint
 	for by in City.BH:
@@ -457,6 +451,7 @@ func _draw_gates() -> void:
 			continue
 		var hwy := city.is_highway(g.x, g.y)
 		var vertical: bool = g.y <= City.MARGIN or city.tiles[g.y - 1][g.x] == City.FOREST
+		NatureArt.gate(self, city, g, vertical, hwy, _font)
 		var bar := Rect2(r.position + Vector2(2, TS * 0.55), Vector2(TS - 4, 9)) if vertical else Rect2(r.position + Vector2(TS * 0.55, 2), Vector2(9, TS - 4))
 		for k in 6:
 			var seg := Rect2(bar.position + (Vector2(k * bar.size.x / 6.0, 0) if vertical else Vector2(0, k * bar.size.y / 6.0)), Vector2(bar.size.x / 6.0, bar.size.y) if vertical else Vector2(bar.size.x, bar.size.y / 6.0))
