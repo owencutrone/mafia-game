@@ -61,6 +61,7 @@ var rivals := 0 # cfg "rivals": gang cars (dark, no siren) that join from t = 3 
 var ambush := false
 var rival_col := Color("5a1f6a")
 var _rival_t := 3.0
+var _rival_waves := 0
 
 
 func _ready() -> void:
@@ -137,16 +138,19 @@ func step(delta: float, d: Vector2, drift := false) -> void:
 	if car.x < ROAD.position.x + CAR.x / 2.0 or car.x > ROAD.end.x - CAR.x / 2.0:
 		car.x = clampf(car.x, ROAD.position.x + CAR.x / 2.0, ROAD.end.x - CAR.x / 2.0) # curb: scrape, lose speed
 		vel.x = 0.0
-		_hurt(false)
+		_hurt(false, "curb")
 	# cops: spawn behind and weave toward you
 	_spawn -= delta
-	if _spawn <= 0.0 and cops.size() < (max_cops if max_cops > 0 else 2 + int(t / 20.0)):
+	if _spawn <= 0.0 and cops.size() < (max_cops if max_cops > 0 else (2 + int(t / 20.0) if not story else 2)):
 		_spawn = rng.randf_range(2.5, 4.0)
 		_spawned += 1
-		var pit: bool = t > 10.0 and _spawned % 3 == 0 # every third cop after 10 s is a PIT cop: pulls alongside and shoves you
+		var pit: bool = t > 12.0 and _spawned % 4 == 0 # every third cop after 10 s is a PIT cop: pulls alongside and shoves you
 		cops.append({"pos": Vector2(rng.randf_range(ROAD.position.x + 40, ROAD.end.x - 40), H + 60), "vel": Vector2.ZERO, "pit": pit, "side": 0.0})
 	for c in cops:
 		var to: Vector2 = car - c.pos
+		if c.get("peel", false): # falls back off the bottom of the screen
+			c.pos.y += 260.0 * delta
+			continue
 		if c.get("pit", false):
 			_pit_cop(c, delta)
 			continue
@@ -154,7 +158,7 @@ func step(delta: float, d: Vector2, drift := false) -> void:
 			c.vel.x = move_toward(c.vel.x, clampf(to.x, -1, 1) * 150.0, 300.0 * delta)
 			c.pos.x += c.vel.x * delta
 		c.lunge = float(c.get("lunge", rng.randf_range(3.0, 6.0))) - delta
-		if c.lunge <= -1.0: # wound up (the siren flashes red for 1 s), now he charges: dodge sideways
+		if c.lunge <= -1.2: # wound up (the siren flashes red for 1.2 s), now he charges: dodge sideways
 			c.pos.y -= 330.0 * delta
 			if c.pos.y < car.y - 20.0:
 				c.lunge = rng.randf_range(5.0, 8.0)
@@ -166,7 +170,8 @@ func step(delta: float, d: Vector2, drift := false) -> void:
 			c.pos.y += 130.0 # bounce off
 			c.lunge = 5.0
 			vel.x += signf(car.x - c.pos.x) * 140.0
-			_hurt(true)
+			_hurt(true, "lunge")
+	cops = cops.filter(func(c): return not (c.get("peel", false) and c.pos.y > H + 80.0))
 	_rival_cars(delta)
 	# roadblocks come down the road with one gap
 	_block_t -= delta
@@ -179,7 +184,7 @@ func step(delta: float, d: Vector2, drift := false) -> void:
 			b.y = H + 100.0 # smashed through, it's gone
 			vel = Vector2(0, 0)
 			scroll -= 60.0
-			_hurt(true)
+			_hurt(true, "block")
 	blocks = blocks.filter(func(b): return b.y < H + 60.0)
 	if hp <= 0:
 		done = true
@@ -211,7 +216,8 @@ func _rival_cars(delta: float) -> void:
 		if c.get("rival", false):
 			alive += 1
 	_rival_t -= delta
-	if _rival_t <= 0.0 and alive < rivals:
+	if _rival_t <= 0.0 and alive < rivals and _rival_waves < rivals * 2 - 1: # a gang car gets a second go only if you shook the first; shoves are capped so it is a scare, not a wall
+		_rival_waves += 1
 		_rival_t = rng.randf_range(4.0, 6.0)
 		var y: float = -60.0 if ambush else H + 60.0
 		cops.append({"pos": Vector2(rng.randf_range(ROAD.position.x + 40, ROAD.end.x - 40), y), "vel": Vector2.ZERO, "pit": true, "side": 0.0, "rival": true})
@@ -223,19 +229,22 @@ func _pit_cop(c: Dictionary, delta: float) -> void:
 		c.side = 1.0 if car.x < (ROAD.position.x + ROAD.end.x) / 2.0 else -1.0 # comes from the open side
 	var winding: bool = float(c.get("shove", 0.0)) > 0.0
 	var want_x: float = car.x + c.side * (CAR.x * 0.9 if winding else CAR.x * 2.6)
-	c.pos.x = clampf(move_toward(c.pos.x, want_x, (260.0 if winding else 170.0) * delta), ROAD.position.x + CAR.x, ROAD.end.x - CAR.x)
+	c.pos.x = clampf(move_toward(c.pos.x, want_x, (115.0 if winding else 170.0) * delta), ROAD.position.x + CAR.x, ROAD.end.x - CAR.x)
 	c.pos.y = move_toward(c.pos.y, car.y + (6.0 if winding else 10.0), 240.0 * delta)
 	if absf(c.pos.y - car.y) < 18.0 and absf(c.pos.x - car.x) < CAR.x * 3.0 and not winding and float(c.get("cool", 0.0)) <= 0.0:
-		c.shove = 0.6 # swerve in
+		c.shove = 1.0 # swerve in (slow enough that steering away in time works)
 	c.cool = float(c.get("cool", 0.0)) - delta
 	if winding:
 		c.shove -= delta
 		if absf(c.pos.x - car.x) < CAR.x:
 			vel.x += -c.side * 320.0 # the shove
-			_hurt(true)
+			_hurt(true, "rival" if c.get("rival", false) else "pit")
 			c.shove = 0.0
-			c.cool = 5.0
+			c.cool = 8.0
 			c.pos.y += 80.0
+			c.shoves = int(c.get("shoves", 0)) + 1 # a PIT cop gives up after two good shoves: nobody can outrun one, so they are a tax, not a wall
+			if c.shoves >= 1:
+				c.peel = true
 		elif c.shove <= 0.0:
 			c.shove = 0.0
 			c.cool = 3.0
@@ -271,7 +280,12 @@ func _spark(n: int) -> void:
 		sparks.append({"pos": car, "vel": Vector2(rng.randf_range(-160, 160), rng.randf_range(-160, 60)), "age": 0.0})
 
 
-func _hurt(big: bool) -> void:
+var last_hurt := "" ## what hurt you last: curb, block, lunge, pit (for the difficulty bots)
+
+
+func _hurt(big: bool, why := "") -> void:
+	if _inv <= 0.0:
+		last_hurt = why
 	if _inv > 0.0:
 		return
 	_inv = 0.8 if big else 0.4
