@@ -67,7 +67,7 @@ static func svc(game: Node) -> Dictionary:
 
 
 static func available(game: Node) -> bool:
-	return game.facts.has("biz")
+	return game.facts.has("biz") and not PerroBiz.story() # Santo Perro story days: the heists are missions, the Heists app waits for Part 2
 
 
 static func has_gear(game: Node, id: String) -> bool:

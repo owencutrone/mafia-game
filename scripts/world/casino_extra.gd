@@ -46,7 +46,7 @@ static func floor_limit(game: Node) -> int:
 const COMPS := [
 	["dinner", "Steak dinner with Lou (80 pts): Lou likes you more, the floor boss relaxes", 80],
 	["suite", "A night in the suite (150 pts): sleep it off, heal, and the day passes", 150],
-	["cashback", "Chips on the house (250 pts): $5000 in your pocket", 250],
+	["cashback", "Chips on the house (1500 pts): $1,500 in your pocket", 1500], # 0.5% of $300k wagered: always under any table's house edge
 ]
 
 static func redeem(game: Node, id: String) -> String:
@@ -72,8 +72,8 @@ static func redeem(game: Node, id: String) -> String:
 				game.health = maxi(int(game.health), 3)
 			return "You sleep like a man with free sheets. A day passes."
 		"cashback":
-			game._cash(5000, "Casino: comp chips")
-			return "The cage hands you $5000 in chips and cashes them out with a wink."
+			game._cash(1500, "Casino: comp chips")
+			return "The cage hands you $1,500 in chips and cashes them out with a wink."
 	return ""
 
 

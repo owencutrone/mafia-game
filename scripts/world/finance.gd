@@ -13,6 +13,8 @@ const OFFSHORE_FEE := 0.05
 const OFFSHORE_INTEREST := 0.0015
 const FREEZE_DAYS := 10
 const LOT := 10                 # shares per trade
+const PORTFOLIO_CAP := 400000   # most you can hold at market value: a tip on a million dollars is not a salary
+const TIP_MOVE := 0.04          # a tip adds this to each of its 3 days
 const TRADE_FEE := 0.01
 const SHELL_NAMES := ["Larkspur Holdings", "Blue Heron Consulting", "Quill & Marrow Trading", "Gentle Giants Staffing", "Seventh Avenue Ventures", "Pelican Point Partners",
 	"Meridian Paper Co.", "Tuesday Capital", "Northgate Novelties", "Mulberry Street Imports"]
@@ -123,6 +125,8 @@ static func buy_stock(b: Dictionary, game: Node, k: String) -> String:
 	var f := fin(b)
 	var p := price(b, k)
 	var cost := roundi(p * LOT * (1.0 + TRADE_FEE))
+	if portfolio(b) + roundi(p * LOT) > PORTFOLIO_CAP:
+		return "The brokerage won't carry more than $%s of positions for you. Sell something first." % Retro.fmt(PORTFOLIO_CAP)
 	if game.money < cost:
 		return "%d shares of %s cost $%s." % [LOT, STOCKS[k].name, Retro.fmt(int(cost))]
 	game._cash(-cost, "Bought %s stock" % k)
@@ -170,7 +174,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	for k in STOCKS:
 		var move := rng.randfn(0.002, float(STOCKS[k].vol))
 		if int(f.tip.get(k, 0)) > 0:
-			move += 0.07
+			move += TIP_MOVE
 			f.tip[k] = int(f.tip[k]) - 1
 			if int(f.tip[k]) == 0:
 				f.tip.erase(k)

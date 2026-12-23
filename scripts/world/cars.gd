@@ -292,6 +292,24 @@ static func color_of(game: Node, id: String) -> String:
 const KIND_CAR := {"sedan": "sedan", "hatch": "hatch", "van": "van", "delivery": "van", "pickup": "pickup", "taxi": "taxi", "suv": "suv", "limo": "limo"}
 const CHOP_RATE := 0.15   # you already own it: the chop shop pays this share of the price
 const FIGHT_CHANCE := 0.25
+const CHOP_PER_DAY := 2        # the chop shop takes this many cars a day (all sources); the second pays half
+const CHOP_PRICE_CAP := 60000  # it never values a car above this: a stolen limo is not a printing press
+
+
+## Cars the chop shop can still take today.
+static func chop_left(game: Node) -> int:
+	var st: Dictionary = game.facts.get("chop", {})
+	return CHOP_PER_DAY if int(st.get("day", -1)) != game.day else maxi(0, CHOP_PER_DAY - int(st.get("n", 0)))
+
+
+## What the shop pays for a car of this price at this rate, and uses up one of today's slots. 0 = the shop is full.
+static func chop_pay(game: Node, price: int, rate: float) -> int:
+	var left := chop_left(game)
+	if left <= 0:
+		return 0
+	var n := CHOP_PER_DAY - left
+	game.facts["chop"] = {"day": game.day, "n": n + 1}
+	return roundi(float(mini(price, CHOP_PRICE_CAP)) * rate * (1.0 if n == 0 else 0.5))
 
 
 ## Hot cars are stolen ones: they add daily heat until repainted or given clean plates.
@@ -311,8 +329,10 @@ static func jack_kind(game: Node, kind: String, color: String, rng: RandomNumber
 		game.biz.heat = float(game.biz.heat) + heat
 	var nm: String = str(CARS[id].name).to_lower()
 	if id in garage(game):
-		var cash := int(int(CARS[id].price) * CHOP_RATE)
-		game._cash(cash, "Chop shop")
+		var cash := chop_pay(game, int(CARS[id].price), CHOP_RATE)
+		if cash <= 0:
+			return "You already own a %s and the chop shop is full for today. You leave this one at the curb.%s" % [nm, " The owner swung at you first." if fight else ""]
+		game._gain(cash, 0, "Chop shop")
 		game.remember("Sold a stolen %s to the chop shop." % nm)
 		return "You already own a %s, so the chop shop pays $%s for this one.%s" % [nm, Retro.fmt(cash), " The owner swung at you first." if fight else ""]
 	garage(game).append(id)
@@ -514,6 +534,6 @@ static func haul_deliver(game: Node, place_id: String) -> String:
 	var late: bool = game.day > int(h.by)
 	var pay := int(h.pay) / (2 if late else 1)
 	game.facts.erase("haul")
-	game._cash(pay, "Haul job")
+	game._gain(pay, 0, "Haul job")
 	game.remember("Delivered a parcel run%s." % (" late" if late else ""))
 	return "The parcels are signed for. $%s%s." % [Retro.fmt(pay), " (half: you were late)" if late else ""]

@@ -304,7 +304,7 @@ static func morning(game: Node, rng: RandomNumberGenerator) -> String:
 	r.order = neworder
 	var msg := ""
 	if total > 0:
-		game._cash(total, "Car ring")
+		game._gain(total, 0, "Car ring")
 		msg = "The ring moved %d car%s: $%s." % [lines, "s" if lines != 1 else "", Retro.fmt(total)]
 	if busted > 0:
 		var bail := 5000 * busted
@@ -368,10 +368,12 @@ static func chop_now(game: Node) -> String:
 	var id: String = game.vehicle
 	if not Cars.CARS.has(id) or not Cars.is_hot(game, id):
 		return "The shop only takes hot cars you're sitting in."
-	var pay := int(float(Cars.CARS[id].price) * CHOP_NOW)
+	var pay := Cars.chop_pay(game, int(Cars.CARS[id].price), CHOP_NOW)
+	if pay <= 0:
+		return "The shop is full for today. Come back tomorrow."
 	var g: Array = Cars.garage(game)
 	g.erase(id)
 	game.facts["hot"].erase(id)
 	game.vehicle = ""
-	game._cash(pay, "Chop shop")
+	game._gain(pay, 0, "Chop shop")
 	return "The %s is in pieces by sunrise. $%s, no questions." % [str(Cars.CARS[id].name).to_lower(), Retro.fmt(pay)]

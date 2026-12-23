@@ -676,8 +676,12 @@ func _envelope(title: String, net: int, boss := "sal") -> void:
 	payout.emit(title, lines)
 
 
+var income_counted := false ## set while a caller has already spent the story day's cap itself (Business.sell)
+
 func _gain(cash: int, resp: int, label := "") -> void:
 	var old := rank_index()
+	if cash > 0 and not income_counted:
+		cash = PerroBiz.limit(cash) # story days: side money shares the business's daily cap
 	_cash(cash, label if label != "" else "Odd money")
 	respect = maxi(0, respect + resp)
 	if rank_index() > old:
