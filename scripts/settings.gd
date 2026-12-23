@@ -14,6 +14,7 @@ var load_on_start := false # set by the title screen's Continue, read once by th
 const UI_SCALES := [["Small", 0.85], ["Normal", 1.0], ["Large", 1.2], ["Huge", 1.4]] # multiplies the whole UI
 
 var fullscreen := false
+var reduce_shake := false # no camera shake or hit-stop (accessibility)
 var low_graphics := false # city: no rain reflections, no window glow pools, no headlight cones, no ground detail
 var ui_scale := 1 # index into UI_SCALES
 var no_timer := false # Santo Perro: timed choices wait for you instead of running out
@@ -23,7 +24,9 @@ var look := 0 # which art style (see Look.STYLES), picked in Settings
 
 func _ready() -> void:
 	if OS.is_debug_build():
-		_add_fps_counter()
+		_add_fps_counter() # hidden for players; F3 shows it, --dev starts with it on
+		var dev := OS.get_cmdline_user_args().has("--dev") or OS.get_cmdline_args().has("--dev") or OS.get_environment("MADEMAN_DEV") == "1"
+		(get_meta("fps_label") as Label).visible = dev
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_fit_window()
 	for n in ["Music", "Effects", "Ambience"]:
@@ -57,7 +60,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		toggle_fullscreen()
 		get_viewport().set_input_as_handled()
 	elif e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F3 and has_meta("fps_label"):
-		var lab: Label = get_meta("fps_label") # debug builds: F3 hides the fps counter
+		var lab: Label = get_meta("fps_label") # debug builds: F3 shows or hides the fps counter
 		lab.visible = not lab.visible
 
 
@@ -74,6 +77,7 @@ func save() -> void:
 	cfg.set_value("text", "speed", text_speed)
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("video", "low_graphics", low_graphics)
+	cfg.set_value("video", "reduce_shake", reduce_shake)
 	cfg.set_value("video", "ui_scale", ui_scale)
 	cfg.set_value("text", "babble", babble)
 	cfg.set_value("text", "no_timer", no_timer)
@@ -91,6 +95,7 @@ func _load() -> void:
 	look = int(cfg.get_value("video", "look", 0))
 	fullscreen = bool(cfg.get_value("video", "fullscreen", false))
 	low_graphics = bool(cfg.get_value("video", "low_graphics", false))
+	reduce_shake = bool(cfg.get_value("video", "reduce_shake", false))
 	ui_scale = clampi(int(cfg.get_value("video", "ui_scale", 1)), 0, UI_SCALES.size() - 1)
 	babble = bool(cfg.get_value("text", "babble", true))
 	no_timer = bool(cfg.get_value("text", "no_timer", false))

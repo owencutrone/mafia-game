@@ -9,7 +9,7 @@ const APPS := [
 	["jobs", "Jobs", Color("ff453a")], ["notes", "Notes", Color("bf5af2")],
 	["gangs", "Gangs", Color("0a84ff")], ["cash", "Wallet", Color("30d158")],
 	["cars", "Cars", Color("ffb340")], ["homes", "Homes", Color("ff6b57")],
-	["life", "Life", Color("d6477f")], ["stats", "Stats", Color("5e60ce")], ["medals", "Medals", Color("e9c46a")], ["perks", "Perks", Color("8ac926")], ["hustle", "Hustles", Color("f4a261")], ["services", "Services", Color("2ec4b6")], ["heists", "Heists", Color("e63946")],
+	["life", "Life", Color("d6477f")], ["stats", "Stats", Color("5e60ce")], ["medals", "Medals", Color("e9c46a")], ["perks", "Perks", Color("8ac926")], ["hustle", "Hustles", Color("f4a261")], ["services", "Services", Color("2ec4b6")], ["heists", "Heists", Color("e63946")], ["turf", "Turf", Color("c0713a")],
 ]
 ## Apps that open a shop window instead of a phone page.
 const SHOP_APPS := ["cars", "homes", "life"]
@@ -249,6 +249,7 @@ func _page() -> void:
 		"jobs": _jobs(v)
 		"notes": _notes(v)
 		"gangs": _gangs(v)
+		"turf": _turf(v)
 		"cash": _wallet(v)
 		"stats": _stats(v)
 		"medals": _medals(v)
@@ -391,6 +392,31 @@ func _notes(v: VBoxContainer) -> void:
 		v.add_child(PK.note("NOTE", Game.memories[i], PK.GOLD))
 
 
+## Turf map: who holds which block, live from Turf, plus the day's war and your deals.
+func _turf(v: VBoxContainer) -> void:
+	var grid := TurfGrid.new()
+	grid.custom_minimum_size = Vector2(360, 150)
+	v.add_child(grid)
+	var b: Dictionary = Game.facts.get("biz", {})
+	var war := TurfLife.war_gang(b, Game.day)
+	if war != "":
+		v.add_child(PK.chip("GANG WAR DAY: %s" % Game.FACTIONS[war].name, PK.RED))
+	var own := TurfLife.owners()
+	var count := {}
+	for k in own:
+		if own[k] != "":
+			count[own[k]] = int(count.get(own[k], 0)) + 1
+	for g in count:
+		var card := PK.card(Territory.gang_color(g), 8)
+		var line := "%s  ·  %d district%s" % [Territory.gang_name(g), count[g], "" if count[g] == 1 else "s"]
+		if TurfLife.is_gang(g):
+			line += "  ·  " + Game.stance(TurfLife.feeling(g))
+			if TurfLife.suppressed(b, g):
+				line += "  ·  deal"
+		card.add_child(PK.text(line, 13, PK.WHITE, 600))
+		v.add_child(card)
+
+
 func _gangs(v: VBoxContainer) -> void:
 	for f in Game.FACTIONS:
 		var fd: Dictionary = Game.FACTIONS[f]
@@ -493,6 +519,9 @@ func _medals(v: VBoxContainer) -> void:
 	Medals.check(Game)
 	var have := Medals.earned(Game)
 	var ever := Medals.meta_ids()
+	if Game.is_perro() and Missions.st().get("ended", false):
+		for l in Endgame.story_cards(Game):
+			v.add_child(PK.note("AFTER THE END", l, PK.GOLD))
 	v.add_child(PK.text("%d of %d medals this life. %d ever." % [have.size(), Medals.defs().size(), ever.size()], 12, PK.MUTE))
 	for set_name in Medals.SETS:
 		v.add_child(PK.text(set_name.to_upper(), 11, PK.GOLD, 800))

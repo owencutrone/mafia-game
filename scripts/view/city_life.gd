@@ -27,6 +27,7 @@ var city: City
 const NAMES := ["Rosa", "Tito", "Marlene", "Big Dee", "Hector", "Nina", "Walt", "Lupe", "Corey", "June", "Mo", "Ines", "Pete", "Dolores", "Sunny", "Gus"]
 const JOBS := ["baker", "bus driver", "nurse", "mechanic", "clerk", "waiter", "cab driver", "barber", "student", "dockhand", "cashier", "tailor"]
 var hour := 12.0
+var turf_owners: Dictionary = {}   # district key -> owner gang (TurfLife.owners), so gang members dress in their colours
 var crowd := 1.0 # share of walkers out at this hour (StreetEvents.crowd)
 
 
@@ -152,6 +153,9 @@ func update(delta: float) -> void:
 	for p in peds:
 		if p.slot > crowd:
 			continue # not out at this hour
+		if p.get("down", 0.0) > 0.0:
+			p.down -= delta # knocked flat by a car: lies there (the ragdoll is drawn instead), then gets up
+			continue
 		p.phase += delta * 8.0
 		if p.speed <= 0.0 or at_work(p):
 			continue
@@ -285,13 +289,29 @@ func draw_parked(ci: CanvasItem, vr: Rect2, night: float) -> void:
 			car(ci, c.pos, c.vertical, c.dir, c.kind, c.color, night, false, 0.0, true)
 
 
+## Walkers within `radius` of a moving vehicle at `pos` are knocked down for `down` seconds. Returns [{pos, look}] of those hit.
+func knock_down(pos: Vector2, radius: float, down := 7.0) -> Array:
+	var hit: Array = []
+	for p in peds:
+		if p.slot > crowd or p.inside or p.get("down", 0.0) > 0.0 or at_work(p):
+			continue
+		var wp := _perimeter(_o(p.block), p.s, 3.0)
+		if absf(wp.x - pos.x) > radius or absf(wp.y - pos.y) > radius or wp.distance_to(pos) > radius:
+			continue
+		p.down = down
+		p.pause = 0.0
+		p.dest = p.s
+		hit.append({"pos": wp, "look": p.look})
+	return hit
+
+
 func draw_peds(ci: CanvasItem, vr: Rect2, zoom: float, night := 0.0, lights: Array = []) -> void:
 	if zoom < 0.4 or (Settings.low_graphics and zoom < 0.6):
 		return # Low graphics: no walkers until you are close
 	var skip: int = 2 if Settings.low_graphics else 1 # Low graphics draws every other walker
 	for i in peds.size():
 		var p: Dictionary = peds[i]
-		if p.inside or p.slot > crowd or i % skip != 0 or (at_work(p) and fmod(hour, 1.0) >= 0.5 + p.slot * 0.4):
+		if p.inside or p.slot > crowd or p.get("down", 0.0) > 0.0 or i % skip != 0 or (at_work(p) and fmod(hour, 1.0) >= 0.5 + p.slot * 0.4):
 			continue # on shift they step inside for part of every hour
 		var o := _o(p.block)
 		var pos := _perimeter(o, p.s, 3.0)
@@ -306,8 +326,22 @@ func draw_peds(ci: CanvasItem, vr: Rect2, zoom: float, night := 0.0, lights: Arr
 		if night > 0.3 and zoom >= 0.7 and i % 4 == 0 and lights.size() < 90:
 			lights.append({"p": pos + Vector2(0, -4), "r": 12.0, "c": Color(0.7, 0.85, 1.0, 0.2)})   # a phone or torch glow
 		ci.draw_set_transform(pos + Vector2(0, -PED_SCALE * 18.0 * 3.0 * 0.0), 0.0, Vector2(PED_SCALE, PED_SCALE))
-		PixelPerson.draw(ci, Vector2.ZERO - Vector2(0, PixelPerson.FEET), p.look, facing, p.phase, moving)
+		PixelPerson.draw(ci, Vector2.ZERO - Vector2(0, PixelPerson.FEET), _member_look(p, i), facing, p.phase, moving)
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## A walker in a gang's district: every third one wears the gang's colour (cached per walker until the owner changes).
+func _member_look(p: Dictionary, i: int) -> Dictionary:
+	if turf_owners.is_empty():
+		return p.look
+	if not p.has("dk"):
+		p["dk"] = city.district_key(p.block)
+	var g: String = str(turf_owners.get(p.dk, ""))
+	if p.get("tg", "?") != g:
+		p["tg"] = g
+		var tint := TurfLife.walker_tint(g, i)
+		p["look_t"] = p.look if tint.a == 0.0 else (p.look as Dictionary).merged({"suit": tint, "tie": TurfLife.tag_color(g).lightened(0.3)})
+	return p.look_t
 
 
 ## Opinion bubbles over walkers close to the player (text from Gossip.bubble, scripts/world/gossip.gd).

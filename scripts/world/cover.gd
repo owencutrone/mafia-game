@@ -30,7 +30,7 @@ const BRIBE_WINDOW := 7 ## days a bribe counts as recent: each makes the next de
 
 static func st(game: Node) -> Dictionary:
 	if not game.facts.has("cover"):
-		game.facts["cover"] = {"worn": "", "wear_left": 0, "plates_until": -1, "safe_until": -1, "id_until": -1, "known_car": "", "known_until": -1, "bribes": []}
+		game.facts["cover"] = {"worn": "", "wear_left": 0, "plates_until": -1, "safe_until": -1, "id_until": -1, "known_car": "", "known_until": -1, "bribes": [], "leads": 0, "inv": 0.0, "named": [], "warrant_until": -1}
 	return game.facts.cover
 
 
@@ -65,6 +65,9 @@ static func factor(game: Node) -> float:
 		f += KNOWN_CAR_PENALTY
 	if identified(game):
 		f += 0.2
+	if warrant(game):
+		f += 0.15
+	f += minf(0.25, bounty(game) / 6000.0) # bounty hunters and cops who want the reward look harder
 	return clampf(f, 0.3, 1.5)
 
 static func effective(game: Node, heat: float) -> float:
@@ -93,6 +96,8 @@ static func keep_mult(game: Node) -> float:
 
 static func chase_started(game: Node) -> void:
 	var s := st(game)
+	if not plates_on(game):
+		add_lead(game, 1) # a patrol car ran your real plate
 	s.known_car = game.vehicle
 	s.known_until = game.day + KNOWN_CAR_DAYS
 
@@ -106,12 +111,70 @@ static func end_day(game: Node) -> String:
 		if int(s.wear_left) <= 0:
 			out = "Your %s is worn out." % DISGUISES[s.worn].name.to_lower()
 			s.worn = ""
+	var inv := _investigate(game)
+	if inv != "":
+		out = (out + " " + inv).strip_edges()
+	var nk: Array = []
+	for d in s.named:
+		if game.day - int(d) <= BOUNTY_WINDOW:
+			nk.append(int(d))
+	s.named = nk
 	var keep: Array = []
 	for d in s.bribes:
 		if game.day - int(d) <= BRIBE_WINDOW:
 			keep.append(int(d))
 	s.bribes = keep
 	return out
+
+
+## ---- cop-side investigation ----
+## Witness statements and plates seen in a chase are leads. Each day the detective works them (inv points); at INV_NEEDED
+## he gets a warrant: heat jumps, the cops know your car again, and your disguise is burned. Leads go cold after a few days.
+## Repeat offenders (named by witnesses within BOUNTY_WINDOW days) carry a bounty that makes cops see more of your heat.
+const INV_NEEDED := 6.0
+const INV_PER_LEAD := 1.0
+const LEADS_MAX := 6
+const COLD := 0.5 ## leads lost per day (rounded down to whole leads every other day)
+const BOUNTY_WINDOW := 14
+const BOUNTY_EACH := 600
+const WARRANT_HEAT := 12.0
+const WARRANT_DAYS := 2
+const BURN_COST := 1500
+
+static func add_lead(game: Node, n: int) -> void:
+	var s := st(game)
+	s.leads = mini(LEADS_MAX, int(s.leads) + n)
+
+static func bounty(game: Node) -> int:
+	var n := 0
+	for d in st(game).named:
+		if game.day - int(d) <= BOUNTY_WINDOW:
+			n += 1
+	return maxi(0, n - 1) * BOUNTY_EACH # the first time is a mistake, repeats are a habit
+
+static func warrant(game: Node) -> bool:
+	return int(st(game).warrant_until) >= game.day
+
+static func _investigate(game: Node) -> String:
+	var s := st(game)
+	if int(s.leads) <= 0:
+		s.inv = maxf(0.0, float(s.inv) - 1.0)
+		return ""
+	s.inv = float(s.inv) + INV_PER_LEAD * int(s.leads)
+	if game.day % 2 == 0:
+		s.leads = maxi(0, int(s.leads) - 1) # trails go cold
+	if float(s.inv) >= INV_NEEDED and game.facts.has("biz"):
+		s.inv = 0.0
+		s.leads = 0
+		s.warrant_until = game.day + WARRANT_DAYS
+		s.known_car = game.vehicle
+		s.known_until = game.day + WARRANT_DAYS
+		if str(s.worn) != "":
+			s.worn = ""
+			s.wear_left = 0
+		game.facts.biz.heat = float(game.facts.biz.heat) + WARRANT_HEAT
+		return "%s's detectives got a warrant on you: heat up, and the cops know your car and face." % Perro.t("Detective Brennan")
+	return ""
 
 
 static func recent_bribes(game: Node) -> int:
@@ -123,16 +186,18 @@ static func recent_bribes(game: Node) -> int:
 
 
 ## A crime in front of people. Returns a news line, or "" when nobody got a look.
-## kind: "jack" | "shoot" | "crash". Disguise helps; the more crowd, the likelier somebody names you.
+## kind: "jack" | "shoot" | "crash" | "heist". Disguise helps; the more crowd, the likelier somebody names you.
 static func witness(game: Node, rng: RandomNumberGenerator, kind: String, crowd: float = 1.0) -> String:
 	if not game.facts.has("biz") or identified(game):
 		return ""
-	var base: float = {"jack": 0.45, "shoot": 0.6, "crash": 0.2}.get(kind, 0.3)
+	var base: float = {"jack": 0.45, "shoot": 0.6, "crash": 0.2, "heist": 0.4}.get(kind, 0.3)
 	var p := clampf(base * crowd * (1.0 - disguise_cover(game)), 0.0, 0.9)
 	if rng.randf() >= p:
 		return ""
 	var s := st(game)
 	s.id_until = game.day + ID_DAYS
+	add_lead(game, 2)
+	s.named.append(game.day)
 	game.facts.biz.heat = float(game.facts.biz.heat) + ID_HEAT
 	if str(s.worn) != "":
 		s.wear_left = 0
@@ -151,6 +216,8 @@ static func options(game: Node) -> Array:
 	out.append({"id": "fakeplates", "name": "Fake plates", "desc": "%d days. Cover %d%%, and no daily heat from a hot or flashy car. Stolen plates, so a witness voids them." % [PLATES_DAYS, roundi(PLATES_COVER * 100.0)], "cost": PLATES_COST, "risk": "Low", "cd": 0})
 	out.append({"id": "safehouse", "name": "Rent a safehouse", "desc": "%d days: heat fades much faster. Stacks with laying low." % SAFEHOUSE_DAYS, "cost": SAFEHOUSE_COST, "risk": "", "cd": 0})
 	out.append({"id": "calloff", "name": "Pay off the chase", "desc": "Only during a chase. $%s a star, dearer for each cop paid this week. He may take it and keep chasing." % Retro.fmt(CALLOFF_PER_STAR), "cost": CALLOFF_PER_STAR, "risk": "Medium", "cd": 0})
+	out.append({"id": "burn", "name": "Burn the leads", "desc": "A clerk loses the file. Clears what the detective is working on; a warrant stays.", "cost": BURN_COST, "risk": "Low", "cd": 0})
+	out.append({"id": "bounty", "name": "Pay off the bounty", "desc": "Repeat offenders carry a price on their head. Pay it and the cops stop looking so hard.", "cost": 600, "risk": "", "cd": 0})
 	out.append({"id": "witness", "name": "Pay off the witness", "desc": "Only after a witness named you. A scared man forgets fast. Mostly.", "cost": WITNESS_COST, "risk": "Medium", "cd": 0})
 	return out
 
@@ -169,6 +236,14 @@ static func why_not(game: Node, oid: String) -> String:
 				return "No cops on you right now."
 			if game.money < calloff_price(game):
 				return "Costs $%s." % Retro.fmt(calloff_price(game))
+		"burn":
+			if int(s.leads) <= 0 and float(s.inv) <= 0.0:
+				return "The detective has nothing on you right now."
+		"bounty":
+			if bounty(game) <= 0:
+				return "No bounty on you."
+			if game.money < bounty(game):
+				return "Costs $%s." % Retro.fmt(bounty(game))
 		"witness":
 			if not identified(game):
 				return "Nobody has named you."
@@ -225,10 +300,24 @@ static func use(game: Node, oid: String, rng: RandomNumberGenerator) -> String:
 				return "A voice on the radio says the car was a false alarm. The sirens peel away."
 			b.heat = float(b.heat) + 4.0
 			return "The envelope goes in a pocket. The chase doesn't stop. Heat up, money gone."
+		"burn":
+			game._cash(-BURN_COST, "Burned the leads")
+			if rng.randf() < 0.85:
+				s.leads = 0
+				s.inv = 0.0
+				return "The file goes missing. Months of paper, gone. For now."
+			b.heat = float(b.heat) + 3.0
+			return "The clerk takes the money and the file turns up anyway. Heat up."
+		"bounty":
+			var pay := bounty(game)
+			game._cash(-pay, "Paid off a bounty")
+			s.named = []
+			return "$%s to the right people. Your name comes off the list." % Retro.fmt(pay)
 		"witness":
 			game._cash(-WITNESS_COST, "Witness")
 			if rng.randf() < 0.8 - 0.15 * recent_bribes(game):
 				s.id_until = -1
+				s.leads = maxi(0, int(s.leads) - 2)
 				return "He suddenly remembers nothing. You are a stranger again."
 			s.bribes.append(game.day)
 			b.heat = float(b.heat) + 3.0
@@ -250,6 +339,31 @@ static func status(game: Node) -> String:
 		bits.append("safehouse to day %d" % int(s.safe_until))
 	if car_known(game):
 		bits.append("cops know this car")
+	if warrant(game):
+		bits.append("WARRANT")
+	if int(s.leads) > 0:
+		bits.append("%d lead%s open (case %d/%d)" % [int(s.leads), "" if int(s.leads) == 1 else "s", roundi(float(s.inv)), roundi(INV_NEEDED)])
+	if bounty(game) > 0:
+		bits.append("bounty $%s" % Retro.fmt(bounty(game)))
 	if bits.is_empty():
 		return "No cover. The cops see all your heat."
 	return "  ·  ".join(bits) + "  ·  cops see %d%% of your heat" % roundi(factor(game) * 100.0)
+
+
+## Short HUD tags for the driving readout: [] when you have no cover at all.
+static func hud_tags(game: Node) -> Array:
+	var s := st(game)
+	var out: Array = []
+	if identified(game):
+		out.append("NAMED")
+	if str(s.worn) != "" and not identified(game):
+		out.append("DISGUISED")
+	if plates_on(game) and not identified(game):
+		out.append("FAKE PLATES")
+	if car_known(game):
+		out.append("CAR KNOWN")
+	if warrant(game):
+		out.append("WARRANT")
+	if in_safehouse(game):
+		out.append("SAFEHOUSE")
+	return out

@@ -87,6 +87,21 @@ static func legacy(b: Dictionary, game: Node) -> int:
 	return clampi(roundi(s), 0, 100)
 
 
+## Santo Perro closing cards: one per ending, then the legacy score.
+const STORY_CARDS := {
+	"the_terrace_saint": ["The terrace is a school now. Kids learn to read on the roof.", "Nobody remembers who paid. Everybody remembers who stayed."],
+	"the_king_of_the_perro": ["Rents go up. So do the flags with your name.", "The leash is gold now. It still holds."],
+	"the_ghost": ["A postcard from somewhere warm. No return address.", "The block says you never existed. It says it lovingly."],
+	"the_bookkeeper": ["Every number balances. Every number is yours.", "The books are the only thing that never lie."],
+}
+
+static func story_cards(game: Node) -> Array:
+	var id := str(Missions.flag("ending"))
+	var out: Array = STORY_CARDS.get(id, []).duplicate()
+	out.append("Legacy score: %d / 100." % legacy(game.facts.get("biz", {}), game))
+	return out
+
+
 ## "What happened to everyone": a line per person you met, from how they ended up with you.
 static func epilogue(b: Dictionary, game: Node) -> Array:
 	var out := []

@@ -134,5 +134,31 @@ func _ready() -> void:
 			if c4.last_impact > 20.0:
 				hits4 += 1
 		check(hits4 == 0, "car circles the roundabout without hitting it (%d hits)" % hits4)
+	# 5. bridge: drive along the street across the canal, then try to steer off into the water
+	var br := Vector2i(-1, -1)
+	for y in range(1, city.H - 3):
+		for x in range(1, city.W - 1):
+			if br.x < 0 and city.tiles[y][x] == City.ROAD and city.tiles[y - 1][x] == City.WATER and city.tiles[y][x - 1] == City.ROAD and city.tiles[y][x + 3] == City.ROAD:
+				br = Vector2i(x, y)
+	check(br.x >= 0, "found a bridge")
+	if br.x >= 0:
+		var span: Array = []
+		for k in range(-5, 5):
+			if city.is_road(Vector2i(br.x + k, br.y)):
+				span.append(Vector2i(br.x + k, br.y))
+		var c5 := _car_at(span[0], 0.0)
+		var r5 := _drive(c5, span, 100.0, 30.0)
+		check(r5.done and r5.hits <= 1, "bot drives across the bridge %s" % str(r5))
+		var c6 := _car_at(Vector2i(br.x, br.y), -PI / 2.0)
+		c6.pos = Vector2(br.x * 48.0 + 24.0, br.y * 48.0 + 40.0)
+		var swam := false
+		for f in 240:
+			c6.throttle = 1.0
+			c6.steer_input = 0.0
+			c6.step(1.0 / 60.0)
+			var tt := Vector2i(c6.pos / 48.0)
+			if city.tiles[tt.y][tt.x] == City.WATER:
+				swam = true
+		check(not swam, "the car cannot drive off the bridge into the water")
 	print("drive test ", "OK" if fails == 0 else "FAILED")
 	get_tree().quit(fails)

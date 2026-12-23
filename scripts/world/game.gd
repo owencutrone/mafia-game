@@ -195,6 +195,10 @@ var location := "" # "" on the city map, else the interior id you are inside
 
 
 func _ready() -> void:
+	story_event.connect(func(kind: String, _d: Dictionary):
+		if kind == "mission_done":
+			for m in Medals.check(self):
+				news.emit("Medal: %s." % m.name))
 	for n in ["intros", "ultimates", "barks", "gags", "scenes", "chapters", "business", "side_missions", "street_people", "texts", "part2_events", "headlines", "cutscenes", "story_scenes", "family", "range", "deaths", "radio", "events"]:
 		var path := "res://content/%s.json" % n
 		content[n] = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}

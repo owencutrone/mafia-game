@@ -33,9 +33,9 @@ var _fade := ColorRect.new()
 var _slab: Slab
 var _ribbon: Slab
 var _name := Retro.label("", 22, Color("14100d"), true)
-var _text := Retro.label("", 22, Retro.TEXT)
+var _text := Retro.label("", 25, Retro.TEXT)
 var _choices := VBoxContainer.new()
-var _hint := Retro.label("Space: next  ·  Esc: skip", 14, Retro.DIM)
+var _hint := Retro.label("Space: next  ·  Esc: skip", 17, Retro.TEXT)
 var _title_box := VBoxContainer.new()
 var _babble := Babble.new()
 var _typing := false
@@ -135,7 +135,7 @@ func _layout() -> void:
 	_bars[1].position = Vector2(0, vp.y - BAR)
 	_bars[1].size = Vector2(vp.x, BAR)
 	_text.custom_minimum_size.x = maxf(vp.x - 260, 300.0)
-	_hint.position = Vector2(vp.x - 260, vp.y - 56)
+	_hint.position = Vector2(vp.x - 310, vp.y - 56)
 	_place_cast()
 
 
