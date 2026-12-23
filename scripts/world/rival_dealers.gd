@@ -119,7 +119,10 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Array
 			if gang != "":
 				out.append("%s dealers gave up on %s." % [_gname(game, gang), Business.mname(d)])
 		elif s >= 40 and rng.randf() < 0.5:
-			out.append("%s dealers hold %d%% of the customers in %s. Your price there is down %d%%." % [_gname(game, gang), s, Business.mname(d), roundi((1.0 - mult(b, d)) * 100.0)])
+			out.append("%s's dealers (%s) hold %d%% of the customers in %s. Your price there is down %d%%." % [RivalWar._leader(game, gang), _gname(game, gang), s, Business.mname(d), roundi((1.0 - mult(b, d)) * 100.0)])
+	var bl: String = week_bid(b, game, rng)
+	if bl != "":
+		out.append(bl)
 	for l in out:
 		_log(b, game, l)
 	return out
@@ -175,6 +178,101 @@ static func answer(b: Dictionary, game: Node, d: String, kind: String, rng: Rand
 				return "Your crew leans on %s's dealers in %s. Their share falls to %d%%. Heat +4, and they will not forget." % [gn, Business.mname(d), int(c["share"])]
 			return "The visit to %s's dealers went wrong.%s Heat +4." % [gn, " Someone didn't come back." if res == "death" else ""]
 	return ""
+
+
+# ---------- takeover bids on your newest depot ----------
+## A gang whose dealers hold 30%+ of a depot's district may offer to buy it. Greedy bosses bid more often, proud
+## bosses refuse counters. Selling pays BID_FRAC of the depot's price (never a profit), refusing feeds their dealers.
+const BID_FRAC := 0.8
+const COUNTER_FRAC := 1.0
+const BID_SHARE := 30
+const BID_DAYS := 7
+
+
+static func sliders(gang: String) -> Array:
+	return BossMood.SLIDERS.get(gang, [3, 3, 3, 3])
+
+
+static func bid(b: Dictionary) -> Dictionary:
+	return st(b).get("bid", {})
+
+
+static func bid_offer(b: Dictionary, i: int, counter: bool = false) -> int:
+	return roundi(float(Warehouses.DEPOTS[i]["price"]) * (COUNTER_FRAC if counter else BID_FRAC))
+
+
+## Weekly roll. Returns a news line when a bid arrives.
+static func week_bid(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
+	if not active(b) or Warehouses.count(b) < 2:
+		return ""
+	var old: Dictionary = bid(b)
+	if not old.is_empty():
+		if game.day - int(old["day"]) < BID_DAYS:
+			return ""
+		return answer_bid(b, game, "refuse", rng) # unanswered counts as a no
+	var i: int = Warehouses.count(b) - 1
+	var d: String = str(Warehouses.DEPOTS[i]["district"])
+	var c: Dictionary = cell(b, d)
+	var gang: String = str(c["gang"])
+	if gang == "" or int(c["share"]) < BID_SHARE:
+		return ""
+	var greed: float = float(sliders(gang)[1])
+	if rng.randf() >= 0.12 * greed / 3.0:
+		return ""
+	return open_bid(b, game, gang, i)
+
+
+static func open_bid(b: Dictionary, game: Node, gang: String, i: int) -> String:
+	st(b)["bid"] = {"i": i, "gang": gang, "day": game.day}
+	var line: String = "%s of %s offers $%s for your %s. Answer in the Warehouses tab." % [RivalWar._leader(game, gang), _gname(game, gang), Retro.fmt(bid_offer(b, i)), str(Warehouses.DEPOTS[i]["name"]).to_lower()]
+	return line
+
+
+## kind: accept, refuse, counter.
+static func answer_bid(b: Dictionary, game: Node, kind: String, rng: RandomNumberGenerator) -> String:
+	var o: Dictionary = bid(b)
+	if o.is_empty():
+		return "Nobody is offering."
+	var gang: String = str(o["gang"])
+	var i: int = int(o["i"])
+	var who: String = RivalWar._leader(game, gang)
+	if i != Warehouses.count(b) - 1:
+		st(b).erase("bid")
+		return "The offer lapsed."
+	var dname: String = str(Warehouses.DEPOTS[i]["name"]).to_lower()
+	var d: String = str(Warehouses.DEPOTS[i]["district"])
+	var c: Dictionary = cell(b, d)
+	var take: Dictionary = {}
+	match kind:
+		"accept":
+			take = {"pay": bid_offer(b, i)}
+		"counter":
+			var p: float = clampf(0.55 - 0.08 * float(sliders(gang)[2]) + 0.05 * float(sliders(gang)[1]) + Turf.feeling(b, gang) / 400.0, 0.1, 0.85)
+			if rng.randf() < p:
+				take = {"pay": bid_offer(b, i, true)}
+			else:
+				st(b).erase("bid")
+				c["share"] = mini(MAX_SHARE, int(c["share"]) + 8)
+				Turf._change(b, gang, -4)
+				return "%s laughs and walks. \"Then keep it, if you can.\" Their dealers in %s dig in." % [who, Business.mname(d)]
+		_:
+			st(b).erase("bid")
+			c["share"] = mini(MAX_SHARE, int(c["share"]) + 10)
+			Turf._change(b, gang, -3)
+			return "You turn %s down. His dealers in %s get bolder (share %d%%)." % [who, Business.mname(d), int(c["share"])]
+	var pay: int = int(take["pay"])
+	game._cash(pay, "Sold the %s to %s" % [dname, _gname(game, gang)])
+	Warehouses.depots(b).pop_back()
+	var w: Dictionary = Warehouses.st(b)
+	if not w.get("raid", {}).is_empty() and int(w["raid"]["i"]) >= Warehouses.count(b):
+		w.erase("raid")
+	st(b).erase("bid")
+	if Turf.state(b)["districts"].has(d):
+		Turf.state(b)["districts"][d]["owner"] = gang
+	c["gang"] = gang
+	c["share"] = 20
+	_log(b, game, "Sold the %s to %s." % [dname, _gname(game, gang)])
+	return "Deal. $%s for the %s. %s's people move in by morning." % [Retro.fmt(pay), dname, _gname(game, gang)]
 
 
 ## Lines for the Warehouses tab.
