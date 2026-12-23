@@ -158,6 +158,12 @@ static func kept(id: String) -> bool:
 
 
 ## The ending card offers Part 2 (A Saint, B King, C Ghost, D Bookkeeper). See perro_biz.gd.
+## Business Empire: no story, the free-play business from a trailer hustle (PerroBiz ending "E").
+static func start_empire() -> void:
+	Game.new_game("jackson", "", false, "perro")
+	PerroBiz.start("E")
+
+
 static func start_part2(ending: String) -> void:
 	PerroBiz.start(ending)
 

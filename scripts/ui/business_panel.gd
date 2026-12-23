@@ -67,6 +67,9 @@ func _guide_step(b: Dictionary) -> int:
 func open() -> void:
 	if not Game.facts.has("biz"):
 		return
+	if not visible:
+		modulate.a = 0.0 # fades in
+		create_tween().tween_property(self, "modulate:a", 1.0, 0.16)
 	visible = true
 	msg = ""
 	var b: Dictionary = _b()
@@ -157,10 +160,13 @@ func _build() -> void:
 	for sx in stats:
 		tiles.add_child(Retro.tile(sx[0], sx[1], sx[2]))
 	col.add_child(tiles)
-	if str(b.news) != "":
+	var home_tab: bool = tab == "sell"
+	if home_tab and str(b.news) != "":
 		col.add_child(Retro.banner("Today: " + str(b.news), Retro.EDGE, 15))
 	var prob := Business.problem(b, Game)
-	if not prob.is_empty():
+	if not prob.is_empty() and not home_tab:
+		col.add_child(Retro.label("A problem needs you on the Sell tab.", 14, Retro.HOT))
+	if not prob.is_empty() and home_tab:
 		col.add_child(Retro.banner("PROBLEM: %s. %s" % [prob.title, prob.text], Retro.HOT))
 		var prow := HFlowContainer.new()
 		col.add_child(prow)
@@ -180,14 +186,18 @@ func _build() -> void:
 			FirstWeek.see(b, tab)
 		FirstWeek.sync(b, Game)
 		var wh := FirstWeek.hint(b, Game)
-		if wh != "":
+		if wh != "" and (home_tab or Game.day <= 14):
+			wh = wh.replace("Week 1 · ", "").replace("Week 2 · ", "")
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
 	var rail_t := Retro.label("MENU", 12, Retro.DIM)
 	rail.add_child(rail_t)
+	var groups := {"sell": "MONEY", "make": "MAKE", "hire": "PEOPLE", "home": "PROPERTY", "turf": "STREET", "fronts": "LAW & CLUB", "report": "OFFICE"}
 	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["make", "Production"], ["hire", "Hire"], ["home", "Hideout & bills"], ["van", "Deliveries"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["nightlife", "Nightlife" + (" (!)" if not Nightclub.st(b).pending.is_empty() or Nightclub.st(b).has("pending_poach") or Nightclub.st(b).has("pending_offer") else "")], ["report", "Weekly report"], ["cutaway", "Build rooms"], ["shake", "Shakedown"], ["house", "House rules" + (" (!)" if House.open_items(b) > 0 else "")], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
 		if tid != tab and not tab_unlocked(tid, b, Game.day, str(t[1]).contains("(!)")):
 			continue
+		if groups.has(tid):
+			rail.add_child(Retro.label(groups[tid], 12, Retro.DIM))
 		var nb := Retro.nav(t[1], tab == tid)
 		nb.pressed.connect(func():
 			tab = tid
@@ -491,7 +501,7 @@ func _build() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var maxw := vp.x * 0.94 - 80
 	var maxh := vp.y * 0.92 - 70
-	col.custom_minimum_size = Vector2(minf(760, maxw), 0)
+	col.custom_minimum_size = Vector2(minf(clampf(vp.x * 0.62, 760.0, 1040.0), maxw), 0) # wider on big windows, 760 on small ones
 	size = Vector2.ZERO
 	await get_tree().process_frame
 	if not is_instance_valid(col):

@@ -938,6 +938,8 @@ func _maybe_funeral() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M and open_map():
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T and not dialogue.visible:
 		territory.toggle()
 		return
@@ -1294,6 +1296,41 @@ func ride_along(to_id: String, driver: String, lines: Array) -> void:
 	layer.queue_free()
 	_cutscene = false
 	hud.show_news("%s drops you at %s." % [who, city.places[to_id].name])
+
+
+## M: the business city map (scripts/ui/map_screen.gd). Returns true when it opened.
+func open_map() -> bool:
+	if _busy() or _pursuit.active() or get_tree().paused or get_tree().get_first_node_in_group("map_screen") != null:
+		return false
+	if Game.vehicle != "" and _car.velocity_world.length() > 90.0:
+		hud.show_news("Slow down first: pull over to look at the map.")
+		return true
+	_menu.visible = false
+	var m := MapScreen.open(self, city)
+	m.add_to_group("map_screen")
+	m.arrived.connect(_on_map_arrived)
+	return true
+
+
+func _on_map_arrived(pid: String, hours: float, news: String, ref: Array) -> void:
+	path.clear()
+	arrive_action = ""
+	_car.stop()
+	var door: Vector2i = city.places[pid].door
+	Game.pass_time(hours)
+	Game.player_tile = door
+	view.player_pos = view.tile_center(door)
+	_car.pos = view.player_pos
+	cam.position = view.player_pos
+	Game.explore(city.district_key(Vector2i(clampi(door.x / City.BLOCK, 0, City.BW - 1), clampi(door.y / City.BLOCK, 0, City.BH - 1))))
+	hud.show_news(news)
+	var room := MapTravel.interior_for(ref)
+	if room != "":
+		Game.location = room
+		Audio.door_open()
+		Iris.go(get_tree(), INTERIOR_SCENE)
+		return
+	_open_place(pid)
 
 
 func _travel(to_id: String, hours: float, kind: String, news: String) -> void:
