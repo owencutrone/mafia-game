@@ -306,6 +306,9 @@ static func finish(game: Node, res: Dictionary, rng: RandomNumberGenerator) -> S
 		s.gear.erase(g)
 	game.facts.heist_cd = game.day + COOLDOWN
 	game.facts.erase("heist_plan")
+	var seen := Cover.witness(game, rng, "heist", 1.6 if res.alarm else 0.4) # a loud job gets you named; a quiet one rarely
+	if seen != "":
+		lines.append(seen)
 	if not res.ok:
 		game.facts.erase("wait_to")
 		game.pass_time(4.0)

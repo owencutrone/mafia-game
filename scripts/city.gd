@@ -269,6 +269,9 @@ func _play_encounter() -> bool:
 		get_tree().change_scene_to_file("res://scenes/street_fight.tscn")
 		return true
 	if Game.facts.get("first_gun", false) and key in ["R", "X", "D"] and randf() < 0.2:
+		var sw := Cover.witness(Game, RandomNumberGenerator.new(), "shoot", 1.0)
+		if sw != "":
+			Game.news.emit(sw)
 		get_tree().change_scene_to_file("res://scenes/street_fight.tscn") # thugs with guns: a street shootout
 		return true
 	if Game.start_encounter(key):
@@ -1481,6 +1484,7 @@ func _hit_walkers(delta: float) -> void:
 
 
 ## Damage, injury, sound and bystanders for one impact (closing speed in px/s); the same rules for walls and cars.
+var _cover_rng := RandomNumberGenerator.new()
 func _report_crash(closing: float, what: String, at: Vector2) -> void:
 	if Game.vehicle == "" or not Cars.CARS.has(Game.vehicle):
 		return
@@ -1502,6 +1506,9 @@ func _report_crash(closing: float, what: String, at: Vector2) -> void:
 	var msg := "Crunch! Your %s hit a %s (%d%% damage)." % [nm, what, int(Cars.damage(Game, Game.vehicle))]
 	if st != was and st != "clean":
 		msg += {"dented": " It is dented.", "smoking": " It is smoking.", "wrecked": " It is a wreck."}.get(st, "")
+	var cw := Cover.witness(Game, _cover_rng, "crash", clampf(closing / 220.0, 0.3, 2.0))
+	if cw != "":
+		msg += " " + cw
 	if hurt >= 20.0:
 		msg += " You are badly hurt."
 	elif hurt > 0.0:
