@@ -493,6 +493,9 @@ func _medals(v: VBoxContainer) -> void:
 	Medals.check(Game)
 	var have := Medals.earned(Game)
 	var ever := Medals.meta_ids()
+	if Game.is_perro() and Missions.st().get("ended", false):
+		for l in Endgame.story_cards(Game):
+			v.add_child(PK.note("AFTER THE END", l, PK.GOLD))
 	v.add_child(PK.text("%d of %d medals this life. %d ever." % [have.size(), Medals.defs().size(), ever.size()], 12, PK.MUTE))
 	for set_name in Medals.SETS:
 		v.add_child(PK.text(set_name.to_upper(), 11, PK.GOLD, 800))
