@@ -9,6 +9,8 @@ config/features=PackedStringArray("4.3")
 
 [autoload]
 
+Driver="*res://tests/test_drive_soak.gd"
+
 Settings="*res://scripts/settings.gd"
 Audio="*res://scripts/audio.gd"
 Game="*res://scripts/world/game.gd"

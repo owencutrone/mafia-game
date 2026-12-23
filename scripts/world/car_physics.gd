@@ -83,6 +83,44 @@ func stop() -> void:
 func step(delta: float) -> void:
 	last_impact = 0.0
 	last_normal = Vector2.ZERO
+	delta = minf(delta, 0.25) # a long hitch must not turn into a long jump
+	var strongest := 0.0
+	var n := ceili(delta / (1.0 / 50.0)) # sub-steps: at most 20 ms each, so a car never tunnels or overshoots top speed
+	var normal := Vector2.ZERO
+	for i in n:
+		_step_once(delta / n)
+		if last_impact > strongest:
+			strongest = last_impact
+			normal = last_normal
+	last_impact = strongest
+	last_normal = normal
+
+
+## A car that ended up inside a wall (shoved by traffic, spun by a hit) is moved to the nearest free spot.
+func unstick() -> void:
+	if not _blocked(pos):
+		return
+	for r in range(2, 60, 2):
+		for k in 16:
+			var q := pos + Vector2.from_angle(TAU * k / 16.0) * float(r)
+			if not _blocked(q):
+				pos = q
+				return
+
+
+## Move by an offset (a traffic shove) without ever ending up inside a wall.
+func nudge(off: Vector2) -> void:
+	var q := pos + off
+	if not _blocked(q):
+		pos = q
+	elif not _blocked(pos + Vector2(off.x, 0.0)):
+		pos += Vector2(off.x, 0.0)
+	elif not _blocked(pos + Vector2(0.0, off.y)):
+		pos += Vector2(0.0, off.y)
+
+
+func _step_once(delta: float) -> void:
+	unstick()
 	_steer(delta)
 	_engine(delta)
 	_grip(delta)

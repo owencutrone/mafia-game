@@ -117,7 +117,7 @@ func _ready() -> void:
 			var p: Vector2 = s.view.player_pos
 			if not is_finite(p.x) or not is_finite(p.y):
 				off_road += 1000
-			elif not city.is_road(s.view.tile_at(p)):
+			elif s._car._blocked(p):
 				off_road += 1
 			if s._car.last_impact > 0.0:
 				hits += 1

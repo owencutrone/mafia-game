@@ -381,7 +381,7 @@ func _block_vs_player(player: CarPhysics) -> void:
 					b.life = 0.0
 				else:
 					var n: Vector2 = d.normalized()
-					player.pos += n * (R * 2.0 - d.length())
+					player.nudge(n * (R * 2.0 - d.length()))
 					player.velocity_world = player.velocity_world.bounce(n) * 0.3
 					if _hit_cool <= 0.0:
 						hits.append({"kind": "block", "dmg": 1, "impulse": Vector2.ZERO})

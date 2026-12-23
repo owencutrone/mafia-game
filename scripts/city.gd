@@ -1281,7 +1281,7 @@ func _crash_check() -> void:
 		_throttle = 0.2
 		if free:
 			_car.apply_impulse(r.va, Crash.spin_kick(_car.heading, n, r.closing) * 0.8)
-			_car.pos += n * (20.0 - off.length())
+			_car.nudge(n * (20.0 - off.length()))
 		car.push = (r.vb as Vector2).dot(axis)
 		car.stun = 2.5 + r.closing / 40.0
 		car.dmg = float(car.get("dmg", 0.0)) + Crash.damage_for(r.closing) * 0.8
