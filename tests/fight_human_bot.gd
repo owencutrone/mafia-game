@@ -72,6 +72,7 @@ func _play(cfg: Dictionary, seed_: int, raid_heat := -1.0, street_heat := -1.0) 
 	var strafe_t := 0.0
 	var next_shot := 0.0
 	var react := 0.0
+	var med_t := 0.0
 	var hp0: float = f.player.hp
 	while not f.done and t < 150.0:
 		t += dt
@@ -83,6 +84,9 @@ func _play(cfg: Dictionary, seed_: int, raid_heat := -1.0, street_heat := -1.0) 
 			if d < bd:
 				bd = d
 				tgt = e
+		if f.player.hp <= 2 and t > med_t: # a person patches up when it gets scary, after a beat
+			if f.medkit():
+				med_t = t + 1.5
 		hist.append(tgt.pos if tgt else Vector2.ZERO)
 		if hist.size() > 8:
 			hist.pop_front() # ~0.25 s of lag
@@ -130,6 +134,6 @@ func _play(cfg: Dictionary, seed_: int, raid_heat := -1.0, street_heat := -1.0) 
 func _gear() -> void:
 	var g := OS.get_environment("GEAR")
 	Game.facts.inv = {"carry": {}, "trunks": {}, "stash": {}}
-	var kit := {"a": ["vest", "smg"], "b": ["heavy_vest", "deagle"], "c": ["vest", "assault_rifle"], "d": ["riot_gear", "magnum"]}
+	var kit := {"a": ["vest", "smg"], "b": ["heavy_vest", "deagle"], "c": ["vest", "assault_rifle"], "d": ["riot_gear", "magnum"], "m": ["vest", "medkit", "medkit"], "e": ["heavy_vest", "medkit"]}
 	for id in kit.get(g, []):
 		Inventory.add(Game, id)

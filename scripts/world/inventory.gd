@@ -12,6 +12,7 @@ const BASE_ITEMS := {
 	"revolver": {"name": "Revolver", "size": 1, "kind": "gun", "edge": 0.6, "desc": "Six shots, no jams, loud."},
 	"shotgun": {"name": "Shotgun", "size": 2, "kind": "gun", "edge": 0.8, "desc": "Doors and arguments both open."},
 	"tommy": {"name": "Tommy gun", "size": 2, "kind": "gun", "edge": 1.0, "desc": "Subtle as a brass band."},
+	"medkit": {"name": "Medkit", "size": 1, "kind": "aid", "edge": 0.0, "desc": "Press M in a fight or a heist: patches you up: 2 HP in a street fight, 1 HP in a heist."},
 	"vest": {"name": "Spare Kevlar vest", "size": 2, "kind": "vest", "edge": 0.5, "desc": "Give it to a man you'd like to keep."},
 }
 
