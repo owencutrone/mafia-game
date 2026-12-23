@@ -190,6 +190,12 @@ func tick() -> void:
 			return
 		if n is SleepCutscene:
 			return # plays by itself
+	if sc is StreetFight:
+		fight_tick(sc)
+		return
+	if sc is Chase:
+		chase_tick(sc)
+		return
 	if sc.name == "Heist" or sc.scene_file_path.ends_with("heist.tscn"):
 		heist(sc)
 		return
@@ -224,6 +230,8 @@ func key_up(k: Key) -> void:
 
 func range_tick(rg: Node) -> void:
 	range_n += 1
+	if range_n % 300 == 1:
+		print("RANGE dbg n=", range_n, " done=", rg.done, " armed=", rg.armed, " pos=", rg.pos, " shots=", rg.shots, " ammo=", rg.ammo, " paused=", get_tree().paused)
 	if rg.done:
 		key(KEY_SPACE)
 		return
@@ -236,6 +244,8 @@ func range_tick(rg: Node) -> void:
 		Input.parse_input_event(e)
 	if rg.pos.y > 700.0 and rg.armed == false:
 		return # still walking up to the line
+	if (rg.jammed or rg.ammo <= 0) and range_n % 20 == 0:
+		key(KEY_R) # rack a jam / reload, as the lane's hint says
 	if range_n % 25 == 0:
 		var at := Vector2(800, 330) + Vector2(randf_range(-60, 60), randf_range(-60, 60))
 		var mm := InputEventMouseMotion.new()
@@ -260,6 +270,7 @@ var last_saved_mission := ""
 var saves := 0
 var nulls := 0
 var cs_n := 0
+var mini_t0 := 0.0
 var mini_t := 0.0
 var mini_n := 0
 
@@ -282,7 +293,9 @@ func key(k: Key) -> void:
 
 func mini_tick(mg: Node) -> void:
 	# a human mashes the obvious keys (SPACE, ENTER, 1); after 25 s of play they give up with Esc
-	mini_t += 1.0 / 60.0
+	if mini_t == 0.0:
+		mini_t0 = t_real
+	mini_t = maxf(t_real - mini_t0, 0.001)
 	mini_n += 1
 	if mg.get("bills") != null and mg.state == "play": # counting game: file the lowest bill right
 		if not mg.bills.is_empty() and mini_n % 4 == 0:
@@ -292,7 +305,7 @@ func mini_tick(mg: Node) -> void:
 		print("MINI ", mg.get("title"), " state=", mg.get("state"), " t=", mg.get("t"), " n=", mini_n)
 	if mini_n % 6 == 0:
 		key([KEY_SPACE, KEY_ENTER, KEY_1, KEY_E, KEY_SPACE][(mini_n / 6) % 5])
-	if mini_t > 25.0:
+	if mini_t > 20.0:
 		note("mini '%s' did not finish with simple keys in 25s: Esc" % mg.get_class())
 		print("NOTE: mini game %s needs a real skill bot (gave up with Esc)" % mg.get("title"))
 		key(KEY_ESCAPE)
@@ -388,6 +401,10 @@ func city_tick(sc: Node) -> void:
 		if chosen != null:
 			press(chosen, "place menu for job " + str(job.get("title", "")))
 		return
+	if pid == "" and who == "" and Missions.st().mission != "" and Missions.step().get("do", "go") != "go" and not sc._menu.visible:
+		idle_n += 1
+		if idle_n % 600 != 599:
+			return # a story step is about to start by itself once we stand still: wait for it, as a player would
 	if job.is_empty() or (pid == "" and who == ""):
 		# no objective: free-roam to the boss place or any place
 		var places: Array = sc.city.places.keys()
@@ -483,18 +500,179 @@ func interior_tick(sc: Node) -> void:
 		best.pop_front()
 		sc.path = best.map(func(p): return p + Vector2(24, 24))
 
+var held := {}
+var idle_n := 0
+var fight_scene: Node = null
+var detour_n := 0
+var detour_up := false
+var stuck_n := 0
+var last_pos := Vector2.ZERO
+var fight_n := 0
+var fight_logged := false
+var fight_t0 := 0.0
+var lose_on_purpose := OS.get_environment("BOT_LOSE") == "1"
+
+func hold(k: Key, on: bool) -> void:
+	if held.get(k, false) == on:
+		return
+	held[k] = on
+	var e := InputEventKey.new()
+	e.keycode = k
+	e.physical_keycode = k
+	e.pressed = on
+	Input.parse_input_event(e)
+
+func release_all() -> void:
+	for k in held.keys():
+		if k is int:
+			hold(k, false)
+	if held.get("lmb", false):
+		held["lmb"] = false
+		var mb := InputEventMouseButton.new()
+		mb.button_index = MOUSE_BUTTON_LEFT
+		mb.pressed = false
+		Input.parse_input_event(mb)
+
+func mouse_to(sc: Node, world: Vector2, down: bool) -> void:
+	var at: Vector2 = sc.get_viewport().get_canvas_transform() * world
+	sc.get_viewport().warp_mouse(at)
+	var mm := InputEventMouseMotion.new()
+	mm.position = at
+	mm.global_position = at
+	Input.parse_input_event(mm)
+	if held.get("lmb", false) != down:
+		held["lmb"] = down
+		var mb := InputEventMouseButton.new()
+		mb.button_index = MOUSE_BUTTON_LEFT
+		mb.position = at
+		mb.global_position = at
+		mb.pressed = down
+		Input.parse_input_event(mb)
+
+func fight_tick(sc: StreetFight) -> void:
+	fight_n += 1
+	last_progress = t_real # a fight in progress is progress; it has its own time limit below
+	if fight_n == 1 or sc != fight_scene:
+		fight_scene = sc
+		held.clear() # a new scene has its own key state: forget what we thought was held
+		fight_t0 = t_real
+		note("REAL fight: %s weapon=%s foes=%d" % [sc.cfg.get("title", sc.cfg.get("map", "?")), sc.weapon, sc.foes.size()])
+	if sc.done:
+		release_all()
+		if not fight_logged:
+			fight_logged = true
+			print("FIGHT RESULT ", sc.cfg.get("map", "?"), " won=", sc.won, " hp=", sc.player.hp, " kos=", sc.kos, "/", sc.started, " secs=", int(t_real - fight_t0), " why=", sc._why)
+		if fight_n % 10 == 0:
+			key(KEY_SPACE)
+		return
+	fight_logged = false
+	if lose_on_purpose:
+		release_all()
+		return # stand still and get beaten: the lose / retry path
+	var target: Dictionary = {}
+	var best := 1e9
+	for e in sc.foes:
+		if not e.dead and sc.player.pos.distance_to(e.pos) < best:
+			best = sc.player.pos.distance_to(e.pos)
+			target = e
+	if sc.goal == "reach" and sc.exit_rect.size != Vector2.ZERO: # the goal is the exit, not the foes: walk there (punching what is in the way)
+		var ex: Vector2 = sc.exit_rect.get_center() - sc.player.pos
+		if sc.player.pos.distance_to(last_pos) < 0.5:
+			stuck_n += 1
+		else:
+			stuck_n = 0
+		last_pos = sc.player.pos
+		if fight_n % 40 == 0:
+			print("REACH dbg stuck=", stuck_n, " pos=", sc.player.pos, " ex=", ex, " W=", Input.is_physical_key_pressed(KEY_W), " S=", Input.is_physical_key_pressed(KEY_S), " held=", held, " lastd=", sc._last_d)
+		if stuck_n > 30 and detour_n <= 0:
+			detour_n = 300 # walked into a crate: go round it, up first, then down the next time
+			detour_up = not detour_up
+		var vy: float = ex.y
+		if detour_n > 0:
+			detour_n -= 1
+			vy = -200.0 if detour_up else 200.0
+		hold(KEY_D, ex.x > 20.0)
+		hold(KEY_A, ex.x < -20.0)
+		hold(KEY_S, vy > 20.0)
+		hold(KEY_W, vy < -20.0)
+		mouse_to(sc, target.pos if not target.is_empty() else sc.exit_rect.get_center(), fight_n % 6 != 0)
+		if t_real - fight_t0 > 240.0:
+			check(false, "FIGHT (reach) does not end after 240s: exit %s me %s" % [str(sc.exit_rect), str(sc.player.pos)])
+		return
+	if target.is_empty():
+		release_all()
+		if t_real - fight_t0 > 60.0:
+			check(false, "FIGHT: every foe is down for 60s but the fight is not over (goal %s, kos %d/%d)" % [sc.goal, sc.kos, sc.started])
+			fight_t0 = t_real
+		return
+	var to: Vector2 = target.pos - sc.player.pos
+	if fight_n % 20 == 0 and verbose:
+		print("FIGHT dbg dist=", int(to.length()), " hp=", sc.player.hp, " foehp=", snappedf(target.hp, 0.1), " cd=", snappedf(sc.cd, 0.01), " mouse=", sc.get_global_mouse_position(), " foe=", target.pos, " me=", sc.player.pos, " face=", sc.player.face)
+	var near := 30.0 if sc.weapon == "fists" else 220.0
+	hold(KEY_D, to.x > near * 0.5 and absf(to.x) > near)
+	hold(KEY_A, to.x < -near * 0.5 and absf(to.x) > near)
+	hold(KEY_S, to.y > 20.0 and absf(to.y) > near * 0.6)
+	hold(KEY_W, to.y < -20.0 and absf(to.y) > near * 0.6)
+	mouse_to(sc, target.pos, fight_n % 6 != 0) # click-click-click, a breath, again
+	if fight_n % 90 == 0:
+		key(KEY_E)
+	if sc.ammo <= 0 and sc.weapon != "fists" and fight_n % 15 == 0:
+		key(KEY_R)
+	if t_real - fight_t0 > 240.0:
+		for e in sc.foes:
+			if not e.dead:
+				print("STUCK FOE ", e.get("name", "?"), " pos=", e.pos, " state=", e.get("state", "?"), " hp=", e.hp, " me=", sc.player.pos, " los=", sc._los(sc.player.pos, e.pos), " blocked=", sc._blocked(e.pos))
+		check(false, "FIGHT does not end after 240s of real play: %s foes left %d, hp %d" % [str(sc.cfg.get("map", "?")), sc.foes.filter(func(e): return not e.dead).size(), sc.player.hp])
+
+var chase_n := 0
+
+func chase_tick(sc: Chase) -> void:
+	chase_n += 1
+	if sc.done:
+		release_all()
+		if chase_n % 10 == 0:
+			key(KEY_SPACE)
+		return
+	if lose_on_purpose:
+		release_all()
+		return
+	# steer to the gap of the nearest roadblock ahead, else away from the closest cop, else sit in the middle
+	var want: float = 320.0
+	var ahead := 1e9
+	for b in sc.blocks:
+		var dy: float = sc.car.y - float(b.y)
+		if dy > -20.0 and dy < ahead and dy < 400.0:
+			ahead = dy
+			want = float(b.gap)
+	hold(KEY_D, sc.car.x < want - 20.0)
+	hold(KEY_A, sc.car.x > want + 20.0)
+
 func heist(sc: Node) -> void:
 	if heist_started == 0.0:
 		heist_started = t_real
-		note("heist scene started")
-	if sc.dialogue.visible if sc.get("dialogue") else false:
-		pass
-	if t_real - heist_started > 60.0:
-		note("heist not finishing by itself: finishing with a clean result")
-		Game.facts.erase("go_heist")
-		var res: String = Game.heist_done({"ok": true, "alarm": false, "crew": {}})
+		note("REAL heist/stealth scene started")
+		heist_n = 0
+	heist_n += 1
+	# walk greedily toward the goal (vault) with Shift held, shooting/clicking now and then, to exercise the real scene; then finish it for the story
+	if sc.get("player") != null and sc.get("safe_pos") != null and sc.result.is_empty():
+		var goal: Vector2 = sc.vault_rect.get_center() if sc.get("vault_rect") != null and sc.vault_rect.size != Vector2.ZERO else sc.safe_pos
+		var to: Vector2 = goal - sc.player.pos
+		hold(KEY_SHIFT, true)
+		hold(KEY_D, to.x > 20.0)
+		hold(KEY_A, to.x < -20.0)
+		hold(KEY_S, to.y > 20.0)
+		hold(KEY_W, to.y < -20.0)
+		if heist_n % 40 == 0:
+			key(KEY_E)
+	if t_real - heist_started > 25.0:
+		release_all()
+		note("heist/stealth: bot cannot finish it by hand; finishing it for the story")
+		print("NOTE: heist/stealth scene played 25s with the greedy bot, then finished for the story")
 		heist_started = 0.0
-		get_tree().change_scene_to_file("res://scenes/city.tscn")
+		if not FightCfg.finish(get_tree(), true, "bot", {}):
+			get_tree().change_scene_to_file("res://scenes/city.tscn")
+
+var heist_n := 0
 
 func part2() -> void:
 	phase = "done"

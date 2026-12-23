@@ -515,6 +515,7 @@ const WALK_SPEED := 130.0
 
 func _free_drive(delta: float) -> void:
 	_hit_cd -= delta
+	Crash.heal(Game, delta * 0.12) # injuries mend: about 8 minutes of play from badly hurt to fine
 	if _input_busy():
 		_car.stop()
 		return
@@ -539,6 +540,7 @@ func _free_drive(delta: float) -> void:
 		_menu.visible = false
 		cam.set("follow", true)
 	_car.is_road = func(t: Vector2i) -> bool: return city.is_road(t)
+	_car.solid_rect = city.solid_rect
 	if Game.vehicle != "":
 		_car.setup_for(Game.vehicle, Game, _free_mult())
 		_car.throttle = 1.0 if fwd else 0.0
@@ -546,14 +548,9 @@ func _free_drive(delta: float) -> void:
 		_car.steer_input = (1.0 if right else 0.0) - (1.0 if left else 0.0)
 		_car.handbrake = Input.is_physical_key_pressed(KEY_SPACE)
 		_car.step(delta)
-		if _car.last_impact > 90.0 and _hit_cd <= 0.0:
+		if _car.last_impact > Crash.MIN_CLOSING and _hit_cd <= 0.0:
 			_hit_cd = 1.2
-			Cars.hit(Game, Game.vehicle, clampf(_car.last_impact / 40.0, 2.0, 14.0))
-			Audio.tire_screech()
-			if Cars.damage(Game, Game.vehicle) >= 50.0:
-				Audio.glass_break()
-			var nm: String = Cars.CARS[Game.vehicle].name.to_lower() if Cars.CARS.has(Game.vehicle) else "car"
-			Game.news.emit("Crunch! Your %s took a hit (%d%% damage)." % [nm, int(Cars.damage(Game, Game.vehicle))])
+			_report_crash(_car.last_impact, "wall", _car.pos)
 		_crash_check()
 		_last_drift_fx -= delta
 		if _car.is_sliding and absf(_car.speed) > 70.0 and _last_drift_fx <= 0.0:
@@ -564,7 +561,7 @@ func _free_drive(delta: float) -> void:
 		view.player_dir = Vector2.from_angle(_car.heading)
 	else:
 		var d := Vector2((1.0 if right else 0.0) - (1.0 if left else 0.0), (1.0 if back else 0.0) - (1.0 if fwd else 0.0))
-		_car.walk(d, WALK_SPEED, delta)
+		_car.walk(d, WALK_SPEED * Crash.body_mult(Game), delta)
 		if d != Vector2.ZERO:
 			view.player_dir = d.normalized()
 			_car.heading = view.player_dir.angle()
@@ -577,7 +574,7 @@ func _free_drive(delta: float) -> void:
 ## Lent starter cars crawl; damage, trouble and weather slow any car. (Top speed itself comes from Cars.speed in CarPhysics.setup_for.)
 func _free_mult() -> float:
 	var bad: bool = Weather.rain(Game.day, Game.hour()) > 0.5 or Weather.fog(Game.day, Game.hour()) > 0.5
-	var m: float = Cars.damage_mult(Game, Game.vehicle) * CarTrouble.speed_mult(Game) * (0.85 if bad else 1.0)
+	var m: float = Cars.damage_mult(Game, Game.vehicle) * CarTrouble.speed_mult(Game) * (0.85 if bad else 1.0) * Crash.body_mult(Game)
 	if Game.vehicle in LENT_CARS:
 		m *= 0.6
 	if Game.ultimate == "wheelman":
@@ -1167,7 +1164,35 @@ func _open_place(pid: String) -> void:
 	Audio.ui_open()
 
 
-## Driving into moving traffic dents the car and kills your speed.
+## Damage, injury, sound and bystanders for one impact (closing speed in px/s); the same rules for walls and cars.
+func _report_crash(closing: float, what: String, at: Vector2) -> void:
+	if Game.vehicle == "" or not Cars.CARS.has(Game.vehicle):
+		return
+	var was := Crash.state(Cars.damage(Game, Game.vehicle))
+	Cars.hit(Game, Game.vehicle, Crash.damage_for(closing)) # Cars.hit halves it for an armoured car
+	var armored: bool = Cars.has_mod(Game, Game.vehicle, "armor")
+	var hurt := Crash.injury_for(closing, armored)
+	Crash.injure(Game, hurt)
+	Audio.tire_screech()
+	var st := Crash.state(Cars.damage(Game, Game.vehicle))
+	if st in ["smoking", "wrecked"]:
+		Audio.glass_break()
+	if hurt > 0.0:
+		Audio.body_fall()
+	view.add_skid(at, Vector2.from_angle(_car.heading), 0.8, true)
+	view._life.gawk([at], 170.0) # walkers stop and stare at the noise
+	var nm: String = Cars.CARS[Game.vehicle].name.to_lower()
+	var msg := "Crunch! Your %s hit a %s (%d%% damage)." % [nm, what, int(Cars.damage(Game, Game.vehicle))]
+	if st != was and st != "clean":
+		msg += {"dented": " It is dented.", "smoking": " It is smoking.", "wrecked": " It is a wreck."}.get(st, "")
+	if hurt >= 20.0:
+		msg += " You are badly hurt."
+	elif hurt > 0.0:
+		msg += " You are shaken up."
+	Game.news.emit(msg)
+
+
+## Driving into moving traffic: momentum is exchanged by mass, you take damage and a spin, and the other car is shoved and stalls.
 var _crash_cd := 0.0
 func _crash_check() -> void:
 	_crash_cd -= get_process_delta_time()
@@ -1181,18 +1206,31 @@ func _crash_check() -> void:
 		Game.news.emit("%s! Your %s is taking damage (%d%%)." % ["A cop rams you" if hits.rams > 0 else "Shots from a rival car", Cars.CARS[Game.vehicle].name.to_lower(), int(Cars.damage(Game, Game.vehicle))])
 	if _crash_cd > 0.0:
 		return
+	var free: bool = path.is_empty()
+	var vp: Vector2 = _car.velocity_world if free else view.player_dir * 90.0
 	for car in view._cars:
 		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
 		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
-		if p.distance_to(view.player_pos) < 16.0:
-			Cars.hit(Game, Game.vehicle, 8.0)
-			_throttle = 0.2
-			_crash_cd = 1.5
-			Audio.tire_screech()
-			if Cars.damage(Game, Game.vehicle) >= 50.0:
-				Audio.glass_break() # a badly damaged car loses glass
-			Game.news.emit("Crunch! Your %s took a hit (%d%% damage)." % [Cars.CARS[Game.vehicle].name.to_lower(), int(Cars.damage(Game, Game.vehicle))])
-			return
+		var off: Vector2 = view.player_pos - p
+		if off.length() >= 20.0 or off == Vector2.ZERO:
+			continue
+		var axis := Vector2.RIGHT if car.h else Vector2.DOWN
+		var vt: Vector2 = axis * car.dir * (0.0 if car.get("stun", 0.0) > 0.0 else car.speed) + axis * car.get("push", 0.0)
+		var n: Vector2 = off.normalized()
+		var mine := 1.15 if Cars.has_mod(Game, Game.vehicle, "armor") else 1.0
+		var r := Crash.exchange(vp, mine, vt, Crash.mass_of(car.kind), n)
+		if r.closing < 25.0:
+			continue
+		_crash_cd = 0.6
+		_throttle = 0.2
+		if free:
+			_car.apply_impulse(r.va, Crash.spin_kick(_car.heading, n, r.closing) * 0.8)
+			_car.pos += n * (20.0 - off.length())
+		car.push = (r.vb as Vector2).dot(axis)
+		car.stun = 2.5 + r.closing / 40.0
+		car.dmg = float(car.get("dmg", 0.0)) + Crash.damage_for(r.closing) * 0.8
+		_report_crash(r.closing, "%s" % car.kind, p)
+		return
 
 
 func _near_traffic() -> bool:

@@ -114,7 +114,13 @@ func _process(delta: float) -> void:
 		_life.gawk(_traffic.focus_points(), 140.0)   # walkers stop to watch crashes and arrests
 	_sync_gang_cars(delta)
 	for car in _cars:
-		car["stuck"] = _traffic.blocks(car.h, car.line, car.at, car.dir)   # behind a fender bender, an arrest, a tow truck
+		if car.get("stun", 0.0) > 0.0: # shoved by a crash: slides, then sits stalled and smoking
+			car.stun -= delta
+			car.at = clampf(car.at + car.get("push", 0.0) * delta, car.lo, car.hi)
+			car.push = move_toward(car.get("push", 0.0), 0.0, 140.0 * delta)
+			car["stuck"] = true
+		else:
+			car["stuck"] = _traffic.blocks(car.h, car.line, car.at, car.dir)   # behind a fender bender, an arrest, a tow truck
 	_ai.honks.clear()
 	_ai.step(_cars + _traffic.live_cops(stars_n), delta, player_pos, player_dir, _vr)
 	Exteriors.warm(city.buildings)
@@ -350,7 +356,7 @@ func _draw_ground() -> void:
 			var blk := Rect2(o, Vector2(4, 4) * TS)
 			var grid_blk := city.is_grid_block(Vector2i(bx, by))
 			if grid_blk and City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
-				draw_rect(blk, Pal.WALK, false, 6.0)
+				draw_rect(blk.grow(-City.CURB / 2.0), Pal.WALK, false, City.CURB)
 			if Vector2i(bx, by) in City.NEW_PARKS or Vector2i(bx, by) - City.ORG / City.BLOCK in City.PARKS:
 				_draw_park(blk)
 			if grid_blk and City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
@@ -491,6 +497,23 @@ func _draw_park(r: Rect2) -> void:
 
 
 func _draw_building(b: Dictionary) -> void:
+	# set back from the street: shrink the art by the curb strip on every side that faces a road
+	var r: Rect2i = b.rect
+	var l := 0.0; var t := 0.0; var rr := 0.0; var bo := 0.0
+	for x in range(r.position.x, r.end.x):
+		if city.is_road(Vector2i(x, r.position.y - 1)): t = City.CURB
+		if city.is_road(Vector2i(x, r.end.y)): bo = City.CURB
+	for y in range(r.position.y, r.end.y):
+		if city.is_road(Vector2i(r.position.x - 1, y)): l = City.CURB
+		if city.is_road(Vector2i(r.end.x, y)): rr = City.CURB
+	if l + t + rr + bo > 0.0:
+		var px := Rect2(Vector2(r.position) * TS, Vector2(r.size) * TS)
+		var sx := (px.size.x - l - rr) / px.size.x
+		var sy := (px.size.y - t - bo) / px.size.y
+		draw_set_transform_matrix(Transform2D(Vector2(sx, 0), Vector2(0, sy), Vector2(px.position.x * (1.0 - sx) + l, px.position.y * (1.0 - sy) + t)))
+		Exteriors.draw(self, Exteriors.id_of(b), b.rect, night, b.place != "" and b.place == hover_place, _ext_pools)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		return
 	Exteriors.draw(self, Exteriors.id_of(b), b.rect, night, b.place != "" and b.place == hover_place, _ext_pools)
 
 
@@ -531,7 +554,14 @@ func _draw_cars() -> void:
 		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
 		if not _vr.has_point(p):
 			continue
-		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night)
+		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night, car.get("stun", 0.0) <= 0.0)
+		var cd: float = car.get("dmg", 0.0)
+		if cd >= 15.0: # dents show as dark scrapes; a hard hit smokes while the car sits stalled
+			draw_rect(Rect2(p + Vector2(-5, -3), Vector2(7, 3)), Color(0.12, 0.1, 0.1, 0.7))
+		if cd >= 30.0 and car.get("stun", 0.0) > 0.0:
+			for k in 3:
+				var rise := fposmod(_t * 14.0 + k * 9.0, 27.0)
+				draw_circle(p + Vector2(sin(_t * 3.0 + k) * 3.0, -8.0 - rise), 3.0 + rise * 0.12, Color(0.35, 0.35, 0.36, 0.55 * (1.0 - rise / 27.0)))
 		if car.get("honk", 0.0) > 0.0:
 			draw_string(_font, p + Vector2(-3, -20), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("facc15"))
 		if night > 0.3:
