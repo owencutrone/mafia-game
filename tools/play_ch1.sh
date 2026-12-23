@@ -2,6 +2,7 @@
 # Hand-plays Santo Perro Chapter 1 (m01-m06) on the real scenes, once per path (force finesse heart) in parallel.
 # Usage: GODOT=/path/to/godot tools/play_ch1.sh [style ...]   Exit 1 if any path fails. BOT_VERBOSE=1 for the action log.
 GODOT=${GODOT:-godot}
+export BOT_LOSE_FIRST=${BOT_LOSE_FIRST:-1} BOT_QUIT=${BOT_QUIT:-1} # lose each Ch1 fight/mini once (retry card) and quit+Continue at every step; set both to 0 for a plain run
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 fail=$(mktemp)
 for st in ${@:-force finesse heart}; do

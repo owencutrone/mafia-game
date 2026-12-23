@@ -86,6 +86,7 @@ func _ready() -> void:
 	if Game.is_perro():
 		Game.changed.connect(_refresh_target)
 		add_child(MissionDriver.new())
+		Missions.arrived(str(room.get("place", "")), Game.location) # stepping into the asked-for room counts at once, even if you walk straight back out
 	_refresh_target()
 	Audio.set_district("")
 	if Game.story == 0 and not Game.facts.has("intro_seen"):
