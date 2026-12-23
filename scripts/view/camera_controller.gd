@@ -9,6 +9,13 @@ const MAX_ZOOM := 3.0
 
 var follow := false # set by the city while the player drives with WASD
 var follow_pos := Vector2.ZERO
+var drive_speed := 0.0 ## px/s of the player's car (city.gd sets it each frame); zooms the view out as you go faster
+var user_zoom := 0.0 ## the zoom the player chose with the wheel; 0 until first set
+const SPEED_ZOOM_OUT := 0.2 # fraction of zoom given up at 300 px/s
+
+
+func _ready() -> void:
+	user_zoom = zoom.x
 
 
 func _process(delta: float) -> void:
@@ -18,6 +25,7 @@ func _process(delta: float) -> void:
 	position += dir.limit_length(1.0) * PAN_SPEED * delta / zoom.x
 	if follow:
 		position = position.lerp(follow_pos, minf(1.0, delta * 6.0))
+	_speed_zoom(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -33,6 +41,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		position -= event.relative / zoom.x
 
 
+## Driving fast pulls the camera back a little so you see the road ahead; it eases back when you slow down or stop following.
+func _speed_zoom(delta: float) -> void:
+	if user_zoom <= 0.0:
+		return
+	var out := clampf(absf(drive_speed) / 300.0, 0.0, 1.0) * SPEED_ZOOM_OUT if follow else 0.0
+	var want := clampf(user_zoom * (1.0 - out), MIN_ZOOM, MAX_ZOOM)
+	if absf(zoom.x - want) > 0.0005:
+		var z := lerpf(zoom.x, want, minf(1.0, delta * 2.5))
+		zoom = Vector2(z, z)
+
+
 func _set_zoom(z: float) -> void:
 	z = clampf(z, MIN_ZOOM, MAX_ZOOM)
+	user_zoom = z
 	zoom = Vector2(z, z)
