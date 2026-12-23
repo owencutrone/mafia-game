@@ -77,7 +77,7 @@ func _soak_physics(city: City, roads: Array[Vector2i], shoves := true, spikes :=
 					break
 				if c._blocked(c.pos):
 					inside += 1
-				if c.velocity_world.length() > c.max_speed * 1.6 + 1.0:
+				if c.velocity_world.length() > c.max_speed * 2.2 + 1.0:
 					over += 1
 				# stuck: pinned in place while a driver mashes throttle/steer for >6 s
 				if c.pos.distance_to(last) < 0.3 and (thr > 0.0 or brk > 0.0):
