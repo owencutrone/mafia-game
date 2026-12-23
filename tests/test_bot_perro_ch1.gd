@@ -18,6 +18,7 @@ var talk_stuck := {}
 var done := false
 var _dbg := 0.0
 var w_down := false
+var lose_first := OS.get_environment("BOT_LOSE_FIRST") == "1"
 
 func note(s: String) -> void:
 	log_lines.append(s)
@@ -83,6 +84,7 @@ func _process(delta: float) -> void:
 	var sig := "%s|%s|%s|%s|%d|%s" % [get_tree().current_scene.name, Missions.st().mission, str(Missions.st().step), Game.location, Missions.st().done.size(), str(Game.facts.get("chapter",0))]
 	if sig != last_sig:
 		last_sig = sig
+		note('step %s/%s %s' % [Missions.st().mission, str(Missions.st().step), Missions.step().get('do','')])
 		last_progress = t_real
 	if t_real - last_progress > 90.0:
 		die("SOFT LOCK: no progress for 60s of play")
@@ -102,6 +104,7 @@ func _process(delta: float) -> void:
 
 func tick() -> void:
 	var sc := get_tree().current_scene
+	note_once('scene ' + sc.name + ' ' + sc.scene_file_path.get_file())
 	var cs := get_tree().get_first_node_in_group("cutscene")
 	if cs != null:
 		if cs.get("_asking"):
@@ -174,8 +177,34 @@ func dialogue_tick(dlg: Node) -> bool:
 func target() -> Array:
 	return [str(Game.job.get("place", "")), str(Game.job.get("person", ""))]
 
+## BOT_QUIT=1: at calm moments, quit to the title and press Continue (save, load the latest slot, reopen the scene) and
+## check the mission, step, flags and place came back exactly. At most once per step.
+var quit_done := {}
+func maybe_quit(sc: Node) -> bool:
+	if OS.get_environment("BOT_QUIT") != "1" or Missions.st().mission == "":
+		return false
+	var k := "%s/%s" % [Missions.st().mission, str(Missions.st().step)]
+	if quit_done.has(k):
+		return false
+	quit_done[k] = true
+	Game.save_game()
+	var before := [Missions.st().mission, int(Missions.st().step), JSON.stringify(Missions.st().flags, "", true), Game.location, Game.day]
+	note("QUIT + CONTINUE at " + k)
+	if not Game.load_game(Game.latest_slot()):
+		die("Continue could not load the save at " + k)
+		return true
+	var after := [Missions.st().mission, int(Missions.st().step), JSON.stringify(Missions.st().flags, "", true), Game.location, Game.day]
+	if before != after:
+		die("CONTINUE CHANGED THE GAME at %s: %s -> %s" % [k, str(before), str(after)])
+		return true
+	get_tree().change_scene_to_file("res://scenes/interior.tscn" if Game.location != "" else "res://scenes/city.tscn")
+	return true
+
+
 func city_tick(sc: Node) -> void:
 	if sc._cutscene or sc._card_busy:
+		return
+	if sc.can_interrupt() and not sc.dialogue.visible and not sc.phone.ringing and sc.path.is_empty() and maybe_quit(sc):
 		return
 	if dialogue_tick(sc.dialogue):
 		return
@@ -244,8 +273,6 @@ func interior_tick(sc: Node) -> void:
 	if not sc.path.is_empty():
 		return
 	var stp := Missions.step()
-	if stp.get("do", "") == "go" and who == "" and Missions.room_of(stp) == Game.location:
-		return # standing in the room the step asked for: stand still a moment, the mission notices
 	if who != "" and sc.room.people.has(who) and Game.people.get(who, {}).get("alive", false):
 		sc._walk_to_person(who)
 		if sc.path.is_empty() and not sc._is_adjacent(who):
@@ -288,7 +315,9 @@ func mini_tick(g: MiniGame) -> void:
 			talk_stuck["mini_wait"] = 0
 			tap(KEY_SPACE)
 		"play":
-			if g is CountGame:
+			if lose_first and int(Missions.st().fails) == 0 and Missions.step().get("on_fail", Missions.mission().get("on_fail", "")) == "retry_step":
+				note_once("mini: playing badly on purpose (lose once)")
+			elif g is CountGame:
 				if not g.bills.is_empty():
 					tap(KEY_1 + int(g.bills[0].d))
 			elif g is BalanceGame:

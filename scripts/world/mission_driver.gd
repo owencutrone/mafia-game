@@ -49,7 +49,9 @@ func _free() -> bool:
 		return false
 	if _in_city():
 		return _host.can_interrupt() and Game.location == ""
-	return _still >= 0.2 and not _host._busy() and not _host._leaving
+	var d := Missions.step()
+	var just_arrive: bool = d.get("do", "") == "go" and str(d.get("person", "")) == "" # walking straight in counts: no need to stand still first
+	return (_still >= 0.2 or just_arrive) and not _host._busy() and not _host._leaving
 
 
 func _tick() -> void:
