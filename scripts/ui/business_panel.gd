@@ -35,6 +35,10 @@ const GUIDE := [
 ## Is a rail tab shown yet? Day one shows 4 (Sell, Buy, Production, Hire); the rest unlock by
 ## progress or day, or at once when the tab has something waiting "(!)".
 static func tab_unlocked(id: String, b: Dictionary, day: int, alert := false) -> bool:
+	if id == "depots": # the ladder is always on show in Part 2; buying needs a real warehouse
+		return not PerroBiz.quiet(b)
+	if id == "casino":
+		return CasinoOwn.offered(Game)
 	if PerroBiz.hidden(id, b): # Santo Perro story: a tab shows once a mission opened it
 		return false
 	if PerroBiz.quiet(b) or PerroBiz.part2() != "":
@@ -106,12 +110,21 @@ func _tip(action: String, id: String) -> String:
 	return ""
 
 
-func _btn(col: Control, text: String, f: Callable, wide := 260, tip := "") -> void:
+func _btn(col: Control, text: String, f: Callable, wide := 260, tip := "", cost := 0) -> void:
 	var b := Retro.button(text, wide)
 	b.tooltip_text = tip
+	if cost > Game.money:
+		b.disabled = true
+		b.tooltip_text = "Need $%s more." % Retro.fmt(cost - Game.money)
 	b.pressed.connect(func():
+		var before: int = Game.money
+		var at := get_global_mouse_position()
 		f.call()
-		_build())
+		_build()
+		var gained: int = Game.money - before
+		if gained > 0: # the till rings: coins fly from the button, +$ pops
+			Audio.register()
+			CoinBurst.spawn(self, at, MoneyFeel.coins_for(gained), gained))
 	col.add_child(b)
 
 
@@ -146,10 +159,10 @@ func _build() -> void:
 	root.add_child(scroll)
 	scroll.add_child(col)
 	var st: Dictionary = Business.storage(b)
-	col.add_child(Retro.header("Your outfit", Game.money, "Day %d  ·  %s" % [Game.day, st.name]))
+	col.add_child(Retro.header("Your outfit", Game.money, "Day %d  ·  %s" % [Game.day, Warehouses.stage_name(b) if Warehouses.available(b) else st.name]))
 	var heat := roundi(float(b.heat))
 	var stats: Array = [
-		["BOXES", "%d/%d" % [Business.stock(b), int(st.cap)], Retro.CREAM.darkened(0.55)],
+		["BOXES", "%d/%d" % [Business.stock(b), Business.capacity(b)], Retro.CREAM.darkened(0.55)],
 		["HEAT", str(heat), Retro.HOT if heat >= 60 else (Color("b8801c") if heat >= 30 else Color("3d7a4a"))],
 		["BILLS", "99+ wk" if Business.runway(b, Game) >= 99.0 else "%.1f wk" % Business.runway(b, Game), Retro.HOT if Business.runway(b, Game) < 1.0 else Color("3d5a7a")]]
 	if int(b.debt) > 0:
@@ -192,7 +205,7 @@ func _build() -> void:
 	var rail_t := Retro.label("MENU", 12, Retro.DIM)
 	rail.add_child(rail_t)
 	var groups := {"sell": "MONEY", "make": "MAKE", "hire": "PEOPLE", "home": "PROPERTY", "turf": "STREET", "fronts": "LAW & CLUB", "report": "OFFICE"}
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["make", "Production"], ["hire", "Hire"], ["home", "Hideout & bills"], ["van", "Deliveries"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["nightlife", "Nightlife" + (" (!)" if not Nightclub.st(b).pending.is_empty() or Nightclub.st(b).has("pending_poach") or Nightclub.st(b).has("pending_offer") else "")], ["report", "Weekly report"], ["cutaway", "Build rooms"], ["shake", "Shakedown"], ["house", "House rules" + (" (!)" if House.open_items(b) > 0 else "")], ["heat", "Heat & hideout"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["make", "Production"], ["hire", "Hire"], ["home", "Hideout & bills"], ["depots", "Warehouses"], ["van", "Deliveries"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["nightlife", "Nightlife" + (" (!)" if not Nightclub.st(b).pending.is_empty() or Nightclub.st(b).has("pending_poach") or Nightclub.st(b).has("pending_offer") else "")], ["casino", "Casino" + (" (!)" if CasinoOwn.owned(Game) and not CasinoOwn.own(Game).pending.is_empty() else "")], ["report", "Weekly report"], ["cutaway", "Build rooms"], ["shake", "Shakedown"], ["house", "House rules" + (" (!)" if House.open_items(b) > 0 else "")], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
 		if tid != tab and not tab_unlocked(tid, b, Game.day, str(t[1]).contains("(!)")):
 			continue
@@ -221,6 +234,7 @@ func _build() -> void:
 				var gg: String = g
 				var row := HFlowContainer.new()
 				col.add_child(row)
+				row.add_child(BizPic.tile(gg, 44))
 				_btn(row, "Sell %s: $%s here (have %d)" % [Business.GOODS[g].name, Retro.fmt(int(Business.price(b, market, g))), n],
 					func(): msg = Business.sell(b, Game, market, gg, 3), 440, _tip("sell", "street"))
 				_btn(row, "Runner", func(): msg = BizOptions.runner(b, Game, market, gg, 3, _man(), rng), 130, _tip("sell", "runner"))
@@ -233,11 +247,12 @@ func _build() -> void:
 				col.add_child(bc)
 				var row := HFlowContainer.new()
 				bc.get_child(0).add_child(row)
-				row.add_child(Retro.row_label(Business.GOODS[g].name, 17, 170, Retro.TEXT, true))
+				row.add_child(BizPic.tile(g, 52))
+				row.add_child(Retro.row_label(Business.GOODS[g].name, 17, 150, Retro.TEXT, true))
 				for s in Business.SUPPLIERS:
 					var gg: String = g
 					var ss: String = s
-					_btn(row, "%s $%s" % [Business.SUPPLIERS[s].name, Retro.fmt(int(Business.buy_cost(g, s, b)))], func(): msg = Business.buy(b, Game, gg, ss, rng), 175, _tip("supply", "buy_" + ss))
+					_btn(row, "%s $%s" % [Business.SUPPLIERS[s].name, Retro.fmt(int(Business.buy_cost(g, s, b)))], func(): msg = Business.buy(b, Game, gg, ss, rng), 175, _tip("supply", "buy_" + ss), int(Business.buy_cost(g, s, b)))
 				var g2: String = g
 				if BizOptions.STEAL_DANGER.has(g2):
 					_btn(row, "Hijack", func(): msg = BizOptions.steal(b, Game, g2, _man(), rng), 110, _tip("supply", "steal"))
@@ -246,22 +261,39 @@ func _build() -> void:
 		"home":
 			var cur: Control = col
 			cur = _sec(col, "Your place")
+			var here := HBoxContainer.new()
+			here.add_theme_constant_override("separation", 10)
+			here.add_child(BizPic.tile(str(Business.storage(b).id), 72))
+			var hl := Retro.label("%s: %d boxes, rent $%s a week" % [Business.storage(b).name, int(Business.storage(b).cap), Retro.fmt(int(Business.storage(b).rent))], 16)
+			hl.custom_minimum_size.x = 360
+			hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			here.add_child(hl)
+			cur.add_child(here)
 			var i := int(b.storage) + 1
 			if i < Business.STORAGE.size():
 				var nx: Dictionary = Business.STORAGE[i]
-				_btn(cur, "Move to a %s: $%s (%d boxes, rent $%s/week)" % [nx.name.to_lower(), Retro.fmt(int(nx.price)), int(nx.cap), Retro.fmt(int(nx.rent))], func(): msg = Business.upgrade(b, Game), 700)
+				_btn(cur, "Move to a %s: $%s (%d boxes, rent $%s/week)" % [nx.name.to_lower(), Retro.fmt(int(nx.price)), int(nx.cap), Retro.fmt(int(nx.rent))], func(): msg = Business.upgrade(b, Game), 700, "", int(nx.price))
 			var sl: int = int(b.get("security", 0))
 			if sl < Business.SECURITY.size() - 1:
-				_btn(cur, "Security: %s $%s (now: %s)" % [Business.SECURITY[sl + 1][0], Retro.fmt(int(Business.SECURITY[sl + 1][1])), Business.SECURITY[sl][0]], func(): msg = Business.security_upgrade(b, Game), 700, "Cuts break-ins and raids by 25% a step.")
+				_btn(cur, "Security: %s $%s (now: %s)" % [Business.SECURITY[sl + 1][0], Retro.fmt(int(Business.SECURITY[sl + 1][1])), Business.SECURITY[sl][0]], func(): msg = Business.security_upgrade(b, Game), 700, "Cuts break-ins and raids by 25% a step.", int(Business.SECURITY[sl + 1][1]))
 			cur = _sec(col, "Other places")
 			cur.add_child(Retro.label("%d of %d owned. Each adds room, floor space and rent, and one more door for the cops." % [Sites.owned(b).size(), Sites.SITES.size()], 15, Retro.DIM))
+			var gal := HFlowContainer.new()
+			gal.add_theme_constant_override("h_separation", 12)
+			cur.add_child(gal)
+			for sk in Sites.SITES:
+				var own: bool = sk in Sites.owned(b)
+				var gv := VBoxContainer.new()
+				gv.add_child(BizPic.tile(sk, 72, own))
+				gv.add_child(Retro.label(("Yours" if own else "$" + Retro.fmt(int(Sites.SITES[sk].price))), 13, Retro.GREEN if own else Retro.DIM))
+				gal.add_child(gv)
 			var sr := HFlowContainer.new()
 			cur.add_child(sr)
 			for sk in Sites.SITES:
 				if not sk in Sites.owned(b):
 					var sid: String = sk
 					var sd: Dictionary = Sites.SITES[sk]
-					_btn(sr, "%s $%s (+%d boxes, +%d line)" % [sd.name, Retro.fmt(int(sd.price)), int(sd.cap), int(sd.floor)], func(): msg = Sites.buy(b, Game, sid), 520, "In %s. Rent $%d a week." % [Business.mname(sd.district), int(sd.rent)])
+					_btn(sr, "%s $%s (+%d boxes, +%d line)" % [sd.name, Retro.fmt(int(sd.price)), int(sd.cap), int(sd.floor)], func(): msg = Sites.buy(b, Game, sid), 520, "In %s. Rent $%d a week." % [Business.mname(sd.district), int(sd.rent)], int(sd.price))
 			cur = _sec(col, "Lay low (heat %d)" % roundi(float(b.heat)))
 			var ll := HFlowContainer.new()
 			cur.add_child(ll)
@@ -407,7 +439,14 @@ func _build() -> void:
 				col.add_child(card)
 				var pd: Dictionary = Production.PRODUCTS[l.product]
 				var who := ", ".join(l.workers.map(func(w): return Game._short(w))) if not l.workers.is_empty() else "nobody (it barely moves)"
-				cc.add_child(Retro.label("%s  ·  %s %d%%" % [pd.name.to_upper(), pd.stages[int(l.stage)], roundi(float(l.progress) * 100.0)], 24, Retro.EDGE, true))
+				var head := HBoxContainer.new()
+				head.add_theme_constant_override("separation", 10)
+				head.add_child(BizPic.tile(str(pd.good), 56))
+				var hl2 := Retro.label("%s  ·  %s %d%%" % [pd.name.to_upper(), pd.stages[int(l.stage)], roundi(float(l.progress) * 100.0)], 24, Retro.EDGE, true)
+				hl2.custom_minimum_size.x = 360
+				hl2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				head.add_child(hl2)
+				cc.add_child(head)
 				cc.add_child(_bar(float(l.progress), Retro.GREEN))
 				cc.add_child(Retro.label("Working: %s  ·  Care %d%%" % [who, roundi(float(l.care) * 100.0)], 15))
 				cc.add_child(Retro.label("Supplies %d%%  ·  %s" % [roundi(float(l.get("supplies", 1.0)) * 100.0), Production.EQUIP_NAMES[int(l.get("equip", 0))]], 15, Retro.HOT if float(l.get("supplies", 1.0)) < 0.25 else Retro.DIM))
@@ -451,7 +490,19 @@ func _build() -> void:
 				var id: String = cid
 				var hc := Retro.card()
 				col.add_child(hc)
-				hc.get_child(0).add_child(Retro.label(Hiring.report(Game, id), 16))
+				var hrow := HBoxContainer.new()
+				hrow.add_theme_constant_override("separation", 12)
+				var pt := Portrait.new()
+				pt.person = id
+				pt.frame = Portrait.Frame.POLAROID
+				pt.custom_minimum_size = Vector2(72, 92)
+				hrow.add_child(pt)
+				var rl := Retro.label(Hiring.report(Game, id), 16)
+				rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				rl.custom_minimum_size.x = 300
+				hrow.add_child(rl)
+				hc.get_child(0).add_child(hrow)
 				var row := HFlowContainer.new()
 				hc.get_child(0).add_child(row)
 				for pk in Hiring.PROMPTS:
@@ -461,6 +512,8 @@ func _build() -> void:
 				_btn(row, "Hire", func(): msg = Hiring.hire(Game, id), 110)
 			if Game.crew != null and not Game.facts.get("hires", {}).is_empty():
 				col.add_child(Retro.label("Your hires: " + ", ".join(Game.facts.hires.values().map(func(h): return h.name)), 15, Retro.DIM))
+		"depots":
+			WarehousePanel.build(self, col, b)
 		"cutaway":
 			col.add_child(Retro.label("Click rubble to dig out a room. Pick a room below, then click an empty slot. Production rooms are your lines; people on a line work there.", 14, Retro.DIM))
 			var cut := HideoutBuilder.new(b)
@@ -485,6 +538,8 @@ func _build() -> void:
 			FrontsPanel.build(self, col, b, rng)
 		"nightlife":
 			NightlifePanel.build(self, col, b, rng)
+		"casino":
+			CasinoOwnPanel.build(self, col)
 		"turf", "report":
 			TurfPanel.build(self, col, b, tab, rng)
 	if msg != "":
@@ -507,7 +562,7 @@ func _build() -> void:
 	if not is_instance_valid(col):
 		return
 	var cm := col.get_combined_minimum_size()
-	scroll.custom_minimum_size = Vector2(minf(cm.x, maxw), minf(cm.y, maxh))
+	scroll.custom_minimum_size = Vector2(minf(cm.x, maxw), minf(maxf(cm.y, vp.y * 0.62), maxh)) # steady height so tabs do not jump
 	size = Vector2.ZERO
 	await get_tree().process_frame
 	size = get_combined_minimum_size()

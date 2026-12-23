@@ -74,7 +74,7 @@ func _ready() -> void:
 		Turf.state(b).districts[d] = {"owner": "you", "hold": 50}
 	check("skyline" not in Endgame.available(b, Game) and "city_hall" not in Endgame.available(b, Game), "tower/city hall endings locked at start")
 	check(Endgame.next_step(b, Game) != "", "report names a next step")
-	Tower.tw(b).open = true; Tower.tw(b).floors = ["law", "bank", "broker", "media"]
+	Tower.tw(b).open = true; Tower.tw(b).floors = ["law", "bank", "broker", "media"].map(func(k: String) -> Dictionary: return {"kind": k, "built": true})
 	Politics.pol(b).wins = 2; Politics.pol(b).office = true
 	check("skyline" in Endgame.available(b, Game) and "city_hall" in Endgame.available(b, Game), "skyline and city hall endings unlock")
 	check("nightlife" not in Endgame.available(b, Game), "nightlife locked until all clubs owned")

@@ -60,10 +60,9 @@ static func build(p, col: VBoxContainer, rng: RandomNumberGenerator) -> void:
 			var tl := Retro.label(s.tell, 12, Retro.EDGE)
 			tl.custom_minimum_size.x = 130
 			v.add_child(tl)
-	for l in tb.log.slice(maxi(0, tb.log.size() - 4)):
+	for l in tb.log.slice(maxi(0, tb.log.size() - 2)):
 		col.add_child(Retro.label(l, 14, Retro.DIM))
-	var row := HBoxContainer.new()
-	col.add_child(row)
+	var row: HBoxContainer = p.bar_right
 	if tb.street == "done":
 		p._btn(row, "Deal next hand", func(): p.msg = ""; Poker.deal(Game, rng), 220)
 		p._btn(row, "Cash out", func(): p.msg = Poker.leave(Game), 160)

@@ -411,6 +411,8 @@ static func _cool_heat(game: Node, amount: int) -> String:
 
 static func owner_line(game: Node) -> String:
 	var st := state(game)
+	if CasinoOwn.owned(game):
+		return "Lou's old desk is yours now. The dealers call you boss."
 	if banned(game):
 		return "Lou: \"You've got some nerve calling me. Next week. Maybe.\""
 	if int(st.won) > 1000:
