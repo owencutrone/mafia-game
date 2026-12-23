@@ -17,6 +17,7 @@ const LIST := {
 	"racing": {"name": "Street league", "who": "Dice Ruiz's crowd", "blurb": "Weekly races, bets, a championship and night car meets."},
 	"ring": {"name": "Car ring", "who": "The chop shop", "blurb": "Thieves who work nights. The shop pays by the car."},
 	"cover": {"name": "Cover", "who": "The costume man, Benny's cousin's cousin", "blurb": "Disguises, fake plates, a safehouse, paying off a chase or a witness."},
+	"boats": {"name": "Marina", "who": "Cape Marina dockmaster", "blurb": "Your boats: cargo runs and cruises. Buy them at the marina in person."},
 	"dealer": {"name": "Gun dealer", "who": "Harbor Arms, after hours", "blurb": "No questions. Delivered to you."},
 }
 
@@ -88,8 +89,8 @@ static func options(game: Node, sid: String) -> Array:
 			if d.why != "":
 				d.ok = false
 			out.append(d)
-	elif sid in ["racing", "ring"]:
-		for o in StreetLeague.options(game, sid):
+	elif sid in ["racing", "ring", "boats"]:
+		for o in (Boats.options(game) if sid == "boats" else StreetLeague.options(game, sid)):
 			var d: Dictionary = o.duplicate()
 			d.ok = true
 			d.why = ""
@@ -165,6 +166,8 @@ static func _use(game: Node, sid: String, oid: String, rng: RandomNumberGenerato
 		return Cover.use(game, oid, rng)
 	if oid == "tune": # these take their own payment
 		return Cars.tune(game)
+	if sid == "boats":
+		return Boats.use(game, oid, rng)
 	if sid in ["racing", "ring"]: # these take their own payment
 		return StreetLeague.use(game, oid, rng)
 	if oid == "repair":
