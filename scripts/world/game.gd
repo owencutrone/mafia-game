@@ -5,6 +5,7 @@ extends Node
 
 signal payout(title: String, lines: Array) # envelope: [[label, amount, kind], ...]
 signal changed # money, respect, job, people or gangs moved: refresh the HUD
+signal recap(title: String, lines: Array) # morning profit tally (MoneyFeel.close_day)
 signal news(text: String) # something happened that the player should hear about
 signal story_event(kind: String, data: Dictionary) # Santo Perro: mission_started, mission_done, choice, proof, reputation, failed (missions.gd)
 signal text_received # a text was queued in pending_texts: the phone UI shows it
@@ -659,6 +660,7 @@ func _cash(amount: int, label: String) -> void:
 	ledger.append({"day": day, "label": label, "amount": spent})
 	if facts.has("biz"):
 		BizDepth.record(facts.biz, spent)
+		MoneyFeel.track(self, spent)
 	if ledger.size() > 60:
 		ledger.pop_front()
 
@@ -711,6 +713,7 @@ func alive(id: String) -> bool:
 # ---------- story events ----------
 ## Sleeping at your apartment moves the day on. Some news only happens overnight.
 func sleep() -> String:
+	var tally: Dictionary = MoneyFeel.close_day(self) if facts.has("biz") else {}
 	day += 1
 	facts.hour = 8.0
 	facts.erase("wait_to")
@@ -748,6 +751,10 @@ func sleep() -> String:
 	var side := _side_morning()
 	if side != "":
 		msg += "\n" + side
+	if not tally.is_empty():
+		if int(tally.bonus) > 0:
+			_gain(int(tally.bonus), 0, "Hot streak bonus")
+		recap.emit("Day %d: the books" % (day - 1), tally.lines)
 	if facts.has("biz"):
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
