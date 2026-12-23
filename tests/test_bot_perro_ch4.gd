@@ -152,8 +152,8 @@ func tick() -> void:
 						saw_title = true
 			if not bs.is_empty():
 				card_tick(bs)
-			elif phase == "ending_cards":
-				tap(KEY_SPACE) # the ending card waits for a key
+			elif phase == "ending_cards" or phase == "part2":
+				tap(KEY_SPACE) # the ending card (and Part 2's opening card) wait for a key
 			return
 	if phase == "part2":
 		if t_real - part2_t > 12.0:
