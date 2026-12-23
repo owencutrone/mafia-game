@@ -15,6 +15,7 @@ const CONTROLS := [
 	["J", "On foot beside traffic: steal the car (big heat)"],
 	["R", "Car radio: change the station (while in a car)"],
 	["T", "Territory map: who holds what, heat, disputes, unexplored areas"],
+	["M", "City map: your properties, click a pin and drive there"],
 	["B", "Your business (once you run your own outfit)"],
 	["Tab", "Your desk: current job, rolodex, notebook"],
 	["Inside buildings", ""],

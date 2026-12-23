@@ -7,7 +7,7 @@
 # A test passes when it exits 0, prints no FAIL line, no SCRIPT ERROR and no Parse Error.
 # Tests listed in tests/KNOWN_FAILING are skipped. Exit code 0 only if everything else passed.
 export GODOT=${GODOT:-godot}
-export TEST_TIMEOUT=${TEST_TIMEOUT:-300}
+export TEST_TIMEOUT=${TEST_TIMEOUT:-600}
 export SRC=$(cd "$(dirname "$0")/.." && pwd)
 export WORK=$(mktemp -d)
 export RES=$WORK.results

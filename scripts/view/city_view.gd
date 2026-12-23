@@ -166,6 +166,7 @@ func _draw_all() -> void:
 	_update_layers(vr, zoom0)
 	var zoom: float = get_canvas_transform().get_scale().x
 	_draw_cars()
+	_draw_tunnels()
 	CityAnim.boats(self, _vr, _t, City.W * TS, City.BH * City.BLOCK)
 	_draw_skyline_extras()
 	if hover_place != "" and city.places.has(hover_place): # the building under the mouse (not in the cached layer)
@@ -304,6 +305,20 @@ func _draw_building_layer() -> void:
 
 
 ## Bridges: a road tile with water beside it gets a rail on that side (cars cannot leave the deck: water is a wall).
+## Tunnels: a roof over the street (cars underneath are hidden by the traffic AI, the player shows through dimly).
+func _draw_tunnels() -> void:
+	for t: Rect2 in city.tunnels:
+		if not t.grow(60.0).intersects(_vr):
+			continue
+		draw_rect(t, Color(0.12, 0.12, 0.14, 0.86))
+		draw_rect(Rect2(t.position, Vector2(t.size.x, 6)), Color("6a6e74"))
+		draw_rect(Rect2(t.position + Vector2(0, t.size.y - 6), Vector2(t.size.x, 6)), Color("6a6e74"))
+		for k in range(0, int(t.size.x / 96.0)):
+			draw_rect(Rect2(t.position + Vector2(48 + k * 96.0, 10), Vector2(10, t.size.y - 20)), Color(1, 0.85, 0.5, 0.18)) # ceiling lights
+		for px in [t.position.x, t.end.x - 14.0]:
+			draw_rect(Rect2(px, t.position.y - 6, 14, t.size.y + 12), Color("55595f"))
+
+
 func _bridge_rails(x: int, y: int, r: Rect2) -> void:
 	var rail := Color("8a8f96")
 	var post := Color("4a4e54")
@@ -417,17 +432,21 @@ func _draw_ground() -> void:
 			elif ru and rd and rr and not rl:
 				draw_line(Vector2(x + 1, y) * TS + Vector2(0, 10), Vector2(x + 1, y) * TS + Vector2(0, TS - 10), Pal.LINE, 2)
 	# highways: solid double yellow, white edge lines, no dashes
-	var hy := City.HWY_Y * TS + TS
-	var hx := City.HWY_X * TS + TS
 	var hx0 := City.MARGIN * TS
 	var hx1 := (City.W - City.MARGIN) * TS
 	var hy1 := City.BH * City.BLOCK * TS
-	for off in [-3.0, 1.0]:
-		draw_rect(Rect2(hx0, hy + off, hx1 - hx0, 2), Pal.LINE)
-		draw_rect(Rect2(hx + off, hx0, 2, hy1 - hx0), Pal.LINE)
-	for off in [-TS + 4.0, TS - 6.0]:
-		draw_rect(Rect2(hx0, hy + off, hx1 - hx0, 2), Color(1, 1, 1, 0.5))
-		draw_rect(Rect2(hx + off, hx0, 2, hy1 - hx0), Color(1, 1, 1, 0.5))
+	for hyl: int in City.HWY_YS:
+		var hy: float = hyl * TS + TS
+		for off in [-3.0, 1.0]:
+			draw_rect(Rect2(hx0, hy + off, hx1 - hx0, 2), Pal.LINE)
+		for off in [-TS + 4.0, TS - 6.0]:
+			draw_rect(Rect2(hx0, hy + off, hx1 - hx0, 2), Color(1, 1, 1, 0.5))
+	for hxl: int in City.HWY_XS:
+		var hx: float = hxl * TS + TS
+		for off in [-3.0, 1.0]:
+			draw_rect(Rect2(hx + off, hx0, 2, hy1 - hx0), Pal.LINE)
+		for off in [-TS + 4.0, TS - 6.0]:
+			draw_rect(Rect2(hx + off, hx0, 2, hy1 - hx0), Color(1, 1, 1, 0.5))
 	for gy in range(0, City.BH * City.BLOCK, City.BLOCK): # crosswalk stripes at each square crossing
 		for gx in range(0, City.W - 1, City.BLOCK):
 			var c := Vector2(gx, gy) * TS
@@ -954,7 +973,7 @@ func _road_segments() -> Array:
 							lo = -OUT_ROAD * TS
 						if k == length and h:
 							hi = (length + OUT_ROAD) * TS
-						out.append({"h": h, "line": line, "lo": lo, "hi": hi, "hwy": (h and line == City.HWY_Y) or (not h and line == City.HWY_X)}.merged(city.seg_flags.get("%s:%d" % ["h" if h else "v", line], {})))
+						out.append({"h": h, "line": line, "lo": lo, "hi": hi, "hwy": (h and line in City.HWY_YS) or (not h and line in City.HWY_XS)}.merged(city.seg_flags.get("%s:%d" % ["h" if h else "v", line], {})))
 					start = -1
 	return out
 

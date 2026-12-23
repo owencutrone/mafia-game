@@ -15,7 +15,11 @@ const BH := 12 # blocks down
 const MARGIN := 5 # tiles of forest all round (not the harbor side): roads end there at a closed gate
 const PAVED_W := (13 + OXB) * BLOCK # east of this is Cedar Flats, the far-off countryside
 const HWY_Y := (3 + OYB) * BLOCK # the county highway runs east-west along this tile row, out to Cedar Flats
-const HWY_X := (12 + OXB) * BLOCK # the ring road runs north-south along this tile column
+const HWY_X := (12 + OXB) * BLOCK
+# the highway system: the east-west county highway and the ring road, plus a northern bypass and a western bypass that
+# box in downtown and the old city; interchanges where they meet
+const HWY_YS := [HWY_Y, 4 * BLOCK]
+const HWY_XS := [HWY_X, 6 * BLOCK] # the ring road runs north-south along this tile column
 const W := BW * BLOCK + RDW
 const H := BH * BLOCK + 3 # + 2 rows of harbor water
 ## The original city sits at blocks (OXB, OYB) and on. Old tile coordinates (start tiles, street people) add this.
@@ -142,6 +146,10 @@ var curves: Array = [] # {pts: PackedVector2Array, bulb: Vector2 (Vector2.INF if
 var gates: Array = [] # road tiles that end at the forest edge: a barricade is drawn there
 var canal_blocks: Array = [] # block column and rows of the Eastside canal (bridges are where streets cross it)
 var seg_flags := {} # "h:<line>" / "v:<line>" -> {oneway: 1.0|-1.0, tunnels: [Vector2(lo_px, hi_px)]} merged into the traffic road segments (TrafficAI)
+var tunnels: Array = [] # Rect2 in pixels: roofed stretches of street (cars underneath are hidden)
+var boulevards := 0 # long curved avenues built across the suburbs
+var interchanges: Array = [] # every highway-over-highway junction that got loop ramps
+var interchange := Vector2i(-1, -1) # tile of the highway-over-highway junction that has loop ramps
 var ramps: Array = [] # highway crossings given slip-ramp corners
 var roundabouts: Array = [] # pixel centres of suburban roundabouts (grid crossings with a central island)
 const ISLAND_R := 30.0
@@ -210,6 +218,7 @@ func _init(seed_value := 1931) -> void:
 	for pk in NEW_PARKS:
 		_reserve(lot_rect(pk, -1), reserved)
 		_take(lot_rect(pk, -1), taken)
+	_boulevards(reserved)
 	_spread_places(rng, taken, reserved)
 	_winding_streets(rng, reserved)
 	for pk in PARKS:
@@ -248,6 +257,8 @@ func _init(seed_value := 1931) -> void:
 	_carve_canal(taken)
 	_cut_ramps(taken)
 	_place_roundabouts()
+	_cut_interchange(taken)
+	_one_ways_and_tunnel()
 	_houses(rng, taken)
 	_houses(rng, taken)
 	_find_gates()
@@ -308,7 +319,7 @@ func _place_roundabouts() -> void:
 		for gx in range(BLOCK * 2, W - BLOCK * 2 - RDW, BLOCK):
 			if not district_key(Vector2i(gx / BLOCK, gy / BLOCK)) in ["S", "N"] and not district_key(Vector2i(gx / BLOCK - 1, gy / BLOCK - 1)) in ["S", "N"]:
 				continue
-			if (gx * 31 + gy * 17) % 7 != 0:
+			if (gx * 31 + gy * 17) % 5 != 0:
 				continue
 			var ok := true
 			for d: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(2, 0), Vector2i(2, 1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(0, 2), Vector2i(1, 2)]:
@@ -364,10 +375,12 @@ func _carve_canal(taken: Dictionary) -> void:
 ## off the highway and giving room to drift.
 func _cut_ramps(taken: Dictionary) -> void:
 	var cross: Array = []
-	for gx in range(BLOCK * 2, W - BLOCK * 2, BLOCK):
-		cross.append(Vector2i(gx, HWY_Y))
-	for gy in range(BLOCK * 2, BH * BLOCK - BLOCK, BLOCK):
-		cross.append(Vector2i(HWY_X, gy))
+	for hy: int in HWY_YS:
+		for gx in range(BLOCK * 2, W - BLOCK * 2, BLOCK):
+			cross.append(Vector2i(gx, hy))
+	for hx: int in HWY_XS:
+		for gy in range(BLOCK * 2, BH * BLOCK - BLOCK, BLOCK):
+			cross.append(Vector2i(hx, gy))
 	for c: Vector2i in cross:
 		var okc := true
 		for d: Vector2i in [Vector2i(-1, 0), Vector2i(RDW, 0), Vector2i(0, -1), Vector2i(0, RDW), Vector2i(-1, 1), Vector2i(RDW, 1), Vector2i(1, -1), Vector2i(1, RDW)]:
@@ -398,6 +411,88 @@ func _cut_ramps(taken: Dictionary) -> void:
 			done = true
 		if done:
 			ramps.append(c)
+
+
+## Downtown one-way grid: streets with downtown blocks on both sides alternate direction, and one downtown street
+## dives into a tunnel under the towers.
+func _one_ways_and_tunnel() -> void:
+	var n := 0
+	for j in range(1, BH):
+		var d := 0
+		for i in range(BW):
+			if district_key(Vector2i(i, j - 1)) == "D" and district_key(Vector2i(i, j)) == "D":
+				d += 1
+		if d >= 3:
+			seg_flags["h:%d" % (j * BLOCK)] = {"oneway": 1.0 if n % 2 == 0 else -1.0}
+			n += 1
+	var m := 0
+	for i in range(1, BW):
+		var d2 := 0
+		for j in range(BH):
+			if district_key(Vector2i(i - 1, j)) == "D" and district_key(Vector2i(i, j)) == "D":
+				d2 += 1
+		if d2 >= 2:
+			seg_flags["v:%d" % (i * BLOCK)] = {"oneway": 1.0 if m % 2 == 0 else -1.0}
+			m += 1
+	# the tunnel: the longest straight run of downtown blocks along one horizontal street
+	var best_j := -1
+	var best_i0 := 0
+	var best_len := 0
+	for j in range(1, BH):
+		var run := 0
+		for i in range(BW):
+			if district_key(Vector2i(i, j - 1)) == "D" and district_key(Vector2i(i, j)) == "D":
+				run += 1
+				if run > best_len:
+					best_len = run
+					best_j = j
+					best_i0 = i - run + 1
+			else:
+				run = 0
+	if best_len >= 2:
+		var lo := float((best_i0 * BLOCK + RDW) * TILE_PX)
+		var hi := float(((best_i0 + best_len) * BLOCK) * TILE_PX)
+		var y := best_j * BLOCK * TILE_PX
+		tunnels.append(Rect2(lo, y, hi - lo, RDW * TILE_PX))
+		var key := "h:%d" % (best_j * BLOCK)
+		var f: Dictionary = seg_flags.get(key, {})
+		f["tunnels"] = [Vector2(lo, hi)]
+		seg_flags[key] = f
+
+
+## Where the two highways cross: four diagonal slip roads (staircases of 2-wide road) join them, a simple interchange.
+func _cut_interchange(taken: Dictionary) -> void:
+	for X: int in HWY_XS:
+		for Y: int in HWY_YS:
+			_interchange_at(X, Y, taken)
+
+
+func _interchange_at(X: int, Y: int, taken: Dictionary) -> void:
+	for sx in [1, -1]:
+		for sy in [1, -1]:
+			for k in 4:
+				for extra in 2:
+					var q := Vector2i(0, 0)
+					# start beside the horizontal highway, end beside the vertical one
+					var ox: int = (X + RDW + 3 - k - extra) if sx == 1 else (X - 4 + k + extra)
+					var oy: int = (Y - 1 - k) if sy == -1 else (Y + RDW + k)
+					q = Vector2i(ox, oy)
+					if q.x < 0 or q.y < 0 or q.x >= W or q.y >= H or tiles[q.y][q.x] not in [LOT, PARK]:
+						continue
+					for bd in buildings.duplicate():
+						if bd.rect.has_point(q) and bd.place == "":
+							buildings.erase(bd)
+							for yy in range(bd.rect.position.y, bd.rect.end.y):
+								for xx in range(bd.rect.position.x, bd.rect.end.x):
+									taken.erase(Vector2i(xx, yy))
+									if tiles[yy][xx] == LOT:
+										tiles[yy][xx] = PARK
+					if place_at(q) != "":
+						continue
+					tiles[q.y][q.x] = ROAD
+					carved[Vector2i(q.x / BLOCK, q.y / BLOCK)] = "interchange"
+	interchanges.append(Vector2i(X, Y))
+	interchange = Vector2i(X, Y)
 
 
 func _add_place(id: String, d: Dictionary, r: Rect2i, taken: Dictionary, rng: RandomNumberGenerator, style_in: String) -> void:
@@ -473,7 +568,7 @@ func _line_rule(n: int, za: String, zb: String, boonies: bool, horizontal: bool)
 
 
 func _road_type(x: int, y: int) -> int:
-	if (y >= HWY_Y and y < HWY_Y + RDW) or (x >= HWY_X and x < HWY_X + RDW):
+	if is_highway(x, y):
 		return 1
 	var i := x / BLOCK
 	var j := y / BLOCK
@@ -547,6 +642,31 @@ func _winding_streets(rng: RandomNumberGenerator, reserved: Dictionary) -> void:
 				_cul(P, 10.0, 6.0 + srng.randf() * 1.5, srng.randf_range(5.0, 6.5), reserved, srng)
 
 
+## Long curved boulevards sweeping across the organic suburbs, crossing the arterials and the winding streets: the
+## network is not one flat grid. Each is skipped if it would run into the old city's grid blocks or a reserved lot.
+const BOULEVARDS := [
+	[[14, 16], [40, 20], [66, 17], [92, 21], [118, 17], [140, 22]],
+	[[26, 40], [50, 30], [74, 34], [96, 28], [120, 34]],
+	[[100, 14], [124, 24], [136, 36], [118, 40]],
+	[[16, 30], [30, 22], [44, 26]],
+]
+
+func _boulevards(reserved: Dictionary) -> void:
+	for spec in BOULEVARDS:
+		var ctrl: Array = []
+		for q in spec:
+			ctrl.append(Vector2(q[0], q[1]))
+		var pts := _spline(ctrl, false)
+		var hits_grid := false
+		for cell in _raster(pts):
+			if _grid_blocks.has(Vector2i(cell.x / BLOCK, cell.y / BLOCK)):
+				hits_grid = true
+		if hits_grid:
+			continue
+		if _add_curve(pts, Vector2.INF, false, reserved):
+			boulevards += 1
+
+
 ## A cul-de-sac that leaves an arterial at (u0, v0) and curves in for `length` tiles, ending in a turnaround.
 func _cul(P: Callable, u0: float, v0: float, length: float, reserved: Dictionary, srng: RandomNumberGenerator) -> void:
 	var dir := -1.0 if u0 > 5.0 else 1.0
@@ -581,7 +701,7 @@ func _spline(ctrl: Array, closed: bool) -> PackedVector2Array:
 
 
 ## Lay a smooth street (and an optional cul-de-sac bulb) into the tile grid if all its tiles are free.
-func _add_curve(pts: PackedVector2Array, bulb: Vector2, loop: bool, reserved: Dictionary) -> void:
+func _add_curve(pts: PackedVector2Array, bulb: Vector2, loop: bool, reserved: Dictionary) -> bool:
 	# streets are two tiles wide like the grid: rasterise the centre line, then widen each cell right and down
 	var shifted := PackedVector2Array()
 	for q in pts:
@@ -600,12 +720,12 @@ func _add_curve(pts: PackedVector2Array, bulb: Vector2, loop: bool, reserved: Di
 	cells = wide
 	for c in cells:
 		if c.x < MARGIN + 1 or c.y < MARGIN + 1 or c.x >= W - MARGIN - 1 or c.y >= BH * BLOCK or reserved.has(c):
-			return
+			return false
 		var t: int = tiles[c.y][c.x]
-		if t != LOT and t != ROAD and t != DIRT and t != CURVE:
-			return
+		if t != LOT and t != ROAD and t != DIRT and t != CURVE and t != FIELD:
+			return false
 	for c in cells:
-		if tiles[c.y][c.x] == LOT:
+		if tiles[c.y][c.x] == LOT or tiles[c.y][c.x] == FIELD:
 			tiles[c.y][c.x] = CURVE
 	var box := Rect2(pts[0], Vector2.ZERO)
 	for q in pts:
@@ -613,6 +733,7 @@ func _add_curve(pts: PackedVector2Array, bulb: Vector2, loop: bool, reserved: Di
 	if bulb != Vector2.INF:
 		box = box.expand(bulb - Vector2(2, 2)).expand(bulb + Vector2(2, 2))
 	curves.append({"pts": pts, "bulb": bulb, "loop": loop, "rect": box.grow(2.0)})
+	return true
 
 
 ## Tiles the centre line passes through, joined edge to edge (no diagonal gaps).
@@ -915,7 +1036,13 @@ func district_centers() -> Dictionary:
 
 
 func is_highway(x: int, y: int) -> bool:
-	return (y >= HWY_Y and y < HWY_Y + RDW and x < W) or (x >= HWY_X and x < HWY_X + RDW and y < BH * BLOCK)
+	for hy: int in HWY_YS:
+		if y >= hy and y < hy + RDW and x < W:
+			return true
+	for hx: int in HWY_XS:
+		if x >= hx and x < hx + RDW and y < BH * BLOCK:
+			return true
+	return false
 
 
 ## Subway and bus stops: id -> kind. They are places like any other; the city scene offers rides between them.
