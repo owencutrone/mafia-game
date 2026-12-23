@@ -26,7 +26,8 @@ const MEET_END := 4.0
 const THIEF_PRICE := 20000
 const MAX_THIEVES := 4
 const CHOP_NOW := 0.1
-const RING_CUT := 0.02         # share of the chop price you keep (thieves, cops and the shop all eat some)
+const ODDS_SIMS := 4000
+const RING_CUT := 0.004         # share of the chop price you keep (thieves, cops and the shop all eat some)
 const ORDER_BONUS := 1.5       # a car somebody ordered pays half again
 const BUST_PER_HEAT := 0.004   # chance per heat point that a thief is picked up in the morning
 
@@ -71,17 +72,27 @@ static func run(entries: Array, rng: RandomNumberGenerator) -> Array:
 	return scored.map(func(d: Dictionary) -> String: return d.id)
 
 
-## Decimal odds for a bettor: weaker racers pay more. Floor 1.4, roughly power-share based.
-static func odds(game: Node, who: String) -> float:
-	var total := 0.0
-	var mine := 0.0
-	var ps: Dictionary = {"me": power(game, game.vehicle) + 0.03}
+## Win chances from a fixed-seed simulation of the field (so odds cannot be rerolled), and the fair odds
+## with a 10% house edge: weaker racers pay more. Floor 1.4.
+static func win_probs(game: Node) -> Dictionary:
+	var entries: Array = [{"id": "me", "power": power(game, game.vehicle) + 0.0}]
 	for r in RIVALS:
-		ps[r.id] = rival_power(r)
-	for k in ps:
-		total += pow(ps[k], 4.0)
-	mine = pow(float(ps.get(who, 0.4)), 4.0)
-	return maxf(1.4, snappedf(0.9 * total / maxf(0.01, mine), 0.1))
+		entries.append({"id": r.id, "power": rival_power(r)})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2468
+	var wins: Dictionary = {}
+	for i in ODDS_SIMS:
+		var w: String = run(entries, rng)[0]
+		wins[w] = int(wins.get(w, 0)) + 1
+	var out: Dictionary = {}
+	for e in entries:
+		out[e.id] = maxf(0.004, float(wins.get(e.id, 0)) / ODDS_SIMS)
+	return out
+
+
+static func odds(game: Node, who: String, probs: Dictionary = {}) -> float:
+	var p: Dictionary = probs if not probs.is_empty() else win_probs(game)
+	return clampf(snappedf(0.9 / maxf(0.025, float(p.get(who, 0.05))), 0.1), 1.1, 36.0)
 
 
 static func standings(game: Node) -> Array:
@@ -109,8 +120,9 @@ static func place_bet(game: Node, who: String) -> String:
 	if game.money < STAKE:
 		return "A bet is $%d." % STAKE
 	game._cash(-STAKE, "Race bet")
-	lg.bet = {"who": who, "stake": STAKE}
-	return "$%d on %s at %.1fx." % [STAKE, name_of(who), odds(game, who)]
+	var o := odds(game, who)
+	lg.bet = {"who": who, "stake": STAKE, "odds": o}
+	return "$%d on %s at %.1fx." % [STAKE, name_of(who), o]
 
 
 ## The race night. enter = you drive (fee, car needed); false = you watch and only your bet rides.
@@ -125,7 +137,7 @@ static func hold_race(game: Node, enter: bool, rng: RandomNumberGenerator) -> St
 	if enter:
 		if not Cars.CARS.has(game.vehicle):
 			return "Get a car first. Dice doesn't race people on foot."
-		if game.vehicle in ["bike", "scooter"]:
+		if game.vehicle in Cars.MOTO:
 			return "It's a car league. Leave the two-wheeler at home."
 		if game.money < ENTRY:
 			return "Entry is $%d." % ENTRY
@@ -149,7 +161,7 @@ static func hold_race(game: Node, enter: bool, rng: RandomNumberGenerator) -> St
 		Cars.hit(game, game.vehicle, 2.0)
 	if not lg.bet.is_empty():
 		if str(lg.bet.who) == winner:
-			var win := int(round(float(lg.bet.stake) * odds(game, winner)))
+			var win := int(round(float(lg.bet.stake) * float(lg.bet.get("odds", 2.0))))
 			game._cash(win, "Race bet won")
 			msg += " Your bet on %s pays $%s." % [name_of(winner), Retro.fmt(win)]
 		else:
@@ -311,9 +323,10 @@ static func options(game: Node, sid: String) -> Array:
 		out.append({"id": "table", "name": "Standings", "desc": _table(game), "cost": 0})
 		out.append({"id": "enter", "name": "Run the weekly race (day %d)" % int(lg.next), "desc": "Fee $%d. Prizes $3,000 / $1,000 / $300; points toward the championship. A good car matters, but it's never certain." % ENTRY, "cost": ENTRY})
 		out.append({"id": "watch", "name": "Watch from the fence", "desc": "Only your bet rides.", "cost": 0})
+		var probs := win_probs(game)
 		for r in RIVALS:
-			out.append({"id": "bet:" + str(r.id), "name": "Bet $%d on %s (%.1fx)" % [STAKE, r.name, odds(game, str(r.id))], "desc": "%s Pays if %s wins the next race." % [r.taunt, str(r.name)], "cost": STAKE})
-		out.append({"id": "bet:me", "name": "Bet $%d on yourself (%.1fx)" % [STAKE, odds(game, "me")], "desc": "Only if you also run it. Confidence is cheap.", "cost": STAKE})
+			out.append({"id": "bet:" + str(r.id), "name": "Bet $%d on %s (%.1fx)" % [STAKE, r.name, odds(game, str(r.id), probs)], "desc": "%s Pays if %s wins the next race." % [r.taunt, str(r.name)], "cost": STAKE})
+		out.append({"id": "bet:me", "name": "Bet $%d on yourself (%.1fx)" % [STAKE, odds(game, "me", probs)], "desc": "Only if you also run it. Confidence is cheap.", "cost": STAKE})
 		out.append({"id": "meet", "name": "Night car meet (9pm to 4am)", "desc": "Show the car off in the industrial area. Respect, and a tip on parts.", "cost": 0})
 	elif sid == "ring":
 		var r := ring(game)

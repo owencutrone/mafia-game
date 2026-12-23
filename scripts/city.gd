@@ -1302,6 +1302,13 @@ func _open_place(pid: String) -> void:
 			_menu.visible = false
 			dialogue.open(id))
 		col.add_child(b)
+	if pid == Boats.MARINA:
+		any = true
+		var mb := Retro.button("Browse boats", 280)
+		mb.pressed.connect(func():
+			_menu.visible = false
+			ShopPanel.open_marina(self))
+		col.add_child(mb)
 	var extra_rooms := []
 	if pid == "lucia" and Game.gang == "romano" and Game.story >= 12:
 		extra_rooms.append(["Sunday dinner with the family", "sunday_dinner"])
@@ -1340,6 +1347,16 @@ func _open_place(pid: String) -> void:
 			Iris.go(get_tree(), INTERIOR_SCENE))
 		col.add_child(hb)
 	if pid == "home" and Game.facts.has("biz"):
+		for pr in [["beach_house", "Drive down to the beach house"], ["mansion", "Go up to the hilltop mansion"]]:
+			if not Lifestyle.owned(Game, pr[0]):
+				continue
+			var pid2: String = pr[0]
+			var pb := Retro.button(pr[1], 280)
+			pb.pressed.connect(func():
+				Game.location = pid2
+				Audio.door_open()
+				Iris.go(get_tree(), INTERIOR_SCENE))
+			col.add_child(pb)
 		for sid in Sites.owned(Game.facts.biz):
 			var sidd: String = sid
 			var sb := Retro.button("Visit the " + Sites.SITES[sid].name.to_lower(), 280)
