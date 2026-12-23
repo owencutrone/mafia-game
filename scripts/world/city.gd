@@ -139,6 +139,8 @@ var places := {} # id -> {name, rect, door, faction, people, interior}
 ## roads; their tiles are CURVE (not filled) so cars and the walker still follow them tile by tile.
 var curves: Array = [] # {pts: PackedVector2Array, bulb: Vector2 (Vector2.INF if none), loop: bool}
 var gates: Array = [] # road tiles that end at the forest edge: a barricade is drawn there
+var hideouts := {} # alley tiles: sit in one and chasing cops lose sight twice as fast
+var yard_tiles := {} # open gravel yards (DIRT, but wide open: no hiding)
 var carved := {} # blocks turned into an alley or a drift yard (no sidewalk loop, no walkers)
 var _grid_blocks := {} # blocks with square streets (the rest wind or run as farm roads)
 
@@ -280,9 +282,13 @@ func _carve_alleys_and_yards(taken: Dictionary) -> void:
 						taken.erase(Vector2i(x, y))
 			if yard:
 				_fill(blk, DIRT)
+				for yy in range(blk.position.y, blk.end.y):
+					for xx in range(blk.position.x, blk.end.x):
+						yard_tiles[Vector2i(xx, yy)] = true
 			else:
 				for y in range(blk.position.y, blk.end.y):
 					tiles[y][blk.position.x + 2] = ROAD
+					hideouts[Vector2i(blk.position.x + 2, y)] = true
 					tiles[y][blk.position.x + 3] = PARK
 
 
@@ -737,6 +743,13 @@ func solid_rect(p: Vector2i) -> Rect2:
 	var c := curb_sides(p)
 	var o := Vector2(p) * TILE_PX
 	return Rect2(o + Vector2(c.x, c.y) * CURB, Vector2(TILE_PX, TILE_PX) - Vector2(c.x + c.z, c.y + c.w) * CURB)
+
+
+## True where a chased driver can tuck out of sight: an alley or a dirt lane (not an open gravel yard).
+func is_hideout(p: Vector2i) -> bool:
+	if hideouts.has(p):
+		return true
+	return p.x >= 0 and p.y >= 0 and p.y < tiles.size() and p.x < tiles[0].size() and tiles[p.y][p.x] == DIRT and not yard_tiles.has(p)
 
 
 func is_road(p: Vector2i) -> bool:
