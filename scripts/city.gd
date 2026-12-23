@@ -66,7 +66,7 @@ func _ready() -> void:
 	mm.waypoint_requested.connect(func(t: Vector2i): _set_waypoint(t))
 	hud.objective = func(): return Waypoint.city_lines(city, _nbrs(), view.tile_at(view.player_pos))
 	hud.arrows.provider = _arrow_targets
-	hud.hint.text = "WASD drives (Space = handbrake drift).   F: get in / out of your car.   E: enter a door or talk.   Click a place: set a waypoint.   H = help."
+	hud.hint.text = _controls_line()
 	hud.menu_pressed.connect(func(): pause.open())
 	hud.phone_pressed.connect(func(): pause.open_phone())
 	dialogue = DialogueBox.new()
@@ -375,6 +375,10 @@ func _process(delta: float) -> void:
 	if _poll_t <= 0.0: # scenes that were held back while you drove fire once you have stopped
 		_poll_t = 0.3
 		_maybe_chapter_card()
+		var td_msg := StreetLeague.test_drive_check(Game)
+		if td_msg != "":
+			Game.news.emit(td_msg)
+			Game.changed.emit()
 		var park_msg := Cars.parking_check(Game)
 		if park_msg != "":
 			Game.news.emit(park_msg)
@@ -650,7 +654,7 @@ func _start_drive_event(gid: String) -> void:
 func _end_drive_event(walked_away: bool) -> void:
 	var gid := _drive_ev.id
 	_drive_ev.phase = "idle"
-	hud.hint.text = "WASD drives (Space = handbrake drift).   F: get in / out of your car.   E: enter a door or talk.   Click a place: set a waypoint.   H = help."
+	hud.hint.text = _controls_line()
 	if gid == "getaway":
 		_pursuit.reset()
 		Audio.chase_end()
@@ -711,10 +715,10 @@ func _free_drive(delta: float) -> void:
 		_car.stop()
 		Audio.drive_stop()
 		return
-	var fwd := Input.is_physical_key_pressed(KEY_W)
-	var back := Input.is_physical_key_pressed(KEY_S)
-	var left := Input.is_physical_key_pressed(KEY_A)
-	var right := Input.is_physical_key_pressed(KEY_D)
+	var fwd := Keys.held("forward")
+	var back := Keys.held("back")
+	var left := Keys.held("left")
+	var right := Keys.held("right")
 	var keys := fwd or back or left or right
 	if not path.is_empty():
 		if not keys:
@@ -740,7 +744,7 @@ func _free_drive(delta: float) -> void:
 		_car.throttle = 1.0 if fwd else 0.0
 		_car.braking = 1.0 if back else 0.0
 		_car.steer_input = (1.0 if right else 0.0) - (1.0 if left else 0.0)
-		_car.handbrake = Input.is_physical_key_pressed(KEY_SPACE)
+		_car.handbrake = Keys.held("handbrake")
 		_car.step(delta)
 		if _car.last_impact > Crash.MIN_CLOSING and _hit_cd <= 0.0:
 			_hit_cd = 1.2
@@ -786,8 +790,8 @@ var _poll_t := 0.0
 func _is_still() -> bool:
 	if not path.is_empty() or arrive_action != "" or _car.velocity_world.length() > 12.0:
 		return false
-	for k in [KEY_W, KEY_A, KEY_S, KEY_D]:
-		if Input.is_physical_key_pressed(k):
+	for a in ["forward", "back", "left", "right"]:
+		if Keys.held(a):
 			return false
 	return true
 
@@ -888,10 +892,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_car.stop()
 		Game.changed.emit()
 		return
-	if event is InputEventKey and event.pressed and not event.echo and not _input_busy() and not dialogue.visible and (event.physical_keycode == KEY_F or event.physical_keycode == KEY_J):
+	if event is InputEventKey and event.pressed and not event.echo and not _input_busy() and not dialogue.visible and (Keys.pressed(event, "vehicle") or event.physical_keycode == KEY_J):
 		var here: Vector2i = view.tile_at(view.player_pos)
 		var msg := ""
-		if event.physical_keycode == KEY_F:
+		if Keys.pressed(event, "vehicle"):
 			if Game.vehicle != "" and _car.velocity_world.length() > 90.0:
 				Game.news.emit("Slow down first: you can't jump out at speed.")
 				return
@@ -924,7 +928,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _input_busy():
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == Keys.code("enter"):
 		if not enter_nearby():
 			_e_buffer = 0.5 # pressed a hair early: enter as soon as you reach a door
 		return
@@ -1050,6 +1054,10 @@ func enter_nearby() -> bool:
 	return true
 
 
+func _controls_line() -> String:
+	return "%s%s%s%s drive (%s = handbrake drift).   %s: get in / out of your car.   %s: enter a door or talk.   Click a place: set a waypoint.   H = help." % [Keys.name_of("forward"), Keys.name_of("left"), Keys.name_of("back"), Keys.name_of("right"), Keys.name_of("handbrake"), Keys.name_of("vehicle"), Keys.name_of("enter")]
+
+
 func _update_enter_hint(delta: float) -> void:
 	if _e_buffer > 0.0:
 		_e_buffer -= delta
@@ -1075,11 +1083,11 @@ func _update_enter_hint(delta: float) -> void:
 	var pid := "" if _input_busy() else nearby_place()
 	var who := "" if _input_busy() else nearby_person()
 	if pid != "":
-		_enter_hint.text = "E: enter %s" % city.places[pid].name
+		_enter_hint.text = "%s: enter %s" % [Keys.name_of("enter"), city.places[pid].name]
 	elif who != "":
-		_enter_hint.text = "E: talk to %s" % Game.PEOPLE[who].name
+		_enter_hint.text = "%s: talk to %s" % [Keys.name_of("enter"), Game.PEOPLE[who].name]
 	elif not _input_busy() and Game.vehicle == "" and parked_car_near():
-		_enter_hint.text = "F: get in your %s" % Cars.CARS[Game.facts.parked.id].name.to_lower()
+		_enter_hint.text = "%s: get in your %s" % [Keys.name_of("vehicle"), Cars.CARS[Game.facts.parked.id].name.to_lower()]
 	else:
 		_enter_hint.text = ""
 
