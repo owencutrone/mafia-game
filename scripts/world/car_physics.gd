@@ -52,13 +52,13 @@ func setup_for(id: String, game: Node, spd_mult: float) -> void:
 	max_speed = clampf(120.0 + 55.0 * base_spd, 150.0, 340.0) * spd_mult
 	var acc := Cars.accel(id, game)
 	engine_power = 700.0 * acc + 200.0
-	var br := Cars.brake(id)
+	var br := Cars.brake(id, game)
 	brake_force = 1400.0 / br
 	var sk := Cars.skiddy(id)
 	var gr := Cars.grip(id, game)
 	lateral_grip = 7.5 * gr / maxf(0.6, sk * 0.5 + 0.5)
 	handbrake_lateral_grip = 1.2 / maxf(0.6, sk)
-	inertia = (1.0 + (br - 1.0) * 0.4) * (0.6 + 0.4 * Cars.weight(id))
+	inertia = (1.0 + (br - 1.0) * 0.4) * (0.6 + 0.4 * Cars.weight(id, game))
 
 
 ## A hit from another car or a kick from a wall: change velocity and throw the car into a spin.

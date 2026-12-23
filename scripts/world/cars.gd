@@ -52,7 +52,16 @@ static func speed(game: Node, id: String) -> float:
 	var s: float = CARS[id].speed
 	if id in game.facts.get("tuned", []):
 		s *= 1.15
+	if has_mod(game, id, "engine"):
+		s *= 1.12
 	return s * Perks.driving_mult(game)
+
+
+## Trunk slots: the car's own plus a trunk upgrade.
+static func trunk_cap(game: Node, id: String) -> int:
+	if not CARS.has(id):
+		return 0
+	return int(CARS[id].trunk) + (4 if has_mod(game, id, "trunk") else 0)
 
 
 static func buy(game: Node, id: String) -> String:
@@ -116,7 +125,9 @@ static func buy_remote(game: Node, id: String) -> String:
 
 
 ## Garage upgrades, bought once per car at Sal's: tires (+30% handling), armor (half crash damage), plates (no daily heat).
-const MODS := {"stash": {"name": "Hidden compartment", "price": 7000}, "tires": {"name": "Racing tires", "price": 4500}, "armor": {"name": "Armor plating", "price": 9000}, "plates": {"name": "Clean plates", "price": 6000}}
+const MODS := {"stash": {"name": "Hidden compartment", "price": 7000}, "tires": {"name": "Racing tires", "price": 4500}, "armor": {"name": "Armor plating", "price": 9000}, "plates": {"name": "Clean plates", "price": 6000},
+	"engine": {"name": "Engine rebuild (+12% speed, +15% accel)", "price": 12000}, "brakes": {"name": "Sport brakes (stop 20% shorter)", "price": 3500},
+	"suspension": {"name": "Stiff suspension (+15% grip, harder to spin)", "price": 6000}, "trunk": {"name": "Bigger trunk (+4 slots)", "price": 5000}}
 
 static func has_mod(game: Node, id: String, mod: String) -> bool:
 	return mod in game.facts.get("mods", {}).get(id, [])
@@ -140,8 +151,8 @@ static func install(game: Node, mod: String) -> String:
 
 
 ## Stopping distance factor (see BRAKE).
-static func brake(id: String) -> float:
-	return float(BRAKE.get(id, 1.0))
+static func brake(id: String, game: Node = null) -> float:
+	return float(BRAKE.get(id, 1.0)) * (0.8 if game != null and has_mod(game, id, "brakes") else 1.0)
 
 
 ## How much the car skids and smokes on hard stops and sharp corners, 0..2.
@@ -150,11 +161,16 @@ static func skiddy(id: String) -> float:
 
 
 static func grip(id: String, game: Node = null) -> float:
-	return float(GRIP.get(id, 1.0)) * (1.2 if game != null and has_mod(game, id, "tires") else 1.0)
+	var g := float(GRIP.get(id, 1.0))
+	if game != null and has_mod(game, id, "tires"):
+		g *= 1.2
+	if game != null and has_mod(game, id, "suspension"):
+		g *= 1.15
+	return g
 
 
-static func weight(id: String) -> float:
-	return float(WEIGHT.get(id, 1.0))
+static func weight(id: String, game: Node = null) -> float:
+	return float(WEIGHT.get(id, 1.0)) * (1.15 if game != null and has_mod(game, id, "suspension") else 1.0)
 
 
 static func armor(id: String, game: Node = null) -> float:
@@ -179,6 +195,8 @@ static func accel(id: String, game: Node = null) -> float:
 	var a := float(CARS.get(id, {}).get("accel", ACCEL.get(id, 1.0)))
 	if game != null and has_mod(game, id, "tires"):
 		a *= 1.3
+	if game != null and has_mod(game, id, "engine"):
+		a *= 1.15
 	return a
 
 
@@ -303,6 +321,8 @@ const VALET_FEE := 150
 
 ## Garage: the valet swaps the car you're driving for the next one you own. Only on foot or stopped.
 static func next_owned(game: Node) -> String:
+	if game.facts.has("impound"):
+		return claim_impound(game)
 	var g: Array = garage(game)
 	if g.size() < 2 and not (g.size() == 1 and game.vehicle == ""):
 		return "Your garage has only one car."
@@ -354,3 +374,110 @@ static func unpark(game: Node, tile: Vector2i) -> String:
 		return "A valet brings the %s round. \"Courtesy of the family.\"" % CARS[id].name.to_lower()
 	game.vehicle = id
 	return "You climb back into the %s." % CARS[id].name.to_lower()
+
+
+## Pick a specific paint (the mechanic's colour chart). Also cools a stolen car.
+static func respray_to(game: Node, color: String) -> String:
+	var id: String = game.vehicle
+	if not CARS.has(id):
+		return "Sal only paints cars you own."
+	if not color in PAINTS:
+		return "Sal doesn't stock that colour."
+	if game.money < PAINT_PRICE:
+		return "A paint job is $%s." % Retro.fmt(int(PAINT_PRICE))
+	game._cash(-PAINT_PRICE, "Mechanic: paint")
+	if not game.facts.has("paint"):
+		game.facts.paint = {}
+	game.facts.paint[id] = color
+	if game.facts.has("hot"):
+		game.facts["hot"].erase(id)
+	return "Fresh paint. Nobody will recognise it, except everyone."
+
+
+# ---------- parking: tickets and towing ----------
+const TOW_HOURS := 6.0   # a car left in a no-parking district this long gets towed
+const TOW_FEE := 250
+const TICKET_HOURS := 3.0
+
+
+static func clock_now(game: Node) -> float:
+	return float(game.day) * 24.0 + game.hour()
+
+
+## Mark the parked car as left in a busy (no-parking) district or not. Called right after park().
+static func mark_parking(game: Node, busy: bool) -> void:
+	if game.facts.has("parked"):
+		game.facts.parked["t"] = clock_now(game)
+		game.facts.parked["busy"] = busy
+		game.facts.parked["ticketed"] = false
+
+
+## Call every few seconds. A busy-curb car earns a ticket after TICKET_HOURS and is towed after TOW_HOURS
+## (Part 2 only, like other driving trouble). Returns a news line or "".
+static func parking_check(game: Node) -> String:
+	if not game.facts.has("parked") or not bool(game.facts.parked.get("busy", false)) or not game.facts.parked.has("t"):
+		return ""
+	if not CarTrouble.enabled(game):
+		return ""
+	var el: float = clock_now(game) - float(game.facts.parked.t)
+	var id: String = game.facts.parked.id
+	if el >= TOW_HOURS:
+		game.facts.erase("parked")
+		game.facts["impound"] = {"id": id, "fee": TOW_FEE}
+		return "The %s was towed. Pay $%d at the impound lot: press G." % [str(CARS[id].name).to_lower(), TOW_FEE]
+	if el >= TICKET_HOURS and not bool(game.facts.parked.get("ticketed", false)):
+		game.facts.parked["ticketed"] = true
+		game._cash(-CarTrouble.TICKET, "Parking ticket")
+		return "A parking ticket on the %s: $%d. Move it before it gets towed." % [str(CARS[id].name).to_lower(), CarTrouble.TICKET]
+	return ""
+
+
+## Pay the impound fee and drive your car away.
+static func claim_impound(game: Node) -> String:
+	var im: Dictionary = game.facts.get("impound", {})
+	if im.is_empty():
+		return ""
+	if game.money < int(im.fee):
+		return "The impound clerk wants $%d. Come back with it." % int(im.fee)
+	game._cash(-int(im.fee), "Impound fee")
+	game.vehicle = str(im.id)
+	game.facts.erase("impound")
+	return "You pay $%d and get the %s back. The clerk does not smile." % [int(im.fee), str(CARS[game.vehicle].name).to_lower()]
+
+
+# ---------- haul jobs: move parcels in your trunk ----------
+const HAUL_DEST := ["diner", "club", "pub", "dragon", "taqueria", "grocery", "casino", "railyard", "pizzeria", "deli"]
+const HAUL_PER_SLOT := 55   # dollars a slot of cargo pays
+
+
+static func haul_load(game: Node) -> int:
+	return int(game.facts.get("haul", {}).get("n", 0))
+
+
+## Accept a courier job sized to the trunk: you fill most of it, so a van earns far more than a scooter.
+static func haul_start(game: Node, rng: RandomNumberGenerator) -> String:
+	if game.facts.has("haul"):
+		return "You are already carrying a parcel run."
+	if not CARS.has(game.vehicle):
+		return "Sal's cousin needs a car with a trunk. Get in one."
+	var cap := trunk_cap(game, game.vehicle)
+	if cap < 2:
+		return "Nothing fits in a %s." % str(CARS[game.vehicle].name).to_lower()
+	var n := maxi(1, int(cap * 0.8))
+	var dest: String = HAUL_DEST[rng.randi() % HAUL_DEST.size()]
+	var pay := n * HAUL_PER_SLOT
+	game.facts["haul"] = {"n": n, "to": dest, "pay": pay, "by": game.day + 2}
+	return "Loaded %d parcels. Drop them at %s by day %d for $%s. It sags the car a little." % [n, City.PLACE_DEFS[dest].name, game.day + 2, Retro.fmt(pay)]
+
+
+## Call when you arrive at a place. Pays if it is the drop and the deadline holds; a late drop pays half.
+static func haul_deliver(game: Node, place_id: String) -> String:
+	var h: Dictionary = game.facts.get("haul", {})
+	if h.is_empty() or str(h.to) != place_id:
+		return ""
+	var late: bool = game.day > int(h.by)
+	var pay := int(h.pay) / (2 if late else 1)
+	game.facts.erase("haul")
+	game._cash(pay, "Haul job")
+	game.remember("Delivered a parcel run%s." % (" late" if late else ""))
+	return "The parcels are signed for. $%s%s." % [Retro.fmt(pay), " (half: you were late)" if late else ""]

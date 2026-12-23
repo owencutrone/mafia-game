@@ -56,6 +56,16 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 	var lh := 5
 	var l_up := 1 if step > 0 else 0
 	var r_up := 1 if step < 0 else 0
+	var xs: Array = look.get("extras", [])
+	var side := facing >= 2
+	var lx := 0   # side view: the legs swing forward and back instead of up and down
+	if side and moving:
+		lx = step
+		l_up = 0 if step != 0 else l_up
+		r_up = 0 if step != 0 else r_up
+	var pants_c := pants
+	if look.get("shorts", false):
+		pants_c = skin
 	if look.long:
 		_r(ci, o, -4, -9 + bob, 8, 5, suit.darkened(0.15))
 		_r(ci, o, -3, -4, 2, 4 - l_up, skin)
@@ -63,10 +73,13 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 		_r(ci, o, -3, -1 - l_up, 2, 1, Color("1c1410"))
 		_r(ci, o, 1, -1 - r_up, 2, 1, Color("1c1410"))
 	else:
-		_r(ci, o, -3, -lh, 2, lh - l_up, pants)
-		_r(ci, o, 1, -lh, 2, lh - r_up, pants)
-		_r(ci, o, -3, -1 - l_up, 2, 1, Color("1c1410"))
-		_r(ci, o, 1, -1 - r_up, 2, 1, Color("1c1410"))
+		_r(ci, o, -3 + lx, -lh, 2, lh - l_up, pants)
+		_r(ci, o, 1 - lx, -lh, 2, lh - r_up, pants)
+		if look.get("shorts", false):
+			_r(ci, o, -3 + lx, -3, 2, 2, skin)
+			_r(ci, o, 1 - lx, -3, 2, 2, skin)
+		_r(ci, o, -3 + lx, -1 - l_up, 2, 1, Color("1c1410"))
+		_r(ci, o, 1 - lx, -1 - r_up, 2, 1, Color("1c1410"))
 	var by := bob
 	# arms swing opposite to the legs
 	var la := -1 if step > 0 else (1 if step < 0 else 0)
@@ -78,7 +91,6 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 	_r(ci, o, -4, -11 + by, 8, 6, suit)
 	_r(ci, o, -4, -6 + by, 8, 1, suit.darkened(0.2))
 	var collar: String = look.get("collar", "tie")
-	var xs: Array = look.get("extras", [])
 	_r(ci, o, -4, -11 + by, 1, 6, suit.lightened(0.1)) # lit shoulder, light from the left
 	if "pinstripe" in xs:
 		for sx in [-3, -1, 1, 3]:
@@ -102,6 +114,17 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 		if look.get("apron", false):
 			_r(ci, o, -3, -9 + by, 6, 5, look.tie)
 			_r(ci, o, -3, -9 + by, 6, 1, (look.tie as Color).lightened(0.3))
+	if "backpack" in xs and facing != 0:
+		_r(ci, o, -3, -10 + by, 6, 5, suit.darkened(0.4))
+		_r(ci, o, -3, -10 + by, 6, 1, suit.darkened(0.55))
+	elif "backpack" in xs:
+		_r(ci, o, -5, -10 + by, 1, 3, suit.darkened(0.5))
+		_r(ci, o, 4, -10 + by, 1, 3, suit.darkened(0.5))
+	if "bag" in xs:
+		_r(ci, o, 3, -8 + by, 3, 3, Color("8a5a2a"))
+		_r(ci, o, 3, -9 + by, 1, 1, Color("5a3a1a"))
+	if "camera" in xs and facing == 0:
+		_r(ci, o, -1, -8 + by, 2, 1, Color("1c1c20"))
 	# head
 	_r(ci, o, -3, -17 + by, 6, 6, skin)
 	match facing:
@@ -254,3 +277,32 @@ static func draw_combat(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 
 			draw(ci, Vector2(0, -FEET), lk, 1 if state == "dead" and facing == 1 else 0, 0.0, false)
 			ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return tip
+
+
+## A person thrown or falling, drawn as loose pieces (head, torso, flailing limbs) around p, which is the body centre.
+## angle tumbles the whole body; t is seconds since the hit; settled 0..1 blends from flailing to lying splayed.
+static func draw_ragdoll(ci: CanvasItem, p: Vector2, look: Dictionary, angle := 0.0, t := 0.0, settled := 0.0) -> void:
+	var suit: Color = look.suit
+	var skin: Color = look.skin
+	var pants := suit.darkened(0.35)
+	ci.draw_rect(Rect2(p + Vector2(-5, 3), Vector2(12, 4)), Pal.SHADOW)
+	ci.draw_set_transform(p, angle, Vector2(1.0, 1.0))
+	var fl := (1.0 - settled)
+	var a1 := sin(t * 14.0) * 5.0 * fl + 4.0 * settled
+	var a2 := sin(t * 14.0 + 2.1) * 5.0 * fl - 4.0 * settled
+	# legs, then arms, then torso and head on top
+	ci.draw_line(Vector2(-1, 5), Vector2(-3 + a1, 12), pants, 2.5)
+	ci.draw_line(Vector2(1, 5), Vector2(3 + a2, 12), pants, 2.5)
+	ci.draw_rect(Rect2(-4 + a1, 11.5, 3, 1.5), Color("1c1410"))
+	ci.draw_rect(Rect2(2 + a2, 11.5, 3, 1.5), Color("1c1410"))
+	ci.draw_line(Vector2(-4, -4), Vector2(-8 - a2, 3 + a1 * 0.4), suit.darkened(0.15), 2.0)
+	ci.draw_line(Vector2(4, -4), Vector2(8 + a1, 3 + a2 * 0.4), suit.darkened(0.15), 2.0)
+	ci.draw_circle(Vector2(-8 - a2, 3 + a1 * 0.4), 1.3, skin)
+	ci.draw_circle(Vector2(8 + a1, 3 + a2 * 0.4), 1.3, skin)
+	ci.draw_rect(Rect2(-4, -6, 8, 12), suit)
+	ci.draw_rect(Rect2(-4, -6, 1, 12), suit.lightened(0.1))
+	ci.draw_rect(Rect2(-4, 3, 8, 1), Color("1c1410"))
+	ci.draw_circle(Vector2(0, -9), 3.5, skin)
+	ci.draw_circle(Vector2(0, -10.2), 3.5, look.hair)
+	ci.draw_circle(Vector2(0, -8.6), 2.6, skin)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
