@@ -1312,7 +1312,7 @@ func open_map() -> bool:
 	return true
 
 
-func _on_map_arrived(pid: String, hours: float, news: String) -> void:
+func _on_map_arrived(pid: String, hours: float, news: String, ref: Array) -> void:
 	path.clear()
 	arrive_action = ""
 	_car.stop()
@@ -1324,6 +1324,12 @@ func _on_map_arrived(pid: String, hours: float, news: String) -> void:
 	cam.position = view.player_pos
 	Game.explore(city.district_key(Vector2i(clampi(door.x / City.BLOCK, 0, City.BW - 1), clampi(door.y / City.BLOCK, 0, City.BH - 1))))
 	hud.show_news(news)
+	var room := MapTravel.interior_for(ref)
+	if room != "":
+		Game.location = room
+		Audio.door_open()
+		Iris.go(get_tree(), INTERIOR_SCENE)
+		return
 	_open_place(pid)
 
 
