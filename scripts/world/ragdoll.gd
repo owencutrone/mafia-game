@@ -97,6 +97,8 @@ static func walker_hit(car_speed: float) -> bool:
 
 ## Does a crash at `closing` fling the person in the car out? Bikes and scooters throw their rider early, armour holds on.
 static func thrown(game: Node, vehicle: String, closing: float) -> bool:
+	if Cars.is_moto(vehicle):
+		return Cars.crash_throw(game, vehicle, closing) # light bikes throw sooner
 	if is_bike(vehicle):
 		return closing >= (90.0 if vehicle == "scooter" else 110.0)
 	return closing >= EJECT_CLOSING * (1.45 if Cars.has_mod(game, vehicle, "armor") else 1.0)
@@ -104,7 +106,7 @@ static func thrown(game: Node, vehicle: String, closing: float) -> bool:
 
 ## Two wheels: the rider has nothing round him.
 static func is_bike(vehicle: String) -> bool:
-	return vehicle in ["bike", "scooter", "sportbike", "cruiser"] or str(Cars.CARS.get(vehicle, {}).get("class", "")) == "moto"
+	return Cars.is_moto(vehicle) or vehicle in ["bike", "scooter"] or str(Cars.CARS.get(vehicle, {}).get("class", "")) == "moto"
 
 
 ## Extra injury (0..100) for being thrown at this speed; helmets are not modelled, bikes are less forgiving than cars.

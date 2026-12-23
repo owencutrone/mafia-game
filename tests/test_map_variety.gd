@@ -33,6 +33,17 @@ func _ready() -> void:
 			bad += 1
 			print("unreachable ", id)
 	check(bad == 0, "every place reachable by road (%d not)" % bad)
+	check(c.canal_blocks.size() >= 3, "the canal exists (%d blocks)" % c.canal_blocks.size())
+	var water := 0
+	var bridges := 0
+	for y in range(1, c.H - 3):
+		for x in range(1, c.W - 1):
+			if c.tiles[y][x] == City.WATER:
+				water += 1
+			elif c.tiles[y][x] == City.ROAD and (c.tiles[y - 1][x] == City.WATER or c.tiles[y + 1][x] == City.WATER):
+				bridges += 1
+	check(water > 20 and bridges >= 2, "canal water %d tiles, bridge tiles %d" % [water, bridges])
+	check(c.ramps.size() >= 3, "highway slip ramps exist (%d)" % c.ramps.size())
 	print("curve tiles ", curve_tiles, " yards ", yards, " alleys ", alleys)
 	print("map variety ", "OK" if fails == 0 else "FAILED")
 	get_tree().quit(fails)
