@@ -457,6 +457,9 @@ static func page(parent: Node, lines: Array) -> void:
 		var l := Retro.label(t if t != "" else "_".repeat(34), 22, Color("2b2118") if t != "" else Color("8a7a5a"), true)
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
 		col.add_child(l)
+	var hint := Retro.label("(press any key)", 16, Retro.DIM)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	col.add_child(hint)
 	await _wait_key(cover, 0.6)
 	layer.queue_free()
 
