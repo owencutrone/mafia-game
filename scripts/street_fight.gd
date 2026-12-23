@@ -125,6 +125,8 @@ func _setup_story() -> void:
 	if cfg.has("start"):
 		player.pos = Vector2(cfg.start[0], cfg.start[1])
 	weapon = str(cfg.get("weapon", "fists" if str(cfg.get("mode", "")) == "fists" else "pistol"))
+	if not cfg.has("weapon") and weapon == "pistol":
+		weapon = PlayerGear.weapon(Game) # no gun named by the story: you bring what you carry
 	weapon = WEAPON_ALIAS.get(weapon, weapon)
 	if str(cfg.get("mode", "")) == "fists":
 		weapon = "fists"
@@ -322,9 +324,12 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 					Audio.gunshot("revolver")
 				if hit and tgt == player:
 					if dodge_cd <= DODGE_CD - 0.18: # the first 0.18 s of a dodge-step is untouchable
-						player.hp -= 2 if style == "shotgun" and far < 200.0 else 1
-						_hit_t = 0.0
-						Audio.hit()
+						if swing or not PlayerGear.soaks(Game, rng, str(e.kind)): # a vest takes some bullets, not fists
+							player.hp -= 2 if style == "shotgun" and far < 200.0 else 1
+							_hit_t = 0.0
+							Audio.hit()
+						else:
+							Audio.play_sfx("hit_punch", 6.0, -6.0) # the vest takes it
 				elif hit:
 					tgt.hp -= 1.0
 					Audio.hit()
