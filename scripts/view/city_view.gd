@@ -406,6 +406,8 @@ func _draw_ground() -> void:
 			for k in 8: # zebra crossings just outside the 2x2 intersection, east and south of it
 				draw_rect(Rect2(c + Vector2(2 * TS + 4, 5 + k * 12), Vector2(12, 5)), Color(1, 1, 1, 0.55))
 				draw_rect(Rect2(c + Vector2(5 + k * 12, 2 * TS + 4), Vector2(5, 12)), Color(1, 1, 1, 0.55))
+	if _detail:
+		CityDetail.draw(self, city, _vr, _draw_lamp)
 	_draw_gates()
 
 
