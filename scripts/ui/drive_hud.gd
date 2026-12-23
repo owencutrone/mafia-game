@@ -11,11 +11,13 @@ var driving := false
 var stars := 0
 var phase := "idle"
 var lose_frac := 0.0 ## 0..1 of the way to dropping a star while hiding
+var car_damage := 0.0 ## 0..100, from Cars.damage
+var injury := 0.0 ## 0..100, from Crash.injury
 var _t := 0.0
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(150, 96)
+	custom_minimum_size = Vector2(150, 116)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
@@ -27,6 +29,9 @@ func update_from(car: CarPhysics, in_car: bool, pu: Pursuit) -> void:
 	stars = pu.stars if pu != null else 0
 	phase = pu.phase if pu != null else "idle"
 	lose_frac = clampf(pu.lose_t / Pursuit.LOSE_TIME, 0.0, 1.0) if pu != null else 0.0
+	if driving and Game.vehicle != "":
+		car_damage = Cars.damage(Game, Game.vehicle)
+	injury = Crash.injury(Game)
 	visible = driving or stars > 0
 	if visible:
 		queue_redraw()
@@ -51,6 +56,13 @@ func _draw() -> void:
 	var txt := str(mph())
 	draw_string(f, c + Vector2(-20, 4), txt, HORIZONTAL_ALIGNMENT_CENTER, 40, 20, Color.WHITE)
 	draw_string(f, c + Vector2(-20, 20), "MPH", HORIZONTAL_ALIGNMENT_CENTER, 40, 10, Retro.EDGE)
+	# condition in words and numbers (never color alone)
+	if driving:
+		var st := Crash.state(car_damage)
+		var dcol := Color.WHITE if st == "clean" else (Color("ffd23f") if st == "dented" else Color("ff6b57"))
+		draw_string(f, Vector2(10, 100), "CAR %d%% %s" % [int(car_damage), st.to_upper()], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, dcol)
+	if injury >= 1.0:
+		draw_string(f, Vector2(10, 111), "HURT %d%%" % int(injury), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("ff6b57") if injury >= 40.0 else Color("ffd23f"))
 	# wanted stars
 	var on_col := Color("d62828")
 	var blink := stars > 0 and (phase == "search" and fmod(_t, 0.8) < 0.4 or phase == "chase" and fmod(_t, 0.5) < 0.25)
