@@ -5,7 +5,7 @@ extends RefCounted
 ## (Game.facts.garage) holds them and Game.vehicle is the one you drive.
 
 const CARS := {
-	"clunker": {"name": "Used clunker", "price": 2500, "speed": 1.3, "trunk": 4, "heat": 0.0, "color": "7a8a6a", "pitch": "Runs. Mostly. The salesman will not say more."},
+	"clunker": {"name": "Used clunker", "price": 2500, "speed": 1.3, "trunk": 7, "heat": 0.0, "color": "7a8a6a", "pitch": "Runs. Mostly. The salesman will not say more."},
 	"boat": {"name": "The Boat", "price": 0, "speed": 1.4, "trunk": 8, "heat": 0.0, "color": "d8c47a", "pitch": "1987 Buick LeSabre, the color of old butter. One door is a different car's. Apologize and she'll take you anywhere."},
 	"beater": {"name": "Rusty beater", "price": 0, "speed": 1.0, "trunk": 5, "heat": 0.0, "color": "8a6e4a", "pitch": "Came with the trailer. Doors open from the inside only."},
 	"hatch": {"name": "'71 Hatchback", "price": 7000, "speed": 1.6, "trunk": 6, "heat": 0.0, "color": "c9a86a", "pitch": "Nobody looks twice at it. That's the point."},
@@ -14,16 +14,27 @@ const CARS := {
 	"muscle": {"name": "Muscle car", "price": 68000, "speed": 3.0, "trunk": 4, "heat": 1.5, "color": "b0303a", "pitch": "Loud, red and fast. Every cop in town knows it by sound."},
 	"scooter": {"name": "Vespa scooter", "price": 4000, "speed": 2.0, "trunk": 1, "heat": 0.0, "accel": 3.0, "color": "5fa8a0", "pitch": "Zips between cars. Fits one grocery bag. Mamma mia."},
 	"bike": {"name": "Black chopper", "price": 28000, "speed": 3.4, "trunk": 2, "heat": 1.0, "accel": 2.6, "color": "222222", "pitch": "No doors, no trunk, no roof. Every cop notices the noise."},
+	"pickup": {"name": "Pickup truck", "price": 22000, "speed": 2.0, "trunk": 14, "heat": 0.1, "color": "7a5a3a", "pitch": "Bed full of whatever. Slow off the line, never stuck."},
+	"taxi": {"name": "Checker cab", "price": 15000, "speed": 1.9, "trunk": 6, "heat": 0.0, "color": "e8c42a", "pitch": "Nobody notices a cab. Nobody asks where it's been."},
+	"suv": {"name": "Black SUV", "price": 55000, "speed": 2.5, "trunk": 14, "heat": 0.4, "color": "20242c", "pitch": "Heavy, tinted, plenty of room. Looks like a bodyguard."},
+	"coupe": {"name": "Sport coupe", "price": 95000, "speed": 3.3, "trunk": 2, "heat": 1.2, "color": "2a6f97", "pitch": "Two seats, one purpose. It drifts if you look at it hard."},
+	"tuner": {"name": "Drift tuner", "price": 38000, "speed": 2.3, "trunk": 3, "heat": 0.6, "color": "e0a030", "pitch": "Light, stiff, built to hang the tail out. Corners like a dream, stops like a wish."},
+	"armored": {"name": "Armored Suburban", "price": 240000, "speed": 2.0, "trunk": 10, "heat": 0.8, "color": "2c2f36", "pitch": "Bulletproof glass, run-flats, two tons. Rival bullets bounce. It wallows in corners."},
 	"limo": {"name": "Black Cadillac", "price": 185000, "speed": 2.4, "trunk": 12, "heat": 1.0, "color": "15151c", "pitch": "When you pull up in this, people stand up."},
 }
 const REPAIR_PER_POINT := 6   # dollars per damage point at Sal's
 const JACK_HEAT := 6.0
 ## Handling: how fast a car reaches top speed (higher = snappier). Vans and limos wallow.
-const ACCEL := {"van": 0.9, "limo": 0.8, "muscle": 1.8, "sedan": 1.2, "clunker": 0.7, "boat": 0.8}
+const ACCEL := {"tuner": 1.5, "armored": 0.6, "pickup": 0.8, "taxi": 1.0, "suv": 1.0, "coupe": 2.0, "van": 0.9, "limo": 0.8, "muscle": 1.8, "sedan": 1.2, "clunker": 0.7, "boat": 0.8}
 ## Personality: how long a car takes to stop (1 = normal, higher = floaty boat) and how easily it chirps its tires.
 ## Limo = the Boat, sedan = DeLuca Sedan, muscle = Lowrider, van = Stingrays Van, hatch = Hatchback.
-const BRAKE := {"limo": 1.8, "boat": 1.8, "van": 1.5, "sedan": 1.2, "clunker": 1.3, "muscle": 0.7, "hatch": 0.8, "scooter": 0.6, "bike": 0.6}
-const SKIDDY := {"muscle": 1.6, "hatch": 1.1, "bike": 1.3, "scooter": 0.5, "limo": 0.4, "boat": 0.4, "van": 0.6}
+const BRAKE := {"tuner": 0.9, "armored": 1.7, "pickup": 1.3, "suv": 1.35, "taxi": 1.0, "coupe": 0.65, "limo": 1.8, "boat": 1.8, "van": 1.5, "sedan": 1.2, "clunker": 1.3, "muscle": 0.7, "hatch": 0.8, "scooter": 0.6, "bike": 0.6}
+const SKIDDY := {"tuner": 2.0, "armored": 0.3, "coupe": 1.8, "pickup": 0.7, "suv": 0.5, "taxi": 0.9, "muscle": 1.6, "hatch": 1.1, "bike": 1.3, "scooter": 0.5, "limo": 0.4, "boat": 0.4, "van": 0.6}
+## Handling: cornering grip (1 = normal; higher sticks to the road, lower slides). Weight: 1 = a sedan;
+## heavy cars shrug off hits and are hard to spin, light ones get thrown. Armor: share of gunfire shrugged off.
+const GRIP := {"coupe": 1.2, "sedan": 1.0, "taxi": 1.0, "hatch": 1.15, "suv": 1.0, "pickup": 0.9, "van": 0.8, "limo": 0.85, "armored": 0.8, "muscle": 0.8, "tuner": 0.75, "scooter": 1.3, "bike": 1.2, "clunker": 0.7, "boat": 0.7}
+const WEIGHT := {"scooter": 0.3, "bike": 0.4, "hatch": 0.7, "tuner": 0.75, "coupe": 0.85, "clunker": 0.9, "taxi": 1.0, "sedan": 1.0, "muscle": 1.2, "pickup": 1.4, "boat": 1.4, "suv": 1.5, "van": 1.6, "limo": 1.7, "armored": 2.4}
+const ARMOR := {"limo": 0.5, "armored": 0.95, "suv": 0.2, "van": 0.1}
 const LENT := ["pizza_car", "delivery_van", "produce_truck"]
 const DELIVERY_FEE := 400 # buying from the phone: the car is driven to your door
 const TUNE_PRICE := 3000 # the mechanic: +15% speed, once per car
@@ -79,7 +90,7 @@ static func tune(game: Node) -> String:
 static func daily_heat(game: Node) -> float:
 	if has_mod(game, game.vehicle, "plates"):
 		return 0.0
-	return float(CARS.get(game.vehicle, {}).get("heat", 0.0))
+	return float(CARS.get(game.vehicle, {}).get("heat", 0.0)) + (1.0 if is_hot(game, game.vehicle) else 0.0)
 
 
 ## Chapter one ends: whoever lent you a car wants it back. Returns the news line, or "".
@@ -136,6 +147,32 @@ static func brake(id: String) -> float:
 ## How much the car skids and smokes on hard stops and sharp corners, 0..2.
 static func skiddy(id: String) -> float:
 	return float(SKIDDY.get(id, 1.0))
+
+
+static func grip(id: String, game: Node = null) -> float:
+	return float(GRIP.get(id, 1.0)) * (1.2 if game != null and has_mod(game, id, "tires") else 1.0)
+
+
+static func weight(id: String) -> float:
+	return float(WEIGHT.get(id, 1.0))
+
+
+static func armor(id: String, game: Node = null) -> float:
+	return clampf(float(ARMOR.get(id, 0.0)) + (0.3 if game != null and has_mod(game, id, "armor") else 0.0), 0.0, 0.95)
+
+
+## Gunfire damage after armor (rams use hit() directly, armor plating halves those).
+static func shot(game: Node, id: String, amount: float) -> void:
+	hit(game, id, amount * (1.0 - armor(id, game)))
+
+
+## One-line stats for the dealer and garage.
+static func stats_line(id: String) -> String:
+	var c: Dictionary = CARS.get(id, {})
+	var a := float(c.get("accel", ACCEL.get(id, 1.0)))
+	var drift := "drifty" if skiddy(id) >= 1.5 else ("loose" if skiddy(id) >= 1.0 else "planted")
+	var arm := "  Armor %d%%." % roundi(armor(id) * 100.0) if armor(id) > 0.0 else ""
+	return "Top %.1f  Accel %.1f  Grip %.2f  %s  Weight %.1f  Trunk %d.%s" % [float(c.get("speed", 1.0)), a, grip(id), drift, weight(id), int(c.get("trunk", 0)), arm]
 
 
 static func accel(id: String, game: Node = null) -> float:
@@ -197,6 +234,8 @@ static func respray(game: Node) -> String:
 	var nxt: String = PAINTS[(PAINTS.find(cur) + 1) % PAINTS.size()]
 	game._cash(-PAINT_PRICE, "Mechanic: paint")
 	game.facts.paint[id] = nxt
+	if game.facts.has("hot"):
+		game.facts["hot"].erase(id)
 	return "Fresh paint. Nobody will recognise it, except everyone."
 
 
@@ -204,7 +243,48 @@ static func color_of(game: Node, id: String) -> String:
 	return str(game.facts.get("paint", {}).get(id, CARS.get(id, {}).get("color", "f1ede4")))
 
 
-## Car-jack a parked car: free car, big heat, a 25% chance the owner fights back (damage to you handled by caller).
+## Which car you get when you take a street car of this kind (CityLife.KINDS).
+const KIND_CAR := {"sedan": "sedan", "hatch": "hatch", "van": "van", "delivery": "van", "pickup": "pickup", "taxi": "taxi", "suv": "suv", "limo": "limo"}
+const CHOP_RATE := 0.15   # you already own it: the chop shop pays this share of the price
+const FIGHT_CHANCE := 0.25
+
+
+## Hot cars are stolen ones: they add daily heat until repainted or given clean plates.
+static func is_hot(game: Node, id: String) -> bool:
+	return id in game.facts.get("hot", [])
+
+
+## Car-jack a real street car (moving or parked) of the given kind and paint (hex or "").
+## You get that car type, in its paint, dented, and hot. If you already own one you sell it to a
+## chop shop instead. The owner fights back 25% of the time (more damage, more heat).
+## Returns the news line; sets game.vehicle only when you keep the car.
+static func jack_kind(game: Node, kind: String, color: String, rng: RandomNumberGenerator) -> String:
+	var id: String = KIND_CAR.get(kind, "sedan")
+	var fight := rng.randf() < FIGHT_CHANCE
+	var heat := JACK_HEAT + (3.0 if fight else 0.0)
+	if typeof(game.get("biz")) == TYPE_DICTIONARY and game.biz.has("heat"):
+		game.biz.heat = float(game.biz.heat) + heat
+	var nm: String = str(CARS[id].name).to_lower()
+	if id in garage(game):
+		var cash := int(int(CARS[id].price) * CHOP_RATE)
+		game._cash(cash, "Chop shop")
+		game.remember("Sold a stolen %s to the chop shop." % nm)
+		return "You already own a %s, so the chop shop pays $%s for this one.%s" % [nm, Retro.fmt(cash), " The owner swung at you first." if fight else ""]
+	garage(game).append(id)
+	game.vehicle = id
+	if color != "":
+		if not game.facts.has("paint"):
+			game.facts.paint = {}
+		game.facts.paint[id] = color
+	if not game.facts.has("hot"):
+		game.facts["hot"] = []
+	game.facts["hot"].append(id)
+	hit(game, id, rng.randf_range(5.0, 25.0) + (15.0 if fight else 0.0))
+	game.remember(Perro.t("Stole a %s. Do not tell Nonna.") % nm)
+	return "You take a %s. %s" % [nm, "The owner fights you for it and loses. " if fight else ""] + "It's hot until you repaint it or fit clean plates."
+
+
+## Old random version, kept for tests and callers without a car in hand.
 static func jack(game: Node, rng: RandomNumberGenerator) -> String:
 	var pool := ["hatch", "sedan", "van", "muscle", "scooter", "clunker"]
 	var id: String = pool[rng.randi() % pool.size()]
@@ -217,6 +297,23 @@ static func jack(game: Node, rng: RandomNumberGenerator) -> String:
 	if typeof(game.get("biz")) == TYPE_DICTIONARY and game.biz.has("heat"):
 		game.biz.heat = float(game.biz.heat) + JACK_HEAT
 	return "You borrow a %s without asking. It has some dents already." % CARS[id].name.to_lower()
+
+
+const VALET_FEE := 150
+
+## Garage: the valet swaps the car you're driving for the next one you own. Only on foot or stopped.
+static func next_owned(game: Node) -> String:
+	var g: Array = garage(game)
+	if g.size() < 2 and not (g.size() == 1 and game.vehicle == ""):
+		return "Your garage has only one car."
+	if game.money < VALET_FEE:
+		return "The valet wants $%d for the swap." % VALET_FEE
+	var i: int = g.find(game.vehicle)
+	var id: String = g[(i + 1) % g.size()]
+	game._cash(-VALET_FEE, "Valet")
+	game.facts.erase("parked")
+	game.vehicle = id
+	return "The valet brings round the %s." % str(CARS[id].name).to_lower()
 
 
 ## Parking: F leaves your car on the tile you stand on; F beside it again gets back in.
