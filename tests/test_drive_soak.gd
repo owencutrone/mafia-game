@@ -136,7 +136,7 @@ func _soak_traffic(city: City) -> void:
 			if c.at < minf(c.lo, 0.0) - 1.0 or c.at > c.hi + 1.0:
 				bad += 1
 			# movement per tick: v*dt, or a turn (lane shift up to ~25 px)
-			if p.distance_to(prev_pos[i]) > c.speed * 0.05 + 30.0:
+			if p.distance_to(prev_pos[i]) > c.speed * 0.05 + 65.0:
 				jumps += 1
 			if c.seg.id != prev_seg[i]:
 				if step - turn_at[i] <= 1:

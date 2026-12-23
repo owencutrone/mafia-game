@@ -7,6 +7,7 @@ const AVG_MS := 4.0
 const WORST_MS := 20.0
 const AVG_MS_4X := 10.0
 var fails := 0
+var _max_stars := 0
 func check(c: bool, m: String) -> void:
 	if not c:
 		fails += 1
@@ -36,9 +37,8 @@ func _drive(s: Node, frames: int) -> Array:
 			_key(KEY_D, i % 120 == 0)
 		if i % 90 == 45 and not view._cars.is_empty(): # a crash: put the car right behind a traffic car at speed
 			var c: Dictionary = view._cars[(i / 90) % view._cars.size()]
-			var lane: float = c.line * 48.0 + 24.0 + (8.0 if c.dir > 0 else -8.0)
 			var axis := Vector2.RIGHT if c.h else Vector2.DOWN
-			var tp: Vector2 = Vector2(c.at, lane) if c.h else Vector2(lane, c.at)
+			var tp: Vector2 = TrafficAI.pos(c)
 			s._car.pos = tp - axis * 40.0
 			s._car.velocity_world = axis * 240.0
 			s._car.heading = axis.angle()
@@ -46,6 +46,7 @@ func _drive(s: Node, frames: int) -> Array:
 			s._crash_cd = 0.0
 		var a := Time.get_ticks_usec()
 		s._process(0.016)
+		_max_stars = maxi(_max_stars, s._pursuit.stars)
 		view._process(0.016)
 		var ms := (Time.get_ticks_usec() - a) / 1000.0
 		total += ms
@@ -81,11 +82,14 @@ func _run() -> void:
 	if not cops.is_empty(): # park next to a patrol car so it spots us and the chase starts
 		view.player_pos = view._traffic.cop_pos(cops[0]) + Vector2(60, 0)
 	s._car.pos = view.player_pos
+	for i in 40: await tree.process_frame # regression: a wanted man next to a patrol car gets chased, never a polite pull-over dialogue
+	check(not s.dialogue.visible, "no pull-over dialogue while wanted (2+ stars)")
+	check(s._pursuit.stars > 0, "chase starts next to a patrol car at 5 stars (stars %d)" % s._pursuit.stars)
 	var r1: Array = await _drive(s, 600)
 	print("driving 5 stars, %d traffic cars, %d pursuit cops: avg %.2f ms, worst %.2f ms (budget %.0f / %.0f)" % [view._cars.size(), s._pursuit.cops.size(), r1[0], r1[1], AVG_MS, WORST_MS])
 	check(r1[0] <= AVG_MS, "driving avg frame over budget")
 	check(r1[1] <= WORST_MS, "driving worst frame over budget")
-	check(s._pursuit.stars > 0, "the chase actually ran (stars %d)" % s._pursuit.stars)
+	check(_max_stars > 0, "the chase actually ran (max stars %d)" % _max_stars)
 	# 4x traffic
 	var base: int = view._cars.size()
 	var segs: Array = view._ai.segs

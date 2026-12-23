@@ -568,8 +568,7 @@ func _draw_cars() -> void:
 	for car in _cars:
 		if parade_on and car.h and car.line == CityWeather.PARADE_ROW: # the parade street is closed to traffic
 			continue
-		var lane: float = car.line * TS + TS / 2 + (8.0 if car.dir > 0 else -8.0)
-		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
+		var p: Vector2 = TrafficAI.pos(car)
 		if not _vr.has_point(p):
 			continue
 		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night, car.get("stun", 0.0) <= 0.0)
