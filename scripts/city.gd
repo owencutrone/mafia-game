@@ -386,6 +386,7 @@ func _process(delta: float) -> void:
 	_update_enter_hint(delta)
 	_check_waypoint_reached()
 	_free_drive(delta)
+	_pursuit_tick(delta)
 	var look := Vector2.ZERO # the camera leans toward where the car is heading
 	if Game.vehicle != "" and not path.is_empty():
 		look = view.player_dir * 48.0 * 1.5
@@ -508,6 +509,61 @@ func _vehicle_mult() -> float:
 ## Free driving (or walking): WASD steers, Space is the handbrake. A click route (autopilot, taxi, ride-along) owns
 ## the car until you touch a key. Collisions come from the road tiles: anything that is not road is a wall.
 var _car := CarPhysics.new()
+var _pursuit := Pursuit.new()
+var _pu_msg_cd := 0.0
+
+
+## Cop pursuit (scripts/world/pursuit.gd): stars come from business heat, cops drive the same physics you do, hits shove your car.
+func _pursuit_tick(delta: float) -> void:
+	if view.pursuit == null:
+		view.pursuit = _pursuit
+		_pursuit.is_road = func(t: Vector2i) -> bool: return city.is_road(t)
+	if _input_busy() or _cutscene or Game.story < 2 or not Game.facts.has("biz"):
+		return
+	var pu := _pursuit
+	var heat: float = view.wanted_heat()
+	var want := 0
+	if pu.stars > 0:
+		want = pu.stars
+	elif Pursuit.stars_for_heat(heat) > 0 and view.cop_near(320.0) and (Pursuit.stars_for_heat(heat) >= 2 or absf(_car.speed) > 140.0):
+		want = Pursuit.stars_for_heat(heat) # a patrol car spots a wanted man (or a speeder): the chase starts
+	var before := pu.stars
+	pu.update(delta, _car, want)
+	if pu.stars > 0 and before == 0:
+		Audio.chase_start()
+		Game.news.emit("Sirens! The cops are after you (%d star%s). Lose them: break line of sight, hide, or outrun them." % [pu.stars, "" if pu.stars == 1 else "s"])
+	for h in pu.hits:
+		if Game.vehicle != "" and Cars.CARS.has(Game.vehicle):
+			Cars.hit(Game, Game.vehicle, 5.0 * float(h.dmg))
+		Audio.hit()
+		Audio.play_sfx("fender_crash", 0.0, -6.0)
+	for e in pu.events:
+		match e:
+			"block_up":
+				Game.news.emit("Roadblock ahead! Turn off, or hit it fast to smash through.")
+			"block_smashed":
+				Game.news.emit("You smash through the roadblock!")
+			"star_down":
+				Game.news.emit("Fewer cops on your tail (%d star%s)." % [pu.stars, "" if pu.stars == 1 else "s"])
+				Game.facts.biz.heat = minf(float(Game.facts.biz.heat), pu.stars * 15.0 + 14.0)
+			"lost":
+				Audio.chase_end()
+				Game.news.emit("You lost the cops. Keep your head down for a while.")
+				Game.facts.biz.heat = minf(float(Game.facts.biz.heat), 14.0)
+			"busted":
+				_pursuit_busted()
+
+
+func _pursuit_busted() -> void:
+	Audio.chase_end()
+	var res := Pursuit.busted_result(Game, _pursuit.stars)
+	_car.stop()
+	Game.pass_time(float(res.hours))
+	Game.news.emit(str(res.line))
+	_pursuit.reset()
+	var door: Vector2i = city.places["police"].door if city.places.has("police") else Game.player_tile
+	view.player_pos = view.tile_center(door) # they drop you at the precinct steps
+	_car.pos = view.player_pos
 var _last_drift_fx := 0.0
 var _hit_cd := 0.0
 const WALK_SPEED := 130.0
