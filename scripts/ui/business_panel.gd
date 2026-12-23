@@ -224,6 +224,7 @@ func _build() -> void:
 				var gg: String = g
 				var row := HFlowContainer.new()
 				col.add_child(row)
+				row.add_child(BizPic.tile(gg, 44))
 				_btn(row, "Sell %s: $%s here (have %d)" % [Business.GOODS[g].name, Retro.fmt(int(Business.price(b, market, g))), n],
 					func(): msg = Business.sell(b, Game, market, gg, 3), 440, _tip("sell", "street"))
 				_btn(row, "Runner", func(): msg = BizOptions.runner(b, Game, market, gg, 3, _man(), rng), 130, _tip("sell", "runner"))
@@ -236,7 +237,8 @@ func _build() -> void:
 				col.add_child(bc)
 				var row := HFlowContainer.new()
 				bc.get_child(0).add_child(row)
-				row.add_child(Retro.row_label(Business.GOODS[g].name, 17, 170, Retro.TEXT, true))
+				row.add_child(BizPic.tile(g, 52))
+				row.add_child(Retro.row_label(Business.GOODS[g].name, 17, 150, Retro.TEXT, true))
 				for s in Business.SUPPLIERS:
 					var gg: String = g
 					var ss: String = s
@@ -249,6 +251,14 @@ func _build() -> void:
 		"home":
 			var cur: Control = col
 			cur = _sec(col, "Your place")
+			var here := HBoxContainer.new()
+			here.add_theme_constant_override("separation", 10)
+			here.add_child(BizPic.tile(str(Business.storage(b).id), 72))
+			var hl := Retro.label("%s: %d boxes, rent $%s a week" % [Business.storage(b).name, int(Business.storage(b).cap), Retro.fmt(int(Business.storage(b).rent))], 16)
+			hl.custom_minimum_size.x = 360
+			hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			here.add_child(hl)
+			cur.add_child(here)
 			var i := int(b.storage) + 1
 			if i < Business.STORAGE.size():
 				var nx: Dictionary = Business.STORAGE[i]
@@ -258,6 +268,15 @@ func _build() -> void:
 				_btn(cur, "Security: %s $%s (now: %s)" % [Business.SECURITY[sl + 1][0], Retro.fmt(int(Business.SECURITY[sl + 1][1])), Business.SECURITY[sl][0]], func(): msg = Business.security_upgrade(b, Game), 700, "Cuts break-ins and raids by 25% a step.", int(Business.SECURITY[sl + 1][1]))
 			cur = _sec(col, "Other places")
 			cur.add_child(Retro.label("%d of %d owned. Each adds room, floor space and rent, and one more door for the cops." % [Sites.owned(b).size(), Sites.SITES.size()], 15, Retro.DIM))
+			var gal := HFlowContainer.new()
+			gal.add_theme_constant_override("h_separation", 12)
+			cur.add_child(gal)
+			for sk in Sites.SITES:
+				var own: bool = sk in Sites.owned(b)
+				var gv := VBoxContainer.new()
+				gv.add_child(BizPic.tile(sk, 72, own))
+				gv.add_child(Retro.label(("Yours" if own else "$" + Retro.fmt(int(Sites.SITES[sk].price))), 13, Retro.GREEN if own else Retro.DIM))
+				gal.add_child(gv)
 			var sr := HFlowContainer.new()
 			cur.add_child(sr)
 			for sk in Sites.SITES:
@@ -410,7 +429,14 @@ func _build() -> void:
 				col.add_child(card)
 				var pd: Dictionary = Production.PRODUCTS[l.product]
 				var who := ", ".join(l.workers.map(func(w): return Game._short(w))) if not l.workers.is_empty() else "nobody (it barely moves)"
-				cc.add_child(Retro.label("%s  ·  %s %d%%" % [pd.name.to_upper(), pd.stages[int(l.stage)], roundi(float(l.progress) * 100.0)], 24, Retro.EDGE, true))
+				var head := HBoxContainer.new()
+				head.add_theme_constant_override("separation", 10)
+				head.add_child(BizPic.tile(str(pd.good), 56))
+				var hl2 := Retro.label("%s  ·  %s %d%%" % [pd.name.to_upper(), pd.stages[int(l.stage)], roundi(float(l.progress) * 100.0)], 24, Retro.EDGE, true)
+				hl2.custom_minimum_size.x = 360
+				hl2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				head.add_child(hl2)
+				cc.add_child(head)
 				cc.add_child(_bar(float(l.progress), Retro.GREEN))
 				cc.add_child(Retro.label("Working: %s  ·  Care %d%%" % [who, roundi(float(l.care) * 100.0)], 15))
 				cc.add_child(Retro.label("Supplies %d%%  ·  %s" % [roundi(float(l.get("supplies", 1.0)) * 100.0), Production.EQUIP_NAMES[int(l.get("equip", 0))]], 15, Retro.HOT if float(l.get("supplies", 1.0)) < 0.25 else Retro.DIM))
@@ -454,7 +480,19 @@ func _build() -> void:
 				var id: String = cid
 				var hc := Retro.card()
 				col.add_child(hc)
-				hc.get_child(0).add_child(Retro.label(Hiring.report(Game, id), 16))
+				var hrow := HBoxContainer.new()
+				hrow.add_theme_constant_override("separation", 12)
+				var pt := Portrait.new()
+				pt.person = id
+				pt.frame = Portrait.Frame.POLAROID
+				pt.custom_minimum_size = Vector2(72, 92)
+				hrow.add_child(pt)
+				var rl := Retro.label(Hiring.report(Game, id), 16)
+				rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				rl.custom_minimum_size.x = 300
+				hrow.add_child(rl)
+				hc.get_child(0).add_child(hrow)
 				var row := HFlowContainer.new()
 				hc.get_child(0).add_child(row)
 				for pk in Hiring.PROMPTS:
