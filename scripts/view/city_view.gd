@@ -563,10 +563,9 @@ func _draw_cars() -> void:
 		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
 		if not _vr.has_point(p):
 			continue
-		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night, car.get("stun", 0.0) <= 0.0)
+		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night, car.get("stun", 0.0) <= 0.0, car.get("dmg", 0.0))
 		var cd: float = car.get("dmg", 0.0)
-		if cd >= 15.0: # dents show as dark scrapes; a hard hit smokes while the car sits stalled
-			draw_rect(Rect2(p + Vector2(-5, -3), Vector2(7, 3)), Color(0.12, 0.1, 0.1, 0.7))
+		# dents, scrapes and cracked glass are painted by CityLife.body; a hard hit also smokes while the car sits stalled
 		if cd >= 30.0 and car.get("stun", 0.0) > 0.0:
 			for k in 3:
 				var rise := fposmod(_t * 14.0 + k * 9.0, 27.0)
@@ -683,14 +682,11 @@ func _draw_player() -> void:
 	_draw_parked()
 	if Game.vehicle != "": # the borrowed starter vehicle: Nonna's pizza car, Han's van, the yard's truck
 		draw_arc(player_pos, 20, 0, TAU, 24, Pal.RED, 3)
-		draw_set_transform(player_pos, player_dir.angle())
-		var r := Rect2(Vector2(-15, -8), Vector2(30, 16))
-		draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Pal.SHADOW)
-		draw_rect(r, {"pizza_car": Color("f1ede4"), "delivery_van": Color("2a9d8f"), "produce_truck": Color("8ab17d"), "beater": Color("8a6e4a"), "sedan": Color("1e1e24")}.get(Game.vehicle, Color(Cars.color_of(Game, Game.vehicle))))
-		draw_rect(Rect2(r.position + Vector2(9, 2), Vector2(12, 12)), Color("3a3a42"))
-		draw_rect(Rect2(r.position + Vector2(11, 5), Vector2(8, 6)), Pal.RED)
-		draw_rect(Rect2(Vector2(13, -6), Vector2(2, 4)), Color("ffe9a0")) # headlights show which way it faces
-		draw_rect(Rect2(Vector2(13, 2), Vector2(2, 4)), Color("ffe9a0"))
+		var vk := {"pizza_car": "hatch", "delivery_van": "delivery", "produce_truck": "pickup", "beater": "sedan"}.get(Game.vehicle, "sedan") as String
+		var vc: Color = {"pizza_car": Color("f1ede4"), "delivery_van": Color("2a9d8f"), "produce_truck": Color("8ab17d"), "beater": Color("8a6e4a"), "sedan": Color("1e1e24")}.get(Game.vehicle, Color(Cars.color_of(Game, Game.vehicle)))
+		draw_rect(Rect2(player_pos + Vector2(-12, -5), Vector2(32, 16)), Pal.SHADOW)
+		draw_set_transform(player_pos, player_dir.angle(), Vector2(1.18, 1.18))
+		CityLife.body(self, vk, vc, night, true, 20.0 if Game.vehicle == "beater" else 0.0, false)
 		draw_set_transform(Vector2.ZERO)
 		return
 	var fc := 3 if player_dir.x > 0.5 else (2 if player_dir.x < -0.5 else (0 if player_dir.y > 0 else 1))

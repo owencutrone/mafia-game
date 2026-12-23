@@ -56,6 +56,16 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 	var lh := 5
 	var l_up := 1 if step > 0 else 0
 	var r_up := 1 if step < 0 else 0
+	var xs: Array = look.get("extras", [])
+	var side := facing >= 2
+	var lx := 0   # side view: the legs swing forward and back instead of up and down
+	if side and moving:
+		lx = step
+		l_up = 0 if step != 0 else l_up
+		r_up = 0 if step != 0 else r_up
+	var pants_c := pants
+	if look.get("shorts", false):
+		pants_c = skin
 	if look.long:
 		_r(ci, o, -4, -9 + bob, 8, 5, suit.darkened(0.15))
 		_r(ci, o, -3, -4, 2, 4 - l_up, skin)
@@ -63,10 +73,13 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 		_r(ci, o, -3, -1 - l_up, 2, 1, Color("1c1410"))
 		_r(ci, o, 1, -1 - r_up, 2, 1, Color("1c1410"))
 	else:
-		_r(ci, o, -3, -lh, 2, lh - l_up, pants)
-		_r(ci, o, 1, -lh, 2, lh - r_up, pants)
-		_r(ci, o, -3, -1 - l_up, 2, 1, Color("1c1410"))
-		_r(ci, o, 1, -1 - r_up, 2, 1, Color("1c1410"))
+		_r(ci, o, -3 + lx, -lh, 2, lh - l_up, pants)
+		_r(ci, o, 1 - lx, -lh, 2, lh - r_up, pants)
+		if look.get("shorts", false):
+			_r(ci, o, -3 + lx, -3, 2, 2, skin)
+			_r(ci, o, 1 - lx, -3, 2, 2, skin)
+		_r(ci, o, -3 + lx, -1 - l_up, 2, 1, Color("1c1410"))
+		_r(ci, o, 1 - lx, -1 - r_up, 2, 1, Color("1c1410"))
 	var by := bob
 	# arms swing opposite to the legs
 	var la := -1 if step > 0 else (1 if step < 0 else 0)
@@ -78,7 +91,6 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 	_r(ci, o, -4, -11 + by, 8, 6, suit)
 	_r(ci, o, -4, -6 + by, 8, 1, suit.darkened(0.2))
 	var collar: String = look.get("collar", "tie")
-	var xs: Array = look.get("extras", [])
 	_r(ci, o, -4, -11 + by, 1, 6, suit.lightened(0.1)) # lit shoulder, light from the left
 	if "pinstripe" in xs:
 		for sx in [-3, -1, 1, 3]:
@@ -102,6 +114,17 @@ static func draw(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 0, phas
 		if look.get("apron", false):
 			_r(ci, o, -3, -9 + by, 6, 5, look.tie)
 			_r(ci, o, -3, -9 + by, 6, 1, (look.tie as Color).lightened(0.3))
+	if "backpack" in xs and facing != 0:
+		_r(ci, o, -3, -10 + by, 6, 5, suit.darkened(0.4))
+		_r(ci, o, -3, -10 + by, 6, 1, suit.darkened(0.55))
+	elif "backpack" in xs:
+		_r(ci, o, -5, -10 + by, 1, 3, suit.darkened(0.5))
+		_r(ci, o, 4, -10 + by, 1, 3, suit.darkened(0.5))
+	if "bag" in xs:
+		_r(ci, o, 3, -8 + by, 3, 3, Color("8a5a2a"))
+		_r(ci, o, 3, -9 + by, 1, 1, Color("5a3a1a"))
+	if "camera" in xs and facing == 0:
+		_r(ci, o, -1, -8 + by, 2, 1, Color("1c1c20"))
 	# head
 	_r(ci, o, -3, -17 + by, 6, 6, skin)
 	match facing:
