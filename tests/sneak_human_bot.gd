@@ -157,6 +157,6 @@ func any_alert(h) -> bool:
 func _gear() -> void:
 	var g := OS.get_environment("GEAR")
 	Game.facts.inv = {"carry": {}, "trunks": {}, "stash": {}}
-	var kit := {"a": ["vest", "smg"], "b": ["heavy_vest", "deagle"], "c": ["vest", "assault_rifle"], "d": ["riot_gear", "magnum"]}
+	var kit := {"a": ["vest", "smg"], "b": ["heavy_vest", "deagle"], "c": ["vest", "assault_rifle"], "d": ["riot_gear", "magnum"], "m": ["vest", "medkit", "medkit"], "e": ["heavy_vest", "medkit"]}
 	for id in kit.get(g, []):
 		Inventory.add(Game, id)

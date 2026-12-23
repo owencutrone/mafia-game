@@ -243,6 +243,22 @@ const FOUNDATION := 1500 ## what the Price Foundation needs each week in ending 
 const GANGS := ["romano", "hernandez", "kim", "ocampo"]
 
 
+## Ending C pays no one and owes no one: its weeks are quiet, in the Ghost's voice.
+const GHOST_WEEKS := [
+	"Nobody called this week. Nobody knows your number, and you are starting to like that.",
+	"Dice waved from across the street and kept walking. You waved back. That was the whole conversation.",
+	"A stranger asked if you were the guy from the Cistern. You said no. He believed you.",
+	"Lisa's rent got paid by an envelope with no name on it. She knows. She never says.",
+]
+## One extra line in the first morning report of each ending.
+const FIRST_WEEK := {
+	"A": "First week: the Foundation's phone rang forty times. Lisa wrote the list on the back of a menu. It is a long list.",
+	"B": "First week: four crews, four envelopes, and not one hello. Kee counted it twice and left without a word.",
+	"C": "First week: forty dollars and a bag. The Terrace looks different when nobody is looking at you.",
+	"D": "First week: the book is open on your desk. Everybody is at peace. Nobody is sure for how long.",
+}
+
+
 ## Called once a week from Business.end_day in Part 2. Returns lines for the morning report.
 static func week(b: Dictionary, game: Node, _rng: RandomNumberGenerator) -> String:
 	if part2() == "" or not b.has("p2"):
@@ -285,7 +301,9 @@ static func week(b: Dictionary, game: Node, _rng: RandomNumberGenerator) -> Stri
 			if not bool(p.peace):
 				out.append("The peace is gone. All four crews are watching you.")
 		"C":
-			pass
+			out.append(GHOST_WEEKS[(int(p.week) - 1) % GHOST_WEEKS.size()])
+	if int(p.week) == 1 and FIRST_WEEK.has(str(p.ending)):
+		out.append(FIRST_WEEK[str(p.ending)])
 	return "\n".join(out)
 
 

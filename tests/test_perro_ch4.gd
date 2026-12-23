@@ -59,6 +59,12 @@ func _files() -> void:
 				for who in sh.get("stage", []):
 					check(who == "you" or Game.PEOPLE.has(who) or sh.get("looks", {}).has(who), "%s: nobody to draw for %s" % [at, who])
 		check(Perro.leaks(JSON.stringify(m)).is_empty(), "%s names the old family: %s" % [id, Perro.leaks(JSON.stringify(m))])
+	# year-later scenes: a line about Soup's restaurant must follow the soup_restaurant flag, not be told to everyone
+	for sc in ["year_a", "year_b", "year_c", "year_d"]:
+		for sh: Dictionary in Missions.mission("m26").scenes[sc]:
+			var tx := str(sh.get("text", ""))
+			if ("restaurant" in tx.to_lower() or "SOUP'S" in tx) and not sh.get("if", {}).has("soup_restaurant"):
+				check(false, "%s tells everyone about Soup's restaurant: %s" % [sc, tx.substr(0, 50)])
 	check(Chase.VEHICLES.has("hearse"), "the hearse can be driven")
 	# hand-test findings (Dec 22): the stealth jobs need a real bank room (else they ran on the old default level), and the finale
 	# fight and the hearse chase must stay winnable by a human-like player (bot: 54% fight, 80% chase).

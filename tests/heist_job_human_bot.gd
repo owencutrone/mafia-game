@@ -97,6 +97,7 @@ func _play(tid: String, prep: String, seed_: int) -> Dictionary:
 	var hist: Array = []
 	var did_panel := false
 	var flash_t := 0.0
+	var med_t := 0.0
 	var top: int = h.floors.size() - 1
 	while not h.over and t < 420.0:
 		t += dt
@@ -139,6 +140,8 @@ func _play(tid: String, prep: String, seed_: int) -> Dictionary:
 				bd = d
 				tgt = g
 		if OS.get_environment("DBG2") != "" and int(t * 30) % 150 == 0: print("t ", snappedf(t, 1), " fl ", h.fl, " pos ", h.player.pos.round(), " tag ", tag, " tgt ", (tgt.pos.round() if tgt else "-"), " panel ", h.panel_pos.round(), " pt ", snappedf(h.panel_t, 0.1), " path ", path.size(), " ammo ", h.ammo, " spare ", h.spare, " alarm ", snappedf(h.alarm, 1))
+		if h.player.hp <= 2 and t > med_t and h.use_medkit():
+			med_t = t + 2.0
 		hist.append(tgt.pos if tgt else Vector2.ZERO)
 		if hist.size() > 8:
 			hist.pop_front()
@@ -231,6 +234,6 @@ func _play(tid: String, prep: String, seed_: int) -> Dictionary:
 func _gear() -> void:
 	var g := OS.get_environment("GEAR")
 	Game.facts.inv = {"carry": {}, "trunks": {}, "stash": {}}
-	var kit := {"a": ["vest", "smg"], "b": ["heavy_vest", "deagle"], "c": ["vest", "assault_rifle"], "d": ["riot_gear", "magnum"]}
+	var kit := {"a": ["vest", "smg"], "b": ["heavy_vest", "deagle"], "c": ["vest", "assault_rifle"], "d": ["riot_gear", "magnum"], "m": ["vest", "medkit", "medkit"], "e": ["heavy_vest", "medkit"]}
 	for id in kit.get(g, []):
 		Inventory.add(Game, id)
