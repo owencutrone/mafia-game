@@ -166,8 +166,8 @@ static func start_part2(ending: String) -> void:
 ## Old-story words swapped for the Santo Perro ones, longest first. Part 2 text is written once, in the old words.
 const SWAP := [
 	["Detective Anne Brennan", "Detective Ike Vaughn"], ["Detective Brennan", "Detective Vaughn"], ["Brennan", "Vaughn"],
-	["Rocco's Garage", "Dice's Garage"], ["Rocco", "Shawn"], ["Nonna Lucia's", "Lisa's"], ["Nonna's", "Lisa's"], ["Nonna", "Lisa"],
-	["Jackson's chair", "Moss's chair"], ["Little Harbor", "The Port"], ["Santoro Tower", "Price Tower"], ["Santoro", "Price"],
+	["Rocco's Garage", "Dice's Garage"], ["Rocco", "Shawn"], ["Sal's ", "Dice's "], ["Nonna Lucia's", "Lisa's"], ["Nonna's", "Lisa's"], ["Nonna", "Lisa"],
+	["Jackson's chair", "Moss's chair"], ["Little Harbor", "The Port"], ["Harbor Arms", "Mr. Fish's Bait & Tackle"], ["Santoro Tower", "Price Tower"], ["Santoro", "Price"],
 ]
 
 ## The text, with old-story names swapped in a perro game. Anything else comes back as it was.
