@@ -66,7 +66,7 @@ func _ready() -> void:
 	mm.waypoint_requested.connect(func(t: Vector2i): _set_waypoint(t))
 	hud.objective = func(): return Waypoint.city_lines(city, _nbrs(), view.tile_at(view.player_pos))
 	hud.arrows.provider = _arrow_targets
-	hud.hint.text = "WASD drives (Space = handbrake drift).   F: get in / out of your car.   E: enter a door or talk.   Click a place: set a waypoint.   H = help."
+	hud.hint.text = _controls_line()
 	hud.menu_pressed.connect(func(): pause.open())
 	hud.phone_pressed.connect(func(): pause.open_phone())
 	dialogue = DialogueBox.new()
@@ -269,6 +269,9 @@ func _play_encounter() -> bool:
 		get_tree().change_scene_to_file("res://scenes/street_fight.tscn")
 		return true
 	if Game.facts.get("first_gun", false) and key in ["R", "X", "D"] and randf() < 0.2:
+		var sw := Cover.witness(Game, RandomNumberGenerator.new(), "shoot", 1.0)
+		if sw != "":
+			Game.news.emit(sw)
 		get_tree().change_scene_to_file("res://scenes/street_fight.tscn") # thugs with guns: a street shootout
 		return true
 	if Game.start_encounter(key):
@@ -375,6 +378,14 @@ func _process(delta: float) -> void:
 	if _poll_t <= 0.0: # scenes that were held back while you drove fire once you have stopped
 		_poll_t = 0.3
 		_maybe_chapter_card()
+		var td_msg := StreetLeague.test_drive_check(Game)
+		if td_msg != "":
+			Game.news.emit(td_msg)
+			Game.changed.emit()
+		var park_msg := Cars.parking_check(Game)
+		if park_msg != "":
+			Game.news.emit(park_msg)
+			Game.changed.emit()
 		_maybe_story()
 		_maybe_mourn()
 		_maybe_funeral()
@@ -433,7 +444,7 @@ func _process(delta: float) -> void:
 	_crash_check()
 	var spd := SPEED * _vehicle_mult() * (1.4 if Game.ultimate == "wheelman" else 1.0)
 	if path.size() == 1 and Game.vehicle != "": # ease off into the last block; a heavy car floats further. Never below 35%, so arrival always fires
-		var run := 48.0 * Cars.brake(Game.vehicle)
+		var run := 48.0 * Cars.brake(Game.vehicle, Game)
 		spd *= clampf(view.player_pos.distance_to(target) / run, 0.35, 1.0)
 	if target != view.player_pos:
 		var nd: Vector2 = (target - view.player_pos).normalized()
@@ -442,7 +453,7 @@ func _process(delta: float) -> void:
 			view.add_skid(view.player_pos, view.player_dir, sk, true)
 			if sk >= 0.8:
 				Audio.play_sfx("tire_screech", 0.0, -8.0)
-			_throttle = maxf(0.4, _throttle - 0.3 * Cars.brake(Game.vehicle))
+			_throttle = maxf(0.4, _throttle - 0.3 * Cars.brake(Game.vehicle, Game))
 		view.player_dir = nd
 	view.player_pos = view.player_pos.move_toward(target, spd * 48.0 * delta)
 	if view.player_pos.distance_to(target) < 1.0:
@@ -565,15 +576,29 @@ func _pursuit_tick(delta: float) -> void:
 	elif Pursuit.stars_for_heat(heat) > 0 and view.cop_near(320.0) and (Pursuit.stars_for_heat(heat) >= 2 or absf(_car.speed) > 140.0):
 		want = Pursuit.stars_for_heat(heat) # a patrol car spots a wanted man (or a speeder): the chase starts
 	var tk: Vector2i = view.tile_at(_car.pos)
-	pu.hidden = city.tiles[tk.y][tk.x] == City.DIRT if (tk.x >= 0 and tk.y >= 0 and tk.y < city.tiles.size() and tk.x < city.tiles[0].size()) else false
+	pu.hidden = city.is_hideout(tk)
 	if Game.vehicle == "" and _car.velocity_world.length() < 20.0:
 		pu.hidden = true # on foot and keeping still: cops cruise past
 	var before := pu.stars
+	pu.lose_rate = Cover.lose_rate(Game)
+	if Game.facts.has("call_off"): # a cop on the payroll called the chase off (Cover)
+		Game.facts.erase("call_off")
+		if pu.stars > 0:
+			pu.reset()
+			Audio.chase_end()
+			Game.facts.biz.heat = minf(float(Game.facts.biz.heat), 14.0)
+			Game.news.emit("The chase is called off.")
+		return
 	pu.update(delta, _car, want)
+	if pu.stars > 0:
+		Game.facts["chase_stars"] = pu.stars
+	elif Game.facts.has("chase_stars"):
+		Game.facts.erase("chase_stars")
 	if pu.stars > 0:
 		Audio.siren_distance(pu.nearest_cop_dist(_car.pos))
 	if pu.stars > 0 and before == 0:
 		Audio.chase_start()
+		Cover.chase_started(Game) # they have your car and plate now: swap cars, plates or disguise to shake it
 		Game.news.emit("Sirens! The cops are after you (%d star%s). Lose them: break line of sight, hide, or outrun them." % [pu.stars, "" if pu.stars == 1 else "s"])
 	for h in pu.hits:
 		if Game.vehicle != "" and Cars.CARS.has(Game.vehicle):
@@ -646,7 +671,7 @@ func _start_drive_event(gid: String) -> void:
 func _end_drive_event(walked_away: bool) -> void:
 	var gid := _drive_ev.id
 	_drive_ev.phase = "idle"
-	hud.hint.text = "WASD drives (Space = handbrake drift).   F: get in / out of your car.   E: enter a door or talk.   Click a place: set a waypoint.   H = help."
+	hud.hint.text = _controls_line()
 	if gid == "getaway":
 		_pursuit.reset()
 		Audio.chase_end()
@@ -703,14 +728,21 @@ const WALK_SPEED := 130.0
 func _free_drive(delta: float) -> void:
 	_hit_cd -= delta
 	Crash.heal(Game, delta * 0.12) # injuries mend: about 8 minutes of play from badly hurt to fine
+	if _thrown_t > 0.0: # flung out of the saddle or the windscreen: a ragdoll for a moment, then back on your feet
+		_thrown_t -= delta
+		_car.stop()
+		Audio.drive_stop()
+		if _thrown_t <= 0.0:
+			_end_throw()
+		return
 	if _input_busy():
 		_car.stop()
 		Audio.drive_stop()
 		return
-	var fwd := Input.is_physical_key_pressed(KEY_W)
-	var back := Input.is_physical_key_pressed(KEY_S)
-	var left := Input.is_physical_key_pressed(KEY_A)
-	var right := Input.is_physical_key_pressed(KEY_D)
+	var fwd := Keys.held("forward")
+	var back := Keys.held("back")
+	var left := Keys.held("left")
+	var right := Keys.held("right")
 	var keys := fwd or back or left or right
 	if not path.is_empty():
 		if not keys:
@@ -731,17 +763,22 @@ func _free_drive(delta: float) -> void:
 		cam.set("follow", true)
 	_car.is_road = func(t: Vector2i) -> bool: return city.is_road(t)
 	_car.solid_rect = city.solid_rect
+	_car.blockers = city.roundabouts
 	if Game.vehicle != "":
+		if not Game.facts.get("drive_tip_shown", false) and not dialogue.visible: # one-time driving tutorial on first car use
+			Game.facts["drive_tip_shown"] = true
+			Game.news.emit("Driving: %s accelerates, %s brakes, %s and %s steer, %s is the handbrake (drift). %s gets you out, and H lists every key." % [Keys.name_of("forward"), Keys.name_of("back"), Keys.name_of("left"), Keys.name_of("right"), Keys.name_of("handbrake"), Keys.name_of("vehicle")])
 		_car.setup_for(Game.vehicle, Game, _free_mult())
 		_car.throttle = 1.0 if fwd else 0.0
 		_car.braking = 1.0 if back else 0.0
 		_car.steer_input = (1.0 if right else 0.0) - (1.0 if left else 0.0)
-		_car.handbrake = Input.is_physical_key_pressed(KEY_SPACE)
+		_car.handbrake = Keys.held("handbrake")
 		_car.step(delta)
 		if _car.last_impact > Crash.MIN_CLOSING and _hit_cd <= 0.0:
 			_hit_cd = 1.2
 			_report_crash(_car.last_impact, "wall", _car.pos)
 		_crash_check()
+		_hit_walkers(delta)
 		_last_drift_fx -= delta
 		if _car.is_sliding and absf(_car.speed) > 70.0 and _last_drift_fx <= 0.0:
 			_last_drift_fx = 0.12
@@ -782,8 +819,8 @@ var _poll_t := 0.0
 func _is_still() -> bool:
 	if not path.is_empty() or arrive_action != "" or _car.velocity_world.length() > 12.0:
 		return false
-	for k in [KEY_W, KEY_A, KEY_S, KEY_D]:
-		if Input.is_physical_key_pressed(k):
+	for a in ["forward", "back", "left", "right"]:
+		if Keys.held(a):
 			return false
 	return true
 
@@ -884,10 +921,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_car.stop()
 		Game.changed.emit()
 		return
-	if event is InputEventKey and event.pressed and not event.echo and not _input_busy() and not dialogue.visible and (event.physical_keycode == KEY_F or event.physical_keycode == KEY_J):
+	if event is InputEventKey and event.pressed and not event.echo and not _input_busy() and not dialogue.visible and (Keys.pressed(event, "vehicle") or event.physical_keycode == KEY_J):
 		var here: Vector2i = view.tile_at(view.player_pos)
 		var msg := ""
-		if event.physical_keycode == KEY_F:
+		if Keys.pressed(event, "vehicle"):
 			if Game.vehicle != "" and _car.velocity_world.length() > 90.0:
 				Game.news.emit("Slow down first: you can't jump out at speed.")
 				return
@@ -901,7 +938,11 @@ func _unhandled_input(event: InputEvent) -> void:
 					view.player_pos = Cars.parked_pos(pk, view)
 					view.player_dir = Vector2.from_angle(float(pk.get("ang", 0.0)))
 			else:
-				msg = Cars.park(Game, here, view.player_pos, view.player_dir.angle()) + " " + CarTrouble.park_ticket(Game, city.district_key(Vector2i(clampi(here.x / City.BLOCK, 0, City.BW - 1), clampi(here.y / City.BLOCK, 0, City.BH - 1))) in ["D"], _dir_rng)
+				msg = Cars.park(Game, here, view.player_pos, view.player_dir.angle()) + " "
+				var busy_curb: bool = city.district_key(Vector2i(clampi(here.x / City.BLOCK, 0, City.BW - 1), clampi(here.y / City.BLOCK, 0, City.BH - 1))) in ["D"]
+				Cars.mark_parking(Game, busy_curb)
+				if busy_curb and CarTrouble.enabled(Game):
+					msg += "No parking downtown: ticket in %d hours, tow in %d." % [int(Cars.TICKET_HOURS), int(Cars.TOW_HOURS)]
 				_car.stop()
 		elif Game.vehicle == "" and not Game.facts.has("parked") and _near_traffic():
 			var jr := RandomNumberGenerator.new()
@@ -910,13 +951,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			msg = Cars.jack_kind(Game, str(tgt.kind), str(tgt.color), jr)
 			if Game.vehicle != "":
 				Audio.car_door()
+				var wm := Cover.witness(Game, jr, "jack", 1.4 if _near_traffic() else 1.0)
+				if wm != "":
+					msg += " " + wm
 		if msg != "":
 			Game.news.emit(msg)
 			Game.changed.emit()
 		return
 	if _input_busy():
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == Keys.code("enter"):
 		if not enter_nearby():
 			_e_buffer = 0.5 # pressed a hair early: enter as soon as you reach a door
 		return
@@ -1042,6 +1086,10 @@ func enter_nearby() -> bool:
 	return true
 
 
+func _controls_line() -> String:
+	return "%s%s%s%s drive (%s = handbrake drift).   %s: get in / out of your car.   %s: enter a door or talk.   Click a place: set a waypoint.   H = help." % [Keys.name_of("forward"), Keys.name_of("left"), Keys.name_of("back"), Keys.name_of("right"), Keys.name_of("handbrake"), Keys.name_of("vehicle"), Keys.name_of("enter")]
+
+
 func _update_enter_hint(delta: float) -> void:
 	if _e_buffer > 0.0:
 		_e_buffer -= delta
@@ -1067,11 +1115,11 @@ func _update_enter_hint(delta: float) -> void:
 	var pid := "" if _input_busy() else nearby_place()
 	var who := "" if _input_busy() else nearby_person()
 	if pid != "":
-		_enter_hint.text = "E: enter %s" % city.places[pid].name
+		_enter_hint.text = "%s: enter %s" % [Keys.name_of("enter"), city.places[pid].name]
 	elif who != "":
-		_enter_hint.text = "E: talk to %s" % Game.PEOPLE[who].name
+		_enter_hint.text = "%s: talk to %s" % [Keys.name_of("enter"), Game.PEOPLE[who].name]
 	elif not _input_busy() and Game.vehicle == "" and parked_car_near():
-		_enter_hint.text = "F: get in your %s" % Cars.CARS[Game.facts.parked.id].name.to_lower()
+		_enter_hint.text = "%s: get in your %s" % [Keys.name_of("vehicle"), Cars.CARS[Game.facts.parked.id].name.to_lower()]
 	else:
 		_enter_hint.text = ""
 
@@ -1236,6 +1284,10 @@ func _travel(to_id: String, hours: float, kind: String, news: String) -> void:
 
 
 func _open_place(pid: String) -> void:
+	var haul_msg := Cars.haul_deliver(Game, pid)
+	if haul_msg != "":
+		Game.news.emit(haul_msg)
+		Game.changed.emit()
 	if Game.is_perro() and Missions.on_place(pid): # this is where the mission sent you
 		if Game.location != "":
 			Audio.door_open()
@@ -1278,6 +1330,13 @@ func _open_place(pid: String) -> void:
 			_menu.visible = false
 			dialogue.open(id))
 		col.add_child(b)
+	if pid == Boats.MARINA:
+		any = true
+		var mb := Retro.button("Browse boats", 280)
+		mb.pressed.connect(func():
+			_menu.visible = false
+			ShopPanel.open_marina(self))
+		col.add_child(mb)
 	var extra_rooms := []
 	if pid == "lucia" and Game.gang == "romano" and Game.story >= 12:
 		extra_rooms.append(["Sunday dinner with the family", "sunday_dinner"])
@@ -1316,6 +1375,16 @@ func _open_place(pid: String) -> void:
 			Iris.go(get_tree(), INTERIOR_SCENE))
 		col.add_child(hb)
 	if pid == "home" and Game.facts.has("biz"):
+		for pr in [["beach_house", "Drive down to the beach house"], ["mansion", "Go up to the hilltop mansion"]]:
+			if not Lifestyle.owned(Game, pr[0]):
+				continue
+			var pid2: String = pr[0]
+			var pb := Retro.button(pr[1], 280)
+			pb.pressed.connect(func():
+				Game.location = pid2
+				Audio.door_open()
+				Iris.go(get_tree(), INTERIOR_SCENE))
+			col.add_child(pb)
 		for sid in Sites.owned(Game.facts.biz):
 			var sidd: String = sid
 			var sb := Retro.button("Visit the " + Sites.SITES[sid].name.to_lower(), 280)
@@ -1368,7 +1437,54 @@ func _open_place(pid: String) -> void:
 	Audio.ui_open()
 
 
+var _thrown_t := 0.0
+var _throw_body: Dictionary = {}
+var _walker_cd := 0.0
+
+
+## A hard crash flings the rider off a bike, or the driver through the windscreen of a car at ejection speed.
+func _maybe_throw(closing: float) -> void:
+	if _thrown_t > 0.0 or not Ragdoll.thrown(Game, Game.vehicle, closing):
+		return
+	var bike := Ragdoll.is_bike(Game.vehicle)
+	var fwd := Vector2.from_angle(_car.heading) * (1.0 if _car.speed >= 0.0 else -1.0)
+	_throw_body = view.ragdolls.launch(_car.pos, fwd * minf(closing * 0.9, 460.0), PixelPerson.look_for("player"), "rider")
+	view.player_hidden = true
+	_thrown_t = 2.2 if bike else 1.8
+	Crash.injure(Game, Ragdoll.thrown_injury(closing, bike))
+	Audio.body_fall()
+	Game.news.emit("You are thrown off the bike!" if bike else "You are thrown from the car!")
+
+
+func _end_throw() -> void:
+	view.player_hidden = false
+	if not _throw_body.is_empty():
+		_throw_body["hide"] = true
+		_throw_body = {}
+
+
+## Driving into walkers knocks them down (they lie a few seconds, then get up). No one dies; the cops do not like it.
+func _hit_walkers(delta: float) -> void:
+	_walker_cd -= delta
+	if _walker_cd > 0.0 or not Ragdoll.walker_hit(_car.speed):
+		return
+	var fwd := Vector2.from_angle(_car.heading) * (1.0 if _car.speed >= 0.0 else -1.0)
+	var hit: Array = view._life.knock_down(_car.pos + fwd * 8.0, 17.0)
+	if hit.is_empty():
+		return
+	_walker_cd = 0.25
+	for h in hit:
+		view.ragdolls.launch(h.pos, Ragdoll.car_hit_velocity(_car.velocity_world, _car.pos, h.pos, Cars.weight(Game.vehicle)), h.look)
+	Audio.body_fall()
+	_car.apply_impulse(_car.velocity_world * 0.85, 0.0)
+	view._life.gawk([_car.pos], 150.0)
+	if Game.facts.get("biz", null) is Dictionary and Game.facts.biz.has("heat"):
+		Game.facts.biz.heat = minf(100.0, float(Game.facts.biz.heat) + 3.0 * hit.size())
+	Game.news.emit("You knocked down %s!" % ("a pedestrian" if hit.size() == 1 else "%d pedestrians" % hit.size()))
+
+
 ## Damage, injury, sound and bystanders for one impact (closing speed in px/s); the same rules for walls and cars.
+var _cover_rng := RandomNumberGenerator.new()
 func _report_crash(closing: float, what: String, at: Vector2) -> void:
 	if Game.vehicle == "" or not Cars.CARS.has(Game.vehicle):
 		return
@@ -1383,12 +1499,16 @@ func _report_crash(closing: float, what: String, at: Vector2) -> void:
 		Audio.glass_break()
 	if hurt > 0.0:
 		Audio.body_fall()
+	_maybe_throw(closing)
 	view.add_skid(at, Vector2.from_angle(_car.heading), 0.8, true)
 	view._life.gawk([at], 170.0) # walkers stop and stare at the noise
 	var nm: String = Cars.CARS[Game.vehicle].name.to_lower()
 	var msg := "Crunch! Your %s hit a %s (%d%% damage)." % [nm, what, int(Cars.damage(Game, Game.vehicle))]
 	if st != was and st != "clean":
 		msg += {"dented": " It is dented.", "smoking": " It is smoking.", "wrecked": " It is a wreck."}.get(st, "")
+	var cw := Cover.witness(Game, _cover_rng, "crash", clampf(closing / 220.0, 0.3, 2.0))
+	if cw != "":
+		msg += " " + cw
 	if hurt >= 20.0:
 		msg += " You are badly hurt."
 	elif hurt > 0.0:

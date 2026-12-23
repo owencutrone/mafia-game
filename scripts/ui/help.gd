@@ -3,22 +3,22 @@ extends CanvasLayer
 
 const CONTROLS := [
 	["On the city map", ""],
-	["W / S", "Accelerate / brake and reverse (on foot: walk)"],
-	["A / D", "Steer"],
-	["Space", "Handbrake: slide round corners (drift)"],
-	["E", "Go into the door you are at, or talk to the person next to you"],
+	["{forward} / {back}", "Accelerate / brake and reverse (on foot: walk)"],
+	["{left} / {right}", "Steer"],
+	["{handbrake}", "Handbrake: slide round corners (drift)"],
+	["{enter}", "Go into the door you are at, or talk to the person next to you"],
 	["Click a place", "Set a waypoint (click it again to clear). Drive there yourself"],
 	["Shift + click", "Take a taxi: pay by distance, get there fast"],
 	["Arrow keys / right-drag", "Move the camera.  Mouse wheel: zoom"],
 	["K", "Phone: buy cars and buildings from anywhere on the map"],
-	["F", "Get out (park where you stopped) / get back in when you stand next to your car"],
+	["{vehicle}", "Get out (park where you stopped) / get back in when you stand next to your car"],
 	["J", "On foot beside traffic: steal the car (big heat)"],
 	["R", "Car radio: change the station (while in a car)"],
 	["T", "Territory map: who holds what, heat, disputes, unexplored areas"],
 	["B", "Your business (once you run your own outfit)"],
 	["Tab", "Your desk: current job, rolodex, notebook"],
 	["Inside buildings", ""],
-	["WASD", "Walk"],
+	["{forward}{left}{back}{right}", "Walk"],
 	["E / Space / Enter", "Talk to the person next to you, or use a bed, safe, coffin or front desk"],
 	["G", "Play the tables (in the Golden Horseshoe casino)"],
 	["In a heist", ""],
@@ -30,7 +30,7 @@ const CONTROLS := [
 	["C", "Throw a coin at the mouse: guards go look (4 per heist)"],
 	["F", "Drag a downed friend to the car or back door"],
 	["Anywhere", ""],
-	["Esc", "Pause menu: save, load, settings, People & Gangs"],
+	["Esc", "Pause menu: save, load, settings (rebind city keys there), People & Gangs"],
 	["H", "This help screen"],
 ]
 const TIPS := [
@@ -46,7 +46,8 @@ var panel: PanelContainer
 var _owns_pause := false
 var dim: ColorRect
 var search: LineEdit
-var rows: Array = []  # [Control, searchable text]
+var rows: Array = []
+var _key_labels: Array = [] # [Label, template] so rebinding shows up the next time help opens  # [Control, searchable text]
 
 
 func _ready() -> void:
@@ -79,7 +80,8 @@ func _ready() -> void:
 			col.add_child(Retro.label(c[0], 17, Retro.EDGE))
 		else:
 			var row := HBoxContainer.new()
-			var k := Retro.label("  " + c[0], 16)
+			var k := Retro.label("  " + _fill(c[0]), 16)
+			_key_labels.append([k, c[0]])
 			k.custom_minimum_size = Vector2(260, 0)
 			row.add_child(k)
 			var d := Retro.label(c[1], 16, Retro.DIM)
@@ -105,7 +107,15 @@ func filter(q: String) -> void:
 		r[0].visible = q == "" or q in r[1]
 
 
+func _fill(t: String) -> String:
+	for a in Keys.ACTIONS:
+		t = t.replace("{%s}" % a[0], Keys.name_of(a[0]))
+	return t
+
+
 func toggle() -> void:
+	for kl in _key_labels:
+		kl[0].text = "  " + _fill(kl[1])
 	panel.visible = not panel.visible
 	dim.visible = panel.visible
 	# the game freezes behind the help so WASD and clocks do not run under it (and unfreezes after, unless something else paused it)

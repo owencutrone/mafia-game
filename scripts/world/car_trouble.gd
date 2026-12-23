@@ -23,7 +23,8 @@ static func load_mult(game: Node) -> float:
 	var n := 0
 	for k in bag:
 		n += int(bag[k])
-	var cap := maxi(1, int(Cars.CARS[game.vehicle].trunk))
+	var cap := maxi(1, Cars.trunk_cap(game, game.vehicle))
+	n += Cars.haul_load(game)
 	return 1.0 - 0.3 * clampf(float(n) / cap, 0.0, 1.0)
 
 

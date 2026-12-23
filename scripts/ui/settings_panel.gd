@@ -7,6 +7,9 @@ signal back_pressed
 var _value_labels := {}
 var _scroll := ScrollContainer.new()
 var _body := VBoxContainer.new()
+var _key_btns := {}
+var _waiting := ""
+var _wait_btn: Button
 
 
 func _ready() -> void:
@@ -113,6 +116,32 @@ func _ready() -> void:
 		nt.text = "Timed choices: Off" if Settings.no_timer else "Timed choices: On"
 		Settings.save())
 	_body.add_child(nt)
+	_body.add_child(MenuStyle.label("City controls (click a key, then press the new one)", 16, MenuStyle.GOLD))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 6)
+	_body.add_child(grid)
+	for a in Keys.ACTIONS:
+		var al := MenuStyle.label(a[1], 17, MenuStyle.TEXT, false, 400)
+		al.custom_minimum_size = Vector2(300, 0)
+		al.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		grid.add_child(al)
+		var kb := MenuStyle.button(Keys.name_of(a[0]))
+		kb.custom_minimum_size = Vector2(150, 36)
+		var act: String = a[0]
+		kb.pressed.connect(func():
+			kb.text = "Press a key..."
+			_waiting = act
+			_wait_btn = kb)
+		_key_btns[act] = kb
+		grid.add_child(kb)
+	var rs := MenuStyle.button("Reset keys")
+	rs.custom_minimum_size = Vector2(160, 36)
+	rs.pressed.connect(func():
+		Keys.reset()
+		_refresh_keys())
+	_body.add_child(rs)
 	var back := MenuStyle.button("Back")
 	back.custom_minimum_size = Vector2(200, 50)
 	back.pressed.connect(func(): back_pressed.emit())
@@ -129,3 +158,19 @@ func _process(_d: float) -> void:
 	if visible:
 		var h := get_viewport().get_visible_rect().size.y - 260.0 # heading + Back + panel padding
 		_scroll.custom_minimum_size.y = clampf(minf(_body.get_combined_minimum_size().y, h), 120.0, 2000.0)
+
+
+func _refresh_keys() -> void:
+	for a in _key_btns:
+		_key_btns[a].text = Keys.name_of(a)
+
+
+## While a key button waits, the next key press (not Esc) becomes the binding.
+func _input(event: InputEvent) -> void:
+	if _waiting == "" or not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	get_viewport().set_input_as_handled()
+	if event.physical_keycode != KEY_ESCAPE:
+		Keys.rebind(_waiting, event.physical_keycode)
+	_waiting = ""
+	_refresh_keys()

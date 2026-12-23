@@ -30,6 +30,7 @@ var rng := RandomNumberGenerator.new()
 var is_road: Callable = func(_t: Vector2i) -> bool: return true
 var hidden := false ## the city sets this when the player sits in an alley or garage: sight is lost twice as fast
 var busted := false
+var lose_rate := 1.0 ## > 1 when you are disguised or changed cars (Cover.lose_rate)
 var lose_t := 0.0
 var bust_t := 0.0
 var evaded := 0
@@ -449,7 +450,7 @@ func nearest_cop_dist(p: Vector2) -> float:
 func _lose(delta: float, nearest: float) -> void:
 	var calm := nearest > SEE_DIST or (hidden and nearest > 120.0)
 	if calm:
-		lose_t += delta * (2.0 if hidden else 1.0)
+		lose_t += delta * (2.0 if hidden else 1.0) * lose_rate
 		if phase == "chase" and lose_t > 2.0:
 			phase = "search"
 	else:

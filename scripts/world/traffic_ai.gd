@@ -14,6 +14,9 @@ const STOP_LINE := 56.0    # stop this far before the crossing centre (the cross
 const CYCLE := 10.0        # signal cycle (s): 4.5 one way, 0.5 all red, 4.5 other way, 0.5 all red
 const YIELD_AHEAD := 90.0  # brake for the player this far ahead in the lane
 const RAM_RANGE := 26.0
+const RING_R := 56.0       # radius cars circle at around a roundabout island
+const RING_ENTRY := 84.0   # distance from the centre where cars enter and leave the ring
+const RING_SPEED := 70.0
 
 var segs: Array = []
 var nodes: Array = []      # crossings: {pos, h_seg, v_seg, off}
@@ -23,6 +26,7 @@ var t := 0.0
 var rng := RandomNumberGenerator.new()
 var rams := 0              # cop rams since last take_rams()
 var shots := 0             # gang drive-by shots since last take_shots()
+var rings: Array = []      # roundabout centres (Vector2); crossings at these points have no signal, cars circle the island
 var honks: Array = []      # positions of cars that just honked (cleared by view)
 
 
@@ -45,11 +49,24 @@ func setup(road_segs: Array, seed_v := 5) -> void:
 			if cx < hs.lo or cx > hs.hi or cy < vs.lo or cy > vs.hi:
 				continue
 			var off: float = float((int(vs.line) * 7 + int(hs.line) * 13) % 10)
-			nodes.append({"pos": Vector2(cx, cy), "h_seg": hs, "v_seg": vs, "off": off})
-			_by_seg[hs.id].append({"at": cx, "other": vs, "off": off})
-			_by_seg[vs.id].append({"at": cy, "other": hs, "off": off})
+			var ring := _is_ring(Vector2(cx, cy))
+			nodes.append({"pos": Vector2(cx, cy), "h_seg": hs, "v_seg": vs, "off": off, "ring": ring})
+			_by_seg[hs.id].append({"at": cx, "other": vs, "off": off, "ring": ring})
+			_by_seg[vs.id].append({"at": cy, "other": hs, "off": off, "ring": ring})
 	for k in _by_seg:
 		_by_seg[k].sort_custom(func(a, b): return a.at < b.at)
+
+
+## Register roundabout centres (map thread: the middle of each carved ring). Call before setup().
+func set_rings(centres: Array) -> void:
+	rings = centres
+
+
+func _is_ring(p: Vector2) -> bool:
+	for r in rings:
+		if r.distance_to(p) < 4.0:
+			return true
+	return false
 
 
 func set_seg(c: Dictionary, sg: Dictionary) -> void:
@@ -61,6 +78,14 @@ func set_seg(c: Dictionary, sg: Dictionary) -> void:
 
 
 static func pos(c: Dictionary) -> Vector2:
+	if c.has("ring"):
+		return c.ring.ctr + Vector2.from_angle(c.ring.a) * RING_R + c.ring.off
+	if c.has("ease"):
+		return _lane_pos(c) + c.ease
+	return _lane_pos(c)
+
+
+static func _lane_pos(c: Dictionary) -> Vector2:
 	var lane: float = c.line * TS + TS + (TS / 2.0 if c.dir > 0 else -TS / 2.0) # one lane per road row
 	return Vector2(c.at, lane) if c.h else Vector2(lane, c.at)
 
@@ -100,6 +125,13 @@ func step(cars: Array, delta: float, player: Vector2, player_dir := Vector2.RIGH
 		if c.get("hold", false) or c.get("stuck", false):
 			c.v = 0.0
 			continue
+		if c.has("ring"):
+			_ring_step(c, cars, delta)
+			continue
+		if c.has("ease"):
+			c.ease = c.ease.move_toward(Vector2.ZERO, 70.0 * delta)
+			if c.ease == Vector2.ZERO:
+				c.erase("ease")
 		var want := _desired_speed(c, cars, player, player_dir, delta)
 		if c.v < want:
 			c.v = minf(want, c.v + ACCEL * delta)
@@ -107,6 +139,10 @@ func step(cars: Array, delta: float, player: Vector2, player_dir := Vector2.RIGH
 			c.v = maxf(want, c.v - BRAKE * delta)
 		var prev: float = c.at
 		c.at += c.dir * c.v * delta
+		if not rings.is_empty() and not c.get("hunting", false):
+			_try_enter_ring(c, prev, cars)
+		if c.has("ring"):
+			continue
 		_crossing(c, prev, player)
 		if c.at > c.hi:
 			c.at = c.hi
@@ -139,7 +175,13 @@ func _desired_speed(c: Dictionary, cars: Array, player: Vector2, pdir: Vector2, 
 		var node := _next_crossing(c)
 		if not node.is_empty():
 			var d: float = (node.at - c.at) * c.dir
-			if d > 20.0 and not green(node.off, c.h, t):
+			if node.get("ring", false):
+				var ctr := _ring_centre_of(c, node)
+				if d < RING_ENTRY + 70.0:
+					want = minf(want, RING_SPEED + 20.0)   # slow for the roundabout
+				if d < RING_ENTRY + 4.0 and d > RING_ENTRY - 10.0 and _ring_busy(ctr, _ring_angle_of(c), cars):
+					want = 0.0   # yield to cars already circling
+			elif d > 20.0 and not green(node.off, c.h, t):
 				# red or all-red for me: be able to stop at the line
 				var room := maxf(d - STOP_LINE, 0.0)
 				want = minf(want, sqrt(2.0 * BRAKE * room) * 0.9)
@@ -157,6 +199,104 @@ func _desired_speed(c: Dictionary, cars: Array, player: Vector2, pdir: Vector2, 
 			honks.append(pp)
 	# player coming down the cross street into the crossing: let them pass
 	return want
+
+
+func _ring_centre_of(c: Dictionary, node: Dictionary) -> Vector2:
+	return Vector2(node.at, c.line * TS + TS) if c.h else Vector2(c.line * TS + TS, node.at)
+
+
+## Angle (screen, y down) of the ring arm a car approaches from.
+func _ring_angle_of(c: Dictionary) -> float:
+	if c.h:
+		return PI if c.dir > 0.0 else 0.0
+	return -PI / 2 if c.dir > 0.0 else PI / 2
+
+
+## A circling car sits within 1.1 rad upstream of the entry arm (traffic arrives going decreasing angle).
+func _ring_busy(ctr: Vector2, entry_a: float, cars: Array) -> bool:
+	for o in cars:
+		if o.has("ring") and o.ring.ctr.distance_to(ctr) < 2.0:
+			var gap := fposmod(o.ring.a - entry_a, TAU)   # how far ahead of the entry (going backwards in angle) it is
+			if gap < 1.1 or gap > TAU - 0.15:
+				return true
+	return false
+
+
+func _try_enter_ring(c: Dictionary, prev: float, cars: Array) -> void:
+	for n in _by_seg.get(c.seg.id, []):
+		if not n.get("ring", false):
+			continue
+		var edge: float = n.at - c.dir * RING_ENTRY
+		if (prev - edge) * (c.at - edge) > 0.0 and prev != c.at:
+			continue
+		if prev == c.at:
+			continue
+		var ctr := _ring_centre_of(c, n)
+		var ea := _ring_angle_of(c)
+		var r := rng.randf()
+		var travel := PI / 2   # right turn
+		if r < 0.60:
+			travel = PI
+		elif r < 0.85:
+			travel = PI / 2
+		elif r < 0.95:
+			travel = 1.5 * PI
+		else:
+			travel = TAU
+		var from := pos(c)
+		c["ring"] = {"ctr": ctr, "a": ea, "travel": travel, "off": Vector2.ZERO, "ea": ea}
+		c.ring.off = from - (ctr + Vector2.from_angle(ea) * RING_R)
+		c.v = minf(c.v, RING_SPEED)
+		return
+
+
+func _ring_step(c: Dictionary, cars: Array, delta: float) -> void:
+	var rg: Dictionary = c.ring
+	var w := minf(c.speed, RING_SPEED) / RING_R
+	# keep a gap to the circling car ahead
+	for o in cars:
+		if o != c and o.has("ring") and o.ring.ctr == rg.ctr:
+			var ahead := fposmod(rg.a - o.ring.a, TAU)   # o is ahead when its angle is smaller
+			if ahead < 0.45:
+				w *= 0.3
+	rg.a -= w * delta
+	rg.travel -= w * delta
+	rg.off = rg.off.move_toward(Vector2.ZERO, 70.0 * delta)
+	c.v = w * RING_R
+	if rg.travel > 0.0:
+		return
+	_exit_ring(c)
+
+
+func _exit_ring(c: Dictionary) -> void:
+	var rg: Dictionary = c.ring
+	var out := Vector2.from_angle(snappedf(rg.a, PI / 2))
+	var h: bool = absf(out.x) > 0.5
+	var target := {}
+	var ctr: Vector2 = rg.ctr
+	var pt: Vector2 = ctr + out * RING_ENTRY
+	for sg in segs:
+		if sg.h != h:
+			continue
+		var base: float = sg.line * TS + TS
+		if absf(base - (ctr.y if h else ctr.x)) > 2.0:
+			continue
+		var along: float = pt.x if h else pt.y
+		if along >= sg.lo and along <= sg.hi:
+			target = sg
+			break
+	var from := pos(c)
+	if target.is_empty():
+		target = c.seg   # dead end beyond the ring: go back the way we came
+		out = Vector2.from_angle(rg.ea)
+		h = absf(out.x) > 0.5
+		pt = ctr + out * RING_ENTRY
+	c.erase("ring")
+	set_seg(c, target)
+	c.dir = signf(out.x if h else out.y)
+	c.at = pt.x if h else pt.y
+	c["ease"] = from - _lane_pos(c)
+	c.v = minf(c.v, RING_SPEED)
 
 
 func _next_crossing(c: Dictionary) -> Dictionary:
@@ -178,6 +318,8 @@ func _crossing(c: Dictionary, prev: float, player: Vector2) -> void:
 		return
 	for n in _by_seg.get(c.seg.id, []):
 		if (prev - n.at) * (c.at - n.at) <= 0.0 and prev != c.at:
+			if n.get("ring", false):
+				return
 			var other: Dictionary = n.other
 			var cross_c: float = c.line * TS + TS # my line is the crossing point on the other street
 			var turn_p := 0.22

@@ -14,6 +14,10 @@ const LIST := {
 	"evidence": {"name": "Evidence board", "who": "Mr. Wolf or Benny's cousin", "blurb": "What the cops could pin on you. Clean it before it costs you."},
 	"payoffs": {"name": "Weekly payoffs", "who": "Your envelopes", "blurb": "Precinct, judge, newspaper. Pay weekly or pay later."},
 	"van": {"name": "Surveillance van", "who": "The plumbing van outside", "blurb": "Detective Brennan's eyes on your door."},
+	"racing": {"name": "Street league", "who": "Dice Ruiz's crowd", "blurb": "Weekly races, bets, a championship and night car meets."},
+	"ring": {"name": "Car ring", "who": "The chop shop", "blurb": "Thieves who work nights. The shop pays by the car."},
+	"cover": {"name": "Cover", "who": "The costume man, Benny's cousin's cousin", "blurb": "Disguises, fake plates, a safehouse, paying off a chase or a witness."},
+	"boats": {"name": "Marina", "who": "Cape Marina dockmaster", "blurb": "Your boats: cargo runs and cruises. Buy them at the marina in person."},
 	"dealer": {"name": "Gun dealer", "who": "Harbor Arms, after hours", "blurb": "No questions. Delivered to you."},
 }
 
@@ -23,6 +27,12 @@ const OPTS := {
 		{"id": "tune", "name": "Tune up the car", "desc": "Faster, once per car.", "cost": 3000, "risk": "", "cd": 0},
 		{"id": "plates", "name": "Swap the plates", "desc": "Heat on the car drops a little.", "cost": 1500, "risk": "Low", "cd": 2},
 		{"id": "respray", "name": "Respray it", "desc": "New colour, new car. Heat drops a lot.", "cost": 4000, "risk": "Low", "cd": 4},
+		{"id": "repair", "name": "Fix the bodywork", "desc": "Dents out, $6 a point of damage.", "cost": 0, "risk": "", "cd": 0},
+		{"id": "engine", "name": "Engine rebuild", "desc": "+12% top speed, +15% acceleration.", "cost": 12000, "risk": "", "cd": 0},
+		{"id": "brakes", "name": "Sport brakes", "desc": "Stops 20% shorter.", "cost": 3500, "risk": "", "cd": 0},
+		{"id": "suspension", "name": "Stiff suspension", "desc": "+15% grip, harder to spin out.", "cost": 6000, "risk": "", "cd": 0},
+		{"id": "trunk", "name": "Bigger trunk", "desc": "+4 slots of cargo.", "cost": 5000, "risk": "", "cd": 0},
+		{"id": "haul", "name": "Courier run", "desc": "Sal's cousin loads your trunk with parcels. Drop them in two days for cash. Bigger trunk, bigger pay.", "cost": 0, "risk": "", "cd": 0},
 	],
 	"lawyer": [
 		{"id": "retainer", "name": "Pay the retainer", "desc": "Quietly chips away at the case.", "cost": 2500, "risk": "", "cd": 3},
@@ -71,6 +81,20 @@ static func options(game: Node, sid: String) -> Array:
 		for pid in TAXI_STOPS:
 			out.append({"id": "cab:" + pid, "name": "Cab to " + TAXI_STOPS[pid], "desc": "Straight there.", "cost": 200, "risk": "", "cd": 0, "ok": true, "why": ""})
 		out.append({"id": "loop:home", "name": "Shake a tail, then home", "desc": "The driver loops the block. Heat drops, and it takes a while.", "cost": 600, "risk": "", "cd": 1, "ok": true, "why": ""})
+	elif sid == "cover":
+		for o in Cover.options(game):
+			var d: Dictionary = o.duplicate()
+			d.ok = true
+			d.why = Cover.why_not(game, str(d.id))
+			if d.why != "":
+				d.ok = false
+			out.append(d)
+	elif sid in ["racing", "ring", "boats"]:
+		for o in (Boats.options(game) if sid == "boats" else StreetLeague.options(game, sid)):
+			var d: Dictionary = o.duplicate()
+			d.ok = true
+			d.why = ""
+			out.append(d)
 	else:
 		for o in OPTS[sid]:
 			var d: Dictionary = o.duplicate()
@@ -106,6 +130,12 @@ static func options(game: Node, sid: String) -> Array:
 		elif d.id == "motion" and HeatCase.stage(game.facts.biz) < 2:
 			d.ok = false
 			d.why = "No wiretap to challenge yet."
+		elif d.id in ["engine", "brakes", "suspension", "trunk"] and (not Cars.CARS.has(game.vehicle) or Cars.has_mod(game, game.vehicle, d.id)):
+			d.ok = false
+			d.why = "No car of yours needs it." if not Cars.CARS.has(game.vehicle) else "Already fitted."
+		elif d.id == "haul" and game.facts.has("haul"):
+			d.ok = false
+			d.why = "Finish the current run first."
 		elif d.id == "tune" and (not Cars.CARS.has(game.vehicle) or game.vehicle in game.facts.get("tuned", [])):
 			d.ok = false
 			d.why = "No car of yours that needs it."
@@ -132,8 +162,20 @@ static func _use(game: Node, sid: String, oid: String, rng: RandomNumberGenerato
 	var b: Dictionary = game.facts.biz
 	var s := svc(game)
 	s.last[sid + "/" + oid] = game.day
-	if oid == "tune": # these three take their own payment
+	if sid == "cover": # takes its own payment
+		return Cover.use(game, oid, rng)
+	if oid == "tune": # these take their own payment
 		return Cars.tune(game)
+	if sid == "boats":
+		return Boats.use(game, oid, rng)
+	if sid in ["racing", "ring"]: # these take their own payment
+		return StreetLeague.use(game, oid, rng)
+	if oid == "repair":
+		return Cars.repair(game)
+	if oid == "haul":
+		return Cars.haul_start(game, rng)
+	if oid in ["engine", "brakes", "suspension", "trunk"]:
+		return Cars.install(game, oid)
 	if oid == "vest" or oid == "sights" or oid == "tidy":
 		return Shops.buy(game, "arms", oid)
 	game._cash(-int(found.cost), "%s: %s" % [LIST[sid].name, found.name])

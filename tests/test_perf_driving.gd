@@ -23,6 +23,8 @@ func _key(code: Key, down: bool) -> void:
 func _ready() -> void:
 	_run.call_deferred()
 
+var peak_stars := 0 ## most stars seen while driving (a slowed-down player can be busted by the end, which clears them)
+
 ## Drives `frames` frames at full throttle with a weaving steer, rams the nearest car now and then, returns [avg, worst] ms.
 func _drive(s: Node, frames: int) -> Array:
 	var view = s.view
@@ -48,6 +50,7 @@ func _drive(s: Node, frames: int) -> Array:
 		s._process(0.016)
 		_max_stars = maxi(_max_stars, s._pursuit.stars)
 		view._process(0.016)
+		peak_stars = maxi(peak_stars, s._pursuit.stars)
 		var ms := (Time.get_ticks_usec() - a) / 1000.0
 		total += ms
 		worst = maxf(worst, ms)
@@ -89,7 +92,11 @@ func _run() -> void:
 	print("driving 5 stars, %d traffic cars, %d pursuit cops: avg %.2f ms, worst %.2f ms (budget %.0f / %.0f)" % [view._cars.size(), s._pursuit.cops.size(), r1[0], r1[1], AVG_MS, WORST_MS])
 	check(r1[0] <= AVG_MS, "driving avg frame over budget")
 	check(r1[1] <= WORST_MS, "driving worst frame over budget")
+<<<<<<< HEAD
 	check(_max_stars > 0, "the chase actually ran (max stars %d)" % _max_stars)
+=======
+	check(peak_stars > 0, "the chase actually ran (peak stars %d)" % peak_stars)
+>>>>>>> origin/main
 	# 4x traffic
 	var base: int = view._cars.size()
 	var segs: Array = view._ai.segs

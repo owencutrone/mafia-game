@@ -177,7 +177,7 @@ func draw(ci: CanvasItem, vr: Rect2, t: float, night: float, stars_n: int, light
 
 
 func _cop_car(ci: CanvasItem, p: Vector2, vertical: bool, dir: float, t: float, siren: bool, lights: Array) -> void:
-	CityLife.car(ci, p, vertical, dir, "sedan", Color("20242e"), 0.0, true)
+	CityLife.car(ci, p, vertical, dir, "cop", Color("20242e"), 0.0, true)
 	_lightbar(ci, p, vertical, t, siren, lights)
 
 
@@ -222,7 +222,7 @@ func _draw_event(ci: CanvasItem, e: Dictionary, t: float, lights: Array) -> void
 			ci.draw_rect(Rect2(p - across * 40.0 + along * 16.0 + Vector2(-2, -22), Vector2(4, 8)), Color("ffd24a") if blink else Color("e76f51"))   # shouting
 		"arrest":
 			var cp := p - along * 20.0
-			CityLife.car(ci, cp, not h, 1.0, "sedan", Color("20242e"), 0.0, false)
+			CityLife.car(ci, cp, not h, 1.0, "cop", Color("20242e"), 0.0, false)
 			_lightbar(ci, cp, not h, t, true, lights)
 			CityLife.person(ci, p + along * 10.0 - across * 30.0, _cop_look(), 1 if h else 3, 0.0, false, 0.42)
 			CityLife.person(ci, p + along * 24.0 - across * 30.0, {"suit": Color("d86a1a"), "skin": Color("c8946a"), "hat": false, "hair": Color("1c1410"), "long": false, "tie": Color("d86a1a")}, 3 if h else 2, 0.0, false, 0.42)
@@ -230,7 +230,7 @@ func _draw_event(ci: CanvasItem, e: Dictionary, t: float, lights: Array) -> void
 			var curb := across * 12.0
 			CityLife.car(ci, p + curb, not h, 1.0, "taxi", Color("e9c46a"), 0.0, false)
 			var cp2 := p + curb - along * 30.0
-			CityLife.car(ci, cp2, not h, 1.0, "sedan", Color("20242e"), 0.0, false)
+			CityLife.car(ci, cp2, not h, 1.0, "cop", Color("20242e"), 0.0, false)
 			_lightbar(ci, cp2, not h, t, true, lights)
 			CityLife.person(ci, p + curb - along * 8.0 - across * 22.0, _cop_look(), 1 if h else 3, 0.0, false, 0.42)
 		"tow_truck":

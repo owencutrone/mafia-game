@@ -120,5 +120,77 @@ func _ready() -> void:
 	cp_c.setup_for("coupe", Game, 1.0)
 	check(cp_c.max_speed > cp_a.max_speed and cp_c.lateral_grip > cp_t.lateral_grip * 0.9, "coupe fastest, grippy")
 	check(cp_t.handbrake_lateral_grip < cp_c.handbrake_lateral_grip, "tuner slides more")
+	# customization, parking, hauling
+	Game.money = 500000
+	Game.vehicle = "sedan"
+	Game.facts.garage.append("sedan")
+	var sp0 := Cars.speed(Game, "sedan")
+	var ac0 := Cars.accel("sedan", Game)
+	var br0 := Cars.brake("sedan", Game)
+	var gr0 := Cars.grip("sedan", Game)
+	var tk0 := Cars.trunk_cap(Game, "sedan")
+	for m in ["engine", "brakes", "suspension", "trunk"]:
+		print(Cars.install(Game, m))
+	check(Cars.speed(Game, "sedan") > sp0 * 1.1 and Cars.accel("sedan", Game) > ac0 * 1.1, "engine upgrade")
+	check(Cars.brake("sedan", Game) < br0 and Cars.grip("sedan", Game) > gr0 * 1.1, "brakes and suspension")
+	check(Cars.trunk_cap(Game, "sedan") == tk0 + 4 and Inventory.cap(Game, "trunk") == tk0 + 4, "trunk upgrade feeds inventory")
+	check(Cars.install(Game, "engine").contains("already"), "no double engine")
+	print(Cars.respray_to(Game, "4f7a4a"))
+	check(Cars.color_of(Game, "sedan") == "4f7a4a" and Cars.respray_to(Game, "nope").contains("doesn't"), "paint pick")
+	Game.facts.chapter = 5
+	Game.facts.erase("wait_to")
+	Game.vehicle = "sedan"
+	Game.facts.hour = 9.0
+	Cars.park(Game, Vector2i(5, 5))
+	Cars.mark_parking(Game, true)
+	check(Cars.parking_check(Game) == "", "no ticket right away")
+	Game.facts.hour = 13.0
+	check(Cars.parking_check(Game).contains("ticket"), "ticket after 3h")
+	check(Cars.parking_check(Game) == "", "one ticket only")
+	Game.facts.hour = 16.0
+	check(Cars.parking_check(Game).contains("towed") and Game.facts.has("impound") and not Game.facts.has("parked"), "tow after 6h")
+	Game.money = 10
+	check(Cars.next_owned(Game).contains("impound clerk") and Game.vehicle == "", "impound needs the fee")
+	Game.money = 1000
+	Cars.next_owned(Game)
+	check(Game.vehicle == "sedan" and not Game.facts.has("impound"), "claimed from impound")
+	Game.money = 500000
+	Cars.park(Game, Vector2i(5, 5))
+	Cars.mark_parking(Game, false)
+	Game.facts.hour = 23.0
+	check(Cars.parking_check(Game) == "" and Game.facts.has("parked"), "quiet curb is safe")
+	Game.facts.erase("parked")
+	var rh := RandomNumberGenerator.new()
+	rh.seed = 5
+	Game.vehicle = "van"
+	Game.facts.garage.append("van")
+	print(Cars.haul_start(Game, rh))
+	var big: int = Game.facts.haul.pay
+	check(Cars.haul_start(Game, rh).contains("already"), "one haul at a time")
+	check(CarTrouble.load_mult(Game) < 1.0, "parcels weigh the car")
+	var dest: String = Game.facts.haul.to
+	check(City.PLACE_DEFS.has(dest), "drop is a real place")
+	var m1: int = Game.money
+	check(Cars.haul_deliver(Game, "nowhere") == "" and Cars.haul_deliver(Game, dest).contains("$"), "delivered")
+	check(Game.money == m1 + big and not Game.facts.has("haul"), "paid")
+	Game.vehicle = "scooter"
+	Game.facts.erase("haul_count")
+	Cars.haul_start(Game, rh)
+	check(not Game.facts.has("haul") or int(Game.facts.haul.pay) < big, "scooter earns less")
+	Game.facts.erase("haul")
+	Game.vehicle = "van"
+	Game.facts.erase("haul_count")
+	Cars.haul_start(Game, rh)
+	Game.day += 5
+	var m2: int = Game.money
+	Cars.haul_deliver(Game, Game.facts.haul.to)
+	check(Game.money == m2 + big / 2, "late pays half")
+	if not Game.facts.has("biz"):
+		Game.facts.biz = {"heat": 0.0}
+	var mech_ids := []
+	for o in Services.options(Game, "mechanic"):
+		mech_ids.append(o.id)
+	for need in ["repair", "engine", "brakes", "suspension", "trunk", "haul"]:
+		check(need in mech_ids, "mechanic offers " + need)
 	print("CARS TEST ", "PASS" if ok else "FAIL")
 	get_tree().quit()

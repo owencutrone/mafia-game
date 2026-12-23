@@ -19,6 +19,28 @@ var bought_sfx := "register" # played when a purchase takes money (homes use "ke
 var _was_paused := false
 
 
+var _scroll: ScrollContainer
+var _col: VBoxContainer
+
+
+## A short window shrinks the list so the tab buttons and Leave stay on screen (the list scrolls instead).
+func _process(_d: float) -> void:
+	if _scroll == null:
+		return
+	var others := _col.get_combined_minimum_size().y - _scroll.custom_minimum_size.y
+	var avail := get_viewport().get_visible_rect().size.y - 70.0 - others
+	_scroll.custom_minimum_size.y = clampf(avail, 100.0, 400.0)
+
+
+## Keyboard and gamepad: focus the first buy button (or Leave) so arrows and Enter / A work at once.
+func _focus_first(fallback: Button) -> void:
+	for b in _list.find_children("", "Button", true, false):
+		if not (b as Button).disabled:
+			b.grab_focus()
+			return
+	fallback.grab_focus()
+
+
 func _ready() -> void:
 	layer = 22
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -49,6 +71,8 @@ func _ready() -> void:
 		b.custom_minimum_size = Vector2(620, 0)
 		col.add_child(b)
 	var scroll := ScrollContainer.new()
+	_scroll = scroll
+	_col = col
 	scroll.custom_minimum_size = Vector2(640, 400)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)
@@ -75,6 +99,7 @@ func _ready() -> void:
 	close.pressed.connect(_close)
 	col.add_child(close)
 	_refresh()
+	_focus_first.call_deferred(close)
 	Audio.ui_open()
 
 
@@ -141,6 +166,22 @@ static func open_store(parent: Node, store: String) -> ShopPanel:
 	return _open(parent, p)
 
 
+## Cape Marina: buy boats (they stay in your slip; runs and cruises are in the phone's Services app).
+static func open_marina(parent: Node) -> ShopPanel:
+	var p := ShopPanel.new()
+	p.title = "Cape Marina"
+	p.blurb = "Slip fees run 0.1% of the boat's price a day. Cargo runs and cruises: phone, Services, Marina."
+	p.rows = func() -> Array:
+		var out: Array = []
+		for id in Boats.BOATS:
+			var b: Dictionary = Boats.BOATS[id]
+			out.append({"id": id, "name": str(b.name), "price": int(b.price), "desc": "%s  Cargo %d, speed %.1f." % [str(b.pitch), int(b.cargo), float(b.speed)], "state": "owned" if id in Boats.owned(Game) else "buy"})
+		return out
+	p.buy = func(id: String) -> String: return Boats.buy(Game, id)
+	Audio.shop_bell()
+	return _open(parent, p)
+
+
 ## The car lot (in person) or the Cars app (remote = true: $400 delivery, no test drive).
 static func open_cars(parent: Node, remote: bool) -> ShopPanel:
 	var p := ShopPanel.new()
@@ -164,6 +205,18 @@ static func open_cars(parent: Node, remote: bool) -> ShopPanel:
 	p.buy = func(id: String) -> String:
 		return Cars.buy_remote(Game, id) if remote else Cars.buy(Game, id)
 	if not remote:
+		p.extras.append(["Test drive the next car on the lot (1 hour)", func() -> String:
+			if Game.facts.has("test_drive"):
+				return StreetLeague.end_test_drive(Game)
+			var lot: Array = []
+			for cid in Cars.CARS:
+				if not cid in Cars.garage(Game) and int(Cars.CARS[cid].price) > 0:
+					lot.append(cid)
+			if lot.is_empty():
+				return "You own the whole lot."
+			var i: int = int(Game.facts.get("showroom_i", 0)) % lot.size()
+			Game.facts["showroom_i"] = i + 1
+			return StreetLeague.test_drive(Game, lot[i])])
 		p.extras.append(["Mechanic: tune-up ($%s)" % Retro.fmt(int(Cars.TUNE_PRICE)), func() -> String: return Cars.tune(Game)])
 		p.extras.append(["Mechanic: repair bodywork ($%s)" % Retro.fmt(int(Cars.repair_cost(Game, Game.vehicle))), func() -> String: return Cars.repair(Game)])
 		for m in Cars.MODS:

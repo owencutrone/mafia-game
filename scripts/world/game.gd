@@ -744,6 +744,12 @@ func sleep() -> String:
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
 		msg += "\n" + Business.end_day(facts.biz, self, rng)
+		var slip := Boats.morning(self)
+		if slip != "":
+			msg += "\n" + slip
+		var ring_line := StreetLeague.morning(self, rng)
+		if ring_line != "":
+			msg += "\n" + ring_line
 		var cops := Inventory.end_day(self, rng)
 		if cops != "":
 			msg += "\n" + cops

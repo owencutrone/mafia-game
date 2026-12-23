@@ -93,11 +93,12 @@ static var PLACE_DEFS := {
 	"arms": {"name": "Harbor Arms", "block": Vector2i(5, 1), "lot": 0, "faction": "", "people": [], "interior": "arms", "floors": 1},
 	"pawnshop": {"name": "Lucky Strike Pawn", "block": Vector2i(6, 1), "lot": 0, "faction": "", "people": [], "interior": "pawn", "floors": 1},
 	"furnishings": {"name": "Marconi Hi-Fi & Furniture", "block": Vector2i(3, 5), "lot": 2, "faction": "", "people": [], "interior": "furniture", "floors": 2},
+	"courthouse": {"name": "County Courthouse", "block": Vector2i(8, 2), "lot": 1, "faction": "", "people": [], "interior": "courtroom", "floors": 4},
 	"police": {"name": "Precinct House", "block": Vector2i(8, 2), "lot": 2, "faction": "", "people": [], "interior": "police_station", "floors": 3},
 	"funeral": {"name": "Lombardi Funeral Home", "block": Vector2i(9, 0), "lot": 1, "faction": "", "people": [], "interior": "funeral_home", "floors": 2},
 	"church": {"name": "St. Dom's Church", "block": Vector2i(9, 0), "lot": 3, "faction": "", "people": [], "interior": "church", "floors": 3},
 	"dragon": {"name": "Golden Dragon Restaurant", "block": Vector2i(11, 1), "lot": 1, "faction": "", "people": [], "floors": 2},
-	"cityhall": {"name": "City Hall", "block": Vector2i(8, 2), "lot": 0, "faction": "", "people": [], "floors": 7},
+	"cityhall": {"name": "City Hall", "block": Vector2i(8, 2), "lot": 0, "faction": "", "people": [], "floors": 7, "interior": "cityhall"},
 	"railyard": {"name": "Eastside Rail Yard", "block": Vector2i(7, 3), "lot": -1, "faction": "", "people": [], "floors": 1},
 	"truckstop": {"name": "Highway Truck Stop", "block": Vector2i(13, 2), "lot": 2, "faction": "", "people": [], "floors": 1},
 	"gasstation": {"name": "Cedar Flats Gas", "block": Vector2i(14, 3), "lot": 1, "faction": "dixon", "people": [], "floors": 1},
@@ -112,10 +113,10 @@ static var PLACE_DEFS := {
 	"sub_oldtown": {"name": "Old Town Station", "block": Vector2i(8, 0), "lot": 0, "faction": "", "people": [], "floors": 1, "station": "subway"},
 	"sub_chinatown": {"name": "Chinatown Station", "block": Vector2i(10, 0), "lot": 0, "faction": "", "people": [], "floors": 1, "station": "subway"},
 	"bus_cedar": {"name": "Cedar Flats Bus Stop", "block": Vector2i(13, 2), "lot": 3, "faction": "", "people": [], "floors": 1, "station": "bus"},
-	"bank_mercantile": {"name": "First Mercantile Bank", "block": Vector2i(2, 3), "lot": -1, "faction": "", "people": [], "floors": 16},
-	"bank_trust": {"name": "Harbor Trust Bank", "block": Vector2i(5, 3), "lot": 1, "faction": "", "people": [], "floors": 12},
-	"bank_savings": {"name": "Pacific Savings & Loan", "block": Vector2i(9, 3), "lot": 0, "faction": "", "people": [], "floors": 10},
-	"exchange": {"name": "City Stock Exchange", "block": Vector2i(3, 2), "lot": 3, "faction": "", "people": [], "floors": 18},
+	"bank_mercantile": {"name": "First Mercantile Bank", "block": Vector2i(2, 3), "lot": -1, "faction": "", "people": [], "floors": 16, "interior": "bank_mercantile"},
+	"bank_trust": {"name": "Harbor Trust Bank", "block": Vector2i(5, 3), "lot": 1, "faction": "", "people": [], "floors": 12, "interior": "bank_trust"},
+	"bank_savings": {"name": "Pacific Savings & Loan", "block": Vector2i(9, 3), "lot": 0, "faction": "", "people": [], "floors": 10, "interior": "bank_savings"},
+	"exchange": {"name": "City Stock Exchange", "block": Vector2i(3, 2), "lot": 3, "faction": "", "people": [], "floors": 18, "interior": "exchange"},
 	"club_brighton": {"name": "Brighton Ballroom", "block": Vector2i(6, 4), "lot": 2, "faction": "", "people": [], "floors": 3},
 	"gallery": {"name": "Meridian Art Gallery", "block": Vector2i(2, 1), "lot": 3, "faction": "", "people": [], "interior": "gallery", "floors": 3},
 	"velvet_room": {"name": "The Velvet Room", "block": Vector2i(3, 0), "lot": 1, "faction": "", "people": [], "interior": "velvet_room", "floors": 2},
@@ -139,6 +140,13 @@ var places := {} # id -> {name, rect, door, faction, people, interior}
 ## roads; their tiles are CURVE (not filled) so cars and the walker still follow them tile by tile.
 var curves: Array = [] # {pts: PackedVector2Array, bulb: Vector2 (Vector2.INF if none), loop: bool}
 var gates: Array = [] # road tiles that end at the forest edge: a barricade is drawn there
+var canal_blocks: Array = [] # block column and rows of the Eastside canal (bridges are where streets cross it)
+var ramps: Array = [] # highway crossings given slip-ramp corners
+var roundabouts: Array = [] # pixel centres of suburban roundabouts (grid crossings with a central island)
+const ISLAND_R := 30.0
+var hideouts := {} # alley tiles: sit in one and chasing cops lose sight twice as fast
+var yard_tiles := {} # open gravel yards (DIRT, but wide open: no hiding)
+var carved := {} # blocks turned into an alley or a drift yard (no sidewalk loop, no walkers)
 var _grid_blocks := {} # blocks with square streets (the rest wind or run as farm roads)
 
 ## Built later by other threads; a place only gets its walk-in room once that room exists.
@@ -235,10 +243,160 @@ func _init(seed_value := 1931) -> void:
 				buildings.append({"rect": r, "floors": rng.randi_range(dist.floors[0], dist.floors[1]),
 					"tint": rng.randf(), "place": "", "style": dist.style})
 				_take(r, taken)
+	_carve_alleys_and_yards(taken)
+	_carve_canal(taken)
+	_cut_ramps(taken)
+	_place_roundabouts()
 	_houses(rng, taken)
 	_houses(rng, taken)
 	_find_gates()
 	buildings.sort_custom(func(a, b): return a.rect.position.y < b.rect.position.y)
+
+
+## Alleys through downtown blocks (a car-wide lane with a grass strip beside it, to duck into) and open gravel
+## yards in the industrial blocks (room to drift). Only filler blocks are touched, never a named place.
+func _carve_alleys_and_yards(taken: Dictionary) -> void:
+	for by in BH:
+		for bx in BW:
+			var b := Vector2i(bx, by)
+			if not _grid_blocks.has(b):
+				continue
+			var k := district_key(b)
+			var srng := RandomNumberGenerator.new()
+			srng.seed = bx * 7919 + by * 104729 + 17
+			var yard: bool = k in ["E", "R"] and srng.randf() < 0.3
+			var alley: bool = k in ["D", "M", "U", "O", "C", "Y"] and srng.randf() < 0.2
+			if not yard and not alley:
+				continue
+			var lots: Array = [0, 1, 2, 3] if yard else [1, 3]
+			var drop: Array = []
+			var ok := true
+			for bd in buildings:
+				for l in lots:
+					if bd.rect == lot_rect(b, l):
+						if bd.place != "":
+							ok = false
+						drop.append(bd)
+			if not ok or drop.size() != lots.size():
+				continue
+			var blk := lot_rect(b, -1)
+			if tiles[blk.position.y][blk.position.x] != LOT:
+				continue # parks and the like
+			carved[b] = "yard" if yard else "alley"
+			for bd in drop:
+				buildings.erase(bd)
+				for y in range(bd.rect.position.y, bd.rect.end.y):
+					for x in range(bd.rect.position.x, bd.rect.end.x):
+						taken.erase(Vector2i(x, y))
+			if yard:
+				_fill(blk, DIRT)
+				for yy in range(blk.position.y, blk.end.y):
+					for xx in range(blk.position.x, blk.end.x):
+						yard_tiles[Vector2i(xx, yy)] = true
+			else:
+				for y in range(blk.position.y, blk.end.y):
+					tiles[y][blk.position.x + 2] = ROAD
+					hideouts[Vector2i(blk.position.x + 2, y)] = true
+					tiles[y][blk.position.x + 3] = PARK
+
+
+## Some 4-way crossings in the suburbs become roundabouts: the 2x2 crossing stays road (so paths and AI are untouched),
+## a round island blocks the middle of it (CarPhysics.blockers) and TrafficAI circles it (set_rings).
+func _place_roundabouts() -> void:
+	for gy in range(BLOCK * 2, BH * BLOCK - BLOCK, BLOCK):
+		for gx in range(BLOCK * 2, W - BLOCK * 2 - RDW, BLOCK):
+			if not district_key(Vector2i(gx / BLOCK, gy / BLOCK)) in ["S", "N"] and not district_key(Vector2i(gx / BLOCK - 1, gy / BLOCK - 1)) in ["S", "N"]:
+				continue
+			if (gx * 31 + gy * 17) % 7 != 0:
+				continue
+			var ok := true
+			for d: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(2, 0), Vector2i(2, 1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(0, 2), Vector2i(1, 2)]:
+				var q: Vector2i = Vector2i(gx, gy) + d
+				if tiles[q.y][q.x] != ROAD or is_highway(q.x, q.y):
+					ok = false
+			if ok:
+				roundabouts.append(Vector2(gx + RDW / 2.0, gy + RDW / 2.0) * TILE_PX)
+
+
+## A drained-in canal two tiles wide down the middle of one column of filler blocks. Streets that cross it are bridges
+## (road tiles between water tiles: the water is a wall for cars, so they cannot fall in).
+func _carve_canal(taken: Dictionary) -> void:
+	var busy := {}
+	for id in places:
+		var r: Rect2i = places[id].rect
+		busy[Vector2i(r.position.x / BLOCK, r.position.y / BLOCK)] = true
+		busy[Vector2i((r.end.x - 1) / BLOCK, (r.end.y - 1) / BLOCK)] = true
+	var best_x := -1
+	var best_y0 := 0
+	var best_len := 0
+	for bx in range(OXB + 2, BW - 3):
+		var run := 0
+		for by in range(OYB + 1, BH - 1):
+			var b := Vector2i(bx, by)
+			var ok: bool = _grid_blocks.has(b) and not busy.has(b) and not carved.has(b) and tiles[lot_rect(b, -1).position.y][lot_rect(b, -1).position.x] == LOT and not (b - ORG / BLOCK in PARKS)
+			if ok:
+				run += 1
+				if run > best_len:
+					best_len = run
+					best_x = bx
+					best_y0 = by - run + 1
+			else:
+				run = 0
+	if best_len < 3:
+		return
+	for by in range(best_y0, best_y0 + mini(best_len, 6)):
+		var b := Vector2i(best_x, by)
+		var blk := lot_rect(b, -1)
+		for bd in buildings.duplicate():
+			if blk.encloses(bd.rect) and bd.place == "":
+				buildings.erase(bd)
+		for y in range(blk.position.y, blk.end.y):
+			for x in range(blk.position.x, blk.end.x):
+				taken.erase(Vector2i(x, y))
+				tiles[y][x] = WATER if (x - blk.position.x) in [1, 2] else PARK
+		canal_blocks.append(b)
+		carved[b] = "canal"
+	# the canal must not cut the streets: keep the road tiles between blocks as they are (they are the bridges)
+
+
+## Slip-ramp corners at highway crossings: the four lot tiles touching the crossing become road, rounding the turn on and
+## off the highway and giving room to drift.
+func _cut_ramps(taken: Dictionary) -> void:
+	var cross: Array = []
+	for gx in range(BLOCK * 2, W - BLOCK * 2, BLOCK):
+		cross.append(Vector2i(gx, HWY_Y))
+	for gy in range(BLOCK * 2, BH * BLOCK - BLOCK, BLOCK):
+		cross.append(Vector2i(HWY_X, gy))
+	for c: Vector2i in cross:
+		var okc := true
+		for d: Vector2i in [Vector2i(-1, 0), Vector2i(RDW, 0), Vector2i(0, -1), Vector2i(0, RDW), Vector2i(-1, 1), Vector2i(RDW, 1), Vector2i(1, -1), Vector2i(1, RDW)]:
+			var q: Vector2i = c + d
+			if q.x < 0 or q.y < 0 or q.x >= W or q.y >= H or tiles[q.y][q.x] != ROAD:
+				okc = false
+		if not okc:
+			continue
+		var done := false
+		for d: Vector2i in [Vector2i(-1, -1), Vector2i(RDW, -1), Vector2i(-1, RDW), Vector2i(RDW, RDW)]:
+			var q: Vector2i = c + d
+			if tiles[q.y][q.x] != LOT or place_at(q) != "":
+				continue
+			var hit: Dictionary = {}
+			for bd in buildings:
+				if bd.rect.has_point(q):
+					hit = bd
+			if not hit.is_empty() and hit.place != "":
+				continue
+			if not hit.is_empty():
+				buildings.erase(hit) # a filler lot gives way: its other tiles become a verge
+				for yy in range(hit.rect.position.y, hit.rect.end.y):
+					for xx in range(hit.rect.position.x, hit.rect.end.x):
+						taken.erase(Vector2i(xx, yy))
+						tiles[yy][xx] = PARK
+			tiles[q.y][q.x] = ROAD
+			carved[Vector2i(q.x / BLOCK, q.y / BLOCK)] = "ramp" # no sidewalk loop through the slip road
+			done = true
+		if done:
+			ramps.append(c)
 
 
 func _add_place(id: String, d: Dictionary, r: Rect2i, taken: Dictionary, rng: RandomNumberGenerator, style_in: String) -> void:
@@ -423,13 +581,22 @@ func _spline(ctrl: Array, closed: bool) -> PackedVector2Array:
 
 ## Lay a smooth street (and an optional cul-de-sac bulb) into the tile grid if all its tiles are free.
 func _add_curve(pts: PackedVector2Array, bulb: Vector2, loop: bool, reserved: Dictionary) -> void:
-	var cells := _raster(pts)
+	# streets are two tiles wide like the grid: rasterise the centre line, then widen each cell right and down
+	var shifted := PackedVector2Array()
+	for q in pts:
+		shifted.append(q - Vector2(0.5, 0.5))
+	var cells := _raster(shifted)
 	if bulb != Vector2.INF:
-		for dy in range(-2, 3):
-			for dx in range(-2, 3):
-				var c := Vector2i(floori(bulb.x) + dx, floori(bulb.y) + dy)
-				if Vector2(c.x + 0.5, c.y + 0.5).distance_to(bulb) <= 1.25:
+		for dy in range(-3, 4):
+			for dx in range(-3, 4):
+				var c := Vector2i(floori(bulb.x - 0.5) + dx, floori(bulb.y - 0.5) + dy)
+				if Vector2(c.x + 1.0, c.y + 1.0).distance_to(bulb) <= 1.9:
 					cells.append(c)
+	var wide: Array = []
+	for c: Vector2i in cells:
+		for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+			wide.append(c + d)
+	cells = wide
 	for c in cells:
 		if c.x < MARGIN + 1 or c.y < MARGIN + 1 or c.x >= W - MARGIN - 1 or c.y >= BH * BLOCK or reserved.has(c):
 			return
@@ -683,6 +850,13 @@ func solid_rect(p: Vector2i) -> Rect2:
 	var c := curb_sides(p)
 	var o := Vector2(p) * TILE_PX
 	return Rect2(o + Vector2(c.x, c.y) * CURB, Vector2(TILE_PX, TILE_PX) - Vector2(c.x + c.z, c.y + c.w) * CURB)
+
+
+## True where a chased driver can tuck out of sight: an alley or a dirt lane (not an open gravel yard).
+func is_hideout(p: Vector2i) -> bool:
+	if hideouts.has(p):
+		return true
+	return p.x >= 0 and p.y >= 0 and p.y < tiles.size() and p.x < tiles[0].size() and tiles[p.y][p.x] == DIRT and not yard_tiles.has(p)
 
 
 func is_road(p: Vector2i) -> bool:

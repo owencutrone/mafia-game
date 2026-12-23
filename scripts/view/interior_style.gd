@@ -96,7 +96,7 @@ static func floor(ci: CanvasItem, room: Dictionary) -> void:
 
 
 # ---------- walls ----------
-static func walls(ci: CanvasItem, room: Dictionary, t: float) -> void:
+static func walls(ci: CanvasItem, room: Dictionary, t: float, props := true) -> void:
 	if room.get("outdoor", false):
 		_outdoor_edge(ci, room, t)
 		return
@@ -118,8 +118,14 @@ static func walls(ci: CanvasItem, room: Dictionary, t: float) -> void:
 	ci.draw_rect(Rect2(TS - 4, TS, 4, W.y - 2 * TS), wc.lightened(0.1))
 	ci.draw_rect(Rect2(W.x - TS, TS, 4, W.y - 2 * TS), wc.darkened(0.5))
 	ci.draw_rect(Rect2(0, W.y - TS, W.x, TS), wc.darkened(0.55))
-	# wall props: [tile_x, kind]
-	for wp in room.get("wall_props", []):
+	if props:
+		wall_props(ci, room, t)
+
+
+## Signs, clocks, TVs on the wall face. Drawn live (they animate) over the cached walls.
+static func wall_props(ci: CanvasItem, room: Dictionary, t: float) -> void:
+	var wc := Color(room.get("wall", "5a3a28"))
+	for wp in room.get("wall_props", []): # [tile_x, kind]
 		_wall_prop(ci, float(wp[0]) * TS, wp[1], wc, t)
 
 
@@ -162,6 +168,8 @@ static func _outdoor_edge(ci: CanvasItem, room: Dictionary, t: float) -> void:
 
 
 static func _wall_prop(ci: CanvasItem, x: float, kind: String, wc: Color, t: float) -> void:
+	if BizArt.wall(ci, x, kind, wc, t):
+		return
 	if kind.begins_with("photo:"): # a framed photo of someone; a black ribbon once they are dead
 		var id := kind.substr(6)
 		_px(ci, x + 6, 6, 36, 30, Color("d4a24c"))
@@ -202,9 +210,12 @@ static func _wall_prop(ci: CanvasItem, x: float, kind: String, wc: Color, t: flo
 			_px(ci, x, 12, 48, 15, Color("1c1410"))
 			_px(ci, x + 3, 15, 42, 9, Color("e9c46a") if int(t * 2) % 8 != 0 else Color("a07a3a"))
 		"clock":
+			var hr := float(Game.hour())
+			var ha := fmod(hr, 12.0) / 12.0 * TAU - PI / 2.0
+			var ma := fmod(hr, 1.0) * TAU - PI / 2.0
 			ci.draw_circle(Vector2(x + 24, 21), 12, Color("f4ead5"))
-			ci.draw_line(Vector2(x + 24, 21), Vector2(x + 24, 12), Color("1c1410"), 2)
-			ci.draw_line(Vector2(x + 24, 21), Vector2(x + 31, 24), Color("1c1410"), 2)
+			ci.draw_line(Vector2(x + 24, 21), Vector2(x + 24, 21) + Vector2(cos(ma), sin(ma)) * 10.0, Color("1c1410"), 1.5)
+			ci.draw_line(Vector2(x + 24, 21), Vector2(x + 24, 21) + Vector2(cos(ha), sin(ha)) * 6.5, Color("1c1410"), 2.5)
 		"pipes":
 			_px(ci, x, 12, 96, 6, wc.darkened(0.5))
 			_px(ci, x, 12, 96, 3, wc.lightened(0.1))
@@ -359,7 +370,7 @@ static func detail(ci: CanvasItem, kind: String, rect: Rect2, c: Color, h: float
 
 # ---------- outdoor props (drawn instead of a furniture box) ----------
 static func prop(ci: CanvasItem, kind: String, r: Rect2i, t: float) -> bool:
-	if RoomProps.draw(ci, kind, r, t):
+	if RoomProps.draw(ci, kind, r, t) or BizArt.draw(ci, kind, r, t):
 		return true
 	var R := Rect2(Vector2(r.position) * TS, Vector2(r.size) * TS)
 	var cx := R.get_center().x

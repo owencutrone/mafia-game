@@ -38,8 +38,8 @@ func _in_city() -> bool:
 
 
 func _hands_off() -> bool:
-	for k in [KEY_W, KEY_A, KEY_S, KEY_D]:
-		if Input.is_physical_key_pressed(k):
+	for a in ["forward", "back", "left", "right"]:
+		if Keys.held(a):
 			return false
 	return _host.path.is_empty()
 
