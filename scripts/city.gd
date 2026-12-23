@@ -573,7 +573,7 @@ func _pursuit_tick(delta: float) -> void:
 	elif Pursuit.stars_for_heat(heat) > 0 and view.cop_near(320.0) and (Pursuit.stars_for_heat(heat) >= 2 or absf(_car.speed) > 140.0):
 		want = Pursuit.stars_for_heat(heat) # a patrol car spots a wanted man (or a speeder): the chase starts
 	var tk: Vector2i = view.tile_at(_car.pos)
-	pu.hidden = city.tiles[tk.y][tk.x] == City.DIRT if (tk.x >= 0 and tk.y >= 0 and tk.y < city.tiles.size() and tk.x < city.tiles[0].size()) else false
+	pu.hidden = city.is_hideout(tk)
 	if Game.vehicle == "" and _car.velocity_world.length() < 20.0:
 		pu.hidden = true # on foot and keeping still: cops cruise past
 	var before := pu.stars
