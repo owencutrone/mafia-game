@@ -51,4 +51,19 @@ static func soaks(game: Node, rng: RandomNumberGenerator, enemy_kind: String) ->
 	var pen: int = int(Arms.weapon(wid).get("pen", 0)) if Arms.WEAPONS.has(wid) else 0
 	var rating := int(ar.rating)
 	var p := float(ar.absorb) * (1.0 if pen < rating else (0.5 if pen == rating else 0.0))
-	return rng.randf() < p
+	return rng.randf() < p * SOAK_SCALE
+
+
+const MEDKIT_HP := 2
+const SOAK_SCALE := 0.7 ## armor soaks a bit less than its table says: a vest is not a force field
+
+
+static func medkits(game: Node) -> int:
+	return Inventory.count(game, "carry", "medkit")
+
+
+## Use one medkit (key M): true if you had one. The caller adds MEDKIT_HP, capped at your starting HP.
+static func use_medkit(game: Node) -> bool:
+	if medkits(game) <= 0:
+		return false
+	return Inventory._take(game, "carry", "medkit")

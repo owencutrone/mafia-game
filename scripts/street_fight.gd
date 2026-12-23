@@ -79,6 +79,8 @@ var dodge_dir := Vector2.RIGHT
 var _wave_t := 0.0
 var _why := ""
 var _last_d := Vector2.ZERO
+var max_hp := 4
+var _med_t := 0.0 ## medkit lockout
 
 
 func _ready() -> void:
@@ -103,6 +105,7 @@ func _ready() -> void:
 		for i in (3 if raid else 4):
 			_spawn(Vector2(W - 80, 100 + i * 140), _kind_for(i))
 	started = foes.size()
+	max_hp = int(player.hp)
 	var cam := Camera2D.new()
 	cam.position = Vector2(W / 2.0, H / 2.0)
 	add_child(cam)
@@ -238,6 +241,7 @@ func step(delta: float, d: Vector2, shoot_at: Vector2) -> void:
 	if done:
 		return
 	_hit_t += delta
+	_med_t = maxf(0.0, _med_t - delta)
 	cd -= delta
 	combo_t -= delta
 	swing_t = maxf(0.0, swing_t - delta)
@@ -479,6 +483,21 @@ func swing(at: Vector2, heavy := false) -> bool:
 
 
 ## The dodge-step (E): a short slide the way you're moving (or facing). Street and rooftop fights only.
+func _med_hint() -> String:
+	var n := PlayerGear.medkits(Game)
+	return " · M medkit %d" % n if n > 0 else ""
+
+
+## Medkit (M): +2 HP up to where you started, one kit at a time (0.8 s to patch up).
+func medkit() -> bool:
+	if done or player.hp >= max_hp or player.hp <= 0 or _med_t > 0.0 or not PlayerGear.use_medkit(Game):
+		return false
+	player.hp = mini(max_hp, int(player.hp) + PlayerGear.MEDKIT_HP)
+	_med_t = 0.8
+	Audio.reload_done()
+	return true
+
+
 func dodge(d := Vector2.ZERO) -> bool:
 	if done or dodge_t > 0.0 or dodge_cd > 0.0:
 		return false
@@ -562,9 +581,9 @@ func _process(delta: float) -> void:
 		var gun := "%s   ammo %d/%d%s" % [PERRO_NAMES.get(weapon, str(Arms.weapon(weapon).name)) if story else "", ammo, mag, " (reloading)" if reload_t >= 0.0 else ""] if weapon != "fists" else "FISTS  (click: jab, jab, hook · right click: heavy)"
 		if story:
 			var gl := {"clear": "Take them all down", "hold": "Hold out %ds" % int(ceil(hold_left)), "reach": "Get to the exit"}.get(goal, "") as String
-			msg.text = "%s   hp %d   %s   foes %d   [E dodge]\n%s" % [str(cfg.get("title", "FIGHT")), player.hp, gun, left, gl]
+			msg.text = "%s   hp %d   %s   foes %d   [E dodge%s]\n%s" % [str(cfg.get("title", "FIGHT")), player.hp, gun, left, _med_hint(), gl]
 		else:
-			msg.text = ("RAID" if raid else "STREET FIGHT") + "   hp %d   ammo %d/%d%s   foes %d" % [player.hp, ammo, MAG, " (reloading)" if reload_t >= 0.0 else "", left]
+			msg.text = ("RAID" if raid else "STREET FIGHT") + "   hp %d   ammo %d/%d%s   foes %d%s" % [player.hp, ammo, mag, " (reloading)" if reload_t >= 0.0 else "", left, _med_hint()]
 	elif not msg.text.begins_with("Done"):
 		_finish()
 	queue_redraw()
@@ -575,6 +594,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 		reload_t = 0.0
 	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_E:
 		dodge(_last_d)
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode == KEY_M:
+		medkit()
 	if done and ev.is_pressed() and not ev.is_echo() and (ev is InputEventKey or ev is InputEventMouseButton):
 		_pressed = true
 
