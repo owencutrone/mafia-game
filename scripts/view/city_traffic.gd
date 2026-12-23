@@ -119,7 +119,7 @@ func _tick_events(delta: float, player: Vector2, view_rect: Rect2) -> void:
 	var near: Array = []
 	for sg in segs:
 		var coord: float = player.y if sg.h else player.x
-		if absf(sg.line * TS + TS / 2 - coord) < 1500.0:
+		if absf(sg.line * TS + TS - coord) < 1500.0:
 			near.append(sg)
 	if near.is_empty():
 		return
@@ -128,7 +128,7 @@ func _tick_events(delta: float, player: Vector2, view_rect: Rect2) -> void:
 	var at := clampf(pc + rng.randf_range(-1400.0, 1400.0), maxf(sg.lo, 0.0) + 120.0, sg.hi - 120.0)
 	if sg.hi - 120.0 < maxf(sg.lo, 0.0) + 120.0:
 		return
-	var lane: float = sg.line * TS + TS / 2
+	var lane: float = sg.line * TS + TS
 	var pos := Vector2(at, lane) if sg.h else Vector2(lane, at)
 	for e in events:
 		if e.pos.distance_to(pos) < 500.0:

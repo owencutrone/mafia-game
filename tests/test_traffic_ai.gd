@@ -70,7 +70,7 @@ func _ready() -> void:
 	# player yield: car slows and honks for the player standing in its lane ahead
 	var yc := {"speed": 80.0, "dir": 1.0, "at": maxf(hs.lo, 0.0) + 40.0}
 	ai.set_seg(yc, hs)
-	var py: float = hs.line * TS() + TS() / 2 + 8.0
+	var py: float = hs.line * TS() + TS() + TS() / 2.0
 	var pl := Vector2(yc.at + 160.0, py)
 	var closest := 1e9
 	for i in 120:
@@ -98,7 +98,7 @@ func _ready() -> void:
 	# gang car: hunts and shoots
 	var g := {"speed": 80.0, "dir": 1.0, "at": maxf(hs.lo, 0.0), "gang": true, "hunter": true}
 	ai.set_seg(g, hs)
-	var gp := Vector2(node.pos.x + 300.0, hs.line * TS() + TS() / 2)
+	var gp := Vector2(node.pos.x + 300.0, hs.line * TS() + TS() + TS() / 2.0)
 	var shots := 0
 	for i in 1500:
 		ai.pursue(g, gp, 105.0)

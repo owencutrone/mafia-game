@@ -188,7 +188,7 @@ var people := {} # id -> {met, alive, rel}
 var reps := {} # gang id -> -100..100, how that gang feels about you
 var memories: Array = [] # "Day 2: ..." lines, newest last
 var text_log: Array = [] # {id, text, day} every text you got, newest last: the phone's Messages tab
-var player_tile := Vector2i(10, 14) + City.ORG
+var player_tile := City.from_old(Vector2i(10, 14))
 var pending_call := {} # {id, text}: someone will phone you next time you're on the map
 var pending_texts: Array = [] # {id, text, options: [{key, label, reply}]}, shown by the phone UI
 var location := "" # "" on the city map, else the interior id you are inside
@@ -436,7 +436,7 @@ func set_campaign(camp: String) -> void:
 		City.STREET_PEOPLE = {}
 		var street := Perro.street_people()
 		for id in street:
-			City.STREET_PEOPLE[id] = street[id] + City.ORG
+			City.STREET_PEOPLE[id] = City.from_old(street[id])
 	Waypoint.forget_city()
 	_name_re = {} # names may have changed
 	Missions.reset()
@@ -504,7 +504,7 @@ func new_game(start_gang := "romano", ult := "", keep_gang := false, camp := "sa
 			_set_job("Finish the late shift", "Manager Han wants a word before close. Walk over (WASD) and press E next to her.", "karaoke", "han")
 			remember("Another late shift at Seoul Garden Karaoke.")
 		"hernandez": # driving the produce truck in Southside
-			player_tile = Vector2i(15, 23) + City.ORG
+			player_tile = City.from_old(Vector2i(15, 23))
 			location = ""
 			_set_job("Fourth stop of the day", "A man is waiting by Hernandez Produce. Click him on the street.", "produce", "mateo")
 			remember("Fourth stop of the day on the produce truck.")
@@ -2021,7 +2021,7 @@ func autosave() -> void:
 func save_game() -> bool:
 	var data := {"version": SAVE_VERSION, "campaign": campaign, "gang": gang, "vehicle": vehicle, "owns_gang": owns_gang, "ultimate": ultimate, "crew": crew.to_dict() if crew != null else {}, "money": money, "respect": respect, "day": day, "story": story, "item": item, "job": job,
 		"facts": facts, "people": people, "reps": reps, "memories": memories, "text_log": text_log, "ledger": ledger,
-		"tile": [player_tile.x, player_tile.y], "map": 2, "location": location, "call": pending_call, "texts_waiting": pending_texts}
+		"tile": [player_tile.x, player_tile.y], "map": 3, "location": location, "call": pending_call, "texts_waiting": pending_texts}
 	return _write_safely(slot_path(save_slot), JSON.stringify(data))
 
 
@@ -2202,8 +2202,18 @@ func load_game(slot := 0) -> bool:
 			reps[f] = int(saved_reps[f])
 	var tl: Array = d.get("tile", [player_tile.x, player_tile.y])
 	player_tile = Vector2i(int(tl[0]), int(tl[1]))
-	if int(d.get("map", 1)) < 2:
-		player_tile += City.ORG # saved on the old, smaller map
+	var saved_map := int(d.get("map", 1))
+	if saved_map < 3: # saved on an older map: the small city (1), or the 5-tile-block big map (2)
+		var old_org := Vector2i(35, 25)
+		var old: Vector2i = player_tile if saved_map < 2 else player_tile - old_org
+		player_tile = City.from_old(old)
+		var pk: Variant = facts.get("parked")
+		if pk is Dictionary and pk.has("x"):
+			var q := City.from_old(Vector2i(int(pk.x), int(pk.y)) - (Vector2i.ZERO if saved_map < 2 else old_org))
+			pk.x = q.x
+			pk.y = q.y
+			pk.erase("px")
+			pk.erase("py")
 	location = d.get("location", "")
 	pending_call = d.get("call", {})
 	pending_texts = d.get("texts_waiting", [])
