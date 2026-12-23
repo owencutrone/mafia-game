@@ -115,6 +115,13 @@ func _ready() -> void:
 		jc.add_child(l)
 	job.add_child(jc)
 
+	var hint_bg := ColorRect.new() # dark strip so the controls line reads over water, roads and props
+	hint_bg.color = Color(0, 0, 0, 0.6)
+	hint_bg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	hint_bg.offset_top = -34
+	hint_bg.name = "HintBg"
+	hint_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(hint_bg)
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	hint.offset_top = -34
 	hint.offset_left = 16
@@ -384,6 +391,7 @@ func show_payout(title: String, lines: Array) -> void:
 
 
 func _process(delta: float) -> void:
+	hint.get_parent().get_node("HintBg").visible = hint.text != ""
 	_obj_t -= delta
 	if _obj_t <= 0.0:
 		_obj_t = 0.3
@@ -446,6 +454,9 @@ func _next_news() -> void:
 	var text: String = _news_q.pop_front()
 	_toast_label.text = text + ("   ·   +%d more" % _news_q.size() if not _news_q.is_empty() else "")
 	_toast.visible = true
+	_toast_label.custom_minimum_size.x = clampf(_toast.get_parent().size.x - 760.0, 260.0, 520.0) # leave the side cards and the rank ribbon clear on small windows
+	_toast.reset_size()
+	_toast.position.x = (_toast.get_parent().size.x - _toast.size.x) / 2.0 # centered (the anchor alone put its left edge at the middle)
 	_toast.modulate.a = 0.0
 	_toast.position.y = 96
 	var tw := create_tween()
