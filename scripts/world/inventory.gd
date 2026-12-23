@@ -63,7 +63,7 @@ static func cap(game: Node, loc: String) -> int:
 	match loc:
 		"carry": return CARRY_CAP
 		"stash": return STASH_CAP
-	return int(Cars.CARS[game.vehicle].trunk) if Cars.CARS.has(game.vehicle) else ON_FOOT_TRUNK
+	return Cars.trunk_cap(game, game.vehicle) if Cars.CARS.has(game.vehicle) else ON_FOOT_TRUNK
 
 
 static func count(game: Node, loc: String, id: String) -> int:
