@@ -262,6 +262,37 @@ static func ending(parent: Node, id: String) -> void:
 	Hud.show_all(parent.get_tree(), "ending")
 
 
+const PART2 := {
+	"A": ["THE TERRACE SAINT", "The Foundation has your name on the door.", "The city expects things from you now."],
+	"B": ["THE KING OF THE PERRO", "Four crews send you a cut every week.", "Not one of them loves you."],
+	"C": ["THE GHOST", "Forty dollars and nobody who knows your name.", "Start small. Stay small. Stay alive."],
+	"D": ["THE BOOKKEEPER", "Everybody is at peace.", "Keep it that way."],
+}
+
+
+## The card that opens Part 2, one per ending. Waits for a key or click.
+static func part2(parent: Node, letter: String) -> void:
+	var d: Array = PART2.get(letter, PART2.D)
+	var layer := _layer(parent, 48)
+	var cover := _fill(layer, BLACK)
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 14)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(box)
+	var parts: Array[Label] = [_big(_spaced("PART TWO"), 18, DIM_()), _big(str(d[0]), 44, BONE), _big(str(d[1]), 22, BONE), _big(str(d[2]), 22, BONE), _big("You and your business.", 18, DIM_())]
+	for p in parts:
+		p.modulate.a = 0.0
+		box.add_child(p)
+	var tw := cover.create_tween()
+	for p in parts:
+		tw.tween_property(p, "modulate:a", 1.0, 0.7)
+	await tw.finished
+	await _wait_key(cover, 1.0)
+	layer.queue_free()
+
+
 static func _wait_key(node: Node, delay: float) -> void:
 	await node.get_tree().create_timer(delay).timeout
 	var h := _Waiter.new()

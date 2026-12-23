@@ -79,7 +79,7 @@ func _draw() -> void:
 		cols.add_child(_column(loc))
 	_body.add_child(Retro.section("Crew loadouts"))
 	var any := false
-	for id in Game.crew.alive_ids():
+	for id in (Game.crew.alive_ids() if Game.crew != null else []):
 		any = true
 		_body.add_child(_crew_row(str(id)))
 	if not any:

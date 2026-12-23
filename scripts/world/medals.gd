@@ -47,6 +47,12 @@ static func defs() -> Array:
 			"line": "Best sauce in the county.", "t": func(g, b): return b.get("ending", "") == "retire"},
 		{"id": "end_king", "set": "Legend", "name": "Kingpin", "need": "Take the Kingpin ending.",
 			"line": "Six districts, one name.", "t": func(g, b): return b.get("ending", "") == "kingpin"},
+		{"id": "end_sky", "set": "Legend", "name": "Head in the Clouds", "need": "Take The Skyline ending.",
+			"line": "Your name, forty storeys up.", "t": func(g, b): return b.get("ending", "") == "skyline"},
+		{"id": "end_hall", "set": "Legend", "name": "Honorable Mayor's Friend", "need": "Take the Own City Hall ending.",
+			"line": "It's a partnership. He says so.", "t": func(g, b): return b.get("ending", "") == "city_hall"},
+		{"id": "end_night", "set": "Legend", "name": "Last Call", "need": "Take the Nightlife Empire ending.",
+			"line": "Three doors, one guest list.", "t": func(g, b): return b.get("ending", "") == "nightlife"},
 	]
 
 

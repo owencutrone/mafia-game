@@ -48,9 +48,12 @@ static func build(p, col: VBoxContainer, b: Dictionary, tab: String, rng: Random
 			return
 		for line in Endgame.progress(b, Game):
 			col.add_child(Retro.label(line, 15, Retro.EDGE))
+		var ns := Endgame.next_step(b, Game)
+		if ns != "":
+			col.add_child(Retro.label(ns, 15, Retro.EDGE))
 		for path in Endgame.available(b, Game):
 			var pp: String = path
-			p._btn(col, "End it: %s" % Endgame.PATHS[pp].title, func(): _end_it(p, b, pp), 400, Endgame.PATHS[pp].need)
+			p._btn(col, "End it: %s" % Endgame.PATHS[pp].title, func(): _end_it(p, b, pp), 400, Perro.t(Endgame.PATHS[pp].need))
 		for line in Turf.report(b, Game):
 			col.add_child(Retro.label(line, 15, Retro.EDGE if line.begins_with("WEEK") else Retro.DIM))
 		return

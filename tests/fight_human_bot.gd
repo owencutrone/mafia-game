@@ -24,6 +24,20 @@ func _ready() -> void:
 			var j = JSON.parse_string(FileAccess.get_file_as_string("res://content/perro/" + f))
 			_fights(j, list, f)
 	var only := OS.get_environment("FIGHT_ONLY")
+	if OS.get_environment("ENCOUNTERS") != "":
+		for mode in ["raid", "street"]:
+			for heat in [10.0, 50.0, 70.0, 90.0]:
+				if mode == "raid" and heat < 50.0:
+					continue
+				var w := 0
+				var l := 0.0
+				for s in SEEDS:
+					var r := _play({}, 300 + s, heat if mode == "raid" else -1.0, heat if mode == "street" else -1.0)
+					w += 1 if r.won else 0
+					l += r.lost
+				print("ENC %-6s heat=%2d win=%3d%% hp_lost=%.1f" % [mode, int(heat), 100.0 * w / SEEDS, l / SEEDS])
+		get_tree().quit(0)
+		return
 	for it in list:
 		if only != "" and not str(it.src).begins_with(only):
 			continue
@@ -39,8 +53,11 @@ func _ready() -> void:
 			.substr(0, 24), str(it.cfg.get("enemies", "?")).substr(0, 24), 100.0 * wins / SEEDS, lost / SEEDS, secs / SEEDS])
 	get_tree().quit(0 if ok else 1)
 
-func _play(cfg: Dictionary, seed_: int) -> Dictionary:
+func _play(cfg: Dictionary, seed_: int, raid_heat := -1.0, street_heat := -1.0) -> Dictionary:
 	var f := StreetFight.new()
+	if raid_heat >= 0.0 or street_heat >= 0.0: # the open-world encounters: a police raid, or a street fight at this heat
+		Game.facts["biz"] = {"heat": maxf(raid_heat, street_heat)}
+		f.raid = raid_heat >= 0.0
 	f.cfg = cfg.duplicate(true)
 	f.msg = Label.new()
 	f.rng.seed = seed_

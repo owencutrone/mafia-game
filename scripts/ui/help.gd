@@ -40,6 +40,7 @@ const TIPS := [
 ]
 
 var panel: PanelContainer
+var _owns_pause := false
 var dim: ColorRect
 var search: LineEdit
 var rows: Array = []  # [Control, searchable text]
@@ -104,6 +105,13 @@ func filter(q: String) -> void:
 func toggle() -> void:
 	panel.visible = not panel.visible
 	dim.visible = panel.visible
+	# the game freezes behind the help so WASD and clocks do not run under it (and unfreezes after, unless something else paused it)
+	if panel.visible and not get_tree().paused:
+		get_tree().paused = true
+		_owns_pause = true
+	elif not panel.visible and _owns_pause:
+		get_tree().paused = false
+		_owns_pause = false
 	if panel.visible:
 		search.text = ""
 		filter("")
@@ -116,8 +124,24 @@ func toggle() -> void:
 		panel.position = (get_viewport().get_visible_rect().size - panel.size) / 2
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_H or (panel.visible and event.is_action_pressed("ui_cancel")):
+## _input, not _unhandled_input: while the help is open it must win Esc over the pause menu, desk and phone
+## underneath, and keep every other key (P, Tab, I, T...) from opening things behind it.
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var typing := search != null and search.has_focus()
+	if panel.visible:
+		if event.is_action_pressed("ui_cancel") or (event.physical_keycode == KEY_H and not typing):
 			toggle()
 			get_viewport().set_input_as_handled()
+		elif not typing:
+			get_viewport().set_input_as_handled()
+	elif event.physical_keycode == KEY_H and not _text_focus():
+		toggle()
+		get_viewport().set_input_as_handled()
+
+
+## True while the player is typing in some text box (so H is a letter, not the help key).
+func _text_focus() -> bool:
+	var f := get_viewport().gui_get_focus_owner()
+	return f is LineEdit or f is TextEdit

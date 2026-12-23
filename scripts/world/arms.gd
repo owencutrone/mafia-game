@@ -8,7 +8,7 @@ extends RefCounted
 ## dmg: HP per bullet/pellet to the chest. rate: shots a second (hold-to-fire for auto). range: px (arena scale, 32 px a tile).
 ## pen: armor penetration 0-4, compare with armor rating. noise: 0 whisper, 1 quiet, 2 loud, 3 deafening (alerts, heat).
 ## price: dollars (base scale), multiplied by PRICE_SCALE so the money-scale can be retuned in one place.
-const PRICE_SCALE := 1.0
+const PRICE_SCALE := 10.0 ## money-scale.md: modern dollars are the old table x10
 
 const WEAPONS := {
 	# melee

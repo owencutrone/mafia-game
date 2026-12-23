@@ -359,6 +359,8 @@ static func detail(ci: CanvasItem, kind: String, rect: Rect2, c: Color, h: float
 
 # ---------- outdoor props (drawn instead of a furniture box) ----------
 static func prop(ci: CanvasItem, kind: String, r: Rect2i, t: float) -> bool:
+	if RoomProps.draw(ci, kind, r, t):
+		return true
 	var R := Rect2(Vector2(r.position) * TS, Vector2(r.size) * TS)
 	var cx := R.get_center().x
 	var by := R.end.y

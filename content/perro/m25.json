@@ -30,7 +30,7 @@
   ],
   "stadium_a": [
    {"place": "stadium_field", "tod": "night", "stage": ["dbo"], "caption": "The Reef\nFirst quarter"},
-   {"say": "", "text": "D-Bo takes a handoff and runs sixty yards in the wrong direction. The crowd goes up like a gunshot. The coach throws his clipboard."},
+   {"say": "", "text": "D-Bo takes a reverse and runs sixty yards in the wrong direction. The crowd goes up like a gunshot. The coach throws his clipboard."},
    {"say": "", "text": "On the sideline, between plays, he takes the phone out of his sock. He opens it. He looks at it. He closes it."},
    {"say": "dbo", "text": "Where are you? Where are you? Where are you?", "name": "D-BO"}
   ],
@@ -44,7 +44,7 @@
   ],
   "stadium_b": [
    {"place": "stadium_field", "tod": "night", "stage": ["dbo"], "caption": "The Reef\nFourth quarter"},
-   {"say": "", "text": "Down by four. Ninety seconds. D-Bo's under center and the crowd is a single animal, screaming. He reads the defense. He looks at the clock. He looks at his sock."},
+   {"say": "", "text": "Down by four. Ninety seconds. D-Bo's lined up wide and the crowd is a single animal, screaming. He reads the defense. He looks at the clock. He looks at his sock."},
    {"say": "dbo", "text": "Please. Please. Please.", "name": "D-BO"}
   ],
   "reveal": [

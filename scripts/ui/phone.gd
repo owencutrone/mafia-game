@@ -96,6 +96,8 @@ func _build_text(root: Control) -> void:
 
 
 func _place() -> void:
+	if not is_inside_tree(): # a text reply can land just as the scene changes
+		return
 	var vp := get_viewport().get_visible_rect().size
 	_call.position = Vector2(vp.x - _call.size.x - 24, 70)
 	_text.position = Vector2(vp.x - _text.size.x - 24, vp.y - _text.size.y - 48)
@@ -217,8 +219,14 @@ func _pick(id: String, o: Dictionary, box: Node, gen: int) -> void:
 func _show_text() -> void:
 	_text.visible = true
 	_text.size = Vector2.ZERO
+	if not is_inside_tree(): # the scene is changing under a reply (a mission moved on): nothing to lay out
+		return
 	Audio.popup()
+	if not is_inside_tree():
+		return
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	_text.size = _text.get_combined_minimum_size()
 	_place()
 

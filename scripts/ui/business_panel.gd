@@ -176,7 +176,7 @@ func _build() -> void:
 		if go != "" and go != tab:
 			_btn(col, "Take me there", func(): tab = go; msg = "", 200)
 	else:
-		if tab in ["heat", "turf"]:
+		if tab in ["heat", "turf", "hire", "fronts"]:
 			FirstWeek.see(b, tab)
 		FirstWeek.sync(b, Game)
 		var wh := FirstWeek.hint(b, Game)
