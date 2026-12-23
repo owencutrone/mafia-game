@@ -221,12 +221,23 @@ static func jack(game: Node, rng: RandomNumberGenerator) -> String:
 
 ## Parking: F leaves your car on the tile you stand on; F beside it again gets back in.
 ## While parked you are on foot (vehicle ""). Facts: parked = {id, x, y}.
-static func park(game: Node, tile: Vector2i) -> String:
+static func park(game: Node, tile: Vector2i, pos := Vector2.INF, ang := 0.0) -> String:
 	if game.vehicle == "" or not CARS.has(game.vehicle):
 		return ""
 	game.facts.parked = {"id": game.vehicle, "x": tile.x, "y": tile.y}
+	if pos != Vector2.INF: # exact spot and heading, so the car stays where you left it
+		game.facts.parked.px = pos.x
+		game.facts.parked.py = pos.y
+		game.facts.parked.ang = ang
 	game.vehicle = ""
 	return "You park the %s." % CARS[game.facts.parked.id].name.to_lower()
+
+
+## Where a parked car stands in map pixels (exact spot if known, else its tile center).
+static func parked_pos(pk: Dictionary, view: Node) -> Vector2:
+	if pk.has("px"):
+		return Vector2(float(pk.px), float(pk.py))
+	return view.tile_center(Vector2i(int(pk.x), int(pk.y)))
 
 
 static func can_unpark(game: Node, tile: Vector2i) -> bool:

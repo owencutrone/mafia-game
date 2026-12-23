@@ -1,6 +1,6 @@
 extends Node2D
-## The city map: scroll around (WASD, right-drag, mouse wheel), click a place to walk there,
-## then pick what to do from its pop-up. Click a person on the street to talk to them.
+## The city map: WASD drives the car freely (Space = handbrake drift) or walks on foot; F gets in and out; E enters a door or talks.
+## Clicking a place sets a waypoint; shift-click takes a taxi (scripts/world/car_physics.gd is the drift model).
 
 const SPEED := 7.0 # tiles per second when walking the streets
 const INTERIOR_SCENE := "res://scenes/interior.tscn"
@@ -64,7 +64,7 @@ func _ready() -> void:
 	mm.waypoint_requested.connect(func(t: Vector2i): _set_waypoint(t))
 	hud.objective = func(): return Waypoint.city_lines(city, _nbrs(), view.tile_at(view.player_pos))
 	hud.arrows.provider = _arrow_targets
-	hud.hint.text = "Click a building to walk there.   Ctrl-click or right-click the minimap: set a waypoint.   WASD drives, wheel zooms, H = help."
+	hud.hint.text = "WASD drives (Space = handbrake drift).   F: get in / out of your car.   E: enter a door or talk.   Click a place: set a waypoint.   H = help."
 	hud.menu_pressed.connect(func(): pause.open())
 	hud.phone_pressed.connect(func(): pause.open_phone())
 	dialogue = DialogueBox.new()
@@ -385,10 +385,12 @@ func _process(delta: float) -> void:
 	_job_tick(delta)
 	_update_enter_hint(delta)
 	_check_waypoint_reached()
-	_wasd_drive()
+	_free_drive(delta)
 	var look := Vector2.ZERO # the camera leans toward where the car is heading
 	if Game.vehicle != "" and not path.is_empty():
 		look = view.player_dir * 48.0 * 1.5
+	elif Game.vehicle != "":
+		look = _car.velocity_world * 0.35
 	cam.set("follow_pos", view.player_pos + look)
 	if path.is_empty() or _busy(): # never autopilot through a dialogue, menu, call or scene
 		_throttle = 0.4
@@ -413,23 +415,26 @@ func _process(delta: float) -> void:
 		view.player_dir = nd
 	view.player_pos = view.player_pos.move_toward(target, spd * 48.0 * delta)
 	if view.player_pos.distance_to(target) < 1.0:
-		Game.player_tile = path.pop_front()
-		Game.pass_time(0.03) # about two minutes a block
-		var _fl := CarTrouble.roll_flat(Game, _dir_rng)
-		if _fl != "":
-			Game.news.emit(_fl)
-		var tk: Vector2i = Game.player_tile
-		Game.explore(city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))))
-		if tk in city.gates and not Game.facts.has("gate_toast"):
-			hud.show_news("The road ends at a barricade. Past it is forest and mountains: there is nothing out there for you.")
-			Game.facts["gate_toast"] = true
-		_maybe_encounter()
-		Director.roll(Game, city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))), _dir_rng)
+		_on_tile_entered(path.pop_front())
 		if path.is_empty():
 			if Game.vehicle != "" and _throttle > 0.8:
 				view.add_skid(view.player_pos, view.player_dir, Cars.skiddy(Game.vehicle) * 0.6, true) # screeching halt
 			_arrive()
 
+
+
+func _on_tile_entered(tk: Vector2i) -> void:
+	Game.player_tile = tk
+	Game.pass_time(0.03) # about two minutes a block
+	var _fl := CarTrouble.roll_flat(Game, _dir_rng)
+	if _fl != "":
+		Game.news.emit(_fl)
+	Game.explore(city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))))
+	if tk in city.gates and not Game.facts.has("gate_toast"):
+		hud.show_news("The road ends at a barricade. Past it is forest and mountains: there is nothing out there for you.")
+		Game.facts["gate_toast"] = true
+	_maybe_encounter()
+	Director.roll(Game, city.district_key(Vector2i(clampi(tk.x / City.BLOCK, 0, City.BW - 1), clampi(tk.y / City.BLOCK, 0, City.BH - 1))), _dir_rng)
 
 
 func _check_waypoint_reached() -> void:
@@ -500,30 +505,84 @@ func _vehicle_mult() -> float:
 	return Cars.speed(Game, Game.vehicle) * Cars.damage_mult(Game, Game.vehicle) * CarTrouble.speed_mult(Game) * _throttle * (0.85 if bad else 1.0) # bought cars differ (scripts/world/cars.gd); rain and fog slow you
 
 
-## WASD drives one road tile at a time; it cancels a click route at the next tile.
-func _wasd_drive() -> void:
+## Free driving (or walking): WASD steers, Space is the handbrake. A click route (autopilot, taxi, ride-along) owns
+## the car until you touch a key. Collisions come from the road tiles: anything that is not road is a wall.
+var _car := CarPhysics.new()
+var _last_drift_fx := 0.0
+var _hit_cd := 0.0
+const WALK_SPEED := 130.0
+
+
+func _free_drive(delta: float) -> void:
+	_hit_cd -= delta
 	if _input_busy():
+		_car.stop()
 		return
-	var d := Vector2i.ZERO
-	if Input.is_physical_key_pressed(KEY_A): d = Vector2i.LEFT
-	elif Input.is_physical_key_pressed(KEY_D): d = Vector2i.RIGHT
-	elif Input.is_physical_key_pressed(KEY_W): d = Vector2i.UP
-	elif Input.is_physical_key_pressed(KEY_S): d = Vector2i.DOWN
-	if d == Vector2i.ZERO:
-		return
-	_menu.visible = false
-	cam.set("follow", true)
-	arrive_action = "" # steering by hand always cancels the click route's "and then go inside"
-	if path.size() > 1:
-		path = [path[0]] # finish the current tile, then obey the keys
+	var fwd := Input.is_physical_key_pressed(KEY_W)
+	var back := Input.is_physical_key_pressed(KEY_S)
+	var left := Input.is_physical_key_pressed(KEY_A)
+	var right := Input.is_physical_key_pressed(KEY_D)
+	var keys := fwd or back or left or right
 	if not path.is_empty():
-		return
-	var cur: Vector2i = view.tile_at(view.player_pos)
-	var nxt: Vector2i = cur + d
-	if city.is_road(nxt):
+		if not keys:
+			return # autopilot is driving
+		path.clear() # steering by hand cancels the click route and its "and then go inside"
 		arrive_action = ""
-		view.player_dir = Vector2(d)
-		path = [nxt]
+		_car.pos = view.player_pos
+		_car.heading = view.player_dir.angle()
+		_car.velocity_world = view.player_dir * 120.0
+	elif view.player_pos != _car.pos:
+		_car.pos = view.player_pos # moved by something else (taxi, travel, teleport): start fresh from there
+		_car.stop()
+		_car.heading = view.player_dir.angle() if view.player_dir != Vector2.ZERO else 0.0
+	if keys:
+		_menu.visible = false
+		cam.set("follow", true)
+	_car.is_road = func(t: Vector2i) -> bool: return city.is_road(t)
+	if Game.vehicle != "":
+		_car.setup_for(Game.vehicle, Game, _free_mult())
+		_car.throttle = 1.0 if fwd else 0.0
+		_car.braking = 1.0 if back else 0.0
+		_car.steer_input = (1.0 if right else 0.0) - (1.0 if left else 0.0)
+		_car.handbrake = Input.is_physical_key_pressed(KEY_SPACE)
+		_car.step(delta)
+		if _car.last_impact > 90.0 and _hit_cd <= 0.0:
+			_hit_cd = 1.2
+			Cars.hit(Game, Game.vehicle, clampf(_car.last_impact / 40.0, 2.0, 14.0))
+			Audio.tire_screech()
+			if Cars.damage(Game, Game.vehicle) >= 50.0:
+				Audio.glass_break()
+			var nm: String = Cars.CARS[Game.vehicle].name.to_lower() if Cars.CARS.has(Game.vehicle) else "car"
+			Game.news.emit("Crunch! Your %s took a hit (%d%% damage)." % [nm, int(Cars.damage(Game, Game.vehicle))])
+		_crash_check()
+		_last_drift_fx -= delta
+		if _car.is_sliding and absf(_car.speed) > 70.0 and _last_drift_fx <= 0.0:
+			_last_drift_fx = 0.12
+			view.add_skid(_car.pos, Vector2.from_angle(_car.heading), 0.5 if _car.is_drifting else 0.25, _car.is_drifting)
+			if _car.is_drifting:
+				Audio.play_sfx("tire_screech", 0.0, -10.0)
+		view.player_dir = Vector2.from_angle(_car.heading)
+	else:
+		var d := Vector2((1.0 if right else 0.0) - (1.0 if left else 0.0), (1.0 if back else 0.0) - (1.0 if fwd else 0.0))
+		_car.walk(d, WALK_SPEED, delta)
+		if d != Vector2.ZERO:
+			view.player_dir = d.normalized()
+			_car.heading = view.player_dir.angle()
+	view.player_pos = _car.pos
+	var tk: Vector2i = view.tile_at(_car.pos)
+	if tk != Game.player_tile and city.is_road(tk):
+		_on_tile_entered(tk)
+
+
+## Lent starter cars crawl; damage, trouble and weather slow any car. (Top speed itself comes from Cars.speed in CarPhysics.setup_for.)
+func _free_mult() -> float:
+	var bad: bool = Weather.rain(Game.day, Game.hour()) > 0.5 or Weather.fog(Game.day, Game.hour()) > 0.5
+	var m: float = Cars.damage_mult(Game, Game.vehicle) * CarTrouble.speed_mult(Game) * (0.85 if bad else 1.0)
+	if Game.vehicle in LENT_CARS:
+		m *= 0.6
+	if Game.ultimate == "wheelman":
+		m *= 1.2
+	return m
 
 
 ## Owen's rule: no cutscene ever interrupts movement. They wait until you have stopped (no route, no drive key, not about to enter a place).
@@ -532,7 +591,7 @@ var _poll_t := 0.0
 
 
 func _is_still() -> bool:
-	if not path.is_empty() or arrive_action != "":
+	if not path.is_empty() or arrive_action != "" or _car.velocity_world.length() > 12.0:
 		return false
 	for k in [KEY_W, KEY_A, KEY_S, KEY_D]:
 		if Input.is_physical_key_pressed(k):
@@ -635,10 +694,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		var here: Vector2i = view.tile_at(view.player_pos)
 		var msg := ""
 		if event.physical_keycode == KEY_F:
+			if Game.vehicle != "" and _car.velocity_world.length() > 90.0:
+				Game.news.emit("Slow down first: you can't jump out at speed.")
+				return
 			Audio.car_door()
 			if Game.vehicle == "":
 				get_tree().create_timer(0.3).timeout.connect(Audio.engine_start)
-			msg = Cars.unpark(Game, here) if Game.vehicle == "" else Cars.park(Game, here) + " " + CarTrouble.park_ticket(Game, city.district_key(Vector2i(clampi(here.x / City.BLOCK, 0, City.BW - 1), clampi(here.y / City.BLOCK, 0, City.BH - 1))) in ["D"], _dir_rng)
+				var near_car := parked_car_near()
+				var pk: Dictionary = Game.facts.get("parked", {})
+				msg = Cars.unpark(Game, here)
+				if near_car and Game.vehicle != "": # you climb in where it stands, facing the way it was left
+					view.player_pos = Cars.parked_pos(pk, view)
+					view.player_dir = Vector2.from_angle(float(pk.get("ang", 0.0)))
+			else:
+				msg = Cars.park(Game, here, view.player_pos, view.player_dir.angle()) + " " + CarTrouble.park_ticket(Game, city.district_key(Vector2i(clampi(here.x / City.BLOCK, 0, City.BW - 1), clampi(here.y / City.BLOCK, 0, City.BH - 1))) in ["D"], _dir_rng)
+				_car.stop()
 		elif Game.vehicle == "" and not Game.facts.has("parked") and _near_traffic():
 			var jr := RandomNumberGenerator.new()
 			jr.randomize()
@@ -678,7 +748,28 @@ func _unhandled_input(event: InputEvent) -> void:
 			if t.x >= 0 and t.y >= 0 and t.x < City.W and t.y < City.H - 2:
 				_set_waypoint(t)
 			return
-		_click_tile(t)
+		if Input.is_key_pressed(KEY_SHIFT):
+			_click_tile(t) # shift-click: taxi (drives the route for you)
+		else:
+			_click_waypoint(t)
+
+
+## A plain left click sets a waypoint (a marker and an arrow); you drive there yourself. Click it again to clear it.
+func _click_waypoint(t: Vector2i) -> void:
+	for id in City.STREET_PEOPLE:
+		if City.STREET_PEOPLE[id] == t and Game.people[id].alive and not Missions.away(id):
+			_set_waypoint(t, Game.PEOPLE[id].name)
+			return
+	var pid := city.place_at(t)
+	if pid == "":
+		for id in city.places:
+			if city.places[id].rect.grow(1).has_point(t):
+				pid = id
+				break
+	if pid != "":
+		_set_waypoint(city.places[pid].door, city.places[pid].name)
+	elif t.x >= 0 and t.y >= 0 and t.x < City.W and t.y < City.H - 2:
+		_set_waypoint(t)
 
 
 ## A left click on a map tile: talk to the person there, go to the place there, or drive to the road tile.
@@ -721,11 +812,33 @@ func nearby_place() -> String:
 	return best
 
 
+## The street person within about a tile and a half, or "".
+func nearby_person() -> String:
+	for id in City.STREET_PEOPLE:
+		if Game.people[id].alive and not Missions.away(id) and view.player_pos.distance_to(view.tile_center(City.STREET_PEOPLE[id])) < 72.0:
+			return id
+	return ""
+
+
+## The parked car you could get into (px distance), or false.
+func parked_car_near() -> bool:
+	if Game.vehicle != "" or not Game.facts.has("parked"):
+		return false
+	var pk: Dictionary = Game.facts.parked
+	return view.player_pos.distance_to(Cars.parked_pos(pk, view)) < 110.0
+
+
 ## E: go inside the building you're at. Cancels any auto-drive first. Returns true if it opened one.
 func enter_nearby() -> bool:
 	var pid := nearby_place()
 	if pid == "":
-		return false
+		var who := nearby_person()
+		if who == "" or dialogue.visible:
+			return false
+		path.clear()
+		arrive_action = ""
+		dialogue.open(who)
+		return true
 	path.clear()
 	arrive_action = ""
 	_open_place(pid)
@@ -755,7 +868,15 @@ func _update_enter_hint(delta: float) -> void:
 		_enter_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		_tip.get_parent().add_child(_enter_hint)
 	var pid := "" if _input_busy() else nearby_place()
-	_enter_hint.text = "" if pid == "" else "E: enter %s" % city.places[pid].name
+	var who := "" if _input_busy() else nearby_person()
+	if pid != "":
+		_enter_hint.text = "E: enter %s" % city.places[pid].name
+	elif who != "":
+		_enter_hint.text = "E: talk to %s" % Game.PEOPLE[who].name
+	elif not _input_busy() and Game.vehicle == "" and parked_car_near():
+		_enter_hint.text = "F: get in your %s" % Cars.CARS[Game.facts.parked.id].name.to_lower()
+	else:
+		_enter_hint.text = ""
 
 
 func _go(to: Vector2i, action: String) -> void:
