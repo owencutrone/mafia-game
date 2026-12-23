@@ -76,20 +76,21 @@ func _build_ui() -> void:
 	card.add_child(_menu)
 	var logo := HBoxContainer.new() # one strong line: SANTO in gold, PERRO in mob red
 	logo.add_theme_constant_override("separation", 16)
-	for w in [["SANTO", Retro.EDGE], ["PERRO", Retro.HOT]]:
+	var perro := Game.NEW_GAME_CAMPAIGN == "perro"
+	for w in ([["SANTO", Retro.EDGE], ["PERRO", Retro.HOT]] if perro else [["MADE", Retro.EDGE], ["MAN", Retro.HOT]]):
 		var lw := Retro.label(w[0], 76, w[1], true)
 		lw.autowrap_mode = TextServer.AUTOWRAP_OFF
 		logo.add_child(lw)
 	_menu.add_child(logo)
-	var sub := Retro.label("THE TERRACE SAINT", 26, Retro.EDGE, true)
-	sub.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_menu.add_child(sub)
-	var rule := ColorRect.new() # thin gold rule under the name
-	rule.color = Retro.EDGE
-	rule.custom_minimum_size = Vector2(0, 2)
-	_menu.add_child(rule)
-	if Game.NEW_GAME_CAMPAIGN == "perro":
-		_menu.add_child(Retro.label("A city. A debt. A saint on the terrace.", 14, Retro.HOT))
+	if perro:
+		var sub := Retro.label("THE TERRACE SAINT", 26, Retro.EDGE, true)
+		sub.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_menu.add_child(sub)
+		var rule := ColorRect.new() # thin gold rule under the name
+		rule.color = Retro.EDGE
+		rule.custom_minimum_size = Vector2(0, 2)
+		_menu.add_child(rule)
+		_menu.add_child(Retro.label("Forty dollars. One duffel bag. A county that owes you nothing.", 14, Retro.HOT))
 	else:
 		_menu.add_child(Retro.label("From the bottom of the family to the top.", 16, Retro.DIM))
 		_menu.add_child(Retro.label("A city. A family. A debt.", 14, Retro.HOT))
@@ -123,6 +124,8 @@ func _build_ui() -> void:
 		_menu.add_child(rep)
 	var cont := Retro.button("Continue", 320)
 	cont.disabled = not Game.has_save()
+	if cont.disabled:
+		cont.tooltip_text = "No saved game yet. Start a New game first."
 	cont.pressed.connect(_continue)
 	_menu.add_child(cont)
 	if Game.has_save():
@@ -133,6 +136,8 @@ func _build_ui() -> void:
 		_menu.add_child(_ending_strip())
 	var load_b := Retro.button("Load game", 320)
 	load_b.disabled = not Game.has_save()
+	if load_b.disabled:
+		load_b.tooltip_text = "No saved game yet."
 	load_b.pressed.connect(func(): _overlay(_slots_panel))
 	_menu.add_child(load_b)
 	var set_b := Retro.button("Settings", 320)
@@ -389,8 +394,9 @@ func _photo(chapter: int) -> Control:
 
 
 func _credits_panel(col: VBoxContainer, _close: Callable) -> void:
-	col.add_child(Retro.label("SANTO PERRO", 44, Retro.EDGE, true))
-	col.add_child(Retro.label("The Terrace Saint. Thank you for playing.", 15, Retro.DIM))
+	var perro := Game.NEW_GAME_CAMPAIGN == "perro"
+	col.add_child(Retro.label("SANTO PERRO" if perro else "MADE MAN", 44, Retro.EDGE, true))
+	col.add_child(Retro.label("Shawn Price, Mama Edie and everyone on the Terrace thank you for coming by." if perro else "The Santoro family thanks you for coming to dinner.", 15, Retro.DIM))
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(620, 380)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -405,7 +411,7 @@ func _credits_panel(col: VBoxContainer, _close: Callable) -> void:
 	for line in [
 		["Created by", "Owen"],
 		["Built with", "Claude (Anthropic)"],
-		["Starring", "Shawn Price and the people of Santo Perro" if Game.NEW_GAME_CAMPAIGN == "perro" else "Rocco Santoro, Sal, Nonna Lucia, Uncle Frankie, Cousin Joey and Cousin Angie"],
+		["Starring", "Shawn Price, Mama Edie, Moss, Lisa, Kee, Big Soup, Tito and Duque the dog"] if perro else ["Starring", "Rocco Santoro, Sal, Nonna Lucia, Uncle Frankie, Cousin Joey and Cousin Angie"],
 		["Engine", "Godot Engine, godotengine.org (MIT license)"],
 		["Fonts", "Bebas Neue and Inter (SIL Open Font License)"],
 		["Music and sound", "Made for this game (CC0)"],

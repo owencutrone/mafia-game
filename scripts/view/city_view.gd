@@ -1008,7 +1008,7 @@ func _sync_gang_cars(delta: float) -> void:
 		return
 	_gang_t = 1.0
 	var wants: Array = gang_wants if not gang_wants.is_empty() else rival_vans.map(func(v): return {"gang": v.gang, "color": Color(str(v.get("color", "5a2a2a")))})
-	var want := mini(TurfLife.MAX_CARS, wants.size())
+	var want := mini(TurfLife.WAR_CARS, wants.size())
 	var have := _cars.filter(func(c): return c.get("gang", false)).size()
 	if have < want:
 		var sg: Dictionary = _ai.segs[_ai.rng.randi() % _ai.segs.size()]

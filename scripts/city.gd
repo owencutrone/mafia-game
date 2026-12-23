@@ -497,6 +497,7 @@ func _check_waypoint_reached() -> void:
 
 ## Gang turf alive: colours/tags/lookouts follow Turf, gang cars follow turf mood and grudges, lookouts bark as you pass.
 var _turf_t := 0.0
+var _war_day_seen := -1
 var _turf_bark_cd := 0.0
 var _turf_rng := RandomNumberGenerator.new()
 
@@ -509,6 +510,12 @@ func _turf_life_tick(delta: float) -> void:
 	var here := city.district_key(Vector2i(clampi(Game.player_tile.x / City.BLOCK, 0, City.BW - 1), clampi(Game.player_tile.y / City.BLOCK, 0, City.BH - 1)))
 	view.turf_owners = TurfLife.owners()
 	view.gang_wants = TurfLife.car_wants(view.rival_vans, here) if Game.story >= 2 else []
+	view._life.turf_owners = view.turf_owners
+	if Game.day != _war_day_seen:
+		_war_day_seen = Game.day
+		var wg := TurfLife.war_gang(Game.facts.get("biz", {}), Game.day)
+		if wg != "" and Game.story >= 2:
+			hud.show_news("Gang war day: %s cars are out on the streets. Stay off their blocks, or buy a truce." % Game.FACTIONS[wg].name)
 	if _turf_bark_cd > 0.0 or _busy():
 		return
 	var pb := Vector2i(clampi(Game.player_tile.x / City.BLOCK, 0, City.BW - 1), clampi(Game.player_tile.y / City.BLOCK, 0, City.BH - 1))
