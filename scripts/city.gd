@@ -1486,6 +1486,9 @@ func _hit_walkers(delta: float) -> void:
 ## Damage, injury, sound and bystanders for one impact (closing speed in px/s); the same rules for walls and cars.
 var _cover_rng := RandomNumberGenerator.new()
 func _report_crash(closing: float, what: String, at: Vector2) -> void:
+	Juice.shake(closing / 260.0)
+	if closing > 120.0:
+		Juice.hitstop(0.05)
 	if Game.vehicle == "" or not Cars.CARS.has(Game.vehicle):
 		return
 	var was := Crash.state(Cars.damage(Game, Game.vehicle))
@@ -1528,6 +1531,7 @@ func _crash_check() -> void:
 		Cars.shot(Game, Game.vehicle, 4.0 * hits.shots)
 		_throttle = minf(_throttle, 0.4)
 		Audio.tire_screech()
+		Juice.shake(0.35 if hits.rams > 0 else 0.2)
 		Game.news.emit("%s! Your %s is taking damage (%d%%)." % ["A cop rams you" if hits.rams > 0 else "Shots from a rival car", Cars.CARS[Game.vehicle].name.to_lower(), int(Cars.damage(Game, Game.vehicle))])
 	if _crash_cd > 0.0:
 		return
