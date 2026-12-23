@@ -540,6 +540,10 @@ func _pursuit_tick(delta: float) -> void:
 		want = pu.stars
 	elif Pursuit.stars_for_heat(heat) > 0 and view.cop_near(320.0) and (Pursuit.stars_for_heat(heat) >= 2 or absf(_car.speed) > 140.0):
 		want = Pursuit.stars_for_heat(heat) # a patrol car spots a wanted man (or a speeder): the chase starts
+	var tk: Vector2i = view.tile_at(_car.pos)
+	pu.hidden = city.tiles[tk.y][tk.x] == City.DIRT if (tk.x >= 0 and tk.y >= 0 and tk.y < city.tiles.size() and tk.x < city.tiles[0].size()) else false
+	if Game.vehicle == "" and _car.velocity_world.length() < 20.0:
+		pu.hidden = true # on foot and keeping still: cops cruise past
 	var before := pu.stars
 	pu.update(delta, _car, want)
 	if pu.stars > 0:
@@ -558,6 +562,8 @@ func _pursuit_tick(delta: float) -> void:
 				Game.news.emit("Roadblock ahead! Turn off, or hit it fast to smash through.")
 			"block_smashed":
 				Game.news.emit("You smash through the roadblock!")
+			"shot":
+				Audio.gunshot("pistol")
 			"star_down":
 				Game.news.emit("Fewer cops on your tail (%d star%s)." % [pu.stars, "" if pu.stars == 1 else "s"])
 				Game.facts.biz.heat = minf(float(Game.facts.biz.heat), pu.stars * 15.0 + 14.0)
@@ -631,12 +637,40 @@ func _pursuit_busted() -> void:
 	Audio.chase_end()
 	var res := Pursuit.busted_result(Game, _pursuit.stars)
 	_car.stop()
+	_pursuit.reset()
+	_cutscene = true
+	var cl := CanvasLayer.new()
+	cl.layer = 90
+	add_child(cl)
+	var bg := ColorRect.new()
+	bg.color = Color(0, 0, 0, 0)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cl.add_child(bg)
+	var lab := Label.new()
+	lab.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lab.add_theme_font_size_override("font_size", 28)
+	lab.modulate.a = 0.0
+	lab.text = "BUSTED\n\n%s\n\n%d hours pass in a cell." % [str(res.line), int(res.hours)]
+	cl.add_child(lab)
+	Audio.play_sfx("fender_crash", 0.0, -8.0)
+	var tw := create_tween()
+	tw.tween_property(bg, "color:a", 0.9, 0.5)
+	tw.tween_property(lab, "modulate:a", 1.0, 0.4)
+	tw.tween_interval(2.6)
+	tw.tween_property(bg, "color:a", 0.0, 0.5)
+	tw.parallel().tween_property(lab, "modulate:a", 0.0, 0.5)
+	await tw.finished
 	Game.pass_time(float(res.hours))
 	Game.news.emit(str(res.line))
-	_pursuit.reset()
 	var door: Vector2i = city.places["police"].door if city.places.has("police") else Game.player_tile
 	view.player_pos = view.tile_center(door) # they drop you at the precinct steps
 	_car.pos = view.player_pos
+	cl.queue_free()
+	_cutscene = false
+
+
 var _last_drift_fx := 0.0
 var _hit_cd := 0.0
 const WALK_SPEED := 130.0

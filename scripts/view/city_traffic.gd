@@ -64,46 +64,19 @@ var _stars := 0
 
 func update(delta: float, player: Vector2, stars_n: int, view_rect: Rect2, player_dir := Vector2.RIGHT) -> void:
 	_stars = stars_n
-	if (stars_n >= 2) != _was_chase:
-		_was_chase = stars_n >= 2
-		if _was_chase:
-			Audio.chase_start()
-		else:
-			Audio.chase_end()
-	var n := active_cops(stars_n)
-	for i in n:
+	# Rail cops only patrol (more of them when you are hot). The chase itself (free-driving cop cars, PIT, roadblocks, shots) is Pursuit.
+	for i in active_cops(stars_n):
 		var c: Dictionary = cops[i]
 		var was: bool = c.chasing
-		c.chasing = stars_n >= 2
-		if c.chasing:
-			var pp := cop_pos(c)
-			if pp.distance_to(player) > 1000.0 and not view_rect.has_point(pp):
-				_jump_near(c, player, view_rect)   # a unit radios in and joins from off screen
-			if stars_n >= 4 and i == n - 1:
-				_blockade(c, player, player_dir)   # the last unit parks across the road ahead of you
-			else:
-				c.erase("hold")
-				ai.pursue(c, player, 95.0 + 18.0 * stars_n)
-		else:
-			c.erase("hold")
-			if was or c.get("hunting", false):
-				ai.release(c, c.cruise)
-			if on_break:
-				c["hold"] = true   # donut hour: parked at the shop
+		c.chasing = false
+		c.erase("hold")
+		if was or c.get("hunting", false):
+			ai.release(c, c.cruise)
+		if on_break:
+			c["hold"] = true   # donut hour: parked at the shop
 	if _own_ai:
 		ai.step(live_cops(stars_n), delta, player, player_dir, view_rect)
 	_tick_events(delta, player, view_rect)
-
-
-## Roadblock: park the unit on the player's street about 450 px ahead, re-siting when you leave it behind.
-func _blockade(c: Dictionary, player: Vector2, pdir: Vector2) -> void:
-	c.erase("hunting")
-	var cp := cop_pos(c)
-	var passed: bool = (player - cp).dot(pdir) > 80.0
-	if not c.get("hold", false) or passed or cp.distance_to(player) > 900.0:
-		_jump_near(c, player, Rect2())
-		var along: float = pdir.x if c.h else pdir.y
-		ai.roadblock(c, (player.x if c.h else player.y) + (signf(along) if along != 0.0 else 1.0) * 450.0)
 
 
 ## The cop cars that drive this frame (given to TrafficAI.step with the civilians so they see each other).
@@ -118,24 +91,6 @@ func cop_near(player: Vector2, stars_n: int, r: float) -> bool:
 		if cop_pos(cops[i]).distance_to(player) < r:
 			return true
 	return false
-
-
-## Moves a chasing cop to the road nearest the player, off screen, so the chase arrives from somewhere.
-func _jump_near(c: Dictionary, player: Vector2, view_rect: Rect2) -> void:
-	var best: Dictionary = c.seg
-	var best_d := 1e9
-	for sg in segs:
-		var coord: float = player.y if sg.h else player.x
-		var d := absf(sg.line * TS + TS / 2 - coord)
-		if d < best_d:
-			best_d = d
-			best = sg
-	ai.set_seg(c, best)
-	var pc: float = player.x if best.h else player.y
-	var side: float = 1.0 if rng.randf() < 0.5 else -1.0
-	c.at = clampf(pc + side * 900.0, maxf(best.lo, 0.0), best.hi)
-	if view_rect.has_point(cop_pos(c)):
-		c.at = clampf(pc - side * 900.0, maxf(best.lo, 0.0), best.hi)
 
 
 func _next_kind() -> String:

@@ -107,8 +107,6 @@ func _process(delta: float) -> void:
 	market_on = Weather.market(dy, hr)
 	crews = Weather.crew_working(dy, hr)
 	var stars_n := CityTraffic.stars(wanted_heat())
-	if pursuit != null and pursuit.stars > 0:
-		stars_n = mini(stars_n, 1) # free-roaming pursuit cars (scripts/world/pursuit.gd) do the chasing; the patrol rail cars just patrol
 	_traffic.on_break = CityTraffic.donut_hour(hr)
 	_traffic.update(delta, player_pos, stars_n, _vr, player_dir)
 	_gawk_t -= delta
@@ -560,7 +558,7 @@ func wanted_heat() -> float:
 
 
 func _draw_cars() -> void:
-	_traffic.draw(self, _vr, _t, night, mini(CityTraffic.stars(wanted_heat()), 1) if (pursuit != null and pursuit.stars > 0) else CityTraffic.stars(wanted_heat()), _lights)
+	_traffic.draw(self, _vr, _t, night, CityTraffic.stars(wanted_heat()), _lights)
 	if pursuit != null:
 		PursuitDraw.draw(self, pursuit, _vr, _t, _lights)
 	DriveEventDraw.draw(self, drive_event, _vr, _t)

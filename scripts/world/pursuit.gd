@@ -34,6 +34,9 @@ var lose_t := 0.0
 var bust_t := 0.0
 var evaded := 0
 var wrecks := 0
+var tracers: Array = [] ## {from, to, t} for the draw layer
+var shots_fired := 0
+var shots_hit := 0
 var field: Dictionary = {} ## Vector2i -> steps to the player's tile
 var _field_t := 0.0
 var _field_origin := Vector2i(-99999, -99999)
@@ -67,6 +70,9 @@ func active() -> bool:
 func update(delta: float, player: CarPhysics, wanted: int) -> String:
 	events.clear()
 	hits.clear()
+	for tr in tracers:
+		tr.t -= delta
+	tracers = tracers.filter(func(tr): return tr.t > 0.0)
 	if busted:
 		return phase
 	if wanted > stars:
@@ -93,6 +99,7 @@ func update(delta: float, player: CarPhysics, wanted: int) -> String:
 		_drive(c, delta, player)
 		nearest = minf(nearest, c.car.pos.distance_to(player.pos))
 	_cop_vs_cop()
+	_shoot(delta, player)
 	_cop_vs_player(player)
 	_block_vs_player(player)
 	_lose(delta, nearest)
@@ -337,6 +344,34 @@ func _cop_vs_player(player: CarPhysics) -> void:
 				wrecks += 1
 				events.append("wrecked")
 		_bump(player, cc, 0.5)
+
+
+# ---------- shooting ----------
+
+## At 4+ stars patrol and PIT cops open fire from up to SHOOT_RANGE. Hard to hit a fast, drifting target; a stopped one is easy meat.
+const SHOOT_RANGE := 300.0
+
+func _shoot(delta: float, player: CarPhysics) -> void:
+	if stars < 4 or phase != "chase":
+		return
+	for c in cops:
+		c["shot_cd"] = float(c.get("shot_cd", rng.randf_range(0.8, 2.0))) - delta
+		if c.stun > 0.0 or c.peel or c.kind == "suv" or c.shot_cd > 0.0:
+			continue
+		var d: float = c.car.pos.distance_to(player.pos)
+		if d > SHOOT_RANGE or d < 24.0:
+			continue
+		c.shot_cd = rng.randf_range(1.4, 2.4) - 0.15 * (stars - 4)
+		var hit_p := clampf(0.55 - player.speed / 700.0 - (0.15 if player.is_sliding else 0.0) + 0.1 * (stars - 4), 0.08, 0.7)
+		shots_fired += 1
+		var hit := rng.randf() < hit_p
+		var aim: Vector2 = player.pos + (Vector2.ZERO if hit else Vector2(rng.randf_range(-30, 30), rng.randf_range(-30, 30)))
+		tracers.append({"from": c.car.pos, "to": aim, "t": 0.12})
+		events.append("shot")
+		if hit:
+			shots_hit += 1
+			hits.append({"kind": "shot", "dmg": 1, "impulse": Vector2.ZERO})
+			events.append("shot_hit")
 
 
 # ---------- roadblocks ----------
