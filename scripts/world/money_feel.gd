@@ -6,6 +6,7 @@ extends RefCounted
 
 ## Cash milestones, then business ones. [id, headline, sub-line]
 const CASH_STEPS := [[1000, "FIRST $1,000"], [5000, "$5,000"], [25000, "$25,000"], [100000, "$100,000"], [500000, "HALF A MILLION"], [1000000, "MILLIONAIRE"]]
+const DEPOT_STEPS := [1, 3, 5]
 const STAFF_STEPS := [10, 25, 50, 100, 250]
 const STREAK_MIN := 3 ## profitable days in a row before the bonus starts
 const BONUS_PER_DAY := 0.02 ## of the day's takings, per streak day
@@ -95,6 +96,10 @@ static func check(game: Node) -> Array:
 		fresh.append(["turf_1", "FIRST TURF IS YOURS"])
 	if held >= 5 and not done.has("turf_5"):
 		fresh.append(["turf_5", "FIVE DISTRICTS UNDER YOUR FLAG"])
+	var depots := Warehouses.count(b)
+	for step in DEPOT_STEPS:
+		if depots >= step and not done.has("depot_%d" % step):
+			fresh.append(["depot_%d" % step, "FIRST DEPOT OPEN" if step == 1 else "%d DEPOTS RUNNING" % step])
 	if CasinoOwn.owned(game) and not done.has("casino"):
 		fresh.append(["casino", "YOU OWN THE CASINO"])
 	for f in fresh:
@@ -112,24 +117,19 @@ static func coins_for(amount: int) -> int:
 	return clampi(2 + int(log(float(amount)) / log(3.0)), 3, 24)
 
 
-## Everyone on your payroll: crew, hires and any headcount a bigger business tracks (b.headcount).
+## Everyone on your payroll: crew, hires and and the warehouse staff.
 static func staff(game: Node) -> int:
-	var n: int = game.facts.get("hires", {}).size() + int(game.facts.get("biz", {}).get("headcount", 0))
+	var n: int = game.facts.get("hires", {}).size()
+	if game.facts.has("biz"):
+		n += Warehouses.staff(game.facts.biz)
 	if game.crew != null:
 		n += game.crew.alive_ids().size()
 	return n
 
 
 ## Growth stages: [id, name, shown when]. The one-screen summary appears the first time you reach each.
-const STAGES := [["trailer", "Trailer Hustler", 0], ["lockup", "Garage Operator", 1], ["warehouse", "Warehouse Boss", 2], ["empire", "City Empire", 3]]
-
-
 static func stage(game: Node) -> int:
-	var b: Dictionary = game.facts.get("biz", {})
-	var i := int(b.get("storage", 0))
-	if CasinoOwn.owned(game) or Sites.owned(b).size() >= 3:
-		i = 3
-	return clampi(i, 0, STAGES.size() - 1)
+	return Warehouses.stage(game.facts.get("biz", {})) # 0 trailer .. 7 ruler of the city (warehouses.gd)
 
 
 ## Lines for the summary screen of the current stage: [label, value-text].
@@ -138,7 +138,7 @@ static func summary(game: Node) -> Array:
 	var turf: Dictionary = b.get("turf", {}).get("districts", {})
 	var held := turf.values().filter(func(d): return d.get("owner", "") == "you").size()
 	return [["Cash", "$" + Retro.fmt(game.money)], ["Staff", str(staff(game))], ["Boxes moved", str(int(b.get("sold_total", 0)))],
-		["Properties", str(Sites.owned(b).size())], ["Districts held", str(held)], ["Day", str(game.day)]]
+		["Properties", str(Sites.owned(b).size())], ["Depots", str(Warehouses.count(b))], ["Districts held", str(held)], ["Day", str(game.day)]]
 
 
 ## The stage you have just entered for the first time, or -1.
