@@ -114,6 +114,35 @@ static func _variety(i: int, tourist: bool) -> Dictionary:
 	return v
 
 
+## Extra look variety for a walker (hair cut, beard, glasses, hat kind, bag) from a hash of its index, so the
+## map layout and the shared random stream stay exactly as before.
+static func _variety(i: int, tourist: bool) -> Dictionary:
+	var r := RandomNumberGenerator.new()
+	r.seed = 9100 + i * 31
+	var styles := ["short", "short", "slick", "messy", "side", "bun", "bald", "short"]
+	var hats := ["cap", "flatcap", "beanie", "flat", "wide", "fedora"]
+	var xs: Array = []
+	var v := {"style": styles[r.randi() % styles.size()], "face": "none", "collar": ["open", "open", "tie", "blouse"][r.randi() % 4]}
+	if r.randf() < 0.22:
+		v.face = ["stache", "stubble", "beard", "goatee"][r.randi() % 4]
+	if r.randf() < 0.2:
+		v.glasses = true
+	if r.randf() < 0.25:
+		xs.append("bag")
+	elif r.randf() < 0.18:
+		xs.append("backpack")
+	if r.randf() < 0.12:
+		xs.append("pinstripe")
+	if tourist:
+		v.hatk = "wide"
+		xs.append("camera")
+	else:
+		v.hatk = hats[r.randi() % hats.size()]
+	v.extras = xs
+	v.shorts = r.randf() < 0.14
+	return v
+
+
 ## Is this a straight paved stretch (road both ways along it, and a grid block beside it)?
 func _paved_run(c: City, x: int, y: int, horizontal: bool) -> bool:
 	var d := Vector2i(1, 0) if horizontal else Vector2i(0, 1)
