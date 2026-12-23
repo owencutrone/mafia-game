@@ -16,6 +16,7 @@ func _run() -> void:
 		tree.quit(0)
 		return
 	var failed := false
+	var warm := false # the very first samples include shader and cache warm-up (read 12.8 ms once vs 1 ms steady)
 	for camp in ["santoro", "perro"]:
 		Game.new_game("romano", "", false, camp)
 		Game.facts.intro_seen = true
@@ -27,7 +28,8 @@ func _run() -> void:
 			var sc = tree.current_scene
 			for z in DRAW_MS:
 				sc.cam.zoom = Vector2(z, z)
-				for i in 15: await tree.process_frame
+				for i in 15 if warm else 90: await tree.process_frame
+				warm = true
 				# script cost of the city's own _process calls, timed by calling them by hand (the real
 				# frame time here is software GL and says nothing about our scripts)
 				var proc := 0.0
