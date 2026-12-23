@@ -56,6 +56,7 @@ func _ready() -> void:
 		var w := run(start[0], start[1])
 		print("%s start, seed %d, net worth by week: %s" % ["STAY" if start[1] else "LEAVE", start[0], str(w)])
 		print("  raids %d, case %s, turf %s, ending %s" % [int(HeatCase.case(Game.facts.biz).raids), HeatCase.stage_name(Game.facts.biz), str(Turf.yours(Game.facts.biz)), Game.facts.biz.get("ending", "-")])
+		check(w[7] >= w[0] * 2, "net worth at least doubles by day 56 (seed %d: %d -> %d)" % [start[0], w[0], w[7]])
 		check(w[-1] > w[1], "grows over 20 weeks (seed %d)" % start[0])
 		check(w[-1] < 2000000, "does not snowball past $2M in 20 weeks (seed %d)" % start[0])
 		if not start[1]:
@@ -71,6 +72,16 @@ func _ready() -> void:
 	# endings
 	for d in ["S", "D", "E", "B", "U", "M"]:
 		Turf.state(b).districts[d] = {"owner": "you", "hold": 50}
+	check("skyline" not in Endgame.available(b, Game) and "city_hall" not in Endgame.available(b, Game), "tower/city hall endings locked at start")
+	check(Endgame.next_step(b, Game) != "", "report names a next step")
+	Tower.tw(b).open = true; Tower.tw(b).floors = ["law", "bank", "broker", "media"]
+	Politics.pol(b).wins = 2; Politics.pol(b).office = true
+	check("skyline" in Endgame.available(b, Game) and "city_hall" in Endgame.available(b, Game), "skyline and city hall endings unlock")
+	check("nightlife" not in Endgame.available(b, Game), "nightlife locked until all clubs owned")
+	for cid in Nightclub.CLUBS:
+		Nightclub.st(b).clubs[cid] = Nightclub.new_club("you")
+	check("nightlife" in Endgame.available(b, Game), "nightlife empire unlocks with all clubs")
+	check(Endgame.progress(b, Game).size() >= 6, "progress lines cover the new endings")
 	check("kingpin" in Endgame.available(b, Game), "kingpin available with 6 districts")
 	check(Endgame.take(b, Game, "kingpin") == "Kingpin" and b.ending == "kingpin", "take an ending")
 	var panel := BusinessPanel.new(); add_child(panel)

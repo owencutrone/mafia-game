@@ -333,7 +333,7 @@ func _refresh() -> void:
 
 
 func _busy() -> bool:
-	if not is_inside_tree(): # a timer fired after the scene was left
+	if not is_inside_tree(): # a late callback after the scene changed
 		return true
 	return _cutscene or get_tree().get_first_node_in_group("cutscene") != null or Game.facts.has("wait_to") or biz.visible or dialogue.visible or pause.visible or phone.ringing
 
@@ -554,7 +554,12 @@ func _maybe_chapter_card() -> void:
 		return
 	_card_busy = true
 	Game.facts["card_shown"] = Game.chapter()
-	await ChapterCard.play(self, Game.chapter())
+	if Game.is_perro() and PerroBiz.part2() != "": # Part 2 has its own card per ending, not the old chapter five
+		Hud.hide_all(get_tree(), "card")
+		await load("res://scripts/ui/perro_cards.gd").part2(self, PerroBiz.part2())
+		Hud.show_all(get_tree(), "card")
+	else:
+		await ChapterCard.play(self, Game.chapter())
 	await Rides.play_moment(Game, self, "chapter_open", str(Game.chapter()), "chapter_%d" % Game.chapter())
 	_card_busy = false
 

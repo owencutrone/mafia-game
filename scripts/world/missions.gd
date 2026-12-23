@@ -235,6 +235,8 @@ static func ensure() -> void:
 	var s := st()
 	if mission().is_empty(): # nothing running, or its file is gone
 		s.mission = ""
+		if s.get("ended", false) and next_main() == "":
+			return # story over (Part 2): keep the job card the Part 2 start wrote, do not reset it to "Free roam" on every load
 		_next_mission()
 	else:
 		_goto(int(s.step), false) # the file may have changed since the save

@@ -20,7 +20,7 @@ func _ready() -> void:
 	Audio.set_district("D")
 	var sp := SettingsPanel.new(); add_child(sp)
 	await get_tree().process_frame
-	check(sp.get_child_count() > 6, "settings panel has text speed")
+	check(sp._body.get_child_count() > 6, "settings panel has text speed")
 	Settings.text_speed = 2
 	Game.new_game("romano", "")
 	var db := DialogueBox.new(); add_child(db)

@@ -293,12 +293,12 @@ func _draw_man(c: Vector2, s: float, col: Color, tint := Color.WHITE) -> void:
 
 func _draw_board() -> void:
 	var b := _board
-	b.draw_rect(Rect2(0, 0, W, H), Color("2a2622"))
-	b.draw_rect(Rect2(0, 0, W, 140), Color("1c1916"))
+	b.draw_rect(Rect2(-1000, 0, W + 2000, H), Color("2a2622"))
+	b.draw_rect(Rect2(-1000, 0, W + 2000, 140), Color("1c1916"))
 	for i in 5: # lane dividers
 		b.draw_rect(Rect2(i * 400 - 4, 140, 8, 560), Color("3a342c"))
-	b.draw_rect(Rect2(0, 690, W, 210), Color("4a3a28")) # bench floor
-	b.draw_rect(Rect2(0, LINE_Y - 4, W, 8), Color("e0a526") if kind == "paper" and not armed else Color("8a6a2a"))
+	b.draw_rect(Rect2(-1000, 690, W + 2000, 210), Color("4a3a28")) # bench floor
+	b.draw_rect(Rect2(-1000, LINE_Y - 4, W + 2000, 8), Color("e0a526") if kind == "paper" and not armed else Color("8a6a2a"))
 	var font := ThemeDB.fallback_font
 	b.draw_string(font, Vector2(30, 52), str(stage.get("title", "Lane")), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Retro.EDGE)
 	b.draw_string(font, Vector2(30, 98), str(stage.get("tip", "")), HORIZONTAL_ALIGNMENT_LEFT, 1540, 22, Retro.TEXT)

@@ -4,44 +4,64 @@
   "jackson": [
    "Eat before you leave the house. Doesn't matter where you're going.",
    "Moss says the barbershop's got a ghost. The ghost has a side part.",
-   "Somebody put a hoop on the roof of the Rec. It's bent. It's the roof, not the hoop.",
-   "Fourth floor, third door. That's the one with the cake. Don't ask.",
+   "The hoop at the Rec sends every shot left. The kids say it has a mind of its own.",
+   "Third floor, last door. That's the one with the cake. Don't ask.",
    "Don't park the Boat on Terrace. She gets ideas.",
-   "Miss Odell knows. Miss Odell always knows."
+   "Miss Odell knows. Miss Odell always knows.",
+   "Dice says the Boat forgave him. Dice says a lot of things.",
+   "Lucky laminated a coupon. It's for a coupon.",
+   "Ray-Ray is not asleep on the steps. He is resting his eyes at a very specific angle.",
+   "Miss Yvonne sells wigs and opinions. The opinions are free."
   ],
   "hernandez": [
    "Fresh limes. Nobody asks why they're so green.",
    "Tito has a schedule for the schedule.",
    "Nobody is dying during the first course. That would be rude.",
    "La Carpa is a car wash. Don't ask who's washing what.",
-   "Slow down. The market is busy and the aunties have eyes."
+   "Slow down. The market is busy and the aunties have eyes.",
+   "Tito scheduled a surprise party. It starts at 4:00 sharp. Surprise.",
+   "El Gordo hums opera at the stove. The pot is not allowed to boil until the good part.",
+   "The aunties know who you are. The aunties know who your mother is."
   ],
   "kim": [
    "Papa Copper's mink coat has its own parking spot.",
    "The show don't stop. Neither does the cover charge.",
    "Somebody's got a mixtape. It's good. It's bad news for somebody.",
    "Neon doesn't sleep, so neither do we.",
-   "Big Soup was seen buying thyme. The whole Strip is nervous."
+   "Big Soup was seen buying thyme. The whole Strip is nervous.",
+   "Jazz says her father rehearses his entrances in the elevator. The elevator has notes.",
+   "Somebody asked Big Soup what's in the oxtail. He is still thinking about it.",
+   "The coat is not hot. The coat is never hot. Do not ask the coat."
   ],
   "ocampo": [
    "Nobody's on the Port tonight. That's how you know somebody is.",
    "Nellie says the docks stay open. The docks say, 'Okay.'",
    "The tide's out. So's the priest.",
    "Whitecliff takes care of its own. That means you stay out of its way.",
-   "If it's quiet at Pier 9, don't ask what it's quiet about."
+   "If it's quiet at Pier 9, don't ask what it's quiet about.",
+   "Father Finn blessed a crane. The crane has not been the same.",
+   "The gulls at Pier 9 take the night shift. They're very good about it.",
+   "Nellie counts the crates twice. The crates count her back."
   ],
   "romano": [
    "Gianni's hair is a crime scene. Don't comment.",
    "Chef Bruno is hiding behind the pastry case. Again.",
    "The Vault doesn't have windows, it has opinions.",
-   "The old man's coughing again. Everybody pretends not to hear."
+   "The old man's coughing again. Everybody pretends not to hear.",
+   "Sally says everything twice. Sally says everything twice.",
+   "Bruno wants it known he is a chef, not a hostage.",
+   "Gianni asked the mirror how he looks. The mirror said, white."
   ],
   "neutral": [
    "The Feast's coming. Everyone's cleaning. Everyone's lying about it.",
    "Stingrays by ten. D-Bo's a monster. A good one.",
    "A dog was in church again. A real one. The priest didn't mind.",
    "It's hot. It's always hot. The hot is a personality.",
-   "Santo Perro was a dog. We're all just visiting."
+   "Santo Perro was a dog. We're all just visiting.",
+   "Somebody's aunt is selling a ceramic dog that blinks. It blinks at you specifically.",
+   "A pigeon on 9th is doing a very convincing impression of a man with a plan.",
+   "Free advice at the corner: eat first, argue second.",
+   "Mama Edie's rule still holds on the Terrace: nobody leaves hungry."
   ]
  },
  "remembers": {
@@ -108,7 +128,7 @@
    "if": {
     "side_court": true
    },
-   "text": "Somebody fixed the hoop at the Rec. All the kids shoot right now. It's a miracle. It's a bolt."
+   "text": "Somebody fixed the hoop at the Rec. Every shot goes where it's pointed now. It's a miracle. It's a bolt."
   },
   {
    "if": {
