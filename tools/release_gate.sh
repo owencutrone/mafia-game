@@ -13,6 +13,7 @@
 #   5 business     tests/test_bot_perro_biz.gd: Santo Perro tabs unlock, every button, the four Part 2 starts
 #   6 sides        tools/play_sides.sh: all 11 side missions x 3 picks on real scenes
 #   7 perf         the rendered perf budgets (perf_city, perf_frame, perf_scenes) under xvfb with a software GL renderer
+#   9 empire plan  tests/test_bot_empire_plan.gd: a careful player's plan (buy from Old Marco, sell everywhere, upgrade, hire late); must survive 90 days and prints the money curve
 #   8 empire       tests/test_bot_empire.gd: real title "Business Empire" button ($300, trailer), 60 days of selling, hiring,
 #                  upgrades and the M travel map on the real city, then an idle run that must end Bankrupt
 # Env: ONLY="7" runs only the listed stages (full mode); DAYS are 60 (10 in quick).
@@ -77,6 +78,7 @@ if [ "$MODE" != quick ] || [ -n "$ONLY" ]; then
   stage "6 side missions bot (11 x 3 picks)" 0 "$SRC/tools/play_sides.sh"
   stage "7 perf budgets, rendered (xvfb)" 0 rendered_all
   stage "8 business empire bot (title, 60 days, map, bankrupt)" 0 env BOT_DAYS=60 TEST_TIMEOUT=2400 "$SRC/tools/run_tests.sh" bot_empire
+  stage "9 empire strategy bot (careful 90 days, must survive)" 0 env BOT_DAYS=90 TEST_TIMEOUT=2400 "$SRC/tools/run_tests.sh" bot_empire_plan
 fi
 
 say ""; say "================ RELEASE GATE ($MODE) ================"

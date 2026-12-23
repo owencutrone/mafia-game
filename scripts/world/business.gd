@@ -33,7 +33,13 @@ const STREET_PER_DAY := 8 # boxes you can sell yourself per day
 const BUY_LOT := 5 # boxes per purchase
 const HEAT_KEEP := 0.85 # heat left after a day (a steady 8 a day settles around 45; raids start at 60)
 const HEAT_FADE := 1.5
-const BRIBE_PER_HEAT := 20 # weekly envelope for the sergeant, per point of heat
+const BRIBE_PER_HEAT := 20 # weekly envelope for the sergeant, per point of heat (full rate from the warehouse up)
+const BRIBE_SMALL := [6, 12] # a trailer or a lockup is small fry: the sergeant asks for less (a careful empire bot sat in the trailer for 95 days at 20)
+
+
+static func bribe_rate(b: Dictionary) -> int:
+	var st := int(b.get("storage", 0))
+	return BRIBE_SMALL[st] if st < BRIBE_SMALL.size() else BRIBE_PER_HEAT
 ## Headlines that move a market, with a named cause (rule: every number needs a story).
 const EVENTS := [
 	["cigarettes", 1.6, "Cigarette tax went up again. Everybody wants smokes with no stamp."],
@@ -323,7 +329,7 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 	lines.append_array(Warehouses.week_lines(b))
 	if game.crew != null:
 		lines.append(["Crew wages", BizDepth.wages(game)])
-	var bribe := roundi(float(b.heat)) * BRIBE_PER_HEAT
+	var bribe := roundi(float(b.heat)) * bribe_rate(b)
 	if Shakedown.has_spec(game, "accountant"):
 		bribe = roundi(bribe * 0.75)
 	if bribe > 0:
@@ -395,7 +401,7 @@ static func repay(b: Dictionary, game: Node) -> String:
 
 ## Weeks of runway at the current bills, for the header.
 static func runway(b: Dictionary, game: Node) -> float:
-	var bills: int = int(storage(b).rent) + Sites.rent_total(b) + Warehouses.weekly_total(b) + BizDepth.wages(game) + roundi(float(b.heat)) * BRIBE_PER_HEAT
+	var bills: int = int(storage(b).rent) + Sites.rent_total(b) + Warehouses.weekly_total(b) + BizDepth.wages(game) + roundi(float(b.heat)) * bribe_rate(b)
 	return float(game.money) / maxf(1.0, float(bills))
 
 

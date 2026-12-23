@@ -274,7 +274,7 @@ static func settle_week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -
 ## Pay this week's envelope in boxes instead of cash: lowers heat as if paid,
 ## but he wants 1.3x the value.
 static func bribe_in_goods(b: Dictionary, game: Node, g: String) -> String:
-	var want := roundi(float(b.heat)) * Business.BRIBE_PER_HEAT
+	var want := roundi(float(b.heat)) * Business.bribe_rate(b)
 	if want <= 0:
 		return "The sergeant isn't asking for anything right now."
 	var boxes := ceili(want * 1.3 / float(Business.GOODS[g].base))
