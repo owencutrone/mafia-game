@@ -395,8 +395,10 @@ static func _win(game: Node, live: Array, _rng: RandomNumberGenerator) -> void:
 				winners = [i]
 			elif sc == top:
 				winners.append(i)
-		for w in winners:
-			tb.seats[w].stack = int(tb.seats[w].stack) + layer / winners.size()
+		var share: int = layer / winners.size()
+		var odd: int = layer - share * winners.size()  # odd chips go to the first winners so none vanish
+		for k in winners.size():
+			tb.seats[winners[k]].stack = int(tb.seats[winners[k]].stack) + share + (1 if k < odd else 0)
 		if layer > 0:
 			if winners.size() == 1:
 				_say(tb, "%s $%s." % [_v(tb.seats[winners[0]], "take"), Retro.fmt(int(layer))])
