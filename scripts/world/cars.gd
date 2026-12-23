@@ -509,9 +509,9 @@ static func haul_start(game: Node, rng: RandomNumberGenerator) -> String:
 	if game.facts.has("haul"):
 		return "You are already carrying a parcel run."
 	if int(game.facts.get("haul_day", -1)) == game.day and int(game.facts.get("haul_count", 0)) >= HAUL_PER_DAY:
-		return "Sal's cousin has no more parcels today. Come back tomorrow."
+		return Perro.t("Sal's cousin has no more parcels today. Come back tomorrow.")
 	if not CARS.has(game.vehicle):
-		return "Sal's cousin needs a car with a trunk. Get in one."
+		return Perro.t("Sal's cousin needs a car with a trunk. Get in one.")
 	var cap := trunk_cap(game, game.vehicle)
 	if cap < 2:
 		return "Nothing fits in a %s." % str(CARS[game.vehicle].name).to_lower()
