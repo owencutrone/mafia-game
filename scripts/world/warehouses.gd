@@ -26,6 +26,8 @@ const ROUTES := [
 	[["Riverside", 1.4], ["Old Quarter", 1.2]],
 	[["Capital Heights", 1.6], ["The Islands", 1.3]],
 ]
+## The city-map place each depot stands at (buy it from that place's card; owned ones get a pin).
+const PLACES := ["dock12", "cannery", "scrap", "railyard", "marina", "docks"]
 const BUY_GOODS := ["cigarettes", "fakes", "booze", "stereos"] ## what the buyer may restock on his own
 const WAGE_HAND := 250
 const WAGE_FOREMAN := 900
@@ -240,6 +242,32 @@ static func set_shift(b: Dictionary, i: int, shift: String) -> void:
 		depots(b)[i]["shift"] = shift
 
 
+## Map helpers: which depot stands at a city place, and which place is the next one to buy.
+static func depot_at(b: Dictionary, pid: String) -> int:
+	var i: int = PLACES.find(pid)
+	return i if i >= 0 and i < count(b) else -1
+
+
+static func next_place(b: Dictionary) -> String:
+	return PLACES[count(b)] if count(b) < PLACES.size() else ""
+
+
+## Send the depot manager to walk the floor: once a day, +3 morale and 15% more output tonight.
+static func dispatch(b: Dictionary, game: Node, i: int) -> String:
+	if i < 0 or i >= count(b):
+		return ""
+	var d: Dictionary = depots(b)[i]
+	if not bool(d["manager"]):
+		return "There is no manager here. Hire one from the Warehouses tab."
+	if int(d.get("dispatch_day", -1)) == game.day:
+		return "The manager already walked the floor today."
+	d["dispatch_day"] = game.day
+	d["rush"] = true
+	var m: Dictionary = st(b)
+	m["morale"] = minf(100.0, float(m["morale"]) + 3.0)
+	return "The manager walks the floor, shakes hands and cracks the whip. Morale up, and tonight's output is 15% higher."
+
+
 # ---------- output ----------
 
 ## Supervision: foremen cover SPAN hands each; unwatched hands slack off (down to 40%).
@@ -259,6 +287,8 @@ static func morale_mult(b: Dictionary) -> float:
 static func depot_pallets(b: Dictionary, d: Dictionary) -> float:
 	var sh: Dictionary = SHIFTS[d["shift"]]
 	var mg: float = 1.1 if bool(d["manager"]) else 1.0
+	if bool(d.get("rush", false)):
+		mg *= 1.15
 	return float(d["hands"]) * PER_HAND * float(sh["out"]) * supervision(d) * mg * morale_mult(b)
 
 
@@ -316,6 +346,8 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	if msg != "":
 		out.append(msg)
 	var flow: float = daily_pallets(b) + float(w["carry"])
+	for dd: Dictionary in depots(b):
+		dd["rush"] = false
 	var cap: int = int(flow)
 	w["carry"] = flow - float(cap)
 	if cap <= 0 or HeatCase.laying_low(b, game):
