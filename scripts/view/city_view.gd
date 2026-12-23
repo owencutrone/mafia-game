@@ -432,17 +432,21 @@ func _draw_ground() -> void:
 			elif ru and rd and rr and not rl:
 				draw_line(Vector2(x + 1, y) * TS + Vector2(0, 10), Vector2(x + 1, y) * TS + Vector2(0, TS - 10), Pal.LINE, 2)
 	# highways: solid double yellow, white edge lines, no dashes
-	var hy := City.HWY_Y * TS + TS
-	var hx := City.HWY_X * TS + TS
 	var hx0 := City.MARGIN * TS
 	var hx1 := (City.W - City.MARGIN) * TS
 	var hy1 := City.BH * City.BLOCK * TS
-	for off in [-3.0, 1.0]:
-		draw_rect(Rect2(hx0, hy + off, hx1 - hx0, 2), Pal.LINE)
-		draw_rect(Rect2(hx + off, hx0, 2, hy1 - hx0), Pal.LINE)
-	for off in [-TS + 4.0, TS - 6.0]:
-		draw_rect(Rect2(hx0, hy + off, hx1 - hx0, 2), Color(1, 1, 1, 0.5))
-		draw_rect(Rect2(hx + off, hx0, 2, hy1 - hx0), Color(1, 1, 1, 0.5))
+	for hyl: int in City.HWY_YS:
+		var hy: float = hyl * TS + TS
+		for off in [-3.0, 1.0]:
+			draw_rect(Rect2(hx0, hy + off, hx1 - hx0, 2), Pal.LINE)
+		for off in [-TS + 4.0, TS - 6.0]:
+			draw_rect(Rect2(hx0, hy + off, hx1 - hx0, 2), Color(1, 1, 1, 0.5))
+	for hxl: int in City.HWY_XS:
+		var hx: float = hxl * TS + TS
+		for off in [-3.0, 1.0]:
+			draw_rect(Rect2(hx + off, hx0, 2, hy1 - hx0), Pal.LINE)
+		for off in [-TS + 4.0, TS - 6.0]:
+			draw_rect(Rect2(hx + off, hx0, 2, hy1 - hx0), Color(1, 1, 1, 0.5))
 	for gy in range(0, City.BH * City.BLOCK, City.BLOCK): # crosswalk stripes at each square crossing
 		for gx in range(0, City.W - 1, City.BLOCK):
 			var c := Vector2(gx, gy) * TS
@@ -934,7 +938,7 @@ func _road_segments() -> Array:
 							lo = -OUT_ROAD * TS
 						if k == length and h:
 							hi = (length + OUT_ROAD) * TS
-						out.append({"h": h, "line": line, "lo": lo, "hi": hi, "hwy": (h and line == City.HWY_Y) or (not h and line == City.HWY_X)}.merged(city.seg_flags.get("%s:%d" % ["h" if h else "v", line], {})))
+						out.append({"h": h, "line": line, "lo": lo, "hi": hi, "hwy": (h and line in City.HWY_YS) or (not h and line in City.HWY_XS)}.merged(city.seg_flags.get("%s:%d" % ["h" if h else "v", line], {})))
 					start = -1
 	return out
 
