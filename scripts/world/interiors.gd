@@ -301,8 +301,8 @@ static var ROOMS := {
 		"name": "Paper Tiger Cards", "place": "cardshop", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "b9a98c", "checker": true,
 		"kind": "tile", "wall": "6a4a7a", "wall_props": [[2, "poster"], [5, "sign"], [9, "poster"]], "lights": [[Vector2i(4, 4), 4, "ffe8b0"], [Vector2i(8, 4), 4, "ffd0e0"]],
-		"furniture": [[Rect2i(1, 2, 10, 1), "register"], [Rect2i(1, 1, 3, 1), "shelf"], [Rect2i(8, 1, 3, 1), "shelf"],
-			[Rect2i(1, 4, 2, 2), "table"], [Rect2i(9, 4, 2, 2), "table"]],
+		"furniture": [[Rect2i(1, 2, 4, 1), "register"], [Rect2i(7, 2, 4, 1), "register"], [Rect2i(1, 1, 3, 1), "shelf"], [Rect2i(8, 1, 3, 1), "shelf"],
+			[Rect2i(1, 4, 2, 2), "table"], [Rect2i(9, 4, 2, 2), "table"]], # the counter has a gap at x 5 and 6: Sascha stood behind a solid counter and could not be reached
 		"people": {"sascha": Vector2i(6, 1)}, "extras": [[Vector2i(4, 5), "3a4a6a", "e0b090"]],
 	},
 	"showroom": {

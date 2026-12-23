@@ -42,6 +42,7 @@ func _ready() -> void:
 		if not Missions.all()[id].get("side", false) and not id in s.done:
 			s.done.append(id)
 	s.mission = ""
+	s.end_card = true
 	Perro.start_part2(end)
 	Game.money = 400000
 	tree().change_scene_to_file("res://scenes/city.tscn")
