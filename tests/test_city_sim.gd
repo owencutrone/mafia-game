@@ -49,7 +49,8 @@ func _ready() -> void:
 	var near := 0
 	for i in tr.active_cops(4):
 		if tr.cop_pos(tr.cops[i]).distance_to(player) < 2500.0: near += 1
-	check(near >= 3, "chasers close in on the player (%d near)" % near)
+	# rail cops only patrol now (the chase itself is Pursuit), so how many happen to be near is luck of their random routes: just require one
+	check(near >= 1, "patrol cops stay on the map near the player (%d near)" % near)
 
 	# 400 days of storyteller, pull-overs, evidence, rumors
 	Game.new_game("romano", "")

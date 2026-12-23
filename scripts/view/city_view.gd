@@ -18,6 +18,8 @@ var player_pos := Vector2.ZERO
 var player_dir := Vector2.RIGHT # the car faces where it drives
 var van_pos := Vector2.INF # your delivery van out on a run (city.gd moves it)
 var van_dir := Vector2.RIGHT
+var gang_wants: Array = []   # [{gang, color}] gang cars that should roam (TurfLife.car_wants), set by city.gd
+var turf_owners: Dictionary = {}   # district key -> owner gang, for colours, tags and lookouts (TurfLife.owners)
 var rival_vans: Array = []   # [{gang, district, kind, color}] set by city.gd from RivalWar.map_vans
 var show_player := true
 var street_people := {} # id -> tile
@@ -73,6 +75,7 @@ func set_city(c: City) -> void:
 		var t := tile_at(p)
 		return not city.is_road(t) and city.solid_rect(t).has_point(p)
 	_ai.set_rings(c.roundabouts)
+	_ai.set_ramps(c.ramps.map(func(t: Vector2i) -> Vector2: return Vector2(t.x * TS + TS, t.y * TS + TS)))
 	_ai.setup(segs)
 	_traffic.ai = _ai
 	_traffic.setup(segs)
@@ -188,6 +191,8 @@ func _draw_all() -> void:
 	StreetProps.draw(self, street_props, vr)
 	_draw_van()
 	_draw_stakeout_van()
+	if not turf_owners.is_empty():
+		TurfMarks.draw(self, city, _vr, _t, turf_owners, player_pos, _font)
 	_draw_rival_vans()
 	if show_player and not player_hidden:
 		_draw_player()
@@ -604,9 +609,8 @@ func _draw_cars() -> void:
 	for car in _cars:
 		if parade_on and car.h and car.line == CityWeather.PARADE_ROW: # the parade street is closed to traffic
 			continue
-		var lane: float = car.line * TS + TS / 2 + (8.0 if car.dir > 0 else -8.0)
-		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
-		if not _vr.has_point(p):
+		var p: Vector2 = TrafficAI.pos(car)
+		if not _vr.has_point(p) or TrafficAI.hidden(car):   # underground in a tunnel: not drawn
 			continue
 		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night, car.get("stun", 0.0) <= 0.0, car.get("dmg", 0.0))
 		var cd: float = car.get("dmg", 0.0)
@@ -915,7 +919,7 @@ func _road_segments() -> Array:
 							lo = -OUT_ROAD * TS
 						if k == length and h:
 							hi = (length + OUT_ROAD) * TS
-						out.append({"h": h, "line": line, "lo": lo, "hi": hi, "hwy": (h and line == City.HWY_Y) or (not h and line == City.HWY_X)})
+						out.append({"h": h, "line": line, "lo": lo, "hi": hi, "hwy": (h and line == City.HWY_Y) or (not h and line == City.HWY_X)}.merged(city.seg_flags.get("%s:%d" % ["h" if h else "v", line], {})))
 					start = -1
 	return out
 
@@ -1003,12 +1007,19 @@ func _sync_gang_cars(delta: float) -> void:
 	if _gang_t > 0.0:
 		return
 	_gang_t = 1.0
-	var want := mini(3, rival_vans.size())
+	var wants: Array = gang_wants if not gang_wants.is_empty() else rival_vans.map(func(v): return {"gang": v.gang, "color": Color(str(v.get("color", "5a2a2a")))})
+	var want := mini(TurfLife.MAX_CARS, wants.size())
 	var have := _cars.filter(func(c): return c.get("gang", false)).size()
 	if have < want:
 		var sg: Dictionary = _ai.segs[_ai.rng.randi() % _ai.segs.size()]
+		for _try in 6: # prefer a street near you (but off screen), so rival turf feels patrolled
+			var cand: Dictionary = _ai.segs[_ai.rng.randi() % _ai.segs.size()]
+			var cp: Vector2 = TrafficAI.pos({"h": cand.h, "line": cand.line, "at": (cand.lo + cand.hi) * 0.5, "dir": 1.0})
+			if cp.distance_to(player_pos) < 1400.0 and cp.distance_to(player_pos) > 500.0:
+				sg = cand
+				break
 		var car := {"seg": sg, "h": sg.h, "line": sg.line, "at": _ai.rng.randf_range(maxf(sg.lo, 0.0), sg.hi), "dir": 1.0, "lo": sg.lo, "hi": sg.hi,
-			"speed": 80.0, "color": Color(rival_vans[have % rival_vans.size()].get("color", Color("5a2a2a"))), "kind": "sedan", "gang": true, "hunter": true}
+			"speed": 80.0, "color": wants[have % wants.size()].color, "kind": "sedan", "gang": true, "gang_id": wants[have % wants.size()].gang, "hunter": true}
 		_cars.append(car)
 	elif have > want:
 		for i in range(_cars.size() - 1, -1, -1):

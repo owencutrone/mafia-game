@@ -14,6 +14,7 @@ var load_on_start := false # set by the title screen's Continue, read once by th
 const UI_SCALES := [["Small", 0.85], ["Normal", 1.0], ["Large", 1.2], ["Huge", 1.4]] # multiplies the whole UI
 
 var fullscreen := false
+var reduce_shake := false # no camera shake or hit-stop (accessibility)
 var low_graphics := false # city: no rain reflections, no window glow pools, no headlight cones, no ground detail
 var ui_scale := 1 # index into UI_SCALES
 var no_timer := false # Santo Perro: timed choices wait for you instead of running out
@@ -74,6 +75,7 @@ func save() -> void:
 	cfg.set_value("text", "speed", text_speed)
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("video", "low_graphics", low_graphics)
+	cfg.set_value("video", "reduce_shake", reduce_shake)
 	cfg.set_value("video", "ui_scale", ui_scale)
 	cfg.set_value("text", "babble", babble)
 	cfg.set_value("text", "no_timer", no_timer)
@@ -91,6 +93,7 @@ func _load() -> void:
 	look = int(cfg.get_value("video", "look", 0))
 	fullscreen = bool(cfg.get_value("video", "fullscreen", false))
 	low_graphics = bool(cfg.get_value("video", "low_graphics", false))
+	reduce_shake = bool(cfg.get_value("video", "reduce_shake", false))
 	ui_scale = clampi(int(cfg.get_value("video", "ui_scale", 1)), 0, UI_SCALES.size() - 1)
 	babble = bool(cfg.get_value("text", "babble", true))
 	no_timer = bool(cfg.get_value("text", "no_timer", false))
