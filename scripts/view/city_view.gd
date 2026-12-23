@@ -98,6 +98,7 @@ func _process(delta: float) -> void:
 	_life.crowd = StreetEvents.crowd(Game.hour())
 	_life.hour = Game.hour()
 	_life.update(delta)
+	StreetProps.update(_street_props, delta)
 	var dy: int = Game.day
 	var hr := Game.hour()
 	rain = Weather.rain(dy, hr)
@@ -174,6 +175,7 @@ func _draw_all() -> void:
 		CityLife.person(self, tile_center(street_people[id]) + Vector2(0, 12), PixelPerson.look_for(id), 0, 0.0, false, 0.5)
 	_life.draw_peds(self, vr, zoom)
 	_life.draw_bubbles(self, _font, player_pos, zoom)
+	StreetProps.draw(self, street_props, vr)
 	_draw_van()
 	_draw_stakeout_van()
 	_draw_rival_vans()
@@ -535,6 +537,14 @@ func cop_near(r: float) -> bool:
 
 
 var pursuit: Pursuit = null ## set by city.gd
+var _street_props: Array = []
+## Cones, bins and barriers (scripts/world/street_props.gd); built on first use.
+var street_props: Array:
+	get:
+		if _street_props.is_empty() and city != null:
+			_street_props = StreetProps.build(city)
+		return _street_props
+var drive_event: DriveEvents = null ## set by city.gd
 
 
 ## Hits since the last call from cop rams and gang drive-bys: {rams, shots}.
@@ -551,6 +561,7 @@ func _draw_cars() -> void:
 	_traffic.draw(self, _vr, _t, night, CityTraffic.stars(wanted_heat()), _lights)
 	if pursuit != null:
 		PursuitDraw.draw(self, pursuit, _vr, _t, _lights)
+	DriveEventDraw.draw(self, drive_event, _vr, _t)
 	_ai.draw_signals(self, _vr)
 	for car in _cars:
 		if parade_on and car.h and car.line == CityWeather.PARADE_ROW: # the parade street is closed to traffic
