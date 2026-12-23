@@ -1448,6 +1448,39 @@ func _open_place(pid: String) -> void:
 				_menu.visible = false
 				_ride(pid, to_id))
 			col.add_child(rb)
+	if Game.facts.has("biz") and not PerroBiz.quiet(Game.facts.biz):
+		var wb: Dictionary = Game.facts.biz
+		var di: int = Warehouses.depot_at(wb, pid)
+		if di >= 0:
+			any = true
+			var dp: Dictionary = Warehouses.depots(wb)[di]
+			col.add_child(Retro.label("Your depot: %d staff, %.1f pallets a day, morale %d." % [Warehouses.slots_used(dp), Warehouses.depot_pallets(wb, dp), roundi(float(Warehouses.st(wb)["morale"]))], 14, Retro.EDGE))
+			var enter := Retro.button("Walk the depot floor", 280)
+			enter.pressed.connect(func():
+				Game.location = "depot_%d" % di
+				Audio.door_open()
+				Iris.go(get_tree(), INTERIOR_SCENE))
+			col.add_child(enter)
+			var send := Retro.button("Send the manager round", 280)
+			send.pressed.connect(func():
+				_menu.visible = false
+				Game.news.emit(Warehouses.dispatch(wb, Game, di)))
+			col.add_child(send)
+			var bizb := Retro.button("Staff, shifts and guards", 280)
+			bizb.pressed.connect(func():
+				_menu.visible = false
+				biz.tab = "depots"
+				biz.open())
+			col.add_child(bizb)
+		elif Warehouses.available(wb) and Warehouses.next_place(wb) == pid:
+			any = true
+			var nd: Dictionary = Warehouses.DEPOTS[Warehouses.count(wb)]
+			var buyb := Retro.button("Buy as your next depot ($%s)" % Retro.fmt(int(nd["price"])), 280)
+			buyb.pressed.connect(func():
+				_menu.visible = false
+				Game.news.emit(Warehouses.buy_depot(wb, Game))
+				Game.changed.emit())
+			col.add_child(buyb)
 	if pid == "home" and Game.facts.has("hideout"):
 		any = true
 		var hb := Retro.button("Go inside the hideout", 280)

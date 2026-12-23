@@ -32,3 +32,6 @@ Status: entry + E start + bankrupt ending done (this PR).
 - Build around the walk-in building interiors (shops, fronts, homes, offices); keep all existing art styles.
 - Reference feel: the Basement-style cutaway sim (research/pixel-art-and-basement.md, pixel-art-masters.md): cutaway rooms, worker sprites, buy/sell bar, shop tray, own item icons. Check the project chat for other reference videos.
 - Slop list (design/slop-list.md) is the UI fix order.
+
+## Daily opportunity deck (Dec 23, scripts/world/biz_deck.gd, tests/test_biz_deck.gd)
+22 cards (tips, bulk deals, sealed-crate gamble, cop envelope, supplier betrayal, candidates with personality, celebrity, rival bulk offer, blackout, walkout, investor, charity, reporter, mayor's aide...). Each has a growth-stage range (Warehouses.stage); money is a share of BASE (last 7 days' takings, floored per stage) so it scales from trailer to empire. 40% chance a day, one card at a time, 9-day cooldown per card, 1 quiet day after, expires in 3 days. Shows on every business tab. Buff = temporary sell-price multiplier (Business.price). Fronts-side events stay in fx_events.gd. Screens: tools/deck_shots.gd.
