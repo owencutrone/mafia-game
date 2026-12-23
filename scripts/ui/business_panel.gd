@@ -106,9 +106,12 @@ func _tip(action: String, id: String) -> String:
 	return ""
 
 
-func _btn(col: Control, text: String, f: Callable, wide := 260, tip := "") -> void:
+func _btn(col: Control, text: String, f: Callable, wide := 260, tip := "", cost := 0) -> void:
 	var b := Retro.button(text, wide)
 	b.tooltip_text = tip
+	if cost > Game.money:
+		b.disabled = true
+		b.tooltip_text = "Need $%s more." % Retro.fmt(cost - Game.money)
 	b.pressed.connect(func():
 		f.call()
 		_build())
@@ -237,7 +240,7 @@ func _build() -> void:
 				for s in Business.SUPPLIERS:
 					var gg: String = g
 					var ss: String = s
-					_btn(row, "%s $%s" % [Business.SUPPLIERS[s].name, Retro.fmt(int(Business.buy_cost(g, s, b)))], func(): msg = Business.buy(b, Game, gg, ss, rng), 175, _tip("supply", "buy_" + ss))
+					_btn(row, "%s $%s" % [Business.SUPPLIERS[s].name, Retro.fmt(int(Business.buy_cost(g, s, b)))], func(): msg = Business.buy(b, Game, gg, ss, rng), 175, _tip("supply", "buy_" + ss), int(Business.buy_cost(g, s, b)))
 				var g2: String = g
 				if BizOptions.STEAL_DANGER.has(g2):
 					_btn(row, "Hijack", func(): msg = BizOptions.steal(b, Game, g2, _man(), rng), 110, _tip("supply", "steal"))
@@ -249,10 +252,10 @@ func _build() -> void:
 			var i := int(b.storage) + 1
 			if i < Business.STORAGE.size():
 				var nx: Dictionary = Business.STORAGE[i]
-				_btn(cur, "Move to a %s: $%s (%d boxes, rent $%s/week)" % [nx.name.to_lower(), Retro.fmt(int(nx.price)), int(nx.cap), Retro.fmt(int(nx.rent))], func(): msg = Business.upgrade(b, Game), 700)
+				_btn(cur, "Move to a %s: $%s (%d boxes, rent $%s/week)" % [nx.name.to_lower(), Retro.fmt(int(nx.price)), int(nx.cap), Retro.fmt(int(nx.rent))], func(): msg = Business.upgrade(b, Game), 700, "", int(nx.price))
 			var sl: int = int(b.get("security", 0))
 			if sl < Business.SECURITY.size() - 1:
-				_btn(cur, "Security: %s $%s (now: %s)" % [Business.SECURITY[sl + 1][0], Retro.fmt(int(Business.SECURITY[sl + 1][1])), Business.SECURITY[sl][0]], func(): msg = Business.security_upgrade(b, Game), 700, "Cuts break-ins and raids by 25% a step.")
+				_btn(cur, "Security: %s $%s (now: %s)" % [Business.SECURITY[sl + 1][0], Retro.fmt(int(Business.SECURITY[sl + 1][1])), Business.SECURITY[sl][0]], func(): msg = Business.security_upgrade(b, Game), 700, "Cuts break-ins and raids by 25% a step.", int(Business.SECURITY[sl + 1][1]))
 			cur = _sec(col, "Other places")
 			cur.add_child(Retro.label("%d of %d owned. Each adds room, floor space and rent, and one more door for the cops." % [Sites.owned(b).size(), Sites.SITES.size()], 15, Retro.DIM))
 			var sr := HFlowContainer.new()
@@ -261,7 +264,7 @@ func _build() -> void:
 				if not sk in Sites.owned(b):
 					var sid: String = sk
 					var sd: Dictionary = Sites.SITES[sk]
-					_btn(sr, "%s $%s (+%d boxes, +%d line)" % [sd.name, Retro.fmt(int(sd.price)), int(sd.cap), int(sd.floor)], func(): msg = Sites.buy(b, Game, sid), 520, "In %s. Rent $%d a week." % [Business.mname(sd.district), int(sd.rent)])
+					_btn(sr, "%s $%s (+%d boxes, +%d line)" % [sd.name, Retro.fmt(int(sd.price)), int(sd.cap), int(sd.floor)], func(): msg = Sites.buy(b, Game, sid), 520, "In %s. Rent $%d a week." % [Business.mname(sd.district), int(sd.rent)], int(sd.price))
 			cur = _sec(col, "Lay low (heat %d)" % roundi(float(b.heat)))
 			var ll := HFlowContainer.new()
 			cur.add_child(ll)
