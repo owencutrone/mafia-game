@@ -14,6 +14,7 @@ const STOP_LINE := 56.0    # stop this far before the crossing centre (the cross
 const CYCLE := 10.0        # signal cycle (s): 4.5 one way, 0.5 all red, 4.5 other way, 0.5 all red
 const YIELD_AHEAD := 90.0  # brake for the player this far ahead in the lane
 const RAM_RANGE := 26.0
+const HWY_NEAR := 190.0    # a side-street car waits at the highway while highway traffic is this close
 const RING_R := 56.0       # radius cars circle at around a roundabout island
 const RING_ENTRY := 84.0   # distance from the centre where cars enter and leave the ring
 const RING_SPEED := 70.0
@@ -50,9 +51,15 @@ func setup(road_segs: Array, seed_v := 5) -> void:
 				continue
 			var off: float = float((int(vs.line) * 7 + int(hs.line) * 13) % 10)
 			var ring := _is_ring(Vector2(cx, cy))
-			nodes.append({"pos": Vector2(cx, cy), "h_seg": hs, "v_seg": vs, "off": off, "ring": ring})
-			_by_seg[hs.id].append({"at": cx, "other": vs, "off": off, "ring": ring})
-			_by_seg[vs.id].append({"at": cy, "other": hs, "off": off, "ring": ring})
+			var hh: bool = hs.get("hwy", false)
+			var vh: bool = vs.get("hwy", false)
+			var major := ""   # "h" or "v" when a highway crosses an ordinary street: the highway has right of way
+			if hh != vh and not ring:
+				major = "h" if hh else "v"
+			var nd := {"pos": Vector2(cx, cy), "h_seg": hs, "v_seg": vs, "off": off, "ring": ring, "major": major}
+			nodes.append(nd)
+			_by_seg[hs.id].append({"at": cx, "other": vs, "off": off, "ring": ring, "node": nd})
+			_by_seg[vs.id].append({"at": cy, "other": hs, "off": off, "ring": ring, "node": nd})
 	for k in _by_seg:
 		_by_seg[k].sort_custom(func(a, b): return a.at < b.at)
 
@@ -144,6 +151,8 @@ func step(cars: Array, delta: float, player: Vector2, player_dir := Vector2.RIGH
 		if c.has("ring"):
 			continue
 		_crossing(c, prev, player)
+		if c.has("hwy_wait") and c.v > 20.0:
+			c.erase("hwy_wait")
 		if c.at > c.hi:
 			c.at = c.hi
 			c.dir = -1.0
@@ -181,6 +190,17 @@ func _desired_speed(c: Dictionary, cars: Array, player: Vector2, pdir: Vector2, 
 					want = minf(want, RING_SPEED + 20.0)   # slow for the roundabout
 				if d < RING_ENTRY + 4.0 and d > RING_ENTRY - 10.0 and _ring_busy(ctr, _ring_angle_of(c), cars):
 					want = 0.0   # yield to cars already circling
+			elif node.node.major != "":
+				if (node.node.major == "h") != c.h and d > 20.0:
+					# side street meets the highway: stop at the line, go when the highway is clear
+					var room_h := maxf(d - STOP_LINE, 0.0)
+					want = minf(want, maxf(sqrt(2.0 * BRAKE * room_h) * 0.9, 30.0))
+					if d < STOP_LINE + 6.0:
+						if _highway_busy(node.node) and c.get("hwy_wait", 0.0) < 6.0:
+							want = 0.0
+							c["hwy_wait"] = c.get("hwy_wait", 0.0) + delta   # nobody waits forever: after 6 s the driver noses out
+						else:
+							want = minf(want, 55.0)
 			elif d > 20.0 and not green(node.off, c.h, t):
 				# red or all-red for me: be able to stop at the line
 				var room := maxf(d - STOP_LINE, 0.0)
@@ -199,6 +219,18 @@ func _desired_speed(c: Dictionary, cars: Array, player: Vector2, pdir: Vector2, 
 			honks.append(pp)
 	# player coming down the cross street into the crossing: let them pass
 	return want
+
+
+## True while a moving highway car is about to pass (or is in) this crossing.
+func _highway_busy(n: Dictionary) -> bool:
+	var hw: Dictionary = n.h_seg if n.major == "h" else n.v_seg
+	var at: float = n.pos.x if hw.h else n.pos.y
+	for side in 2:
+		for o in _lanes.get(int(hw.id) * 2 + side, []):
+			var along: float = (at - o.at) * o.dir   # >0: still coming toward the crossing
+			if along > -50.0 and along < HWY_NEAR and not o.get("hold", false) and o.v > 8.0:
+				return true
+	return false
 
 
 func _ring_centre_of(c: Dictionary, node: Dictionary) -> Vector2:
@@ -382,6 +414,14 @@ func draw_signals(ci: CanvasItem, vr: Rect2) -> void:
 	for n in nodes:
 		var p: Vector2 = n.pos
 		if not vr.has_point(p):
+			continue
+		if n.ring:
+			continue
+		if n.major != "":
+			var sc := Color("ef4444")   # side street gets a red stop mark instead of a light
+			var corners: Array = [Vector2(25, -30), Vector2(-30, 25)] if n.major == "h" else [Vector2(-30, -30), Vector2(25, 25)]
+			for k in corners:
+				ci.draw_rect(Rect2(p + k, Vector2(5, 5)), sc)
 			continue
 		var ph := fmod(t + n.off, CYCLE)
 		var hg := ph < 4.5
