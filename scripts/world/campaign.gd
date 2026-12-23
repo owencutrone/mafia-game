@@ -134,7 +134,11 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Array
 	var cash: int = game.money
 	c.week_gain = 0 if int(c.last_cash) < 0 else cash - int(c.last_cash)
 	c.last_cash = cash
-	c.cool_weeks = int(c.cool_weeks) + 1 if float(b.heat) < 25.0 else 0
+	# Ghost Month needs a business that is actually earning: sitting idle at heat 0 must not pay $15k
+	if float(b.heat) >= 25.0:
+		c.cool_weeks = 0
+	elif int(c.week_gain) >= 1000:
+		c.cool_weeks = int(c.cool_weeks) + 1
 	var m := metrics(b, game)
 	# resolve this week's goal
 	var g: Dictionary = c.goal
