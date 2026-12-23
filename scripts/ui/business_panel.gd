@@ -67,6 +67,9 @@ func _guide_step(b: Dictionary) -> int:
 func open() -> void:
 	if not Game.facts.has("biz"):
 		return
+	if not visible:
+		modulate.a = 0.0 # fades in
+		create_tween().tween_property(self, "modulate:a", 1.0, 0.16)
 	visible = true
 	msg = ""
 	var b: Dictionary = _b()
@@ -495,7 +498,7 @@ func _build() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var maxw := vp.x * 0.94 - 80
 	var maxh := vp.y * 0.92 - 70
-	col.custom_minimum_size = Vector2(minf(760, maxw), 0)
+	col.custom_minimum_size = Vector2(minf(clampf(vp.x * 0.62, 760.0, 1040.0), maxw), 0) # wider on big windows, 760 on small ones
 	size = Vector2.ZERO
 	await get_tree().process_frame
 	if not is_instance_valid(col):

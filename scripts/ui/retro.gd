@@ -76,6 +76,8 @@ static func button(text: String, wide := 0) -> Button:
 	b.add_theme_stylebox_override("pressed", _btn(HOT.darkened(0.25), CREAM, 6))
 	b.add_theme_stylebox_override("focus", _btn(base, EDGE, 6))
 	b.add_theme_stylebox_override("disabled", _btn(Color(INK, 0.6), Color(CREAM, 0.25), 0))
+	if wide > 0:
+		MenuStyle._hover_pop(b) # same hover motion as the main menu (action buttons only, not tiny chips)
 	return b
 
 
