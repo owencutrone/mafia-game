@@ -438,6 +438,20 @@ func _hustle(v: VBoxContainer) -> void:
 			_draw())
 		v.add_child(b)
 		v.add_child(PK.text(g.blurb, 12, PK.MUTE))
+	v.add_child(PK.text("Driving challenges. You need a car; they start from where you are.", 12, PK.MUTE))
+	for id in SideGames.DRIVES:
+		var g2: Dictionary = SideGames.GAMES[id]
+		var b2 := PK.button("%s   ·   %s" % [g2.name, SideGames.quote(Game, id)])
+		b2.pressed.connect(func():
+			var why := DriveEvents.why_not(Game, id)
+			if why != "":
+				_msg = why
+				_draw()
+				return
+			Game.facts["start_drive"] = id
+			visible = false)
+		v.add_child(b2)
+		v.add_child(PK.text(g2.blurb, 12, PK.MUTE))
 	v.add_child(PK.text(Perro.t("Darts, pool, dice and the fight club are at the Anchor Pub. Nonna's stove and Jackson's chair have a job too."), 12, PK.MUTE))
 
 

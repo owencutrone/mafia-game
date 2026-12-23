@@ -54,6 +54,8 @@ func _ready() -> void:
 	var mm := Minimap.new()
 	mm.setup(city, cam, view)
 	hud.add_minimap(mm)
+	drive_hud = DriveHud.new()
+	hud.add_drive_hud(drive_hud)
 	var pins := LandmarkPins.new()
 	view.add_child(pins)
 	pins.setup(city, view)
@@ -387,12 +389,16 @@ func _process(delta: float) -> void:
 	_check_waypoint_reached()
 	_free_drive(delta)
 	_pursuit_tick(delta)
+	_drive_event_tick(delta)
 	var look := Vector2.ZERO # the camera leans toward where the car is heading
 	if Game.vehicle != "" and not path.is_empty():
 		look = view.player_dir * 48.0 * 1.5
 	elif Game.vehicle != "":
 		look = _car.velocity_world * 0.35
 	cam.set("follow_pos", view.player_pos + look)
+	cam.set("drive_speed", absf(_car.speed) if Game.vehicle != "" else 0.0)
+	if drive_hud != null:
+		drive_hud.update_from(_car, Game.vehicle != "", _pursuit)
 	if path.is_empty() or _busy(): # never autopilot through a dialogue, menu, call or scene
 		_throttle = 0.4
 		return
@@ -509,7 +515,9 @@ func _vehicle_mult() -> float:
 ## Free driving (or walking): WASD steers, Space is the handbrake. A click route (autopilot, taxi, ride-along) owns
 ## the car until you touch a key. Collisions come from the road tiles: anything that is not road is a wall.
 var _car := CarPhysics.new()
+var drive_hud: DriveHud
 var _pursuit := Pursuit.new()
+var _drive_ev := DriveEvents.new()
 var _pu_msg_cd := 0.0
 
 
@@ -517,7 +525,12 @@ var _pu_msg_cd := 0.0
 func _pursuit_tick(delta: float) -> void:
 	if view.pursuit == null:
 		view.pursuit = _pursuit
+		view.drive_event = _drive_ev
 		_pursuit.is_road = func(t: Vector2i) -> bool: return city.is_road(t)
+	if _drive_ev.active() and _drive_ev.id == "getaway":
+		if not _input_busy():
+			_pursuit.update(delta, _car, _drive_ev.wanted) # the test's own cops: no heat needed, no fine, no jail
+		return
 	if _input_busy() or _cutscene or Game.story < 2 or not Game.facts.has("biz"):
 		return
 	var pu := _pursuit
@@ -554,6 +567,64 @@ func _pursuit_tick(delta: float) -> void:
 				Game.facts.biz.heat = minf(float(Game.facts.biz.heat), 14.0)
 			"busted":
 				_pursuit_busted()
+
+
+## Street race, drift challenge and getaway test (scripts/world/drive_events.gd), started from the phone's Hustles app.
+func _drive_event_tick(delta: float) -> void:
+	if Game.facts.has("start_drive") and not _busy() and not get_tree().paused:
+		var gid: String = Game.facts.start_drive
+		Game.facts.erase("start_drive")
+		_start_drive_event(gid)
+	if not _drive_ev.active():
+		return
+	if Game.vehicle == "":
+		_drive_ev.score = -1.0
+		_end_drive_event(true)
+		return
+	if _input_busy():
+		return
+	_drive_ev.update(delta, _car, _pursuit)
+	hud.hint.text = _drive_ev.hud_line(_car)
+	for e in _drive_ev.events:
+		match e:
+			"checkpoint":
+				Audio.ui_open()
+			"wreck":
+				Audio.play_sfx("fender_crash", 0.0, -8.0)
+			"combo":
+				Audio.play_sfx("tire_screech", 0.0, -12.0)
+	if not _drive_ev.active():
+		_end_drive_event(false)
+
+
+func _start_drive_event(gid: String) -> void:
+	var why := DriveEvents.why_not(Game, gid)
+	if why != "":
+		hud.show_news(why)
+		return
+	_pursuit.reset()
+	_drive_ev.rng.randomize()
+	_drive_ev.start(gid, city, view.player_pos)
+	if _drive_ev.phase != "run" or (gid != "drift" and _drive_ev.points.is_empty()):
+		hud.show_news("Nowhere to race from here. Try another street.")
+		_drive_ev.phase = "idle"
+		return
+	Waypoint.clear_custom()
+	Game.news.emit("%s: go!" % SideGames.GAMES[gid].name)
+
+
+func _end_drive_event(walked_away: bool) -> void:
+	var gid := _drive_ev.id
+	_drive_ev.phase = "idle"
+	hud.hint.text = "WASD drives (Space = handbrake drift).   F: get in / out of your car.   E: enter a door or talk.   Click a place: set a waypoint.   H = help."
+	if gid == "getaway":
+		_pursuit.reset()
+		Audio.chase_end()
+	if walked_away:
+		hud.show_news("You left the car. Challenge off.")
+		return
+	var line := SideGames.settle(Game, gid, _drive_ev.score)
+	hud.show_news("%s %s" % [_drive_ev.result, line])
 
 
 func _pursuit_busted() -> void:
