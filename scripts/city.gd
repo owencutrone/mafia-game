@@ -54,6 +54,8 @@ func _ready() -> void:
 	var mm := Minimap.new()
 	mm.setup(city, cam, view)
 	hud.add_minimap(mm)
+	drive_hud = DriveHud.new()
+	hud.add_drive_hud(drive_hud)
 	var pins := LandmarkPins.new()
 	view.add_child(pins)
 	pins.setup(city, view)
@@ -387,12 +389,16 @@ func _process(delta: float) -> void:
 	_check_waypoint_reached()
 	_free_drive(delta)
 	_pursuit_tick(delta)
+	_drive_event_tick(delta)
 	var look := Vector2.ZERO # the camera leans toward where the car is heading
 	if Game.vehicle != "" and not path.is_empty():
 		look = view.player_dir * 48.0 * 1.5
 	elif Game.vehicle != "":
 		look = _car.velocity_world * 0.35
 	cam.set("follow_pos", view.player_pos + look)
+	cam.set("drive_speed", absf(_car.speed) if Game.vehicle != "" else 0.0)
+	if drive_hud != null:
+		drive_hud.update_from(_car, Game.vehicle != "", _pursuit)
 	if path.is_empty() or _busy(): # never autopilot through a dialogue, menu, call or scene
 		_throttle = 0.4
 		return
@@ -509,7 +515,9 @@ func _vehicle_mult() -> float:
 ## Free driving (or walking): WASD steers, Space is the handbrake. A click route (autopilot, taxi, ride-along) owns
 ## the car until you touch a key. Collisions come from the road tiles: anything that is not road is a wall.
 var _car := CarPhysics.new()
+var drive_hud: DriveHud
 var _pursuit := Pursuit.new()
+var _drive_ev := DriveEvents.new()
 var _pu_msg_cd := 0.0
 
 
@@ -517,7 +525,12 @@ var _pu_msg_cd := 0.0
 func _pursuit_tick(delta: float) -> void:
 	if view.pursuit == null:
 		view.pursuit = _pursuit
+		view.drive_event = _drive_ev
 		_pursuit.is_road = func(t: Vector2i) -> bool: return city.is_road(t)
+	if _drive_ev.active() and _drive_ev.id == "getaway":
+		if not _input_busy():
+			_pursuit.update(delta, _car, _drive_ev.wanted) # the test's own cops: no heat needed, no fine, no jail
+		return
 	if _input_busy() or _cutscene or Game.story < 2 or not Game.facts.has("biz"):
 		return
 	var pu := _pursuit
@@ -527,8 +540,14 @@ func _pursuit_tick(delta: float) -> void:
 		want = pu.stars
 	elif Pursuit.stars_for_heat(heat) > 0 and view.cop_near(320.0) and (Pursuit.stars_for_heat(heat) >= 2 or absf(_car.speed) > 140.0):
 		want = Pursuit.stars_for_heat(heat) # a patrol car spots a wanted man (or a speeder): the chase starts
+	var tk: Vector2i = view.tile_at(_car.pos)
+	pu.hidden = city.tiles[tk.y][tk.x] == City.DIRT if (tk.x >= 0 and tk.y >= 0 and tk.y < city.tiles.size() and tk.x < city.tiles[0].size()) else false
+	if Game.vehicle == "" and _car.velocity_world.length() < 20.0:
+		pu.hidden = true # on foot and keeping still: cops cruise past
 	var before := pu.stars
 	pu.update(delta, _car, want)
+	if pu.stars > 0:
+		Audio.siren_distance(pu.nearest_cop_dist(_car.pos))
 	if pu.stars > 0 and before == 0:
 		Audio.chase_start()
 		Game.news.emit("Sirens! The cops are after you (%d star%s). Lose them: break line of sight, hide, or outrun them." % [pu.stars, "" if pu.stars == 1 else "s"])
@@ -543,6 +562,8 @@ func _pursuit_tick(delta: float) -> void:
 				Game.news.emit("Roadblock ahead! Turn off, or hit it fast to smash through.")
 			"block_smashed":
 				Game.news.emit("You smash through the roadblock!")
+			"shot":
+				Audio.gunshot("pistol")
 			"star_down":
 				Game.news.emit("Fewer cops on your tail (%d star%s)." % [pu.stars, "" if pu.stars == 1 else "s"])
 				Game.facts.biz.heat = minf(float(Game.facts.biz.heat), pu.stars * 15.0 + 14.0)
@@ -554,16 +575,102 @@ func _pursuit_tick(delta: float) -> void:
 				_pursuit_busted()
 
 
+## Street race, drift challenge and getaway test (scripts/world/drive_events.gd), started from the phone's Hustles app.
+func _drive_event_tick(delta: float) -> void:
+	if Game.facts.has("start_drive") and not _busy() and not get_tree().paused:
+		var gid: String = Game.facts.start_drive
+		Game.facts.erase("start_drive")
+		_start_drive_event(gid)
+	if not _drive_ev.active():
+		return
+	if Game.vehicle == "":
+		_drive_ev.score = -1.0
+		_end_drive_event(true)
+		return
+	if _input_busy():
+		return
+	_drive_ev.update(delta, _car, _pursuit)
+	hud.hint.text = _drive_ev.hud_line(_car)
+	for e in _drive_ev.events:
+		match e:
+			"checkpoint":
+				Audio.ui_open()
+			"wreck":
+				Audio.play_sfx("fender_crash", 0.0, -8.0)
+			"combo":
+				Audio.play_sfx("tire_screech", 0.0, -12.0)
+	if not _drive_ev.active():
+		_end_drive_event(false)
+
+
+func _start_drive_event(gid: String) -> void:
+	var why := DriveEvents.why_not(Game, gid)
+	if why != "":
+		hud.show_news(why)
+		return
+	_pursuit.reset()
+	_drive_ev.rng.randomize()
+	_drive_ev.start(gid, city, view.player_pos)
+	if _drive_ev.phase != "run" or (gid != "drift" and _drive_ev.points.is_empty()):
+		hud.show_news("Nowhere to race from here. Try another street.")
+		_drive_ev.phase = "idle"
+		return
+	Waypoint.clear_custom()
+	Game.news.emit("%s: go!" % SideGames.GAMES[gid].name)
+
+
+func _end_drive_event(walked_away: bool) -> void:
+	var gid := _drive_ev.id
+	_drive_ev.phase = "idle"
+	hud.hint.text = "WASD drives (Space = handbrake drift).   F: get in / out of your car.   E: enter a door or talk.   Click a place: set a waypoint.   H = help."
+	if gid == "getaway":
+		_pursuit.reset()
+		Audio.chase_end()
+	if walked_away:
+		hud.show_news("You left the car. Challenge off.")
+		return
+	var line := SideGames.settle(Game, gid, _drive_ev.score)
+	hud.show_news("%s %s" % [_drive_ev.result, line])
+
+
 func _pursuit_busted() -> void:
 	Audio.chase_end()
 	var res := Pursuit.busted_result(Game, _pursuit.stars)
 	_car.stop()
+	_pursuit.reset()
+	_cutscene = true
+	var cl := CanvasLayer.new()
+	cl.layer = 90
+	add_child(cl)
+	var bg := ColorRect.new()
+	bg.color = Color(0, 0, 0, 0)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cl.add_child(bg)
+	var lab := Label.new()
+	lab.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lab.add_theme_font_size_override("font_size", 28)
+	lab.modulate.a = 0.0
+	lab.text = "BUSTED\n\n%s\n\n%d hours pass in a cell." % [str(res.line), int(res.hours)]
+	cl.add_child(lab)
+	Audio.play_sfx("fender_crash", 0.0, -8.0)
+	var tw := create_tween()
+	tw.tween_property(bg, "color:a", 0.9, 0.5)
+	tw.tween_property(lab, "modulate:a", 1.0, 0.4)
+	tw.tween_interval(2.6)
+	tw.tween_property(bg, "color:a", 0.0, 0.5)
+	tw.parallel().tween_property(lab, "modulate:a", 0.0, 0.5)
+	await tw.finished
 	Game.pass_time(float(res.hours))
 	Game.news.emit(str(res.line))
-	_pursuit.reset()
 	var door: Vector2i = city.places["police"].door if city.places.has("police") else Game.player_tile
 	view.player_pos = view.tile_center(door) # they drop you at the precinct steps
 	_car.pos = view.player_pos
+	cl.queue_free()
+	_cutscene = false
+
+
 var _last_drift_fx := 0.0
 var _hit_cd := 0.0
 const WALK_SPEED := 130.0
@@ -574,6 +681,7 @@ func _free_drive(delta: float) -> void:
 	Crash.heal(Game, delta * 0.12) # injuries mend: about 8 minutes of play from badly hurt to fine
 	if _input_busy():
 		_car.stop()
+		Audio.drive_stop()
 		return
 	var fwd := Input.is_physical_key_pressed(KEY_W)
 	var back := Input.is_physical_key_pressed(KEY_S)
@@ -582,6 +690,8 @@ func _free_drive(delta: float) -> void:
 	var keys := fwd or back or left or right
 	if not path.is_empty():
 		if not keys:
+			if Game.vehicle != "":
+				Audio.drive_update(_throttle * 0.7, 0.0, false)
 			return # autopilot is driving
 		path.clear() # steering by hand cancels the click route and its "and then go inside"
 		arrive_action = ""
@@ -612,10 +722,12 @@ func _free_drive(delta: float) -> void:
 		if _car.is_sliding and absf(_car.speed) > 70.0 and _last_drift_fx <= 0.0:
 			_last_drift_fx = 0.12
 			view.add_skid(_car.pos, Vector2.from_angle(_car.heading), 0.5 if _car.is_drifting else 0.25, _car.is_drifting)
-			if _car.is_drifting:
-				Audio.play_sfx("tire_screech", 0.0, -10.0)
+		var slip := clampf((absf(_car.drift_angle) - 0.18) / 0.5, 0.0, 1.0) if absf(_car.speed) > 70.0 else 0.0
+		Audio.drive_update(absf(_car.speed) / maxf(_car.max_speed, 1.0), slip, back and _car.speed > 60.0)
 		view.player_dir = Vector2.from_angle(_car.heading)
+		_smash_props()
 	else:
+		Audio.drive_stop()
 		var d := Vector2((1.0 if right else 0.0) - (1.0 if left else 0.0), (1.0 if back else 0.0) - (1.0 if fwd else 0.0))
 		_car.walk(d, WALK_SPEED * Crash.body_mult(Game), delta)
 		if d != Vector2.ZERO:
@@ -1021,6 +1133,8 @@ func ride_along(to_id: String, driver: String, lines: Array) -> void:
 		lines = RideTalk.lines(driver, Game)
 	var who: String = "Driver" if driver == "" or not Game.PEOPLE.has(driver) else str(Game.PEOPLE[driver].name).split(" ")[0]
 	_cutscene = true
+	_pursuit.reset() # a lift is not a getaway: the cops do not follow the cab
+	_car.stop()
 	var saved: String = Game.vehicle
 	Game.vehicle = "sedan"
 	var layer := CanvasLayer.new()
@@ -1062,6 +1176,8 @@ func ride_along(to_id: String, driver: String, lines: Array) -> void:
 	view.player_pos = view.tile_center(door)
 	Game.explore(city.district_key(Vector2i(clampi(door.x / City.BLOCK, 0, City.BW - 1), clampi(door.y / City.BLOCK, 0, City.BH - 1))))
 	Game.vehicle = saved
+	_car.pos = view.player_pos
+	_car.stop()
 	layer.queue_free()
 	_cutscene = false
 	hud.show_news("%s drops you at %s." % [who, city.places[to_id].name])
@@ -1345,3 +1461,17 @@ func _near_moving_traffic() -> bool:
 		if p.distance_to(view.player_pos) < 40.0:
 			return true
 	return false
+
+
+## Cones, bins and fences along the kerb: drive through them and they fly (scripts/world/street_props.gd).
+func _smash_props() -> void:
+	if absf(_car.speed) < 40.0:
+		return
+	var hit := StreetProps.smash(view.street_props, _car.pos, _car.velocity_world)
+	if hit.is_empty():
+		return
+	Audio.prop_smash(hit.kind, 0.0)
+	_car.velocity_world *= StreetProps.drag(hit.kind)
+	_car.speed = _car.velocity_world.dot(Vector2.from_angle(_car.heading))
+	view.add_skid(_car.pos, Vector2.from_angle(_car.heading), 0.15, false)
+	view._life.gawk([_car.pos], 120.0)

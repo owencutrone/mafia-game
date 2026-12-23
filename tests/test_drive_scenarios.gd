@@ -117,8 +117,13 @@ func _ready() -> void:
 			var p: Vector2 = s.view.player_pos
 			if not is_finite(p.x) or not is_finite(p.y):
 				off_road += 1000
-			elif not city.is_road(s.view.tile_at(p)):
-				off_road += 1
+			else:
+				var on := false # curbs are mountable (10px of sidewalk), so any road tile within 11px counts
+				for o in [Vector2.ZERO, Vector2(11, 0), Vector2(-11, 0), Vector2(0, 11), Vector2(0, -11)]:
+					if city.is_road(s.view.tile_at(p + o)):
+						on = true
+				if not on:
+					off_road += 1
 			if s._car.last_impact > 0.0:
 				hits += 1
 		for k in held:

@@ -618,3 +618,69 @@ func swing() -> void: play_sfx("swing", 0.0, -6.0)
 func dry_fire() -> void: play_sfx("dry_fire", 0.0, -4.0)
 func reload_start() -> void: play_sfx("reload", 0.0, -4.0)
 func reload_done() -> void: play_sfx("reload_done", 0.0, -4.0)
+
+
+# ---------- driving: engine, tyres, siren ----------
+## Call drive_update() every frame while the player drives (city.gd). speed01 0..1 of top speed,
+## slip 0..1 how hard the tyres slide, braking true on a hard stop. drive_stop() when on foot.
+var _engine: AudioStreamPlayer
+var _tyres: AudioStreamPlayer
+var _siren_vol := -80.0
+
+func _loop_player(rel: String, db: float) -> AudioStreamPlayer:
+	var s := _load_ogg(rel)
+	if s == null:
+		return null
+	s = s.duplicate() as AudioStreamOggVorbis
+	s.loop = true
+	var p := AudioStreamPlayer.new()
+	p.stream = s
+	p.bus = _bus("Effects")
+	p.volume_db = db
+	add_child(p)
+	p.play()
+	return p
+
+
+## Engine pitch and volume follow speed; the tyre loop fades in with slip (or a hard brake at speed).
+func drive_update(speed01: float, slip: float, braking: bool) -> void:
+	if _engine == null:
+		_engine = _loop_player("sfx/engine_loop", -80.0)
+		_tyres = _loop_player("sfx/tire_screech", -80.0)
+	speed01 = clampf(speed01, 0.0, 1.0)
+	if _engine != null:
+		_engine.pitch_scale = 0.7 + speed01 * 1.5
+		_engine.volume_db = lerpf(_engine.volume_db, -22.0 + speed01 * 8.0, 0.15)
+	if _tyres != null:
+		var s := clampf(slip, 0.0, 1.0)
+		if braking and speed01 > 0.5:
+			s = maxf(s, (speed01 - 0.5) * 1.2)
+		_tyres.volume_db = lerpf(_tyres.volume_db, -80.0 if s < 0.05 else -18.0 + s * 10.0, 0.25)
+		_tyres.pitch_scale = 0.9 + s * 0.3
+
+
+func drive_stop() -> void:
+	for p in [_engine, _tyres]:
+		if p != null:
+			p.queue_free()
+	_engine = null
+	_tyres = null
+
+
+## Siren loudness from the nearest chasing cop's distance in px (call every frame during a chase).
+## Loud and close, a faint wail when far; silent past 900.
+func siren_distance(dist: float) -> void:
+	if _siren == null:
+		return
+	var k := clampf(1.0 - dist / 900.0, 0.0, 1.0)
+	_siren_vol = lerpf(_siren_vol, -40.0 + k * 28.0 if k > 0.0 else -80.0, 0.2)
+	_siren.volume_db = _siren_vol
+	_siren.pitch_scale = 1.0 + k * 0.04
+
+
+## Smashable street props: kind "cone" | "bin" | "fence", dist px from the player.
+func prop_smash(kind: String, dist: float = 0.0) -> void:
+	var f := "prop_" + kind
+	var k := clampf(1.0 - dist / 1000.0, 0.0, 1.0)
+	if k > 0.0:
+		play_sfx(f, 0.0, -14.0 + 12.0 * k)
