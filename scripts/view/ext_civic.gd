@@ -2,7 +2,7 @@ class_name ExtCivic
 extends RefCounted
 ## Banks, the exchange, City Hall, the precinct and churches.
 
-const IDS := ["bank_mercantile", "bank_trust", "bank_savings", "exchange", "cityhall", "police", "church"]
+const IDS := ["bank_mercantile", "bank_trust", "bank_savings", "exchange", "cityhall", "courthouse", "police", "church"]
 const STONE := Color("d9cdb4")
 const GOLD := BPaint.GOLD
 const CREAM := BPaint.CREAM
@@ -15,6 +15,7 @@ static func paint(pid: String, b: BPaint) -> void:
 		"bank_savings": _savings(b)
 		"exchange": _exchange(b)
 		"cityhall": _cityhall(b)
+		"courthouse": _courthouse(b)
 		"police": _police(b)
 		"church": _church(b)
 
@@ -242,6 +243,36 @@ static func _cityhall(b: BPaint) -> void:
 
 
 ## The precinct: dark red brick, barred windows, blue lamps and a cruiser out front.
+## County courthouse: pale stone, a pediment over four columns and a wide flight of steps.
+static func _courthouse(b: BPaint) -> void:
+	var w := b.w
+	var h := b.h
+	var navy := Color("24407c")
+	b.pavers(2, 2, w - 4, h - 4, Color("a99c82"))
+	b.shade(8, 10, w - 10, h - 28, 0.28)
+	b.roof(4, 4, w - 8, 26, Color("8d8474"), STONE)
+	b.r(w / 2 - 14, 8, 28, 12, STONE)
+	b.r(w / 2 - 14, 8, 28, 1, CREAM)
+	b.r(w / 2 - 3, 10, 6, 8, GOLD) # the scales of justice, in gold
+	var y := 31.0
+	var bot := h - 18
+	b.brick(4, y, w - 8, bot - y, STONE.darkened(0.08))
+	b.r(4, bot - 6, w - 8, 6, Color("b9ad96"))
+	for i in 4:
+		var cx := w / 2 - 22 + i * 14.0
+		b.r(cx, y + 16, 4, bot - y - 22, CREAM)
+		b.r(cx, y + 16, 1, bot - y - 22, Color.WHITE)
+	for i in 2:
+		var wx := 9.0 + i * (w - 28)
+		b.win(wx, y + 18, 7, 10, Color("cdbb98"), 0.7, 2)
+	b.wall_finish(4, y, w - 8, bot - y)
+	b.door(w / 2 - 7, bot - 15, 14, 15, navy, Color("d6c9ae"))
+	b.sconce(w / 2 - 11, bot - 10, Color("ffd98a"))
+	b.sconce(w / 2 + 11, bot - 10, Color("ffd98a"))
+	b.board(8, y - 1, w - 16, 14, navy, Color("c9d2de"), Color.WHITE)
+	b.steps(w / 2 - 18, bot, 36, 3, Color("c9bda4"))
+
+
 static func _police(b: BPaint) -> void:
 	var w := b.w
 	var h := b.h

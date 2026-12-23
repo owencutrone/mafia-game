@@ -4,17 +4,17 @@ extends RefCounted
 ## Earned ids live in Game.facts.medals (saved) and are mirrored to the meta file, so the
 ## Medals app can show a collection that outlives one save. Lifetime counters: facts.life.
 
-const SETS := ["Soldier", "Earner", "Diplomat", "Ghost", "Legend"]
+const SETS := ["Story", "Soldier", "Earner", "Diplomat", "Ghost", "Legend"]
 
 ## id -> {set, name, line (funny), need (plain), test: Callable(game, biz) -> bool}
 static func defs() -> Array:
-	return [
+	return story_defs() + [
 		{"id": "first_week", "set": "Soldier", "name": "Fresh Off the Boat", "need": "Survive your first week.",
 			"line": "Nobody died. Mostly.", "t": func(g, b): return g.day >= 8},
 		{"id": "capo", "set": "Soldier", "name": "Made", "need": "Reach rank 3.",
-			"line": "Mom can finally brag at church.", "t": func(g, b): return g.rank_index() >= 2},
+			"line": "Mom can finally brag at church.", "t": func(g, b): return not g.is_perro() and g.rank_index() >= 2},
 		{"id": "top_rank", "set": "Soldier", "name": "Top of the Ladder", "need": "Reach the highest rank.",
-			"line": "The chair is warm. Somebody used to sit here.", "t": func(g, b): return g.next_rank().is_empty()},
+			"line": "The chair is warm. Somebody used to sit here.", "t": func(g, b): return not g.is_perro() and g.next_rank().is_empty()},
 		{"id": "own_gang", "set": "Soldier", "name": "Own Boss", "need": "Run your own outfit.",
 			"line": "Now the problems are yours too.", "t": func(g, b): return g.owns_gang},
 		{"id": "crew3", "set": "Soldier", "name": "Three's a Crew", "need": "Have 3 people on your crew.",
@@ -54,6 +54,40 @@ static func defs() -> Array:
 		{"id": "end_night", "set": "Legend", "name": "Last Call", "need": "Take the Nightlife Empire ending.",
 			"line": "Three doors, one guest list.", "t": func(g, b): return b.get("ending", "") == "nightlife"},
 	]
+
+
+## Santo Perro story medals: chapters, proofs, the voice you used, the four endings.
+static func story_defs() -> Array:
+	var out := []
+	var names := ["", "Two Weeks", "The Offer", "The War", "The Peace Payment"]
+	for n in range(1, 5):
+		out.append({"id": "story_ch%d" % n, "set": "Story", "name": "Chapter %d: %s" % [n, names[n]], "need": "Finish every main mission of chapter %d." % n,
+			"line": "", "t": func(g, b): return _chapter_done(g, n)})
+	out.append({"id": "story_proofs", "set": "Story", "name": "Evidence Locker", "need": "Collect all three proofs.",
+		"line": "The Clipping, the Silence, the Ball.", "t": func(g, b): return g.is_perro() and Missions.st().proofs.size() >= 3})
+	for k in ["force", "finesse", "heart"]:
+		out.append({"id": "style_" + k, "set": "Story", "name": k.capitalize() + " First", "need": "Pick %s four times in the story." % k,
+			"line": "", "t": func(g, b): return g.is_perro() and int(Missions.st().style.get(k, 0)) >= 4})
+	var ends := {"the_terrace_saint": "The Terrace Saint", "the_king_of_the_perro": "The King of the Perro", "the_ghost": "The Ghost", "the_bookkeeper": "The Bookkeeper"}
+	for k in ends:
+		out.append({"id": "story_" + k, "set": "Story", "name": ends[k], "need": "Reach the %s ending." % ends[k],
+			"line": "", "t": func(g, b): return g.is_perro() and Missions.st().get("ended", false) and str(Missions.flag("ending")) == k})
+	return out
+
+
+static func _chapter_done(g, n: int) -> bool:
+	if not g.is_perro():
+		return false
+	var done: Array = Missions.st().done
+	var any := false
+	for id in Missions.all():
+		var m: Dictionary = Missions.all()[id]
+		if m.get("side", false) or int(m.get("chapter", 0)) != n:
+			continue
+		any = true
+		if not id in done:
+			return false
+	return any
 
 
 static func _met(g) -> int:

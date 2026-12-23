@@ -168,7 +168,7 @@ func _maybe_event() -> void:
 	if Game.facts.has("event_card"): # dialogue was closed without choosing: drop the stale card so events keep coming
 		Game.facts.erase("event_card")
 	_pull_cool -= 0.3
-	if _pull_cool <= 0.0 and Game.facts.has("biz") and view.cop_near(90.0):
+	if _pull_cool <= 0.0 and Game.facts.has("biz") and view.cop_near(90.0) and _pursuit.stars == 0 and Pursuit.stars_for_heat(view.wanted_heat()) < 2: # wanted men get chased, not politely pulled over
 		_pull_cool = 90.0
 		if Director.pullover(Game, _dir_rng):
 			dialogue.open("stranger")
@@ -269,6 +269,9 @@ func _play_encounter() -> bool:
 		get_tree().change_scene_to_file("res://scenes/street_fight.tscn")
 		return true
 	if Game.facts.get("first_gun", false) and key in ["R", "X", "D"] and randf() < 0.2:
+		var sw := Cover.witness(Game, RandomNumberGenerator.new(), "shoot", 1.0)
+		if sw != "":
+			Game.news.emit(sw)
 		get_tree().change_scene_to_file("res://scenes/street_fight.tscn") # thugs with guns: a street shootout
 		return true
 	if Game.start_encounter(key):
@@ -416,6 +419,7 @@ func _process(delta: float) -> void:
 			if rl != "":
 				Game.news.emit(rl)
 	_van_tick(delta)
+	_turf_life_tick(delta)
 	_job_tick(delta)
 	_update_enter_hint(delta)
 	_check_waypoint_reached()
@@ -489,6 +493,39 @@ func _check_waypoint_reached() -> void:
 	if Vector2(w.tile).distance_to(view.player_pos / 48.0) < 1.6 or Vector2(Waypoint.snap_road(city, w.tile)).distance_to(view.player_pos / 48.0) < 0.8:
 		Waypoint.clear_custom()
 		hud.show_news("You've reached your waypoint: %s." % w.name)
+
+
+## Gang turf alive: colours/tags/lookouts follow Turf, gang cars follow turf mood and grudges, lookouts bark as you pass.
+var _turf_t := 0.0
+var _turf_bark_cd := 0.0
+var _turf_rng := RandomNumberGenerator.new()
+
+func _turf_life_tick(delta: float) -> void:
+	_turf_t -= delta
+	_turf_bark_cd -= delta
+	if _turf_t > 0.0:
+		return
+	_turf_t = 0.5
+	var here := city.district_key(Vector2i(clampi(Game.player_tile.x / City.BLOCK, 0, City.BW - 1), clampi(Game.player_tile.y / City.BLOCK, 0, City.BH - 1)))
+	view.turf_owners = TurfLife.owners()
+	view.gang_wants = TurfLife.car_wants(view.rival_vans, here) if Game.story >= 2 else []
+	if _turf_bark_cd > 0.0 or _busy():
+		return
+	var pb := Vector2i(clampi(Game.player_tile.x / City.BLOCK, 0, City.BW - 1), clampi(Game.player_tile.y / City.BLOCK, 0, City.BH - 1))
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var bx := pb.x + dx
+			var by := pb.y + dy
+			if bx < 0 or by < 0 or bx >= City.BW or by >= City.BH:
+				continue
+			var g: String = str(view.turf_owners.get(city.district_key(Vector2i(bx, by)), ""))
+			if not TurfLife.is_gang(g):
+				continue
+			for sp: Vector2 in TurfLife.lookout_spots(bx, by):
+				if sp.distance_to(view.player_pos) < TurfLife.LOOKOUT_RANGE:
+					_turf_bark_cd = TurfLife.BARK_COOLDOWN
+					hud.show_news(str(TurfLife.react(g, _turf_rng).line))
+					return
 
 
 ## Your delivery van drives from Your Apartment to the market district, then the run resolves.
@@ -1302,6 +1339,9 @@ func _open_place(pid: String) -> void:
 		var f: Dictionary = Game.FACTIONS[p.faction]
 		col.add_child(Retro.label("%s turf  ·  %s" % [f.name, Game.stance(Game.reps[p.faction])], 15, Color(f.color).lightened(0.2)))
 	var memory := StreetEvents.shop_line(Game, pid) if Game.is_perro() else ""
+	var prot := TurfLife.protection_line(city.district_key(Vector2i(city.places[pid].rect.position) / City.BLOCK))
+	if prot != "":
+		col.add_child(Retro.label(prot, 13, Retro.EDGE))
 	if memory != "":
 		col.add_child(Retro.label(memory, 14, Retro.EDGE))
 	var any := false
@@ -1481,6 +1521,7 @@ func _hit_walkers(delta: float) -> void:
 
 
 ## Damage, injury, sound and bystanders for one impact (closing speed in px/s); the same rules for walls and cars.
+var _cover_rng := RandomNumberGenerator.new()
 func _report_crash(closing: float, what: String, at: Vector2) -> void:
 	if Game.vehicle == "" or not Cars.CARS.has(Game.vehicle):
 		return
@@ -1502,6 +1543,9 @@ func _report_crash(closing: float, what: String, at: Vector2) -> void:
 	var msg := "Crunch! Your %s hit a %s (%d%% damage)." % [nm, what, int(Cars.damage(Game, Game.vehicle))]
 	if st != was and st != "clean":
 		msg += {"dented": " It is dented.", "smoking": " It is smoking.", "wrecked": " It is a wreck."}.get(st, "")
+	var cw := Cover.witness(Game, _cover_rng, "crash", clampf(closing / 220.0, 0.3, 2.0))
+	if cw != "":
+		msg += " " + cw
 	if hurt >= 20.0:
 		msg += " You are badly hurt."
 	elif hurt > 0.0:
@@ -1527,8 +1571,7 @@ func _crash_check() -> void:
 	var free: bool = path.is_empty()
 	var vp: Vector2 = _car.velocity_world if free else view.player_dir * 90.0
 	for car in view._cars:
-		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
-		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
+		var p: Vector2 = TrafficAI.pos(car)
 		var off: Vector2 = view.player_pos - p
 		if off.length() >= 20.0 or off == Vector2.ZERO:
 			continue
@@ -1543,7 +1586,7 @@ func _crash_check() -> void:
 		_throttle = 0.2
 		if free:
 			_car.apply_impulse(r.va, Crash.spin_kick(_car.heading, n, r.closing) * 0.8)
-			_car.pos += n * (20.0 - off.length())
+			_car.nudge(n * (20.0 - off.length()))
 		car.push = (r.vb as Vector2).dot(axis)
 		car.stun = 2.5 + r.closing / 40.0
 		car.dmg = float(car.get("dmg", 0.0)) + Crash.damage_for(r.closing) * 0.8
@@ -1560,8 +1603,7 @@ func _jack_target() -> Dictionary:
 		var car: Dictionary = view._cars[i]
 		if car.get("gang", false) or car.get("cop", false):
 			continue
-		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
-		var d := (Vector2(car.at, lane) if car.h else Vector2(lane, car.at)).distance_to(view.player_pos)
+		var d := TrafficAI.pos(car).distance_to(view.player_pos)
 		if d < best_d:
 			best_d = d
 			best = i
@@ -1593,8 +1635,9 @@ func _near_traffic() -> bool:
 
 func _near_moving_traffic() -> bool:
 	for car in view._cars:
-		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
-		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
+		if car.get("gang", false) or car.get("cop", false):
+			continue # same rule as _jack_target: you cannot jack a police or gang car, and J must not hand out a free sedan
+		var p: Vector2 = TrafficAI.pos(car)
 		if p.distance_to(view.player_pos) < 40.0:
 			return true
 	return false

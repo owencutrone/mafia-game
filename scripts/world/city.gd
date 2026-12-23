@@ -93,6 +93,7 @@ static var PLACE_DEFS := {
 	"arms": {"name": "Harbor Arms", "block": Vector2i(5, 1), "lot": 0, "faction": "", "people": [], "interior": "arms", "floors": 1},
 	"pawnshop": {"name": "Lucky Strike Pawn", "block": Vector2i(6, 1), "lot": 0, "faction": "", "people": [], "interior": "pawn", "floors": 1},
 	"furnishings": {"name": "Marconi Hi-Fi & Furniture", "block": Vector2i(3, 5), "lot": 2, "faction": "", "people": [], "interior": "furniture", "floors": 2},
+	"courthouse": {"name": "County Courthouse", "block": Vector2i(8, 2), "lot": 1, "faction": "", "people": [], "interior": "courtroom", "floors": 4},
 	"police": {"name": "Precinct House", "block": Vector2i(8, 2), "lot": 2, "faction": "", "people": [], "interior": "police_station", "floors": 3},
 	"funeral": {"name": "Lombardi Funeral Home", "block": Vector2i(9, 0), "lot": 1, "faction": "", "people": [], "interior": "funeral_home", "floors": 2},
 	"church": {"name": "St. Dom's Church", "block": Vector2i(9, 0), "lot": 3, "faction": "", "people": [], "interior": "church", "floors": 3},
@@ -140,6 +141,9 @@ var places := {} # id -> {name, rect, door, faction, people, interior}
 var curves: Array = [] # {pts: PackedVector2Array, bulb: Vector2 (Vector2.INF if none), loop: bool}
 var gates: Array = [] # road tiles that end at the forest edge: a barricade is drawn there
 var canal_blocks: Array = [] # block column and rows of the Eastside canal (bridges are where streets cross it)
+var seg_flags := {} # "h:<line>" / "v:<line>" -> {oneway: 1.0|-1.0, tunnels: [Vector2(lo_px, hi_px)]} merged into the traffic road segments (TrafficAI)
+var tunnels: Array = [] # Rect2 in pixels: roofed stretches of street (cars underneath are hidden)
+var interchange := Vector2i(-1, -1) # tile of the highway-over-highway junction that has loop ramps
 var ramps: Array = [] # highway crossings given slip-ramp corners
 var roundabouts: Array = [] # pixel centres of suburban roundabouts (grid crossings with a central island)
 const ISLAND_R := 30.0
@@ -246,6 +250,8 @@ func _init(seed_value := 1931) -> void:
 	_carve_canal(taken)
 	_cut_ramps(taken)
 	_place_roundabouts()
+	_cut_interchange(taken)
+	_one_ways_and_tunnel()
 	_houses(rng, taken)
 	_houses(rng, taken)
 	_find_gates()
@@ -396,6 +402,83 @@ func _cut_ramps(taken: Dictionary) -> void:
 			done = true
 		if done:
 			ramps.append(c)
+
+
+## Downtown one-way grid: streets with downtown blocks on both sides alternate direction, and one downtown street
+## dives into a tunnel under the towers.
+func _one_ways_and_tunnel() -> void:
+	var n := 0
+	for j in range(1, BH):
+		var d := 0
+		for i in range(BW):
+			if district_key(Vector2i(i, j - 1)) == "D" and district_key(Vector2i(i, j)) == "D":
+				d += 1
+		if d >= 3:
+			seg_flags["h:%d" % (j * BLOCK)] = {"oneway": 1.0 if n % 2 == 0 else -1.0}
+			n += 1
+	var m := 0
+	for i in range(1, BW):
+		var d2 := 0
+		for j in range(BH):
+			if district_key(Vector2i(i - 1, j)) == "D" and district_key(Vector2i(i, j)) == "D":
+				d2 += 1
+		if d2 >= 2:
+			seg_flags["v:%d" % (i * BLOCK)] = {"oneway": 1.0 if m % 2 == 0 else -1.0}
+			m += 1
+	# the tunnel: the longest straight run of downtown blocks along one horizontal street
+	var best_j := -1
+	var best_i0 := 0
+	var best_len := 0
+	for j in range(1, BH):
+		var run := 0
+		for i in range(BW):
+			if district_key(Vector2i(i, j - 1)) == "D" and district_key(Vector2i(i, j)) == "D":
+				run += 1
+				if run > best_len:
+					best_len = run
+					best_j = j
+					best_i0 = i - run + 1
+			else:
+				run = 0
+	if best_len >= 2:
+		var lo := float((best_i0 * BLOCK + RDW) * TILE_PX)
+		var hi := float(((best_i0 + best_len) * BLOCK) * TILE_PX)
+		var y := best_j * BLOCK * TILE_PX
+		tunnels.append(Rect2(lo, y, hi - lo, RDW * TILE_PX))
+		var key := "h:%d" % (best_j * BLOCK)
+		var f: Dictionary = seg_flags.get(key, {})
+		f["tunnels"] = [Vector2(lo, hi)]
+		seg_flags[key] = f
+
+
+## Where the two highways cross: four diagonal slip roads (staircases of 2-wide road) join them, a simple interchange.
+func _cut_interchange(taken: Dictionary) -> void:
+	var X := HWY_X
+	var Y := HWY_Y
+	for sx in [1, -1]:
+		for sy in [1, -1]:
+			for k in 4:
+				for extra in 2:
+					var q := Vector2i(0, 0)
+					# start beside the horizontal highway, end beside the vertical one
+					var ox: int = (X + RDW + 3 - k - extra) if sx == 1 else (X - 4 + k + extra)
+					var oy: int = (Y - 1 - k) if sy == -1 else (Y + RDW + k)
+					q = Vector2i(ox, oy)
+					if q.x < 0 or q.y < 0 or q.x >= W or q.y >= H or tiles[q.y][q.x] not in [LOT, PARK]:
+						continue
+					for bd in buildings.duplicate():
+						if bd.rect.has_point(q) and bd.place == "":
+							buildings.erase(bd)
+							for yy in range(bd.rect.position.y, bd.rect.end.y):
+								for xx in range(bd.rect.position.x, bd.rect.end.x):
+									taken.erase(Vector2i(xx, yy))
+									if tiles[yy][xx] == LOT:
+										tiles[yy][xx] = PARK
+					if place_at(q) != "":
+						continue
+					tiles[q.y][q.x] = ROAD
+					carved[Vector2i(q.x / BLOCK, q.y / BLOCK)] = "interchange"
+	interchange = Vector2i(X, Y)
 
 
 func _add_place(id: String, d: Dictionary, r: Rect2i, taken: Dictionary, rng: RandomNumberGenerator, style_in: String) -> void:

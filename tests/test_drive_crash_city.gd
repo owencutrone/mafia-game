@@ -60,9 +60,8 @@ func _ready() -> void:
 	for round in 6:
 		target = view._cars[0]
 		target.speed = 0.0
-		var lane: float = target.line * 48.0 + 24.0 + (8.0 if target.dir > 0 else -8.0)
 		var axis := Vector2.RIGHT if target.h else Vector2.DOWN
-		var tp: Vector2 = Vector2(target.at, lane) if target.h else Vector2(lane, target.at)
+		var tp: Vector2 = TrafficAI.pos(target)
 		view.player_pos = tp - axis * 60.0 + axis.rotated(PI / 2) * 9.0 # glancing, so it spins
 		s._car.pos = view.player_pos
 		s._car.velocity_world = axis * 260.0

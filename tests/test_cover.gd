@@ -16,7 +16,7 @@ func _ready() -> void:
 	Game.money = 100000
 	b.heat = 60.0
 	check(is_equal_approx(Cover.factor(Game), 1.0) and Pursuit.stars_for_heat(Cover.effective(Game, 60.0)) == 4, "no cover: 4 stars at heat 60")
-	check(Services.options(Game, "cover").size() == 7, "cover service lists 7 options")
+	check(Services.options(Game, "cover").size() == 9, "cover service lists 9 options")
 
 	# disguise lowers stars, wears out
 	var m0: int = Game.money
@@ -102,6 +102,48 @@ func _ready() -> void:
 	check(safe < plain and both < safe, "safehouse and laying low cool heat faster (%.1f %.1f %.1f)" % [plain, safe, both])
 	check(both > 1.0, "but not instantly (%.1f after 3 days)" % both)
 
+	# HUD tags and new witness kinds
+	Cover.st(Game).id_until = -1; Cover.st(Game).plates_until = Game.day + 1; Cover.st(Game).known_car = ""
+	check("FAKE PLATES" in Cover.hud_tags(Game), "HUD shows fake plates")
+	Cover.chase_started(Game)
+	check("CAR KNOWN" in Cover.hud_tags(Game) or Game.vehicle == "", "HUD shows known car")
+	var hseen := 0
+	for i in 200:
+		var rh := RandomNumberGenerator.new(); rh.seed = i
+		Cover.st(Game).id_until = -1
+		if Cover.witness(Game, rh, "heist", 1.6) != "": hseen += 1
+	check(hseen > 60 and hseen < 180, "a loud heist is often witnessed (%d/200)" % hseen)
+	# investigation: leads build a case, a warrant lands, burning leads stops it, repeat offenders get a bounty
+	var cs := Cover.st(Game)
+	cs.leads = 0; cs.inv = 0.0; cs.warrant_until = -1; cs.named = []; cs.worn = ""; cs.id_until = -1; cs.plates_until = -1; cs.known_car = ""
+	b.heat = 10.0
+	Cover.add_lead(Game, 3)
+	var got_warrant := false
+	for i in 6:
+		Game.day += 1
+		var m := Cover.end_day(Game)
+		if Cover.warrant(Game):
+			got_warrant = true
+			break
+	check(got_warrant and float(b.heat) >= 20.0 and "WARRANT" in Cover.hud_tags(Game), "open leads become a warrant (heat %.1f)" % float(b.heat))
+	cs.warrant_until = -1; cs.leads = 0; cs.inv = 0.0
+	Cover.add_lead(Game, 2)
+	check(Cover.why_not(Game, "burn") == "", "can burn leads when there are some")
+	for i in 20:
+		Cover.add_lead(Game, 2)
+		Cover.use(Game, "burn", rng)
+		if int(cs.leads) == 0: break
+	check(int(cs.leads) == 0, "burning clears the leads")
+	for i in 8:
+		Game.day += 1
+		Cover.end_day(Game)
+	check(not Cover.warrant(Game), "no leads, no warrant")
+	cs.named = [Game.day, Game.day - 2, Game.day - 3]
+	check(Cover.bounty(Game) == 2 * Cover.BOUNTY_EACH, "repeat offender bounty (%d)" % Cover.bounty(Game))
+	var f0 := Cover.factor(Game)
+	Cover.use(Game, "bounty", rng)
+	check(Cover.bounty(Game) == 0 and Cover.factor(Game) < f0, "paying the bounty makes cops look less hard")
+	cs.named = []
 	# JSON round trip keeps the state usable
 	var back = JSON.parse_string(JSON.stringify(Cover.st(Game)))
 	Game.facts["cover"] = back

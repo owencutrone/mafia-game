@@ -35,7 +35,8 @@ func _ready() -> void:
 	check(v.x > 100.0 and v.length() <= Ragdoll.MAX_SPEED, "walker thrown the way the car goes")
 	# bikes throw the rider at a lower impact than a car throws its driver
 	check(Ragdoll.is_bike("bike") and Ragdoll.is_bike("scooter") and not Ragdoll.is_bike("sedan"), "bike kinds")
-	check(Ragdoll.thrown(Game, "bike", 130.0) and not Ragdoll.thrown(Game, "sedan", 130.0), "bike rider thrown at 130, sedan driver not")
+	check(Ragdoll.thrown(Game, "bike", 220.0) and not Ragdoll.thrown(Game, "sedan", 220.0), "bike rider thrown at 220, sedan driver not")
+	check(Ragdoll.is_bike("sportbike") and Ragdoll.thrown(Game, "sportbike", 1000.0) and not Ragdoll.thrown(Game, "sportbike", 5.0), "motos use Cars.crash_throw")
 	check(Ragdoll.thrown(Game, "sedan", 340.0), "hard crash ejects a driver")
 	check(Ragdoll.thrown_injury(300.0, true) > Ragdoll.thrown_injury(300.0, false), "bikes hurt more")
 	# shot reactions: live man flinches then recovers, dead man skids along the bullet and stays
