@@ -216,6 +216,11 @@ func card_tick(bs: Array) -> void:
 			if attempts[m] > 12:
 				die("cannot beat %s after 12 tries" % m)
 				return
+			for j in texts.size():
+				if "skip" in texts[j] and attempts[m] >= 3:
+					note("skipping the action after %d tries, like a player who is stuck" % attempts[m])
+					press(bs[j], "skip")
+					return
 			press(bs[i], "try again")
 			return
 	press(bs[mini(pick, bs.size() - 1)], "card")
