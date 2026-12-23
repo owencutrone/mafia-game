@@ -46,6 +46,11 @@ func _drive(s: Node, frames: int) -> Array:
 			s._car.heading = axis.angle()
 			s._car.speed = 240.0
 			s._crash_cd = 0.0
+		if peak_stars == 0 and i < 300 and i % 20 == 0: # a patrol car must be near to spot us, and patrols wander off: keep parking next to one until the chase starts
+			var live: Array = view._traffic.live_cops(CityTraffic.stars(100.0))
+			if not live.is_empty():
+				s._car.pos = view._traffic.cop_pos(live[0]) + Vector2(60, 0)
+				view.player_pos = s._car.pos
 		var a := Time.get_ticks_usec()
 		s._process(0.016)
 		view._process(0.016)

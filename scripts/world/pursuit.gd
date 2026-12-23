@@ -246,6 +246,8 @@ func _drive(c: Dictionary, delta: float, player: CarPhysics) -> void:
 	var pace := 1.0
 	if kind == "pit" and c.wind <= 0.0 and close < 150.0:
 		pace = clampf(player.speed / maxf(car.max_speed, 1.0) + 0.1, 0.25, 1.0) # match your speed to ride alongside
+	if close < 140.0 and absf(player.speed) < BUST_SPEED and not c.peel and kind != "pit":
+		pace = clampf(close / 140.0, 0.12, 1.0) # a parked target: ease in and stop beside him instead of overshooting and circling
 	if c.peel:
 		pace = 0.3
 	var corner := clampf(absf(diff) / 1.5, 0.0, 1.0)
