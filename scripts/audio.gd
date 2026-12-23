@@ -384,6 +384,23 @@ func _loop_off(file: String) -> void:
 		_loops.erase(file)
 
 
+## Room tone for a walk-in interior (assets/audio/ambience/room_<name>.ogg, made by tools/audio_gen/gen_room_ambience.py).
+var _room_tone := ""
+func room_tone(tone: String) -> void:
+	if _room_tone == tone:
+		return
+	room_tone_off()
+	if tone != "":
+		_room_tone = tone
+		_loop_on("room_" + tone, -20.0)
+
+
+func room_tone_off() -> void:
+	if _room_tone != "":
+		_loop_off("room_" + _room_tone)
+		_room_tone = ""
+
+
 func grow_light_on() -> void: _loop_on("grow_light", -20.0)
 func grow_light_off() -> void: _loop_off("grow_light")
 func casino_on() -> void: _loop_on("casino", -12.0)

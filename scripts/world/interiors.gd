@@ -450,7 +450,7 @@ static var ROOMS := {
 		"people": {}, "extras": [[Vector2i(3, 3), "1f2f4a", "e0b090"], [Vector2i(16, 3), "2a2a30", "e4b890"], [Vector2i(8, 8), "6b4a3a", "e8c4a0"], [Vector2i(12, 8), "264653", "c8946a"]],
 	},
 	"courtroom": {
-		"name": "County Courtroom", "place": "cityhall", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
+		"name": "County Courtroom", "place": "courthouse", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "7a5a3a", "checker": false, "tint": "100a04",
 		"kind": "wood", "wall": "4a3224", "wall_props": [[2, "flag"], [6, "seal"], [8, "clock"], [11, "seal"], [13, "flag"]], "lights": [[Vector2i(8, 4), 6, "ffe0a8"], [Vector2i(3, 3), 3, "ffd090"], [Vector2i(13, 3), 3, "ffd090"]],
 		"furniture": [[Rect2i(6, 1, 4, 1), "judge_bench"], [Rect2i(11, 1, 2, 1), "witness_box"], [Rect2i(13, 2, 2, 3), "jury_box"], [Rect2i(2, 3, 3, 1), "desk_office"], [Rect2i(6, 4, 3, 1), "desk_office"],
