@@ -109,6 +109,11 @@ func _process(delta: float) -> void:
 		_gawk_t = 1.0
 		_life.gawk(_traffic.focus_points(), 140.0)   # walkers stop to watch crashes and arrests
 	for car in _cars:
+		if car.get("stun", 0.0) > 0.0: # shoved by a crash: slides, then sits stalled and smoking
+			car.stun -= delta
+			car.at = clampf(car.at + car.get("push", 0.0) * delta, car.lo, car.hi)
+			car.push = move_toward(car.get("push", 0.0), 0.0, 140.0 * delta)
+			continue
 		if _traffic.blocks(car.h, car.line, car.at, car.dir):
 			continue   # stuck behind a fender bender, an arrest, a tow truck
 		car.at += car.dir * car.speed * delta
@@ -526,7 +531,14 @@ func _draw_cars() -> void:
 		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
 		if not _vr.has_point(p):
 			continue
-		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night)
+		var front := CityLife.car(self, p, not car.h, car.dir, car.kind, car.color, night, car.get("stun", 0.0) <= 0.0)
+		var cd: float = car.get("dmg", 0.0)
+		if cd >= 15.0: # dents show as dark scrapes; a hard hit smokes while the car sits stalled
+			draw_rect(Rect2(p + Vector2(-5, -3), Vector2(7, 3)), Color(0.12, 0.1, 0.1, 0.7))
+		if cd >= 30.0 and car.get("stun", 0.0) > 0.0:
+			for k in 3:
+				var rise := fposmod(_t * 14.0 + k * 9.0, 27.0)
+				draw_circle(p + Vector2(sin(_t * 3.0 + k) * 3.0, -8.0 - rise), 3.0 + rise * 0.12, Color(0.35, 0.35, 0.36, 0.55 * (1.0 - rise / 27.0)))
 		if night > 0.3:
 			_lights.append({"p": front, "r": 34.0})
 			var fd := Vector2(0, car.dir) if not car.h else Vector2(car.dir, 0)
