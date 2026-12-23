@@ -3,12 +3,15 @@ extends CanvasLayer
 
 const CONTROLS := [
 	["On the city map", ""],
-	["WASD", "Drive or walk (the camera follows)"],
-	["Click a place", "Drive there along the roads"],
+	["W / S", "Accelerate / brake and reverse (on foot: walk)"],
+	["A / D", "Steer"],
+	["Space", "Handbrake: slide round corners (drift)"],
+	["E", "Go into the door you are at, or talk to the person next to you"],
+	["Click a place", "Set a waypoint (click it again to clear). Drive there yourself"],
 	["Shift + click", "Take a taxi: pay by distance, get there fast"],
 	["Arrow keys / right-drag", "Move the camera.  Mouse wheel: zoom"],
 	["K", "Phone: buy cars and buildings from anywhere on the map"],
-	["F", "Park your car / get back in when you stand next to it"],
+	["F", "Get out (park where you stopped) / get back in when you stand next to your car"],
 	["J", "On foot beside traffic: steal the car (big heat)"],
 	["R", "Car radio: change the station (while in a car)"],
 	["T", "Territory map: who holds what, heat, disputes, unexplored areas"],

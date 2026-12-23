@@ -3,7 +3,7 @@ class_name Coach
 ## Settings.tips (default true) can switch them off.
 
 const TIPS := {
-	"city": "WASD to drive. Click a place to be driven there. Follow the gold marker for your job.",
+	"city": "WASD to drive, Space to handbrake-drift, F to get in or out of your car, E at a door to go in. Follow the gold marker for your job.",
 	"room": "WASD to walk, E to talk to the person next to you. Walk out the door to leave.",
 	"phone": "The phone (P) has your jobs, contacts and money apps.",
 	"biz": "Buy stock, sell it, end the day. More tabs open as your outfit grows.",

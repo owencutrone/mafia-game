@@ -596,10 +596,11 @@ func _draw_parked() -> void:
 	if Game.vehicle != "" or not Game.facts.has("parked"):
 		return
 	var pk: Dictionary = Game.facts.parked
-	var c := tile_center(Vector2i(int(pk.x), int(pk.y)))
-	draw_rect(Rect2(c + Vector2(-12, -5), Vector2(30, 16)), Pal.SHADOW)
-	draw_rect(Rect2(c + Vector2(-15, -8), Vector2(30, 16)), Color(Cars.color_of(Game, str(pk.id))))
-	draw_rect(Rect2(c + Vector2(-6, -6), Vector2(12, 12)), Color("3a3a42"))
+	draw_set_transform(Cars.parked_pos(pk, self), float(pk.get("ang", 0.0)))
+	draw_rect(Rect2(Vector2(-12, -5), Vector2(30, 16)), Pal.SHADOW)
+	draw_rect(Rect2(Vector2(-15, -8), Vector2(30, 16)), Color(Cars.color_of(Game, str(pk.id))))
+	draw_rect(Rect2(Vector2(-6, -6), Vector2(12, 12)), Color("3a3a42"))
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Tire marks and smoke puffs left behind by hard stops and sharp corners. Each: {p, a, t, smoke}.

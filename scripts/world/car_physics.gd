@@ -1,0 +1,206 @@
+class_name CarPhysics
+extends RefCounted
+## Free driving on the city roads: Owen's drift model (design/tools/driving-sim/vp.gd, the "fixed" variant),
+## with collisions against non-road tiles instead of physics bodies. Rules only, no drawing.
+## Inputs: throttle/braking 0..1, steer_input -1..1, handbrake. Output: pos, heading, velocity_world, flags.
+
+const TS := 48.0
+const RADIUS := 11.0 # roads are one tile (48px) wide
+
+var pos := Vector2.ZERO
+var heading := 0.0
+var velocity_world := Vector2.ZERO
+var angular_velocity := 0.0
+var steer_angle := 0.0
+var speed := 0.0
+var throttle := 0.0
+var braking := 0.0
+var steer_input := 0.0
+var handbrake := false
+var is_sliding := false
+var is_drifting := false
+var drift_angle := 0.0
+var last_impact := 0.0 # speed (px/s) of the last wall hit, 0 when none this step
+
+var engine_power := 900.0
+var reverse_power := 420.0
+var max_speed := 300.0
+var max_reverse_speed := 120.0
+var brake_force := 1400.0
+var handbrake_force := 700.0
+var engine_braking := 180.0
+var steer_speed := 3.2
+var steer_return_speed := 5.0
+var max_steer_angle := 0.62
+var steer_speed_falloff := 0.55
+var lateral_grip := 7.5
+var handbrake_lateral_grip := 1.2
+var inertia := 1.0
+var collision_bounce := 0.3
+var collision_speed_loss := 0.45
+
+var is_road: Callable = func(_t: Vector2i) -> bool: return true
+
+
+## Car personality from the existing Cars tables: top speed from Cars.speed, snappiness from ACCEL,
+## floatiness from BRAKE, slide from SKIDDY. `spd` is the final speed multiplier (damage, trouble, lent car).
+func setup_for(id: String, game: Node, spd_mult: float) -> void:
+	var base_spd := Cars.speed(game, id)
+	max_speed = clampf(120.0 + 55.0 * base_spd, 150.0, 340.0) * spd_mult
+	var acc := Cars.accel(id, game)
+	engine_power = 700.0 * acc + 200.0
+	var br := Cars.brake(id)
+	brake_force = 1400.0 / br
+	var sk := Cars.skiddy(id)
+	lateral_grip = 7.5 / maxf(0.6, sk * 0.5 + 0.5)
+	handbrake_lateral_grip = 1.2 / maxf(0.6, sk)
+	inertia = 1.0 + (br - 1.0) * 0.4
+
+
+func stop() -> void:
+	velocity_world = Vector2.ZERO
+	speed = 0.0
+	angular_velocity = 0.0
+	steer_angle = 0.0
+	throttle = 0.0
+	braking = 0.0
+	handbrake = false
+	is_sliding = false
+	is_drifting = false
+
+
+func step(delta: float) -> void:
+	last_impact = 0.0
+	_steer(delta)
+	_engine(delta)
+	_grip(delta)
+	_rot(delta)
+	_integrate(delta)
+	_drift()
+
+
+func _steer(delta: float) -> void:
+	var sf := clampf(absf(speed) / max_speed, 0.0, 1.0)
+	var t := steer_input * max_steer_angle * (1.0 - sf * steer_speed_falloff)
+	if absf(steer_input) > 0.01:
+		steer_angle = move_toward(steer_angle, t, steer_speed * delta)
+	else:
+		steer_angle = move_toward(steer_angle, 0.0, steer_return_speed * delta)
+
+
+func _engine(delta: float) -> void:
+	var f := 0.0
+	if throttle > 0.01:
+		f += throttle * engine_power if speed >= -20.0 else throttle * brake_force * 0.8
+	if braking > 0.01:
+		if speed > 20.0:
+			f -= braking * brake_force
+		elif speed > -max_reverse_speed:
+			f -= braking * reverse_power
+	if throttle < 0.01 and braking < 0.01:
+		f -= signf(speed) * engine_braking * clampf(absf(speed) / 60.0, 0.0, 1.0)
+	if handbrake:
+		f -= signf(speed) * handbrake_force
+	var fv := Vector2.from_angle(heading)
+	velocity_world += fv * f * delta
+	var fs := velocity_world.dot(fv)
+	if fs > max_speed:
+		velocity_world -= fv * (fs - max_speed)
+	speed = clampf(velocity_world.dot(fv), -max_reverse_speed, max_speed)
+
+
+func _grip(delta: float) -> void:
+	var fv := Vector2.from_angle(heading)
+	var rv := fv.rotated(PI * 0.5)
+	var fw := velocity_world.dot(fv)
+	var lat := velocity_world.dot(rv)
+	var g := handbrake_lateral_grip if handbrake else lateral_grip
+	g *= 1.0 - clampf(absf(speed) / max_speed, 0.0, 1.0) * 0.25
+	lat *= exp(-g * delta)
+	velocity_world = fv * fw + rv * lat
+
+
+func _rot(delta: float) -> void:
+	if absf(speed) < 12.0:
+		angular_velocity = move_toward(angular_velocity, 0.0, 8.0 * delta)
+		return
+	var sr := clampf(absf(speed) / max_speed, 0.0, 1.0)
+	var tav := (steer_angle / max_steer_angle) * steer_speed * (1.0 - sr * 0.45) * signf(speed)
+	angular_velocity = clampf(angular_velocity + (tav - angular_velocity) * (6.0 / inertia) * delta, -steer_speed * 1.8, steer_speed * 1.8)
+	heading = wrapf(heading + angular_velocity * delta, -PI, PI)
+
+
+func _blocked(p: Vector2) -> bool:
+	var x0 := int(floor((p.x - RADIUS) / TS))
+	var x1 := int(floor((p.x + RADIUS) / TS))
+	var y0 := int(floor((p.y - RADIUS) / TS))
+	var y1 := int(floor((p.y + RADIUS) / TS))
+	for ty in range(y0, y1 + 1):
+		for tx in range(x0, x1 + 1):
+			if is_road.call(Vector2i(tx, ty)):
+				continue
+			var cx := clampf(p.x, tx * TS, tx * TS + TS)
+			var cy := clampf(p.y, ty * TS, ty * TS + TS)
+			if Vector2(cx, cy).distance_squared_to(p) < RADIUS * RADIUS:
+				return true
+	return false
+
+
+## Move axis by axis so the car slides along walls instead of sticking; a hit bounces and bleeds speed.
+func _integrate(delta: float) -> void:
+	var fv := Vector2.from_angle(heading)
+	var rv := fv.rotated(PI * 0.5)
+	var move := velocity_world * delta
+	var hit := false
+	var impact := 0.0
+	var nx := pos + Vector2(move.x, 0.0)
+	if _blocked(nx):
+		impact = maxf(impact, absf(velocity_world.x))
+		velocity_world.x *= -collision_bounce
+		hit = true
+	else:
+		pos = nx
+	var ny := pos + Vector2(0.0, move.y)
+	if _blocked(ny):
+		impact = maxf(impact, absf(velocity_world.y))
+		velocity_world.y *= -collision_bounce
+		hit = true
+	else:
+		pos = ny
+	if hit:
+		last_impact = impact
+		velocity_world *= 1.0 - collision_speed_loss * clampf(impact / max_speed, 0.1, 1.0)
+		angular_velocity *= 0.5
+		for i in 6: # a car pinned inside a wall by rotation is pushed back out
+			if not _blocked(pos):
+				break
+			pos -= velocity_world.normalized() * 1.5 if velocity_world.length() > 1.0 else Vector2.ZERO
+	speed = velocity_world.dot(fv)
+
+
+func _drift() -> void:
+	if absf(speed) < 8.0:
+		drift_angle = 0.0
+		is_sliding = false
+		is_drifting = false
+		return
+	var fv := Vector2.from_angle(heading)
+	var rv := fv.rotated(PI * 0.5)
+	drift_angle = atan2(velocity_world.dot(rv), absf(velocity_world.dot(fv)) + 0.001)
+	is_sliding = absf(drift_angle) > 0.18
+	is_drifting = absf(drift_angle) > 0.55
+
+
+## On foot: straight movement along the roads, no drift, no bounce.
+func walk(dir: Vector2, spd: float, delta: float) -> void:
+	last_impact = 0.0
+	velocity_world = dir.normalized() * spd if dir != Vector2.ZERO else Vector2.ZERO
+	speed = 0.0
+	is_sliding = false
+	is_drifting = false
+	var nx := pos + Vector2(velocity_world.x * delta, 0.0)
+	if not _blocked(nx):
+		pos = nx
+	var ny := pos + Vector2(0.0, velocity_world.y * delta)
+	if not _blocked(ny):
+		pos = ny
