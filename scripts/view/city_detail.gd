@@ -170,6 +170,7 @@ static func animated(ci: CanvasItem, city: City, vr: Rect2, t: float, night: flo
 						var p := (Vector2(x, y) + Vector2(0.5, 0.5)) * TS
 						if vr.has_point(p):
 							CityAnim.steam(ci, p, t, x * 5 + y)
+	_gateways(ci, city, vr, t, night, gy0, gy1, gx0, gx1)
 	var n := 0
 	for b in city.buildings:
 		n += 1
@@ -178,7 +179,18 @@ static func animated(ci: CanvasItem, city: City, vr: Rect2, t: float, night: flo
 		var r := Rect2(Vector2(b.rect.position) * TS, Vector2(b.rect.size) * TS)
 		if not r.intersects(vr):
 			continue
-		if n % 6 == 0:
+		if n % 9 == 4: # an iconic tower: gold crown and a spire with a lamp
+			var cp := r.get_center()
+			Pal.pxc(ci, cp + Vector2(3, 4), 15, Color(0, 0, 0, 0.25))
+			Pal.pxc(ci, cp, 15, Color("b8962e"))
+			Pal.pxc(ci, cp, 11, Color("e8c85a"))
+			Pal.pxc(ci, cp, 6, Color("fff0b0"))
+			ci.draw_rect(Rect2(cp + Vector2(-1, -22), Vector2(2, 22)), Color("d8d0b8"))
+			if fposmod(t * 1.2 + n, 2.0) < 1.0 or night < 0.2:
+				Pal.pxc(ci, cp + Vector2(0, -22), 2.5, Color(1, 0.3, 0.2, 0.95))
+			if night > 0.2:
+				Pal.pxc(ci, cp, 30, Color(1.0, 0.85, 0.4, 0.2 * night))
+		elif n % 6 == 0:
 			CityAnim.flag(ci, r.position + Vector2(r.size.x - 14, 34), [Color("b8352a"), Color("2a5a9a"), Color("2a7a4a")][n % 3], t)
 		elif n % 3 == 0:
 			var on := fposmod(t * 0.8 + n * 0.37, 2.0) < 0.35 # slow red blink
@@ -209,3 +221,39 @@ static func _signal(ci: CanvasItem, o: Vector2, t: float, seed_i: int) -> void:
 			ci.draw_rect(Rect2(pos + Vector2(-1, -4 + i * 3), Vector2(2, 2)), c if on else c.darkened(0.8))
 			if on:
 				Pal.pxc(ci, pos + Vector2(0, -3 + i * 3), 5, Color(c, 0.18))
+
+
+static var _font: Font
+
+
+## Arches over the main streets where one district ends and the next begins, with the district name in neon.
+static func _gateways(ci: CanvasItem, city: City, vr: Rect2, t: float, night: float, gy0: int, gy1: int, gx0: int, gx1: int) -> void:
+	if _font == null:
+		_font = load("res://assets/fonts/BebasNeue.ttf")
+	for by in range(maxi(gy0, 1), gy1 + 1):
+		for bx in range(gx0, gx1 + 1):
+			var k := city.district_key(Vector2i(bx, by))
+			if k == city.district_key(Vector2i(bx, by - 1)) or not URBAN.has(k) or not City.DISTRICTS.has(k):
+				continue
+			if not city.is_grid_block(Vector2i(bx, by)):
+				continue
+			var tx := bx * City.BLOCK
+			var ty := by * City.BLOCK
+			if ty + 1 >= City.H or tx + 1 >= City.W or not city.is_road(Vector2i(tx, ty - 1)) or not city.is_road(Vector2i(tx + 1, ty + 2)) or city.is_highway(tx, ty):
+				continue
+			var c := Vector2(tx + 1, ty + 1.7) * TS # lower edge of the crossing street, centred over the side street
+			if not Rect2(c - Vector2(80, 40), Vector2(160, 80)).intersects(vr):
+				continue
+			var col := Color("ff4f9a") if k in ["C", "D"] else (Color("49d8ff") if k in ["U", "M"] else Color("ffb347"))
+			var nm: String = City.DISTRICTS[k].name.to_upper()
+			var flick := 1.0 if fposmod(t * 0.9 + bx * 1.3 + by, 9.0) > 0.25 else 0.45
+			for sx in [-46.0, 46.0]:
+				ci.draw_rect(Rect2(c + Vector2(sx - 2, -3), Vector2(5, 8)), Color(0, 0, 0, 0.3))
+				ci.draw_rect(Rect2(c + Vector2(sx - 2, -6), Vector2(4, 9)), Color("3a3430"))
+			ci.draw_rect(Rect2(c + Vector2(-50, -13), Vector2(100, 11)), Color("1d1a18"))
+			ci.draw_rect(Rect2(c + Vector2(-48, -11), Vector2(96, 7)), Color("2a2622"))
+			var w := _font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			ci.draw_string(_font, c + Vector2(-w / 2, -4), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(col, flick))
+			ci.draw_rect(Rect2(c + Vector2(-50, -13), Vector2(100, 1)), Color(col, 0.7 * flick))
+			if night > 0.2:
+				ci.draw_rect(Rect2(c + Vector2(-56, -18), Vector2(112, 22)), Color(col, 0.12 * night * flick))

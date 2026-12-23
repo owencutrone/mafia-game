@@ -19,6 +19,28 @@ var bought_sfx := "register" # played when a purchase takes money (homes use "ke
 var _was_paused := false
 
 
+var _scroll: ScrollContainer
+var _col: VBoxContainer
+
+
+## A short window shrinks the list so the tab buttons and Leave stay on screen (the list scrolls instead).
+func _process(_d: float) -> void:
+	if _scroll == null:
+		return
+	var others := _col.get_combined_minimum_size().y - _scroll.custom_minimum_size.y
+	var avail := get_viewport().get_visible_rect().size.y - 70.0 - others
+	_scroll.custom_minimum_size.y = clampf(avail, 100.0, 400.0)
+
+
+## Keyboard and gamepad: focus the first buy button (or Leave) so arrows and Enter / A work at once.
+func _focus_first(fallback: Button) -> void:
+	for b in _list.find_children("", "Button", true, false):
+		if not (b as Button).disabled:
+			b.grab_focus()
+			return
+	fallback.grab_focus()
+
+
 func _ready() -> void:
 	layer = 22
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -49,6 +71,8 @@ func _ready() -> void:
 		b.custom_minimum_size = Vector2(620, 0)
 		col.add_child(b)
 	var scroll := ScrollContainer.new()
+	_scroll = scroll
+	_col = col
 	scroll.custom_minimum_size = Vector2(640, 400)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(scroll)
@@ -75,6 +99,7 @@ func _ready() -> void:
 	close.pressed.connect(_close)
 	col.add_child(close)
 	_refresh()
+	_focus_first.call_deferred(close)
 	Audio.ui_open()
 
 

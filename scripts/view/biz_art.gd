@@ -31,6 +31,8 @@ const STYLE := {
 	"events_office": ["7a3a2a", "e8d8b8", ["cake", "book", "glass", "candle"], "wood"],
 	"haberdasher": ["2a2a30", "9a7a4a", ["hat", "tie", "hat", "tie"], "wood"],
 	"ocampo_store": ["5a8a5a", "e8e0c0", ["cash", "fruit", "scale"], "wood"],
+	"police_station": ["4a5a6a", "b8b8c0", ["badge", "phone", "book"], "steel"],
+	"diner": ["a8322a", "e8e4dc", ["pizza", "cash", "glass", "cake"], "glass"],
 	"front_carwash": ["3a5a8a", "c8d8e8", ["cash", "bottle", "key"], "wood"],
 	"front_vending": ["4a4a4e", "8a8a90", ["coin", "coin", "key"], "steel"],
 	"front_laundromat": ["7a9aa8", "e8f0f4", ["bottle", "cash", "spool"], "plain"],
@@ -39,7 +41,7 @@ const STYLE := {
 	"front_freight": ["5a4a3a", "9a8a6a", ["book", "phone", "radio"], "steel"],
 }
 
-const WALL_KINDS := ["guns", "salami", "mirror", "flash", "menu", "map", "painting", "keys", "hats", "guitars", "bolts", "tvs", "pizza_sign", "pegboard", "wine", "brochures", "flag", "cards", "lockers_w"]
+const WALL_KINDS := ["bottles", "wanted", "ticker", "seal", "pinboard", "tapestry", "guns", "salami", "mirror", "flash", "menu", "map", "painting", "keys", "hats", "guitars", "bolts", "tvs", "pizza_sign", "pegboard", "wine", "brochures", "flag", "cards", "lockers_w"]
 
 
 static func _tone(v: float) -> float:
@@ -111,6 +113,16 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2i, t: float) -> bool:
 		"gym_mat": _mat(ci, R)
 		"cake_table": _cake(ci, R)
 		"cash_cage": _cage(ci, R)
+		"judge_bench": _bench(ci, R)
+		"jury_box": _jury(ci, R)
+		"witness_box": _witness(ci, R)
+		"trading_desk": _trading(ci, R, t)
+		"rope_line": _rope(ci, R)
+		"stool_row": _stools(ci, R)
+		"roulette": _roulette(ci, R, t)
+		"stash_table": _stash(ci, R)
+		"bunk": _bunk(ci, R)
+		"interrogation": _interrog(ci, R)
 		_:
 			return false
 	return true
@@ -837,11 +849,150 @@ static func _cake(ci: CanvasItem, R: Rect2) -> void:
 		ci.draw_circle(Vector2(x, top.position.y + 3), 2.5, Color("ffd070"))
 
 
+# ---------- round two: law, money, bars, hideouts ----------
+static func _bench(ci: CanvasItem, R: Rect2) -> void:
+	_shadow(ci, R)
+	var top := _box(ci, R, Color("4a2a1a"), 30)
+	ci.draw_rect(Rect2(top.position + Vector2(3, 3), top.size - Vector2(6, 6)), Color("6a3a22"))
+	ci.draw_rect(Rect2(top.get_center().x - 14, top.position.y + 6, 28, 10), Color("f4ead5"))
+	ci.draw_rect(Rect2(top.get_center().x + 22, top.position.y + 6, 10, 12), Color("c8a030"))
+	ci.draw_rect(Rect2(top.end.x - 36, top.position.y + 8, 22, 4), Color("3a2a1a"))
+
+
+static func _jury(ci: CanvasItem, R: Rect2) -> void:
+	_shadow(ci, R)
+	var top := _box(ci, R, Color("5a3a22"), 22)
+	var n := maxi(int(top.size.x / 36.0), 1)
+	for i in n:
+		var x := top.position.x + 6 + i * (top.size.x - 8) / n
+		ci.draw_rect(Rect2(x, top.position.y + 6, (top.size.x - 8) / n - 8, top.size.y - 12), Color("8a5a3a"))
+		ci.draw_rect(Rect2(x, top.position.y + 6, (top.size.x - 8) / n - 8, 4), Color("a8774a"))
+
+
+static func _witness(ci: CanvasItem, R: Rect2) -> void:
+	_shadow(ci, R)
+	var top := _box(ci, R, Color("5a3a22"), 26)
+	ci.draw_rect(Rect2(top.position + Vector2(4, 4), top.size - Vector2(8, 8)), Color("7a4a2a"))
+	ci.draw_rect(Rect2(top.get_center().x - 6, top.position.y + 8, 12, 8), Color("f4ead5"))
+
+
+static func _trading(ci: CanvasItem, R: Rect2, t: float) -> void:
+	_shadow(ci, R)
+	var top := _box(ci, R, Color("3a3a44"), 16)
+	var n := maxi(int(top.size.x / 44.0), 1)
+	for i in n:
+		var x := top.position.x + 5 + i * (top.size.x - 6) / n
+		ci.draw_rect(Rect2(x, top.position.y + 4, (top.size.x - 6) / n - 8, 12), Color("1c1c24"))
+		var up := sin(t * 2.0 + i * 1.7) > 0.0
+		ci.draw_rect(Rect2(x + 3, top.position.y + 6, (top.size.x - 6) / n - 14, 8), Color("2a6a3a") if up else Color("8a2a2a"))
+		ci.draw_rect(Rect2(x + 2, top.position.y + 20, 14, 5), Color("c8ccd2"))
+
+
+static func _rope(ci: CanvasItem, R: Rect2) -> void:
+	var by := R.end.y
+	var n := maxi(int(R.size.x / TS), 1) + 1
+	for i in n:
+		var x := R.position.x + 10 + i * (R.size.x - 20) / maxf(n - 1, 1)
+		ci.draw_rect(Rect2(x - 3, by - 34, 6, 28), Color("c8a030"))
+		ci.draw_circle(Vector2(x, by - 36), 5, Color("e9c46a"))
+		ci.draw_rect(Rect2(x - 7, by - 8, 14, 4), Color("8a6a1a"))
+		if i > 0:
+			var px := R.position.x + 10 + (i - 1) * (R.size.x - 20) / maxf(n - 1, 1)
+			ci.draw_line(Vector2(px, by - 30), Vector2(x, by - 30), Color("8a1a2a"), 4)
+
+
+static func _stools(ci: CanvasItem, R: Rect2) -> void:
+	var n := maxi(int(R.size.x / 40.0), 1)
+	for i in n:
+		var x := R.position.x + 20 + i * (R.size.x - 24) / n
+		var by := R.end.y - 8
+		ci.draw_rect(Rect2(x - 7, by - 4, 18, 5), SH)
+		ci.draw_rect(Rect2(x - 1, by - 18, 3, 16), Color("8a8e94"))
+		ci.draw_rect(Rect2(x - 8, by - 24, 16, 8), Color("a8322a"))
+		ci.draw_rect(Rect2(x - 8, by - 24, 16, 3), Color("c85a4a"))
+
+
+static func _roulette(ci: CanvasItem, R: Rect2, t: float) -> void:
+	var c := R.get_center() + Vector2(0, 3)
+	ci.draw_circle(c + Vector2(5, 9), R.size.x * 0.46, SH)
+	Pal.pxc(ci, c + Vector2(0, 6), R.size.x * 0.44, Color("3a2210"))
+	Pal.pxc(ci, c, R.size.x * 0.44, Color("6a3a1c"))
+	Pal.pxc(ci, c, R.size.x * 0.36, Color("2f6b45"))
+	Pal.pxc(ci, c + Vector2(-8, -2), 15, Color("1c1c20"))
+	for i in 8:
+		var a := t * 2.0 + i * TAU / 8.0
+		ci.draw_circle(c + Vector2(-8, -2) + Vector2(cos(a), sin(a)) * 11, 2.2, Color("c1432a") if i % 2 == 0 else Color("f4ead5"))
+	ci.draw_circle(c + Vector2(-8, -2), 3, Color("e9c46a"))
+	for i in 4:
+		ci.draw_rect(Rect2(c.x + 8 + (i % 2) * 7, c.y - 6 + (i / 2) * 8, 6, 6), [Color("c1432a"), Color("1c1c20")][i % 2])
+
+
+static func _stash(ci: CanvasItem, R: Rect2) -> void:
+	_shadow(ci, R)
+	var top := _box(ci, R, Color("5a3a22"), 12)
+	for i in maxi(int(top.size.x / 30.0), 1):
+		var x := top.position.x + 6 + i * 30
+		ci.draw_rect(Rect2(x, top.position.y + 5, 22, 12), Color("e8e4dc"))
+		ci.draw_rect(Rect2(x + 3, top.position.y + 8, 16, 3), Color("c8c4b8"))
+		ci.draw_rect(Rect2(x + 8, top.position.y + 18, 14, 7), Color("5a8a4a"))
+	ci.draw_rect(Rect2(top.end.x - 24, top.position.y + 4, 14, 10), Color("1c1c20"))
+
+
+static func _bunk(ci: CanvasItem, R: Rect2) -> void:
+	_shadow(ci, R)
+	var top := _box(ci, R, Color("5a5e66"), 16)
+	ci.draw_rect(Rect2(top.position + Vector2(3, 3), top.size - Vector2(6, 6)), Color("8a7a5a"))
+	ci.draw_rect(Rect2(top.position + Vector2(5, 5), Vector2(22, top.size.y - 10)), Color("e8e4dc"))
+	ci.draw_rect(Rect2(top.position + Vector2(30, 5), Vector2(top.size.x - 36, top.size.y - 10)), Color("6a4a3a"))
+
+
+static func _interrog(ci: CanvasItem, R: Rect2) -> void:
+	_shadow(ci, R)
+	var top := _box(ci, R, Color("6a6e72"), 12)
+	ci.draw_rect(Rect2(top.position + Vector2(4, 4), top.size - Vector2(8, 8)), Color("8a8e94"))
+	ci.draw_rect(Rect2(top.position.x + 10, top.position.y + 6, 12, 10), Color("1c1c20"))
+	ci.draw_rect(Rect2(top.end.x - 28, top.position.y + 6, 16, 12), Color("f4ead5"))
+	ci.draw_circle(Vector2(top.position.x + 16, top.position.y + 11), 3, Color("ffe080"))
+
+
 # ---------- wall props (called from InteriorStyle._wall_prop) ----------
 static func wall(ci: CanvasItem, x: float, kind: String, wc: Color, t: float) -> bool:
 	if not kind in WALL_KINDS:
 		return false
 	match kind:
+		"bottles":
+			ci.draw_rect(Rect2(x, 8, 96, 3), Color("3a2a1a"))
+			ci.draw_rect(Rect2(x, 24, 96, 3), Color("3a2a1a"))
+			for i in 8:
+				var c: Color = [Color("6aa86a"), Color("8a4a2a"), Color("c8a030"), Color("6a8ac0")][i % 4]
+				ci.draw_rect(Rect2(x + 4 + i * 11, 0 + 2, 6, 6), c)
+				ci.draw_rect(Rect2(x + 4 + i * 11, 17, 6, 7), c)
+		"wanted":
+			for i in 3:
+				ci.draw_rect(Rect2(x + 3 + i * 15, 6, 12, 18), Color("e8dcc0"))
+				ci.draw_rect(Rect2(x + 6 + i * 15, 9, 6, 6), Color("3a2a1a"))
+				ci.draw_rect(Rect2(x + 5 + i * 15, 18, 8, 2), Color("a8322a"))
+		"ticker":
+			ci.draw_rect(Rect2(x, 4, 96, 36), Color("1c1c24"))
+			for i in 6:
+				var up := sin(t * 1.5 + i * 2.1) > 0.0
+				ci.draw_rect(Rect2(x + 6 + i * 15, 10 + (i % 3) * 5, 10, 3), Color("5aff8a") if up else Color("ff5a5a"))
+				ci.draw_rect(Rect2(x + 6 + i * 15, 22 + (i % 2) * 6, 10, 3), Color("ffe080"))
+		"seal":
+			ci.draw_circle(Vector2(x + 24, 22), 16, Color("c8a030"))
+			ci.draw_circle(Vector2(x + 24, 22), 12, Color("1d2f5a"))
+			ci.draw_rect(Rect2(x + 20, 14, 8, 16), Color("e9c46a"))
+		"pinboard":
+			ci.draw_rect(Rect2(x, 5, 62, 34), Color("5a3a1c"))
+			ci.draw_rect(Rect2(x + 3, 8, 56, 28), Color("a8774a"))
+			for i in 5:
+				ci.draw_rect(Rect2(x + 6 + i * 11, 11 + (i % 2) * 9, 9, 11), Color("f4ead5"))
+				ci.draw_circle(Vector2(x + 10 + i * 11, 12 + (i % 2) * 9), 1.5, Color("c1432a"))
+		"tapestry":
+			ci.draw_rect(Rect2(x + 3, 3, 42, 36), Color("6a1f2e"))
+			ci.draw_rect(Rect2(x + 3, 3, 42, 4), Color("c8a030"))
+			ci.draw_rect(Rect2(x + 20, 12, 8, 18), Color("c8a030"))
+			ci.draw_rect(Rect2(x + 14, 18, 20, 6), Color("c8a030"))
 		"guns":
 			ci.draw_rect(Rect2(x, 6, 96, 34), Color("2a2018"))
 			for i in 5:
