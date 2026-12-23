@@ -356,7 +356,7 @@ func _draw_ground() -> void:
 			var blk := Rect2(o, Vector2(4, 4) * TS)
 			var grid_blk := city.is_grid_block(Vector2i(bx, by))
 			if grid_blk and City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
-				draw_rect(blk, Pal.WALK, false, 6.0)
+				draw_rect(blk.grow(-City.CURB / 2.0), Pal.WALK, false, City.CURB)
 			if Vector2i(bx, by) in City.NEW_PARKS or Vector2i(bx, by) - City.ORG / City.BLOCK in City.PARKS:
 				_draw_park(blk)
 			if grid_blk and City.DISTRICTS[city.district_key(Vector2i(bx, by))].style != "trailer":
@@ -497,6 +497,23 @@ func _draw_park(r: Rect2) -> void:
 
 
 func _draw_building(b: Dictionary) -> void:
+	# set back from the street: shrink the art by the curb strip on every side that faces a road
+	var r: Rect2i = b.rect
+	var l := 0.0; var t := 0.0; var rr := 0.0; var bo := 0.0
+	for x in range(r.position.x, r.end.x):
+		if city.is_road(Vector2i(x, r.position.y - 1)): t = City.CURB
+		if city.is_road(Vector2i(x, r.end.y)): bo = City.CURB
+	for y in range(r.position.y, r.end.y):
+		if city.is_road(Vector2i(r.position.x - 1, y)): l = City.CURB
+		if city.is_road(Vector2i(r.end.x, y)): rr = City.CURB
+	if l + t + rr + bo > 0.0:
+		var px := Rect2(Vector2(r.position) * TS, Vector2(r.size) * TS)
+		var sx := (px.size.x - l - rr) / px.size.x
+		var sy := (px.size.y - t - bo) / px.size.y
+		draw_set_transform_matrix(Transform2D(Vector2(sx, 0), Vector2(0, sy), Vector2(px.position.x * (1.0 - sx) + l, px.position.y * (1.0 - sy) + t)))
+		Exteriors.draw(self, Exteriors.id_of(b), b.rect, night, b.place != "" and b.place == hover_place, _ext_pools)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		return
 	Exteriors.draw(self, Exteriors.id_of(b), b.rect, night, b.place != "" and b.place == hover_place, _ext_pools)
 
 

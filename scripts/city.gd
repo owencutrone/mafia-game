@@ -540,6 +540,7 @@ func _free_drive(delta: float) -> void:
 		_menu.visible = false
 		cam.set("follow", true)
 	_car.is_road = func(t: Vector2i) -> bool: return city.is_road(t)
+	_car.solid_rect = city.solid_rect
 	if Game.vehicle != "":
 		_car.setup_for(Game.vehicle, Game, _free_mult())
 		_car.throttle = 1.0 if fwd else 0.0
