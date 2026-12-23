@@ -124,10 +124,10 @@ func _add_rivals(city: City, from: Vector2) -> void:
 	var speeds := [215.0, 195.0, 175.0]
 	for i in 3:
 		var path := PackedVector2Array()
-		var cur := Vector2i(int(from.x / TS), int(from.y / TS))
+		var cur := _snap(city, Vector2i(int(from.x / TS), int(from.y / TS))) # starting on a kerb must not leave the rival with no road to follow
 		path.append(from + Vector2(0, (i - 1) * 9.0))
 		for p in points:
-			var to := Vector2i(int(p.x / TS), int(p.y / TS))
+			var to := _snap(city, Vector2i(int(p.x / TS), int(p.y / TS)))
 			for tile in city.road_path(cur, to):
 				path.append(Vector2(tile) * TS + Vector2(TS / 2, TS / 2))
 			cur = to

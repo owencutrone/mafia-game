@@ -345,6 +345,9 @@ func _next_crossing(c: Dictionary) -> Dictionary:
 
 ## Turn onto the crossing street as the car passes the middle of a crossing.
 func _crossing(c: Dictionary, prev: float, player: Vector2) -> void:
+	if c.get("fresh", false): # just turned onto this street at its crossing: that crossing is behind us, not a new one
+		c["fresh"] = false
+		return
 	for n in _by_seg.get(c.seg.id, []):
 		if (prev - n.at) * (c.at - n.at) <= 0.0 and prev != c.at:
 			if n.get("ring", false):
@@ -368,6 +371,7 @@ func _crossing(c: Dictionary, prev: float, player: Vector2) -> void:
 				c.at = cross_c
 				c.dir = nd
 				c.v *= 0.6
+				c["fresh"] = true
 			return
 
 

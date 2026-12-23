@@ -168,7 +168,7 @@ func _maybe_event() -> void:
 	if Game.facts.has("event_card"): # dialogue was closed without choosing: drop the stale card so events keep coming
 		Game.facts.erase("event_card")
 	_pull_cool -= 0.3
-	if _pull_cool <= 0.0 and Game.facts.has("biz") and view.cop_near(90.0):
+	if _pull_cool <= 0.0 and Game.facts.has("biz") and view.cop_near(90.0) and _pursuit.stars == 0 and Pursuit.stars_for_heat(view.wanted_heat()) < 2: # wanted men get chased, not politely pulled over
 		_pull_cool = 90.0
 		if Director.pullover(Game, _dir_rng):
 			dialogue.open("stranger")
@@ -1571,8 +1571,7 @@ func _crash_check() -> void:
 	var free: bool = path.is_empty()
 	var vp: Vector2 = _car.velocity_world if free else view.player_dir * 90.0
 	for car in view._cars:
-		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
-		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
+		var p: Vector2 = TrafficAI.pos(car)
 		var off: Vector2 = view.player_pos - p
 		if off.length() >= 20.0 or off == Vector2.ZERO:
 			continue
@@ -1587,7 +1586,7 @@ func _crash_check() -> void:
 		_throttle = 0.2
 		if free:
 			_car.apply_impulse(r.va, Crash.spin_kick(_car.heading, n, r.closing) * 0.8)
-			_car.pos += n * (20.0 - off.length())
+			_car.nudge(n * (20.0 - off.length()))
 		car.push = (r.vb as Vector2).dot(axis)
 		car.stun = 2.5 + r.closing / 40.0
 		car.dmg = float(car.get("dmg", 0.0)) + Crash.damage_for(r.closing) * 0.8
@@ -1604,8 +1603,7 @@ func _jack_target() -> Dictionary:
 		var car: Dictionary = view._cars[i]
 		if car.get("gang", false) or car.get("cop", false):
 			continue
-		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
-		var d := (Vector2(car.at, lane) if car.h else Vector2(lane, car.at)).distance_to(view.player_pos)
+		var d := TrafficAI.pos(car).distance_to(view.player_pos)
 		if d < best_d:
 			best_d = d
 			best = i
@@ -1637,8 +1635,9 @@ func _near_traffic() -> bool:
 
 func _near_moving_traffic() -> bool:
 	for car in view._cars:
-		var lane: float = car.line * 48.0 + 24.0 + (8.0 if car.dir > 0 else -8.0)
-		var p: Vector2 = Vector2(car.at, lane) if car.h else Vector2(lane, car.at)
+		if car.get("gang", false) or car.get("cop", false):
+			continue # same rule as _jack_target: you cannot jack a police or gang car, and J must not hand out a free sedan
+		var p: Vector2 = TrafficAI.pos(car)
 		if p.distance_to(view.player_pos) < 40.0:
 			return true
 	return false
