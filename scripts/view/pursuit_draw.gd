@@ -27,16 +27,15 @@ static func draw(ci: CanvasItem, pu: Pursuit, vr: Rect2, t: float, lights: Array
 
 
 static func _car(ci: CanvasItem, p: Vector2, ang: float, t: float, siren: bool, on: bool, lights: Array) -> void:
+	ci.draw_rect(Rect2(p + Vector2(3, 4) - Vector2(12, 6), Vector2(24, 12)), Pal.SHADOW)
 	ci.draw_set_transform(p, ang)
-	ci.draw_rect(Rect2(-11, -6, 22, 12), Color("20242e"))
-	ci.draw_rect(Rect2(-2, -5, 8, 10), Color("e8ecf0")) # cab roof
-	ci.draw_rect(Rect2(8, -5, 3, 10), Color("5a6a7a"))
+	CityLife.body(ci, "cop", Color("20242e"), 0.0, on, 0.0, false)
 	var red := int(t * 6.0) % 2 == 0
 	if siren:
 		var a := Color("ff2a2a") if (red or not on) else Color("2a6aff")
 		var b := Color("2a6aff") if (red or not on) else Color("ff2a2a")
-		ci.draw_rect(Rect2(0, -5, 3, 4), a)
-		ci.draw_rect(Rect2(0, 1, 3, 4), b)
+		ci.draw_rect(Rect2(-1, -5, 4, 4), a)
+		ci.draw_rect(Rect2(-1, 1, 4, 4), b)
 	ci.draw_set_transform(Vector2.ZERO, 0.0)
 	if siren and on:
 		ci.draw_circle(p, 18.0, Color(1.0, 0.2, 0.2, 0.10) if red else Color(0.2, 0.4, 1.0, 0.10))
