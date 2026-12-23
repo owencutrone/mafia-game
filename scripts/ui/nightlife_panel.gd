@@ -29,6 +29,7 @@ static func build(p, col: VBoxContainer, b: Dictionary, rng: RandomNumberGenerat
 		for m in mains:
 			var mm: String = m
 			p._btn(crow, ("> " if mm == id else "") + Nightclub.CLUBS[mm].name, func(): s.sel = mm, 220)
+	BizPic.row(col, "nightclub", "%s, %s. %d doormen, %d bar staff, %d VIP tables." % [def.name, def.where, c.bouncers.size(), int(c.bartenders), int(c.vip)], 16, Retro.TEXT, 64)
 	var buzz: float = float(c.buzz)
 	col.add_child(Retro.meter("BUZZ - " + def.name, buzz / 100.0, Nightclub.tier_word(buzz), Color("ff7a2f") if buzz >= 50.0 else Color("6a7a8a"),
 		"Buzz is how hot the room is. It falls %.1f a night on its own. Good acts, a good door and a full bar push it up. Dead for 14 days invites a takeover bid." % (Nightclub.DECAY * float(def.decay))))

@@ -79,7 +79,7 @@ static func options(game: Node, sid: String) -> Array:
 	var s := svc(game)
 	if sid == "taxi":
 		for pid in TAXI_STOPS:
-			out.append({"id": "cab:" + pid, "name": "Cab to " + TAXI_STOPS[pid], "desc": "Straight there.", "cost": 200, "risk": "", "cd": 0, "ok": true, "why": ""})
+			out.append({"id": "cab:" + pid, "name": Perro.t("Cab to " + TAXI_STOPS[pid]), "desc": "Straight there.", "cost": 200, "risk": "", "cd": 0, "ok": true, "why": ""})
 		out.append({"id": "loop:home", "name": "Shake a tail, then home", "desc": "The driver loops the block. Heat drops, and it takes a while.", "cost": 600, "risk": "", "cd": 1, "ok": true, "why": ""})
 	elif sid == "cover":
 		for o in Cover.options(game):

@@ -64,6 +64,7 @@ static func build(p, col: VBoxContainer, b: Dictionary, tab: String, rng: Random
 		var t: Dictionary = Turf.state(b).districts[d]
 		var who: String = "you" if t.owner == "you" else (Game.FACTIONS[t.owner].name if Game.FACTIONS.has(t.owner) else "nobody")
 		var row := _card_row(col)
+		row.add_child(BizPic.tile("turf", 40, t.owner == "you"))
 		row.add_child(Retro.row_label(City.DISTRICTS[d].name.to_upper(), 22, 130, Retro.TEXT, true))
 		row.add_child(Retro.chip("%s  ·  hold %d" % [who, int(t.hold)], Retro.GREEN.darkened(0.45) if t.owner == "you" else Retro.CREAM.darkened(0.6), 15))
 		if t.owner == "you":
@@ -81,6 +82,7 @@ static func build(p, col: VBoxContainer, b: Dictionary, tab: String, rng: Random
 		col.add_child(Retro.label("%s (%s). %s" % [Game.FACTIONS[gang].leader, BossMood.describe(gang), BossMood.mood_line(b, Game, gang)], 13, Retro.DIM))
 		var row := _card_row(col)
 		var dl: Dictionary = Turf.state(b).deals.get(gang, {})
+		row.add_child(BizPic.tile("gang", 40))
 		row.add_child(Retro.row_label(str(Game.FACTIONS[gang].name).to_upper(), 22, 150, Retro.TEXT, true))
 		row.add_child(Retro.chip("%s%s" % [Game.stance(Turf.feeling(b, gang)), " [%s]" % dl.kind if not dl.is_empty() else ""], Retro.CREAM.darkened(0.6), 15))
 		for target in Turf.HIT_DANGER:

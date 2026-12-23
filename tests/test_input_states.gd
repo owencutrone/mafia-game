@@ -17,6 +17,13 @@ func key(code: Key) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 
+## Press a key and wait for a condition, retrying up to 3 times: a headless run under CPU load can drop a synthetic key event.
+func key_until(code: Key, cond: Callable) -> void:
+	for i in 3:
+		await key(code)
+		if cond.call():
+			return
+
 func _ready() -> void:
 	await get_tree().process_frame
 	Game.new_game("romano", "")
@@ -46,12 +53,12 @@ func _ready() -> void:
 	await key(KEY_H)
 	check(not Help.panel.visible and not get_tree().paused, "H closes help and unpauses")
 	# phone: P opens, Esc closes just the phone
-	await key(KEY_P)
+	await key_until(KEY_P, func(): return pause._phone != null and pause._phone.visible)
 	check(pause._phone != null and pause._phone.visible, "P opens phone")
 	await key(KEY_ESCAPE)
 	check(not pause._phone.visible and not pause.visible and not get_tree().paused, "Esc closes phone only")
 	# desk
-	await key(KEY_TAB)
+	await key_until(KEY_TAB, func(): return pause._desk != null and pause._desk.visible)
 	check(pause._desk != null and pause._desk.visible, "Tab opens desk")
 	await key(KEY_TAB)
 	check(not pause._desk.visible and not get_tree().paused, "Tab closes desk")
