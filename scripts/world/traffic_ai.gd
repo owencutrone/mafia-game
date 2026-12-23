@@ -111,6 +111,8 @@ func set_seg(c: Dictionary, sg: Dictionary) -> void:
 	c["line"] = sg.line
 	c["lo"] = sg.lo
 	c["hi"] = sg.hi
+	if sg.get("oneway", 0.0) != 0.0:
+		c["dir"] = sg.oneway # spawned on a one-way street: face the legal way from the start (no lane jump later)
 
 
 static func pos(c: Dictionary) -> Vector2:
