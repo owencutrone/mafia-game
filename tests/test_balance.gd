@@ -56,6 +56,7 @@ func _ready() -> void:
 		var w := run(start[0], start[1])
 		print("%s start, seed %d, net worth by week: %s" % ["STAY" if start[1] else "LEAVE", start[0], str(w)])
 		print("  raids %d, case %s, turf %s, ending %s" % [int(HeatCase.case(Game.facts.biz).raids), HeatCase.stage_name(Game.facts.biz), str(Turf.yours(Game.facts.biz)), Game.facts.biz.get("ending", "-")])
+		check(w[7] >= w[0] * 2, "net worth at least doubles by day 56 (seed %d: %d -> %d)" % [start[0], w[0], w[7]])
 		check(w[-1] > w[1], "grows over 20 weeks (seed %d)" % start[0])
 		check(w[-1] < 2000000, "does not snowball past $2M in 20 weeks (seed %d)" % start[0])
 		if not start[1]:

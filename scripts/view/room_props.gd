@@ -7,6 +7,7 @@ const KINDS := {
 	"locker": ["4a6a8a", 30], "meat_rack": ["b8b8c0", 30], "chopblock": ["a8774a", 12], "sacks": ["d8c8a0", 14],
 	"flames": ["ff7a30", 10], "charred": ["2a1a12", 10], "bus_shelter": ["8ac0d0", 30], "rod_rack": ["8a5a30", 26], "trophy_case": ["6a4a2a", 26],
 	"fridge": ["d8dcd8", 30], "tool_wall": ["5a5e66", 26], "teller_cage": ["b8a878", 30], "deposit_wall": ["8a8e94", 30], "pot_rack": ["8a5a30", 24],
+	"toy_box": ["c0392b", 12], "laundry_rack": ["b8b8c0", 26], "vending": ["2a6aa0", 30], "hoop": ["c8ccd2", 30], "ac_unit": ["a8acb2", 20], "water_tower": ["6a4a2a", 40],
 }
 
 static func draw(ci: CanvasItem, kind: String, r: Rect2i, t: float) -> bool:
@@ -124,6 +125,48 @@ static func draw(ci: CanvasItem, kind: String, r: Rect2i, t: float) -> bool:
 					var bx2 := R.position.x + 5 + x * (cw + 2)
 					ci.draw_rect(Rect2(bx2, by - 56 + y * 10, cw, 8), Color("a8acb2"))
 					ci.draw_rect(Rect2(bx2 + 4, by - 53 + y * 10, 3, 3), Color("2a2a2e"))
+		"toy_box":
+			ci.draw_rect(Rect2(R.position.x + 6, by - 24, R.size.x - 12, 18), Color("c0392b"))
+			ci.draw_rect(Rect2(R.position.x + 6, by - 26, R.size.x - 12, 4), Color("e0584a"))
+			ci.draw_rect(Rect2(R.position.x + 12, by - 34, 10, 10), Color("e9c46a")) # blocks
+			ci.draw_rect(Rect2(R.position.x + 24, by - 30, 10, 10), Color("2a9d8f"))
+			ci.draw_circle(Vector2(R.end.x - 16, by - 30), 6, Color("2a6aa0"))
+		"laundry_rack":
+			for i in 3:
+				var lx := R.position.x + 8 + i * (R.size.x - 16) / 2.0
+				ci.draw_line(Vector2(lx, by - 54), Vector2(lx, by - 6), Color("8a8e94"), 2)
+			ci.draw_line(Vector2(R.position.x + 8, by - 50), Vector2(R.end.x - 8, by - 50), Color("8a8e94"), 2)
+			for i in 4:
+				var cx := R.position.x + 14 + i * (R.size.x - 28) / 3.0
+				ci.draw_rect(Rect2(cx - 7 + sin(t * 1.5 + i) * 1.5, by - 50, 14, 22), [Color("f4ead5"), Color("e8a0b0"), Color("2a6aa0"), Color("e9c46a")][i])
+		"vending":
+			ci.draw_rect(Rect2(R.position.x + 8, by - 64, R.size.x - 16, 58), Color("2a6aa0"))
+			ci.draw_rect(Rect2(R.position.x + 12, by - 58, R.size.x - 36, 34), Color("101820"))
+			for y in 3:
+				for x in 3:
+					ci.draw_rect(Rect2(R.position.x + 15 + x * 8, by - 55 + y * 10, 6, 7), [Color("e0584a"), Color("e9c46a"), Color("2a9d8f")][(x + y) % 3])
+			ci.draw_rect(Rect2(R.end.x - 22, by - 56, 8, 24), Color("f4ead5", 0.8))
+			ci.draw_rect(Rect2(R.position.x + 14, by - 18, R.size.x - 28, 8), Color("0a0a0a"))
+		"hoop":
+			ci.draw_rect(Rect2(R.position.x + R.size.x * 0.5 - 3, by - 14, 6, 10), Color("3a3e44"))
+			ci.draw_rect(Rect2(R.position.x + 10, by - 62, R.size.x - 20, 36), Color("f4f4f0"))
+			ci.draw_rect(Rect2(R.position.x + 10, by - 62, R.size.x - 20, 36), Color("3a3e44"), false, 2)
+			ci.draw_rect(Rect2(R.position.x + R.size.x * 0.5 - 10, by - 44, 20, 14), Color("c0392b"), false, 2)
+			ci.draw_arc(Vector2(R.position.x + R.size.x * 0.5, by - 24), 10, 0, PI, 10, Color("e76f51"), 2)
+		"ac_unit":
+			ci.draw_rect(Rect2(R.position.x + 4, by - 32, R.size.x - 8, 26), Color("a8acb2"))
+			ci.draw_rect(Rect2(R.position.x + 4, by - 32, R.size.x - 8, 4), Color("d8dce2"))
+			ci.draw_circle(Vector2(R.position.x + R.size.x * 0.5, by - 19), 9, Color("3a3e44"))
+			for i in 3:
+				ci.draw_line(Vector2(R.position.x + R.size.x * 0.5, by - 19), Vector2(R.position.x + R.size.x * 0.5 + cos(t * 6 + i * 2.1) * 8, by - 19 + sin(t * 6 + i * 2.1) * 8), Color("c8ccd2"), 2)
+		"water_tower":
+			for i in 4:
+				ci.draw_line(Vector2(R.position.x + 8 + i * (R.size.x - 16) / 3.0, by - 30), Vector2(R.position.x + 6 + i * (R.size.x - 12) / 3.0, by - 4), Color("3a2a1c"), 3)
+			ci.draw_rect(Rect2(R.position.x + 4, by - 84, R.size.x - 8, 56), Color("6a4a2a"))
+			ci.draw_rect(Rect2(R.position.x + 4, by - 84, 10, 56), Color("8a6a3a"))
+			for y in [by - 70, by - 52, by - 36]:
+				ci.draw_rect(Rect2(R.position.x + 4, y, R.size.x - 8, 3), Color("2a2a2e"))
+			ci.draw_rect(Rect2(R.position.x + 2, by - 96, R.size.x - 4, 14), Color("4a3018"))
 		"rod_rack":
 			ci.draw_rect(Rect2(R.position.x + 2, by - 14, R.size.x - 4, 12), Color("5a3a1c"))
 			var n4 := maxi(int(R.size.x / 12.0), 2)
