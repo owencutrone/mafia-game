@@ -119,6 +119,8 @@ func _ring() -> void:
 	_call.visible = true
 	_call.size = Vector2.ZERO
 	await get_tree().process_frame
+	if not is_inside_tree(): # the scene changed while the phone rang
+		return
 	_place()
 	Audio.popup()
 	_ring_loop()
