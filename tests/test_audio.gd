@@ -36,6 +36,18 @@ func _ready() -> void:
 			"tell_breath", "tell_tap", "tell_cue", "poker_knock", "bus_travel"]:
 		check(Audio.has_method(fn), "Audio.%s exists" % fn)
 		Audio.call(fn)
+	# Business Empire audio: files exist, tiers follow the growth stage, cues are callable, ambience cleans up
+	for f in ["music/biz_0", "music/biz_1", "music/biz_2", "music/biz_3", "ambience/warehouse", "ambience/office", "ambience/staff_chatter", "sfx/coin_drop", "sfx/till_ding", "sfx/stage_up", "sfx/hire_bell", "sfx/fire_thud", "sfx/jackpot_bells", "sfx/coin_payout", "sfx/dice_roll"]:
+		check(ResourceLoader.exists("res://assets/audio/%s.ogg" % f), "business file %s" % f)
+	check(Audio.biz_tier_of(0) == 0 and Audio.biz_tier_of(3) == 1 and Audio.biz_tier_of(5) == 2 and Audio.biz_tier_of(7) == 3, "biz tier by stage")
+	Audio.biz_tab("hire"); check(Audio.biz_ambience() == "", "no biz ambience while closed")
+	Audio.biz_open(0); check(Audio.biz_is_open() and Audio.biz_tier() == 0, "biz open starts tier 0")
+	Audio.biz_tab("hire"); check(Audio.biz_ambience() == "staff_chatter" and Audio._loops.has("staff_chatter"), "hire tab plays staff chatter")
+	Audio.biz_tab("depots"); check(Audio.biz_ambience() == "warehouse" and not Audio._loops.has("staff_chatter") and Audio._loops.has("warehouse"), "depots tab plays warehouse")
+	Audio.biz_stage(6); check(Audio.biz_tier() == 3, "stage up switches to empire tier")
+	for fn in ["coin_drop", "coin_stack", "till_ding", "stage_up", "hire_bell", "fire_thud", "dice_roll", "jackpot_bells", "coin_payout", "forklift_beep", "printer", "office_phone", "register"]:
+		check(Audio.has_method(fn), "Audio.%s exists" % fn); Audio.call(fn)
+	Audio.biz_close(); check(not Audio.biz_is_open() and Audio.biz_ambience() == "" and Audio._loops.is_empty(), "biz close cleans up")
 	for t in ["title", "city", "chase"]:
 		Audio.play_music(t)
 	Audio.set_heat(90.0); await get_tree().process_frame

@@ -26,6 +26,8 @@ const ROUTES := [
 	[["Riverside", 1.4], ["Old Quarter", 1.2]],
 	[["Capital Heights", 1.6], ["The Islands", 1.3]],
 ]
+## The city-map place each depot stands at (buy it from that place's card; owned ones get a pin).
+const PLACES := ["dock12", "cannery", "scrap", "railyard", "marina", "docks"]
 const BUY_GOODS := ["cigarettes", "fakes", "booze", "stereos"] ## what the buyer may restock on his own
 const WAGE_HAND := 250
 const WAGE_FOREMAN := 900
@@ -192,6 +194,7 @@ static func hire(b: Dictionary, game: Node, i: int, role: String, n: int) -> Str
 	else:
 		var key: String = "hands" if role == "hand" else "foremen"
 		d[key] = int(d[key]) + n
+	Audio.hire_bell()
 	return "%d %s%s start at %s. %s" % [n, role, "s" if n > 1 else "", DEPOTS[i]["name"], "Sweeping already." if role == "hand" else ""]
 
 
@@ -232,12 +235,39 @@ static func fire(b: Dictionary, i: int, role: String, n: int) -> String:
 		d[key] = int(d[key]) - n
 	var m: Dictionary = st(b)
 	m["morale"] = maxf(0.0, float(m["morale"]) - 2.0) # word gets around
+	Audio.fire_thud()
 	return "Let go. The others notice who is next."
 
 
 static func set_shift(b: Dictionary, i: int, shift: String) -> void:
 	if i >= 0 and i < count(b) and SHIFTS.has(shift):
 		depots(b)[i]["shift"] = shift
+
+
+## Map helpers: which depot stands at a city place, and which place is the next one to buy.
+static func depot_at(b: Dictionary, pid: String) -> int:
+	var i: int = PLACES.find(pid)
+	return i if i >= 0 and i < count(b) else -1
+
+
+static func next_place(b: Dictionary) -> String:
+	return PLACES[count(b)] if count(b) < PLACES.size() else ""
+
+
+## Send the depot manager to walk the floor: once a day, +3 morale and 15% more output tonight.
+static func dispatch(b: Dictionary, game: Node, i: int) -> String:
+	if i < 0 or i >= count(b):
+		return ""
+	var d: Dictionary = depots(b)[i]
+	if not bool(d["manager"]):
+		return "There is no manager here. Hire one from the Warehouses tab."
+	if int(d.get("dispatch_day", -1)) == game.day:
+		return "The manager already walked the floor today."
+	d["dispatch_day"] = game.day
+	d["rush"] = true
+	var m: Dictionary = st(b)
+	m["morale"] = minf(100.0, float(m["morale"]) + 3.0)
+	return "The manager walks the floor, shakes hands and cracks the whip. Morale up, and tonight's output is 15% higher."
 
 
 # ---------- output ----------
@@ -259,6 +289,8 @@ static func morale_mult(b: Dictionary) -> float:
 static func depot_pallets(b: Dictionary, d: Dictionary) -> float:
 	var sh: Dictionary = SHIFTS[d["shift"]]
 	var mg: float = 1.1 if bool(d["manager"]) else 1.0
+	if bool(d.get("rush", false)):
+		mg *= 1.15
 	return float(d["hands"]) * PER_HAND * float(sh["out"]) * supervision(d) * mg * morale_mult(b)
 
 
@@ -307,15 +339,20 @@ static func _push(b: Dictionary, m: Array, g: String) -> void:
 ## Moves pallets: shelf stock first, restocking itself when it pays. Returns a news line or "".
 static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
 	var w: Dictionary = st(b)
+	var late: String = settle_raid(b, game, rng)
 	for k: String in w["supply"]:
 		w["supply"][k] = maxf(0.0, float(w["supply"][k]) * 0.6 - 0.5)
 	if count(b) == 0:
 		return ""
 	var out: Array = []
+	if late != "":
+		out.append(late)
 	var msg: String = _morale_day(b, game, rng)
 	if msg != "":
 		out.append(msg)
 	var flow: float = daily_pallets(b) + float(w["carry"])
+	for dd: Dictionary in depots(b):
+		dd["rush"] = false
 	var cap: int = int(flow)
 	w["carry"] = flow - float(cap)
 	if cap <= 0 or HeatCase.laying_low(b, game):
@@ -443,7 +480,7 @@ static func rent_total(b: Dictionary) -> int:
 
 
 static func weekly_total(b: Dictionary) -> int:
-	return wage_total(b) + rent_total(b)
+	return wage_total(b) + rent_total(b) + guard_total(b)
 
 
 ## Ledger lines for Business.week.
@@ -454,6 +491,8 @@ static func week_lines(b: Dictionary) -> Array:
 	out.append(["Rent: %d depot%s" % [count(b), "" if count(b) == 1 else "s"], rent_total(b)])
 	if staff(b) > 0:
 		out.append(["Payroll: %d staff" % staff(b), wage_total(b)])
+	if guard_total(b) > 0:
+		out.append(["Depot guards", guard_total(b)])
 	return out
 
 
@@ -473,3 +512,156 @@ static func week(b: Dictionary, covered: bool) -> String:
 static func mood_word(b: Dictionary) -> String:
 	var m: float = float(st(b)["morale"])
 	return "Ready to walk" if m < 25 else ("Grumbling" if m < 50 else ("Steady" if m < 80 else "Devoted"))
+
+
+# ---------- raids and defence ----------
+## Each week every depot may be hit by the cops (when your heat is high) or by a gang that dislikes you.
+## The hit waits for your answer (panel banner); if you ignore it, it is paid out the next night.
+const GUARD_LEVELS := [["No guards", 0], ["Night watch", 1200], ["Armed guards", 3000], ["Private army", 6500]]
+const GUARD_CUT := [1.0, 0.7, 0.45, 0.25] ## raid chance multiplier by guard level
+const RAID_BASE := 0.07 ## per depot per week, before heat, bad blood and guards
+const DEMAND_WEEKS := 4 ## what a raid costs you: this many weeks of the depot's rent
+
+
+static func guards(d: Dictionary) -> int:
+	return int(d.get("guards", 0))
+
+
+static func guard_total(b: Dictionary) -> int:
+	var t: int = 0
+	for d: Dictionary in depots(b):
+		t += int(GUARD_LEVELS[guards(d)][1])
+	return t
+
+
+static func set_guards(b: Dictionary, game: Node, i: int, lvl: int) -> String:
+	if i < 0 or i >= count(b):
+		return ""
+	lvl = clampi(lvl, 0, GUARD_LEVELS.size() - 1)
+	depots(b)[i]["guards"] = lvl
+	return "%s: %s ($%s a week)." % [DEPOTS[i]["name"], GUARD_LEVELS[lvl][0], Retro.fmt(int(GUARD_LEVELS[lvl][1]))]
+
+
+static func pending(b: Dictionary) -> Dictionary:
+	return st(b).get("raid", {})
+
+
+static func demand(i: int) -> int:
+	return int(DEPOTS[i]["rent"]) * DEMAND_WEEKS
+
+
+## Weekly roll. Returns a news line when a raid lands (and waits for an answer).
+static func week_raids(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
+	var w: Dictionary = st(b)
+	if count(b) == 0 or PerroBiz.quiet(b) or not pending(b).is_empty():
+		return ""
+	for i in count(b):
+		var d: Dictionary = depots(b)[i]
+		var by: String = ""
+		var heat: float = float(b.get("heat", 0.0))
+		var rivals: Array = []
+		if not PerroBiz.calm(b):
+			for g: String in game.FACTIONS:
+				if g != game.gang and Turf.feeling(b, g) <= -10:
+					rivals.append(g)
+		var p_cops: float = RAID_BASE * clampf(heat / 40.0, 0.0, 3.0)
+		var p_gang: float = RAID_BASE * 1.5 * minf(3.0, float(rivals.size())) if not rivals.is_empty() else 0.0
+		if not rivals.is_empty():
+			p_gang *= 1.0 + RivalDealers.pressure(b, str(DEPOTS[i]["district"])) # dealers squeezed out want your depot gone
+		var cut: float = float(GUARD_CUT[guards(d)])
+		var roll: float = rng.randf()
+		if roll < p_cops * cut:
+			by = "cops"
+		elif roll < (p_cops + p_gang) * cut:
+			by = rivals[rng.randi() % rivals.size()]
+		if by == "":
+			continue
+		w["raid"] = {"i": i, "by": by, "day": game.day}
+		var who: String = "A police squad" if by == "cops" else str(game.FACTIONS[by]["name"])
+		return "RAID: %s hit the %s. They want $%s or a fight. Open the Warehouses tab and decide." % [who, str(DEPOTS[i]["name"]).to_lower(), Retro.fmt(demand(i))]
+	return ""
+
+
+static func raid_options(b: Dictionary) -> Array:
+	var r: Dictionary = pending(b)
+	if r.is_empty():
+		return []
+	var c: int = demand(int(r["i"]))
+	var out: Array = [["pay", "Pay them off ($%s)" % Retro.fmt(c)], ["fight", "Fight it out (risky)"]]
+	if r["by"] == "cops":
+		out.append(["bribe", "Slip the captain an envelope ($%s)" % Retro.fmt(roundi(c * 0.6))])
+	else:
+		out.append(["retaliate", "Pay a crew to hit back ($%s)" % Retro.fmt(roundi(c * 0.5))])
+	return out
+
+
+static func fight_chance(b: Dictionary, i: int) -> float:
+	var d: Dictionary = depots(b)[i]
+	var c: float = 0.4 + 0.15 * float(guards(d)) + (0.1 if bool(d["manager"]) else 0.0) + minf(0.1, float(d["hands"]) / 1000.0)
+	return clampf(c, 0.1, 0.9)
+
+
+## Answer the waiting raid. kind: pay, fight, bribe, retaliate.
+static func answer(b: Dictionary, game: Node, kind: String, rng: RandomNumberGenerator) -> String:
+	var r: Dictionary = pending(b)
+	if r.is_empty():
+		return "Nothing is waiting."
+	var i: int = int(r["i"])
+	var by: String = str(r["by"])
+	var c: int = demand(i)
+	var d: Dictionary = depots(b)[i]
+	var name: String = str(DEPOTS[i]["name"])
+	var rival: bool = by != "cops"
+	match kind:
+		"pay":
+			var paid: int = mini(c, game.money)
+			game._cash(-paid, "Paid off raiders at " + name)
+			st(b).erase("raid")
+			if rival:
+				Turf._change(b, by, 4)
+			return "You pay $%s. They leave, for now. Word gets around that you pay." % Retro.fmt(paid)
+		"bribe":
+			if by != "cops":
+				return "That only works on the cops."
+			var cost: int = roundi(c * 0.6)
+			if game.money < cost:
+				return "The envelope costs $%s." % Retro.fmt(cost)
+			game._cash(-cost, "Captain's envelope for " + name)
+			b["heat"] = maxf(0.0, float(b["heat"]) - 15.0)
+			st(b).erase("raid")
+			return "The captain pockets it and the squad turns round. Heat down 15."
+		"retaliate":
+			if not rival:
+				return "You can't hit the cops."
+			var cost2: int = roundi(c * 0.5)
+			if game.money < cost2:
+				return "A crew for hire costs $%s." % Retro.fmt(cost2)
+			game._cash(-cost2, "Payback on " + str(game.FACTIONS[by]["name"]))
+			Turf._change(b, by, -12)
+			b["heat"] = float(b["heat"]) + 6.0
+			st(b).erase("raid")
+			return "Your crew torches a %s truck. They will think twice, but they will not forget. (Heat +6)" % str(game.FACTIONS[by]["name"])
+		"fight":
+			var won: bool = rng.randf() < fight_chance(b, i)
+			st(b).erase("raid")
+			if won:
+				b["heat"] = float(b["heat"]) + 5.0
+				if rival:
+					Turf._change(b, by, -5)
+				return "Your people hold the %s. The raiders run. Heat +5." % name.to_lower()
+			var lost: int = mini(roundi(c * 1.5), game.money)
+			game._cash(-lost, "Raid losses at " + name)
+			var hurt: int = mini(int(d["hands"]), maxi(2, int(d["hands"]) / 12))
+			d["hands"] = int(d["hands"]) - hurt
+			var m: Dictionary = st(b)
+			m["morale"] = maxf(0.0, float(m["morale"]) - 10.0)
+			return "You lose the fight. $%s gone, %d hands hurt or run off, and morale takes a beating." % [Retro.fmt(lost), hurt]
+	return ""
+
+
+## Unanswered raids are paid out the next night.
+static func settle_raid(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
+	var r: Dictionary = pending(b)
+	if r.is_empty() or int(r["day"]) >= game.day:
+		return ""
+	return "You never answered the raid. " + answer(b, game, "pay", rng)

@@ -21,6 +21,7 @@ func _ready() -> void:
 	rng.randomize()
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
+	visibility_changed.connect(func(): if not visible: Audio.biz_close())
 
 
 ## Guided first day: [hint, tab to show, done-check]. biz.guide counts finished steps.
@@ -59,6 +60,26 @@ static func tab_unlocked(id: String, b: Dictionary, day: int, alert := false) ->
 	return day >= 7
 
 
+## Business Empire: the next goal, its progress bar, the ladder as dots and a button to the right tab.
+func _goal_card(col: VBoxContainer, b: Dictionary) -> void:
+	EmpireGoals.update(b, Game)
+	var i := EmpireGoals.index(b)
+	var n := EmpireGoals.GOALS.size()
+	if i >= n:
+		col.add_child(Retro.banner("Every goal done. Pick your ending in the Empire tab, or keep growing.", Retro.HOT, 17))
+		return
+	var g: Array = EmpireGoals.GOALS[i]
+	col.add_child(Retro.banner("GOAL %d OF %d: %s. %s" % [i + 1, n, str(g[1]).to_upper(), g[2]], Retro.HOT, 17))
+	var pt := EmpireGoals.progress_text(b, Game, i)
+	var dots := ""
+	for k in n:
+		dots += "O " if k < i else ("> " if k == i else ". ")
+	col.add_child(Retro.label(dots.strip_edges() + ("     " + pt if pt != "" else ""), 15, Retro.DIM))
+	var go: String = g[3]
+	if go != "" and go != tab:
+		_btn(col, "Take me there", func(): tab = go; msg = "", 200)
+
+
 func _guide_step(b: Dictionary) -> int:
 	var g := int(b.get("guide", 0))
 	if g == 0 and Business.stock(b) > 0: g = 1
@@ -84,9 +105,14 @@ func open() -> void:
 		tab = "buy"
 	_build()
 	Audio.ui_open()
+	Audio.biz_open(_biz_stage())
 	var scene := get_tree().current_scene
 	if scene != null:
 		Coach.once("biz", scene.get("hud"))
+
+
+func _biz_stage() -> int:
+	return Warehouses.stage(_b())
 
 
 func _b() -> Dictionary:
@@ -188,8 +214,22 @@ func _build() -> void:
 			var idx: int = oi
 			var cost: int = int(o.get("cost", 0))
 			_btn(prow, o.text + (" ($%d)" % -cost if cost < 0 else (" (+$%d)" % cost if cost > 0 else "")), func(): msg = Business.solve(b, Game, idx), 240)
+	var deal := BizDeck.pending(b)
+	if not deal.is_empty():
+		col.add_child(Retro.banner("OPPORTUNITY: " + deal.title, Color("3d7a4a"), 17))
+		var dl := Retro.label(BizDeck.text_of(b), 14, Retro.EDGE)
+		dl.autowrap_mode = TextServer.AUTOWRAP_WORD
+		dl.custom_minimum_size = Vector2(620, 0)
+		col.add_child(dl)
+		var drow := HFlowContainer.new()
+		col.add_child(drow)
+		for di in deal.opts.size():
+			var dii: int = di
+			_btn(drow, BizDeck.opt_label(b, di), func(): msg = BizDeck.decide(b, Game, dii, rng), 300)
 	var gs := _guide_step(b)
-	if gs < GUIDE.size():
+	if EmpireGoals.active(b):
+		_goal_card(col, b)
+	elif gs < GUIDE.size():
 		col.add_child(Retro.banner(GUIDE[gs][0], Retro.HOT, 17))
 		var go: String = GUIDE[gs][1]
 		if go != "" and go != tab:
@@ -202,6 +242,8 @@ func _build() -> void:
 		if wh != "" and (home_tab or Game.day <= 14):
 			wh = wh.replace("Week 1 · ", "").replace("Week 2 · ", "")
 			col.add_child(Retro.banner(wh, Retro.HOT, 17))
+	Audio.biz_stage(_biz_stage())
+	Audio.biz_tab(tab)
 	var rail_t := Retro.label("MENU", 12, Retro.DIM)
 	rail.add_child(rail_t)
 	var groups := {"sell": "MONEY", "make": "MAKE", "hire": "PEOPLE", "home": "PROPERTY", "turf": "STREET", "fronts": "LAW & CLUB", "report": "OFFICE"}
@@ -217,6 +259,9 @@ func _build() -> void:
 			msg = ""
 			_build())
 		rail.add_child(nb)
+	var etip := EmpireGoals.tip(b, Game, tab)
+	if etip != "":
+		col.add_child(Retro.label(etip, 14, Retro.DIM))
 	match tab:
 		"sell":
 			col.add_child(Retro.section("Where to sell"))

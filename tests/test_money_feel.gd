@@ -46,5 +46,20 @@ func _ready() -> void:
 	Game._cash(300, "Sold")
 	Game.sleep()
 	check(got.size() == 1, "sleep emits the recap")
+	# staff, turf, casino milestones and growth stages
+	Game.facts.erase("juice")
+	Game.facts.biz.storage = 0
+	MoneyFeel.check(Game) # first look: sets the baseline
+	check(MoneyFeel.new_stage(Game) == -1, "a start is not a promotion")
+	Warehouses.st(Game.facts.biz)["depots"] = [{"hands": 30, "foremen": 0, "manager": false}]
+	var sm := MoneyFeel.check(Game)
+	check(sm.any(func(x): return x[0] == "staff_25"), "25 staff fires: %s" % str(sm))
+	Game.facts.biz.turf = {"districts": {"D": {"owner": "you", "hold": 50}}}
+	check(MoneyFeel.check(Game).any(func(x): return x[0] == "turf_1"), "first turf fires")
+	check(sm.any(func(x): return x[0] == "depot_1"), "first depot fires")
+	Game.facts.biz.storage = 2
+	check(MoneyFeel.new_stage(Game) == 3, "first depot is a new stage")
+	check(MoneyFeel.new_stage(Game) == -1, "stage announces once")
+	check(MoneyFeel.summary(Game).size() == 7, "summary has seven lines")
 	print("juice test done ", ok)
 	get_tree().quit(0 if ok else 1)

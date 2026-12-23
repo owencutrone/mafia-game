@@ -21,6 +21,11 @@ class YardView extends Control:
 		var n: int = Warehouses.count(b)
 		var st: int = int(b.get("storage", 0))
 		# the first rung: trailer, lockup or plain warehouse on the left
+		var content: float = 80.0 + 18.0 * float(st)
+		for i in n:
+			content += 72.0 + float(i) * 6.0
+		var sc: float = clampf((w - 24.0) / content, 1.0, 1.7)
+		draw_set_transform(Vector2(0, 150.0 * (1.0 - sc)), 0.0, Vector2(sc, sc))
 		var base_w: float = 54.0 + 18.0 * float(st)
 		var base_h: float = 30.0 + 16.0 * float(st)
 		draw_rect(Rect2(8, 150 - base_h, base_w, base_h), Color("7a6a55") if st == 0 else (Color("8a8f98") if st == 1 else Color("b05a3c")))
@@ -49,6 +54,15 @@ class YardView extends Control:
 			for k in dots:
 				draw_circle(Vector2(x + 6 + (k % 12) * 5.0, 158 + (k / 12) * 6.0), 2.0, col)
 			x += bw + 10.0
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		# trucks on the road: one per ~6 pallets moved last night, at most 8
+		var trucks: int = mini(8, int(Warehouses.st(b)["last"].get("pallets", 0)) / 6)
+		for k in trucks:
+			var tx: float = fposmod(float(Game.day) * 37.0 + float(k) * w / 8.0, w - 40.0)
+			draw_rect(Rect2(tx, 153, 26, 11), Color("d8d2c0"))
+			draw_rect(Rect2(tx + 26, 156, 9, 8), Color("c0392b"))
+			draw_circle(Vector2(tx + 6, 165), 2.5, Color("111111"))
+			draw_circle(Vector2(tx + 28, 165), 2.5, Color("111111"))
 		draw_string(ThemeDB.fallback_font, Vector2(8, 16), "%s  ·  %d depots  ·  %d staff" % [Warehouses.stage_name(b), n, Warehouses.staff(b)], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("f0e6c8"))
 		if stage >= 6:
 			draw_string(ThemeDB.fallback_font, Vector2(w - 190, 16), "Nothing moves without you.", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("e0a030"))
@@ -80,8 +94,58 @@ static func build(p, col: VBoxContainer, b: Dictionary) -> void:
 	tiles.add_child(Retro.tile("PAYROLL + RENT / WK", "$" + Retro.fmt(Warehouses.weekly_total(b)), Color("b8801c")))
 	tiles.add_child(Retro.tile("LAST NIGHT", "%d pallets  $%s" % [int(last.get("pallets", 0)), Retro.fmt(int(last.get("revenue", 0)) - int(last.get("cost", 0)))], Color("3d7a4a")))
 	col.add_child(tiles)
+	var rd: Dictionary = Warehouses.pending(b)
+	if not rd.is_empty():
+		var who: String = "The police" if rd["by"] == "cops" else str(Game.FACTIONS[rd["by"]]["name"])
+		col.add_child(Retro.banner("RAID at the %s: %s want $%s. Answer before tonight or it is paid for you. Fight odds: %d%%." % [str(Warehouses.DEPOTS[int(rd["i"])]["name"]).to_lower(), who, Retro.fmt(Warehouses.demand(int(rd["i"]))), roundi(Warehouses.fight_chance(b, int(rd["i"])) * 100.0)], Retro.HOT))
+		var rr := HFlowContainer.new()
+		col.add_child(rr)
+		for o: Array in Warehouses.raid_options(b):
+			var k: String = o[0]
+			p._btn(rr, str(o[1]), func(): p.msg = Warehouses.answer(b, Game, k, p.rng), 330)
+	var ob: Dictionary = RivalDealers.bid(b)
+	if not ob.is_empty():
+		var og: String = str(ob["gang"])
+		col.add_child(Retro.banner("%s of %s offers $%s for your %s (counter at $%s)." % [RivalWar._leader(Game, og), str(Game.FACTIONS[og]["name"]), Retro.fmt(RivalDealers.bid_offer(b, int(ob["i"]))), str(Warehouses.DEPOTS[int(ob["i"])]["name"]).to_lower(), Retro.fmt(RivalDealers.bid_offer(b, int(ob["i"]), true))], Retro.HOT))
+		var br := HFlowContainer.new()
+		col.add_child(br)
+		for o: Array in [["accept", "Sell it", "You get the offer and lose the depot and its staff."], ["counter", "Counter at full price", "Proud bosses say no, greedy ones may say yes."], ["refuse", "Turn them down", "Their dealers get bolder."]]:
+			var ok2: String = o[0]
+			p._btn(br, str(o[1]), func(): p.msg = RivalDealers.answer_bid(b, Game, ok2, p.rng), 230, str(o[2]))
+	var any_rival: bool = false
+	for d0: String in Business.MARKETS:
+		if RivalDealers.share(b, d0) > 0:
+			any_rival = true
+	if any_rival:
+		col.add_child(Retro.section("Rival dealers"))
+		for d: String in Business.MARKETS:
+			if RivalDealers.share(b, d) <= 0:
+				continue
+			var dk: String = d
+			var rg: String = str(RivalDealers.cell(b, dk)["gang"])
+			var card2 := Retro.card()
+			col.add_child(card2)
+			var bx: Control = card2.get_child(0)
+			_line(bx, "%s: %s's dealers (%s) hold %d%%. Your price is %d%% of normal%s." % [Business.mname(dk), RivalWar._leader(Game, rg), str(Game.FACTIONS[rg]["name"]), RivalDealers.share(b, dk), roundi(RivalDealers.mult(b, dk) * 100.0), ", price war on" if RivalDealers.at_war(b, dk) else ""], 14, Retro.TEXT)
+			var rr2 := HFlowContainer.new()
+			bx.add_child(rr2)
+			p._btn(rr2, "Price war ($%s)" % Retro.fmt(RivalDealers.war_cost(b)), func(): p.msg = RivalDealers.answer(b, Game, dk, "war", p.rng), 200, "Undercut them two weeks: your price -10%, their share melts.")
+			p._btn(rr2, "Buy out ($%s)" % Retro.fmt(RivalDealers.buyout_cost(b, dk)), func(): p.msg = RivalDealers.answer(b, Game, dk, "buyout", p.rng), 220, "They leave for a month and respect the money.")
+			p._btn(rr2, "Send muscle", func(): p.msg = RivalDealers.answer(b, Game, dk, "muscle", p.rng), 150, "Crew leans on them. Heat +4, bad blood, risky.")
 	var row := HFlowContainer.new()
 	col.add_child(row)
+	if Warehouses.count(b) > 0:
+		col.add_child(Retro.section("All depots"))
+		var ar := HFlowContainer.new()
+		col.add_child(ar)
+		for sk in Warehouses.SHIFTS:
+			var s2: String = sk
+			p._btn(ar, "All: " + str(Warehouses.SHIFTS[s2]["name"]), func(): for j in Warehouses.count(b): Warehouses.set_shift(b, j, s2), 190, str(Warehouses.SHIFTS[s2]["tip"]))
+		p._btn(ar, "Staff up every depot", func(): p.msg = "\n".join(range(Warehouses.count(b)).map(func(j: int) -> String: return Warehouses.staff_up(b, Game, j))), 260, "Manager, foremen and hands everywhere, until full or broke.")
+		p._btn(ar, "Lay off 10 hands everywhere", func(): for j in Warehouses.count(b): Warehouses.fire(b, j, "hand", 10), 280)
+		for j in Warehouses.count(b):
+			var dd: Dictionary = Warehouses.depots(b)[j]
+			_line(col, "%s: %d staff, %s, guards: %s, %.1f pallets/day" % [Warehouses.DEPOTS[j]["name"], Warehouses.slots_used(dd), str(Warehouses.SHIFTS[dd["shift"]]["name"]).to_lower(), str(Warehouses.GUARD_LEVELS[Warehouses.guards(dd)][0]).to_lower(), Warehouses.depot_pallets(b, dd)], 14)
 	p._btn(row, "Buyer restocks by himself: %s" % ("ON" if bool(w["auto"]) else "off"), func(): w["auto"] = not bool(w["auto"]); p.msg = "Your buyer %s." % ("restocks when a pallet pays" if bool(w["auto"]) else "only sells what is on the shelf"), 360, "He only buys when a pallet sells for 12% over cost.")
 	var n: int = Warehouses.count(b)
 	if n < Warehouses.DEPOTS.size():
@@ -104,6 +168,9 @@ static func build(p, col: VBoxContainer, b: Dictionary) -> void:
 			p._btn(hr, "Manager", func(): p.msg = Warehouses.hire(b, Game, di, "manager", 1), 110, "+10%% output, keeps morale up, cuts heat. $%d a week." % Warehouses.WAGE_MANAGER)
 		p._btn(hr, "Staff up", func(): p.msg = Warehouses.staff_up(b, Game, di), 120, "Manager, foremen and hands until full or broke.")
 		p._btn(hr, "Lay off 10", func(): p.msg = Warehouses.fire(b, di, "hand", 10), 120, "Morale drops when people are let go.")
+		var gl: int = Warehouses.guards(d)
+		var nl: int = (gl + 1) % Warehouses.GUARD_LEVELS.size()
+		p._btn(hr, "Guards: %s" % str(Warehouses.GUARD_LEVELS[gl][0]), func(): p.msg = Warehouses.set_guards(b, Game, di, nl), 200, "Click to change. Next: %s ($%s a week). Fewer raids, better fight odds." % [Warehouses.GUARD_LEVELS[nl][0], Retro.fmt(int(Warehouses.GUARD_LEVELS[nl][1]))])
 		var sr := HFlowContainer.new()
 		box.add_child(sr)
 		for sk in Warehouses.SHIFTS:
