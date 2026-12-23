@@ -542,6 +542,8 @@ func _pursuit_tick(delta: float) -> void:
 		want = Pursuit.stars_for_heat(heat) # a patrol car spots a wanted man (or a speeder): the chase starts
 	var before := pu.stars
 	pu.update(delta, _car, want)
+	if pu.stars > 0:
+		Audio.siren_distance(pu.nearest_cop_dist(_car.pos))
 	if pu.stars > 0 and before == 0:
 		Audio.chase_start()
 		Game.news.emit("Sirens! The cops are after you (%d star%s). Lose them: break line of sight, hide, or outrun them." % [pu.stars, "" if pu.stars == 1 else "s"])
@@ -645,6 +647,7 @@ func _free_drive(delta: float) -> void:
 	Crash.heal(Game, delta * 0.12) # injuries mend: about 8 minutes of play from badly hurt to fine
 	if _input_busy():
 		_car.stop()
+		Audio.drive_stop()
 		return
 	var fwd := Input.is_physical_key_pressed(KEY_W)
 	var back := Input.is_physical_key_pressed(KEY_S)
@@ -653,6 +656,8 @@ func _free_drive(delta: float) -> void:
 	var keys := fwd or back or left or right
 	if not path.is_empty():
 		if not keys:
+			if Game.vehicle != "":
+				Audio.drive_update(_throttle * 0.7, 0.0, false)
 			return # autopilot is driving
 		path.clear() # steering by hand cancels the click route and its "and then go inside"
 		arrive_action = ""
@@ -683,10 +688,12 @@ func _free_drive(delta: float) -> void:
 		if _car.is_sliding and absf(_car.speed) > 70.0 and _last_drift_fx <= 0.0:
 			_last_drift_fx = 0.12
 			view.add_skid(_car.pos, Vector2.from_angle(_car.heading), 0.5 if _car.is_drifting else 0.25, _car.is_drifting)
-			if _car.is_drifting:
-				Audio.play_sfx("tire_screech", 0.0, -10.0)
+		var slip := clampf((absf(_car.drift_angle) - 0.18) / 0.5, 0.0, 1.0) if absf(_car.speed) > 70.0 else 0.0
+		Audio.drive_update(absf(_car.speed) / maxf(_car.max_speed, 1.0), slip, back and _car.speed > 60.0)
 		view.player_dir = Vector2.from_angle(_car.heading)
+		_smash_props()
 	else:
+		Audio.drive_stop()
 		var d := Vector2((1.0 if right else 0.0) - (1.0 if left else 0.0), (1.0 if back else 0.0) - (1.0 if fwd else 0.0))
 		_car.walk(d, WALK_SPEED * Crash.body_mult(Game), delta)
 		if d != Vector2.ZERO:
@@ -1371,3 +1378,17 @@ func _near_traffic() -> bool:
 		if p.distance_to(view.player_pos) < 40.0:
 			return true
 	return false
+
+
+## Cones, bins and fences along the kerb: drive through them and they fly (scripts/world/street_props.gd).
+func _smash_props() -> void:
+	if absf(_car.speed) < 40.0:
+		return
+	var hit := StreetProps.smash(view.street_props, _car.pos, _car.velocity_world)
+	if hit.is_empty():
+		return
+	Audio.prop_smash(hit.kind, 0.0)
+	_car.velocity_world *= StreetProps.drag(hit.kind)
+	_car.speed = _car.velocity_world.dot(Vector2.from_angle(_car.heading))
+	view.add_skid(_car.pos, Vector2.from_angle(_car.heading), 0.15, false)
+	view._life.gawk([_car.pos], 120.0)
