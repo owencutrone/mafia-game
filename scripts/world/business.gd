@@ -118,6 +118,7 @@ static func price(b: Dictionary, d: String, g: String) -> int:
 	mult *= Shakedown.tag_mult(d, g)
 	mult *= BossMood.demand(int(b.get("day", 0)), g)
 	mult *= House.price_mult(b, g)
+	mult *= RivalDealers.mult(b, d) # rival dealers undercut you (scripts/world/rival_dealers.gd)
 	mult *= BizDeck.price_mult(b)
 	return maxi(1, roundi(base * clampf(mult, 0.4, 2.5)))
 

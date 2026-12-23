@@ -566,6 +566,8 @@ static func week_raids(b: Dictionary, game: Node, rng: RandomNumberGenerator) ->
 					rivals.append(g)
 		var p_cops: float = RAID_BASE * clampf(heat / 40.0, 0.0, 3.0)
 		var p_gang: float = RAID_BASE * 1.5 * minf(3.0, float(rivals.size())) if not rivals.is_empty() else 0.0
+		if not rivals.is_empty():
+			p_gang *= 1.0 + RivalDealers.pressure(b, str(DEPOTS[i]["district"])) # dealers squeezed out want your depot gone
 		var cut: float = float(GUARD_CUT[guards(d)])
 		var roll: float = rng.randf()
 		if roll < p_cops * cut:
