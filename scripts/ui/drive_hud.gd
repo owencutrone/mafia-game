@@ -14,6 +14,7 @@ var lose_frac := 0.0 ## 0..1 of the way to dropping a star while hiding
 var car_damage := 0.0 ## 0..100, from Cars.damage
 var injury := 0.0 ## 0..100, from Crash.injury
 var _t := 0.0
+var cover_tags: Array = [] ## from Cover.hud_tags: DISGUISED, FAKE PLATES, CAR KNOWN, NAMED, SAFEHOUSE
 
 
 func _init() -> void:
@@ -32,7 +33,8 @@ func update_from(car: CarPhysics, in_car: bool, pu: Pursuit) -> void:
 	if driving and Game.vehicle != "":
 		car_damage = Cars.damage(Game, Game.vehicle)
 	injury = Crash.injury(Game)
-	visible = driving or stars > 0
+	cover_tags = Cover.hud_tags(Game) if Game.facts.has("biz") else []
+	visible = driving or stars > 0 or not cover_tags.is_empty()
 	if visible:
 		queue_redraw()
 
@@ -77,6 +79,9 @@ func _draw() -> void:
 	if stars > 0: # words and a count too, so the meter never relies on red versus grey alone
 		var word := "SEARCHING" if phase == "search" else ("BUSTED" if phase == "busted" else "CHASE")
 		draw_string(f, Vector2(88, 78), "%d/5 %s" % [stars, word], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color.WHITE)
+	for i in mini(cover_tags.size(), 2): # cover status in words (red = bad news, blue = helping you)
+		var bad: bool = cover_tags[i] in ["NAMED", "CAR KNOWN"]
+		draw_string(f, Vector2(92, 99 + i * 9), cover_tags[i], HORIZONTAL_ALIGNMENT_LEFT, 56, 8, Color("ff6b57") if bad else Color("4aa3ff"))
 	if stars > 0 and phase == "search":
 		draw_rect(Rect2(88, 87, 52, 4), Color(1, 1, 1, 0.15))
 		draw_rect(Rect2(88, 87, 52 * lose_frac, 4), Color("4aa3ff"))

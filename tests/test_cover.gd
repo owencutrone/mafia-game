@@ -102,6 +102,17 @@ func _ready() -> void:
 	check(safe < plain and both < safe, "safehouse and laying low cool heat faster (%.1f %.1f %.1f)" % [plain, safe, both])
 	check(both > 1.0, "but not instantly (%.1f after 3 days)" % both)
 
+	# HUD tags and new witness kinds
+	Cover.st(Game).id_until = -1; Cover.st(Game).plates_until = Game.day + 1; Cover.st(Game).known_car = ""
+	check("FAKE PLATES" in Cover.hud_tags(Game), "HUD shows fake plates")
+	Cover.chase_started(Game)
+	check("CAR KNOWN" in Cover.hud_tags(Game) or Game.vehicle == "", "HUD shows known car")
+	var hseen := 0
+	for i in 200:
+		var rh := RandomNumberGenerator.new(); rh.seed = i
+		Cover.st(Game).id_until = -1
+		if Cover.witness(Game, rh, "heist", 1.6) != "": hseen += 1
+	check(hseen > 60 and hseen < 180, "a loud heist is often witnessed (%d/200)" % hseen)
 	# JSON round trip keeps the state usable
 	var back = JSON.parse_string(JSON.stringify(Cover.st(Game)))
 	Game.facts["cover"] = back
