@@ -85,6 +85,15 @@ func _ready() -> void:
 		Settings.low_graphics = on
 		Settings.save())
 	dr.add_child(lg)
+	var rsh := MenuStyle.button("Reduce shake")
+	rsh.toggle_mode = true
+	rsh.button_pressed = Settings.reduce_shake
+	rsh.tooltip_text = "No camera shake or hit-stop on crashes and hits."
+	rsh.custom_minimum_size = Vector2(160, 40)
+	rsh.toggled.connect(func(on: bool):
+		Settings.reduce_shake = on
+		Settings.save())
+	dr.add_child(rsh)
 	_body.add_child(MenuStyle.label("Interface size", 16, MenuStyle.GOLD))
 	var ur := HBoxContainer.new()
 	ur.add_theme_constant_override("separation", 10)
