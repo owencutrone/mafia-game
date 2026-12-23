@@ -1196,7 +1196,15 @@ func _report_crash(closing: float, what: String, at: Vector2) -> void:
 var _crash_cd := 0.0
 func _crash_check() -> void:
 	_crash_cd -= get_process_delta_time()
-	if Game.vehicle == "" or _crash_cd > 0.0 or not Cars.CARS.has(Game.vehicle):
+	if Game.vehicle == "" or not Cars.CARS.has(Game.vehicle):
+		return
+	var hits: Dictionary = view.ai_hits()   # cops ramming, gang cars shooting from the side
+	if hits.rams > 0 or hits.shots > 0:
+		Cars.hit(Game, Game.vehicle, 10.0 * hits.rams + 4.0 * hits.shots)
+		_throttle = minf(_throttle, 0.4)
+		Audio.tire_screech()
+		Game.news.emit("%s! Your %s is taking damage (%d%%)." % ["A cop rams you" if hits.rams > 0 else "Shots from a rival car", Cars.CARS[Game.vehicle].name.to_lower(), int(Cars.damage(Game, Game.vehicle))])
+	if _crash_cd > 0.0:
 		return
 	var free: bool = path.is_empty()
 	var vp: Vector2 = _car.velocity_world if free else view.player_dir * 90.0
