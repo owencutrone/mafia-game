@@ -261,6 +261,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var club_msg := Nightclub.end_day(b, game, rng) # owned nightclubs (nightclub.gd)
 	if club_msg != "":
 		msg += "\n" + club_msg
+	var casino_msg := CasinoOwn.end_day(b, game, rng) # the owned Golden Horseshoe (casino_own.gd)
+	if casino_msg != "":
+		msg += "\n" + casino_msg
 	var depth := BizDepth.end_day(b, game, rng) # books, crew traits, rival reactions, events
 	if depth != "":
 		msg += "\n" + depth
@@ -289,6 +292,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 		var cw := Nightclub.week(b, game, rng)
 		if cw != "":
 			msg += "\n" + cw
+		var kw := CasinoOwn.week(b, game, rng)
+		if kw != "":
+			msg += "\n" + kw
 		for ln in House.week(b, game, rng):
 			msg += "\n" + ln
 		for ln in Shakedown.week(b, game, rng):
