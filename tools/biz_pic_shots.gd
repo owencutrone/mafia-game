@@ -20,6 +20,12 @@ func _ready() -> void:
 	b.storage = 2
 	Production.setup(b, Game, "weed", "")
 	Sites.buy(b, Game, "cellar")
+	Game.money = 20000000
+	Fronts.buy(b, Game, "laundromat", rng)
+	Fronts.buy(b, Game, "pizzeria", rng)
+	Nightclub.buy(b, Game, "santos")
+	for id in Game.crew.alive_ids().slice(0, 2):
+		Production.assign(b, Game, 0, id)
 	get_tree().current_scene.queue_free()
 	var bg := ColorRect.new()
 	bg.color = Color("5a6b4a")
@@ -36,4 +42,22 @@ func _ready() -> void:
 		biz.tab = t
 		biz.open()
 		await _snap("art_" + t)
+	biz.fsub = "fronts"
+	for t in ["empire", "fronts", "nightlife", "turf"]:
+		biz.tab = t
+		biz.open()
+		await _snap("art_" + t)
+	biz.fsub = "prop"
+	biz.tab = "fronts"
+	biz.open()
+	await _snap("art_props")
+	biz.fsub = "law"
+	biz.open()
+	await _snap("art_law")
+	biz.visible = false
+	var cut := HideoutBuilder.new(b)
+	cut.custom_minimum_size = Vector2(1000, 400)
+	cut.position = Vector2(100, 100)
+	layer.add_child(cut)
+	await _snap("art_cutaway")
 	get_tree().quit()

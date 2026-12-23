@@ -20,6 +20,7 @@ var _walkers: Array = []   # {id, pos, path, wait, home}
 var _t := 0.0
 var _rng := RandomNumberGenerator.new()
 var _tray: HFlowContainer
+var _crew: Dictionary = {}
 
 
 func _init(biz: Dictionary) -> void:
@@ -122,11 +123,24 @@ func _gui_input(e: InputEvent) -> void:
 
 func _draw() -> void:
 	var w := SW * Hideout.SLOTS + STAIR
+	_crew = Hideout.crew_by_slot(b)
 	# sky and storefront
 	draw_rect(Rect2(0, 0, w, GROUND), Color("2a2438"))
 	draw_rect(Rect2(20, 14, 150, GROUND - 14), Color("7a3a2e"))
 	draw_rect(Rect2(30, 24, 40, 24), Color("f0d890", 0.8))
 	draw_string(ThemeDB.fallback_font, Vector2(78, 40), ("PRICE'S" if Game.is_perro() else "SANTORO'S"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Retro.CREAM)
+	# street-side tally: staff on lines and boxes in the stash, with a crate stack out front
+	var staff_n := 0
+	for k in _crew:
+		staff_n += (_crew[k] as Array).size()
+	var st := Business.storage(b)
+	var stock := Business.stock(b)
+	draw_string(ThemeDB.fallback_font, Vector2(w - 330, 22), "STAFF %d    STASH %d / %d boxes" % [staff_n, stock, int(st.cap)], HORIZONTAL_ALIGNMENT_RIGHT, 320, 15, Retro.EDGE)
+	var cap_f := clampf(float(stock) / maxf(1.0, float(st.cap)), 0.0, 1.0)
+	draw_rect(Rect2(w - 330, 30, 320, 8), Color("14100d"))
+	draw_rect(Rect2(w - 330, 30, 320 * cap_f, 8), Retro.HOT if cap_f > 0.9 else Retro.GREEN)
+	for i in mini(8, ceili(stock / 6.0)):
+		_crate(Vector2(w - 60 - (i % 4) * 22, GROUND - 8 - (i / 4) * 14), Color("a8705a"))
 	draw_rect(Rect2(0, GROUND - 6, w, 6), Color("3a342c"))
 	for f in Hideout.FLOORS:
 		for s in Hideout.SLOTS:
@@ -174,6 +188,14 @@ func _draw_slot(f: int, s: int) -> void:
 	draw_circle(r.position + Vector2(SW * 0.5, 14), 34.0, Color("ffd890", 0.10))
 	draw_rect(Rect2(r.position.x + SW * 0.5 - 2, r.position.y + 6, 4, 8), Color("f0d890"))
 	_draw_props(room.kind, r, accent)
+	if Production.PRODUCTS.has(room.kind):
+		var gd: String = Production.PRODUCTS[room.kind].good
+		var n := Business.stock_of(b, gd)
+		for i in mini(8, ceili(n / 3.0)): # crates of finished stock, stacked at the right
+			_crate(r.position + Vector2(SW - 24 - (i % 3) * 18, SH - 12 - (i / 3) * 14), accent.darkened(0.25))
+		var who: Array = _crew.get("%d:%d" % [f, s], [])
+		var nm := "no staff" if who.is_empty() else "%d staff" % who.size()
+		draw_string(ThemeDB.fallback_font, r.position + Vector2(8, 18), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("e76f51") if who.is_empty() else Retro.CREAM)
 	# status icon top right
 	var stt := Hideout.status(b, f, s)
 	var ic := Vector2(r.end.x - 14, r.position.y + 16)
@@ -183,6 +205,12 @@ func _draw_slot(f: int, s: int) -> void:
 		"ready": draw_circle(ic, 5, Color("5ab0e8"))
 	if stt == "ok":  # activity pulse
 		draw_circle(ic, 5 + 2.0 * absf(sin(_t * 3.0)), Color("5ab05a", 0.3))
+
+
+func _crate(p: Vector2, c: Color) -> void:
+	draw_rect(Rect2(p.x, p.y - 12, 16, 12), c)
+	draw_rect(Rect2(p.x, p.y - 12, 16, 12), Color("14100d"), false, 1.0)
+	draw_line(p + Vector2(0, -6), p + Vector2(16, -6), Color("14100d", 0.6), 1.0)
 
 
 func _draw_props(kind: String, r: Rect2, accent: Color) -> void:

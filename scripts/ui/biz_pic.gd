@@ -11,6 +11,9 @@ const TILE_BG := {
 	"cigarettes": "6a4a2a", "fakes": "3a4a5a", "booze": "5a3a1a", "stereos": "3a3a44",
 	"powder": "4a4a52", "weed": "2f5a34", "guns": "444a52", "pills": "3a4470",
 	"trailer": "5a4a3a", "lockup": "4a4a50", "warehouse": "4a3a30", "hidden": "2a2a34",
+	"vending": "3a5a6a", "laundromat": "3a5a7a", "carwash": "2e5a6a", "pizzeria": "6a3a2a", "funeral": "2a2a34",
+	"nightclub": "3a1a4a", "freight": "3a4a3a", "cityhall": "4a4a5a", "court": "4a3a2a", "rank": "5a3a1a",
+	"building": "4a3a30", "gang": "4a2a2a", "turf": "2a4a3a", "tower": "2e3a5a",
 	"cellar": "3a2e28", "garage": "40444a", "farm": "4a5a34", "penthouse": "2e3a5a"}
 
 var kind := ""
@@ -24,6 +27,20 @@ static func tile(k: String, px := 64, is_lit := true) -> BizPic:
 	t.custom_minimum_size = Vector2(px, px)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return t
+
+
+## Adds [picture + wrapped text] as one row to a container. Safe against the one-letter-per-line label bug.
+static func row(col: Control, k: String, text: String, size := 15, color := Retro.TEXT, px := 56, is_lit := true) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	h.add_child(tile(k, px, is_lit))
+	var l := Retro.label(text, size, color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	l.custom_minimum_size.x = 340
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(l)
+	col.add_child(h)
 
 
 func _p(x: float, y: float) -> Vector2:
@@ -140,6 +157,80 @@ func _draw() -> void:
 				for c in 2:
 					_rect(19 + c * 15, 12 + r * 10, 9, 6, Color("f6e08a") if (r + c) % 2 == 0 else Color("2a3040"))
 			_rect(10, 6, 44, 5, Color("e0a526"))
+		"vending":
+			_rect(16, 8, 32, 48, Color("c8352c"))
+			_rect(20, 12, 24, 20, Color("8ad0e8"))
+			for i in 3:
+				_rect(22 + i * 7, 16, 5, 12, Color("e0a526"))
+			_rect(22, 38, 20, 5, Color("2a2c34"))
+		"laundromat":
+			_rect(12, 10, 40, 46, Color("e8e8f0"))
+			_disc(32, 36, 14, Color("8ad0e8"))
+			_disc(32, 36, 8, Color("f2f8ff"))
+			_disc(20, 17, 3, Color("c8352c"))
+		"carwash":
+			_poly([[8, 44], [14, 32], [28, 28], [44, 28], [54, 40], [56, 46], [8, 46]], Color("c8352c"))
+			_disc(20, 48, 6, Color("2a2c34"))
+			_disc(46, 48, 6, Color("2a2c34"))
+			for i in 3:
+				_disc(18 + i * 14, 14 + (i % 2) * 5, 4, Color("e8f4ff"))
+		"pizzeria":
+			_poly([[10, 16], [54, 16], [32, 56]], Color("e0a526"))
+			_poly([[10, 16], [54, 16], [52, 22], [12, 22]], Color("c89030"))
+			_disc(28, 28, 4, Color("c8352c"))
+			_disc(36, 34, 4, Color("c8352c"))
+			_disc(31, 42, 3, Color("c8352c"))
+		"funeral":
+			_poly([[10, 28], [32, 8], [54, 28], [54, 56], [10, 56]], Color("6a6a76"))
+			_rect(29, 14, 6, 18, Color("f2e8d0"))
+			_rect(24, 19, 16, 5, Color("f2e8d0"))
+			_rect(26, 40, 12, 16, Color("2a2c34"))
+		"nightclub":
+			_rect(8, 14, 48, 42, Color("2a1a3a"))
+			_disc(32, 24, 8, Color("e8c8f8"))
+			draw_line(_p(32, 8), _p(32, 16), OUT, 2.0)
+			_poly([[14, 56], [20, 38], [26, 56]], Color("e0509a"))
+			_poly([[30, 56], [36, 36], [42, 56]], Color("50c8e0"))
+			_poly([[40, 56], [46, 40], [52, 56]], Color("e0a526"))
+		"freight":
+			_rect(8, 22, 48, 30, Color("3a7a8a"))
+			_rect(8, 22, 24, 30, Color("c8352c"))
+			for i in 4:
+				draw_line(_p(14 + i * 11, 22), _p(14 + i * 11, 52), OUT, 1.5)
+			_rect(6, 52, 52, 4, Color("6a6a76"))
+		"cityhall":
+			_poly([[6, 22], [32, 8], [58, 22]], Color("e8e0d0"))
+			for i in 4:
+				_rect(12 + i * 11, 24, 6, 26, Color("f2e8d0"))
+			_rect(6, 50, 52, 6, Color("c9c6bd"))
+		"court":
+			draw_line(_p(32, 10), _p(32, 52), OUT, 3.0)
+			draw_line(_p(14, 20), _p(50, 20), OUT, 3.0)
+			_poly([[8, 34], [20, 34], [14, 26]], Color("e0b03a"))
+			_poly([[44, 34], [56, 34], [50, 26]], Color("e0b03a"))
+			_rect(22, 50, 20, 6, Color("5a3a22"))
+		"rank":
+			_poly([[16, 10], [48, 10], [44, 34], [20, 34]], Color("e0b03a"))
+			_rect(28, 34, 8, 12, Color("e0b03a"))
+			_rect(20, 46, 24, 8, Color("5a3a22"))
+		"building":
+			_rect(14, 8, 36, 48, Color("a8705a"))
+			for r in 3:
+				for c in 2:
+					_rect(19 + c * 15, 14 + r * 14, 9, 8, Color("f6e08a"))
+		"gang":
+			_disc(32, 22, 9, Color("c8a070"))
+			_poly([[14, 56], [18, 36], [46, 36], [50, 56]], Color("5a2a2a"))
+			_rect(22, 14, 20, 5, Color("2a2c34"))
+		"turf":
+			_poly([[10, 14], [40, 8], [54, 30], [44, 54], [16, 50]], Color("58b85a"))
+			draw_line(_p(14, 40), _p(48, 20), OUT, 2.0)
+		"tower":
+			_rect(20, 6, 24, 50, Color("5a6a8a"))
+			for r in 5:
+				_rect(24, 11 + r * 9, 7, 5, Color("f6e08a"))
+				_rect(34, 11 + r * 9, 7, 5, Color("2a3040"))
+			_rect(30, 2, 4, 6, Color("c8352c"))
 		"lines":
 			for i in 3:
 				_rect(10, 12 + i * 15, 44, 11, Color("8a8e98"))
