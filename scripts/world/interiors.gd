@@ -16,6 +16,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(8, 2), "f1ede4", "c8946a"], [Vector2i(3, 5), "f1ede4", "e8c4a0"]],
 	},
 	"warehouse": {
+		"art": "biz",
 		"name": "Pier 9 Warehouse", "place": "docks", "size": Vector2i(18, 11), "exit": Vector2i(9, 10),
 		"spawn": Vector2i(9, 9), "floor": "8a7a62", "checker": false,
 		"kind": "concrete", "wall": "6a5a46", "wall_props": [[2, "vent"], [5, "sign"], [10, "board"], [13, "pipes"]], "lights": [[Vector2i(4, 4), 5, "ffd070"], [Vector2i(9, 3), 5, "ffd070"], [Vector2i(14, 5), 5, "ffd070"], [Vector2i(9, 8), 4, "ffd070"]],
@@ -27,6 +28,7 @@ static var ROOMS := {
 	},
 
 	"karaoke": {
+		"art": "biz",
 		"name": "Seoul Garden Karaoke", "place": "karaoke", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "6a4a5a", "checker": true, "tint": "2a1030",
 		"kind": "carpet", "wall": "5a2a4a", "wall_props": [[3, "poster"], [6, "sconce"], [9, "sign"], [14, "sconce"]], "lights": [[Vector2i(12, 2), 4, "ff70c0"], [Vector2i(4, 4), 4, "ffb070"]],
@@ -38,6 +40,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(12, 2), "e76f51", "eccaa4"], [Vector2i(5, 2), "f1ede4", "c8946a"], [Vector2i(10, 6), "264653", "e0b090"]],
 	},
 	"nightclub": {
+		"art": "biz",
 		"name": "Club Santos", "place": "club", "size": Vector2i(18, 11), "exit": Vector2i(9, 10),
 		"spawn": Vector2i(9, 9), "floor": "3a2a4a", "checker": true, "tint": "401040",
 		"kind": "club", "wall": "3a2050", "wall_props": [[2, "sconce"], [4, "poster"], [13, "sconce"], [15, "vent"]], "lights": [[Vector2i(9, 5), 5, "c070ff"], [Vector2i(4, 2), 3, "ff70a0"], [Vector2i(14, 5), 3, "70c0ff"]],
@@ -50,6 +53,7 @@ static var ROOMS := {
 			[Vector2i(3, 3), "f4a261", "e0b090"], [Vector2i(12, 4), "264653", "e4b890"]],
 	},
 	"casino": {
+		"art": "biz",
 		"name": "The Golden Horseshoe", "place": "casino", "size": Vector2i(22, 14), "exit": Vector2i(8, 13),
 		"spawn": Vector2i(8, 12), "floor": "5a1a2a", "checker": false, "tint": "301018",
 		"kind": "carpet", "wall": "3a1020", "wall_props": [[1, "tapestry"], [3, "sconce"], [6, "tapestry"], [12, "sconce"], [14, "tapestry"], [17, "sconce"]],
@@ -70,6 +74,7 @@ static var ROOMS := {
 			[Vector2i(18, 5), "1f1f2b", "e4b890"], [Vector2i(19, 10), "3a3a3a", "c8946a"]],
 	},
 	"ocampo_store": {
+		"art": "biz",
 		"name": "Ocampo Grocery", "place": "grocery", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "d4c9a8", "checker": true,
 		"kind": "tile", "wall": "5a8a5a", "wall_props": [[2, "window"], [5, "sign"], [9, "clock"], [13, "poster"]], "lights": [[Vector2i(4, 4), 4, "fff0b0"], [Vector2i(11, 4), 4, "fff0b0"]],
@@ -83,8 +88,8 @@ static var ROOMS := {
 		"name": "Your Warehouse", "place": "home", "size": Vector2i(20, 12), "exit": Vector2i(10, 11),
 		"spawn": Vector2i(10, 10), "floor": "6a6458", "checker": false, "tint": "10181a",
 		"kind": "concrete", "wall": "55504a", "wall_props": [[2, "vent"], [6, "pipes"], [15, "sconce"]],
-		"lights": [[Vector2i(10, 6), 6, "ffd8a0"]],
-		"furniture": [[Rect2i(1, 8, 2, 2), "crates"], [Rect2i(18, 1, 1, 6), "shelf"]],
+		"lights": [[Vector2i(1, 3), 3, "ffd890", 0.7], [Vector2i(10, 6), 6, "ffd8a0"]],
+		"furniture": [[Rect2i(1, 1, 2, 2), "bed"], [Rect2i(1, 4, 1, 1), "desk"], [Rect2i(5, 9, 2, 1), "crates"], [Rect2i(1, 8, 2, 2), "crates"], [Rect2i(18, 1, 1, 6), "shelf"]],
 		"people": {}, "extras": [],
 		"production": {"plants": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(7, 3), Vector2i(9, 3), Vector2i(3, 5), Vector2i(5, 5), Vector2i(7, 5), Vector2i(9, 5)], "lights": [Vector2i(4, 2), Vector2i(8, 2), Vector2i(4, 4), Vector2i(8, 4)], "rack": Vector2i(16, 2), "bench": Vector2i(16, 4), "pack": Vector2i(16, 6), "crates": Vector2i(12, 9), "van": Vector2i(17, 9), "clock": Vector2i(10, 0), "radio": Vector2i(18, 8), "coffee": Vector2i(19, 8)},
 	},
@@ -94,8 +99,8 @@ static var ROOMS := {
 		"name": "Your Lockup Garage", "place": "home", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "6a645a", "checker": false, "tint": "10181a",
 		"kind": "concrete", "wall": "55504a", "wall_props": [[2, "vent"], [6, "pipes"], [11, "sconce"]],
-		"lights": [[Vector2i(8, 5), 5, "ffd8a0"]],
-		"furniture": [[Rect2i(1, 6, 2, 2), "crates"], [Rect2i(14, 1, 1, 4), "shelf"]],
+		"lights": [[Vector2i(2, 3), 3, "ffd890", 0.7], [Vector2i(8, 5), 5, "ffd8a0"]],
+		"furniture": [[Rect2i(1, 1, 2, 2), "bed"], [Rect2i(3, 7, 1, 1), "desk"], [Rect2i(1, 6, 2, 2), "crates"], [Rect2i(14, 1, 1, 4), "shelf"]],
 		"people": {}, "extras": [],
 		"production": {"plants": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(7, 3), Vector2i(3, 5), Vector2i(5, 5), Vector2i(7, 5)], "lights": [Vector2i(4, 2), Vector2i(6, 2), Vector2i(4, 4), Vector2i(6, 4)], "rack": Vector2i(12, 2), "bench": Vector2i(12, 4), "pack": Vector2i(12, 6), "crates": Vector2i(10, 8), "van": Vector2i(13, 8), "clock": Vector2i(8, 0), "radio": Vector2i(1, 4), "coffee": Vector2i(1, 5)},
 	},
@@ -105,8 +110,8 @@ static var ROOMS := {
 		"name": "Your Warehouse (false floor)", "place": "home", "size": Vector2i(20, 12), "exit": Vector2i(10, 11),
 		"spawn": Vector2i(10, 10), "floor": "6a6458", "checker": false, "tint": "0c1216",
 		"kind": "concrete", "wall": "55504a", "wall_props": [[2, "vent"], [6, "pipes"], [15, "sconce"]],
-		"lights": [[Vector2i(10, 6), 6, "ffd8a0"]],
-		"furniture": [[Rect2i(1, 8, 2, 2), "crates"], [Rect2i(18, 1, 1, 6), "shelf"]],
+		"lights": [[Vector2i(1, 3), 3, "ffd890", 0.7], [Vector2i(10, 6), 6, "ffd8a0"]],
+		"furniture": [[Rect2i(1, 1, 2, 2), "bed"], [Rect2i(1, 4, 1, 1), "desk"], [Rect2i(4, 9, 2, 1), "crates"], [Rect2i(1, 8, 2, 2), "crates"], [Rect2i(18, 1, 1, 6), "shelf"]],
 		"people": {}, "extras": [],
 		"production": {"plants": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(7, 3), Vector2i(9, 3), Vector2i(3, 5), Vector2i(5, 5), Vector2i(7, 5), Vector2i(9, 5)], "lights": [Vector2i(4, 2), Vector2i(8, 2), Vector2i(4, 4), Vector2i(8, 4)], "rack": Vector2i(16, 2), "bench": Vector2i(16, 4), "pack": Vector2i(16, 6), "crates": Vector2i(12, 9), "van": Vector2i(17, 9), "hatch": Vector2i(7, 9), "clock": Vector2i(10, 0), "radio": Vector2i(18, 8), "coffee": Vector2i(19, 8)},
 	},
@@ -116,12 +121,13 @@ static var ROOMS := {
 		"name": "Your Trailer", "place": "home", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(7, 7), "floor": "8a7250", "checker": false, "tint": "10181a",
 		"kind": "planks", "wall": "7a6a52", "wall_props": [[2, "window"], [6, "clock"], [9, "sconce"]],
-		"lights": [[Vector2i(7, 4), 6, "ffd8a0"]],
-		"furniture": [[Rect2i(1, 1, 1, 2), "shelf"]],
+		"lights": [[Vector2i(3, 3), 3, "ffd890", 0.7], [Vector2i(7, 4), 6, "ffd8a0"]],
+		"furniture": [[Rect2i(2, 1, 2, 2), "bed"], [Rect2i(5, 6, 1, 1), "desk"], [Rect2i(1, 1, 1, 2), "shelf"]],
 		"people": {}, "extras": [],
 		"production": {"plants": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(7, 3), Vector2i(9, 3)], "lights": [Vector2i(4, 2), Vector2i(8, 2)], "rack": Vector2i(12, 2), "bench": Vector2i(12, 4), "pack": Vector2i(12, 6), "crates": Vector2i(3, 6), "van": Vector2i(10, 6), "clock": Vector2i(7, 0), "radio": Vector2i(1, 5), "coffee": Vector2i(1, 6)},
 	},
 	"front_vending": {
+		"art": "biz",
 		"name": "Your Vending Route Depot", "place": "home", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "7a7468", "checker": false,
 		"kind": "concrete", "wall": "5a554c", "wall_props": [[2, "vent"], [6, "sign"], [9, "sconce"]], "lights": [[Vector2i(6, 3), 5, "ffe0a0"]],
@@ -129,6 +135,7 @@ static var ROOMS := {
 		"people": {}, "extras": [],
 	},
 	"front_laundromat": {
+		"art": "biz",
 		"name": "Your Laundromat", "place": "home", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(7, 7), "floor": "c9c4b8", "checker": true,
 		"kind": "tile", "wall": "7a9aa8", "wall_props": [[2, "window"], [5, "clock"], [8, "poster"], [11, "sconce"]], "lights": [[Vector2i(4, 3), 5, "fff0c8"], [Vector2i(10, 3), 5, "fff0c8"]],
@@ -136,6 +143,7 @@ static var ROOMS := {
 		"people": {}, "extras": [],
 	},
 	"front_carwash": {
+		"art": "biz",
 		"name": "Your Car Wash", "place": "home", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "7a7a78", "checker": false,
 		"kind": "concrete", "wall": "55606a", "wall_props": [[2, "vent"], [6, "pipes"], [12, "sign"]], "lights": [[Vector2i(5, 4), 5, "ffffff"], [Vector2i(11, 4), 5, "ffffff"]],
@@ -143,6 +151,7 @@ static var ROOMS := {
 		"people": {}, "extras": [],
 	},
 	"front_pizzeria": {
+		"art": "biz",
 		"name": "Your Pizzeria", "place": "home", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "c9b79c", "checker": true,
 		"kind": "tile", "wall": "a8322a", "wall_props": [[2, "window"], [5, "pizza_sign"], [8, "menu"], [11, "clock"], [13, "sconce"]], "lights": [[Vector2i(4, 4), 5, "ffd88a"], [Vector2i(12, 4), 5, "ffd88a"]],
@@ -150,6 +159,7 @@ static var ROOMS := {
 		"people": {}, "extras": [],
 	},
 	"front_funeral": {
+		"art": "biz",
 		"name": "Your Funeral Home", "place": "home", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "5a4a5a", "checker": false, "tint": "14101a",
 		"kind": "carpet", "wall": "3a2a3a", "wall_props": [[3, "sconce"], [7, "cross"], [11, "sconce"], [14, "clock"]], "lights": [[Vector2i(8, 4), 6, "ffd8b0"]],
@@ -157,6 +167,7 @@ static var ROOMS := {
 		"people": {}, "extras": [],
 	},
 	"front_freight": {
+		"art": "biz",
 		"name": "Your Import-Export Office", "place": "home", "size": Vector2i(18, 11), "exit": Vector2i(9, 10),
 		"spawn": Vector2i(9, 9), "floor": "8a7a62", "checker": false,
 		"kind": "concrete", "wall": "6a5a46", "wall_props": [[2, "map"], [5, "sign"], [10, "board"], [14, "pipes"]], "lights": [[Vector2i(5, 4), 5, "ffd070"], [Vector2i(13, 4), 5, "ffd070"]],
@@ -168,8 +179,8 @@ static var ROOMS := {
 		"name": "Cellar under the Bakery", "place": "home", "size": Vector2i(12, 9), "exit": Vector2i(6, 8),
 		"spawn": Vector2i(6, 7), "floor": "6a5a4a", "checker": false, "tint": "10181a",
 		"kind": "concrete", "wall": "4a443c", "wall_props": [[2, "vent"], [8, "sconce"]],
-		"lights": [[Vector2i(6, 4), 5, "ffd8a0"]],
-		"furniture": [[Rect2i(1, 6, 2, 2), "crates"]],
+		"lights": [[Vector2i(2, 3), 3, "ffd890", 0.7], [Vector2i(6, 4), 5, "ffd8a0"]],
+		"furniture": [[Rect2i(1, 1, 2, 2), "bed"], [Rect2i(1, 3, 1, 1), "desk"], [Rect2i(1, 6, 2, 2), "crates"]],
 		"people": {}, "extras": [],
 		"production": {"plants": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(7, 3), Vector2i(3, 5)], "lights": [Vector2i(4, 2), Vector2i(6, 2)], "rack": Vector2i(9, 2), "bench": Vector2i(9, 4), "pack": Vector2i(9, 6), "crates": Vector2i(7, 6), "van": Vector2i(10, 7), "clock": Vector2i(6, 0), "radio": Vector2i(1, 4), "coffee": Vector2i(1, 5)},
 	},
@@ -178,8 +189,8 @@ static var ROOMS := {
 		"name": "Body Shop Back Room", "place": "home", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(7, 7), "floor": "5e5e60", "checker": false, "tint": "10181a",
 		"kind": "concrete", "wall": "4a4c50", "wall_props": [[2, "vent"], [10, "sconce"]],
-		"lights": [[Vector2i(7, 4), 5, "ffd8a0"]],
-		"furniture": [[Rect2i(1, 6, 2, 2), "crates"]],
+		"lights": [[Vector2i(2, 3), 3, "ffd890", 0.7], [Vector2i(7, 4), 5, "ffd8a0"]],
+		"furniture": [[Rect2i(1, 1, 2, 2), "bed"], [Rect2i(1, 3, 1, 1), "desk"], [Rect2i(1, 6, 2, 2), "crates"]],
 		"people": {}, "extras": [],
 		"production": {"plants": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(7, 3), Vector2i(3, 5), Vector2i(5, 5)], "lights": [Vector2i(4, 2), Vector2i(6, 2), Vector2i(4, 4)], "rack": Vector2i(11, 2), "bench": Vector2i(11, 4), "pack": Vector2i(11, 6), "crates": Vector2i(9, 6), "van": Vector2i(12, 7), "clock": Vector2i(7, 0), "radio": Vector2i(1, 4), "coffee": Vector2i(1, 5)},
 	},
@@ -188,17 +199,18 @@ static var ROOMS := {
 		"name": "Cedar Flats Farmhouse", "place": "home", "size": Vector2i(18, 10), "exit": Vector2i(9, 9),
 		"spawn": Vector2i(9, 8), "floor": "8a6a42", "checker": false, "tint": "10181a",
 		"kind": "planks", "wall": "6a5236", "wall_props": [[2, "vent"], [14, "sconce"]],
-		"lights": [[Vector2i(9, 5), 5, "ffd8a0"]],
-		"furniture": [[Rect2i(1, 7, 2, 2), "crates"]],
+		"lights": [[Vector2i(2, 3), 3, "ffd890", 0.7], [Vector2i(9, 5), 5, "ffd8a0"]],
+		"furniture": [[Rect2i(1, 1, 2, 2), "bed"], [Rect2i(1, 3, 1, 1), "desk"], [Rect2i(1, 7, 2, 2), "crates"]],
 		"people": {}, "extras": [],
 		"production": {"plants": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(7, 3), Vector2i(9, 3), Vector2i(3, 5), Vector2i(5, 5), Vector2i(7, 5), Vector2i(9, 5)], "lights": [Vector2i(4, 2), Vector2i(8, 2), Vector2i(4, 4), Vector2i(8, 4)], "rack": Vector2i(15, 2), "bench": Vector2i(15, 4), "pack": Vector2i(15, 6), "crates": Vector2i(13, 7), "van": Vector2i(16, 8), "clock": Vector2i(9, 0), "radio": Vector2i(1, 4), "coffee": Vector2i(1, 5)},
 	},
 	"site_penthouse": {
+		"art": "home",
 		"name": "Downtown Penthouse Stash", "place": "home", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "3a2f44", "checker": false, "tint": "10181a",
 		"kind": "wood", "wall": "54405a", "wall_props": [[2, "vent"], [8, "sconce"]],
-		"lights": [[Vector2i(6, 4), 5, "ffd8a0"]],
-		"furniture": [[Rect2i(1, 5, 2, 2), "crates"]],
+		"lights": [[Vector2i(2, 3), 3, "ffd890", 0.7], [Vector2i(6, 4), 5, "ffd8a0"]],
+		"furniture": [[Rect2i(1, 1, 2, 2), "bed"], [Rect2i(1, 3, 1, 1), "desk"], [Rect2i(1, 5, 2, 2), "crates"]],
 		"people": {}, "extras": [],
 		"production": {"plants": [Vector2i(3, 3), Vector2i(5, 3), Vector2i(7, 3)], "lights": [Vector2i(4, 2), Vector2i(6, 2)], "rack": Vector2i(9, 2), "bench": Vector2i(9, 4), "pack": Vector2i(9, 6), "crates": Vector2i(7, 5), "van": Vector2i(10, 6), "clock": Vector2i(6, 0), "radio": Vector2i(1, 4), "coffee": Vector2i(1, 5)},
 	},
@@ -214,6 +226,7 @@ static var ROOMS := {
 		"people": {}, "extras": [],
 	},
 	"deli": {
+		"art": "biz",
 		"name": "Mulberry Deli", "place": "deli", "shop": "deli", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "d8cfae", "checker": true,
 		"kind": "tile", "wall": "a07858", "wall_props": [[1, "salami"], [4, "menu"], [7, "window"], [9, "clock"]], "lights": [[Vector2i(3, 4), 4, "ffe0a0"], [Vector2i(8, 4), 4, "ffe0a0"], [Vector2i(6, 2), 3, "fff0c0"]],
@@ -222,6 +235,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(5, 1), "f1ede4", "e4b890"], [Vector2i(7, 1), "f1ede4", "c8946a"], [Vector2i(4, 5), "6b5a45", "e0b090"]],
 	},
 	"tailor": {
+		"art": "biz",
 		"name": "Bellini & Sons Tailors", "place": "tailor", "shop": "tailor", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "8a6a4a", "checker": false,
 		"kind": "wood", "wall": "5a3a2a", "wall_props": [[1, "bolts"], [3, "photo:sal"], [6, "mirror"], [9, "clock"]], "lights": [[Vector2i(3, 4), 4, "ffe0a0"], [Vector2i(8, 3), 4, "ffe8b0"]],
@@ -230,6 +244,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(3, 1), "2a2a30", "e0b090"]],
 	},
 	"tattoo": {
+		"art": "biz",
 		"name": "Ink & Anchor Tattoo", "place": "tattoo", "shop": "tattoo", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "2a2a30", "checker": false,
 		"kind": "wood", "wall": "3a2a2a", "wall_props": [[1, "flash"], [3, "flash"], [6, "sign"], [9, "poster"]], "lights": [[Vector2i(3, 3), 4, "c1432a"], [Vector2i(8, 5), 4, "2a6aa0"], [Vector2i(6, 2), 3, "ffe0a0"]],
@@ -238,6 +253,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(5, 1), "1f1f2b", "c8946a"], [Vector2i(9, 6), "3a2a2a", "c8946a"]],
 	},
 	"arms": {
+		"art": "biz",
 		"name": "Harbor Arms", "place": "arms", "shop": "arms", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "5a5448", "checker": false,
 		"kind": "concrete", "wall": "3a3a3a", "wall_props": [[1, "guns"], [4, "sign"], [7, "guns"], [10, "vent"]], "lights": [[Vector2i(3, 4), 4, "ffe0a0"], [Vector2i(8, 4), 4, "ffd890"]],
@@ -246,6 +262,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(5, 1), "3a4a3a", "d9a77e"]],
 	},
 	"pawn": {
+		"art": "biz",
 		"name": "Lucky Strike Pawn", "place": "pawnshop", "shop": "pawn", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "4a4a44", "checker": false,
 		"kind": "wood", "wall": "3a3028", "wall_props": [[2, "sign"], [4, "guitars"], [7, "tvs"], [9, "board"]], "lights": [[Vector2i(3, 4), 4, "ffe0a0"], [Vector2i(8, 4), 4, "ffc880"]],
@@ -254,6 +271,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(6, 1), "3a4a3a", "d9a77e"]],
 	},
 	"blackmarket": {
+		"art": "biz",
 		"name": "Dockside Dealer", "place": "blackmarket", "shop": "blackmarket", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "3a3a38", "checker": false,
 		"kind": "concrete", "wall": "2a2a2a", "wall_props": [[2, "vent"], [5, "board"], [9, "pipes"]], "lights": [[Vector2i(3, 4), 4, "c86a50"], [Vector2i(8, 4), 3, "ffb070"]],
@@ -262,6 +280,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(8, 1), "3a4a3a", "d9a77e"]],
 	},
 	"armory": {
+		"art": "biz",
 		"name": "Fort Weller Surplus Armory", "place": "armory", "shop": "armory", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "5a5a48", "checker": false,
 		"kind": "concrete", "wall": "3a4a2a", "wall_props": [[2, "flag"], [5, "pegboard"], [8, "guns"]], "lights": [[Vector2i(3, 4), 4, "e8e0a0"], [Vector2i(8, 3), 4, "e8e0a0"]],
@@ -270,6 +289,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(7, 1), "3a4a3a", "d9a77e"]],
 	},
 	"furniture": {
+		"art": "biz",
 		"name": "Marconi Hi-Fi & Furniture", "place": "furnishings", "shop": "furniture", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "8a6a50", "checker": false,
 		"kind": "carpet", "wall": "6a4a38", "wall_props": [[2, "window"], [5, "poster"], [8, "painting"], [10, "clock"]], "lights": [[Vector2i(3, 4), 4, "ffe0a0"], [Vector2i(8, 4), 4, "ffe0a0"]],
@@ -279,6 +299,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(5, 2), "5a4a3a", "e8c4a0"]],
 	},
 	"barber": {
+		"art": "biz",
 		"name": "Jackson's Barbershop", "place": "barbershop", "shop": "barber", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "c9c0a8", "checker": true,
 		"kind": "tile", "wall": "5a6a7a", "wall_props": [[2, "window"], [5, "sign"], [10, "clock"]], "lights": [[Vector2i(4, 4), 4, "ffe8b0"], [Vector2i(8, 4), 4, "ffe8b0"]],
@@ -286,6 +307,7 @@ static var ROOMS := {
 		"people": {"walter": Vector2i(8, 1)}, "extras": [],
 	},
 	"cardshop": {
+		"art": "biz",
 		"name": "Paper Tiger Cards", "place": "cardshop", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "b9a98c", "checker": true,
 		"kind": "tile", "wall": "6a4a7a", "wall_props": [[1, "cards"], [4, "sign"], [7, "cards"], [10, "poster"]], "lights": [[Vector2i(4, 4), 4, "ffe8b0"], [Vector2i(8, 4), 4, "ffd0e0"]],
@@ -293,6 +315,7 @@ static var ROOMS := {
 		"people": {"sascha": Vector2i(6, 1)}, "extras": [[Vector2i(4, 5), "3a4a6a", "e0b090"]],
 	},
 	"showroom": {
+		"art": "biz",
 		"name": "Sunset Motors", "place": "dealer", "shop": "cars", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
 		"spawn": Vector2i(7, 6), "floor": "b8b0a0", "checker": true,
 		"kind": "tile", "wall": "6a5a4a", "wall_props": [[2, "window"], [5, "sign"], [8, "keys"], [11, "window"]], "lights": [[Vector2i(4, 4), 5, "ffe8b0"], [Vector2i(10, 4), 5, "ffe8b0"]],
@@ -300,6 +323,7 @@ static var ROOMS := {
 		"people": {}, "extras": [[Vector2i(6, 1), "6b4a3a", "e0b090"]],
 	},
 	"police_station": {
+		"art": "biz",
 		"name": "Precinct House", "place": "police", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "6a7078", "checker": true, "tint": "101820",
 		"kind": "tile", "wall": "4a5a6a", "wall_props": [[1, "wanted"], [4, "badge"], [7, "pinboard"], [11, "clock"], [13, "badge"]],
@@ -309,6 +333,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(3, 3), "2a4a8a", "e0b090"], [Vector2i(13, 4), "5a3a2a", "c8946a"]],
 	},
 	"realty": {
+		"art": "biz",
 		"name": "Sunset Realty (mansions and beach houses)", "place": "realty", "life": "homes", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
 		"spawn": Vector2i(7, 6), "floor": "b8a888", "checker": false,
 		"kind": "wood", "wall": "3a4a3a", "wall_props": [[1, "keys"], [3, "window"], [6, "sign"], [9, "map"], [12, "clock"]], "lights": [[Vector2i(4, 4), 4, "ffe0a0"], [Vector2i(10, 4), 4, "ffe0a0"]],
@@ -317,6 +342,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(6, 1), "2a2a30", "e0b090"]],
 	},
 	"yacht_club": {
+		"art": "biz",
 		"name": "Cape Marina Yacht Club", "place": "yacht_club", "life": "sea", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
 		"spawn": Vector2i(7, 6), "floor": "8a6a4a", "checker": false,
 		"kind": "wood", "wall": "2a3a5a", "wall_props": [[2, "flag"], [4, "window"], [6, "sign"], [9, "map"], [12, "wine"]], "lights": [[Vector2i(4, 4), 4, "ffe0a0"], [Vector2i(10, 4), 4, "ffe0a0"], [Vector2i(7, 2), 3, "ffd890"]],
@@ -325,6 +351,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(6, 1), "f1ede4", "e4b890"], [Vector2i(8, 3), "1d2f5a", "e0b090"]],
 	},
 	"gallery": {
+		"art": "biz",
 		"name": "Rothko & Finch Gallery", "place": "gallery", "life": "art", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
 		"spawn": Vector2i(7, 6), "floor": "e8e4dc", "checker": false,
 		"kind": "tile", "wall": "c8c4b8", "wall_props": [[2, "painting"], [4, "painting"], [7, "painting"], [10, "painting"], [12, "clock"]], "lights": [[Vector2i(4, 4), 5, "ffffff"], [Vector2i(10, 4), 5, "ffffff"]],
@@ -333,6 +360,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(5, 1), "2a2a30", "e0b090"], [Vector2i(8, 4), "6a1f2e", "e4b890"]],
 	},
 	"alfredos": {
+		"art": "biz",
 		"name": "Alfredo's Ristorante", "place": "alfredos", "life": "night", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
 		"spawn": Vector2i(7, 6), "floor": "6a3a2a", "checker": false,
 		"kind": "wood", "wall": "5a2a22", "wall_props": [[2, "menu"], [5, "window"], [8, "wine"], [11, "sconce"]], "lights": [[Vector2i(4, 4), 4, "ffd090"], [Vector2i(10, 4), 4, "ffd090"], [Vector2i(7, 6), 3, "ffb070"]],
@@ -341,6 +369,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(6, 1), "f1ede4", "e0b090"], [Vector2i(4, 5), "6b5a45", "e4b890"]],
 	},
 	"velvet_room": {
+		"art": "biz",
 		"name": "The Velvet Room", "place": "velvet_room", "life": "night", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
 		"spawn": Vector2i(7, 6), "floor": "2a1a2e", "checker": false,
 		"kind": "wood", "wall": "3a1a3e", "wall_props": [[2, "sconce"], [4, "poster"], [9, "sconce"], [11, "poster"]], "lights": [[Vector2i(4, 4), 4, "ff70b0"], [Vector2i(10, 4), 4, "c070ff"]],
@@ -349,6 +378,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(6, 1), "121216", "e0b090"], [Vector2i(9, 6), "6a1f2e", "e4b890"]],
 	},
 	"travel_agency": {
+		"art": "biz",
 		"name": "Montclair Travel Agency", "place": "travel_agency", "life": "rest", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
 		"spawn": Vector2i(7, 6), "floor": "d8cfae", "checker": false,
 		"kind": "tile", "wall": "3a6a7a", "wall_props": [[2, "map"], [5, "sign"], [7, "brochures"], [10, "poster"]], "lights": [[Vector2i(4, 4), 4, "ffe0a0"], [Vector2i(10, 4), 4, "ffe0a0"]],
@@ -357,6 +387,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(6, 1), "f1ede4", "e0b090"]],
 	},
 	"bodyguards": {
+		"art": "biz",
 		"name": "Iron Anvil Security", "place": "bodyguards", "life": "guard", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
 		"spawn": Vector2i(7, 6), "floor": "7a7a80", "checker": false,
 		"kind": "tile", "wall": "3a3a44", "wall_props": [[2, "tvs"], [5, "sign"], [8, "pegboard"], [11, "clock"]], "lights": [[Vector2i(4, 4), 4, "e0e8ff"], [Vector2i(10, 4), 4, "e0e8ff"]],
@@ -365,6 +396,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(6, 1), "121216", "e0b090"]],
 	},
 	"charity_office": {
+		"art": "biz",
 		"name": "Father Mike's Parish Office", "place": "charity_office", "life": "give", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
 		"spawn": Vector2i(7, 6), "floor": "b8a07a", "checker": false,
 		"kind": "wood", "wall": "5a3a2a", "wall_props": [[2, "cross"], [4, "poster"], [7, "window"], [10, "board"]], "lights": [[Vector2i(4, 4), 4, "ffe0a0"], [Vector2i(10, 4), 4, "ffe0a0"]],
@@ -373,6 +405,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(6, 1), "2a2a30", "e0b090"]],
 	},
 	"events_office": {
+		"art": "biz",
 		"name": "Santoro Family Events", "place": "events_office", "life": "family", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
 		"spawn": Vector2i(7, 6), "floor": "d9cfae", "checker": false,
 		"kind": "wood", "wall": "7a3a2a", "wall_props": [[2, "photo:sal"], [4, "photo:lucia"], [7, "sign"], [10, "window"]], "lights": [[Vector2i(4, 4), 4, "ffe0a0"], [Vector2i(10, 4), 4, "ffe0a0"]],
@@ -381,6 +414,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(6, 1), "6a1f2e", "e4b890"]],
 	},
 	"showcase": {
+		"art": "biz",
 		"name": "Eldorado Collector Motors", "place": "showcase", "life": "wheels", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
 		"spawn": Vector2i(7, 6), "floor": "8a8a90", "checker": false,
 		"kind": "tile", "wall": "2a2a30", "wall_props": [[2, "keys"], [4, "sign"], [7, "painting"], [10, "window"]], "lights": [[Vector2i(4, 4), 5, "ffffff"], [Vector2i(10, 4), 5, "ffffff"]],
@@ -389,6 +423,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(6, 1), "1d2f5a", "e0b090"]],
 	},
 	"haberdasher": {
+		"art": "biz",
 		"name": "Savile & Gold Haberdashers", "place": "haberdasher", "life": "style", "size": Vector2i(14, 8), "exit": Vector2i(7, 7),
 		"spawn": Vector2i(7, 6), "floor": "8a6a4a", "checker": false,
 		"kind": "wood", "wall": "2a2a30", "wall_props": [[2, "hats"], [4, "sign"], [8, "mirror"], [11, "clock"]], "lights": [[Vector2i(4, 4), 4, "ffe0a0"], [Vector2i(10, 4), 4, "ffe0a0"]],
@@ -416,6 +451,7 @@ static var ROOMS := {
 		"people": {}, "extras": [[Vector2i(14, 2), "1f1f2b", "e4b890"]],
 	},
 	"rival_hernandez": {
+		"art": "biz",
 		"name": "Hernandez Stash House", "place": "produce", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "5a4a38", "checker": false, "tint": "181008",
 		"kind": "concrete", "wall": "5a4030", "wall_props": [[2, "guns"], [5, "poster"], [8, "sign"], [12, "vent"]],
@@ -424,6 +460,7 @@ static var ROOMS := {
 		"people": {}, "extras": [[Vector2i(5, 5), "f1ede4", "a8693f"], [Vector2i(11, 5), "2f6a4f", "c68e5f"], [Vector2i(8, 3), "1c1c1c", "a8693f"]],
 	},
 	"rival_pastel": {
+		"art": "biz",
 		"name": "Brighton Bathhouse, Back Room", "place": "bathhouse", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "6a8a8a", "checker": true, "tint": "102028",
 		"kind": "tile", "wall": "4a6a6a", "wall_props": [[3, "pipes"], [7, "sign"], [11, "pipes"]],
@@ -434,6 +471,7 @@ static var ROOMS := {
 	},
 	## Money and law rooms, opened from the map (banks, City Hall, the exchange) or by the court story.
 	"bank_mercantile": {
+		"art": "biz",
 		"name": "First Mercantile Bank", "place": "bank_mercantile", "size": Vector2i(18, 11), "exit": Vector2i(9, 10),
 		"spawn": Vector2i(9, 9), "floor": "d8d4c8", "checker": true,
 		"kind": "tile", "wall": "3a4a5a", "wall_props": [[2, "seal"], [4, "clock"], [7, "ticker"], [11, "clock"], [14, "seal"]], "lights": [[Vector2i(5, 5), 5, "fff0d0"], [Vector2i(13, 5), 5, "fff0d0"], [Vector2i(9, 8), 4, "ffe8b0"]],
@@ -443,6 +481,7 @@ static var ROOMS := {
 		"people": {}, "extras": [[Vector2i(3, 2), "1f2f4a", "e0b090"], [Vector2i(7, 2), "1f2f4a", "e4b890"], [Vector2i(11, 2), "2a2a30", "c8946a"], [Vector2i(5, 6), "6b4a3a", "e8c4a0"], [Vector2i(12, 7), "264653", "e0b090"], [Vector2i(15, 4), "121216", "e0b090"]],
 	},
 	"bank_trust": {
+		"art": "biz",
 		"name": "Harbor Trust Bank", "place": "bank_trust", "size": Vector2i(14, 9), "exit": Vector2i(7, 8),
 		"spawn": Vector2i(7, 7), "floor": "8a6a4a", "checker": false,
 		"kind": "wood", "wall": "2a3a2a", "wall_props": [[2, "map"], [5, "clock"], [8, "keys"], [11, "seal"]], "lights": [[Vector2i(4, 4), 4, "ffd890"], [Vector2i(10, 4), 4, "ffd890"]],
@@ -450,6 +489,7 @@ static var ROOMS := {
 		"people": {}, "extras": [[Vector2i(2, 2), "1f2f4a", "e0b090"], [Vector2i(6, 2), "2a2a30", "e4b890"], [Vector2i(10, 6), "6b4a3a", "c8946a"]],
 	},
 	"bank_savings": {
+		"art": "biz",
 		"name": "Pacific Savings & Loan", "place": "bank_savings", "size": Vector2i(12, 8), "exit": Vector2i(6, 7),
 		"spawn": Vector2i(6, 6), "floor": "c9c0a8", "checker": true,
 		"kind": "tile", "wall": "6a8a7a", "wall_props": [[2, "poster"], [4, "clock"], [7, "sign"], [10, "brochures"]], "lights": [[Vector2i(4, 4), 4, "fff0c0"], [Vector2i(8, 4), 4, "fff0c0"]],
@@ -457,6 +497,7 @@ static var ROOMS := {
 		"people": {}, "extras": [[Vector2i(3, 1), "1f2f4a", "e0b090"], [Vector2i(8, 4), "5a3a2a", "e4b890"], [Vector2i(8, 6), "d45d8a", "e0b090"]],
 	},
 	"cityhall": {
+		"art": "biz",
 		"name": "City Hall", "place": "cityhall", "size": Vector2i(20, 11), "exit": Vector2i(10, 10),
 		"spawn": Vector2i(10, 9), "floor": "c8c4b8", "checker": true,
 		"kind": "tile", "wall": "4a5a7a", "wall_props": [[2, "flag"], [4, "tapestry"], [7, "seal"], [10, "clock"], [12, "seal"], [15, "tapestry"], [17, "flag"]], "lights": [[Vector2i(5, 5), 5, "fff0d0"], [Vector2i(14, 5), 5, "fff0d0"], [Vector2i(10, 3), 5, "ffe8b0"]],
@@ -465,6 +506,7 @@ static var ROOMS := {
 		"people": {}, "extras": [[Vector2i(3, 3), "1f2f4a", "e0b090"], [Vector2i(16, 3), "2a2a30", "e4b890"], [Vector2i(8, 8), "6b4a3a", "e8c4a0"], [Vector2i(12, 8), "264653", "c8946a"]],
 	},
 	"courtroom": {
+		"art": "biz",
 		"name": "County Courtroom", "place": "courthouse", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "7a5a3a", "checker": false, "tint": "100a04",
 		"kind": "wood", "wall": "4a3224", "wall_props": [[2, "flag"], [6, "seal"], [8, "clock"], [11, "seal"], [13, "flag"]], "lights": [[Vector2i(8, 4), 6, "ffe0a8"], [Vector2i(3, 3), 3, "ffd090"], [Vector2i(13, 3), 3, "ffd090"]],
@@ -473,6 +515,7 @@ static var ROOMS := {
 		"people": {}, "extras": [[Vector2i(7, 2), "121216", "e4b890"], [Vector2i(3, 4), "2a2a30", "e0b090"], [Vector2i(7, 5), "5a3a2a", "c8946a"]],
 	},
 	"exchange": {
+		"art": "biz",
 		"name": "City Stock Exchange", "place": "exchange", "size": Vector2i(18, 11), "exit": Vector2i(9, 10),
 		"spawn": Vector2i(9, 9), "floor": "5a5e66", "checker": true,
 		"kind": "tile", "wall": "1f2a3a", "wall_props": [[2, "ticker"], [6, "ticker"], [10, "clock"], [12, "ticker"]], "lights": [[Vector2i(4, 4), 5, "e0f0ff"], [Vector2i(13, 4), 5, "e0f0ff"], [Vector2i(9, 7), 5, "e0f0ff"]],
@@ -481,6 +524,7 @@ static var ROOMS := {
 		"people": {}, "extras": [[Vector2i(3, 2), "2a2a30", "e0b090"], [Vector2i(8, 2), "1f2f4a", "e4b890"], [Vector2i(13, 2), "6a1f2e", "c8946a"], [Vector2i(4, 5), "264653", "e0b090"], [Vector2i(14, 5), "2a2a30", "e8c4a0"]],
 	},
 	"alley": {
+		"art": "biz",
 		"name": "Back Alley Behind the Cleaners", "place": "cleaners", "size": Vector2i(12, 9), "exit": Vector2i(6, 8),
 		"spawn": Vector2i(6, 7), "floor": "4a443c", "checker": false, "tint": "10151a",
 		"kind": "cobble", "wall": "4a4038", "wall_props": [[2, "vent"], [5, "sconce"], [8, "pipes"]], "lights": [[Vector2i(6, 3), 4, "ffc070"]], "clutter": 14,
@@ -491,6 +535,7 @@ static var ROOMS := {
 		"extras": [[Vector2i(4, 5), "2b2b2b", "e0b090"]],
 	},
 	"pub": {
+		"art": "biz",
 		"name": "The Anchor Pub", "place": "pub", "size": Vector2i(16, 10), "exit": Vector2i(8, 9),
 		"spawn": Vector2i(8, 8), "floor": "6a4a30", "checker": false,
 		"kind": "planks", "wall": "4a3224", "wall_props": [[1, "bottles"], [3, "bottles"], [6, "clock"], [8, "tvs"], [10, "poster"], [13, "window"]], "lights": [[Vector2i(4, 4), 5, "ffc878"], [Vector2i(11, 4), 5, "ffc878"]],
@@ -509,6 +554,7 @@ static var ROOMS := {
 	},
 	## Not on the map yet: the story code opens these by setting Game.location to the id.
 	"stadium": {
+		"art": "biz",
 		"name": "Eastside Stadium", "place": "stadium", "size": Vector2i(20, 12), "exit": Vector2i(10, 11),
 		"spawn": Vector2i(10, 10), "floor": "5a8f3a", "checker": true,
 		"kind": "concrete", "wall": "55606a", "wall_props": [[3, "sign"], [8, "pipes"], [12, "poster"], [16, "vent"]], "lights": [[Vector2i(4, 3), 5, "fff0b0"], [Vector2i(15, 3), 5, "fff0b0"]],
@@ -615,6 +661,7 @@ static var ROOMS := {
 	## Heist locations (Chapter 4). Opened by the heist code via Game.location. Each has a "heist" block with
 	## suggested spawn tiles; cover props are the kinds listed in Interiors.COVER.
 	"harbor_vault": {
+		"art": "biz",
 		"name": "The Harbor Vault", "place": "docks", "size": Vector2i(24, 13), "exit": Vector2i(12, 12),
 		"spawn": Vector2i(12, 11), "floor": "7a7466", "checker": false, "kind": "concrete", "wall": "5a5040", "clutter": 30,
 		"wall_props": [[3, "vent"], [6, "sign"], [10, "pipes"], [15, "board"], [19, "vent"]],
@@ -627,6 +674,7 @@ static var ROOMS := {
 		"heist": {"player": [Vector2i(12, 11)], "crew": [Vector2i(11, 11), Vector2i(13, 11), Vector2i(10, 10)], "enemies": [Vector2i(6, 4), Vector2i(17, 4), Vector2i(12, 5), Vector2i(21, 7)], "loot": Vector2i(12, 3)},
 	},
 	"midnight_menu": {
+		"art": "biz",
 		"name": "The Midnight Menu", "place": "karaoke", "size": Vector2i(20, 12), "exit": Vector2i(10, 11),
 		"spawn": Vector2i(10, 10), "floor": "5a2a3a", "checker": false, "kind": "carpet", "wall": "3a1a2a", "tint": "20081a",
 		"wall_props": [[3, "sconce"], [6, "poster"], [9, "sconce"], [12, "sign"], [16, "sconce"]],
@@ -710,6 +758,7 @@ static var ROOMS := {
 		"extras": [],
 	},
 	"rooftop_terrace": {
+		"art": "home",
 		"name": "The Terrace Rooftop", "place": "rec", "size": Vector2i(20, 11), "exit": Vector2i(10, 10),
 		"spawn": Vector2i(10, 9), "floor": "6a6a68", "checker": false, "outdoor": true, "kind": "asphalt", "edge": "fence", "edge_color": "8a8a84", "clutter": 10,
 		"lights": [[Vector2i(4, 4), 4, "ffc070"], [Vector2i(15, 3), 5, "ffb060"]],
@@ -808,6 +857,7 @@ static var ROOMS := {
 		"people": {}, "extras": [],
 	},
 	"bus_stop": {
+		"art": "home",
 		"name": "The Greyhound Stop", "place": "diner", "size": Vector2i(16, 9), "exit": Vector2i(8, 8),
 		"spawn": Vector2i(8, 7), "floor": "5a5a58", "checker": false, "outdoor": true, "kind": "asphalt", "edge": "fence", "edge_color": "6a6a6a", "clutter": 8,
 		"lights": [[Vector2i(4, 3), 4, "ffe8a0"], [Vector2i(12, 3), 4, "ffe8a0"]],

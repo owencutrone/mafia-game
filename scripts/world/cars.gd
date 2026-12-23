@@ -115,7 +115,7 @@ static func tune(game: Node) -> String:
 
 ## Flashy cars draw police attention each day you own and drive them.
 static func daily_heat(game: Node) -> float:
-	if has_mod(game, game.vehicle, "plates"):
+	if has_mod(game, game.vehicle, "plates") or Cover.plates_on(game):
 		return 0.0
 	return float(CARS.get(game.vehicle, {}).get("heat", 0.0)) + (1.0 if is_hot(game, game.vehicle) else 0.0)
 
@@ -476,6 +476,7 @@ static func claim_impound(game: Node) -> String:
 
 # ---------- haul jobs: move parcels in your trunk ----------
 const HAUL_DEST := ["diner", "club", "pub", "dragon", "taqueria", "grocery", "casino", "railyard", "pizzeria", "deli"]
+const HAUL_PER_DAY := 2     # courier runs you can take a day
 const HAUL_PER_SLOT := 55   # dollars a slot of cargo pays
 
 
@@ -487,6 +488,8 @@ static func haul_load(game: Node) -> int:
 static func haul_start(game: Node, rng: RandomNumberGenerator) -> String:
 	if game.facts.has("haul"):
 		return "You are already carrying a parcel run."
+	if int(game.facts.get("haul_day", -1)) == game.day and int(game.facts.get("haul_count", 0)) >= HAUL_PER_DAY:
+		return "Sal's cousin has no more parcels today. Come back tomorrow."
 	if not CARS.has(game.vehicle):
 		return "Sal's cousin needs a car with a trunk. Get in one."
 	var cap := trunk_cap(game, game.vehicle)
@@ -495,6 +498,10 @@ static func haul_start(game: Node, rng: RandomNumberGenerator) -> String:
 	var n := maxi(1, int(cap * 0.8))
 	var dest: String = HAUL_DEST[rng.randi() % HAUL_DEST.size()]
 	var pay := n * HAUL_PER_SLOT
+	if int(game.facts.get("haul_day", -1)) != game.day:
+		game.facts["haul_day"] = game.day
+		game.facts["haul_count"] = 0
+	game.facts["haul_count"] = int(game.facts.get("haul_count", 0)) + 1
 	game.facts["haul"] = {"n": n, "to": dest, "pay": pay, "by": game.day + 2}
 	return "Loaded %d parcels. Drop them at %s by day %d for $%s. It sags the car a little." % [n, City.PLACE_DEFS[dest].name, game.day + 2, Retro.fmt(pay)]
 

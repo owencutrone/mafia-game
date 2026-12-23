@@ -281,12 +281,12 @@ static func draw_combat(ci: CanvasItem, p: Vector2, look: Dictionary, facing := 
 
 ## A person thrown or falling, drawn as loose pieces (head, torso, flailing limbs) around p, which is the body centre.
 ## angle tumbles the whole body; t is seconds since the hit; settled 0..1 blends from flailing to lying splayed.
-static func draw_ragdoll(ci: CanvasItem, p: Vector2, look: Dictionary, angle := 0.0, t := 0.0, settled := 0.0) -> void:
+static func draw_ragdoll(ci: CanvasItem, p: Vector2, look: Dictionary, angle := 0.0, t := 0.0, settled := 0.0, scale := 1.0) -> void:
 	var suit: Color = look.suit
 	var skin: Color = look.skin
 	var pants := suit.darkened(0.35)
-	ci.draw_rect(Rect2(p + Vector2(-5, 3), Vector2(12, 4)), Pal.SHADOW)
-	ci.draw_set_transform(p, angle, Vector2(1.0, 1.0))
+	ci.draw_rect(Rect2(p + Vector2(-5, 3) * scale, Vector2(12, 4) * scale), Pal.SHADOW)
+	ci.draw_set_transform(p, angle, Vector2(scale, scale))
 	var fl := (1.0 - settled)
 	var a1 := sin(t * 14.0) * 5.0 * fl + 4.0 * settled
 	var a2 := sin(t * 14.0 + 2.1) * 5.0 * fl - 4.0 * settled

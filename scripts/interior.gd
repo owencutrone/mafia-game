@@ -53,7 +53,7 @@ func _ready() -> void:
 	var cam := Camera2D.new()
 	cam.position = Vector2(room.size) * 24.0
 	add_child(cam)
-	var tall: float = RoomShell.head(room) + RoomShell.CAP if room.get("art", "") == "home" else 0.0 # the tall walls need room above
+	var tall: float = RoomShell.head(room) + RoomShell.CAP if room.get("art", "") in ["home", "biz"] else 0.0 # the tall walls need room above
 	cam.zoom = Vector2.ONE * minf(1.6, minf(1500.0 / (room.size.x * 48.0), 670.0 / (room.size.y * 48.0 + tall)))
 	cam.position.y -= tall / 2.0
 	cam.position.y -= 85.0 / cam.zoom.y # sit the room below the job card, above the hint line (the HUD's top-left card is ~200px tall)
