@@ -88,7 +88,7 @@ static func storage(b: Dictionary) -> Dictionary:
 
 
 static func capacity(b: Dictionary) -> int:
-	return int(storage(b).cap) + Sites.extra_cap(b) + Tower.extra_storage(b)
+	return int(storage(b).cap) + Sites.extra_cap(b) + Tower.extra_storage(b) + Warehouses.extra_cap(b)
 
 
 static func stock(b: Dictionary) -> int:
@@ -249,6 +249,9 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 	var made := Production.tick(b, game)
 	if made != "":
 		msg += "\n" + made
+	var wh_news := Warehouses.end_day(b, game, rng) # depots, staff, wholesale (warehouses.gd)
+	if wh_news != "":
+		msg += "\n" + wh_news
 	var backroom := Backroom.end_day(b, game, rng) # nightclub back room (backroom.gd), before washing so the till room is set
 	if backroom != "":
 		msg += "\n" + backroom
@@ -312,6 +315,7 @@ static func end_day(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> St
 static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> String:
 	var lines := [["Rent: " + storage(b).name, int(storage(b).rent)]]
 	lines.append_array(Sites.rent_lines(b))
+	lines.append_array(Warehouses.week_lines(b))
 	if game.crew != null:
 		lines.append(["Crew wages", BizDepth.wages(game)])
 	var bribe := roundi(float(b.heat)) * BRIBE_PER_HEAT
@@ -337,6 +341,9 @@ static func week(b: Dictionary, game: Node, rng: RandomNumberGenerator) -> Strin
 		total += pay_total
 	b.ledger = lines
 	var msg := "Weekly bills: $%s." % Retro.fmt(int(total))
+	var wh_week := Warehouses.week(b, game.money >= total)
+	if wh_week != "":
+		msg += "\n" + wh_week
 	if lapsed != "":
 		msg += "\n" + lapsed
 	var shift_news := Hideout.weekly(b, game.crew)
@@ -380,7 +387,7 @@ static func repay(b: Dictionary, game: Node) -> String:
 
 ## Weeks of runway at the current bills, for the header.
 static func runway(b: Dictionary, game: Node) -> float:
-	var bills: int = int(storage(b).rent) + Sites.rent_total(b) + BizDepth.wages(game) + roundi(float(b.heat)) * BRIBE_PER_HEAT
+	var bills: int = int(storage(b).rent) + Sites.rent_total(b) + Warehouses.weekly_total(b) + BizDepth.wages(game) + roundi(float(b.heat)) * BRIBE_PER_HEAT
 	return float(game.money) / maxf(1.0, float(bills))
 
 

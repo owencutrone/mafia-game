@@ -35,6 +35,8 @@ const GUIDE := [
 ## Is a rail tab shown yet? Day one shows 4 (Sell, Buy, Production, Hire); the rest unlock by
 ## progress or day, or at once when the tab has something waiting "(!)".
 static func tab_unlocked(id: String, b: Dictionary, day: int, alert := false) -> bool:
+	if id == "depots": # the ladder is always on show in Part 2; buying needs a real warehouse
+		return not PerroBiz.quiet(b)
 	if id == "casino":
 		return CasinoOwn.offered(Game)
 	if PerroBiz.hidden(id, b): # Santo Perro story: a tab shows once a mission opened it
@@ -157,10 +159,10 @@ func _build() -> void:
 	root.add_child(scroll)
 	scroll.add_child(col)
 	var st: Dictionary = Business.storage(b)
-	col.add_child(Retro.header("Your outfit", Game.money, "Day %d  ·  %s" % [Game.day, st.name]))
+	col.add_child(Retro.header("Your outfit", Game.money, "Day %d  ·  %s" % [Game.day, Warehouses.stage_name(b) if Warehouses.available(b) else st.name]))
 	var heat := roundi(float(b.heat))
 	var stats: Array = [
-		["BOXES", "%d/%d" % [Business.stock(b), int(st.cap)], Retro.CREAM.darkened(0.55)],
+		["BOXES", "%d/%d" % [Business.stock(b), Business.capacity(b)], Retro.CREAM.darkened(0.55)],
 		["HEAT", str(heat), Retro.HOT if heat >= 60 else (Color("b8801c") if heat >= 30 else Color("3d7a4a"))],
 		["BILLS", "99+ wk" if Business.runway(b, Game) >= 99.0 else "%.1f wk" % Business.runway(b, Game), Retro.HOT if Business.runway(b, Game) < 1.0 else Color("3d5a7a")]]
 	if int(b.debt) > 0:
@@ -203,7 +205,7 @@ func _build() -> void:
 	var rail_t := Retro.label("MENU", 12, Retro.DIM)
 	rail.add_child(rail_t)
 	var groups := {"sell": "MONEY", "make": "MAKE", "hire": "PEOPLE", "home": "PROPERTY", "turf": "STREET", "fronts": "LAW & CLUB", "report": "OFFICE"}
-	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["make", "Production"], ["hire", "Hire"], ["home", "Hideout & bills"], ["van", "Deliveries"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["nightlife", "Nightlife" + (" (!)" if not Nightclub.st(b).pending.is_empty() or Nightclub.st(b).has("pending_poach") or Nightclub.st(b).has("pending_offer") else "")], ["casino", "Casino" + (" (!)" if CasinoOwn.owned(Game) and not CasinoOwn.own(Game).pending.is_empty() else "")], ["report", "Weekly report"], ["cutaway", "Build rooms"], ["shake", "Shakedown"], ["house", "House rules" + (" (!)" if House.open_items(b) > 0 else "")], ["heat", "Heat & hideout"]]:
+	for t in [["sell", "Sell"], ["buy", "Buy stock"], ["make", "Production"], ["hire", "Hire"], ["home", "Hideout & bills"], ["depots", "Warehouses"], ["van", "Deliveries"], ["turf", "Turf & rivals"], ["empire", "Empire"], ["fronts", "Fronts & Law" + (" (!)" if not Fronts.st(b).pending.is_empty() else "")], ["nightlife", "Nightlife" + (" (!)" if not Nightclub.st(b).pending.is_empty() or Nightclub.st(b).has("pending_poach") or Nightclub.st(b).has("pending_offer") else "")], ["casino", "Casino" + (" (!)" if CasinoOwn.owned(Game) and not CasinoOwn.own(Game).pending.is_empty() else "")], ["report", "Weekly report"], ["cutaway", "Build rooms"], ["shake", "Shakedown"], ["house", "House rules" + (" (!)" if House.open_items(b) > 0 else "")], ["heat", "Heat & hideout"]]:
 		var tid: String = t[0]
 		if tid != tab and not tab_unlocked(tid, b, Game.day, str(t[1]).contains("(!)")):
 			continue
@@ -510,6 +512,8 @@ func _build() -> void:
 				_btn(row, "Hire", func(): msg = Hiring.hire(Game, id), 110)
 			if Game.crew != null and not Game.facts.get("hires", {}).is_empty():
 				col.add_child(Retro.label("Your hires: " + ", ".join(Game.facts.hires.values().map(func(h): return h.name)), 15, Retro.DIM))
+		"depots":
+			WarehousePanel.build(self, col, b)
 		"cutaway":
 			col.add_child(Retro.label("Click rubble to dig out a room. Pick a room below, then click an empty slot. Production rooms are your lines; people on a line work there.", 14, Retro.DIM))
 			var cut := HideoutBuilder.new(b)
