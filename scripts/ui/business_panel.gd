@@ -548,7 +548,7 @@ func _build() -> void:
 	if not is_instance_valid(col):
 		return
 	var cm := col.get_combined_minimum_size()
-	scroll.custom_minimum_size = Vector2(minf(cm.x, maxw), minf(cm.y, maxh))
+	scroll.custom_minimum_size = Vector2(minf(cm.x, maxw), minf(maxf(cm.y, vp.y * 0.62), maxh)) # steady height so tabs do not jump
 	size = Vector2.ZERO
 	await get_tree().process_frame
 	size = get_combined_minimum_size()
