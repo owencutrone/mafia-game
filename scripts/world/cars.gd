@@ -18,6 +18,8 @@ const CARS := {
 	"taxi": {"name": "Checker cab", "price": 15000, "speed": 1.9, "trunk": 6, "heat": 0.0, "color": "e8c42a", "pitch": "Nobody notices a cab. Nobody asks where it's been."},
 	"suv": {"name": "Black SUV", "price": 55000, "speed": 2.5, "trunk": 14, "heat": 0.4, "color": "20242c", "pitch": "Heavy, tinted, plenty of room. Looks like a bodyguard."},
 	"coupe": {"name": "Sport coupe", "price": 95000, "speed": 3.3, "trunk": 2, "heat": 1.2, "color": "2a6f97", "pitch": "Two seats, one purpose. It drifts if you look at it hard."},
+	"sportbike": {"name": "Sport bike", "price": 42000, "speed": 3.9, "trunk": 0, "heat": 1.4, "accel": 3.2, "color": "c2182b", "pitch": "Two wheels, no excuses. Fastest thing on the road and the rider is the crumple zone."},
+	"cruiser": {"name": "Cruiser motorcycle", "price": 24000, "speed": 2.8, "trunk": 2, "heat": 0.8, "accel": 1.9, "color": "262626", "pitch": "Chrome, saddlebags and a rumble you feel in your teeth. Steady in corners, not quick."},
 	"tuner": {"name": "Drift tuner", "price": 38000, "speed": 2.3, "trunk": 3, "heat": 0.6, "color": "e0a030", "pitch": "Light, stiff, built to hang the tail out. Corners like a dream, stops like a wish."},
 	"armored": {"name": "Armored Suburban", "price": 240000, "speed": 2.0, "trunk": 10, "heat": 0.8, "color": "2c2f36", "pitch": "Bulletproof glass, run-flats, two tons. Rival bullets bounce. It wallows in corners."},
 	"limo": {"name": "Black Cadillac", "price": 185000, "speed": 2.4, "trunk": 12, "heat": 1.0, "color": "15151c", "pitch": "When you pull up in this, people stand up."},
@@ -28,13 +30,29 @@ const JACK_HEAT := 6.0
 const ACCEL := {"tuner": 1.5, "armored": 0.6, "pickup": 0.8, "taxi": 1.0, "suv": 1.0, "coupe": 2.0, "van": 0.9, "limo": 0.8, "muscle": 1.8, "sedan": 1.2, "clunker": 0.7, "boat": 0.8}
 ## Personality: how long a car takes to stop (1 = normal, higher = floaty boat) and how easily it chirps its tires.
 ## Limo = the Boat, sedan = DeLuca Sedan, muscle = Lowrider, van = Stingrays Van, hatch = Hatchback.
-const BRAKE := {"tuner": 0.9, "armored": 1.7, "pickup": 1.3, "suv": 1.35, "taxi": 1.0, "coupe": 0.65, "limo": 1.8, "boat": 1.8, "van": 1.5, "sedan": 1.2, "clunker": 1.3, "muscle": 0.7, "hatch": 0.8, "scooter": 0.6, "bike": 0.6}
-const SKIDDY := {"tuner": 2.0, "armored": 0.3, "coupe": 1.8, "pickup": 0.7, "suv": 0.5, "taxi": 0.9, "muscle": 1.6, "hatch": 1.1, "bike": 1.3, "scooter": 0.5, "limo": 0.4, "boat": 0.4, "van": 0.6}
+const BRAKE := {"sportbike": 0.6, "cruiser": 0.9, "tuner": 0.9, "armored": 1.7, "pickup": 1.3, "suv": 1.35, "taxi": 1.0, "coupe": 0.65, "limo": 1.8, "boat": 1.8, "van": 1.5, "sedan": 1.2, "clunker": 1.3, "muscle": 0.7, "hatch": 0.8, "scooter": 0.6, "bike": 0.6}
+const SKIDDY := {"sportbike": 1.2, "cruiser": 0.7, "tuner": 2.0, "armored": 0.3, "coupe": 1.8, "pickup": 0.7, "suv": 0.5, "taxi": 0.9, "muscle": 1.6, "hatch": 1.1, "bike": 1.3, "scooter": 0.5, "limo": 0.4, "boat": 0.4, "van": 0.6}
 ## Handling: cornering grip (1 = normal; higher sticks to the road, lower slides). Weight: 1 = a sedan;
 ## heavy cars shrug off hits and are hard to spin, light ones get thrown. Armor: share of gunfire shrugged off.
-const GRIP := {"coupe": 1.2, "sedan": 1.0, "taxi": 1.0, "hatch": 1.15, "suv": 1.0, "pickup": 0.9, "van": 0.8, "limo": 0.85, "armored": 0.8, "muscle": 0.8, "tuner": 0.75, "scooter": 1.3, "bike": 1.2, "clunker": 0.7, "boat": 0.7}
-const WEIGHT := {"scooter": 0.3, "bike": 0.4, "hatch": 0.7, "tuner": 0.75, "coupe": 0.85, "clunker": 0.9, "taxi": 1.0, "sedan": 1.0, "muscle": 1.2, "pickup": 1.4, "boat": 1.4, "suv": 1.5, "van": 1.6, "limo": 1.7, "armored": 2.4}
+const GRIP := {"sportbike": 1.3, "cruiser": 1.0, "coupe": 1.2, "sedan": 1.0, "taxi": 1.0, "hatch": 1.15, "suv": 1.0, "pickup": 0.9, "van": 0.8, "limo": 0.85, "armored": 0.8, "muscle": 0.8, "tuner": 0.75, "scooter": 1.3, "bike": 1.2, "clunker": 0.7, "boat": 0.7}
+const WEIGHT := {"sportbike": 0.35, "cruiser": 0.6, "scooter": 0.3, "bike": 0.4, "hatch": 0.7, "tuner": 0.75, "coupe": 0.85, "clunker": 0.9, "taxi": 1.0, "sedan": 1.0, "muscle": 1.2, "pickup": 1.4, "boat": 1.4, "suv": 1.5, "van": 1.6, "limo": 1.7, "armored": 2.4}
 const ARMOR := {"limo": 0.5, "armored": 0.95, "suv": 0.2, "van": 0.1}
+## Two-wheelers: quick and agile, but the rider is exposed (no armor, bigger damage) and a hard hit throws him.
+const MOTO := ["scooter", "bike", "sportbike", "cruiser"]
+const RIDER_DAMAGE := 1.5      # rams and falls hurt a bike more
+const THROW_BASE := 190.0      # px/s impact that throws the lightest bike's rider (heavier needs more)
+
+static func is_moto(id: String) -> bool:
+	return id in MOTO
+
+
+## Does a crash at this closing speed (px/s) throw the rider off? Light bikes throw sooner. For the ragdoll code.
+static func crash_throw(game: Node, id: String, impact: float) -> bool:
+	if not is_moto(id):
+		return false
+	return impact >= THROW_BASE * (0.7 + 0.6 * weight(id, game))
+
+
 const LENT := ["pizza_car", "delivery_van", "produce_truck"]
 const DELIVERY_FEE := 400 # buying from the phone: the car is driven to your door
 const TUNE_PRICE := 3000 # the mechanic: +15% speed, once per car
@@ -193,8 +211,9 @@ static func stats_line(id: String) -> String:
 	var c: Dictionary = CARS.get(id, {})
 	var a := float(c.get("accel", ACCEL.get(id, 1.0)))
 	var drift := "drifty" if skiddy(id) >= 1.5 else ("loose" if skiddy(id) >= 1.0 else "planted")
+	var cls := "Motorcycle.  " if is_moto(id) else ""
 	var arm := "  Armor %d%%." % roundi(armor(id) * 100.0) if armor(id) > 0.0 else ""
-	return "Top %.1f  Accel %.1f  Grip %.2f  %s  Weight %.1f  Trunk %d.%s" % [float(c.get("speed", 1.0)), a, grip(id), drift, weight(id), int(c.get("trunk", 0)), arm]
+	return cls + "Top %.1f  Accel %.1f  Grip %.2f  %s  Weight %.1f  Trunk %d.%s" % [float(c.get("speed", 1.0)), a, grip(id), drift, weight(id), int(c.get("trunk", 0)), arm]
 
 
 static func accel(id: String, game: Node = null) -> float:
@@ -216,6 +235,8 @@ static func hit(game: Node, id: String, amount: float) -> void:
 		return
 	if has_mod(game, id, "armor"):
 		amount *= 0.5
+	if is_moto(id):
+		amount *= RIDER_DAMAGE
 	if not game.facts.has("car_damage"):
 		game.facts.car_damage = {}
 	game.facts.car_damage[id] = clampf(damage(game, id) + amount, 0.0, 100.0)

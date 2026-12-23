@@ -1301,6 +1301,13 @@ func _open_place(pid: String) -> void:
 			_menu.visible = false
 			dialogue.open(id))
 		col.add_child(b)
+	if pid == Boats.MARINA:
+		any = true
+		var mb := Retro.button("Browse boats", 280)
+		mb.pressed.connect(func():
+			_menu.visible = false
+			ShopPanel.open_marina(self))
+		col.add_child(mb)
 	var extra_rooms := []
 	if pid == "lucia" and Game.gang == "romano" and Game.story >= 12:
 		extra_rooms.append(["Sunday dinner with the family", "sunday_dinner"])
