@@ -123,11 +123,19 @@ static func recent_bribes(game: Node) -> int:
 
 
 ## A crime in front of people. Returns a news line, or "" when nobody got a look.
+<<<<<<< HEAD
 ## kind: "jack" | "shoot" | "crash" | "heist". Disguise helps; the more crowd, the likelier somebody names you.
 static func witness(game: Node, rng: RandomNumberGenerator, kind: String, crowd: float = 1.0) -> String:
 	if not game.facts.has("biz") or identified(game):
 		return ""
 	var base: float = {"jack": 0.45, "shoot": 0.6, "crash": 0.2, "heist": 0.4}.get(kind, 0.3)
+=======
+## kind: "jack" | "shoot" | "crash". Disguise helps; the more crowd, the likelier somebody names you.
+static func witness(game: Node, rng: RandomNumberGenerator, kind: String, crowd: float = 1.0) -> String:
+	if not game.facts.has("biz") or identified(game):
+		return ""
+	var base: float = {"jack": 0.45, "shoot": 0.6, "crash": 0.2}.get(kind, 0.3)
+>>>>>>> 3ceafc53e0232d5caf5b3a9229ad43bd55b2ce58
 	var p := clampf(base * crowd * (1.0 - disguise_cover(game)), 0.0, 0.9)
 	if rng.randf() >= p:
 		return ""
@@ -253,6 +261,7 @@ static func status(game: Node) -> String:
 	if bits.is_empty():
 		return "No cover. The cops see all your heat."
 	return "  ·  ".join(bits) + "  ·  cops see %d%% of your heat" % roundi(factor(game) * 100.0)
+<<<<<<< HEAD
 
 
 ## Short HUD tags for the driving readout: [] when you have no cover at all.
@@ -270,3 +279,5 @@ static func hud_tags(game: Node) -> Array:
 	if in_safehouse(game):
 		out.append("SAFEHOUSE")
 	return out
+=======
+>>>>>>> 3ceafc53e0232d5caf5b3a9229ad43bd55b2ce58
