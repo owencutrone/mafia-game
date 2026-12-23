@@ -298,6 +298,24 @@ func _draw_building_layer() -> void:
 			_draw_building(b)
 
 
+## Bridges: a road tile with water beside it gets a rail on that side (cars cannot leave the deck: water is a wall).
+func _bridge_rails(x: int, y: int, r: Rect2) -> void:
+	var rail := Color("8a8f96")
+	var post := Color("4a4e54")
+	if y > 0 and city.tiles[y - 1][x] == City.WATER:
+		draw_rect(Rect2(r.position, Vector2(TS, 7)), rail)
+		for k in 4:
+			draw_rect(Rect2(r.position + Vector2(2 + k * 12, 0), Vector2(3, 9)), post)
+	if y < City.H - 1 and city.tiles[y + 1][x] == City.WATER and y < City.BH * City.BLOCK - 1:
+		draw_rect(Rect2(r.position + Vector2(0, TS - 7), Vector2(TS, 7)), rail)
+		for k in 4:
+			draw_rect(Rect2(r.position + Vector2(2 + k * 12, TS - 9), Vector2(3, 9)), post)
+	if x > 0 and city.tiles[y][x - 1] == City.WATER:
+		draw_rect(Rect2(r.position, Vector2(7, TS)), rail)
+	if x < City.W - 1 and city.tiles[y][x + 1] == City.WATER:
+		draw_rect(Rect2(r.position + Vector2(TS - 7, 0), Vector2(7, TS)), rail)
+
+
 func _draw_ground() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size_px()), Pal.GROUND)
 	for by in City.BH:
@@ -317,6 +335,7 @@ func _draw_ground() -> void:
 			match t:
 				City.ROAD:
 					draw_rect(r, Pal.ROAD)
+					_bridge_rails(x, y, r)
 					if city.is_highway(x, y):
 						draw_rect(r, Color(0, 0, 0, 0.14))
 					if not _detail:
