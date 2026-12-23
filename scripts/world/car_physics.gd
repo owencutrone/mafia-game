@@ -58,6 +58,12 @@ func setup_for(id: String, game: Node, spd_mult: float) -> void:
 	var gr := Cars.grip(id, game)
 	lateral_grip = 7.5 * gr / maxf(0.6, sk * 0.5 + 0.5)
 	handbrake_lateral_grip = 1.2 / maxf(0.6, sk)
+	if Cars.is_moto(id):
+		steer_speed = 4.0 # bikes flick through corners
+		max_steer_angle = 0.75
+	else:
+		steer_speed = 3.2
+		max_steer_angle = 0.62
 	inertia = (1.0 + (br - 1.0) * 0.4) * (0.6 + 0.4 * Cars.weight(id, game))
 
 
