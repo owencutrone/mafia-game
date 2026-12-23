@@ -25,8 +25,9 @@ func _ready() -> void:
 		for c in tr.cops:
 			var sg: Dictionary = c.seg
 			check(c.at >= sg.lo - 1.0 and c.at <= sg.hi + 1.0, "cop within segment")
+	# Rail cops only patrol now (the chase itself is Pursuit, see test_pursuit), so they no longer gather on the player.
 	for c in tr.cops.slice(0, tr.active_cops(3)):
-		check(tr.cop_pos(c).distance_to(player) < 6000.0, "chasers gather near player")
+		check(not c.chasing, "rail cops do not chase")
 	check(tr.history.size() >= 8, "enough street moments: %d" % tr.history.size())
 	for i in range(1, tr.history.size()):
 		check(tr.history[i] != tr.history[i - 1], "no repeat back to back at %d" % i)
