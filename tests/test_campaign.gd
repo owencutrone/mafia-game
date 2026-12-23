@@ -50,6 +50,7 @@ func _ready() -> void:
 	Game.money += 500000
 	Property.buy(Game, "bakery")
 	Game.crew.hire_known("vince")
+	Campaign.state(b).cool_weeks = 3  # three earning quiet weeks already behind (idle weeks do not count)
 	lines = Campaign.week(b, Game, rng)
 	print(lines)
 	check("corner" in Campaign.state(b).done, "First Corner done")
