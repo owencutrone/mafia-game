@@ -197,6 +197,9 @@ func step(cars: Array, delta: float, player: Vector2, player_dir := Vector2.RIGH
 			c.at = c.lo
 			c.dir = 1.0
 			if c.seg.get("oneway", 0.0) < 0.0:
+				c.at = c.hi   # one-way the other way: leave at the low end, come back in at the high end
+				c.dir = -1.0
+			if c.seg.get("oneway", 0.0) < 0.0:
 				c.at = c.hi
 				c.dir = -1.0
 		if c.get("hunter", false):
@@ -213,6 +216,8 @@ func _desired_speed(c: Dictionary, cars: Array, player: Vector2, pdir: Vector2, 
 		if o == c or o.seg != c.seg or o.dir != c.dir:
 			continue
 		var d: float = (o.at - c.at) * c.dir
+		if absf(d) < 0.5 and c.speed >= o.speed:
+			d = 0.5   # two cars on the very same spot (spawned there): the faster one counts the slower as ahead and eases back
 		if d > 0.0 and d < GAP + 60.0:
 			want = minf(want, maxf(0.0, o.v) + maxf(0.0, d - GAP) * 2.0)
 			if d < GAP:
@@ -414,6 +419,12 @@ func _crossing(c: Dictionary, prev: float, player: Vector2) -> void:
 			if ow2 != 0.0:
 				nd = ow2   # onto a one-way street only the legal way
 			if rng.randf() < turn_p and cross_c >= other.lo and cross_c <= other.hi and not _tunnel_at(other, cross_c):
+				var busy := false
+				for o in _lanes.get(int(other.get("id", -1)) * 2 + (1 if nd > 0.0 else 0), []):
+					if absf(o.at - cross_c) < GAP:
+						busy = true # someone is already at the mouth of that lane: don't merge on top of them
+				if busy:
+					return
 				set_seg(c, other)
 				c.at = cross_c
 				c.dir = nd
