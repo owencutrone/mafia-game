@@ -95,8 +95,10 @@ func _draw() -> void:
 				col = col.lerp(Color(0.12, 0.11, 0.1), 0.55)
 			draw_rect(Rect2(_p(Vector2(bx, by) * City.BLOCK + Vector2(0.5, 0.5)), Vector2.ONE * (City.BLOCK - 0.4) * SC), col)
 	# highways
-	draw_rect(Rect2(_p(Vector2(0, City.HWY_Y)), Vector2(City.W * SC, 1.6)), Retro.EDGE.darkened(0.2))
-	draw_rect(Rect2(_p(Vector2(City.HWY_X, 0)), Vector2(1.6, land_h * SC)), Retro.EDGE.darkened(0.2))
+	for hyl: int in City.HWY_YS:
+		draw_rect(Rect2(_p(Vector2(0, hyl)), Vector2(City.W * SC, 1.6)), Retro.EDGE.darkened(0.2))
+	for hxl: int in City.HWY_XS:
+		draw_rect(Rect2(_p(Vector2(hxl, 0)), Vector2(1.6, land_h * SC)), Retro.EDGE.darkened(0.2))
 	for id in city.stations():
 		var pl: Dictionary = city.places[id]
 		if Game.knows_district(city.district_key(Vector2i(pl.rect.position) / City.BLOCK)):

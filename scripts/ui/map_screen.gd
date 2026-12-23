@@ -5,7 +5,7 @@ extends CanvasLayer
 ## time, then "Drive there": a car animates along the route, the clock moves on, a street event may happen,
 ## and you arrive at the door. With two clubs you can also "Send manager" instead of going (MapTravel).
 
-signal arrived(pid: String, hours: float, news: String)
+signal arrived(pid: String, hours: float, news: String, ref: Array)
 
 const TRIP_SECONDS := 1.8
 
@@ -72,11 +72,15 @@ func _mp(tile: Vector2) -> Vector2:
 	return _origin + tile * _scale
 
 
+func _pin_pos(p: Dictionary) -> Vector2:
+	return _mp(Vector2(p.tile) + Vector2(0.5, 0.5) + p.off)
+
+
 func _pin_at(pos: Vector2) -> int:
 	var best := -1
 	var bd := 14.0
 	for i in _pins.size():
-		var d: float = pos.distance_to(_mp(Vector2(_pins[i].tile) + Vector2(0.5, 0.5)))
+		var d: float = pos.distance_to(_pin_pos(_pins[i]))
 		var reach := bd if _pins[i].kind == "place" else 16.0
 		if d < reach and (best < 0 or d < bd):
 			best = i
@@ -122,7 +126,7 @@ func _build_card() -> void:
 	col.custom_minimum_size = Vector2(330, 0)
 	_card.add_child(col)
 	col.add_child(Retro.label(p.name, 22, Retro.EDGE, true))
-	var tag: String = {"home": "Your place", "owned": "You own this", "buy": "For sale: $%s" % Retro.fmt(int(p.price)), "rival": "Rival-held. Buy-out: $%s" % Retro.fmt(int(p.price)), "place": "Known place"}[p.kind]
+	var tag: String = {"home": "Your place", "owned": "You own this" if p.ref.is_empty() else "You own this (%s)" % p.ref[0], "buy": "For sale: $%s" % Retro.fmt(int(p.price)), "rival": "Rival-held. Buy-out: $%s" % Retro.fmt(int(p.price)), "place": "Known place"}[p.kind]
 	col.add_child(Retro.label(tag, 15, Retro.GREEN if p.kind == "buy" else Retro.DIM))
 	var est: Dictionary = MapTravel.estimate(city, _here(), p.id)
 	if not est.ok:
@@ -135,16 +139,34 @@ func _build_card() -> void:
 	go.disabled = not est.ok
 	go.pressed.connect(_start_trip.bind(_sel))
 	col.add_child(go)
-	if p.kind == "owned" and MapTravel.dispatch_unlocked(Game):
-		var d := Retro.button("Send manager ($%d, 2 h)" % MapTravel.DISPATCH_FEE, 310)
-		d.disabled = Game.money < MapTravel.DISPATCH_FEE
-		d.pressed.connect(func():
-			_msg = MapTravel.dispatch(Game, p.id)
-			_build_card()
-			_c.queue_redraw())
-		col.add_child(d)
-	elif p.kind == "owned":
-		col.add_child(Retro.label("Own a second club to send a manager instead.", 13, Retro.DIM))
+	if MapTravel.can_buy(Game, p):
+		var bb := Retro.button("Buy for $%s" % Retro.fmt(int(p.price)), 310)
+		bb.disabled = Game.money < int(p.price)
+		bb.pressed.connect(func():
+			_msg = MapTravel.buy(Game, p, _rng)
+			_refresh_pins()
+			_build_card())
+		col.add_child(bb)
+	elif (p.kind == "buy" or p.kind == "rival") and not p.ref.is_empty():
+		col.add_child(Retro.label("Not on offer to you yet.", 13, Retro.DIM))
+	if p.kind == "owned" and not p.ref.is_empty():
+		if MapTravel.dispatch_unlocked(Game):
+			var d := Retro.button("Send manager ($%d, %s h)" % [MapTravel.fee(Game), str(MapTravel.dispatch_hours(Game))], 310)
+			d.disabled = Game.money < MapTravel.fee(Game)
+			d.pressed.connect(func():
+				_msg = MapTravel.dispatch(Game, p.ref)
+				_build_card()
+				_c.queue_redraw())
+			col.add_child(d)
+			if MapTravel.tier(Game) >= 3:
+				var da := Retro.button("Visit everything ($%d each)" % MapTravel.fee(Game), 310)
+				da.pressed.connect(func():
+					_msg = MapTravel.dispatch_all(Game, _pins)
+					_build_card()
+					_c.queue_redraw())
+				col.add_child(da)
+		else:
+			col.add_child(Retro.label("Own two properties to hire a manager.", 13, Retro.DIM))
 	if _msg != "":
 		var l := Retro.label(_msg, 14, Retro.GREEN)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -157,6 +179,15 @@ func _build_card() -> void:
 	_card.size = _card.get_combined_minimum_size()
 	var vs := _c.size
 	_card.position = Vector2(vs.x - _card.size.x - 24, vs.y - _card.size.y - 24)
+
+
+func _refresh_pins() -> void:
+	var key: Array = _pins[_sel].ref if _sel >= 0 else []
+	var nm: String = _pins[_sel].name if _sel >= 0 else ""
+	_pins = MapTravel.pins(Game, city)
+	for i in _pins.size():
+		if (not key.is_empty() and _pins[i].ref == key) or (key.is_empty() and _pins[i].name == nm):
+			_sel = i
 
 
 func _start_trip(i: int) -> void:
@@ -173,7 +204,7 @@ func _start_trip(i: int) -> void:
 		route.append(_mp(Vector2(t) + Vector2(0.5, 0.5)))
 	_card.visible = false
 	_msg = ""
-	_trip = {"route": route, "t": 0.0, "pid": p.id, "hours": MapTravel.total_hours(est, ev), "event": ev.get("text", ""), "shown": false}
+	_trip = {"route": route, "t": 0.0, "pid": p.id, "ref": p.ref, "hours": MapTravel.total_hours(est, ev), "event": ev.get("text", ""), "shown": false}
 	Audio.play_sfx("taxi_fare")
 
 
@@ -190,10 +221,11 @@ func _process(delta: float) -> void:
 		if _trip.event != "":
 			news = "%s %s" % [_trip.event, news]
 		var pid: String = _trip.pid
+		var tref: Array = _trip.ref
 		var hrs: float = _trip.hours
 		_trip = {}
 		get_tree().paused = _was_paused
-		arrived.emit(pid, hrs, news)
+		arrived.emit(pid, hrs, news, tref)
 		queue_free()
 		return
 	_c.queue_redraw()
@@ -239,7 +271,7 @@ func _draw_all() -> void:
 			var p: Dictionary = _pins[i]
 			if (p.kind == "place") != (pass_i == 0):
 				continue
-			var at := _mp(Vector2(p.tile) + Vector2(0.5, 0.5))
+			var at := _pin_pos(p)
 			var show_name: bool = i == _hover or i == _sel
 			if p.kind == "place":
 				_c.draw_circle(at, 2.6 if i != _hover else 4.0, Color(0.85, 0.8, 0.68, 0.75))
@@ -276,6 +308,7 @@ func _draw_all() -> void:
 	# legend
 	var ly := vs.y - 22.0
 	var lx := 24.0
+	_c.draw_string(f, Vector2(vs.x - 330.0, 34), "%s  ·  %d properties" % [MapTravel.tier_name(Game), MapTravel.empire(Game)], HORIZONTAL_ALIGNMENT_RIGHT, 306.0, 14, Retro.EDGE)
 	for it in [["Yours", Retro.EDGE], ["For sale", Retro.GREEN], ["Rival", Retro.HOT], ["You", Color("4aa8ff")]]:
 		_c.draw_circle(Vector2(lx, ly - 4.0), 5.0, it[1])
 		_c.draw_string(f, Vector2(lx + 10.0, ly), it[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Retro.DIM)
