@@ -728,8 +728,43 @@ func _draw_skids(delta: float) -> void:
 			draw_circle(s.p + Vector2(0, -s.t * 14.0), 6.0 + s.t * 10.0, Color(0.85, 0.85, 0.85, 0.35 * (1.0 - s.t / 1.2)))
 
 
+## Crash sparks and debris: short-lived bright specks thrown from an impact (and a dust puff). Each: {p, v, t, life, col}.
+var _sparks: Array = []
+const MAX_SPARKS := 60
+
+
+func add_sparks(at: Vector2, dir: Vector2, strength: float) -> void:
+	var n: int = int(clampf(strength, 0.2, 1.0) * (6.0 if Settings.low_graphics else 16.0))
+	for i in n:
+		var a: float = dir.angle() + randf_range(-1.1, 1.1)
+		var warm: bool = randf() < 0.6
+		_sparks.append({"p": at, "v": Vector2.from_angle(a) * randf_range(40.0, 150.0) * (0.5 + strength), "t": 0.0, "life": randf_range(0.25, 0.6),
+			"col": Color(1.0, randf_range(0.65, 0.95), 0.35) if warm else Color(0.8, 0.78, 0.72)})
+	_sparks.append({"p": at, "v": Vector2.ZERO, "t": 0.0, "life": 0.7, "col": Color(0.8, 0.76, 0.68), "dust": true})
+	while _sparks.size() > MAX_SPARKS:
+		_sparks.pop_front()
+
+
+func _draw_sparks(delta: float) -> void:
+	if _sparks.is_empty():
+		return
+	for s in _sparks:
+		s.t += delta
+		s.p += s.v * delta
+		s.v *= 0.92
+	_sparks = _sparks.filter(func(s: Dictionary) -> bool: return s.t < s.life)
+	for s in _sparks:
+		var f: float = 1.0 - s.t / s.life
+		var c: Color = s.col
+		if s.get("dust", false):
+			draw_circle(s.p, 8.0 + s.t * 22.0, Color(c.r, c.g, c.b, 0.3 * f))
+		else:
+			draw_rect(Rect2(s.p - Vector2(1, 1), Vector2(2, 2)), Color(c.r, c.g, c.b, f))
+
+
 func _draw_player() -> void:
 	_draw_skids(get_process_delta_time())
+	_draw_sparks(get_process_delta_time())
 	_draw_parked()
 	if Game.vehicle != "": # the borrowed starter vehicle: Nonna's pizza car, Han's van, the yard's truck
 		draw_arc(player_pos, 20, 0, TAU, 24, Pal.RED, 3)
