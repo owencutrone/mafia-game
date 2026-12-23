@@ -11,7 +11,9 @@ extends RefCounted
 ##   C The Ghost (nothing, hard mode), D The Bookkeeper (peace: nobody attacks you until you attack someone).
 ## State: biz.campaign, biz.cap_used, biz.p2 = {ending, week, peace, rebel, foundation_owed, ...}; facts.perro.part2 = ending.
 
-const CAPS := [300, 1500, 5000, 8000] ## most the business may pay in one day, by chapter 1 to 4. The balance thread tunes it.
+const CAPS := [150, 600, 2500, 6000] ## most the business may pay in one day, by chapter 1 to 4. Ch1 is a trailer side hustle (about a mission's pay a day);
+## the whole story (about 66 days) cannot earn more than about $150k from it, far under the mansion ($4.5M), yacht ($6.5M) or tower (~$3.6M): a money paywall, not a lock.
+## Schedule and reasoning: /mnt/project-files/design/story-business-pacing.md
 const ENDINGS := ["A", "B", "C", "D"]
 
 ## Feature (a Missions "biz" unlock) -> the Business panel tabs it opens.
@@ -40,6 +42,20 @@ const FIRST_USE := {
 	"hideout": ["moss", "The back of the shop is yours now. Stash it, cook it, count it. Mind who hears the door."],
 	"turf": ["kee", "Every block has an owner. I wrote them down. Do not guess from the colours."],
 	"heat": ["vaughn", "You are on a list. I wrote it. Keep your corner tidy and we can both go home."],
+}
+
+
+## Second beat per feature: a text a couple of days after it opens, naming the first thing to actually do.
+const NUDGE_DAYS := 2
+const NUDGE := {
+	"goods": ["kee", "Two days and you haven't touched the corner. Open the business (B), Buy a few boxes in one block, Sell in the next. Small is fine."],
+	"fronts": ["tre", "Dee's machines are idle. Put a few clean dollars through the Fronts tab so the books look boring."],
+	"hire": ["moss", "You still run everything alone. Open Hire and put one kid on the corner so you can be somewhere else."],
+	"deliveries": ["moss", "A van sitting still earns nothing. Pick a route in Vans and send it."],
+	"club": ["copper", "The Marquee is open after midnight. Open Nightlife and see what the room needs."],
+	"hideout": ["moss", "The back room is empty. Open Home or Make and put it to work."],
+	"turf": ["kee", "Open Turf. The map shows what each block pays and who wants it."],
+	"heat": ["vaughn", "Check the Heat page now and then. I would rather you see it before I do."],
 }
 
 
@@ -309,7 +325,10 @@ static func week(b: Dictionary, game: Node, _rng: RandomNumberGenerator) -> Stri
 
 ## Every morning (all periods). The deal with Papa Copper (flag marquee_deal = "take") pays a small cut now and costs later.
 static func daily(b: Dictionary, game: Node) -> String:
-	if not perro() or Missions.flag("biz_closed") or str(Missions.flag("marquee_deal")) != "take":
+	if not perro():
+		return ""
+	_nudges(b, game)
+	if Missions.flag("biz_closed") or str(Missions.flag("marquee_deal")) != "take":
 		return ""
 	var pay := mini(250, room(b))
 	if pay > 0:
@@ -332,3 +351,44 @@ static func attacked(b: Dictionary, gang: String) -> String:
 	Turf._save_rel(b, g)
 	Game.remember("Broke the Bookkeeper's peace by going after %s. All four crews know it." % str(Game.FACTIONS.get(gang, {}).get("name", gang)))
 	return "You broke the peace. Every crew in the city heard it before you hung up."
+
+
+## A feature that opened NUDGE_DAYS ago and was never used gets one reminder text. b.opened = {feature: day}, b.nudged = [features].
+static func _nudges(b: Dictionary, game: Node) -> void:
+	if Missions.flag("biz_closed"):
+		return
+	var opened: Dictionary = b.get("opened", {})
+	var done: Array = b.get("nudged", [])
+	for f: String in NUDGE:
+		if not open_feature(f) or f in done:
+			continue
+		if not opened.has(f):
+			opened[f] = int(game.day)
+			continue
+		if int(game.day) - int(opened[f]) >= NUDGE_DAYS and not _used(b, f):
+			done.append(f)
+			if game.people.has(NUDGE[f][0]):
+				game.send_text(str(NUDGE[f][0]), str(NUDGE[f][1]))
+		elif _used(b, f):
+			done.append(f)
+	b.opened = opened
+	b.nudged = done
+
+
+## Has the player done anything with this feature yet? Goods: any sale or stock. Others: the story keeps its own record in b.used.
+static func _used(b: Dictionary, f: String) -> bool:
+	if f in b.get("used", []):
+		return true
+	if f == "goods":
+		return int(b.get("sold_total", 0)) > 0 or not b.get("lots", []).is_empty()
+	if f == "hire":
+		return Game.crew != null and Game.crew.members.size() > 0
+	return false
+
+
+## Called by the panels when a tab's action is done once ("fronts", "deliveries" ...); stops that feature's nudge.
+static func mark_used(b: Dictionary, f: String) -> void:
+	var u: Array = b.get("used", [])
+	if not f in u:
+		u.append(f)
+	b.used = u
