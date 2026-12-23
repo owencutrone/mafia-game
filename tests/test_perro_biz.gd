@@ -54,7 +54,7 @@ func _ready() -> void:
 	check(float(HeatCase.case(b).points) <= 0.1, "no detective case during the story")
 	check(PerroBiz.part2() == "", "still the story")
 	# ---- the four starts
-	for e in ["A", "B", "C", "D"]:
+	for e in ["A", "B", "C", "D", "E"]:
 		_fresh()
 		Game.money = 1234
 		Missions.st().unlocked.append("goods")
@@ -63,8 +63,8 @@ func _ready() -> void:
 		var pb: Dictionary = Game.facts.biz
 		check(PerroBiz.part2() == e and not PerroBiz.quiet(pb), e + ": part 2, hazards back on")
 		check(BusinessPanel.tab_unlocked("fronts", pb, 1) and BusinessPanel.tab_unlocked("turf", pb, 1), e + ": every tab open")
-		check(Game.money == {"A": 15000, "B": 60000, "C": 40, "D": 25000}[e], e + ": starting cash")
-		check(Fronts.owned(pb).has("laundromat") == (e != "C"), e + ": laundromat only if not C")
+		check(Game.money == {"A": 15000, "B": 60000, "C": 40, "D": 25000, "E": 300}[e], e + ": starting cash")
+		check(Fronts.owned(pb).has("laundromat") == (e != "C" and e != "E"), e + ": laundromat only if not C or E")
 		check((Game.crew.members.has("dice")) == (e in ["A", "B"]) and Game.crew.members.has("kee") == (e != "C"), e + ": crew")
 		if e == "C":
 			check(Turf.owner(pb, "J") == "hernandez", "C: El Triangulo holds the Terrace")

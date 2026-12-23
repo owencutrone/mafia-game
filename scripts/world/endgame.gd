@@ -18,6 +18,8 @@ const PATHS := {
 		"text": "Three doors, three velvet ropes, one name on every guest list. DJs fight to play your rooms, and the Friday queue wraps three blocks. The old bosses never saw it coming: you took the nights, and the nights pay the days."},
 	"escape": {"title": "Gone", "need": "Get raided twice, then have $400,000 to vanish with.",
 		"text": "A new name, a one-way ticket, a beach where nobody knows your face. You'll never go home. But you're free."},
+	"bankrupt": {"title": "Bankrupt", "need": "",
+		"text": "Three weeks with nothing in the till. The trailer goes back to the landlord, the car to the bank. Kee hands you a bus ticket and a sandwich. Maybe the next time you start smaller."},
 	"taken_down": {"title": "Taken Down", "need": "",
 		"text": "The cuffs are cold. The detective reads you your rights like she's enjoying it. The papers will call it the end of an era. Your crew will call it something else."},
 }
