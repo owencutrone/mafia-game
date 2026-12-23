@@ -489,6 +489,18 @@ static func _mill(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) -> 
 		_r(ci, mx, h * 0.15, 120 * u, h * 0.7, Color("6a4a3a").darkened(0.1 * i))
 		ci.draw_circle(Vector2(mx + 60 * u, h * 0.5), 38 * u, Color("4a3a30"))
 		ci.draw_circle(Vector2(mx + 60 * u, h * 0.5), 16 * u, Color("7a6a58"))
+	for i in 4: # stacked sugar sacks along the floor
+		for r2 in 2:
+			for k in 3 - r2:
+				_r(ci, vp.x * (0.06 + i * 0.25) + k * 34 * u + r2 * 17 * u, h + 6 * u - r2 * 22 * u, 30 * u, 22 * u, Color("d8c8a0") if (k + r2 + i) % 2 == 0 else Color("c8b88a"))
+	_r(ci, vp.x * 0.93, h * 0.1, 6 * u, h * 0.9, Color("3a2a22")) # ladder
+	for i in 8:
+		_r(ci, vp.x * 0.91, h * 0.14 + i * h * 0.1, 40 * u, 4 * u, Color("3a2a22"))
+	for i in 5: # hanging chains
+		var chx := vp.x * (0.12 + i * 0.2)
+		for k in 6:
+			ci.draw_circle(Vector2(chx + sin(t * 0.8 + i) * 2 * u, h * 0.13 + k * 12 * u), 3 * u, Color("2a2a2e"))
+	ci.draw_colored_polygon(PackedVector2Array([Vector2(vp.x * 0.45, h * 0.05), Vector2(vp.x * 0.55, h * 0.05), Vector2(vp.x * 0.62, h + 40 * u), Vector2(vp.x * 0.38, h + 40 * u)]), Color(1, 0.9, 0.6, 0.07)) # light shaft
 	_r(ci, 0, h * 0.12, vp.x, 8 * u, Color("3a2a22")) # catwalk
 	for i in 12: # sugar dust in the light
 		var ph := fmod(t * 0.05 + i * 0.083, 1.0)
@@ -534,6 +546,22 @@ static func _walkup(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float, t
 			var cx := bx + bw * 0.3 + i * 22 * u
 			_r(ci, cx, h - 8 * u, 12 * u, 14 * u, [Color("e8a0b0"), Color("f4e06a"), Color("c0392b")][i % 3])
 			ci.draw_circle(Vector2(cx + 20 * u, h - 14 * u), (3 + sin(t * 8 + i) * 0.8) * u, Color("ffb347"))
+		for f in 3: # soot streaks above the windows, boards nailed across the lower floor
+			for k in 4:
+				var sx := bx + 24 * u + k * (bw - 48 * u) / 4.0
+				_r(ci, sx + 6 * u, by + 14 * u + f * (h - by) / 3.1 - 14 * u, 32 * u, 12 * u, Color("0a0608"))
+		for k in 4:
+			var kx := bx + 24 * u + k * (bw - 48 * u) / 4.0
+			var ky := by + 14 * u + 2 * (h - by) / 3.1
+			_r(ci, kx - 4 * u, ky + 10 * u, 52 * u, 8 * u, Color("8a6a40"))
+			_r(ci, kx - 4 * u, ky + 28 * u, 52 * u, 8 * u, Color("7a5a34"))
+		ci.draw_line(Vector2(bx - 10 * u, h - 46 * u), Vector2(bx + bw + 10 * u, h - 30 * u), Color("e9c46a"), 4 * u) # police tape
+		ci.draw_line(Vector2(bx - 10 * u, h - 34 * u), Vector2(bx + bw + 10 * u, h - 18 * u), Color("e9c46a"), 4 * u)
+		_r(ci, bx + bw * 0.62, h - 26 * u, 20 * u, 24 * u, Color("a8714a")) # teddy bear by the steps
+		ci.draw_circle(Vector2(bx + bw * 0.62 + 10 * u, h - 32 * u), 9 * u, Color("a8714a"))
+		for i in 10: # ash drifting down
+			var ph2 := fmod(t * 0.08 + i * 0.1, 1.0)
+			ci.draw_circle(Vector2(vp.x * (0.2 + 0.08 * i) + sin(t + i) * 6 * u, h * 0.1 + ph2 * h * 0.8), 2 * u, Color(0.8, 0.8, 0.8, 0.5 * (1.0 - ph2)))
 	_r(ci, vp.x * 0.88, h - 40 * u, 8 * u, 60 * u, Color("5a4a3a")) # fence post
 	_r(ci, 0, h * 0.3, vp.x * 0.16, h * 0.7 - 10 * u, Color("7a4a2a")) # chicken spot across the street
 	_r(ci, 0, h * 0.3, vp.x * 0.16, 14 * u, Color("c0392b"))
@@ -654,6 +682,14 @@ static func _carwash(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) 
 	_r(ci, vp.x * 0.1, h + 40 * u, vp.x * 0.5, 14 * u, Color("6a4a2a")) # desk
 	for i in 3: # plastic chairs
 		_r(ci, vp.x * (0.65 + i * 0.1), h + 50 * u, 44 * u, 50 * u, Color("2a6a8a"))
+	for i in 4: # buzzing ceiling tubes
+		_r(ci, vp.x * (0.12 + i * 0.22), h * 0.04, 90 * u, 6 * u, Color("f4f0d8") if int(t * 2 + i) % 7 != 0 else Color("a8a490"))
+	_r(ci, vp.x * 0.72, h * 0.12, vp.x * 0.2, h * 0.5, Color("8ac0d0", 0.45)) # window onto the wash tunnel
+	for i in 4:
+		_r(ci, vp.x * (0.74 + i * 0.045), h * 0.14, 14 * u, h * 0.44, Color("c0392b", 0.7)) # spinning brushes
+	_r(ci, vp.x * 0.7, h * 0.1, vp.x * 0.24, 6 * u, Color("3a3e44"))
+	_r(ci, vp.x * 0.22, h + 18 * u, 26 * u, 22 * u, Color("f4ead5")) # coffee, paperwork on the desk
+	_r(ci, vp.x * 0.27, h + 22 * u, 14 * u, 16 * u, Color("8a5a30"))
 
 
 static func _hospital(ci: CanvasItem, vp: Vector2, h: float, u: float, t: float) -> void:
